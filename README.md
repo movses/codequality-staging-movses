@@ -1,2 +1,5 @@
 # lambda-sast
-lambda-sast
+
+semgrep
+gosec
+bandit
