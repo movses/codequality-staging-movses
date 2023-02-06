@@ -1,5 +1,8 @@
 # lambda-sast
 
+
+## requirments
+
     $ python3 -m pip install semgrep
 
     # In alpine linux (as it does not come with curl by default)
@@ -7,4 +10,4 @@
     
     pip install bandit
 
-
+ 
