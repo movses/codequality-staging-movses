@@ -1,6 +1,6 @@
 pip3 install \
     --platform manylinux2014_aarch64 \
-    --target=./python/lib/python3.9/site-packages \
+    --target=./python \
     --implementation cp \
     --python 3.9 \
     --only-binary=:all: --upgrade \

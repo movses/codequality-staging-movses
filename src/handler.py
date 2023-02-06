@@ -1,5 +1,13 @@
 import subprocess
 import sys
+import os
+
+
+def subprocess_env():
+    env = os.environ.copy()
+    # AWS Lambda import path
+    env['PYTHONPATH'] = env['PYTHONPATH'] + ':/opt/python'
+    return env
 
 
 def handler(event, context):
@@ -11,6 +19,7 @@ def handler(event, context):
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        env=subprocess_env(),
     )
     print(bandit.stdout)
 
@@ -19,6 +28,7 @@ def handler(event, context):
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        env=subprocess_env(),
     )
     print(semgrep.stdout)
 
