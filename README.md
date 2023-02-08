@@ -9,5 +9,3 @@
     wget -O - -q https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s vX.Y.Z
     
     pip install bandit
-
- 
