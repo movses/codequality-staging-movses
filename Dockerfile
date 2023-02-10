@@ -1,12 +1,12 @@
 FROM public.ecr.aws/lambda/python:3.9
 
-# Install the function's dependencies using file requirements.txt
-# from your project folder.
+RUN yum install -y tar gzip git
+RUN yum install -y go
 
-COPY requirements.txt  .
-RUN pip3 install -r requirements.txt --target "${LAMBDA_TASK_ROOT}"
+# COPY requirements.txt  .
+# RUN pip3 install -r requirements.txt --target "${LAMBDA_TASK_ROOT}"
 
-RUN wget -O - -q https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s vX.Y.Z
+RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.15.0
 
 # Copy function code
 COPY src/handler.py ${LAMBDA_TASK_ROOT}
