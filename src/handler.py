@@ -54,6 +54,12 @@ def handler(event, context):
     )
     print(semgrep)
 
+    gosec = run(
+        ["/root/go/bin/gosec", "./..."],
+        cwd=working_dir,
+    )
+    print(gosec)
+
     return {"status": "OK"}
 
 
