@@ -2,9 +2,38 @@ import subprocess
 import sys
 import os
 import tempfile
+import logging as LOG
+from urllib.request import Request, urlopen
+
+
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH
 
 
 TMP = "/tmp"
+
+if LOG.getLogger().hasHandlers():
+    # Lambda environment
+    LOG.getLogger().setLevel(LOG.INFO)
+else:
+    # local run
+    LOG.basicConfig(level=LOG.INFO)
+
+
+def post_to_core(data, name):
+    """Post results back to core."""
+    del name  # unused
+
+    headers = {
+        "content-type": "application/json",
+        "lambdaApiAuth": CORE_LAMBDA_AUTH,
+    }
+
+    LOG.info("Posting result to %s %s", CALLBACK_URL, data)
+    request = Request(CALLBACK_URL, data=data.encode("utf8"), headers=headers)
+    try:
+        urlopen(request)
+    except Exception as e:
+        LOG.exception("Error posting to core %s", e)
 
 
 def subprocess_env():
@@ -17,14 +46,17 @@ def subprocess_env():
 
 def run(command, cwd):
     """Wrapper around subprocess."""
+    LOG.info(command)
     result = subprocess.run(
         command,
         text=True,
         stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        stderr=subprocess.PIPE,
         env=subprocess_env(),
         cwd=cwd,
     )
+    if result.stderr:
+        LOG.warn(result.stderr)
 
     return result.stdout
 
@@ -33,32 +65,30 @@ def handler(event, context):
     del context  # unused
 
     working_dir = tempfile.mkdtemp()
-    print("working_dir: ", working_dir)
-
-    git_version = run(["git", "--version"], cwd=working_dir)
-    print(git_version)
 
     git_url = event["git"]
     clone_result = run(
         ["git", "-c", "core.hooksPath=/dev/null", "clone", "--depth", "1", git_url],
         cwd=working_dir,
     )
-    print(clone_result)
 
-    bandit = run([sys.executable, "-m", "bandit", "-r", "."], cwd=working_dir)
-    print(bandit)
-
-    semgrep = run(
-        [sys.executable, "-m", "semgrep", "--json", "--config", "auto", "."],
+    bandit_results = run(
+        [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
         cwd=working_dir,
     )
-    print(semgrep)
+    post_to_core(bandit_results, 'bandit')
 
-    gosec = run(
-        ["/root/go/bin/gosec", "./..."],
+    semgrep_results = run(
+        [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
         cwd=working_dir,
     )
-    print(gosec)
+    post_to_core(semgrep_results, 'semgrep')
+
+    gosec_results = run(
+        ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
+        cwd=working_dir,
+    )
+    post_to_core(gosec_results, 'gosec')
 
     return {"status": "OK"}
 
