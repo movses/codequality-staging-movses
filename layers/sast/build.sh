@@ -1,9 +1,0 @@
-pip3 install \
-    --platform manylinux2014_x86_64 \
-    --target=./python \
-    --implementation cp \
-    --python 3.9 \
-    --only-binary=:all: --upgrade \
-    --requirement requirements.txt
-
-zip -r layer.zip python/
