@@ -8,17 +8,15 @@ workflows:
   default_pipeline:
     jobs:
       - aws-ecr/build-and-push-image:
-          repo: aikido-security/lambda-sast
+          repo: lambda-sast
           context: aws-creds-staging-lambda
-          tag: "${CIRCLE_SHA1}"
           filters:
             branches:
               only:
                 - staging
       - aws-ecr/build-and-push-image:
-          repo: aikido-security/lambda-sast
+          repo: lambda-sast
           context: aws-creds-production-lambda
-          tag: "${CIRCLE_SHA1}"
           filters:
             branches:
               only:
