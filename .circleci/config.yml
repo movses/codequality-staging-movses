@@ -10,6 +10,7 @@ workflows:
       - aws-ecr/build-and-push-image:
           repo: aikido-security/lambda-sast
           context: aws-creds-staging-lambda
+          tag: "${CIRCLE_SHA1}"
           filters:
             branches:
               only:
@@ -17,6 +18,7 @@ workflows:
       - aws-ecr/build-and-push-image:
           repo: aikido-security/lambda-sast
           context: aws-creds-production-lambda
+          tag: "${CIRCLE_SHA1}"
           filters:
             branches:
               only:
