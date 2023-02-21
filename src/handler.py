@@ -33,7 +33,7 @@ def post_to_core(data, name):
     try:
         urlopen(request)
     except Exception as e:
-        LOG.exception("Error posting to core %s", e)
+        LOG.warn("Error posting to core %s", e)
 
 
 def subprocess_env():
@@ -68,7 +68,16 @@ def handler(event, context):
 
     git_url = event["git"]
     clone_result = run(
-        ["git", "-c", "core.hooksPath=/dev/null", "clone", "--depth", "1", git_url],
+        [
+            "git",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "clone",
+            "--depth",
+            "1",
+            git_url,
+            ".",
+        ],
         cwd=working_dir,
     )
 
@@ -76,19 +85,25 @@ def handler(event, context):
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
         cwd=working_dir,
     )
-    post_to_core(bandit_results, 'bandit')
+    post_to_core(bandit_results, "bandit")
 
     semgrep_results = run(
         [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
         cwd=working_dir,
     )
-    post_to_core(semgrep_results, 'semgrep')
+    post_to_core(semgrep_results, "semgrep")
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
         cwd=working_dir,
     )
-    post_to_core(gosec_results, 'gosec')
+    post_to_core(gosec_results, "gosec")
+
+    brakeman_results = run(
+        ["brakeman", "-f", "sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(brakeman_results, "brakeman")
 
     return {"status": "OK"}
 

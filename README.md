@@ -1,11 +1,17 @@
 # lambda-sast
 
-##
+## Local run
 
     docker build -t lambda-sast .
     docker run -p 9000:8080 lambda-sast:latest 
+
+or
+
+    docker run -p 9000:8080 $(docker build -q .)
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
          -d '{"git": "https://github.com/returntocorp/semgrep-flask-demo"}'
+    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
+         -d '{"git": "https://github.com/heroku/ruby-rails-sample"}'
 
 ## requirments
 
