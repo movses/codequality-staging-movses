@@ -9,7 +9,7 @@ workflows:
     jobs:
       - aws-ecr/build-and-push-image:
           repo: aikido-security/sast
-          context: aik
+          context: aws-creds-staging-lambda
           filters:
             branches:
               only:
