@@ -8,14 +8,14 @@ workflows:
   default_pipeline:
     jobs:
       - aws-ecr/build-and-push-image:
-          repo: lambda-sast
-          context: aws-creds-staging-lambda
+          repo: aikido-security/sast
+          context: aik
           filters:
             branches:
               only:
                 - staging
       - aws-ecr/build-and-push-image:
-          repo: lambda-sast
+          repo: aikido-security/sast
           context: aws-creds-production-lambda
           filters:
             branches:
