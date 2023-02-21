@@ -15,7 +15,7 @@ workflows:
               only:
                 - staging
       - aws-ecr/build-and-push-image:
-        repo: aikido-security/lambda-sast
+          repo: aikido-security/lambda-sast
           context: aws-creds-production-lambda
           filters:
             branches:
