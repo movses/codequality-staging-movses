@@ -6,6 +6,7 @@
 
     docker run $(docker build -q .) \
         --git_url "https://github.com/heroku/ruby-rails-sample" \
+        --repo_id 0 \
         --sys_group_id 0 \
         --scan_id local_run
 

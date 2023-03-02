@@ -29,7 +29,7 @@ def post_to_core(data, name, args):
         "sysGroupId": args["sys_group_id"],
     }
 
-    params = args | {"name": name}
+    params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
     LOG.info("Posting result (%d bytes) to %s", len(data), url)
     request = Request(url, data=data.encode("utf8"), headers=headers)
@@ -121,6 +121,7 @@ def main():
 
     parser.add_argument("--sys_group_id", type=int, required=True)
     parser.add_argument("--scan_id", type=str, required=True)
+    parser.add_argument("--repo_id", type=str, required=True)
     parser.add_argument("--git_url", type=str, required=True)
 
     args = vars(parser.parse_args())
