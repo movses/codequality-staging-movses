@@ -1,10 +1,12 @@
+import argparse
+import logging as LOG
+import os
 import subprocess
 import sys
-import os
 import tempfile
-import logging as LOG
-from urllib.request import Request, urlopen
 
+from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH
 
@@ -19,21 +21,22 @@ else:
     LOG.basicConfig(level=LOG.INFO)
 
 
-def post_to_core(data, name):
+def post_to_core(data, name, args):
     """Post results back to core."""
-    del name  # unused
-
     headers = {
         "content-type": "application/json",
         "lambdaApiAuth": CORE_LAMBDA_AUTH,
+        "sysGroupId": args["sys_group_id"],
     }
 
-    LOG.info("Posting result to %s %s", CALLBACK_URL, data)
-    request = Request(CALLBACK_URL, data=data.encode("utf8"), headers=headers)
+    params = args | {"name": name}
+    url = CALLBACK_URL + "?" + urlencode(params)
+    LOG.info("Posting result (%d bytes) to %s", len(data), url)
+    request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
         urlopen(request)
     except Exception as e:
-        LOG.warn("Error posting to core %s", e)
+        LOG.warning("Error posting to core %s", e)
 
 
 def subprocess_env():
@@ -56,18 +59,19 @@ def run(command, cwd):
         cwd=cwd,
     )
     if result.stderr:
-        LOG.warn(result.stderr)
+        LOG.info(result.stderr)
 
     return result.stdout
 
 
-def handler(event, context):
-    del context  # unused
+def handler(args):
+    """Main code entry point.
+
+    Keep it lambda compatible."""
+    git_url = args.pop("git_url")
 
     working_dir = tempfile.mkdtemp()
-
-    git_url = event["git"]
-    clone_result = run(
+    run(
         [
             "git",
             "-c",
@@ -85,28 +89,43 @@ def handler(event, context):
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
         cwd=working_dir,
     )
-    post_to_core(bandit_results, "bandit")
+    post_to_core(bandit_results, "bandit", args)
 
     semgrep_results = run(
         [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
         cwd=working_dir,
     )
-    post_to_core(semgrep_results, "semgrep")
+    post_to_core(semgrep_results, "semgrep", args)
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
         cwd=working_dir,
     )
-    post_to_core(gosec_results, "gosec")
+    post_to_core(gosec_results, "gosec", args)
 
     brakeman_results = run(
         ["brakeman", "-f", "sarif"],
         cwd=working_dir,
     )
-    post_to_core(brakeman_results, "brakeman")
+    post_to_core(brakeman_results, "brakeman", args)
 
     return {"status": "OK"}
 
 
+def main():
+    """Batch entry point.
+
+    All the params are from cli arguments
+    """
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--sys_group_id", type=int, required=True)
+    parser.add_argument("--scan_id", type=str, required=True)
+    parser.add_argument("--git_url", type=str, required=True)
+
+    args = vars(parser.parse_args())
+    handler(args)
+
+
 if __name__ == "__main__":
-    handler({"git": "https://github.com/returntocorp/semgrep-flask-demo"}, None)
+    main()
