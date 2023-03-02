@@ -1,0 +1,132 @@
+import argparse
+import logging as LOG
+import os
+import subprocess
+import sys
+import tempfile
+
+from urllib.request import Request, urlopen
+from urllib.parse import urlencode
+
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH
+
+
+TMP = "/tmp"
+
+if LOG.getLogger().hasHandlers():
+    # Lambda environment
+    LOG.getLogger().setLevel(LOG.INFO)
+else:
+    # local run
+    LOG.basicConfig(level=LOG.INFO)
+
+
+def post_to_core(data, name, args):
+    """Post results back to core."""
+    headers = {
+        "content-type": "application/json",
+        "lambdaApiAuth": CORE_LAMBDA_AUTH,
+        "sysGroupId": args["sys_group_id"],
+    }
+
+    params = args | {"source_path": name}
+    url = CALLBACK_URL + "?" + urlencode(params)
+    LOG.info("Posting result (%d bytes) to %s", len(data), url)
+    request = Request(url, data=data.encode("utf8"), headers=headers)
+    try:
+        urlopen(request)
+    except Exception as e:
+        LOG.warning("Error posting to core %s", e)
+
+
+def subprocess_env():
+    env = os.environ.copy()
+    # AWS Lambda import path
+    env["PYTHONPATH"] = env.get("PYTHONPATH", "") + ":/opt/python"
+    env["XDG_CONFIG_HOME"] = TMP + "/"
+    return env
+
+
+def run(command, cwd):
+    """Wrapper around subprocess."""
+    LOG.info(command)
+    result = subprocess.run(
+        command,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=subprocess_env(),
+        cwd=cwd,
+    )
+    if result.stderr:
+        LOG.info(result.stderr)
+
+    return result.stdout
+
+
+def handler(args):
+    """Main code entry point.
+
+    Keep it lambda compatible."""
+    git_url = args.pop("git_url")
+
+    working_dir = tempfile.mkdtemp()
+    run(
+        [
+            "git",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "clone",
+            "--depth",
+            "1",
+            git_url,
+            ".",
+        ],
+        cwd=working_dir,
+    )
+
+    bandit_results = run(
+        [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
+        cwd=working_dir,
+    )
+    post_to_core(bandit_results, "bandit", args)
+
+    semgrep_results = run(
+        [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
+        cwd=working_dir,
+    )
+    post_to_core(semgrep_results, "semgrep", args)
+
+    gosec_results = run(
+        ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
+        cwd=working_dir,
+    )
+    post_to_core(gosec_results, "gosec", args)
+
+    brakeman_results = run(
+        ["brakeman", "-f", "sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(brakeman_results, "brakeman", args)
+
+    return {"status": "OK"}
+
+
+def main():
+    """Batch entry point.
+
+    All the params are from cli arguments
+    """
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--sys_group_id", type=int, required=True)
+    parser.add_argument("--scan_id", type=str, required=True)
+    parser.add_argument("--repo_id", type=str, required=True)
+    parser.add_argument("--git_url", type=str, required=True)
+
+    args = vars(parser.parse_args())
+    handler(args)
+
+
+if __name__ == "__main__":
+    main()

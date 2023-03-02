@@ -1,0 +1,23 @@
+version: 2.1
+
+orbs:
+  aws-ecr: circleci/aws-ecr@8.2.1
+
+workflows:
+  version: 2
+  default_pipeline:
+    jobs:
+      - aws-ecr/build-and-push-image:
+          repo: aikido-security/sast
+          context: aws-creds-staging-lambda
+          filters:
+            branches:
+              only:
+                - staging
+      - aws-ecr/build-and-push-image:
+          repo: aikido-security/sast
+          context: aws-creds-production-lambda
+          filters:
+            branches:
+              only:
+                - production
