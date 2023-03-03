@@ -4,14 +4,13 @@
 
 ### Batch like
 
-    docker run $(docker build -q .) \
+    docker run --env-file .env.sample $(docker build -q .) \
         --git_url "https://github.com/heroku/ruby-rails-sample" \
         --repo_id 0 \
-        --sys_group_id 0 \
+        --sys_group_id 1 \
         --scan_id local_run
 
 ### Lambda wraper
-
 
     docker run -p 9000:8080 $(docker build -q .)
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
