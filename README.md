@@ -26,3 +26,8 @@
     wget -O - -q https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s vX.Y.Z
     
     pip install bandit
+
+
+batch instructions
+
+["--sys_group_id","Ref::sys_group_id","--scan_id","Ref::scan_id","--repo_id","Ref::repo_id","--git_url","Ref::git_url","--langs","Ref::langs"]
