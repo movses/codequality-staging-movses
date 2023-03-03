@@ -123,6 +123,7 @@ def main():
     parser.add_argument("--scan_id", type=str, required=True)
     parser.add_argument("--repo_id", type=str, required=True)
     parser.add_argument("--git_url", type=str, required=True)
+    parser.add_argument("--langs", type=str, required=False, default="")
 
     args = vars(parser.parse_args())
     handler(args)
