@@ -18,7 +18,7 @@ if LOG.getLogger().hasHandlers():
     LOG.getLogger().setLevel(LOG.INFO)
 else:
     # local run
-    LOG.basicConfig(level=LOG.INFO)
+    LOG.basicConfig(level=LOG.DEBUG)
 
 
 def post_to_core(data, name, args):
@@ -84,6 +84,12 @@ def handler(args):
         ],
         cwd=working_dir,
     )
+
+    psalm_results = run(
+        ["php", "/var/lib/psalm.phar", "."],
+        cwd=working_dir,
+    )
+    post_to_core(psalm_results, "psalm", args)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
