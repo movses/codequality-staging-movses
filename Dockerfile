@@ -6,7 +6,6 @@ RUN yum install -y go
 
 # Ruby
 RUN yum install -y amazon-linux-extras
-RUN PYTHON=python2 amazon-linux-extras list
 RUN PYTHON=python2 amazon-linux-extras install ruby2.6
 
 # semgrep 1.10.0 and bandit 1.7.4
@@ -20,6 +19,16 @@ RUN echo $(go env GOPATH)
 # brakeman 5.4.1
 RUN ruby -v
 RUN gem install brakeman -v 5.4.1
+
+# PHP 8.1
+RUN PYTHON=python2 amazon-linux-extras install php8.1
+RUN yum install -y php-dom php-simplexml
+
+# Composer
+COPY --from=composer/composer:2-bin /composer /usr/bin/composer
+
+# PSALM 5.7.7
+RUN curl -fL https://github.com/vimeo/psalm/releases/download/5.7.7/psalm.phar --output /var/lib/psalm.phar
 
 # Copy function code
 COPY src/*.py /app/
