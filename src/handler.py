@@ -68,10 +68,9 @@ def handler(args):
         cwd=working_dir,
     )
 
-    # php plalm --output-format=sarif
-
+    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
     psalm_results = run(
-        ["php", "/var/lib/psalm.phar", "."],
+        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
         cwd=working_dir,
     )
     post_to_core(psalm_results, "psalm", args)
