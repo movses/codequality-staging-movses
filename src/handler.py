@@ -1,6 +1,5 @@
 import argparse
 import logging as LOG
-import os
 import subprocess
 import sys
 import tempfile
@@ -8,17 +7,10 @@ import tempfile
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-from config import CALLBACK_URL, CORE_LAMBDA_AUTH
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
 
 
-TMP = "/tmp"
-
-if LOG.getLogger().hasHandlers():
-    # Lambda environment
-    LOG.getLogger().setLevel(LOG.INFO)
-else:
-    # local run
-    LOG.basicConfig(level=LOG.DEBUG)
+LOG.basicConfig(level=LOG_LEVEL)
 
 
 def post_to_core(data, name, args):
@@ -39,14 +31,6 @@ def post_to_core(data, name, args):
         LOG.warning("Error posting to core %s", e)
 
 
-def subprocess_env():
-    env = os.environ.copy()
-    # AWS Lambda import path
-    env["PYTHONPATH"] = env.get("PYTHONPATH", "") + ":/opt/python"
-    env["XDG_CONFIG_HOME"] = TMP + "/"
-    return env
-
-
 def run(command, cwd):
     """Wrapper around subprocess."""
     LOG.info(command)
@@ -55,7 +39,6 @@ def run(command, cwd):
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        env=subprocess_env(),
         cwd=cwd,
     )
     if result.stderr:
@@ -84,6 +67,8 @@ def handler(args):
         ],
         cwd=working_dir,
     )
+
+    # php plalm --output-format=sarif
 
     psalm_results = run(
         ["php", "/var/lib/psalm.phar", "."],
