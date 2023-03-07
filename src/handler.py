@@ -15,6 +15,10 @@ LOG.basicConfig(level=LOG_LEVEL)
 
 def post_to_core(data, name, args):
     """Post results back to core."""
+    if len(data) == 0:
+        LOG.warning("Skipping empty %s report", name)
+        return
+
     headers = {
         "content-type": "application/json",
         "lambdaApiAuth": CORE_LAMBDA_AUTH,
@@ -68,6 +72,8 @@ def handler(args):
         cwd=working_dir,
     )
 
+    # generate autoload required for PSALM
+    run(["composer", "dump-autoload"], cwd=working_dir)
     run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
     psalm_results = run(
         ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
