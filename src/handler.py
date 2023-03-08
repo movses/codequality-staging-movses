@@ -39,7 +39,8 @@ def extract_spinnet(root, location):
         return
 
     try:
-        return extract_lines(os.path.join(root, file_name), start_line, end_line)
+        full_path = os.path.join(root, file_name)
+        return extract_lines(full_path, start_line, end_line)
     except Exception as e:
         LOG.warning("Can't exctract snippet: %s", e)
         return

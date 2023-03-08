@@ -1,7 +1,7 @@
 import os
 
 
-from handler import extract_spinnet, extract_lines
+from sarif import extract_spinnet, extract_lines
 
 
 def test_extract_lines():
@@ -24,7 +24,7 @@ BRAKEMAN_SAMPLE = {
         {
             "physicalLocation": {
                 "artifactLocation": {
-                    "uri": "test_handler.py",
+                    "uri": "test_sarif.py",
                     "uriBaseId": "%SRCROOT%",
                 },
                 "region": {"startLine": 12},
