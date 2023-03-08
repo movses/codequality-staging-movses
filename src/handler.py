@@ -1,6 +1,5 @@
 import argparse
 import logging as LOG
-import os
 import subprocess
 import sys
 import tempfile
@@ -8,21 +7,20 @@ import tempfile
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-from config import CALLBACK_URL, CORE_LAMBDA_AUTH
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
 
 
-TMP = "/tmp"
-
-if LOG.getLogger().hasHandlers():
-    # Lambda environment
-    LOG.getLogger().setLevel(LOG.INFO)
-else:
-    # local run
-    LOG.basicConfig(level=LOG.INFO)
+LOG.basicConfig(level=LOG_LEVEL)
 
 
 def post_to_core(data, name, args):
     """Post results back to core."""
+    if len(data) == 0:
+        # empty data means SAST tools have not finished succesfully
+        # like missing composer.json etc.
+        LOG.warning("Skipping empty %s report", name)
+        return
+
     headers = {
         "content-type": "application/json",
         "lambdaApiAuth": CORE_LAMBDA_AUTH,
@@ -39,14 +37,6 @@ def post_to_core(data, name, args):
         LOG.warning("Error posting to core %s", e)
 
 
-def subprocess_env():
-    env = os.environ.copy()
-    # AWS Lambda import path
-    env["PYTHONPATH"] = env.get("PYTHONPATH", "") + ":/opt/python"
-    env["XDG_CONFIG_HOME"] = TMP + "/"
-    return env
-
-
 def run(command, cwd):
     """Wrapper around subprocess."""
     LOG.info(command)
@@ -55,7 +45,6 @@ def run(command, cwd):
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        env=subprocess_env(),
         cwd=cwd,
     )
     if result.stderr:
@@ -84,6 +73,17 @@ def handler(args):
         ],
         cwd=working_dir,
     )
+
+    # generate autoload required for PSALM
+    run(["composer", "dump-autoload"], cwd=working_dir)
+    # we recreate psalm config, if it's already in repo
+    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
+    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
+    psalm_results = run(
+        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(psalm_results, "psalm", args)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
@@ -123,7 +123,7 @@ def main():
     parser.add_argument("--scan_id", type=str, required=True)
     parser.add_argument("--repo_id", type=str, required=True)
     parser.add_argument("--git_url", type=str, required=True)
-    parser.add_argument("--langs", type=str, required=True)
+    parser.add_argument("--langs", type=str, required=False, default="")
 
     args = vars(parser.parse_args())
     handler(args)
