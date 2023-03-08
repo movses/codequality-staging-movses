@@ -9,7 +9,10 @@ def test_extract_lines():
 
 
 def test_extract_snippet():
-    assert extract_spinnet("/tmp", BRAKEMAN_SAMPLE["locations"][0]) == " "
+    root = os.path.dirname(__file__)
+    location = BRAKEMAN_SAMPLE["locations"][0]
+
+    assert extract_spinnet(root, location) == "    root = os.path.dirname(__file__)\n"
 
 
 BRAKEMAN_SAMPLE = {
@@ -21,7 +24,7 @@ BRAKEMAN_SAMPLE = {
         {
             "physicalLocation": {
                 "artifactLocation": {
-                    "uri": "config/initializers/secret_token.rb",
+                    "uri": "test_handler.py",
                     "uriBaseId": "%SRCROOT%",
                 },
                 "region": {"startLine": 12},

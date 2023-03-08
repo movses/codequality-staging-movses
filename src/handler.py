@@ -16,11 +16,11 @@ LOG.basicConfig(level=LOG_LEVEL)
 
 def extract_lines(file_name, start_line, end_line):
     """Extract lines from file."""
-    start_line = int(start_line) 
+    start_line = int(start_line)
     end_line = min(int(end_line), start_line)
     lines = open(file_name).readlines()
 
-    return ''.join(lines[start_line - 1: end_line])
+    return "".join(lines[start_line - 1 : end_line])
 
 
 def extract_spinnet(root, location):
@@ -128,7 +128,9 @@ def handler(args):
         cwd=working_dir,
     )
 
-    run_brakeman(args, )
+    run_brakeman(
+        args,
+    )
     run_psalm()
 
     bandit_results = run(
