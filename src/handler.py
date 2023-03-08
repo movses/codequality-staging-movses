@@ -74,6 +74,8 @@ def handler(args):
 
     # generate autoload required for PSALM
     run(["composer", "dump-autoload"], cwd=working_dir)
+    # we remove existing psalm config, if it's there
+    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
     run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
     psalm_results = run(
         ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
