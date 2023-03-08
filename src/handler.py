@@ -73,6 +73,14 @@ def handler(args):
         ],
         cwd=working_dir,
     )
+	
+	
+    brakeman_results = run(
+        ["brakeman", "-f", "sarif", "--force-scan"],
+        cwd=working_dir,
+    )
+    post_to_core(brakeman_results, "brakeman", args)
+
 
     # generate autoload required for PSALM
     run(["composer", "dump-autoload"], cwd=working_dir)
@@ -102,12 +110,6 @@ def handler(args):
         cwd=working_dir,
     )
     post_to_core(gosec_results, "gosec", args)
-
-    brakeman_results = run(
-        ["brakeman", "-f", "sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(brakeman_results, "brakeman", args)
 
     return {"status": "OK"}
 
