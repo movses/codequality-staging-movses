@@ -1,5 +1,9 @@
 # lambda-sast
 
+## PyTest
+
+    python3 -m pytest src/
+
 ## Local run
 
 ### Batch like
