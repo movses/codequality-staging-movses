@@ -16,6 +16,8 @@ LOG.basicConfig(level=LOG_LEVEL)
 def post_to_core(data, name, args):
     """Post results back to core."""
     if len(data) == 0:
+        # empty data means SAST tools have not finished succesfully
+        # like missing composer.json etc.
         LOG.warning("Skipping empty %s report", name)
         return
 
