@@ -3,6 +3,7 @@ import logging as LOG
 import subprocess
 import sys
 import tempfile
+import os
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -11,6 +12,37 @@ from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
 
 
 LOG.basicConfig(level=LOG_LEVEL)
+
+
+def extract_lines(file_name, start_line, end_line):
+    """Extract lines from file."""
+    start_line = int(start_line) 
+    end_line = min(int(end_line), start_line)
+    lines = open(file_name).readlines()
+
+    return ''.join(lines[start_line - 1: end_line])
+
+
+def extract_spinnet(root, location):
+    """Extract spinnet from local file.
+
+    location - dict from SARIF.runs.results.locations"""
+    physical_location = location.get("physicalLocation", {})
+    file_name = physical_location.get("artifactLocation", {}).get("uri")
+
+    region = physical_location.get("region", {})
+    start_line = region.get("startLine")
+    end_line = region.get("endLine", start_line)
+
+    if (not file_name) or (not start_line):
+        # can't find file name or start line
+        return
+
+    try:
+        return extract_lines(os.path.join(root, file_name), start_line, end_line)
+    except Exception as e:
+        LOG.warning("Can't exctract snippet: %s", e)
+        return
 
 
 def post_to_core(data, name, args):
@@ -53,6 +85,28 @@ def run(command, cwd):
     return result.stdout
 
 
+def run_psalm(args, working_dir):
+    # generate autoload required for PSALM
+    run(["composer", "dump-autoload"], cwd=working_dir)
+    # we recreate psalm config, if it's already in repo
+    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
+    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
+
+    psalm_results = run(
+        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(psalm_results, "psalm", args)
+
+
+def run_brakeman(args, working_dir):
+    brakeman_results = run(
+        ["brakeman", "-f", "sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(brakeman_results, "brakeman", args)
+
+
 def handler(args):
     """Main code entry point.
 
@@ -74,16 +128,8 @@ def handler(args):
         cwd=working_dir,
     )
 
-    # generate autoload required for PSALM
-    run(["composer", "dump-autoload"], cwd=working_dir)
-    # we recreate psalm config, if it's already in repo
-    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
-    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
-    psalm_results = run(
-        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(psalm_results, "psalm", args)
+    run_brakeman(args, )
+    run_psalm()
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
@@ -102,12 +148,6 @@ def handler(args):
         cwd=working_dir,
     )
     post_to_core(gosec_results, "gosec", args)
-
-    brakeman_results = run(
-        ["brakeman", "-f", "sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(brakeman_results, "brakeman", args)
 
     return {"status": "OK"}
 
