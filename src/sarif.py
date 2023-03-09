@@ -33,3 +33,25 @@ def extract_spinnet(root, location):
     except Exception as e:
         LOG.warning("Can't exctract snippet: %s", e)
         return
+
+
+def fill_snippets(root, sarif):
+    """Load SARIF file and fill snippets ."""
+    for run_index, run in enumerate(sarif["runs"]):
+        for result_index, result in enumerate(run["results"]):
+            for location_index, location in enumerate(result["locations"]):
+                if (
+                    location.get("physicalLocation", {})
+                    .get("region", {})
+                    .get("snippet")
+                ):
+                    # skip if there is snippet already
+                    continue
+                snippet = extract_spinnet(root, location)
+                if not snippet:
+                    # we can't extract snippet
+                    continue
+                # CAUTION: we modify sarif dict inplace
+                location["physicalLocation"]["region"]["snippet"] = snippet
+
+    return sarif
