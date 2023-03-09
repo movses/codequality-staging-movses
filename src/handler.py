@@ -73,7 +73,7 @@ def run_psalm(args, working_dir):
 
 
 def run_brakeman(args, working_dir):
-    raw_results = run(["brakeman", "-f", "sarif"], cwd=working_dir)
+    raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
     if len(raw_results) == 0:
         LOG.warning("Skipping empty brakeman report")
         return
@@ -109,14 +109,6 @@ def handler(args):
         ],
         cwd=working_dir,
     )
-	
-	
-    brakeman_results = run(
-        ["brakeman", "-f", "sarif", "--force-scan"],
-        cwd=working_dir,
-    )
-    post_to_core(brakeman_results, "brakeman", args)
-
 
     run_brakeman(args, working_dir)
     run_psalm(args, working_dir)
