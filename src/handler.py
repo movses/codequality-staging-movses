@@ -3,16 +3,14 @@ import logging as LOG
 import subprocess
 import sys
 import tempfile
-import os
 import json
-
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-
-from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
 from sarif import fill_snippets
+
 
 LOG.basicConfig(level=LOG_LEVEL)
 
@@ -37,9 +35,16 @@ def post_to_core(data, name, args):
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
-        urlopen(request)
+        response = urlopen(request).read()
+        LOG.info("Core response %s", response)
+
+        response = urlopen(
+            Request(TRIGGER_PROCESSING_URL, data=response, headers=headers), timeout=1
+        ).read()
+        LOG.info("Trigger processing %s", response)
     except Exception as e:
         LOG.warning("Error posting to core %s", e)
+        return
 
 
 def run(command, cwd):
