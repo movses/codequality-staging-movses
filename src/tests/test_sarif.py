@@ -15,7 +15,7 @@ def test_extract_snippet():
     LOCATION = {
         "physicalLocation": {
             "artifactLocation": {"uri": "test_sarif.py"},
-            "region": {"startLine": 15, "endLine":16},
+            "region": {"startLine": 15, "endLine": 16},
         }
     }
 
@@ -48,7 +48,7 @@ SARIF_SAMPLE = {
                         }
                     ],
                     "message": {"text": "Found something."},
-                    "ruleId": "ruby.rails.security.audit.detailed-exceptions.detailed-exceptions",
+                    "ruleId": "ruby.rails.security....",
                 }
             ]
         }
