@@ -1,0 +1,57 @@
+"""Random SARIF helpers."""
+import os
+import logging as LOG
+
+
+def extract_lines(file_name, start_line, end_line):
+    """Extract lines from file."""
+    start_line = int(start_line)
+    end_line = max(int(end_line), start_line)
+    lines = open(file_name).readlines()
+
+    return "".join(lines[start_line - 1 : end_line])
+
+
+def extract_snippet(root, location):
+    """Extract snippet from local file.
+
+    location - dict from SARIF.runs.results.locations"""
+    physical_location = location.get("physicalLocation", {})
+    file_name = physical_location.get("artifactLocation", {}).get("uri")
+
+    region = physical_location.get("region", {})
+    start_line = region.get("startLine")
+    end_line = region.get("endLine", start_line)
+
+    if (not file_name) or (not start_line):
+        # can't find file name or start line
+        return
+
+    try:
+        full_path = os.path.join(root, file_name)
+        return extract_lines(full_path, start_line, end_line)
+    except Exception as e:
+        LOG.warning("Can't exctract snippet: %s", e)
+        return
+
+
+def fill_snippets(root, sarif):
+    """Load SARIF file and fill snippets ."""
+    for run_index, run in enumerate(sarif["runs"]):
+        for result_index, result in enumerate(run["results"]):
+            for location_index, location in enumerate(result["locations"]):
+                if (
+                    location.get("physicalLocation", {})
+                    .get("region", {})
+                    .get("snippet")
+                ):
+                    # skip if there is snippet already
+                    continue
+                snippet = extract_snippet(root, location)
+                if not snippet:
+                    # we can't extract snippet
+                    continue
+                # CAUTION: we modify sarif dict inplace
+                location["physicalLocation"]["region"]["snippet"] = snippet
+
+    return sarif
