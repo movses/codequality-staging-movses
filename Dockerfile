@@ -30,6 +30,9 @@ COPY --from=composer/composer:2-bin /composer /usr/bin/composer
 # PSALM 5.7.7
 RUN curl -fL https://github.com/vimeo/psalm/releases/download/5.7.7/psalm.phar --output /var/lib/psalm.phar
 
+# Bearer v1.0.0
+RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.0.0
+
 # Copy function code
 COPY src/*.py /app/
 
