@@ -109,6 +109,14 @@ def handler(args):
         ],
         cwd=working_dir,
     )
+	
+	
+    brakeman_results = run(
+        ["brakeman", "-f", "sarif", "--force-scan"],
+        cwd=working_dir,
+    )
+    post_to_core(brakeman_results, "brakeman", args)
+
 
     run_brakeman(args, working_dir)
     run_psalm(args, working_dir)
