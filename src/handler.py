@@ -4,46 +4,17 @@ import subprocess
 import sys
 import tempfile
 import os
+import json
+
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
 
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
+from sarif import fill_snippets
 
 LOG.basicConfig(level=LOG_LEVEL)
-
-
-def extract_lines(file_name, start_line, end_line):
-    """Extract lines from file."""
-    start_line = int(start_line)
-    end_line = min(int(end_line), start_line)
-    lines = open(file_name).readlines()
-
-    return "".join(lines[start_line - 1 : end_line])
-
-
-def extract_spinnet(root, location):
-    """Extract spinnet from local file.
-
-    location - dict from SARIF.runs.results.locations"""
-    physical_location = location.get("physicalLocation", {})
-    file_name = physical_location.get("artifactLocation", {}).get("uri")
-
-    region = physical_location.get("region", {})
-    start_line = region.get("startLine")
-    end_line = region.get("endLine", start_line)
-
-    if (not file_name) or (not start_line):
-        # can't find file name or start line
-        return
-
-    try:
-        full_path = os.path.join(root, file_name)
-        return extract_lines(full_path, start_line, end_line)
-    except Exception as e:
-        LOG.warning("Can't exctract snippet: %s", e)
-        return
 
 
 def post_to_core(data, name, args):
@@ -63,6 +34,7 @@ def post_to_core(data, name, args):
     params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
     LOG.info("Posting result (%d bytes) to %s", len(data), url)
+    LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
         urlopen(request)
@@ -101,11 +73,20 @@ def run_psalm(args, working_dir):
 
 
 def run_brakeman(args, working_dir):
-    brakeman_results = run(
-        ["brakeman", "-f", "sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(brakeman_results, "brakeman", args)
+    raw_results = run(["brakeman", "-f", "sarif"], cwd=working_dir)
+    if len(raw_results) == 0:
+        LOG.warning("Skipping empty brakeman report")
+        return
+
+    try:
+        sarif = json.loads(raw_results)
+        # We enrich brakerman with snippets
+        result = json.dumps(fill_snippets(working_dir, sarif), indent=2)
+    except Exception as e:
+        LOG.exception("Error parsing brakeman results as json %s", e)
+        return
+
+    post_to_core(result, "brakeman", args)
 
 
 def handler(args):
@@ -129,10 +110,8 @@ def handler(args):
         cwd=working_dir,
     )
 
-    run_brakeman(
-        args,
-    )
-    run_psalm()
+    run_brakeman(args, working_dir)
+    run_psalm(args, working_dir)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
