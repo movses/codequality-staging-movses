@@ -9,7 +9,8 @@ def extract_lines(file_name, start_line, end_line):
     end_line = max(int(end_line), start_line)
     lines = open(file_name).readlines()
 
-    return "".join(lines[start_line - 1 : end_line])
+    result = "".join(lines[start_line - 1 : end_line])
+    return result.rstrip()  # trim ending whitespace
 
 
 def extract_snippet(root, location):

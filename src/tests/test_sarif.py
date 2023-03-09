@@ -8,7 +8,7 @@ TEST_ROOT = os.path.dirname(__file__)
 
 
 def test_extract_lines():
-    assert extract_lines(__file__, 1, 1) == "import os\n"
+    assert extract_lines(__file__, 1, 1) == "import os"
 
 
 def test_extract_snippet():
@@ -30,7 +30,7 @@ def test_fill_snippets():
     result = sarif["runs"][0]["results"][0]
     assert (
         result["locations"][0]["physicalLocation"]["region"]["snippet"]
-        == "def test_extract_lines():\n"
+        == "def test_extract_lines():"
     )
 
 
