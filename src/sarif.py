@@ -6,14 +6,14 @@ import logging as LOG
 def extract_lines(file_name, start_line, end_line):
     """Extract lines from file."""
     start_line = int(start_line)
-    end_line = min(int(end_line), start_line)
+    end_line = max(int(end_line), start_line)
     lines = open(file_name).readlines()
 
     return "".join(lines[start_line - 1 : end_line])
 
 
-def extract_spinnet(root, location):
-    """Extract spinnet from local file.
+def extract_snippet(root, location):
+    """Extract snippet from local file.
 
     location - dict from SARIF.runs.results.locations"""
     physical_location = location.get("physicalLocation", {})
@@ -47,7 +47,7 @@ def fill_snippets(root, sarif):
                 ):
                     # skip if there is snippet already
                     continue
-                snippet = extract_spinnet(root, location)
+                snippet = extract_snippet(root, location)
                 if not snippet:
                     # we can't extract snippet
                     continue

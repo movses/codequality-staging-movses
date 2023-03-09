@@ -1,7 +1,7 @@
 import os
 
 
-from sarif import extract_spinnet, extract_lines, fill_snippets
+from sarif import extract_snippet, extract_lines, fill_snippets
 
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -15,13 +15,13 @@ def test_extract_snippet():
     LOCATION = {
         "physicalLocation": {
             "artifactLocation": {"uri": "test_sarif.py"},
-            "region": {"startLine": 7},
+            "region": {"startLine": 15, "endLine":16},
         }
     }
 
     assert (
-        extract_spinnet(TEST_ROOT, LOCATION)
-        == "TEST_ROOT = os.path.dirname(__file__)\n"
+        extract_snippet(TEST_ROOT, LOCATION).strip()
+        == """LOCATION = {\n        "physicalLocation": {"""
     )
 
 
