@@ -3,12 +3,16 @@ import logging as LOG
 import subprocess
 import sys
 import tempfile
+import os
+import json
+
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
 
+from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL
+from sarif import fill_snippets
 
 LOG.basicConfig(level=LOG_LEVEL)
 
@@ -30,6 +34,7 @@ def post_to_core(data, name, args):
     params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
     LOG.info("Posting result (%d bytes) to %s", len(data), url)
+    LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
         urlopen(request)
@@ -53,6 +58,37 @@ def run(command, cwd):
     return result.stdout
 
 
+def run_psalm(args, working_dir):
+    # generate autoload required for PSALM
+    run(["composer", "dump-autoload"], cwd=working_dir)
+    # we recreate psalm config, if it's already in repo
+    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
+    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
+
+    psalm_results = run(
+        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(psalm_results, "psalm", args)
+
+
+def run_brakeman(args, working_dir):
+    raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
+    if len(raw_results) == 0:
+        LOG.warning("Skipping empty brakeman report")
+        return
+
+    try:
+        sarif = json.loads(raw_results)
+        # We enrich brakerman with snippets
+        result = json.dumps(fill_snippets(working_dir, sarif), indent=2)
+    except Exception as e:
+        LOG.exception("Error parsing brakeman results as json %s", e)
+        return
+
+    post_to_core(result, "brakeman", args)
+
+
 def handler(args):
     """Main code entry point.
 
@@ -73,25 +109,9 @@ def handler(args):
         ],
         cwd=working_dir,
     )
-	
-	
-    brakeman_results = run(
-        ["brakeman", "-f", "sarif", "--force-scan"],
-        cwd=working_dir,
-    )
-    post_to_core(brakeman_results, "brakeman", args)
 
-
-    # generate autoload required for PSALM
-    run(["composer", "dump-autoload"], cwd=working_dir)
-    # we recreate psalm config, if it's already in repo
-    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
-    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
-    psalm_results = run(
-        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(psalm_results, "psalm", args)
+    run_brakeman(args, working_dir)
+    run_psalm(args, working_dir)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
