@@ -94,6 +94,16 @@ def run_brakeman(args, working_dir):
     post_to_core(result, "brakeman", args)
 
 
+def run_bearer(args, working_dir):
+    bearer_results = run(
+        ["/root/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
+    )
+
+    # TODO map bearer json to sarif
+
+    post_to_core(bearer_results, "bearer", args)
+
+
 def handler(args):
     """Main code entry point.
 
@@ -117,6 +127,7 @@ def handler(args):
 
     run_brakeman(args, working_dir)
     run_psalm(args, working_dir)
+    run_bearer(args, working_dir)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
