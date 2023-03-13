@@ -47,8 +47,11 @@ def post_to_core(data, name, args):
         return
 
 
-def run(command, cwd):
-    """Wrapper around subprocess."""
+def run(command, cwd, check=False):
+    """Wrapper around subprocess.
+
+    If check is true, and the process exits with a non-zero exit code,
+    a CalledProcessError exception will be raised."""
     LOG.info(command)
     result = subprocess.run(
         command,
@@ -56,6 +59,7 @@ def run(command, cwd):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         cwd=cwd,
+        check=check,
     )
     if result.stderr:
         LOG.info(result.stderr)
@@ -114,22 +118,17 @@ def handler(args):
     """Main code entry point.
 
     Keep it lambda compatible."""
-    git_url = args.pop("git_url")
-
     working_dir = tempfile.mkdtemp()
+
+    git_url = args.pop("git_url")
     run(
-        [
-            "git",
-            "-c",
-            "core.hooksPath=/dev/null",
-            "clone",
-            "--depth",
-            "1",
-            git_url,
-            ".",
-        ],
+        "git -c core.hooksPath=/dev/null clone --depth 1".split() + [git_url, "."],
         cwd=working_dir,
+        check=True,
     )
+    # list files in log
+    ls_result = run(["ls"], cwd=working_dir, check=True)
+    LOG.info(ls_result)
 
     run_brakeman(args, working_dir)
     run_psalm(args, working_dir)
