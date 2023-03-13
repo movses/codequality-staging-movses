@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
-from sarif import fill_snippets
+from sarif import fill_snippets, clean_rules
 
 
 LOG.basicConfig(level=LOG_LEVEL)
