@@ -1,7 +1,7 @@
 import os
 
 
-from sarif import extract_snippet, extract_lines, fill_snippets
+from sarif import extract_snippet, extract_lines, fill_snippets, clean_rules
 
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -34,6 +34,11 @@ def test_fill_snippets():
     )
 
 
+def test_clean_rules():
+    sarif = clean_rules(SARIF_SAMPLE)
+    assert sarif["runs"][0]["tool"]["driver"]["rules"] == []
+
+
 SARIF_SAMPLE = {
     "runs": [
         {
@@ -50,7 +55,13 @@ SARIF_SAMPLE = {
                     "message": {"text": "Found something."},
                     "ruleId": "ruby.rails.security....",
                 }
-            ]
+            ],
+            "tool": {
+                "driver": {
+                    "name": "semgrep",
+                    "rules": ["some rules"],
+                }
+            },
         }
     ]
 }
