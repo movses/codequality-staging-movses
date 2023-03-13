@@ -38,9 +38,9 @@ def extract_snippet(root, location):
 
 def fill_snippets(root, sarif):
     """Load SARIF file and fill snippets ."""
-    for run_index, run in enumerate(sarif["runs"]):
-        for result_index, result in enumerate(run["results"]):
-            for location_index, location in enumerate(result["locations"]):
+    for run in sarif["runs"]:
+        for result in run["results"]:
+            for location in result["locations"]:
                 if (
                     location.get("physicalLocation", {})
                     .get("region", {})
@@ -54,5 +54,16 @@ def fill_snippets(root, sarif):
                     continue
                 # CAUTION: we modify sarif dict inplace
                 location["physicalLocation"]["region"]["snippet"] = snippet
+
+    return sarif
+
+
+def clean_rules(sarif):
+    """Clean rules to save space and bandwidth."""
+    for run in sarif["runs"]:
+        if not run.get("tool", {}).get("driver", {}).get("rules"):
+            # can't find rules
+            continue
+        run["tool"]["driver"]["rules"] = []
 
     return sarif

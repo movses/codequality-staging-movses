@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
-from sarif import fill_snippets
+from sarif import fill_snippets, clean_rules
 
 
 LOG.basicConfig(level=LOG_LEVEL)
@@ -94,6 +94,22 @@ def run_brakeman(args, working_dir):
     post_to_core(result, "brakeman", args)
 
 
+def run_semgrep(args, working_dir):
+    raw_results = run(
+        [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
+        cwd=working_dir,
+    )
+    try:
+        sarif = json.loads(raw_results)
+        # We remove rules from semgrep output
+        result = json.dumps(clean_rules(sarif), indent=2)
+    except Exception as e:
+        LOG.exception("Error parsing semgrep results as json %s", e)
+        return
+
+    post_to_core(result, "semgrep", args)
+
+
 def handler(args):
     """Main code entry point.
 
@@ -124,11 +140,7 @@ def handler(args):
     )
     post_to_core(bandit_results, "bandit", args)
 
-    semgrep_results = run(
-        [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
-        cwd=working_dir,
-    )
-    post_to_core(semgrep_results, "semgrep", args)
+    run_semgrep(args, working_dir)
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
