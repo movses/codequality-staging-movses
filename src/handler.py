@@ -121,11 +121,16 @@ def handler(args):
     working_dir = tempfile.mkdtemp()
 
     git_url = args.pop("git_url")
-    run(
-        "git -c core.hooksPath=/dev/null clone --depth 1".split() + [git_url, "."],
-        cwd=working_dir,
-        check=True,
-    )
+    try:
+        run(
+            "git -c core.hooksPath=/dev/null clone --depth 1".split() + [git_url, "."],
+            cwd=working_dir,
+            check=True,
+        )
+    except Exception as e:
+        LOG.exception("Error on git clone %s: %s", e, e.stderr)
+        raise e
+
     # list files in log
     ls_result = run(["ls"], cwd=working_dir, check=True)
     LOG.info(ls_result)
