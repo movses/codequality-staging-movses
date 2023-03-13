@@ -131,10 +131,6 @@ def handler(args):
         LOG.exception("Error on git clone %s: %s", e, e.stderr)
         raise e
 
-    # list files in log
-    ls_result = run(["ls"], cwd=working_dir, check=True)
-    LOG.info(ls_result)
-
     run_brakeman(args, working_dir)
     run_psalm(args, working_dir)
 
