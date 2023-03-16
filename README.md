@@ -9,7 +9,7 @@
 ### Batch like
 
     docker run --env-file .env.sample $(docker build -q .) \
-        --git_url "https://github.com/heroku/ruby-rails-sample" \
+        --git_url "https://github.com/denys-potapov/ruby-rails-sample" \
         --repo_id 0 \
         --sys_group_id 1 \
         --scan_id local_run \

@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import json
+import os
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -114,6 +115,23 @@ def run_semgrep(args, working_dir):
     post_to_core(result, "semgrep", args)
 
 
+def run_checkov(args, working_dir):
+    """Checkov has a bug with selecting oytput file name.
+
+    So we stick to default ."""
+    FILE_NAME = "results.sarif"
+    run(["checkov", "--output", "sarif", "-d", "."], cwd=working_dir)
+
+    result = ""
+    try:
+        result = open(os.path.join(working_dir, FILE_NAME)).read()
+    except Exception as e:
+        LOG.exception("Error reading checkov results %s", e)
+        return
+
+    post_to_core(result, "checkov", args)
+
+
 def handler(args):
     """Main code entry point.
 
@@ -133,6 +151,7 @@ def handler(args):
 
     run_brakeman(args, working_dir)
     run_psalm(args, working_dir)
+    run_checkov(args, working_dir)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
