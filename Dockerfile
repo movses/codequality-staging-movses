@@ -22,7 +22,7 @@ RUN gem install brakeman -v 5.4.1
 
 # PHP 8.1
 RUN PYTHON=python2 amazon-linux-extras install php8.1
-RUN yum install -y php-dom php-simplexml php-mbstring
+RUN yum install -y php-posix php-cli php-dom php-simplexml php-mbstring
 
 # Composer
 COPY --from=composer/composer:2-bin /composer /usr/bin/composer
