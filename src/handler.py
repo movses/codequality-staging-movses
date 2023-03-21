@@ -70,11 +70,10 @@ def run(command, cwd, check=False):
 
 def run_psalm(args, working_dir):
     # generate autoload required for PSALM
-    run(["composer", "dump-autoload"], cwd=working_dir)
+    run(["composer", "dump-autoload", "--no-scripts"], cwd=working_dir)
     # we recreate psalm config, if it's already in repo
     run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
     run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
-
     psalm_results = run(
         ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
         cwd=working_dir,
