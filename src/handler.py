@@ -168,13 +168,14 @@ def handler(args):
     post_to_core(bandit_results, "bandit", args)
 
     run_njsscan(args, working_dir)
-    run_semgrep(args, working_dir)
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
         cwd=working_dir,
     )
     post_to_core(gosec_results, "gosec", args)
+
+    run_semgrep(args, working_dir)
 
     return {"status": "OK"}
 
