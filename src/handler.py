@@ -74,11 +74,18 @@ def run_psalm(args, working_dir):
     # we recreate psalm config, if it's already in repo
     run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
     run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
+
     psalm_results = run(
         ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
         cwd=working_dir,
     )
     post_to_core(psalm_results, "psalm", args)
+
+    psalm_taint_results = run(
+        ["php", "/var/lib/psalm.phar", "--taint-analysis", "--output-format=sarif"],
+        cwd=working_dir,
+    )
+    post_to_core(psalm_taint_results, "psalm_taint", args)
 
 
 def run_brakeman(args, working_dir):
