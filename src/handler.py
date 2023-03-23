@@ -131,6 +131,15 @@ def run_checkov(args, working_dir):
     post_to_core(result, "checkov", args)
 
 
+def run_njsscan(args, working_dir):
+    # --missing-controls enables additional checks
+    results = run(
+        [sys.executable, "-m", "njsscan", "--sarif", "--missing-controls", "."],
+        cwd=working_dir,
+    )
+    post_to_core(results, "njsscan", args)
+
+
 def handler(args):
     """Main code entry point.
 
@@ -158,13 +167,15 @@ def handler(args):
     )
     post_to_core(bandit_results, "bandit", args)
 
-    run_semgrep(args, working_dir)
+    run_njsscan(args, working_dir)
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
         cwd=working_dir,
     )
     post_to_core(gosec_results, "gosec", args)
+
+    run_semgrep(args, working_dir)
 
     return {"status": "OK"}
 
