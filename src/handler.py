@@ -165,7 +165,6 @@ def handler(args):
         raise e
 
     run_brakeman(args, working_dir)
-    run_psalm(args, working_dir)
     run_checkov(args, working_dir)
 
     bandit_results = run(
@@ -183,6 +182,7 @@ def handler(args):
     post_to_core(gosec_results, "gosec", args)
 
     run_semgrep(args, working_dir)
+    run_psalm(args, working_dir)
 
     return {"status": "OK"}
 
