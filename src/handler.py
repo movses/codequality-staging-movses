@@ -114,6 +114,30 @@ def run_semgrep(args, working_dir):
     post_to_core(result, "semgrep", args)
 
 
+CUSTOM_RULES = [
+    # semgrep accepts one file per config flag
+    "--config",
+    "/var/lib/rules/node_error_send.yaml",
+]
+
+
+def run_semgrep_custom(args, working_dir):
+    # run semgrep custom rules
+    raw_results = run(
+        [sys.executable, "-m", "semgrep", "--sarif"] + CUSTOM_RULES + ["."],
+        cwd=working_dir,
+    )
+    try:
+        sarif = json.loads(raw_results)
+        # We remove rules from semgrep output
+        result = json.dumps(clean_rules(sarif), indent=2)
+    except Exception as e:
+        LOG.exception("Error parsing semgrep-custom results as json %s", e)
+        return
+
+    post_to_core(result, "semgrep-custom", args)
+
+
 def run_checkov(args, working_dir):
     """Checkov has a bug with selecting oytput file name.
 
@@ -168,6 +192,7 @@ def handler(args):
     post_to_core(bandit_results, "bandit", args)
 
     run_njsscan(args, working_dir)
+    run_semgrep_custom(args, working_dir)
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
