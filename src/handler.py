@@ -68,26 +68,6 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def run_psalm(args, working_dir):
-    # generate autoload required for PSALM
-    run(["composer", "dump-autoload", "--no-scripts"], cwd=working_dir)
-    # we recreate psalm config, if it's already in repo
-    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
-    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
-
-    psalm_results = run(
-        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(psalm_results, "psalm", args)
-
-    psalm_taint_results = run(
-        ["php", "/var/lib/psalm.phar", "--taint-analysis", "--output-format=sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(psalm_taint_results, "psalm_taint", args)
-
-
 def run_brakeman(args, working_dir):
     raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
     if len(raw_results) == 0:
@@ -210,7 +190,6 @@ def handler(args):
     post_to_core(gosec_results, "gosec", args)
 
     # run_semgrep(args, working_dir)
-    # run_psalm(args, working_dir)
 
     return {"status": "OK"}
 
