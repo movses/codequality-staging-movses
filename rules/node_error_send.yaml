@@ -1,5 +1,5 @@
 rules:
-  - id: node_error_send
+  - id: AIK_node_error_send
     patterns:
       - pattern-either:
         - pattern-inside: catch ($ERR) { ... }
