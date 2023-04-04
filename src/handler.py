@@ -121,17 +121,18 @@ def run_semgrep(args, working_dir):
     post_to_core(result, "semgrep", args)
 
 
-CUSTOM_RULES = [
-    # semgrep accepts one file per config flag
-    "--config",
-    "/var/lib/rules/node_error_send.yaml",
-]
-
-
 def run_semgrep_custom(args, working_dir):
     # run semgrep custom rules
     raw_results = run(
-        [sys.executable, "-m", "semgrep", "--sarif"] + CUSTOM_RULES + ["."],
+        [
+            sys.executable,
+            "-m",
+            "semgrep",
+            "--sarif",
+            "--config",
+            "/var/lib/rules/",
+            ".",
+        ],
         cwd=working_dir,
     )
     try:
