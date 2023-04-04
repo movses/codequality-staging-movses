@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
-from sarif import fill_snippets, clean_rules
+from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
 
 LOG.basicConfig(level=LOG_LEVEL)
@@ -137,7 +137,9 @@ def run_semgrep_custom(args, working_dir):
     try:
         sarif = json.loads(raw_results)
         # We remove rules from semgrep output
-        result = json.dumps(clean_rules(sarif), indent=2)
+        sarif = clean_rules(sarif)
+        sarif = clean_up_rule_id(sarif)
+        result = json.dumps(sarif, indent=2)
     except Exception as e:
         LOG.exception("Error parsing semgrep-custom results as json %s", e)
         return
@@ -206,8 +208,8 @@ def handler(args):
     )
     post_to_core(gosec_results, "gosec", args)
 
-    #run_semgrep(args, working_dir)
-    #run_psalm(args, working_dir)
+    # run_semgrep(args, working_dir)
+    # run_psalm(args, working_dir)
 
     return {"status": "OK"}
 
