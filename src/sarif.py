@@ -67,3 +67,18 @@ def clean_rules(sarif):
         run["tool"]["driver"]["rules"] = []
 
     return sarif
+
+
+AIKIDO_PREFIX = "AIK_"
+
+
+def clean_up_rule_id(sarif):
+    """Remove prefix from AIK_* rules."""
+    for run in sarif["runs"]:
+        for result in run["results"]:
+            rule_id = result.get("ruleId")
+            if AIKIDO_PREFIX in rule_id:
+                # remove everything before prefix
+                result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
+
+    return sarif
