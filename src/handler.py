@@ -206,7 +206,7 @@ def handler(args):
     )
     post_to_core(gosec_results, "gosec", args)
 
-    run_semgrep(args, working_dir)
+    #run_semgrep(args, working_dir)
     run_psalm(args, working_dir)
 
     return {"status": "OK"}
