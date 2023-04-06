@@ -1,5 +1,5 @@
 rules:
-- id: symfony-csrf-protection-disabled
+- id: AIK_symfony-csrf-protection-disabled
   patterns:
   - pattern-either:
     - pattern: $X->createForm($TYPE, $TASK, [..., 'csrf_protection' => false, ...], ...)

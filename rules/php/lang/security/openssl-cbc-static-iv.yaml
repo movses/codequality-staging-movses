@@ -1,5 +1,5 @@
 rules:
-- id: openssl-cbc-static-iv
+- id: AIK_openssl-cbc-static-iv
   patterns:
   - pattern-either:
     - pattern: openssl_encrypt($D, $M, $K, $FLAGS, "...",...);

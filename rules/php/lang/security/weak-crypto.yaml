@@ -1,5 +1,5 @@
 rules:
-- id: weak-crypto
+- id: AIK_weak-crypto
   patterns:
   - pattern: $FUNC(...);
   - metavariable-regex:

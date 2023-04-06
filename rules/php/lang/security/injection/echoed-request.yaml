@@ -1,5 +1,5 @@
 rules:
-- id: echoed-request
+- id: AIK_echoed-request
   mode: taint
   message: >-
     `Echo`ing user input risks cross-site scripting vulnerability.

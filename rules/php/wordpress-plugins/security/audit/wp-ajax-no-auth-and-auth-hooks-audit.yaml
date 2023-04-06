@@ -1,5 +1,5 @@
 rules:
-  - id: wp-ajax-no-auth-and-auth-hooks-audit
+  - id: AIK_wp-ajax-no-auth-and-auth-hooks-audit
     patterns:
       - pattern: add_action($HOOK,...)
       - metavariable-regex:

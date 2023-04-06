@@ -1,5 +1,5 @@
 rules:
-- id: non-literal-header
+- id: AIK_non-literal-header
   patterns:
   - pattern: header(...)
   - pattern-not: header("...",...)

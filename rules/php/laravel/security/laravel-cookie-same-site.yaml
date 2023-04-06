@@ -1,5 +1,5 @@
 rules:
-- id: laravel-cookie-same-site
+- id: AIK_laravel-cookie-same-site
   patterns:
   - pattern: |
       'cookie'

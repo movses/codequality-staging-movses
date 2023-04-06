@@ -1,5 +1,5 @@
 rules:
-- id: file-inclusion
+- id: AIK_file-inclusion
   message: >-
     Detected non-constant file inclusion. This can lead to local file inclusion (LFI) or remote file inclusion
     (RFI) if user input reaches this statement. LFI and RFI could lead to sensitive files being obtained

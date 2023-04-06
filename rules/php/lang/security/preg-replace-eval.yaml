@@ -1,5 +1,5 @@
 rules:
-- id: preg-replace-eval
+- id: AIK_preg-replace-eval
   patterns:
   - pattern: a()
   - pattern: b()

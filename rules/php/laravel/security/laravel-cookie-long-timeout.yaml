@@ -1,5 +1,5 @@
 rules:
-- id: laravel-cookie-long-timeout
+- id: AIK_laravel-cookie-long-timeout
   patterns:
   - pattern: |
       'lifetime'

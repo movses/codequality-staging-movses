@@ -1,5 +1,5 @@
 rules:
-- id: redirect-to-request-uri
+- id: AIK_redirect-to-request-uri
   patterns:
   - pattern-either:
     - pattern: |

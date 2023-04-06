@@ -1,5 +1,5 @@
 rules:
-- id: doctrine-dbal-dangerous-query
+- id: AIK_doctrine-dbal-dangerous-query
   languages:
   - php
   message: Detected string concatenation with a non-literal variable in a Doctrine DBAL query method.

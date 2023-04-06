@@ -1,5 +1,5 @@
 rules:
-- id: extract-user-data
+- id: AIK_extract-user-data
   mode: taint
   pattern-sources:
   - pattern-either:

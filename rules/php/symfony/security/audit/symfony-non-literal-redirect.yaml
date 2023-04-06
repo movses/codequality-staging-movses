@@ -1,5 +1,5 @@
 rules:
-- id: symfony-non-literal-redirect
+- id: AIK_symfony-non-literal-redirect
   patterns:
   - pattern: $this->redirect(...)
   - pattern-not: $this->redirect("...")

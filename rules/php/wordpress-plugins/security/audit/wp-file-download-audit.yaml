@@ -1,5 +1,5 @@
 rules:
-  - id: wp-file-download-audit
+  - id: AIK_wp-file-download-audit
     patterns:
       - pattern-either:
           - pattern: file(...)

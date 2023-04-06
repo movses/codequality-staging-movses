@@ -1,5 +1,5 @@
 rules:
-- id: mb-ereg-replace-eval
+- id: AIK_mb-ereg-replace-eval
   patterns:
   - pattern: mb_ereg_replace($PATTERN, $REPL, $STR, $OPTIONS);
   - pattern-not: mb_ereg_replace($PATTERN, $REPL, $STR, "...");

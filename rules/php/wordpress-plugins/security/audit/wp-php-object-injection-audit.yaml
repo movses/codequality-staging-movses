@@ -1,5 +1,5 @@
 rules:
-  - id: wp-php-object-injection-audit
+  - id: AIK_wp-php-object-injection-audit
     patterns:
       - pattern-either:
           - pattern: unserialize(...)

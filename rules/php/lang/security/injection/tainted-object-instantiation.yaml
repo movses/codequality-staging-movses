@@ -1,5 +1,5 @@
 rules:
-- id: tainted-object-instantiation
+- id: AIK_tainted-object-instantiation
   languages:
   - php
   severity: WARNING

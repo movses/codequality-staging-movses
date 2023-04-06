@@ -1,5 +1,5 @@
 rules:
-- id: phpinfo-use
+- id: AIK_phpinfo-use
   pattern: phpinfo(...);
   message: >-
     The 'phpinfo' function may reveal sensitive information about your environment.

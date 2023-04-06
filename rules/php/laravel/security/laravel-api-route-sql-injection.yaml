@@ -1,5 +1,5 @@
 rules:
-- id: laravel-api-route-sql-injection
+- id: AIK_laravel-api-route-sql-injection
   mode: taint
   pattern-sources:
   - patterns:

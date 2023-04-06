@@ -1,5 +1,5 @@
 rules:
-- id: assert-use-audit
+- id: AIK_assert-use-audit
   patterns:
   - pattern: assert($ASSERT, ...);
   - pattern-not: assert("...", ...);

@@ -1,5 +1,5 @@
 rules:
-  - id: wp-csrf-audit
+  - id: AIK_wp-csrf-audit
     pattern: check_ajax_referer(...,...,false)
     message: >-
       Passing false or 0 as the third argument to this function will not

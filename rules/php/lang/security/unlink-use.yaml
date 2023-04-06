@@ -1,5 +1,5 @@
 rules:
-- id: unlink-use
+- id: AIK_unlink-use
   patterns:
   - pattern: unlink(...)
   - pattern-not: unlink("...",...)

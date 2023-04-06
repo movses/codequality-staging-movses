@@ -1,5 +1,5 @@
 rules:
-- id: laravel-cookie-secure-set
+- id: AIK_laravel-cookie-secure-set
   patterns:
   - pattern: |
       'cookie'
