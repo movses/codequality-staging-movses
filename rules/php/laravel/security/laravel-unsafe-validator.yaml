@@ -1,5 +1,5 @@
 rules:
-- id: laravel-unsafe-validator
+- id: AIK_laravel-unsafe-validator
   mode: taint
   pattern-sources:
   - patterns:

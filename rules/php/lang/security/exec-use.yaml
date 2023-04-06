@@ -1,5 +1,5 @@
 rules:
-- id: exec-use
+- id: AIK_exec-use
   patterns:
   - pattern: $FUNC(...);
   - pattern-not: $FUNC('...', ...);

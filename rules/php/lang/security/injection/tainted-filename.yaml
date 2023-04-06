@@ -1,5 +1,5 @@
 rules:
-- id: tainted-filename
+- id: AIK_tainted-filename
   severity: WARNING
   message: >-
     File name based on user input risks server-side request forgery.

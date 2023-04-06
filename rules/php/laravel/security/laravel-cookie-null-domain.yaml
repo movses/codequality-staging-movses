@@ -1,5 +1,5 @@
 rules:
-- id: laravel-cookie-null-domain
+- id: AIK_laravel-cookie-null-domain
   patterns:
   - pattern: |
       'cookie'

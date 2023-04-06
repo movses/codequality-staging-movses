@@ -1,5 +1,5 @@
 rules:
-- id: symfony-permissive-cors
+- id: AIK_symfony-permissive-cors
   patterns:
   - pattern-inside: |
       use Symfony\Component\HttpFoundation\Response;

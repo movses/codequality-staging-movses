@@ -1,5 +1,5 @@
 rules:
-  - id: wp-open-redirect-audit
+  - id: AIK_wp-open-redirect-audit
     pattern: wp_redirect(...)
     message: >-
       This function can be used to redirect to user supplied URLs. If user

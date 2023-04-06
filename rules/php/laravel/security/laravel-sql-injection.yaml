@@ -1,5 +1,5 @@
 rules:
-- id: laravel-sql-injection
+- id: AIK_laravel-sql-injection
   metadata:
     owasp:
     - A01:2017 - Injection

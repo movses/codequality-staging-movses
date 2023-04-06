@@ -1,5 +1,5 @@
 rules:
-- id: assert-use
+- id: AIK_assert-use
   mode: taint
   pattern-sources:
   - pattern-either:

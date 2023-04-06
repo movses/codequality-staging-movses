@@ -1,5 +1,5 @@
 rules:
-  - id: wp-file-manipulation-audit
+  - id: AIK_wp-file-manipulation-audit
     patterns:
       - pattern-either:
           - pattern: unlink(...)

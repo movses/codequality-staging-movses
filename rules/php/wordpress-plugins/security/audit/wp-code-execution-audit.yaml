@@ -1,5 +1,5 @@
 rules:
-  - id: wp-code-execution-audit
+  - id: AIK_wp-code-execution-audit
     patterns:
       - pattern-either:
           - pattern: eval(...)

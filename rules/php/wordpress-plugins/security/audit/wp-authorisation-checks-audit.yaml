@@ -1,5 +1,5 @@
 rules:
-  - id: wp-authorisation-checks-audit
+  - id: AIK_wp-authorisation-checks-audit
     patterns:
       - pattern: $FUNCTION(...)
       - metavariable-regex:

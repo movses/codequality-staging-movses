@@ -1,5 +1,5 @@
 rules:
-- id: md5-loose-equality
+- id: AIK_md5-loose-equality
   patterns:
   - pattern-either:
     - pattern: $X == $FUNC(...)

@@ -1,5 +1,5 @@
 rules:
-- id: doctrine-orm-dangerous-query
+- id: AIK_doctrine-orm-dangerous-query
   languages:
   - php
   message: >-

@@ -1,5 +1,5 @@
 rules:
-- id: curl-ssl-verifypeer-off
+- id: AIK_curl-ssl-verifypeer-off
   patterns:
   - pattern-either:
     - pattern: |

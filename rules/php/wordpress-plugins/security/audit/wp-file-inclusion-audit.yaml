@@ -1,5 +1,5 @@
 rules:
-  - id: wp-file-inclusion-audit
+  - id: AIK_wp-file-inclusion-audit
     patterns:
       - pattern-either:
           - pattern: include(...)

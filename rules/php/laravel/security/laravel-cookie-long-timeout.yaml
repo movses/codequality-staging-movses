@@ -1,5 +1,5 @@
 rules:
-- id: laravel-cookie-long-timeout
+- id: AIK_laravel-cookie-long-timeout
   patterns:
   - pattern: |
       'lifetime'
@@ -17,12 +17,12 @@ rules:
       ];
   - metavariable-comparison:
       metavariable: $TIME
-      comparison: $TIME > 30
+      comparison: $TIME > 1500
   paths:
     include:
     - '*session.php'
   message: >-
-    Found a configuration file where the lifetime attribute is over 30 minutes.
+    Found a configuration file where the lifetime attribute is over 1500 minutes.
   languages:
   - php
   severity: ERROR

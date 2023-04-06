@@ -1,5 +1,5 @@
 rules:
-- id: unserialize-use
+- id: AIK_unserialize-use
   patterns:
   - pattern: unserialize(...)
   - pattern-not: unserialize("...",...)

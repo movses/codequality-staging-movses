@@ -1,5 +1,5 @@
 rules:
-- id: ftp-use
+- id: AIK_ftp-use
   patterns:
   - pattern: $FUNC(...);
   - metavariable-regex:

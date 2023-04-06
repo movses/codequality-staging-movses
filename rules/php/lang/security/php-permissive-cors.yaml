@@ -1,5 +1,5 @@
 rules:
-- id: php-permissive-cors
+- id: AIK_php-permissive-cors
   patterns:
   - pattern: header($VALUE,...)
   - pattern-either:

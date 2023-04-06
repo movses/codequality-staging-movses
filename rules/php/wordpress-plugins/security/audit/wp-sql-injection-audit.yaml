@@ -1,5 +1,5 @@
 rules:
-  - id: wp-sql-injection-audit
+  - id: AIK_wp-sql-injection-audit
     patterns:
       - pattern-either:
           - pattern: $wpdb->query(...)

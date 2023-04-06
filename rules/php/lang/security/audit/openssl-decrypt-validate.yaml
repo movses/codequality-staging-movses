@@ -1,5 +1,5 @@
 rules:
-- id: openssl-decrypt-validate
+- id: AIK_openssl-decrypt-validate
   patterns:
   - pattern: openssl_decrypt(...);
   - pattern-not-inside: |

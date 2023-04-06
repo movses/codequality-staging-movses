@@ -1,5 +1,5 @@
 rules:
-- id: eval-use
+- id: AIK_eval-use
   patterns:
   - pattern: eval(...);
   - pattern-not: eval('...');

@@ -1,5 +1,5 @@
 rules:
-- id: tainted-url-host
+- id: AIK_tainted-url-host
   languages:
   - php
   severity: WARNING

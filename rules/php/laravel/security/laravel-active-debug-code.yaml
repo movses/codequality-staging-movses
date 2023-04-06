@@ -1,5 +1,5 @@
 rules:
-- id: laravel-active-debug-code
+- id: AIK_laravel-active-debug-code
   patterns:
   - pattern-either:
     - pattern: |

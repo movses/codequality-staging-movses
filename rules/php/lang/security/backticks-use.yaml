@@ -1,5 +1,5 @@
 rules:
-- id: backticks-use
+- id: AIK_backticks-use
   pattern: '`...`;'
   message: >-
     Backticks use may lead to command injection vulnerabilities.

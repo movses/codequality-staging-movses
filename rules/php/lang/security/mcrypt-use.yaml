@@ -1,5 +1,5 @@
 rules:
-- id: mcrypt-use
+- id: AIK_mcrypt-use
   patterns:
   - pattern: $FUNC(...);
   - metavariable-regex:
