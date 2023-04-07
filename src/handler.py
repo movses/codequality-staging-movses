@@ -106,8 +106,18 @@ def run_bearer(args, working_dir):
         ["/root/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
     )
 
+	
+	
+    try:
+        sarif = json.loads(bearer_results)
     # TODO map bearer json to sarif
-
+		
+    except Exception as e:
+        LOG.info(bearer_results)
+        LOG.exception("Error parsing bearer results as json %s", e)
+        return
+    
+    
     post_to_core(bearer_results, "bearer", args)
 	
 
