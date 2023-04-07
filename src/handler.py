@@ -199,7 +199,7 @@ def handler(args):
     )
     post_to_core(gosec_results, "gosec", args)
 
-	run_bearer(args, working_dir)
+    run_bearer(args, working_dir)
 	
     # run_semgrep(args, working_dir)
 
