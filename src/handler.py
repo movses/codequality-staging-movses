@@ -101,6 +101,16 @@ def run_semgrep(args, working_dir):
     post_to_core(result, "semgrep", args)
 
 
+def run_bearer(args, working_dir):
+    bearer_results = run(
+        ["/root/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
+    )
+
+    # TODO map bearer json to sarif
+
+    post_to_core(bearer_results, "bearer", args)
+	
+
 def run_semgrep_custom(args, working_dir):
     # run semgrep custom rules
     raw_results = run(
@@ -189,6 +199,8 @@ def handler(args):
     )
     post_to_core(gosec_results, "gosec", args)
 
+	run_bearer(args, working_dir)
+	
     # run_semgrep(args, working_dir)
 
     return {"status": "OK"}
