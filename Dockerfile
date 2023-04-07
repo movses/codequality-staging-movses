@@ -23,6 +23,9 @@ RUN gem install brakeman -v 5.4.1
 # Custom semgrep rules
 COPY rules/ /var/lib/rules/
 
+# Bearer v1.0.0
+RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.2.0
+
 # Copy function code
 COPY src/*.py /app/
 
