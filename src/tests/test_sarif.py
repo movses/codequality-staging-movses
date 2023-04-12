@@ -20,14 +20,14 @@ def test_extract_lines():
 def test_extract_snippet():
     LOCATION = {
         "physicalLocation": {
-            "artifactLocation": {"uri": "test_sarif.py"},
-            "region": {"startLine": 15, "endLine": 16},
+            "artifactLocation": {"uri": "_snippet.py"},
+            "region": {"startLine": 4, "endLine": 5},
         }
     }
 
     assert (
         extract_snippet(TEST_ROOT, LOCATION).strip()
-        == """LOCATION = {\n        "physicalLocation": {"""
+        == """def line4():\n    pass"""
     )
 
 
@@ -36,7 +36,7 @@ def test_fill_snippets():
     result = sarif["runs"][0]["results"][0]
     assert (
         result["locations"][0]["physicalLocation"]["region"]["snippet"]
-        == "def test_extract_lines():"
+        == "def line8():"
     )
 
 
@@ -58,8 +58,8 @@ SARIF_SAMPLE = {
                     "locations": [
                         {
                             "physicalLocation": {
-                                "artifactLocation": {"uri": "test_sarif.py"},
-                                "region": {"startLine": 10},
+                                "artifactLocation": {"uri": "_snippet.py"},
+                                "region": {"startLine": 8},
                             }
                         }
                     ],
