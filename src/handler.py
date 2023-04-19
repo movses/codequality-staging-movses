@@ -228,6 +228,7 @@ def main():
     parser.add_argument("--repo_id", type=str, required=True)
     parser.add_argument("--git_url", type=str, required=True)
     parser.add_argument("--langs", type=str, required=False, default="")
+    parser.add_argument("--end_commit_id", type=str, required=False)
 
     args = vars(parser.parse_args())
     handler(args)
