@@ -106,10 +106,20 @@ def run_bearer(args, working_dir):
         ["/root/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
     )
 
-    # TODO map bearer json to sarif
-
-    post_to_core(bearer_results, "bearer", args)
 	
+	
+    try:
+        sarif = json.loads(bearer_results)
+    # TODO map bearer json to sarif
+		
+    except Exception as e:
+        LOG.info(bearer_results)
+        LOG.exception("Error parsing bearer results as json %s", e)
+        return
+    
+    
+    post_to_core(bearer_results, "bearer", args)
+
 
 def run_semgrep_custom(args, working_dir):
     # run semgrep custom rules
@@ -200,7 +210,7 @@ def handler(args):
     post_to_core(gosec_results, "gosec", args)
 
     run_bearer(args, working_dir)
-	
+
     # run_semgrep(args, working_dir)
 
     return {"status": "OK"}
@@ -218,6 +228,7 @@ def main():
     parser.add_argument("--repo_id", type=str, required=True)
     parser.add_argument("--git_url", type=str, required=True)
     parser.add_argument("--langs", type=str, required=False, default="")
+    parser.add_argument("--end_commit_id", type=str, required=False)
 
     args = vars(parser.parse_args())
     handler(args)
