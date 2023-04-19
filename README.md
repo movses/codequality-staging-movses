@@ -19,4 +19,4 @@
 
 Params:
 
-    ["--sys_group_id","Ref::sys_group_id","--scan_id","Ref::scan_id","--repo_id","Ref::repo_id","--git_url","Ref::git_url","--langs","Ref::langs"]
+    ["--sys_group_id","Ref::sys_group_id","--scan_id","Ref::scan_id","--repo_id","Ref::repo_id","--git_url","Ref::git_url","--langs","Ref::langs","--end_commit_id","Ref::end_commit_id"]
