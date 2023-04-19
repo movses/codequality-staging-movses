@@ -46,19 +46,19 @@ rules:
           sprintf($SQLSTR, ...)
       - metavariable-regex:
           metavariable: $SQLSTR
-          regex: .*\b(?i)(select|delete|insert|create|update|alter|drop)\b.*
+          regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
     - patterns:
       - pattern: |
           "...{$EXPR}..."
       - pattern-regex: |
-          .*\b(?i)(select|delete|insert|create|update|alter|drop)\b.*
+          .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
     - patterns:
       - pattern: |
           "...$EXPR..."
       - pattern-regex: |
-          .*\b(?i)(select|delete|insert|create|update|alter|drop)\b.*
+          .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
     - patterns:
       - pattern: |
           "...".$EXPR
       - pattern-regex: |
-          .*\b(?i)(select|delete|insert|create|update|alter|drop)\b.*
+          .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
