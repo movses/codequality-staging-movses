@@ -9,11 +9,17 @@ import os
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
+from scm import get_scm_repo
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
 from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
 
-LOG.basicConfig(level=LOG_LEVEL)
+if LOG.getLogger().hasHandlers():
+    # Lambda environment
+    LOG.getLogger().setLevel(LOG.INFO)
+else:
+    # local run
+    LOG.basicConfig(level=LOG.DEBUG)
 
 
 def post_to_core(data, name, args):
@@ -179,16 +185,9 @@ def handler(event, context):
 
     working_dir = tempfile.mkdtemp()
 
-    git_url = event["git_url"]
-    try:
-        run(
-            "git -c core.hooksPath=/dev/null clone --depth 1".split() + [git_url, "."],
-            cwd=working_dir,
-            check=True,
-        )
-    except Exception as e:
-        LOG.exception("Error on git clone %s: %s", e, e.stderr)
-        raise e
+    zipFolder = get_scm_repo(event.get("scm_type"), event)
+
+    zipFolder.extract_all_to(working_dir)
 
     run_brakeman(event, working_dir)
     run_checkov(event, working_dir)
