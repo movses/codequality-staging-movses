@@ -197,7 +197,7 @@ def main():
     args = vars(parser.parse_args())
 
     progress_tracker = ProgressTracker(
-        sys_group_id=args["sys_group_id"], repository_id=args["repository_id"]
+        sys_group_id=args["sys_group_id"], repository_id=args["repo_id"]
     )
 
     try:
