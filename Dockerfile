@@ -27,8 +27,7 @@ COPY rules/ /var/lib/rules/
 RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.2.0
 
 # Copy function code
-COPY src/*.py /app/
+COPY src/*.py ${LAMBDA_TASK_ROOT}/
 
-WORKDIR /app
-
-ENTRYPOINT ["python", "handler.py"]
+# Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
+CMD [ "handler.handler" ]

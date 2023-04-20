@@ -174,13 +174,12 @@ def run_njsscan(args, working_dir):
     post_to_core(results, "njsscan", args)
 
 
-def handler(args):
-    """Main code entry point.
+def handler(event, context):
+    del context  # unused
 
-    Keep it lambda compatible."""
     working_dir = tempfile.mkdtemp()
 
-    git_url = args.pop("git_url")
+    git_url = event["git_url"]
     try:
         run(
             "git -c core.hooksPath=/dev/null clone --depth 1".split() + [git_url, "."],
@@ -191,48 +190,28 @@ def handler(args):
         LOG.exception("Error on git clone %s: %s", e, e.stderr)
         raise e
 
-    run_brakeman(args, working_dir)
-    run_checkov(args, working_dir)
+    run_brakeman(event, working_dir)
+    run_checkov(event, working_dir)
 
     bandit_results = run(
         [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
         cwd=working_dir,
     )
-    post_to_core(bandit_results, "bandit", args)
+    post_to_core(bandit_results, "bandit", event)
 
-    run_njsscan(args, working_dir)
-    run_semgrep_custom(args, working_dir)
+    run_njsscan(event, working_dir)
+    run_semgrep_custom(event, working_dir)
 
     gosec_results = run(
         ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
         cwd=working_dir,
     )
-    post_to_core(gosec_results, "gosec", args)
+    post_to_core(gosec_results, "gosec", event)
 
-    run_bearer(args, working_dir)
+    run_bearer(event, working_dir)
 
-    # run_semgrep(args, working_dir)
+    # run_semgrep(event, working_dir)
 
     return {"status": "OK"}
 
 
-def main():
-    """Batch entry point.
-
-    All the params are from cli arguments
-    """
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument("--sys_group_id", type=int, required=True)
-    parser.add_argument("--scan_id", type=str, required=True)
-    parser.add_argument("--repo_id", type=str, required=True)
-    parser.add_argument("--git_url", type=str, required=True)
-    parser.add_argument("--langs", type=str, required=False, default="")
-    parser.add_argument("--end_commit_id", type=str, required=False)
-
-    args = vars(parser.parse_args())
-    handler(args)
-
-
-if __name__ == "__main__":
-    main()
