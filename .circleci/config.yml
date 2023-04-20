@@ -1,23 +1,98 @@
 version: 2.1
 
-orbs:
-  aws-ecr: circleci/aws-ecr@8.2.1
+aliases:
+    - &base_image
+      - image: cimg/base:2021.07
+    - &restore_source
+      restore_cache:
+          name: Restore source code
+          keys:
+              - sourcecode-{{ .Revision }}
 
+orbs:
+    aws-cli: circleci/aws-cli@3.1.3
+
+jobs:
+    # shallow clone for speed
+    # so not using the convenience provided `checkout` command
+    # may be replaced by an open-source 'orb'
+    # https://circleci.com/docs/2.0/orb-intro/
+    # https://support.circleci.com/hc/en-us/articles/360045096514-Shallow-Repository-Cloning
+    checkout_code:
+        docker: *base_image
+        resource_class: medium
+        steps:
+            # https://serverfault.com/a/701637
+            # Using ssh based clone but to work around manual RSA key fingerprint check
+            - run: mkdir -p ~/.ssh && ssh-keyscan -H github.com >> ~/.ssh/known_hosts
+            - run: git clone --depth 1 "$CIRCLE_REPOSITORY_URL" --branch "$CIRCLE_BRANCH" .
+            - save_cache:
+                  key: sourcecode-{{ .Revision }}
+                  paths:
+                      - .
+    deploy_staging:
+        docker: *base_image
+        resource_class: small
+        circleci_ip_ranges: false # this should be set to TRUE
+        steps:
+            - *restore_source
+            - setup_remote_docker
+            - run: docker build --platform=linux/amd64 -t aikido-security/sast .
+            - run: docker tag aikido-security/sast:latest 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+            - aws-cli/install
+            - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 947098647156.dkr.ecr.eu-west-1.amazonaws.com
+            - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+            - save_cache:
+                  key: node-infra-v1-{{ checksum "package-lock.json" }}
+                  paths:
+                      - node_modules
+                      # npm ci does not use existing node_modules
+                      # uses cache from ~/.npm
+                      # will never write to package.json or package-lock.json
+                      # https://docs.npmjs.com/cli/v7/commands/npm-ci
+                      - ~/.npm
+            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+    deploy_production:
+        docker: *base_image
+        resource_class: small
+        circleci_ip_ranges: false # this should be set to TRUE
+        steps:
+            - *restore_source
+            - setup_remote_docker
+            - run: docker build --platform=linux/amd64 -t aikido-security/sast .
+            - run: docker tag aikido-security/sast:latest 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+            - aws-cli/install
+            - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 881830977366.dkr.ecr.eu-west-1.amazonaws.com
+            - run: docker push 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
 workflows:
-  version: 2
-  default_pipeline:
-    jobs:
-      - aws-ecr/build-and-push-image:
-          repo: aikido-security/sast
-          context: aws-creds-staging-lambda
-          filters:
-            branches:
-              only:
-                - staging
-      - aws-ecr/build-and-push-image:
-          repo: aikido-security/sast
-          context: aws-creds-production-lambda
-          filters:
-            branches:
-              only:
-                - production
+    version: 2
+    default_pipeline:
+        jobs:
+            - checkout_code
+            # ONLY DEPLOY TO STAGING ON `staging` branch
+            ############################################
+            - deploy_staging:
+                  # this sets AWS access key+secret context,
+                  # can be used circleci project-wide
+                  # override when needed
+                  context: aws-creds-staging-lambda
+                  filters:
+                      branches:
+                          only:
+                              - staging
+                  requires:
+                      - checkout_code
+            # ONLY DEPLOY TO STAGING ON `production` branch
+            ############################################
+            - deploy_production:
+                  # this sets AWS access key+secret context,
+                  # can be used circleci project-wide
+                  # override when needed
+                  context: aws-creds-production-lambda
+                  filters:
+                      branches:
+                          only:
+                              - production
+                  requires:
+                      - checkout_code
