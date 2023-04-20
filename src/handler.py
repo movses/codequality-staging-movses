@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
 from sarif import fill_snippets, clean_rules
 
+from progress import ProgressTracker
 
 LOG.basicConfig(level=LOG_LEVEL)
 
@@ -194,7 +195,14 @@ def main():
     parser.add_argument("--langs", type=str, required=False, default="")
 
     args = vars(parser.parse_args())
-    handler(args)
+    
+    progress_tracker = ProgressTracker(sys_group_id=args['sys_group_id'], repository_id=args['repository_id']);
+    
+    try:
+        handler(args)
+    except Exception as error:
+        progress_tracker.send_failure_event()
+        raise error
 
 
 if __name__ == "__main__":
