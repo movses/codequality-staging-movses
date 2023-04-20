@@ -21,6 +21,16 @@ else:
     # local run
     LOG.basicConfig(level=LOG.DEBUG)
 
+def payload_from_event(event):
+    """Get payload from event (sns or raw)."""
+    records = event.get("Records")
+    if records:
+        if len(records) > 1:
+            raise NotImplementedError("Wrong amount of records in one event")
+
+        return json.loads(records[0]["body"])
+
+    return event
 
 def post_to_core(data, name, args):
     """Post results back to core."""
@@ -180,8 +190,9 @@ def run_njsscan(args, working_dir):
     post_to_core(results, "njsscan", args)
 
 
-def handler(event, context):
+def handler(raw_event_data, context):
     del context  # unused
+    event = payload_from_event(raw_event_data)
 
     working_dir = tempfile.mkdtemp()
 
