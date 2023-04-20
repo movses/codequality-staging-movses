@@ -195,9 +195,11 @@ def main():
     parser.add_argument("--langs", type=str, required=False, default="")
 
     args = vars(parser.parse_args())
-    
-    progress_tracker = ProgressTracker(sys_group_id=args['sys_group_id'], repository_id=args['repository_id']);
-    
+
+    progress_tracker = ProgressTracker(
+        sys_group_id=args["sys_group_id"], repository_id=args["repository_id"]
+    )
+
     try:
         handler(args)
     except Exception as error:

@@ -10,6 +10,6 @@ CORE_LAMBDA_AUTH = os.environ.get("CORE_LAMBDA_AUTH", "")
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 
-PUSHER_APP_KEY=os.environ.get("PUSHER_APP_KEY", "edbbb5ffe60726a756b9")
-PUSHER_APP_SECRET=os.environ.get("PUSHER_APP_SECRET", "")
-PUSHER_APP_ID=os.environ.get("PUSHER_APP_ID", "1522044")
+PUSHER_APP_KEY = os.environ.get("PUSHER_APP_KEY", "edbbb5ffe60726a756b9")
+PUSHER_APP_SECRET = os.environ.get("PUSHER_APP_SECRET", "")
+PUSHER_APP_ID = os.environ.get("PUSHER_APP_ID", "1522044")
