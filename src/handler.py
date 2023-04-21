@@ -215,7 +215,7 @@ def handler(raw_event_data, context):
         run_semgrep_custom(event, working_dir)
 
         gosec_results = run(
-            ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
+            ["/tmp/go/bin/gosec", "-fmt=sarif", "./..."],
             cwd=working_dir,
         )
         post_to_core(gosec_results, "gosec", event)

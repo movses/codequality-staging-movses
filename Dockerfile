@@ -13,8 +13,7 @@ COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
 # gosec 2.15.0
-RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.15.0
-RUN echo $(go env GOPATH)
+RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /tmp/go/bin v2.15.0
 
 # brakeman 5.4.1
 RUN ruby -v
