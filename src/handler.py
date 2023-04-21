@@ -5,6 +5,7 @@ import sys
 import tempfile
 import json
 import os
+import shutil
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -194,6 +195,14 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
 
+    try:
+        start_scanns(event)
+    finally:
+        clear_tmp_folder()
+
+    return {"status": "OK"}
+
+def start_scanns(event):
     with tempfile.TemporaryDirectory(None, None, '/tmp') as working_dir:
 
         LOG.info("Working dir %s", working_dir)
@@ -224,6 +233,16 @@ def handler(raw_event_data, context):
 
         # run_semgrep(event, working_dir)
 
-    return {"status": "OK"}
 
-
+def clear_tmp_folder():
+    LOG.info("Clearing tmp folder")
+    for filename in os.listdir('/tmp'):
+        file_path = os.path.join('/tmp', filename)
+        try:
+            if os.path.isfile(file_path) or os.path.islink(file_path):
+                os.unlink(file_path)
+            elif os.path.isdir(file_path):
+                shutil.rmtree(file_path)
+        except Exception as e:
+            print('Failed to delete %s. Reason: %s' % (file_path, e))
+    LOG.info("Clearing tmp folder DONE")
