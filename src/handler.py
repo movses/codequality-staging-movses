@@ -119,7 +119,7 @@ def run_semgrep(args, working_dir):
 
 def run_bearer(args, working_dir):
     bearer_results = run(
-        ["/root/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
+        ["/home/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
     )
 
 	
@@ -215,7 +215,7 @@ def handler(raw_event_data, context):
         run_semgrep_custom(event, working_dir)
 
         gosec_results = run(
-            ["/tmp/go/bin/gosec", "-fmt=sarif", "./..."],
+            ["/home/go/bin/gosec", "-fmt=sarif", "./..."],
             cwd=working_dir,
         )
         post_to_core(gosec_results, "gosec", event)

@@ -13,7 +13,7 @@ COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
 # gosec 2.15.0
-RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /tmp/go/bin v2.15.0
+RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /home/go/bin v2.15.0
 
 # brakeman 5.4.1
 RUN ruby -v
@@ -23,7 +23,7 @@ RUN gem install brakeman -v 5.4.1
 COPY rules/ /var/lib/rules/
 
 # Bearer v1.0.0
-RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.2.0
+RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b /home/go/bin v1.2.0
 
 # Copy function code
 COPY src/*.py ${LAMBDA_TASK_ROOT}/
