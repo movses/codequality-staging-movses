@@ -194,7 +194,7 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
 
-    working_dir = tempfile.mkdtemp()
+    working_dir = tempfile.mkdtemp(None, None, '/tmp')
 
     zipFolder = get_scm_repo(event.get("scm_type"), event)
 
