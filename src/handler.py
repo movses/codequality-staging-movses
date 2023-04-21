@@ -194,7 +194,7 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
 
-    working_dir = tempfile.mkdtemp(None, None, '/tmp')
+    working_dir = tempfile.TemporaryDirectory(None, None, '/tmp')
 
     zipFolder = get_scm_repo(event.get("scm_type"), event)
 
@@ -221,6 +221,8 @@ def handler(raw_event_data, context):
     run_bearer(event, working_dir)
 
     # run_semgrep(event, working_dir)
+
+    working_dir.cleanup()
 
     return {"status": "OK"}
 
