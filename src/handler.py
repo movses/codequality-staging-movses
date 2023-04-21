@@ -192,14 +192,21 @@ def run_njsscan(args, working_dir):
 
 
 def handler(raw_event_data, context):
+
+    print_tmp_folder()
+	
     del context  # unused
     event = payload_from_event(raw_event_data)
 
     try:
         start_scanns(event)
     finally:
+        
+        print_tmp_folder()
         clear_tmp_folder()
-
+    
+    print_tmp_folder()
+	
     return {"status": "OK"}
 
 def start_scanns(event):
@@ -246,3 +253,14 @@ def clear_tmp_folder():
         except Exception as e:
             print('Failed to delete %s. Reason: %s' % (file_path, e))
     LOG.info("Clearing tmp folder DONE")
+	
+
+def print_tmp_folder():
+    LOG.info("Printing tmp folder")
+    for filename in os.listdir('/tmp'):
+        file_path = os.path.join('/tmp', filename)
+		
+        LOG.info('found: %s. ' % (file_path))
+			
+    LOG.info("done printing tmp folder")
+
