@@ -196,6 +196,8 @@ def handler(raw_event_data, context):
 
     with tempfile.TemporaryDirectory(None, None, '/tmp') as working_dir:
 
+        LOG.info("Working dir %s", working_dir)
+
         zipFolder = get_scm_repo(event.get("scm_type"), event)
 
         zipFolder.extract_all_to(working_dir)
