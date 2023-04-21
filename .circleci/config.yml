@@ -37,12 +37,12 @@ jobs:
         steps:
             - *restore_source
             - setup_remote_docker
-            - run: docker build --platform=linux/amd64 -t aikido-security/lambda-sast .
-            - run: docker tag aikido-security/lambda-sast:latest 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+            - run: docker build --platform=linux/amd64 -t aikido-security/sast .
+            - run: docker tag aikido-security/sast:latest 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
             - aws-cli/install
             - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 947098647156.dkr.ecr.eu-west-1.amazonaws.com
-            - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+            - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
     deploy_production:
         docker: *base_image
         resource_class: small
