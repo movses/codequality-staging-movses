@@ -194,35 +194,33 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
 
-    working_dir = tempfile.TemporaryDirectory(None, None, '/tmp')
+    with tempfile.TemporaryDirectory(None, None, '/tmp') as working_dir:
 
-    zipFolder = get_scm_repo(event.get("scm_type"), event)
+        zipFolder = get_scm_repo(event.get("scm_type"), event)
 
-    zipFolder.extract_all_to(working_dir)
+        zipFolder.extract_all_to(working_dir)
 
-    run_brakeman(event, working_dir)
-    run_checkov(event, working_dir)
+        run_brakeman(event, working_dir)
+        run_checkov(event, working_dir)
 
-    bandit_results = run(
-        [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
-        cwd=working_dir,
-    )
-    post_to_core(bandit_results, "bandit", event)
+        bandit_results = run(
+            [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
+            cwd=working_dir,
+        )
+        post_to_core(bandit_results, "bandit", event)
 
-    run_njsscan(event, working_dir)
-    run_semgrep_custom(event, working_dir)
+        run_njsscan(event, working_dir)
+        run_semgrep_custom(event, working_dir)
 
-    gosec_results = run(
-        ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
-        cwd=working_dir,
-    )
-    post_to_core(gosec_results, "gosec", event)
+        gosec_results = run(
+            ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
+            cwd=working_dir,
+        )
+        post_to_core(gosec_results, "gosec", event)
 
-    run_bearer(event, working_dir)
+        run_bearer(event, working_dir)
 
-    # run_semgrep(event, working_dir)
-
-    working_dir.cleanup()
+        # run_semgrep(event, working_dir)
 
     return {"status": "OK"}
 
