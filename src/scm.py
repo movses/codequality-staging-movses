@@ -1,0 +1,118 @@
+from urllib.parse import urljoin, quote
+from urllib.request import Request, urlopen
+
+import json
+import base64
+
+from zipfile import ZipFile
+from io import BytesIO
+from pathlib import Path
+
+import logging as LOG
+
+if LOG.getLogger().hasHandlers():
+    # Lambda environment
+    LOG.getLogger().setLevel(LOG.INFO)
+else:
+    # local run
+    LOG.basicConfig(level=LOG.DEBUG)
+
+def get_github_repo(url, access_token):
+    """Load zip from github repo."""
+    request = Request(url)
+
+    request.add_header("Accept", "application/vnd.github+json")
+    if access_token:
+        request.add_header("Authorization", f"token {access_token}")
+
+    return urlopen(request)
+
+def get_bitbucket_repo(url, access_token):
+    """Get bitbucket repo contents as zip."""
+    request = Request(url)
+    if access_token:
+        request.add_header("Authorization", f"Bearer {access_token}")
+
+    return urlopen(request)
+
+
+def get_gitlab_repo(url, access_token):
+    """Get gitlab repo contents as zip."""
+    request = Request(url)
+    if access_token:
+        request.add_header("Authorization", f"Bearer {access_token}")
+
+    return urlopen(request)
+
+
+def get_azure_repo(url, access_token):
+    """Get azure repo contents as zip."""
+    request = Request(url)
+
+    request.add_header("Accept", "application/zip")
+    if access_token:
+        access_token = base64.b64encode(f":{access_token}".encode("utf8")).decode(
+            "utf8"
+        )
+        request.add_header("Authorization", f"Basic {access_token}")
+
+    return urlopen(request)
+
+
+class ZipFolder:
+    def __init__(self, input_file):
+        self.zip_file = ZipFile(input_file)
+        # find root folder inside zip
+        self.root = self.find_root()
+
+    def find_root(self):
+        """Return top level folder of zip.
+
+        In case of azure empty path will be returned."""
+        all_roots = set()
+        for file_name in self.zip_file.namelist():
+            all_roots.add(Path(file_name).parts[0])
+
+        if len(all_roots) == 1:
+            # one top level folder return it
+            return all_roots.pop()
+
+        return ""
+
+    def file_pathes(self) -> list[Path]:
+        """List files in zip."""
+        files = filter(lambda i: not i.is_dir(), self.zip_file.infolist())
+
+        return [Path(file.filename).relative_to(self.root) for file in files]
+
+    def read(self, path):
+        """Read file from zip."""
+        full_path = str(Path(self.root) / path)
+        return self.zip_file.read(full_path)
+
+    def extract_all_to(self, path):
+        """Extract zip to a specific path."""
+        for file in self.zip_file.namelist():
+            self.zip_file.extract(file, path)
+
+
+def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
+
+    access_token = params.get("scm_read_token")
+    url = params["scm_repo_download_url"]
+
+    LOG.info("---- scm_repo_download_url: %s", url)
+
+    if scm_type == "azure_devops":
+        response = get_azure_repo(url, access_token)
+    elif scm_type == "github":
+        response = get_github_repo(url, access_token)
+    elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
+        response = get_gitlab_repo(url, access_token)
+    elif scm_type == "bitbucket":
+        org = params["scmOrganisationId"]
+        response = get_bitbucket_repo(url, access_token)
+    else:
+        raise NameError(f"Invalid scmType {scm_type}")
+
+    return ZipFolder(BytesIO(response.read()))
