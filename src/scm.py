@@ -8,6 +8,15 @@ from zipfile import ZipFile
 from io import BytesIO
 from pathlib import Path
 
+import logging as LOG
+
+if LOG.getLogger().hasHandlers():
+    # Lambda environment
+    LOG.getLogger().setLevel(LOG.INFO)
+else:
+    # local run
+    LOG.basicConfig(level=LOG.DEBUG)
+
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
     request = Request(url)
@@ -91,6 +100,8 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     access_token = params.get("scm_read_token")
     url = params["scm_repo_download_url"]
+
+    LOG.info("---- scm_repo_download_url: %s", url)
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
