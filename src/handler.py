@@ -6,6 +6,8 @@ import tempfile
 import json
 import os
 import shutil
+from subprocess import call
+
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -192,6 +194,9 @@ def run_njsscan(args, working_dir):
 
 
 def handler(raw_event_data, context):
+
+    # always start by clearing /tmp folder just in case. The only writeable part of the system
+    call('rm -rf /tmp/*', shell=True)
 
     print_tmp_folder()
 	
