@@ -196,7 +196,7 @@ def run_njsscan(args, working_dir):
 def handler(raw_event_data, context):
 
     # always start by clearing /tmp folder just in case. The only writeable part of the system
-    call('rm -rf /tmp/*', shell=True)
+    call('rm -rf /tmp/* /tmp/.*', shell=True)
 
     print_tmp_folder()
 	
