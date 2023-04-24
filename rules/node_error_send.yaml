@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_node_error_send
+    patterns:
+      - pattern-either:
+        - pattern-inside: catch ($ERR) { ... }
+      - pattern-either:
+        - pattern: $OBJECT.send($ERR)
+    message: >-
+      Error messages with stack traces can expose sensitive information about
+      the application.
+    languages:
+      - javascript
+    severity: ERROR
+    metadata:
+      owasp-web: a3
+      cwe: cwe-209

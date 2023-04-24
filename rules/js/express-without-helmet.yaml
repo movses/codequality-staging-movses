@@ -1,0 +1,13 @@
+rules:
+  - id: AIK_express-without-helmet
+    pattern-either:
+      - patterns:
+          - pattern: |
+              express(...)
+          - pattern-not-inside: |
+              express(...)
+              ...
+              helmet(...)
+    message: Semgrep found a match
+    languages: [typescript, javascript]
+    severity: WARNING

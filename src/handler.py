@@ -5,17 +5,36 @@ import sys
 import tempfile
 import json
 import os
+import shutil
+from subprocess import call
+
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
+from scm import get_scm_repo
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
-from sarif import fill_snippets, clean_rules
+from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
 from progress import ProgressTracker
 
-LOG.basicConfig(level=LOG_LEVEL)
+if LOG.getLogger().hasHandlers():
+    # Lambda environment
+    LOG.getLogger().setLevel(LOG.INFO)
+else:
+    # local run
+    LOG.basicConfig(level=LOG.DEBUG)
 
+def payload_from_event(event):
+    """Get payload from event (sns or raw)."""
+    records = event.get("Records")
+    if records:
+        if len(records) > 1:
+            raise NotImplementedError("Wrong amount of records in one event")
+
+        return json.loads(records[0]["body"])
+
+    return event
 
 def post_to_core(data, name, args):
     """Post results back to core."""
@@ -69,19 +88,6 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def run_psalm(args, working_dir):
-    # generate autoload required for PSALM
-    run(["composer", "dump-autoload", "--no-scripts"], cwd=working_dir)
-    # we recreate psalm config, if it's already in repo
-    run(["mv", "psalm.xml", "psalm.xml.old"], cwd=working_dir)
-    run(["php", "/var/lib/psalm.phar", "--init"], cwd=working_dir)
-    psalm_results = run(
-        ["php", "/var/lib/psalm.phar", "--output-format=sarif"],
-        cwd=working_dir,
-    )
-    post_to_core(psalm_results, "psalm", args)
-
-
 def run_brakeman(args, working_dir):
     raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
     if len(raw_results) == 0:
@@ -115,6 +121,53 @@ def run_semgrep(args, working_dir):
     post_to_core(result, "semgrep", args)
 
 
+def run_bearer(args, working_dir):
+    bearer_results = run(
+        ["/home/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
+    )
+
+	
+	
+    try:
+        sarif = json.loads(bearer_results)
+    # TODO map bearer json to sarif
+		
+    except Exception as e:
+        LOG.info(bearer_results)
+        LOG.exception("Error parsing bearer results as json %s", e)
+        return
+    
+    
+    post_to_core(bearer_results, "bearer", args)
+
+
+def run_semgrep_custom(args, working_dir):
+    # run semgrep custom rules
+    raw_results = run(
+        [
+            sys.executable,
+            "-m",
+            "semgrep",
+            "--sarif",
+            "--config",
+            "/var/lib/rules/",
+            ".",
+        ],
+        cwd=working_dir,
+    )
+    try:
+        sarif = json.loads(raw_results)
+        # We remove rules from semgrep output
+        sarif = clean_rules(sarif)
+        sarif = clean_up_rule_id(sarif)
+        result = json.dumps(sarif, indent=2)
+    except Exception as e:
+        LOG.exception("Error parsing semgrep-custom results as json %s", e)
+        return
+
+    post_to_core(result, "semgrep-custom", args)
+
+
 def run_checkov(args, working_dir):
     """Checkov has a bug with selecting oytput file name.
 
@@ -141,71 +194,85 @@ def run_njsscan(args, working_dir):
     post_to_core(results, "njsscan", args)
 
 
-def handler(args):
-    """Main code entry point.
+def handler(raw_event_data, context):
 
-    Keep it lambda compatible."""
-    working_dir = tempfile.mkdtemp()
+    # always start by clearing /tmp folder just in case. The only writeable part of the system
+    call('rm -rf /tmp/* /tmp/.*', shell=True)
 
-    git_url = args.pop("git_url")
-    try:
-        run(
-            "git -c core.hooksPath=/dev/null clone --depth 1".split() + [git_url, "."],
-            cwd=working_dir,
-            check=True,
-        )
-    except Exception as e:
-        LOG.exception("Error on git clone %s: %s", e, e.stderr)
-        raise e
-
-    run_brakeman(args, working_dir)
-    run_psalm(args, working_dir)
-    run_checkov(args, working_dir)
-
-    bandit_results = run(
-        [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
-        cwd=working_dir,
-    )
-    post_to_core(bandit_results, "bandit", args)
-
-    run_njsscan(args, working_dir)
-
-    gosec_results = run(
-        ["/root/go/bin/gosec", "-fmt=sarif", "./..."],
-        cwd=working_dir,
-    )
-    post_to_core(gosec_results, "gosec", args)
-
-    run_semgrep(args, working_dir)
-
-    return {"status": "OK"}
-
-
-def main():
-    """Batch entry point.
-
-    All the params are from cli arguments
-    """
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument("--sys_group_id", type=int, required=True)
-    parser.add_argument("--scan_id", type=str, required=True)
-    parser.add_argument("--repo_id", type=str, required=True)
-    parser.add_argument("--git_url", type=str, required=True)
-    parser.add_argument("--langs", type=str, required=False, default="")
-
-    args = vars(parser.parse_args())
+    print_tmp_folder()
+	
+    del context  # unused
+    event = payload_from_event(raw_event_data)
 
     progress_tracker = ProgressTracker(
-        sys_group_id=args["sys_group_id"], repository_id=args["repo_id"]
+        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
     )
 
     try:
-        handler(args)
+        start_scanns(event)
     except Exception as error:
         progress_tracker.send_failure_event()
-        raise error
+    finally:
+        
+        print_tmp_folder()
+        clear_tmp_folder()
+    
+    print_tmp_folder()
+	
+    return {"status": "OK"}
+
+def start_scanns(event):
+    with tempfile.TemporaryDirectory(None, None, '/tmp') as working_dir:
+
+        LOG.info("Working dir %s", working_dir)
+
+        zipFolder = get_scm_repo(event.get("scm_type"), event)
+
+        zipFolder.extract_all_to(working_dir)
+
+        run_brakeman(event, working_dir)
+        run_checkov(event, working_dir)
+
+        bandit_results = run(
+            [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
+            cwd=working_dir,
+        )
+        post_to_core(bandit_results, "bandit", event)
+
+        run_njsscan(event, working_dir)
+        run_semgrep_custom(event, working_dir)
+
+        gosec_results = run(
+            ["/home/go/bin/gosec", "-fmt=sarif", "./..."],
+            cwd=working_dir,
+        )
+        post_to_core(gosec_results, "gosec", event)
+
+        run_bearer(event, working_dir)
+
+        # run_semgrep(event, working_dir)
 
 
-if __name__ == "__main__":
-    main()
+def clear_tmp_folder():
+    LOG.info("Clearing tmp folder")
+    for filename in os.listdir('/tmp'):
+        file_path = os.path.join('/tmp', filename)
+        try:
+            if os.path.isfile(file_path) or os.path.islink(file_path):
+                os.unlink(file_path)
+            elif os.path.isdir(file_path):
+                shutil.rmtree(file_path)
+        except Exception as e:
+            print('Failed to delete %s. Reason: %s' % (file_path, e))
+    LOG.info("Clearing tmp folder DONE")
+	
+
+def print_tmp_folder():
+    LOG.info("Printing tmp folder")
+    for filename in os.listdir('/tmp'):
+        file_path = os.path.join('/tmp', filename)
+		
+        LOG.info('found: %s. ' % (file_path))
+			
+    LOG.info("done printing tmp folder")
+

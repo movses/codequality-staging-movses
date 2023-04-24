@@ -1,7 +1,13 @@
 import os
 
 
-from sarif import extract_snippet, extract_lines, fill_snippets, clean_rules
+from sarif import (
+    extract_snippet,
+    extract_lines,
+    fill_snippets,
+    clean_rules,
+    clean_up_rule_id,
+)
 
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -14,14 +20,14 @@ def test_extract_lines():
 def test_extract_snippet():
     LOCATION = {
         "physicalLocation": {
-            "artifactLocation": {"uri": "test_sarif.py"},
-            "region": {"startLine": 15, "endLine": 16},
+            "artifactLocation": {"uri": "_snippet.py"},
+            "region": {"startLine": 4, "endLine": 5},
         }
     }
 
     assert (
         extract_snippet(TEST_ROOT, LOCATION).strip()
-        == """LOCATION = {\n        "physicalLocation": {"""
+        == """def line4():\n    pass"""
     )
 
 
@@ -30,13 +36,18 @@ def test_fill_snippets():
     result = sarif["runs"][0]["results"][0]
     assert (
         result["locations"][0]["physicalLocation"]["region"]["snippet"]
-        == "def test_extract_lines():"
+        == "def line8():"
     )
 
 
 def test_clean_rules():
     sarif = clean_rules(SARIF_SAMPLE)
     assert sarif["runs"][0]["tool"]["driver"]["rules"] == []
+
+
+def test_clean_up_rule_id():
+    sarif = clean_up_rule_id(SARIF_SAMPLE)
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_node_error_send"
 
 
 SARIF_SAMPLE = {
@@ -47,13 +58,13 @@ SARIF_SAMPLE = {
                     "locations": [
                         {
                             "physicalLocation": {
-                                "artifactLocation": {"uri": "test_sarif.py"},
-                                "region": {"startLine": 10},
+                                "artifactLocation": {"uri": "_snippet.py"},
+                                "region": {"startLine": 8},
                             }
                         }
                     ],
                     "message": {"text": "Found something."},
-                    "ruleId": "ruby.rails.security....",
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
                 }
             ],
             "tool": {
