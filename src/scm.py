@@ -110,7 +110,6 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
         response = get_gitlab_repo(url, access_token)
     elif scm_type == "bitbucket":
-        org = params["scmOrganisationId"]
         response = get_bitbucket_repo(url, access_token)
     else:
         raise NameError(f"Invalid scmType {scm_type}")
