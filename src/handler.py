@@ -215,16 +215,17 @@ def handler(raw_event_data, context):
     return {"status": "OK"}
 
 def start_scanns(event):
-    with tempfile.TemporaryDirectory(None, None, '/tmp') as working_dir:
+    with tempfile.TemporaryDirectory(None, None, '/tmp') as temp_extract_dir:
 
-        LOG.info("Working dir for unzip %s", working_dir)
+        LOG.info("Working dir for unzip %s", temp_extract_dir)
 
         zipFolder = get_scm_repo(event.get("scm_type"), event)
 
-        zipFolder.extract_all_to(working_dir)
+        zipFolder.extract_all_to(temp_extract_dir)
 
         # check if a single root folder is present inside of the zip
         # if so, we should use this as working dir
+        working_dir = temp_extract_dir
         single_root_folder = zipFolder.find_root()
         if(single_root_folder):
             working_dir = os.path.join(working_dir, single_root_folder)
