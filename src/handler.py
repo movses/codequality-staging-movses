@@ -16,6 +16,7 @@ from scm import get_scm_repo
 from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
 from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
+from progress import ProgressTracker
 
 if LOG.getLogger().hasHandlers():
     # Lambda environment
@@ -203,8 +204,14 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
 
+    progress_tracker = ProgressTracker(
+        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
+    )
+
     try:
         start_scanns(event)
+    except Exception as error:
+        progress_tracker.send_failure_event()
     finally:
         
         print_tmp_folder()
