@@ -20,7 +20,7 @@ from config import (
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
 )
-from sarif import fill_snippets, clean_rules, clean_up_rule_id, validate_file_names
+from sarif import fill_snippets, clean_rules, clean_up_rule_id, validate_file_names, BadFileError
 
 from progress import ProgressTracker
 
@@ -63,6 +63,9 @@ def prepare_results(raw_results, valid_files, filters=None):
                 sarif = filter_(sarif)
 
         return json.dumps(sarif)
+    except BadFileError as e:
+        # this is unrecoverable error
+        raise
     except Exception as e:
         LOG.exception("Error preparing results results as json %s", e)
         return ""
@@ -122,6 +125,7 @@ def run(command, cwd, check=False):
 
 def run_brakeman(args, working_dir, valid_files):
     raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
+    print()
     sarif = prepare_results(
         raw_results,
         valid_files,
