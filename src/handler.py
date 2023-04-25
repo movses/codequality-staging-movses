@@ -22,6 +22,7 @@ from config import (
 )
 from sarif import fill_snippets, clean_rules, clean_up_rule_id, validate_file_names
 
+from progress import ProgressTracker
 
 if LOG.getLogger().hasHandlers():
     # Lambda environment
@@ -225,8 +226,14 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
 
+    progress_tracker = ProgressTracker(
+        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
+    )
+
     try:
         start_scanns(event)
+    except Exception as error:
+        progress_tracker.send_failure_event()
     finally:
 
         print_tmp_folder()
