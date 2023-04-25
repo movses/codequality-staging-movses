@@ -16,3 +16,5 @@ PUSHER_APP_ID = os.environ.get("PUSHER_APP_ID", "1522044")
 
 PAPERTRAIL_HOST = os.environ.get("PAPERTRAIL_HOST", "")
 PAPERTRAIL_PORT = os.environ.get("PAPERTRAIL_PORT", "")
+
+APP_ENV = os.environ.get("APP_ENV", "production")
