@@ -1,10 +1,8 @@
 import logging
 from logging.handlers import SysLogHandler
+from config import PAPERTRAIL_HOST, PAPERTRAIL_PORT
 
-PAPERTRAIL_HOST = "logs5.papertrailapp.com"
-PAPERTRAIL_PORT = 41667
-
-if logging.getLogger().hasHandlers():
+if PAPERTRAIL_HOST != "":
     # Lambda environment
     logger = logging.getLogger("lambda-sast")
     logger.setLevel(logging.INFO)
