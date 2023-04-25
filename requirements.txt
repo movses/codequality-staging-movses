@@ -1,5 +1,6 @@
 semgrep==0.104.0  # to not conflict with njsscan
 bandit==1.7.4
 bandit-sarif-formatter==1.1.1
-checkov==2.3.95
 njsscan==0.3.4
+checkov==2.3.95
+sentry_sdk==1.20.0
