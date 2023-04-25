@@ -1,4 +1,3 @@
-import argparse
 import logging as LOG
 import subprocess
 import sys
@@ -55,7 +54,7 @@ def prepare_results(raw_results, valid_files, filters=None):
             for filter_ in filters:
                 sarif = filter_(sarif)
 
-        return json.dumps(sarif, indent=2)
+        return json.dumps(sarif)
     except Exception as e:
         LOG.exception("Error preparing results results as json %s", e)
         return ""
