@@ -20,7 +20,13 @@ from config import (
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
 )
-from sarif import fill_snippets, clean_rules, clean_up_rule_id, validate_file_names, BadFileError
+from sarif import (
+    fill_snippets,
+    clean_rules,
+    clean_up_rule_id,
+    validate_file_names,
+    BadFileError,
+)
 
 from progress import ProgressTracker
 

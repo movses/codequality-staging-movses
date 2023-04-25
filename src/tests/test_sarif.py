@@ -8,7 +8,7 @@ from sarif import (
     clean_rules,
     clean_up_rule_id,
     validate_file_names,
-    BadFileError
+    BadFileError,
 )
 
 
