@@ -12,7 +12,14 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
 from scm import get_scm_repo
-from config import CALLBACK_URL, CORE_LAMBDA_AUTH, LOG_LEVEL, TRIGGER_PROCESSING_URL
+from config import (
+    CALLBACK_URL,
+    CORE_LAMBDA_AUTH,
+    LOG_LEVEL,
+    TRIGGER_PROCESSING_URL,
+    SENTRY_DSN,
+    SENTRY_TRACES_SAMPLE_RATE,
+)
 from sarif import fill_snippets, clean_rules, clean_up_rule_id, validate_file_names
 
 
@@ -282,3 +289,15 @@ def print_tmp_folder():
         LOG.info("found: %s. " % (file_path))
 
     LOG.info("done printing tmp folder")
+
+
+if SENTRY_DSN:
+    # we load sentry only if configured
+    import sentry_sdk
+    from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[AwsLambdaIntegration()],
+        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+    )
