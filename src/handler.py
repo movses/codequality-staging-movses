@@ -1,5 +1,6 @@
 import argparse
 import logging as LOG
+from logger import logger as LOG
 import subprocess
 import sys
 import tempfile
@@ -18,12 +19,6 @@ from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
 from progress import ProgressTracker
 
-if LOG.getLogger().hasHandlers():
-    # Lambda environment
-    LOG.getLogger().setLevel(LOG.INFO)
-else:
-    # local run
-    LOG.basicConfig(level=LOG.DEBUG)
 
 def payload_from_event(event):
     """Get payload from event (sns or raw)."""
