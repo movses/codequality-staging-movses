@@ -57,6 +57,14 @@ def test_assert_valid_file_names():
         assert assert_valid_file_names(SARIF_SAMPLE, ["other_file.py"])
 
 
+def test_assert_valid_file_names_empty():
+    with pytest.raises(BadFileError, match="Unexpecded filename ''"):
+        assert assert_valid_file_names(SARIF_SAMPLE_EMPTY_FILENAME, ["other_file.py"])
+
+    # this is ok
+    assert assert_valid_file_names(SARIF_SAMPLE_NO_LOCATION, ["other_file.py"])
+
+
 SARIF_SAMPLE = {
     "runs": [
         {
@@ -70,6 +78,54 @@ SARIF_SAMPLE = {
                             }
                         }
                     ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                }
+            ],
+            "tool": {
+                "driver": {
+                    "name": "semgrep",
+                    "rules": ["some rules"],
+                }
+            },
+        }
+    ]
+}
+
+
+SARIF_SAMPLE_EMPTY_FILENAME = {
+    "runs": [
+        {
+            "results": [
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                # empty uri
+                                "artifactLocation": {"uri": ""},
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                }
+            ],
+            "tool": {
+                "driver": {
+                    "name": "semgrep",
+                    "rules": ["some rules"],
+                }
+            },
+        }
+    ]
+}
+
+SARIF_SAMPLE_NO_LOCATION = {
+    "runs": [
+        {
+            "results": [
+                {
                     "message": {"text": "Found something."},
                     "ruleId": "var.lib.rules.AIK_node_error_send",
                 }
