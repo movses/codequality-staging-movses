@@ -1,5 +1,4 @@
-import argparse
-import logging as LOG
+from logger import logger as LOG
 import subprocess
 import sys
 import tempfile
@@ -18,12 +17,6 @@ from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
 from progress import ProgressTracker
 
-if LOG.getLogger().hasHandlers():
-    # Lambda environment
-    LOG.getLogger().setLevel(LOG.INFO)
-else:
-    # local run
-    LOG.basicConfig(level=LOG.DEBUG)
 
 def payload_from_event(event):
     """Get payload from event (sns or raw)."""
@@ -207,6 +200,8 @@ def handler(raw_event_data, context):
     progress_tracker = ProgressTracker(
         sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
     )
+    
+    LOG.info('processing scan with id [%s]', event.get("scan_id"))
 
     try:
         start_scanns(event)

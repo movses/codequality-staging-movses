@@ -8,14 +8,8 @@ from zipfile import ZipFile
 from io import BytesIO
 from pathlib import Path
 
-import logging as LOG
+from logger import logger as LOG
 
-if LOG.getLogger().hasHandlers():
-    # Lambda environment
-    LOG.getLogger().setLevel(LOG.INFO)
-else:
-    # local run
-    LOG.basicConfig(level=LOG.DEBUG)
 
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
