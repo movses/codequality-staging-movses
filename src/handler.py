@@ -19,10 +19,10 @@ from sarif import fill_snippets, clean_rules, clean_up_rule_id
 
 if LOG.getLogger().hasHandlers():
     # Lambda environment
-    LOG.getLogger().setLevel(LOG.INFO)
+    LOG.getLogger().setLevel(LOG_LEVEL)
 else:
     # local run
-    LOG.basicConfig(level=LOG.DEBUG)
+    LOG.basicConfig(level=LOG_LEVEL)
 
 def payload_from_event(event):
     """Get payload from event (sns or raw)."""
@@ -79,7 +79,7 @@ def run(command, cwd, check=False):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         cwd=cwd,
-        check=check,
+        check=check
     )
     if result.stderr:
         LOG.info(result.stderr)
@@ -246,7 +246,7 @@ def start_scanns(event):
 
         gosec_results = run(
             ["/home/go/bin/gosec", "-fmt=sarif", "./..."],
-            cwd=working_dir,
+            cwd=working_dir
         )
         post_to_core(gosec_results, "gosec", event)
 
