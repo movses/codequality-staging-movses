@@ -1,6 +1,6 @@
 import logging
 from logging.handlers import SysLogHandler
-from config import PAPERTRAIL_HOST, PAPERTRAIL_PORT
+from config import APP_ENV
 
 logger = logging.getLogger("lambda-sast")
 logger.setLevel(logging.INFO)
@@ -10,9 +10,9 @@ formatter = logging.Formatter(
     datefmt="%b %d %H:%M:%S",
 )
 
-if PAPERTRAIL_HOST != "":
+if APP_ENV == "production":
     # Lambda environment
-    syslog = SysLogHandler(address=(PAPERTRAIL_HOST, int(PAPERTRAIL_PORT)))
+    syslog = SysLogHandler(address=("logs3.papertrailapp.com", 50002))
 
     syslog.setLevel(logging.INFO)
     syslog.setFormatter(formatter)
