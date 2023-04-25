@@ -50,7 +50,7 @@ def prepare_results(raw_results, valid_files, filters=None):
         sarif = json.loads(raw_results)
 
         sarif = clean_rules(sarif)
-        validate_file_names(sarif)
+        validate_file_names(sarif, valid_files)
         if filters:
             for filter_ in filters:
                 sarif = filter_(sarif)
@@ -249,7 +249,7 @@ def start_scanns(event):
 
         LOG.info("Working dir for scans %s", working_dir)
 
-        valid_files = []
+        valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
         run_brakeman(event, working_dir, valid_files)
         run_checkov(event, working_dir, valid_files)
