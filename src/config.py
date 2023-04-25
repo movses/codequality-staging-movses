@@ -9,3 +9,6 @@ TRIGGER_PROCESSING_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/triggerProces
 CORE_LAMBDA_AUTH = os.environ.get("CORE_LAMBDA_AUTH", "")
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
+
+SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
+SENTRY_TRACES_SAMPLE_RATE = float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "1.0"))
