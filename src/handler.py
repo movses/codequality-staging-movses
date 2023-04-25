@@ -1,5 +1,3 @@
-import argparse
-import logging as LOG
 from logger import logger as LOG
 import subprocess
 import sys
