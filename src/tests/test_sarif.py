@@ -1,5 +1,5 @@
 import os
-
+import pytest
 
 from sarif import (
     extract_snippet,
@@ -7,6 +7,7 @@ from sarif import (
     fill_snippets,
     clean_rules,
     clean_up_rule_id,
+    validate_file_names,
 )
 
 
@@ -25,10 +26,7 @@ def test_extract_snippet():
         }
     }
 
-    assert (
-        extract_snippet(TEST_ROOT, LOCATION).strip()
-        == """def line4():\n    pass"""
-    )
+    assert extract_snippet(TEST_ROOT, LOCATION).strip() == """def line4():\n    pass"""
 
 
 def test_fill_snippets():
@@ -48,6 +46,14 @@ def test_clean_rules():
 def test_clean_up_rule_id():
     sarif = clean_up_rule_id(SARIF_SAMPLE)
     assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_node_error_send"
+
+
+def test_validate_file_names():
+    # this is ok
+    assert validate_file_names(SARIF_SAMPLE, ["_snippet.py"])
+
+    with pytest.raises(RuntimeError, match="Unexpecded filename '_snippet.py'"):
+        assert validate_file_names(SARIF_SAMPLE, ["other_file.py"])
 
 
 SARIF_SAMPLE = {
