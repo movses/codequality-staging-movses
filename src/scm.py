@@ -1,7 +1,5 @@
-from urllib.parse import urljoin, quote
 from urllib.request import Request, urlopen
 
-import json
 import base64
 
 from zipfile import ZipFile
@@ -17,6 +15,7 @@ else:
     # local run
     LOG.basicConfig(level=LOG.DEBUG)
 
+
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
     request = Request(url)
@@ -26,6 +25,7 @@ def get_github_repo(url, access_token):
         request.add_header("Authorization", f"token {access_token}")
 
     return urlopen(request)
+
 
 def get_bitbucket_repo(url, access_token):
     """Get bitbucket repo contents as zip."""
