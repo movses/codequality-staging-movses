@@ -45,7 +45,7 @@ def post_to_core(data, name, args):
 
     params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
-    LOG.info("Posting result (%d bytes) to %s", len(data), url)
+    LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
