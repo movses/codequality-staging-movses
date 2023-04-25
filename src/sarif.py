@@ -58,24 +58,28 @@ def fill_snippets(root, sarif):
     return sarif
 
 
+class BadFileError(ValueError):
+    pass
+
+
 def validate_file_names(sarif, valid_file_names):
     """Check that files inside SARIF file are present in
     file names list.
 
-    Should always return True. Raises RuntimeError.
+    Should always return True. Raises BadFileError.
 
     Double check to verify that on any occasion we don't
     send info from cache or whatever."""
     for run in sarif["runs"]:
         for result in run["results"]:
-            for location in result["locations"]:
+            for location in result.get("locations", []):
                 uri = (
                     location.get("physicalLocation", {})
                     .get("artifactLocation", {})
                     .get("uri")
                 )
                 if uri not in valid_file_names:
-                    raise RuntimeError(
+                    raise BadFileError(
                         f"Unexpecded filename '{uri}' inside SARIF report."
                     )
 

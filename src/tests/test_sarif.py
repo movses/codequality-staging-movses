@@ -8,6 +8,7 @@ from sarif import (
     clean_rules,
     clean_up_rule_id,
     validate_file_names,
+    BadFileError
 )
 
 
@@ -52,7 +53,7 @@ def test_validate_file_names():
     # this is ok
     assert validate_file_names(SARIF_SAMPLE, ["_snippet.py"])
 
-    with pytest.raises(RuntimeError, match="Unexpecded filename '_snippet.py'"):
+    with pytest.raises(BadFileError, match="Unexpecded filename '_snippet.py'"):
         assert validate_file_names(SARIF_SAMPLE, ["other_file.py"])
 
 
