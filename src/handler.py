@@ -24,7 +24,7 @@ from sarif import (
     fill_snippets,
     clean_rules,
     clean_up_rule_id,
-    validate_file_names,
+    assert_valid_file_names,
     BadFileError,
 )
 
@@ -63,7 +63,7 @@ def prepare_results(raw_results, valid_files, filters=None):
         sarif = json.loads(raw_results)
 
         sarif = clean_rules(sarif)
-        validate_file_names(sarif, valid_files)
+        assert_valid_file_names(sarif, valid_files)
         if filters:
             for filter_ in filters:
                 sarif = filter_(sarif)

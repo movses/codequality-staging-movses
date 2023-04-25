@@ -62,7 +62,7 @@ class BadFileError(ValueError):
     pass
 
 
-def validate_file_names(sarif, valid_file_names):
+def assert_valid_file_names(sarif, valid_file_names):
     """Check that files inside SARIF file are present in
     file names list.
 
