@@ -12,8 +12,8 @@ formatter = logging.Formatter(
 
 if PAPERTRAIL_HOST != "":
     # Lambda environment
-    syslog = SysLogHandler(address=(PAPERTRAIL_HOST, PAPERTRAIL_PORT))
-    
+    syslog = SysLogHandler(address=(PAPERTRAIL_HOST, int(PAPERTRAIL_PORT)))
+
     syslog.setLevel(logging.INFO)
     syslog.setFormatter(formatter)
 
@@ -21,10 +21,8 @@ if PAPERTRAIL_HOST != "":
 else:
     # local run
     handler = logging.StreamHandler()
-    
+
     handler.setFormatter(formatter)
     handler.setLevel(logging.DEBUG)
-    
+
     logger.addHandler(handler)
-    
-    
