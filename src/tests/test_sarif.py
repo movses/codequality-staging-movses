@@ -180,4 +180,4 @@ SARIF_SAMPLE_NO_LOCATION = {
             },
         }
     ]
-
+}
