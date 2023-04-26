@@ -1,6 +1,6 @@
 """Random SARIF helpers."""
 import os
-import logging as LOG
+from logger import logger as LOG
 
 
 def extract_lines(file_name, start_line, end_line):

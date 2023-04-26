@@ -1,4 +1,5 @@
-import logging as LOG
+from logger import logger as LOG
+
 import subprocess
 import sys
 import tempfile
@@ -29,14 +30,6 @@ from sarif import (
 )
 
 from progress import ProgressTracker
-
-if LOG.getLogger().hasHandlers():
-    # Lambda environment
-    LOG.getLogger().setLevel(LOG_LEVEL)
-else:
-    # local run
-    LOG.basicConfig(level=LOG_LEVEL)
-
 
 def payload_from_event(event):
     """Get payload from event (sns or raw)."""
@@ -93,7 +86,7 @@ def post_to_core(data, name, args):
 
     params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
-    LOG.info("Posting result (%d bytes) to %s", len(data), url)
+    LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
@@ -239,6 +232,8 @@ def handler(raw_event_data, context):
     progress_tracker = ProgressTracker(
         sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
     )
+    
+    LOG.info('processing scan with id [%s]', event.get("scan_id"))
 
     try:
         start_scanns(event)
