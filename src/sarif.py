@@ -53,7 +53,31 @@ def fill_snippets(root, sarif):
                     # we can't extract snippet
                     continue
                 # CAUTION: we modify sarif dict inplace
-                location["physicalLocation"]["region"]["snippet"] = snippet
+                location["physicalLocation"]["region"]["snippet"] = {"text": snippet}
+
+    return sarif
+
+
+SNIPPET_MAX_LINES = 5
+
+
+def trim_snippets(sarif, max_lines=SNIPPET_MAX_LINES):
+    """Trim snippet if it longer than SNIPPET_MAX_LINES."""
+    for run in sarif["runs"]:
+        for result in run["results"]:
+            for location in result["locations"]:
+                snippet = (
+                    location.get("physicalLocation", {})
+                    .get("region", {})
+                    .get("snippet", {})
+                )
+
+                lines = snippet.get("text", "").splitlines()
+                if len(lines) > SNIPPET_MAX_LINES:
+                    # trim to first SNIPPET_MAX_LINES lines
+                    location["physicalLocation"]["region"]["snippet"] = {
+                        "text": "\n".join(lines[:SNIPPET_MAX_LINES])
+                    }
 
     return sarif
 
