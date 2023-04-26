@@ -6,17 +6,11 @@
 
 ## Local run
 
-### Batch like
+### Lambda like run
 
-    docker run --env-file .env.sample $(docker build -q .) \
-        --git_url "https://github.com/denys-potapov/ruby-rails-sample" \
-        --repo_id 0 \
-        --sys_group_id 1 \
-        --scan_id local_run \
-        --langs js
+    docker run --env-file .env.sample -p 9000:8080 $(docker build -q .)
 
-## batch instructions
+### Call
 
-Params:
-
-    ["--sys_group_id","Ref::sys_group_id","--scan_id","Ref::scan_id","--repo_id","Ref::repo_id","--git_url","Ref::git_url","--langs","Ref::langs","--end_commit_id","Ref::end_commit_id"]
+    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
+         -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1}'
