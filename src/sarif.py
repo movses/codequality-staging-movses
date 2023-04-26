@@ -1,5 +1,7 @@
 """Random SARIF helpers."""
 import os
+import json
+
 from logger import logger as LOG
 
 
@@ -110,3 +112,15 @@ def clean_up_rule_id(sarif):
                 result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
 
     return sarif
+
+
+EMPTY_SARIF = json.dumps({
+    "runs": [
+        {
+            "results": [],
+            "tool": {
+                "driver": {"name": "aikido"}
+            },
+        }
+    ]
+})
