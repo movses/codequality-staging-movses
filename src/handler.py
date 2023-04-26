@@ -31,6 +31,7 @@ from sarif import (
 
 from progress import ProgressTracker
 
+
 def payload_from_event(event):
     """Get payload from event (sns or raw)."""
     records = event.get("Records")
@@ -232,8 +233,8 @@ def handler(raw_event_data, context):
     progress_tracker = ProgressTracker(
         sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
     )
-    
-    LOG.info('processing scan with id [%s]', event.get("scan_id"))
+
+    LOG.info("processing scan with id [%s]", event.get("scan_id"))
 
     try:
         start_scanns(event)

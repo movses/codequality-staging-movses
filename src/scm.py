@@ -9,7 +9,6 @@ from pathlib import Path
 from logger import logger as LOG
 
 
-
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
     request = Request(url)
