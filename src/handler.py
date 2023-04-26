@@ -271,7 +271,7 @@ def start_scanns(event):
 		
         run_brakeman(event, working_dir, valid_files)
 		
-		bad_results = SARIF_SAMPLE
+        bad_results = SARIF_SAMPLE
 		
         prepare_results(
         bad_results,
