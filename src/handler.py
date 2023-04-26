@@ -16,7 +16,6 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     CORE_LAMBDA_AUTH,
-    LOG_LEVEL,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
@@ -63,7 +62,7 @@ def prepare_results(raw_results, valid_files, filters=None):
                 sarif = filter_(sarif)
 
         return json.dumps(sarif)
-    except BadFileError as e:
+    except BadFileError:
         # this is unrecoverable error
         raise
     except Exception as e:
@@ -238,7 +237,7 @@ def handler(raw_event_data, context):
 
     try:
         start_scanns(event)
-    except Exception as error:
+    except Exception:
         progress_tracker.send_failure_event()
     finally:
 
