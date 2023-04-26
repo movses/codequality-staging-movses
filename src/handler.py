@@ -145,7 +145,11 @@ def run_semgrep(args, working_dir, valid_files):
 
 def run_bearer(args, working_dir, valid_files):
     raw_results = run(
-        ["/home/go/bin/bearer", "scan", "--format", "json", "."], cwd=working_dir
+        ["/home/go/bin/bearer", "scan",
+        # ignore default folders
+        "--skip-path", "vendor",
+        "--skip-path", "node_modules",
+        "--format", "json", "."], cwd=working_dir
     )
 
     try:

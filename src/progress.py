@@ -10,7 +10,7 @@ class ProgressTracker:
         import pusher
 
         self._pusher_client = pusher.Pusher(
-            app_id=PUSHER_APP_ID, key=PUSHER_APP_KEY, secret=PUSHER_APP_SECRET
+            app_id=PUSHER_APP_ID, key=PUSHER_APP_KEY, secret=PUSHER_APP_SECRET, cluster="eu"
         )
 
     def send_failure_event(self):
