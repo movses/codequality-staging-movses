@@ -324,29 +324,4 @@ if SENTRY_DSN:
 
 
 
-SARIF_SAMPLE = {
-    "runs": [
-        {
-            "results": [
-                {
-                    "locations": [
-                        {
-                            "physicalLocation": {
-                                "artifactLocation": {"uri": "_snippet.py"},
-                                "region": {"startLine": 8},
-                            }
-                        }
-                    ],
-                    "message": {"text": "Found something."},
-                    "ruleId": "var.lib.rules.AIK_node_error_send",
-                }
-            ],
-            "tool": {
-                "driver": {
-                    "name": "semgrep",
-                    "rules": ["some rules"],
-                }
-            },
-        }
-    ]
-}
+SARIF_SAMPLE = '{    "runs": [        {            "results": [                {                    "locations": [                        {                            "physicalLocation": {                                "artifactLocation": {"uri": "_snippet.py"},                                "region": {"startLine": 8},                            }                        }                    ],                    "message": {"text": "Found something."},                    "ruleId": "var.lib.rules.AIK_node_error_send",                }            ],            "tool": {                "driver": {                    "name": "semgrep",                    "rules": ["some rules"],                }            },        }    ]}';
