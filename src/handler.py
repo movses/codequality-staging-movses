@@ -268,8 +268,16 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
-
+		
         run_brakeman(event, working_dir, valid_files)
+		
+		bad_results = SARIF_SAMPLE
+		
+        prepare_results(
+        bad_results,
+        valid_files, 
+        )
+	
         run_checkov(event, working_dir, valid_files)
         run_bandit(event, working_dir, valid_files)
         run_njsscan(event, working_dir, valid_files)
@@ -313,3 +321,32 @@ if SENTRY_DSN:
         integrations=[AwsLambdaIntegration()],
         traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
     )
+
+
+
+SARIF_SAMPLE = {
+    "runs": [
+        {
+            "results": [
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": "_snippet.py"},
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                }
+            ],
+            "tool": {
+                "driver": {
+                    "name": "semgrep",
+                    "rules": ["some rules"],
+                }
+            },
+        }
+    ]
+}
