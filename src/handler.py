@@ -151,7 +151,7 @@ def run_bearer(args, working_dir, valid_files):
         json.loads(raw_results)
         # TODO map bearer json to sarif and apply filters
     except Exception as e:
-        LOG.exception("Error parsing bearer results as json %s '%s'", e, raw_results)
+        LOG.exception("Error parsing bearer results as json %s", e)
         return
 
     post_to_core(raw_results, "bearer", args)
@@ -227,7 +227,6 @@ def handler(raw_event_data, context):
 
     del context  # unused
     event = payload_from_event(raw_event_data)
-    LOG.info("Scanning repo ID %s", event.get("repo_id"))
 
     progress_tracker = ProgressTracker(
         sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
@@ -316,7 +315,3 @@ if SENTRY_DSN:
         integrations=[AwsLambdaIntegration()],
         traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
     )
-
-
-if __name__ == '__main__':
-    LOG.exception('Check if it works on prod')
