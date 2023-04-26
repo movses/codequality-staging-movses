@@ -1,4 +1,5 @@
 from logger import logger as LOG
+from sentry_sdk import capture_exception
 
 import subprocess
 import sys
@@ -237,7 +238,8 @@ def handler(raw_event_data, context):
 
     try:
         start_scanns(event)
-    except Exception:
+    except Exception as e:
+        capture_exception(e)
         progress_tracker.send_failure_event()
     finally:
 
