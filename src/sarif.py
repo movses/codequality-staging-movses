@@ -53,7 +53,7 @@ def fill_snippets(root, sarif):
                     # we can't extract snippet
                     continue
                 # CAUTION: we modify sarif dict inplace
-                location["physicalLocation"]["region"]["snippet"] = {"text": snippet}
+                location["physicalLocation"]["region"]["snippet"] = snippet
 
     return sarif
 

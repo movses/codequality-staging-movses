@@ -35,7 +35,7 @@ def test_fill_snippets():
     sarif = fill_snippets(TEST_ROOT, SARIF_SAMPLE)
     result = sarif["runs"][0]["results"][0]
     assert (
-        result["locations"][0]["physicalLocation"]["region"]["snippet"]["text"]
+        result["locations"][0]["physicalLocation"]["region"]["snippet"]
         == "def line8():"
     )
 
