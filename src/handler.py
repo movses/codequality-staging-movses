@@ -233,6 +233,7 @@ def handler(raw_event_data, context):
 
     del context  # unused
     event = payload_from_event(raw_event_data)
+    LOG.info("Scanning repo ID %s", event.get("repo_id"))
 
     progress_tracker = ProgressTracker(
         sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
