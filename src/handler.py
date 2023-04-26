@@ -272,13 +272,7 @@ def start_scanns(event):
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 		
         run_brakeman(event, working_dir, valid_files)
-		
-        bad_results = SARIF_SAMPLE
-		
-        prepare_results(
-        bad_results,
-        valid_files, 
-        )
+		 
 	
         run_checkov(event, working_dir, valid_files)
         run_bandit(event, working_dir, valid_files)
@@ -325,5 +319,4 @@ if SENTRY_DSN:
     )
 
 
-
-SARIF_SAMPLE = '{"runs": [{"tool": {"driver": {"name": "semgrep", "rules": [], "semanticVersion": "0.104.0"}}, "results": [{"ruleId": "AIK_express-without-helmet", "message": {"text": "Semgrep found a match"}, "locations": [{"physicalLocation": {"region": {"endLine": 16, "snippet": {"text": "const app = express();"}, "endColumn": 22, "startLine": 16, "startColumn": 13}, "artifactLocation": {"uri": "server/server.js", "uriBaseId": "%SRCROOT%"}}}]}], "invocations": [{"executionSuccessful": true, "toolExecutionNotifications": []}]}], "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json", "version": "2.1.0"}'
+ 
