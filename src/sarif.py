@@ -82,6 +82,34 @@ def trim_snippets(sarif, max_lines=SNIPPET_MAX_LINES):
     return sarif
 
 
+class BadFileError(ValueError):
+    pass
+
+
+def assert_valid_file_names(sarif, valid_file_names):
+    """Check that files inside SARIF file are present in
+    file names list.
+
+    Should always return True. Raises BadFileError.
+
+    Double check to verify that on any occasion we don't
+    send info from cache or whatever."""
+    for run in sarif["runs"]:
+        for result in run["results"]:
+            for location in result.get("locations", []):
+                uri = (
+                    location.get("physicalLocation", {})
+                    .get("artifactLocation", {})
+                    .get("uri")
+                )
+                if uri not in valid_file_names:
+                    raise BadFileError(
+                        f"Unexpecded filename '{uri}' inside SARIF report."
+                    )
+
+    return True
+
+
 def clean_rules(sarif):
     """Clean rules to save space and bandwidth."""
     for run in sarif["runs"]:
