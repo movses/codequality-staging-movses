@@ -138,13 +138,13 @@ def clean_up_rule_id(sarif):
     return sarif
 
 
-EMPTY_SARIF = json.dumps({
-    "runs": [
-        {
-            "results": [],
-            "tool": {
-                "driver": {"name": "aikido"}
-            },
-        }
-    ]
-})
+EMPTY_SARIF = json.dumps(
+    {
+        "runs": [
+            {
+                "results": [],
+                "tool": {"driver": {"name": "aikido"}},
+            }
+        ]
+    }
+)

@@ -4,6 +4,11 @@
 
     python3 -m pytest src/
 
+## Auto lint code
+
+    black src/
+    flake8 src/
+
 ## Local run
 
 ### Lambda like run
