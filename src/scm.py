@@ -63,8 +63,10 @@ class ZipFolder:
 
         In case of azure empty path will be returned."""
         all_roots = set()
-        for file_name in self.zip_file.namelist():
-            all_roots.add(Path(file_name).parts[0])
+        for info in self.zip_file.infolist():
+            if not info.is_dir():
+                continue
+            all_roots.add(Path(info.filename).parts[0])
 
         if len(all_roots) == 1:
             # one top level folder return it
