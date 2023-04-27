@@ -27,6 +27,7 @@ from sarif import (
     clean_up_rule_id,
     assert_valid_file_names,
     BadFileError,
+    EMPTY_SARIF,
 )
 
 from progress import ProgressTracker
@@ -219,7 +220,11 @@ def run_bandit(args, working_dir, valid_files):
 
 def run_gosec(args, working_dir, valid_files):
     raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "./..."], cwd=working_dir)
-    sarif = prepare_results(raw_results, valid_files)
+    if (not raw_results.strip()):
+        # empty results
+        sarif = EMPTY_SARIF
+    else:
+        sarif = prepare_results(raw_results, valid_files)
     post_to_core(sarif, "gosec", args)
 
 
