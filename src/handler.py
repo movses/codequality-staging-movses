@@ -147,11 +147,19 @@ def run_semgrep(args, working_dir, valid_files):
 
 def run_bearer(args, working_dir, valid_files):
     raw_results = run(
-        ["/home/go/bin/bearer", "scan",
-        # ignore default folders
-        "--skip-path", "vendor",
-        "--skip-path", "node_modules",
-        "--format", "json", "."], cwd=working_dir
+        [
+            "/home/go/bin/bearer",
+            "scan",
+            # ignore default folders
+            "--skip-path",
+            "vendor",
+            "--skip-path",
+            "node_modules",
+            "--format",
+            "json",
+            ".",
+        ],
+        cwd=working_dir,
     )
 
     try:
@@ -206,7 +214,7 @@ def run_njsscan(args, working_dir, valid_files):
         [sys.executable, "-m", "njsscan", "--sarif", "--missing-controls", "."],
         cwd=working_dir,
     )
-    sarif = prepare_results(raw_results, valid_files)
+    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
     post_to_core(sarif, "njsscan", args)
 
 
@@ -221,7 +229,7 @@ def run_bandit(args, working_dir, valid_files):
 
 def run_gosec(args, working_dir, valid_files):
     raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "./..."], cwd=working_dir)
-    if (not raw_results.strip()):
+    if not raw_results.strip():
         # empty results
         sarif = EMPTY_SARIF
     else:
@@ -281,10 +289,9 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
-		
+
         run_brakeman(event, working_dir, valid_files)
-		 
-	
+
         run_checkov(event, working_dir, valid_files)
         run_bandit(event, working_dir, valid_files)
         run_njsscan(event, working_dir, valid_files)
@@ -328,6 +335,3 @@ if SENTRY_DSN:
         integrations=[AwsLambdaIntegration()],
         traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
     )
-
-
- 
