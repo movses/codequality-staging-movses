@@ -26,6 +26,7 @@ from sarif import (
     clean_rules,
     clean_up_rule_id,
     assert_valid_file_names,
+    trim_snippets,
     BadFileError,
     EMPTY_SARIF,
 )
@@ -195,7 +196,7 @@ def run_checkov(args, working_dir, valid_files):
         LOG.exception("Error reading checkov results %s", e)
         return
 
-    sarif = prepare_results(raw_results, valid_files)
+    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
     post_to_core(sarif, "checkov", args)
 
 
