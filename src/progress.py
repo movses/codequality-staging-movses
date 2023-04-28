@@ -20,5 +20,5 @@ class ProgressTracker:
         self._pusher_client.trigger(
             self.channel,
             "sast-scan",
-            {"type": "failure", "repository_id": self.repository_id},
+            {"type": "failure", "repositoryId": self.repository_id},
         )
