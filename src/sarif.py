@@ -2,6 +2,8 @@
 import os
 import json
 
+from urllib.parse import unquote
+
 from logger import logger as LOG
 
 
@@ -104,6 +106,7 @@ def assert_valid_file_names(sarif, valid_file_names):
                     .get("artifactLocation", {})
                     .get("uri")
                 )
+                uri = unquote(uri)
                 if uri not in valid_file_names:
                     raise BadFileError(
                         f"Unexpecded filename '{uri}' inside SARIF report."
