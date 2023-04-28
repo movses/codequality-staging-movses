@@ -61,7 +61,9 @@ def test_clean_up_rule_id():
 
 def test_assert_valid_file_names():
     # this is ok
-    assert assert_valid_file_names(SARIF_SAMPLE, ["_snippet.py"])
+    assert assert_valid_file_names(
+        SARIF_SAMPLE, ["_snippet.py", "spases and/@chars.py"]
+    )
 
     with pytest.raises(BadFileError, match="Unexpecded filename '_snippet.py'"):
         assert assert_valid_file_names(SARIF_SAMPLE, ["other_file.py"])
@@ -90,7 +92,19 @@ SARIF_SAMPLE = {
                     ],
                     "message": {"text": "Found something."},
                     "ruleId": "var.lib.rules.AIK_node_error_send",
-                }
+                },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": "spases%20and/%40chars.py"},
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
             ],
             "tool": {
                 "driver": {
