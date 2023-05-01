@@ -52,7 +52,7 @@ def get_azure_repo(url, access_token):
     return urlopen(request)
 
 
-EXTRACTED_FILE_MAX_SIZE = 1_024 * 1_024  # 1 Mb
+EXTRACTED_FILE_MAX_SIZE = 11 * 1_024 * 1_024  # 11 Mb
 
 EXTENSIONS_BLACK_LIST = ["dll", "so", "zip"]
 
