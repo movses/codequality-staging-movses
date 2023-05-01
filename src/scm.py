@@ -52,6 +52,25 @@ def get_azure_repo(url, access_token):
     return urlopen(request)
 
 
+EXTRACTED_FILE_MAX_SIZE = 1_024 * 1_024  # 1 Mb
+
+EXTENSIONS_BLACK_LIST = ["dll", "so", "zip"]
+
+
+def non_binary_or_big(zip_info):
+    """Check if file is zip_entry is binary of big file."""
+    if zip_info.is_dir():
+        return True
+    if zip_info.file_size > EXTRACTED_FILE_MAX_SIZE:
+        return False
+
+    extension = Path(zip_info.filename).suffix[1:]
+    if extension in EXTENSIONS_BLACK_LIST:
+        return False
+
+    return True
+
+
 class ZipFolder:
     def __init__(self, input_file):
         self.zip_file = ZipFile(input_file)
@@ -85,7 +104,7 @@ class ZipFolder:
 
     def extract_all_to(self, path):
         """Extract zip to a specific path."""
-        for file in self.zip_file.namelist():
+        for file in filter(non_binary_or_big, self.zip_file.infolist()):
             self.zip_file.extract(file, path)
 
 
