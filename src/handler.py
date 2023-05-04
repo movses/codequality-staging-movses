@@ -214,7 +214,7 @@ def run_njsscan(args, working_dir, valid_files):
         [sys.executable, "-m", "njsscan", "--sarif", "--missing-controls", "."],
         cwd=working_dir,
     )
-    sarif = prepare_results(raw_results, valid_files)
+    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
     post_to_core(sarif, "njsscan", args)
 
 

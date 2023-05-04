@@ -19,7 +19,6 @@ rules:
           metavariable: $FUNCS
           patterns:
             - pattern-either:
-                - pattern: curl_setopt
                 - pattern: fopen
                 - pattern: file_get_contents
                 - pattern: curl_init
