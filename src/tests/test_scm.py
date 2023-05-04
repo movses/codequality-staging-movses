@@ -13,6 +13,18 @@ def test_zip_folder_pathes():
     assert str(pathes[0]) == "empty.txt"
 
 
+
+def test_zip_folder_root():
+    # one file inside folder
+    file_name = TEST_ROOT + "/assets/sample.zip"
+    assert ZipFolder(open(file_name, "rb")).find_root() == "sample"
+
+
+def test_zip_folder_one_root():
+    # one file on top level
+    file_name = TEST_ROOT + "/assets/readme.zip"
+    assert ZipFolder(open(file_name, "rb")).find_root() == ""
+
 def test_zip_folder_chars_in_path():
     file_name = TEST_ROOT + "/assets/folder_with_space.zip"
     pathes = ZipFolder(open(file_name, "rb")).file_pathes()
@@ -34,3 +46,4 @@ def test_non_binary_or_big():
 
     # some usual file
     assert non_binary_or_big(ZipInfo(filename="code.js")) == True
+
