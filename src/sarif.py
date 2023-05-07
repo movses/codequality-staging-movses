@@ -16,6 +16,13 @@ def extract_lines(file_name, start_line, end_line):
     result = "".join(lines[start_line - 1 : end_line])
     return result.rstrip()  # trim ending whitespace
 
+def could_be_rendered_helm_chart(file_path):
+    # Check file extension
+    if file_path.endswith('.yaml') or file_path.endswith('.yml'):
+        return True
+    
+    # could be
+    return False
 
 def extract_snippet(root, location):
     """Extract snippet from local file.
@@ -108,9 +115,11 @@ def assert_valid_file_names(sarif, valid_file_names):
                 )
                 uri = unquote(uri)
                 if uri not in valid_file_names:
-                    raise BadFileError(
-                        f"Unexpecded filename '{uri}' inside SARIF report."
-                    )
+                    if not could_be_rendered_helm_chart(uri) : 
+						# checkov renders some yaml charts to new files , which we are still interested in!
+                        raise BadFileError(
+                            f"Unexpecded filename '{uri}' inside SARIF report."
+                        )
 
     return True
 
