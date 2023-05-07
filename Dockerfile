@@ -4,6 +4,12 @@ FROM public.ecr.aws/lambda/python:3.9
 RUN yum install -y tar gzip git gcc which
 RUN yum install -y go
 
+# helm
+RUN yum install -y openssl
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+RUN chmod 700 get_helm.sh
+RUN ./get_helm.sh
+
 # Ruby
 RUN yum install -y amazon-linux-extras
 RUN PYTHON=python2 amazon-linux-extras install ruby2.6
