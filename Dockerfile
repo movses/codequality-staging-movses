@@ -4,6 +4,9 @@ FROM public.ecr.aws/lambda/python:3.9
 RUN yum install -y tar gzip git gcc which
 RUN yum install -y go
 
+# helm
+RUN yum install helm
+
 # Ruby
 RUN yum install -y amazon-linux-extras
 RUN PYTHON=python2 amazon-linux-extras install ruby2.6
