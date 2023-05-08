@@ -85,6 +85,7 @@ def post_to_core(data, name, args):
         "content-type": "application/json",
         "lambdaApiAuth": CORE_LAMBDA_AUTH,
         "sysGroupId": args["sys_group_id"],
+        "X-SCAN-ID": args.get("scan_id"),
     }
 
     params = args | {"source_path": name}
