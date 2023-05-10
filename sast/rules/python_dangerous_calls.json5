@@ -1,0 +1,9 @@
+{
+    id: "python_dangerous_calls",
+    language: "python",
+    message: "Dangeroud call",
+    location: {
+        extensions: ["py"],
+    },
+    dangerous_calls: ["eval", "exec"]
+}
