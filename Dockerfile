@@ -31,6 +31,19 @@ COPY rules/ /var/lib/rules/
 # Bearer v1.4.0
 RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b /home/go/bin v1.4.0
 
+# Node v16x
+# Latest thet supported by Amazon linux
+RUN curl -sL https://rpm.nodesource.com/setup_16.x | bash -
+# make and gcc-c++ for building gyp
+RUN yum install -y gcc-c++ make nodejs
+
+# Prepare the SAST deps
+COPY sast/package* /app/sast/
+RUN npm --prefix /app/sast/ install
+
+# Copy SAST code
+COPY sast/ /app/sast/
+
 # Copy function code
 COPY src/*.py ${LAMBDA_TASK_ROOT}/
 
