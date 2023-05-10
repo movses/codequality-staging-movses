@@ -238,6 +238,16 @@ def run_gosec(args, working_dir, valid_files):
     post_to_core(sarif, "gosec", args)
 
 
+def run_aikido_sast(args, working_dir, valid_files):
+    # only js_dangerous_calls rule for now
+    raw_results = run(
+        ["node", "/app/sast/index.js", "/app/sast/rules/js_dangerous_calls.json5", "./"],
+        cwd=working_dir,
+    )
+    sarif = prepare_results(raw_results, valid_files)
+    post_to_core(sarif, "aikido", args)
+
+
 def handler(raw_event_data, context):
 
     # always start by clearing /tmp folder just in case.
@@ -300,6 +310,8 @@ def start_scanns(event):
         run_gosec(event, working_dir, valid_files)
         run_bearer(event, working_dir, valid_files)
         # run_semgrep(event, working_dir, valid_files)
+
+        run_aikido_sast(event, working_dir, valid_files)
 
 
 def clear_tmp_folder():
