@@ -1,5 +1,28 @@
 const { Result } = require('./Result');
 
+function extractLocation(sourceFile, nodes) {
+  // SARIF-like location field with snippet
+  const firstNode = nodes[0];
+  const lastNode = nodes[nodes.length - 1];
+  let snippet = '';
+  if (nodes.length === 1) {
+    snippet = sourceFile.extractSnippet(firstNode);
+  } else {
+    snippet = `${sourceFile.extractSnippet(firstNode, 0)}\n...\n${sourceFile.extractSnippet(lastNode, 0)}`;
+  }
+
+  return {
+    uri: sourceFile.path,
+    region: {
+      startLine: firstNode.startPosition.row,
+      endLine: lastNode.endPosition.row,
+      snippet: {
+        text: snippet,
+      },
+    },
+  };
+}
+
 function dangerousCallPerFile(sourceFile, functions) {
   const results = [];
   const traces = [];
@@ -27,14 +50,12 @@ function dangerousCallPerFile(sourceFile, functions) {
       if (dangerousParams.length > 0) {
         traces.push({
           id: `${sourceFile.path}/${topFunction.name}`,
-          path: sourceFile.path,
           functionName: topFunction.name,
           sourceFile,
           dangerousParams,
-          traceSnippets: [{
-            path: sourceFile.path,
-            text: `${sourceFile.extractSnippet(topFunction.node.parametersNode, 0)}\n...\n${sourceFile.extractSnippet(call.node, 0)}`,
-          }],
+          traceSnippets: [
+            extractLocation(sourceFile, [topFunction.node.parametersNode, call.node]),
+          ],
           node: call.node,
         });
         // if we found that one of the parameters is dangerous
@@ -46,11 +67,9 @@ function dangerousCallPerFile(sourceFile, functions) {
     results.push({
       node: call.node,
       sourceFile,
-      path: sourceFile.path,
-      traceSnippets: [{
-        path: sourceFile.path,
-        text: sourceFile.extractSnippet(call.node),
-      }],
+      traceSnippets: [
+        extractLocation(sourceFile, [call.node]),
+      ],
     });
   });
 
@@ -87,14 +106,13 @@ function dangerousCallTraces(sourceFile, traces) {
       if (dangerousParams.length > 0) {
         nextTraces.push({
           id: `${sourceFile.path}/${topFunction.name}`,
-          path: sourceFile.path,
           sourceFile,
           functionName: topFunction.name,
           dangerousParams,
-          traceSnippets: [{
-            path: sourceFile.path,
-            text: `${sourceFile.extractSnippet(topFunction.node.parametersNode, 0)}\n...\n${sourceFile.extractSnippet(call.node, 0)}`,
-          }, ...trace.traceSnippets],
+          traceSnippets: [
+            extractLocation(sourceFile, [topFunction.node.parametersNode, call.node]),
+            ...trace.traceSnippets,
+          ],
           node: call.node,
         });
         // if we found that one of the parameters is dangerous
@@ -105,12 +123,11 @@ function dangerousCallTraces(sourceFile, traces) {
 
     results.push({
       node: call.node,
-      path: sourceFile.path,
       sourceFile,
-      traceSnippets: [{
-        path: sourceFile.path,
-        text: sourceFile.extractSnippet(call.node),
-      }, ...trace.traceSnippets],
+      traceSnippets: [
+        extractLocation(sourceFile, [call.node]),
+        ...trace.traceSnippets,
+      ],
     });
   });
 
@@ -150,7 +167,6 @@ function dangerousCall(sourceFiles, funcionNames) {
       if (processedTraces.includes(trace.id)) {
         results.push({
           node: trace.node,
-          path: trace.path,
           sourceFile: trace.sourceFile,
           traceSnippets: trace.traceSnippets,
         });
@@ -164,7 +180,6 @@ function dangerousCall(sourceFiles, funcionNames) {
       if (!usedTraces.includes(trace.id)) {
         results.push({
           node: trace.node,
-          path: trace.path,
           sourceFile: trace.sourceFile,
           traceSnippets: trace.traceSnippets,
         });

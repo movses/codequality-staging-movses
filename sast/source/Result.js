@@ -27,7 +27,9 @@ class Result {
               region: {
                 startLine: this.node.startPosition.row,
                 endLine: this.node.endPosition.row,
-                snippet: this.sourceFile.extractSnippet(this.node),
+                snippet: {
+                  text: this.sourceFile.extractSnippet(this.node),
+                }
               },
             },
           },
