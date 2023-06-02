@@ -69,7 +69,7 @@ def fill_snippets(root, sarif):
     return sarif
 
 
-SNIPPET_MAX_LINES = 5
+SNIPPET_MAX_LINES = 7
 
 
 def trim_snippets(sarif, max_lines=SNIPPET_MAX_LINES):
