@@ -1,4 +1,7 @@
 const { Result } = require('./Result');
+const { getTrace, buildTraces, forEachPath } = require('./trace');
+
+const SAST_FULL_SNIPPETS = (process.env.SAST_FULL_SNIPPETS === 'true');
 
 function extractLocation(sourceFile, nodes) {
   // SARIF-like location field with snippet
@@ -7,6 +10,8 @@ function extractLocation(sourceFile, nodes) {
   let snippet = '';
   if (nodes.length === 1) {
     snippet = sourceFile.extractSnippet(firstNode);
+  } else if (SAST_FULL_SNIPPETS) {
+    snippet = sourceFile.extractRawSnippet(firstNode.startPosition.row, lastNode.endPosition.row);
   } else {
     snippet = `${sourceFile.extractSnippet(firstNode, 0)}\n...\n${sourceFile.extractSnippet(lastNode, 0)}`;
   }
@@ -23,172 +28,68 @@ function extractLocation(sourceFile, nodes) {
   };
 }
 
-function dangerousCallPerFile(sourceFile, functions) {
+function dangerousCallPerFile(sourceFile, dangerousCalls) {
   const results = [];
-  const traces = [];
 
   sourceFile.extract_calls().forEach((call) => {
-    if (!functions.includes(call.function)) {
-      return;
-    }
-
-    const callArguments = sourceFile.extractCallArguments(call.node);
-
-    const topFunction = sourceFile.findTopFunction(call.node);
-    if (topFunction) {
-      const dangerousParams = [];
-
-      topFunction.params.forEach((param, idx) => {
-        if (callArguments.includes(param)) {
-          dangerousParams.push({
-            name: param,
-            idx,
-          });
-        }
-      });
-
-      if (dangerousParams.length > 0) {
-        traces.push({
-          id: `${sourceFile.path}/${topFunction.name}`,
-          functionName: topFunction.name,
-          sourceFile,
-          dangerousParams,
-          traceSnippets: [
-            extractLocation(sourceFile, [topFunction.node.parametersNode, call.node]),
-          ],
-          node: call.node,
-        });
-        // if we found that one of the parameters is dangerous
-        // we report this call lately with full chain of calls
+    const sourceFileImports = sourceFile.extractImports();
+    dangerousCalls.forEach((dangerousCallConfig) => {
+      if (call.function !== dangerousCallConfig.function) {
         return;
       }
-    }
-
-    results.push({
-      node: call.node,
-      sourceFile,
-      traceSnippets: [
-        extractLocation(sourceFile, [call.node]),
-      ],
-    });
-  });
-
-  return { results, traces };
-}
-function dangerousCallTraces(sourceFile, traces) {
-  const results = [];
-  const nextTraces = [];
-  const usedTraces = [];
-
-  sourceFile.extract_calls().forEach((call) => {
-    const trace = traces.find((r) => r.functionName === call.function);
-    if (!trace) {
-      return;
-    }
-
-    usedTraces.push(trace.id);
-
-    const callArguments = sourceFile.extractCallArguments(call.node);
-
-    const topFunction = sourceFile.findTopFunction(call.node);
-    if (topFunction) {
-      const dangerousParams = [];
-
-      topFunction.params.forEach((param, idx) => {
-        if (callArguments.includes(param)) {
-          dangerousParams.push({
-            name: param,
-            idx,
-          });
-        }
-      });
-
-      if (dangerousParams.length > 0) {
-        nextTraces.push({
-          id: `${sourceFile.path}/${topFunction.name}`,
-          sourceFile,
-          functionName: topFunction.name,
-          dangerousParams,
-          traceSnippets: [
-            extractLocation(sourceFile, [topFunction.node.parametersNode, call.node]),
-            ...trace.traceSnippets,
-          ],
-          node: call.node,
-        });
-        // if we found that one of the parameters is dangerous
-        // we report this call lately with full chain of calls
+      if (!sourceFile.isImported(sourceFileImports, dangerousCallConfig.lib)) {
         return;
       }
-    }
 
-    results.push({
-      node: call.node,
-      sourceFile,
-      traceSnippets: [
-        extractLocation(sourceFile, [call.node]),
-        ...trace.traceSnippets,
-      ],
+      results.push({
+        node: call.node,
+        sourceFile,
+        trace: getTrace(sourceFile, call.node),
+      });
     });
   });
-
-  return { results, nextTraces, usedTraces };
-}
-
-function dangerousCall(sourceFiles, funcionNames) {
-  // Find dangerous calls and iterate while we stiil have some call in chain
-  const results = [];
-  let traces = [];
-
-  sourceFiles.forEach((sourceFile) => {
-    const report = dangerousCallPerFile(sourceFile, funcionNames);
-
-    results.push(...report.results);
-    traces.push(...report.traces);
-  });
-
-  const processedTraces = [];
-  // we break loop if no new traces found
-  while (traces.length > 0) {
-    const usedTraces = [];
-    const nextTraces = [];
-    // eslint-disable-next-line no-loop-func
-    sourceFiles.forEach((sourceFile) => {
-      const report = dangerousCallTraces(sourceFile, traces);
-      results.push(...report.results);
-      nextTraces.push(...report.nextTraces);
-      usedTraces.push(...report.usedTraces);
-    });
-
-    // we keep track of all dangerous traces,
-    // so when we try to find it once again we report
-    // to not get in endless loop
-    processedTraces.push(...traces.map((trace) => trace.id));
-    const nexNextTraces = nextTraces.filter((trace) => {
-      if (processedTraces.includes(trace.id)) {
-        results.push({
-          node: trace.node,
-          sourceFile: trace.sourceFile,
-          traceSnippets: trace.traceSnippets,
-        });
-        return false;
-      }
-      return true;
-    });
-
-    // find unused traces and report them as results
-    traces.forEach((trace) => {
-      if (!usedTraces.includes(trace.id)) {
-        results.push({
-          node: trace.node,
-          sourceFile: trace.sourceFile,
-          traceSnippets: trace.traceSnippets,
-        });
-      }
-    });
-    traces = nexNextTraces;
-  }
 
   return results;
+}
+
+function pathToLocations(fullPath) {
+  return fullPath.map((part) => {
+    if (part.parentFunction) {
+      return extractLocation(part.sourceFile, [part.parentFunction.node.parametersNode, part.node]);
+    }
+    return extractLocation(part.sourceFile, [part.node]);
+  });
+}
+
+function dangerousCall(sourceFiles, dangerousCalls) {
+  // collect dangerous calls
+  const calls = [];
+  sourceFiles.forEach((sourceFile) => {
+    calls.push(...dangerousCallPerFile(sourceFile, dangerousCalls));
+  });
+
+  // collect traces
+  const traces = [];
+  calls.forEach((call) => {
+    if (call.trace.parentFunction) {
+      traces.push(call.trace);
+    }
+  });
+
+  const allTraces = buildTraces(sourceFiles, traces);
+
+  calls.forEach((call) => {
+    // we update call.pathes inplace
+    // eslint-disable-next-line no-param-reassign
+    call.pathes = [];
+    if (call.trace.parentFunction) {
+      forEachPath(allTraces.get(call.trace.id), [], (fullPath) => {
+        call.pathes.push(pathToLocations(fullPath));
+      });
+    }
+  });
+
+  return calls;
 }
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
@@ -197,7 +98,7 @@ function runRule(sourceFiles, rule) {
         result.sourceFile,
         result.node,
         rule,
-        { traceSnippets: result.traceSnippets },
+        { traceSnippets: result.pathes },
       ),
     );
   }

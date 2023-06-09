@@ -1,10 +1,5 @@
-/* eslint-disable max-classes-per-file */
-
+const util = require('util');
 const Parser = require('tree-sitter');
-
-const TreeSitterJavascript = require('tree-sitter-javascript');
-const TreeSitterPhp = require('tree-sitter-php');
-const TreeSitterPython = require('tree-sitter-python');
 
 const SNIPPET_SIZE = 2;
 
@@ -26,12 +21,15 @@ class SourceFile {
     return text.replace(/\s/g, '');
   }
 
-  extractSnippet(node, size = SNIPPET_SIZE) {
+  extractRawSnippet(startRow, endRow) {
     const lines = this.source.split(/\r?\n/);
-    const startRow = node.startPosition.row - size;
-    const endRow = node.startPosition.row + size + 1;
 
-    return lines.slice(Math.max(0, startRow), endRow).join('\n');
+    return lines.slice(Math.max(0, startRow), endRow + 1).join('\n');
+  }
+
+  extractSnippet(node, size = SNIPPET_SIZE) {
+    // node.startPosition - is conterintuitive, but it works
+    return this.extractRawSnippet(node.startPosition.row - size, node.startPosition.row + size);
   }
 
   query(query) {
@@ -47,105 +45,51 @@ class SourceFile {
     this.parser.setLanguage(this.language);
     this.tree = this.parser.parse(this.source);
   }
-}
 
-class JavascriptFile extends SourceFile {
-  constructor(path, source) {
-    super(path, source, TreeSitterJavascript);
-  }
-
-  extract_calls() {
-    const matches = this.query(`
-      (call_expression
-        function: (_) @function
-      ) @call
-    `).matches(this.tree.rootNode);
-
-    return matches.map((match) => ({
-      function: this.extractNodeText(match.captures[1].node),
-      node: match.captures[0].node,
-    }));
-  }
-
-  extractCallArguments(node) {
-    const args = node.argumentsNode;
-
-    return args.namedChildren.map((arg) => this.extractNodeText(arg));
-  }
-
-  findTopFunction(node) {
-    let current = node;
-    while (current) {
-      if (current.type === 'function_declaration') {
-        const params = current.parametersNode;
-        return {
-          node: current,
-          name: this.extractNodeText(current.nameNode),
-          params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
-        };
+  /**
+   * Walks through a subtree of the AST starting at startNode and ending at endNode, invoking cb
+   * on each node.
+   *
+   * @param {Node} startNode - the starting node to walk from
+   * @param {Node} endNode - the ending node to walk to (non-inclusive)
+   * @param {function} cb - the callback function to invoke on each node
+   */
+  static walk(startNode, endNode, cb) {
+    const cursor = startNode.walk();
+    // iterate to end node
+    while (cursor.currentNode.startIndex < endNode.startIndex) {
+      cb(cursor.currentNode);
+      if (cursor.gotoFirstChild()) {
+        // eslint-disable-next-line no-continue
+        continue;
       }
-      current = current.parent;
+      if (cursor.gotoNextSibling()) {
+        // eslint-disable-next-line no-continue
+        continue;
+      }
+      // trace parents until we found next sublings
+      let tracingUp = true;
+      while (tracingUp) {
+        if (!cursor.gotoParent()) {
+          throw Error('Node without parents');
+        }
+
+        tracingUp = !(cursor.gotoNextSibling());
+      }
     }
-
-    return undefined;
-  }
-}
-
-class PhpFile extends SourceFile {
-  constructor(path, source) {
-    super(path, source, TreeSitterPhp);
   }
 
-  extract_calls() {
-    const matches = this.query(`
-      (function_call_expression
-        function: (_) @function
-      ) @call
-    `).matches(this.tree.rootNode);
-
-    return matches.map((match) => ({
-      function: this.extractNodeText(match.captures[1].node),
-      node: match.captures[0].node,
-    }));
-  }
-}
-
-class PythonFile extends SourceFile {
-  constructor(path, source) {
-    super(path, source, TreeSitterPython);
+  toJSON() {
+    return {
+      path: this.path,
+    };
   }
 
-  extract_calls() {
-    const matches = this.query(`
-      (call
-        function: (_) @function
-      ) @call
-    `).matches(this.tree.rootNode);
-
-    return matches.map((match) => ({
-      function: this.extractNodeText(match.captures[1].node),
-      node: match.captures[0].node,
-    }));
+  [util.inspect.custom]() {
+    return `${this.constructor.name}("${this.path}")`;
   }
-}
-
-function getSourceFile(path, source, languageName) {
-  if (languageName === 'javascript') {
-    return new JavascriptFile(path, source);
-  }
-
-  if (languageName === 'php') {
-    return new PhpFile(path, source);
-  }
-
-  if (languageName === 'python') {
-    return new PythonFile(path, source);
-  }
-
-  throw new Error(`Unknown language: ${languageName}`);
 }
 
 module.exports = {
   SourceFile,
-  getSourceFile,
 };

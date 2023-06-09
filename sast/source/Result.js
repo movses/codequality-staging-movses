@@ -29,7 +29,7 @@ class Result {
                 endLine: this.node.endPosition.row,
                 snippet: {
                   text: this.sourceFile.extractSnippet(this.node),
-                }
+                },
               },
             },
           },

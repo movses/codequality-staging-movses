@@ -19,7 +19,7 @@ const path = require('path');
 const JSON5 = require('json5');
 const { filterLocation, listFiles } = require('./source/files');
 const { safirReport } = require('./source/Result');
-const { getSourceFile } = require('./source/SourceFile');
+const getSourceFile = require('./source/langs/getSourceFile');
 const { runRule } = require('./source/rules');
 
 function loadRules(rulePath) {

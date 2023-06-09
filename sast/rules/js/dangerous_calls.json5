@@ -7,15 +7,5 @@
         extensions: ["js"],
     },
     dangerous_calls: [
-        "eval",
-        // file operations
-        "unlink",
-        // url requests
-        "get",
-        "post",
-        // express js response
-        "send",
-        // DB query (expirimental)
-        "query"
     ]
 }

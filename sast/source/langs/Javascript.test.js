@@ -1,0 +1,195 @@
+const { JavascriptFile, normaliseImportPath } = require('./Javascript');
+
+const SOURCE = `
+function top(argument, unused) {
+    console.log(argument);
+    danger(argument, 1);
+}
+`;
+
+test('extract_calls simple', () => {
+  const file = new JavascriptFile('test.js', SOURCE);
+  const dangerCall = file.extract_calls()[1];
+
+  expect(dangerCall.function).toEqual('danger');
+});
+
+test('extract_calls object', () => {
+  const file = new JavascriptFile('test.js', SOURCE);
+  const consoleCall = file.extract_calls()[0];
+
+  expect(consoleCall.object).toEqual('console');
+  expect(consoleCall.function).toEqual('log');
+});
+
+test('extractCallArguments', () => {
+  const file = new JavascriptFile('test.js', SOURCE);
+  const dangerCall = file.extract_calls()[1];
+
+  expect(file.extractCallArguments(dangerCall.node)).toEqual(
+    ['argument', '1'],
+  );
+});
+
+describe('Find parent function', () => {
+  test('Named function', () => {
+    const NAMED_FUNCTION = `
+      function top(argument, unused) {
+          console.log(argument);
+          danger(argument, 1);
+      }
+    `;
+
+    const file = new JavascriptFile('test.js', NAMED_FUNCTION);
+    const dangerCall = file.extract_calls()[1];
+
+    const functionDeclaration = file.findParentFunction(dangerCall.node);
+
+    expect(functionDeclaration.name).toEqual('top');
+    expect(functionDeclaration.params).toEqual(['argument', 'unused']);
+  });
+
+  test('Exported arrow function', () => {
+    const ARROW_FUNCTION = `
+    exports.func = async (arg) => {
+      console.log(arg);
+    };
+    `;
+
+    const file = new JavascriptFile('test.js', ARROW_FUNCTION);
+    const consoleCall = file.extract_calls()[0];
+
+    const functionDeclaration = file.findParentFunction(consoleCall.node);
+
+    expect(functionDeclaration.name).toEqual('func');
+    expect(functionDeclaration.params).toEqual(['arg']);
+  });
+
+  test('Arrow function variable', () => {
+    const CLASS_METHOD = `
+    const func = (arg) => {
+      console.log(arg);
+    };
+    `;
+
+    const file = new JavascriptFile('single.js', CLASS_METHOD);
+    const consoleCall = file.extract_calls()[0];
+
+    const functionDeclaration = file.findParentFunction(consoleCall.node);
+
+    expect(functionDeclaration.name).toEqual('func');
+    expect(functionDeclaration.params).toEqual(['arg']);
+  });
+
+  test('Arrow function as default export', () => {
+    const ARROW_FUNCTION = `
+    module.exports = async (arg) => {
+      console.log(arg);
+    };
+    `;
+
+    const file = new JavascriptFile('single.js', ARROW_FUNCTION);
+    const consoleCall = file.extract_calls()[0];
+
+    const functionDeclaration = file.findParentFunction(consoleCall.node);
+
+    expect(functionDeclaration.name).toEqual('single');
+    expect(functionDeclaration.params).toEqual(['arg']);
+  });
+
+  test('Class method', () => {
+    const CLASS_METHOD = `
+    class Database {
+      create(arg) {
+        console.log(arg);
+      }
+    };
+    `;
+
+    const file = new JavascriptFile('single.js', CLASS_METHOD);
+    const consoleCall = file.extract_calls()[0];
+
+    const functionDeclaration = file.findParentFunction(consoleCall.node);
+
+    expect(functionDeclaration.name).toEqual('create');
+    expect(functionDeclaration.params).toEqual(['arg']);
+  });
+});
+
+const SOURCE_IMPORTS = `
+const lib = require("../lib");
+`;
+
+test('extractImports', () => {
+  const file = new JavascriptFile('test.js', SOURCE_IMPORTS);
+  const imports = file.extractImports();
+
+  expect(imports[0].path).toEqual('../lib');
+  expect(imports[0].names).toEqual(['lib']);
+});
+
+const SOURCE_IMPORTS_OBJECT = `
+const { name1, name2 } = require("../lib");
+`;
+
+test('extractImports', () => {
+  const file = new JavascriptFile('test.js', SOURCE_IMPORTS_OBJECT);
+  const imports = file.extractImports();
+
+  expect(imports[0].path).toEqual('../lib');
+  expect(imports[0].names).toEqual(['name1', 'name2']);
+});
+
+describe('isImported', () => {
+  test('normalise path', () => {
+    expect(normaliseImportPath('../controllers/users.js')).toEqual('controllers/users');
+  });
+
+  test('Same file', () => {
+    const IMPORT_SOURCE = 'const lib = require(\'../repositories/users\');';
+    const file = new JavascriptFile('controllers/users.js', IMPORT_SOURCE);
+    const imports = file.extractImports();
+
+    expect(file.isImported(imports, 'src/controllers/users.js')).toEqual(true);
+  });
+
+  test('Pathes match function', () => {
+    const IMPORT_SOURCE = 'const lib = require(\'../controllers/users\');';
+    const file = new JavascriptFile('test.js', IMPORT_SOURCE);
+    const imports = file.extractImports();
+
+    expect(file.isImported(imports, 'src/controllers/users.js')).toEqual(true);
+    expect(file.isImported(imports, 'src/controllers/company.js')).toEqual(false);
+    expect(file.isImported(imports, 'src/repositories/users.js')).toEqual(false);
+  });
+
+  test('Object match function', () => {
+    const IMPORT_SOURCE = 'const users = require(\'../controllers/users\');';
+    const file = new JavascriptFile('test.js', IMPORT_SOURCE);
+    const imports = file.extractImports();
+
+    expect(file.isImported(imports, 'src/controllers/users.js', 'users')).toEqual(true);
+    expect(file.isImported(imports, 'src/controllers/users.js', 'companies')).toEqual(false);
+  });
+});
+
+const SOURCE2 = `
+function top(argument, unused) {
+    const str = 'simple string';
+    const params {
+      param1: argument,
+    };
+    danger(str, params, unknown);
+}
+`;
+
+test('get Context', () => {
+  const file = new JavascriptFile('test.js', SOURCE2);
+  const dangerCall = file.extract_calls()[0];
+
+  const context = file.getContext(dangerCall.node);
+
+  // functions params
+  expect(context.variables.get('argument').sources.params).toEqual(['argument']);
+  // expect(functionDeclaration.params).toEqual(['argument', 'unused']);
+});
