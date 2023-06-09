@@ -18,8 +18,8 @@ RUN PYTHON=python2 amazon-linux-extras install ruby2.6
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# gosec 2.15.0
-RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /home/go/bin v2.15.0
+# gosec 2.16.0
+RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /home/go/bin v2.16.0
 
 # brakeman 5.4.1
 RUN ruby -v
@@ -28,8 +28,8 @@ RUN gem install brakeman -v 5.4.1
 # Custom semgrep rules
 COPY rules/ /var/lib/rules/
 
-# Bearer v1.4.0
-RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b /home/go/bin v1.4.0
+# Bearer v1.9.0
+RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b /home/go/bin v1.9.0
 
 # Node v16x
 # Latest thet supported by Amazon linux
