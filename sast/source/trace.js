@@ -1,3 +1,5 @@
+const log = require('./log');
+
 function getTrace(sourceFile, node) {
   const trace = {
     sourceFile,
@@ -76,8 +78,8 @@ function buildTraces(sourceFiles, traces) {
     iterationsCount += 1;
     if (iterationsCount >= MAX_TRACES_ITERATIONS) {
       // This should never happen. The number of iterations should be at most MAX_TRACES_ITERATIONS
-      console.error('Too many iterations', { currentTraces });
-      throw new Error('Too many iterations', { currentTraces });
+      log.error('Too many iterations', { currentTraces });
+      return allTraces;
     }
   }
 
