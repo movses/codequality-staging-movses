@@ -192,6 +192,12 @@ def run_semgrep_custom(args, working_dir, valid_files):
 
 
 def run_checkov(args, working_dir, valid_files):
+
+    if 'checkov' in args.get('self_managed_scanners'):
+        # the user will give their own checkov findings
+        # we do not have to do this hsere
+        return
+
     """Checkov has a bug with selecting oytput file name.
 
     So we stick to default ."""
