@@ -247,7 +247,7 @@ def run_gosec(args, working_dir, valid_files):
 def run_aikido_sast(args, working_dir, valid_files):
     # only js_dangerous_calls rule for now
     raw_results = run(
-        ["node", "/app/sast/index.js", "/app/sast/rules/js_dangerous_calls.json5", "./"],
+        ["node", "/app/sast/index.js", "/app/sast/rules/js/", "./"],
         cwd=working_dir,
     )
     sarif = prepare_results(raw_results, valid_files)
@@ -275,6 +275,7 @@ def handler(raw_event_data, context):
     try:
         start_scanns(event)
     except Exception as e:
+        LOG.exception("Exception on start_scanns %s", e)
         capture_exception(e)
         progress_tracker.send_failure_event()
     finally:
@@ -308,7 +309,6 @@ def start_scanns(event):
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
         run_brakeman(event, working_dir, valid_files)
-
         run_checkov(event, working_dir, valid_files)
         run_bandit(event, working_dir, valid_files)
         run_njsscan(event, working_dir, valid_files)
