@@ -151,6 +151,7 @@ def run_bearer(args, working_dir, valid_files):
         [
             "/home/go/bin/bearer",
             "scan",
+            "--quiet",  # Suppress non-essential messages
             # ignore default folders
             "--skip-path",
             "vendor",
