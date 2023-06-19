@@ -1,5 +1,4 @@
 from logger import logger as LOG
-from sentry_sdk import capture_exception
 
 import subprocess
 import sys
@@ -151,6 +150,7 @@ def run_bearer(args, working_dir, valid_files):
         [
             "/home/go/bin/bearer",
             "scan",
+            "--quiet",  # Suppress non-essential messages
             # ignore default folders
             "--skip-path",
             "vendor",
@@ -245,7 +245,6 @@ def run_gosec(args, working_dir, valid_files):
 
 
 def handler(raw_event_data, context):
-
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
     call("rm -rf /tmp/* /tmp/.*", shell=True)
@@ -265,7 +264,7 @@ def handler(raw_event_data, context):
     try:
         start_scanns(event)
     except Exception as e:
-        capture_exception(e)
+        LOG.exception("Exception on start_scanns %s", e)
         progress_tracker.send_failure_event()
     finally:
 
@@ -318,7 +317,7 @@ def clear_tmp_folder():
             elif os.path.isdir(file_path):
                 shutil.rmtree(file_path)
         except Exception as e:
-            print("Failed to delete %s. Reason: %s" % (file_path, e))
+            LOG.error("Failed to delete %s. Reason: %s", file_path, e)
     LOG.info("Clearing tmp folder DONE")
 
 
