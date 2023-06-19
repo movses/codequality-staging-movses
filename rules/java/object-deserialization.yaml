@@ -1,5 +1,5 @@
 rules:
-  - id: object-deserialization
+  - id: AIK_java_object-deserialization
     metadata:
       cwe:
         - "CWE-502: Deserialization of Untrusted Data"

@@ -1,5 +1,5 @@
 rules:
-  - id: el-injection
+  - id: AIK_java_el-injection
     metadata:
       cwe:
         - "CWE-94: Improper Control of Generation of Code ('Code Injection')"

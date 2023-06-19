@@ -1,5 +1,5 @@
 rules:
-  - id: servletresponse-writer-xss
+  - id: AIK_java_servletresponse-writer-xss
     message: "Cross-site scripting detected in HttpServletResponse writer with
       variable '$VAR'. User input was detected going directly from the
       HttpServletRequest into output. Ensure your data is properly encoded using

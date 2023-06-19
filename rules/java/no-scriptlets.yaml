@@ -1,5 +1,5 @@
 rules:
-  - id: no-scriptlets
+  - id: AIK_java_no-scriptlets
     message: JSP scriptlet detected. Scriptlets are difficult to use securely and
       are considered bad practice. See https://stackoverflow.com/a/3180202.
       Instead, consider migrating to JSF or using the Expression Language

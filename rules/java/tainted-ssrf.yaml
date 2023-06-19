@@ -1,5 +1,5 @@
 rules:
-  - id: tainted-ssrf
+  - id: AIK_java_tainted-ssrf
     message: Untrusted input might be used to build an HTTP request, which can lead
       to a Server-side request forgery (SSRF) vulnerability. SSRF allows an
       attacker to send crafted requests from the server side to other internal
