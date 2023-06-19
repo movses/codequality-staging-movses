@@ -1,5 +1,5 @@
 rules:
-  - id: insecure-hostname-verifier
+  - id: AIK_java_insecure-hostname-verifier
     message: Insecure HostnameVerifier implementation detected. This will accept any
       SSL certificate with any hostname, which creates the possibility for
       man-in-the-middle attacks.

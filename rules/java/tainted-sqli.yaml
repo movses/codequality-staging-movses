@@ -1,5 +1,5 @@
 rules:
-  - id: tainted-sqli
+  - id: AIK_java_tainted-sqli
     message: Detected SQL statement that is tainted by `$EVENT` object. This could
       lead to SQL injection if variables in the SQL statement are not properly
       sanitized. Use parameterized SQL queries or properly sanitize user input

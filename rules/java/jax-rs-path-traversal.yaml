@@ -1,5 +1,5 @@
 rules:
-  - id: jax-rs-path-traversal
+  - id: AIK_java_jax-rs-path-traversal
     metadata:
       owasp:
         - A05:2017 - Broken Access Control

@@ -1,5 +1,5 @@
 rules:
-  - id: xmlinputfactory-external-entities-enabled
+  - id: AIK_java_xmlinputfactory-external-entities-enabled
     severity: ERROR
     metadata:
       cwe:
