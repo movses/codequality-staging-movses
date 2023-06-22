@@ -16,47 +16,47 @@ function getTrace(sourceFile, node) {
 
 function buildTracesIteration(sourceFiles, traces) {
   const nextTraces = [];
-  sourceFiles.forEach((sourceFile) => {
-    const sourceFileImports = sourceFile.extractImports();
-    sourceFile.extract_calls().forEach((call) => {
-      const trace = traces.find((traceCandidate) => {
-        if (traceCandidate.parentFunction.name === call.function) {
-          // if function name matches check if path is imported
-          // and object is related to path
-          return sourceFile.isImported(
-            sourceFileImports,
-            traceCandidate.sourceFile.path,
-            call.object,
-          );
-        }
+  const parentFunctionNames = new Set(traces.map((t) => t.parentFunction.name));
 
-        return false;
-      });
-
-      if (!trace) {
-        return;
+  sourceFiles.queryCallsTo(parentFunctionNames, (call) => {
+    const trace = traces.find((traceCandidate) => {
+      if (traceCandidate.parentFunction.name === call.function) {
+        // if function name matches check if path is imported
+        // and object is related to path
+        const sourceFileImports = call.sourceFile.extractImports();
+        return call.sourceFile.isImported(
+          sourceFileImports,
+          traceCandidate.sourceFile.path,
+          call.object,
+        );
       }
 
-      const nextTrace = getTrace(
-        sourceFile,
-        call.node,
-      );
-
-      // add trace to previous call
-      if (!trace.pathes) {
-        trace.pathes = [];
-      }
-      trace.pathes.push(nextTrace);
-
-      // traces for next iteration
-      if (nextTrace.parentFunction) {
-        //     // if (!allTraces.has(nextTrace.id)) {
-        //   allTraces.set(nextTrace.id, nextTrace);
-        // };
-        nextTraces.push(nextTrace);
-      }
+      return false;
     });
-  });
+
+    if (!trace) {
+      return;
+    }
+
+    const nextTrace = getTrace(
+      call.sourceFile,
+      call.node,
+    );
+
+    // add trace to previous call
+    if (!trace.pathes) {
+      trace.pathes = [];
+    }
+    trace.pathes.push(nextTrace);
+
+    // traces for next iteration
+    if (nextTrace.parentFunction) {
+      //     // if (!allTraces.has(nextTrace.id)) {
+      //   allTraces.set(nextTrace.id, nextTrace);
+      // };
+      nextTraces.push(nextTrace);
+    }
+  })
 
   return nextTraces;
 }

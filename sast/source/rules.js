@@ -28,30 +28,6 @@ function extractLocation(sourceFile, nodes) {
   };
 }
 
-function dangerousCallPerFile(sourceFile, dangerousCalls) {
-  const results = [];
-
-  sourceFile.extract_calls().forEach((call) => {
-    const sourceFileImports = sourceFile.extractImports();
-    dangerousCalls.forEach((dangerousCallConfig) => {
-      if (call.function !== dangerousCallConfig.function) {
-        return;
-      }
-      if (!sourceFile.isImported(sourceFileImports, dangerousCallConfig.lib)) {
-        return;
-      }
-
-      results.push({
-        node: call.node,
-        sourceFile,
-        trace: getTrace(sourceFile, call.node),
-      });
-    });
-  });
-
-  return results;
-}
-
 function pathToLocations(fullPath) {
   return fullPath.map((part) => {
     if (part.parentFunction) {
@@ -61,13 +37,8 @@ function pathToLocations(fullPath) {
   });
 }
 
-function dangerousCall(sourceFiles, dangerousCalls) {
-  // collect dangerous calls
-  const calls = [];
-  sourceFiles.forEach((sourceFile) => {
-    calls.push(...dangerousCallPerFile(sourceFile, dangerousCalls));
-  });
-
+// inplace fill the traces for each call
+function fillCallTraces(sourceFiles, calls) {
   // collect traces
   const traces = [];
   calls.forEach((call) => {
@@ -91,9 +62,35 @@ function dangerousCall(sourceFiles, dangerousCalls) {
 
   return calls;
 }
+
+function extractDangarousCalls(sourceFiles, dangerousCalls) {
+  // collect dangerous calls
+  const calls = [];
+  const dangerousFunctionNames = new Set(dangerousCalls.map((d) => d.function));
+  sourceFiles.queryCallsTo(dangerousFunctionNames, (call) => {
+    dangerousCalls.forEach((dangerousCallConfig) => {
+      if (call.function !== dangerousCallConfig.function) {
+        return;
+      }
+      const sourceFileImports = call.sourceFile.extractImports();
+      if (!call.sourceFile.isImported(sourceFileImports, dangerousCallConfig.lib)) {
+        return;
+      }
+
+      calls.push({
+        node: call.node,
+        sourceFile: call.sourceFile,
+        trace: getTrace(call.sourceFile, call.node),
+      });
+    });
+  });
+
+  return fillCallTraces(sourceFiles, calls);
+}
+
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
-    return dangerousCall(sourceFiles, rule.dangerous_calls).map(
+    return extractDangarousCalls(sourceFiles, rule.dangerous_calls).map(
       (result) => new Result(
         result.sourceFile,
         result.node,

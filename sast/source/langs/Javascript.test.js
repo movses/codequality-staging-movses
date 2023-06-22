@@ -120,7 +120,7 @@ const SOURCE_IMPORTS = `
 const lib = require("../lib");
 `;
 
-test('extractImports', () => {
+test('Extract imports require function', () => {
   const file = new JavascriptFile('test.js', SOURCE_IMPORTS);
   const imports = file.extractImports();
 
@@ -132,12 +132,23 @@ const SOURCE_IMPORTS_OBJECT = `
 const { name1, name2 } = require("../lib");
 `;
 
-test('extractImports', () => {
+test('Extract imports require function (object)', () => {
   const file = new JavascriptFile('test.js', SOURCE_IMPORTS_OBJECT);
   const imports = file.extractImports();
 
   expect(imports[0].path).toEqual('../lib');
   expect(imports[0].names).toEqual(['name1', 'name2']);
+});
+
+test.only('Extract imports from import statement', () => {
+  const SOURCE_IMPORTS_STATEMENT = `
+    import { name1 as alias, name2 } from "../lib";
+  `;
+  const file = new JavascriptFile('test.js', SOURCE_IMPORTS_STATEMENT);
+  const imports = file.extractImports();
+
+  expect(imports[0].path).toEqual('../lib');
+  expect(imports[0].names).toEqual(['alias', 'name2']);
 });
 
 describe('isImported', () => {

@@ -48,7 +48,7 @@ class JavascriptFile extends SourceFile {
     )`).matches(node).map((match) => this.extractNodeText(match.captures[0].node));
   }
 
-  extractImports() {
+  extractImportsFromRequireCalls() {
     const matches = this.query(`
         (
           (call_expression
@@ -75,6 +75,40 @@ class JavascriptFile extends SourceFile {
         names,
       };
     });
+  }
+
+  extractImportsFromImportStatement() {
+    const matches = this.query(`
+        (import_statement) @import
+      `).matches(this.tree.rootNode);
+
+    return matches.map((match) => {
+      const names = [];
+      const importNode = match.captures[0].node;
+
+      this.query(`
+        (import_specifier
+          name: (_) @name
+          alias:  (_)? @alias
+        ) @spec`).matches(importNode).forEach((match2) => {
+        if (match2.captures[2]) {
+          // we have alias
+          names.push(match2.captures[2].node.text);
+          return;
+        }
+        names.push(match2.captures[1].node.text);
+      });
+
+      return {
+        node: match.captures[0].node,
+        path: importNode.sourceNode.text.slice(1, -1),
+        names,
+      };
+    });
+  }
+
+  extractImports() {
+    return this.extractImportsFromRequireCalls().concat(this.extractImportsFromImportStatement());
   }
 
   extract_calls() {
