@@ -1,6 +1,6 @@
 # lambda-sast
 
-## Deploy feature branch to staging
+## Deploy feature branch to staging 
 
 1. Goto circle ci https://app.circleci.com/pipelines/github/AikidoSec/lambda-sast
 2. Select branch and click Trigger Pipeline button. 
