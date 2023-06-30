@@ -54,7 +54,7 @@ def get_azure_repo(url, access_token):
 
 EXTRACTED_FILE_MAX_SIZE = 1 * 1_024 * 1_024  # 4 Mb, because 5MB files crashes some scanners (njsscan)
 
-EXTENSIONS_BLACK_LIST = ["dll", "so", "zip"]
+EXTENSIONS_BLACK_LIST = ["dll", "so", "zip", "eslintrc", "gitkeep", "feature", "eot", "css", "md", "png", "scss", "sh", "woff"]
 CONTAINS_BLACK_LIST = [".min.js", ".test.js", "angular-locale", ".spec.js", ".spec.ts", ".test.ts"]
 
 
