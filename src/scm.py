@@ -52,9 +52,10 @@ def get_azure_repo(url, access_token):
     return urlopen(request)
 
 
-EXTRACTED_FILE_MAX_SIZE = 4 * 1_024 * 1_024  # 4 Mb, because 5MB files crashes some scanners (njsscan)
+EXTRACTED_FILE_MAX_SIZE = 1 * 1_024 * 1_024  # 4 Mb, because 5MB files crashes some scanners (njsscan)
 
-EXTENSIONS_BLACK_LIST = ["dll", "so", "zip"]
+EXTENSIONS_BLACK_LIST = ["dll", "so", "zip", "eslintrc", "gitkeep", "feature", "eot", "css", "md", "png", "scss", "sh", "woff"]
+CONTAINS_BLACK_LIST = [".min.js", ".test.js", "angular-locale", ".spec.js", ".spec.ts", ".test.ts"]
 
 
 def non_binary_or_big(zip_info):
@@ -67,6 +68,10 @@ def non_binary_or_big(zip_info):
     extension = Path(zip_info.filename).suffix[1:]
     if extension in EXTENSIONS_BLACK_LIST:
         return False
+
+    for black_list in CONTAINS_BLACK_LIST:
+        if black_list in zip_info.filename:
+            return False
 
     return True
 
