@@ -13,7 +13,7 @@ function extractLocation(sourceFile, nodes) {
   } else if (SAST_FULL_SNIPPETS) {
     snippet = sourceFile.extractRawSnippet(firstNode.startPosition.row, lastNode.endPosition.row);
   } else {
-    snippet = `${sourceFile.extractSnippet(firstNode, 0)}\n...\n${sourceFile.extractSnippet(lastNode, 0)}`;
+    snippet = sourceFile.extractSnippetFromNodes(nodes);
   }
 
   return {
@@ -31,9 +31,18 @@ function extractLocation(sourceFile, nodes) {
 function pathToLocations(fullPath) {
   return fullPath.map((part) => {
     if (part.parentFunction) {
-      return extractLocation(part.sourceFile, [part.parentFunction.node.parametersNode, part.node]);
+      return extractLocation(part.sourceFile, [
+        // add import nodes to snippet
+        ...part.importNodes,
+        // add parent function name params to snippet
+        part.parentFunction.nameNode, part.parentFunction.parametersNode,
+        part.node]);
     }
-    return extractLocation(part.sourceFile, [part.node]);
+
+    return extractLocation(part.sourceFile, [
+      // add import nodes to snippet
+      ...part.importNodes,
+      part.node]);
   });
 }
 
@@ -72,11 +81,10 @@ function extractDangarousCalls(sourceFiles, dangerousCalls) {
       if (call.function !== dangerousCallConfig.function) {
         return;
       }
-      const sourceFileImports = call.sourceFile.extractImports();
-      if (!call.sourceFile.isImported(sourceFileImports, dangerousCallConfig.lib)) {
+      const imports = call.sourceFile.queryImports(dangerousCallConfig.lib);
+      if (imports.length === 0) {
         return;
       }
-
       calls.push({
         node: call.node,
         sourceFile: call.sourceFile,

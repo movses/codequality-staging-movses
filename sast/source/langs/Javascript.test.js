@@ -14,6 +14,21 @@ test('extract_calls simple', () => {
   expect(dangerCall.function).toEqual('danger');
 });
 
+test('extract_calls multiline', () => {
+  const MULTILINE_CALL = `
+    danger({
+      argument: 1
+    }, 1);
+    `;
+
+  const file = new JavascriptFile('test.js', MULTILINE_CALL);
+  const dangerCall = file.extract_calls()[0];
+
+  expect(dangerCall.node.text).toEqual(`danger({
+      argument: 1
+    }, 1)`);
+});
+
 test('extract_calls object', () => {
   const file = new JavascriptFile('test.js', SOURCE);
   const consoleCall = file.extract_calls()[0];
@@ -46,6 +61,7 @@ describe('Find parent function', () => {
     const functionDeclaration = file.findParentFunction(dangerCall.node);
 
     expect(functionDeclaration.name).toEqual('top');
+    expect(functionDeclaration.nameNode.text).toEqual('top');
     expect(functionDeclaration.params).toEqual(['argument', 'unused']);
   });
 
@@ -62,6 +78,7 @@ describe('Find parent function', () => {
     const functionDeclaration = file.findParentFunction(consoleCall.node);
 
     expect(functionDeclaration.name).toEqual('func');
+    expect(functionDeclaration.nameNode.text).toEqual('exports.func');
     expect(functionDeclaration.params).toEqual(['arg']);
   });
 
@@ -94,6 +111,7 @@ describe('Find parent function', () => {
     const functionDeclaration = file.findParentFunction(consoleCall.node);
 
     expect(functionDeclaration.name).toEqual('single');
+    expect(functionDeclaration.nameNode.text).toEqual('module.exports');
     expect(functionDeclaration.params).toEqual(['arg']);
   });
 
@@ -112,6 +130,7 @@ describe('Find parent function', () => {
     const functionDeclaration = file.findParentFunction(consoleCall.node);
 
     expect(functionDeclaration.name).toEqual('create');
+    expect(functionDeclaration.nameNode.text).toEqual('create');
     expect(functionDeclaration.params).toEqual(['arg']);
   });
 });
@@ -140,7 +159,7 @@ test('Extract imports require function (object)', () => {
   expect(imports[0].names).toEqual(['name1', 'name2']);
 });
 
-test.only('Extract imports from import statement', () => {
+test('Extract imports from import statement', () => {
   const SOURCE_IMPORTS_STATEMENT = `
     import { name1 as alias, name2 } from "../lib";
   `;
@@ -159,28 +178,25 @@ describe('isImported', () => {
   test('Same file', () => {
     const IMPORT_SOURCE = 'const lib = require(\'../repositories/users\');';
     const file = new JavascriptFile('controllers/users.js', IMPORT_SOURCE);
-    const imports = file.extractImports();
 
-    expect(file.isImported(imports, 'src/controllers/users.js')).toEqual(true);
+    expect(file.isImported('src/controllers/users.js')).toEqual(true);
   });
 
   test('Pathes match function', () => {
     const IMPORT_SOURCE = 'const lib = require(\'../controllers/users\');';
     const file = new JavascriptFile('test.js', IMPORT_SOURCE);
-    const imports = file.extractImports();
 
-    expect(file.isImported(imports, 'src/controllers/users.js')).toEqual(true);
-    expect(file.isImported(imports, 'src/controllers/company.js')).toEqual(false);
-    expect(file.isImported(imports, 'src/repositories/users.js')).toEqual(false);
+    expect(file.isImported('src/controllers/users.js')).toEqual(true);
+    expect(file.isImported('src/controllers/company.js')).toEqual(false);
+    expect(file.isImported('src/repositories/users.js')).toEqual(false);
   });
 
   test('Object match function', () => {
     const IMPORT_SOURCE = 'const users = require(\'../controllers/users\');';
     const file = new JavascriptFile('test.js', IMPORT_SOURCE);
-    const imports = file.extractImports();
 
-    expect(file.isImported(imports, 'src/controllers/users.js', 'users')).toEqual(true);
-    expect(file.isImported(imports, 'src/controllers/users.js', 'companies')).toEqual(false);
+    expect(file.isImported('src/controllers/users.js', 'users')).toEqual(true);
+    expect(file.isImported('src/controllers/users.js', 'companies')).toEqual(false);
   });
 });
 

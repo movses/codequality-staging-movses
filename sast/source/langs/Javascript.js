@@ -20,6 +20,8 @@ function isSameImportPath(filePath, importPath) {
 }
 
 class JavascriptFile extends SourceFile {
+  importsCache = undefined;
+
   constructor(path, source) {
     super(path, source, TreeSitterJavascript);
   }
@@ -108,7 +110,13 @@ class JavascriptFile extends SourceFile {
   }
 
   extractImports() {
-    return this.extractImportsFromRequireCalls().concat(this.extractImportsFromImportStatement());
+    // check if imporst cache undefined
+    if (!this.importsCache) {
+      const imports = this.extractImportsFromRequireCalls();
+      this.importsCache = imports.concat(this.extractImportsFromImportStatement());
+    }
+
+    return this.importsCache;
   }
 
   extract_calls() {
@@ -130,8 +138,13 @@ class JavascriptFile extends SourceFile {
     return args.namedChildren.map((arg) => this.extractNodeText(arg));
   }
 
+  // return imports that match specified path
+  queryImports(path) {
+    return this.extractImports().filter((importItem) => isSameImportPath(path, importItem.path));
+  }
+
   // Check if source file imports include file with specified path.
-  isImported(sourceFileImports, path, asName) {
+  isImported(path, asName) {
     // check if current file and path we are looking are the same
     if (isSameImportPath(path, this.path)) {
       // If call as object we ignore same file imports
@@ -144,10 +157,7 @@ class JavascriptFile extends SourceFile {
       return true;
     }
 
-    return sourceFileImports.some((imp) => {
-      if (!isSameImportPath(path, imp.path)) {
-        return false;
-      }
+    return this.queryImports(path).some((imp) => {
       // if name is defined and matches import name
       if (asName) {
         const baseName = asName.split('.')[0];
@@ -164,29 +174,22 @@ class JavascriptFile extends SourceFile {
   findParentFunction(node) {
     let current = node;
     while (current) {
-      if (current.type === 'function_declaration') {
+      if ((current.type === 'function_declaration') || (current.type === 'method_definition')) {
         const params = current.parametersNode;
         return {
           node: current,
-          name: this.extractNodeText(current.nameNode),
-          params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
-        };
-      }
-
-      if (current.type === 'method_definition') {
-        const params = current.parametersNode;
-        return {
-          node: current,
+          nameNode: current.nameNode,
+          parametersNode: current.parametersNode,
           name: this.extractNodeText(current.nameNode),
           params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
         };
       }
 
       if (current.type === 'arrow_function') {
+        const params = current.parametersNode;
         if (current.parent.type === 'assignment_expression') {
           const left = current.parent.leftNode;
 
-          const params = current.parametersNode;
           let name = this.extractFunctionName(left).function;
           // special case for one function files `module.exports = () => {...}`
           // than function name is fileName
@@ -196,21 +199,21 @@ class JavascriptFile extends SourceFile {
           return {
             node: current,
             name,
+            nameNode: left,
+            parametersNode: current.parametersNode,
             params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
           };
         }
-      }
-
-      if (current.type === 'arrow_function') {
         if (current.parent.type === 'variable_declarator') {
           const left = current.parent.nameNode;
 
-          const params = current.parametersNode;
           const name = this.extractFunctionName(left).function;
 
           return {
             node: current,
             name,
+            nameNode: left,
+            parametersNode: current.parametersNode,
             params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
           };
         }

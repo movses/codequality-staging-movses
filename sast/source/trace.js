@@ -1,10 +1,11 @@
 const log = require('./log');
 
-function getTrace(sourceFile, node) {
+function getTrace(sourceFile, node, importNodes = []) {
   const trace = {
     sourceFile,
     node,
     parentFunction: sourceFile.findParentFunction(node),
+    importNodes,
   };
 
   if (trace.parentFunction) {
@@ -23,9 +24,7 @@ function buildTracesIteration(sourceFiles, traces) {
       if (traceCandidate.parentFunction.name === call.function) {
         // if function name matches check if path is imported
         // and object is related to path
-        const sourceFileImports = call.sourceFile.extractImports();
         return call.sourceFile.isImported(
-          sourceFileImports,
           traceCandidate.sourceFile.path,
           call.object,
         );
@@ -38,9 +37,11 @@ function buildTracesIteration(sourceFiles, traces) {
       return;
     }
 
+    const importNodes = call.sourceFile.queryImports(trace.sourceFile.path).map((imp) => imp.node);
     const nextTrace = getTrace(
       call.sourceFile,
       call.node,
+      importNodes,
     );
 
     // add trace to previous call
@@ -56,7 +57,7 @@ function buildTracesIteration(sourceFiles, traces) {
       // };
       nextTraces.push(nextTrace);
     }
-  })
+  });
 
   return nextTraces;
 }

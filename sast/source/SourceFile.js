@@ -3,6 +3,11 @@ const Parser = require('tree-sitter');
 
 const SNIPPET_SIZE = 2;
 
+// function that returns range from start to end as array
+function range(start, end) {
+  return Array.from({ length: end - start + 1 }, (_, i) => i + start);
+}
+
 class SourceFile {
   path;
 
@@ -21,15 +26,55 @@ class SourceFile {
     return text.replace(/\s/g, '');
   }
 
-  extractRawSnippet(startRow, endRow) {
-    const lines = this.source.split(/\r?\n/);
+  extractSnippetFromLines(lineNumbers) {
+    // sort as numbers
+    const uniqueLineNumbers = Array.from(new Set(lineNumbers)).sort((a, b) => a - b);
+    const sourceLines = this.source.split(/\r?\n/);
 
-    return lines.slice(Math.max(0, startRow), endRow + 1).join('\n');
+    let snippet = '';
+    let previousLineNumber = Math.min(uniqueLineNumbers);
+
+    uniqueLineNumbers.forEach((lineNumber) => {
+      if ((lineNumber < 0) || (lineNumber >= sourceLines.length)) {
+        return;
+      }
+
+      if (lineNumber === (previousLineNumber + 2)) {
+        // do not skip one line
+        snippet += `${sourceLines[previousLineNumber + 1]}\n`;
+      } else if (lineNumber > (previousLineNumber + 2)) {
+        // add comment witth line numbers that removed
+        // line numbers in comments are 1-based
+        snippet += `// Lines ${previousLineNumber + 2}...${lineNumber} removed from snippet\n`;
+      }
+
+      previousLineNumber = lineNumber;
+      snippet += `${sourceLines[lineNumber]}\n`;
+    });
+
+    return snippet;
+  }
+
+  extractSnippetFromNodes(nodes) {
+    const lineNumbers = [];
+    nodes.forEach((node) => {
+      if (!node) {
+        return;
+      }
+      lineNumbers.push(...range(node.startPosition.row, node.endPosition.row));
+    });
+
+    return this.extractSnippetFromLines(lineNumbers);
+  }
+
+  extractRawSnippet(startRow, endRow) {
+    const lineNumbers = range(startRow, endRow);
+    return this.extractSnippetFromLines(lineNumbers);
   }
 
   extractSnippet(node, size = SNIPPET_SIZE) {
     // node.startPosition - is conterintuitive, but it works
-    return this.extractRawSnippet(node.startPosition.row - size, node.startPosition.row + size);
+    return this.extractRawSnippet(node.startPosition.row - size, node.endPosition.row + size);
   }
 
   query(query) {

@@ -1,5 +1,5 @@
 const getSourceFile = require('./langs/getSourceFile');
-const { getTrace, buildTraces, forEachPath } = require('./trace');
+const { getTrace } = require('./trace');
 
 test('getTrace return correct id', () => {
   const SOURCE = `
