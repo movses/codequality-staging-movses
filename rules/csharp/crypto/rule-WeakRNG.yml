@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/crypto/rule-WeakRNG"
+- id: "AIK_csharp/crypto/rule-WeakRNG"
   languages:
   - "csharp"
   patterns:

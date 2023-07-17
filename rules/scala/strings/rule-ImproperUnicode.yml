@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/strings/rule-ImproperUnicode"
+- id: "AIK_scala/strings/rule-ImproperUnicode"
   languages:
   - "scala"
   message: |

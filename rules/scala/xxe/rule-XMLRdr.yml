@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xxe/rule-XMLRdr"
+- id: "AIK_scala/xxe/rule-XMLRdr"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xml/rule-ApacheXmlRpc"
+- id: "AIK_scala/xml/rule-ApacheXmlRpc"
   languages:
   - "scala"
   message: |

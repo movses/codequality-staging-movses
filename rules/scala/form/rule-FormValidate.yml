@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/form/rule-FormValidate"
+- id: "AIK_scala/form/rule-FormValidate"
   languages:
   - "scala"
   message: |

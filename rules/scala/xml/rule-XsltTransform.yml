@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xml/rule-XsltTransform"
+- id: "AIK_scala/xml/rule-XsltTransform"
   mode: "taint"
   pattern-sources:
   - patterns:

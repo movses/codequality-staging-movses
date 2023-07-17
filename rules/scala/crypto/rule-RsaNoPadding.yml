@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-RsaNoPadding"
+- id: "AIK_scala/crypto/rule-RsaNoPadding"
   languages:
   - "scala"
   message: |

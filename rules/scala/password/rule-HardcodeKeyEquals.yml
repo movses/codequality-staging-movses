@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/password/rule-HardcodeKeyEquals"
+- id: "AIK_scala/password/rule-HardcodeKeyEquals"
   languages:
   - "scala"
   message: |

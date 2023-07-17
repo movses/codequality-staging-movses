@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xss/rule-XSSServlet"
+- id: "AIK_scala/xss/rule-XSSServlet"
   languages:
   - "scala"
   message: |

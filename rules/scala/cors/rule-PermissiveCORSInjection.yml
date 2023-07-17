@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/cors/rule-PermissiveCORSInjection"
+- id: "AIK_scala/cors/rule-PermissiveCORSInjection"
   languages:
   - "java"
   message: |

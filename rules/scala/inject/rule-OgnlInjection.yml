@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-OgnlInjection"
+- id: "AIK_scala/inject/rule-OgnlInjection"
   patterns:
   - pattern-either:
     - pattern-inside: |

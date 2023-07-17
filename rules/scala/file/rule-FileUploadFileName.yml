@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/file/rule-FileUploadFileName"
+- id: "AIK_scala/file/rule-FileUploadFileName"
   languages:
   - "scala"
   message: |

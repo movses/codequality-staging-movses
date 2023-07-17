@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xss/rule-MVCApi"
+- id: "AIK_scala/xss/rule-MVCApi"
   languages:
   - "scala"
   message: |

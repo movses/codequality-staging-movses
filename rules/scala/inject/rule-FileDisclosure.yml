@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-FileDisclosure"
+- id: "AIK_scala/inject/rule-FileDisclosure"
   languages:
   - "scala"
   message: |

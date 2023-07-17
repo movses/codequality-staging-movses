@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/cache/rule-OutputCacheConflicts"
+- id: "AIK_csharp/cache/rule-OutputCacheConflicts"
   languages:
   - "csharp"
   patterns:

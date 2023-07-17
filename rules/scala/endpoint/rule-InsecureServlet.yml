@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/endpoint/rule-InsecureServlet"
+- id: "AIK_scala/endpoint/rule-InsecureServlet"
   languages:
   - "scala"
   message: |

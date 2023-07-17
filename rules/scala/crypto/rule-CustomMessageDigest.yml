@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-CustomMessageDigest"
+- id: "AIK_scala/crypto/rule-CustomMessageDigest"
   languages:
   - "scala"
   message: |

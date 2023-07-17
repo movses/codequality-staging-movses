@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/unsafe/rule-ExternalConfigControl"
+- id: "AIK_scala/unsafe/rule-ExternalConfigControl"
   languages:
   - "scala"
   message: |

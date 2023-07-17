@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/cookies/rule-CookieWithoutSSLFlag"
+- id: "AIK_csharp/cookies/rule-CookieWithoutSSLFlag"
   languages:
   - "csharp"
   mode: "taint"

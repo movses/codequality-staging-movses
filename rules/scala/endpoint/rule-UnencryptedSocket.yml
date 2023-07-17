@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/endpoint/rule-UnencryptedSocket"
+- id: "AIK_scala/endpoint/rule-UnencryptedSocket"
   languages:
   - "scala"
   message: |

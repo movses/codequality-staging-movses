@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/ldap/rule-EntryPoisoning"
+- id: "AIK_scala/ldap/rule-EntryPoisoning"
   languages:
   - "scala"
   message: |

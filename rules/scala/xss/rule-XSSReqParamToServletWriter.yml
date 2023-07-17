@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xss/rule-XSSReqParamToServletWriter"
+- id: "AIK_scala/xss/rule-XSSReqParamToServletWriter"
   languages:
   - "scala"
   message: |

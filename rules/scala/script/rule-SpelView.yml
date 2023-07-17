@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/script/rule-SpelView"
+- id: "AIK_scala/script/rule-SpelView"
   languages:
   - "scala"
   message: |

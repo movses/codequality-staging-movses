@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/templateinjection/rule-TemplateInjection"
+- id: "AIK_scala/templateinjection/rule-TemplateInjection"
   languages:
   - "scala"
   message: |

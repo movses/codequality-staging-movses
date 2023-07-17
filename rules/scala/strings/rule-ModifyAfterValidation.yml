@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/strings/rule-ModifyAfterValidation"
+- id: "AIK_scala/strings/rule-ModifyAfterValidation"
   patterns:
   - pattern: |
       $Y.matcher($VAR);

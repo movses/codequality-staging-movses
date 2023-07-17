@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/crypto/rule-CertificateValidationDisabled"
+- id: "AIK_csharp/crypto/rule-CertificateValidationDisabled"
   languages:
   - "csharp"
   patterns:

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xml/rule-SAMLIgnoreComments"
+- id: "AIK_scala/xml/rule-SAMLIgnoreComments"
   languages:
   - "scala"
   message: |

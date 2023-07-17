@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/csrf/rule-Csrf"
+- id: "AIK_csharp/csrf/rule-Csrf"
   languages:
   - "csharp"
   patterns:

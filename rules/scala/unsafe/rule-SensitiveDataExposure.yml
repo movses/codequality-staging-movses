@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/unsafe/rule-SensitiveDataExposure"
+- id: "AIK_scala/unsafe/rule-SensitiveDataExposure"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/script/rule-ScriptInjection"
+- id: "AIK_scala/script/rule-ScriptInjection"
   languages:
   - "scala"
   message: |

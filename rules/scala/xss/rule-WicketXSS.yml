@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xss/rule-WicketXSS"
+- id: "AIK_scala/xss/rule-WicketXSS"
   languages:
   - "scala"
   message: |

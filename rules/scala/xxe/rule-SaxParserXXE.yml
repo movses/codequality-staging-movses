@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xxe/rule-SaxParserXXE"
+- id: "AIK_scala/xxe/rule-SaxParserXXE"
   languages:
   - "scala"
   message: |

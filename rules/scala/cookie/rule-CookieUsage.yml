@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/cookie/rule-CookieUsage"
+- id: "AIK_scala/cookie/rule-CookieUsage"
   languages:
   - "scala"
   message: |

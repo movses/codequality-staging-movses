@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/cookie/rule-RequestParamToHeader"
+- id: "AIK_scala/cookie/rule-RequestParamToHeader"
   languages:
   - "scala"
   message: |

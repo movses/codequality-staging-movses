@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-CipherECBMode"
+- id: "AIK_scala/crypto/rule-CipherECBMode"
   languages:
   - "scala"
   message: |

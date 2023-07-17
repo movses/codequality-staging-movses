@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-LDAPInjection"
+- id: "AIK_scala/inject/rule-LDAPInjection"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xxe/rule-Document"
+- id: "AIK_scala/xxe/rule-Document"
   languages:
   - "scala"
   message: |

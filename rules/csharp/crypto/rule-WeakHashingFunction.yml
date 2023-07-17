@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/crypto/rule-WeakHashingFunction"
+- id: "AIK_csharp/crypto/rule-WeakHashingFunction"
   languages:
   - "csharp"
   patterns:

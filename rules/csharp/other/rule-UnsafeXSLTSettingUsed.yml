@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/other/rule-UnsafeXSLTSettingUsed"
+- id: "AIK_csharp/other/rule-UnsafeXSLTSettingUsed"
   patterns:
   - pattern-either:
     - pattern: "new XsltSettings() {EnableScript = true};"

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-SpotbugsPathTraversalRelative"
+- id: "AIK_scala/inject/rule-SpotbugsPathTraversalRelative"
   languages:
   - "scala"
   message: |

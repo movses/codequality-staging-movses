@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-PathTraversalIn"
+- id: "AIK_scala/inject/rule-PathTraversalIn"
   languages:
   - "scala"
   message: |

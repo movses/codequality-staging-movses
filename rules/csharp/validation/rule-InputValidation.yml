@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/validation/rule-InputValidation"
+- id: "AIK_csharp/validation/rule-InputValidation"
   languages:
   - "csharp"
   patterns:

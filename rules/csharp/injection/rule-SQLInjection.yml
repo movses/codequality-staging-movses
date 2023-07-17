@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/injection/rule-SQLInjection"
+- id: "AIK_csharp/injection/rule-SQLInjection"
   languages:
   - "csharp"
   patterns:
