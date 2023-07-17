@@ -1,0 +1,24 @@
+# yamllint disable
+# The ruleset is generated from flawfinder official rule repository hosted on github.
+# License: GPL 2.0 (c) 1989, 1991 Free Software Foundation, Inc.
+# source: https://github.com/david-a-wheeler/flawfinder/blob/e0d8827c3b714a883ce8036edc832721f4619524/flawfinder.py
+# yamllint enable
+---
+rules:
+- id: "c/buffer/rule-getpw"
+  languages:
+  - "c"
+  message: |
+    The getpw() function is dangerous as it may overflow the provided
+    buffer when reading from the `/etc/passwd` file.  While the passwd file
+    is not generally writeable, there are no protections offered by this function
+    to protect from reading past the bounds of the destination buffer. This function
+    is obsoleted by `getpwuid`.
+
+    For more information please see: https://linux.die.net/man/3/getpwuid
+  metadata:
+    shortDescription: "Use of deprecated function (getpwd)"
+    cwe: "CWE-120"
+    owasp: "A1:2017-Injection"
+  pattern: "getpw(...)"
+  severity: "ERROR"
