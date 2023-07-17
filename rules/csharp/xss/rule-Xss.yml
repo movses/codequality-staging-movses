@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/xss/rule-Xss"
+- id: "AIK_csharp/xss/rule-Xss"
   mode: "taint"
   pattern-sources:
   - patterns:

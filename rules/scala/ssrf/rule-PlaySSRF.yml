@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/ssrf/rule-PlaySSRF"
+- id: "AIK_scala/ssrf/rule-PlaySSRF"
   languages:
   - "scala"
   message: |

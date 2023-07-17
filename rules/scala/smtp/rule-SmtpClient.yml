@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/smtp/rule-SmtpClient"
+- id: "AIK_scala/smtp/rule-SmtpClient"
   languages:
   - "scala"
   message: |

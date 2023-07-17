@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/ldap/rule-AnonymousLDAP"
+- id: "AIK_scala/ldap/rule-AnonymousLDAP"
   languages:
   - "scala"
   message: |

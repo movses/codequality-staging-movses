@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-CipherPaddingOracle"
+- id: "AIK_scala/crypto/rule-CipherPaddingOracle"
   languages:
   - "scala"
   message: |

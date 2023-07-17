@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/unsafe/rule-InformationExposure"
+- id: "AIK_scala/unsafe/rule-InformationExposure"
   languages:
   - "scala"
   message: |

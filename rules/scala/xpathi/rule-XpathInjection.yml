@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xpathi/rule-XpathInjection"
+- id: "AIK_scala/xpathi/rule-XpathInjection"
   languages:
   - "scala"
   message: |

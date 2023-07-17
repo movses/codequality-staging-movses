@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-BeanPropertyInjection"
+- id: "AIK_scala/inject/rule-BeanPropertyInjection"
   languages:
   - "scala"
   message: |

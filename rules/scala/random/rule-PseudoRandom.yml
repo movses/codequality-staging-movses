@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/random/rule-PseudoRandom"
+- id: "AIK_scala/random/rule-PseudoRandom"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/other/rule-AuthorizationBypass"
+- id: "AIK_csharp/other/rule-AuthorizationBypass"
   languages:
   - "csharp"
   message: |

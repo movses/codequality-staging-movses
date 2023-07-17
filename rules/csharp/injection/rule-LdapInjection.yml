@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/injection/rule-LdapInjection"
+- id: "AIK_csharp/injection/rule-LdapInjection"
   languages:
   - "csharp"
   patterns:

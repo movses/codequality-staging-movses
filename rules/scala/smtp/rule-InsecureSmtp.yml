@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/smtp/rule-InsecureSmtp"
+- id: "AIK_scala/smtp/rule-InsecureSmtp"
   languages:
   - "scala"
   message: |

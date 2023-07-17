@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-SqlInjection"
+- id: "AIK_scala/inject/rule-SqlInjection"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/endpoint/rule-UnvalidatedRedirect"
+- id: "AIK_scala/endpoint/rule-UnvalidatedRedirect"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-CLRFInjectionLogs"
+- id: "AIK_scala/inject/rule-CLRFInjectionLogs"
   languages:
   - "scala"
   message: |

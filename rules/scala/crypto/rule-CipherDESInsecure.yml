@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-CipherDESInsecure"
+- id: "AIK_scala/crypto/rule-CipherDESInsecure"
   languages:
   - "scala"
   message: |

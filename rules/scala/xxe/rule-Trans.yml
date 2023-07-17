@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xxe/rule-Trans"
+- id: "AIK_scala/xxe/rule-Trans"
   languages:
   - "scala"
   message: |

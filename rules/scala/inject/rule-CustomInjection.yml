@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/inject/rule-CustomInjection"
+- id: "AIK_scala/inject/rule-CustomInjection"
   languages:
   - "scala"
   message: |

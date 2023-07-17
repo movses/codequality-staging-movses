@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/password/rule-HardcodeKeySuspiciousName"
+- id: "AIK_scala/password/rule-HardcodeKeySuspiciousName"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/endpoint/rule-JaxWsEndpoint"
+- id: "AIK_scala/endpoint/rule-JaxWsEndpoint"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "csharp/endpoint/rule-UnvalidatedRedirect"
+- id: "AIK_csharp/endpoint/rule-UnvalidatedRedirect"
   languages:
   - "csharp"
   mode: "taint"

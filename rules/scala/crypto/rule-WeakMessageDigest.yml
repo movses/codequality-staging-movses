@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-WeakMessageDigest"
+- id: "AIK_scala/crypto/rule-WeakMessageDigest"
   languages:
   - "scala"
   message: |

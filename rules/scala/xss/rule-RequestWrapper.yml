@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/xss/rule-RequestWrapper"
+- id: "AIK_scala/xss/rule-RequestWrapper"
   languages:
   - "scala"
   message: |

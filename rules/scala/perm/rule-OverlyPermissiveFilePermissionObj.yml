@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/perm/rule-OverlyPermissiveFilePermissionObj"
+- id: "AIK_scala/perm/rule-OverlyPermissiveFilePermissionObj"
   languages:
   - "scala"
   message: |

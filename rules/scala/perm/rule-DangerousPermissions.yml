@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/perm/rule-DangerousPermissions"
+- id: "AIK_scala/perm/rule-DangerousPermissions"
   pattern-either:
   - pattern: |
       $RUNVAR = new RuntimePermission("createClassLoader");

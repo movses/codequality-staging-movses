@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-DefaultHTTPClient"
+- id: "AIK_scala/crypto/rule-DefaultHTTPClient"
   patterns:
   - pattern: "new org.apache.http.impl.client.DefaultHttpClient(...)"
   message: |

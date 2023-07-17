@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/cookie/rule-HttpResponseSplitting"
+- id: "AIK_scala/cookie/rule-HttpResponseSplitting"
   languages:
   - "scala"
   message: |

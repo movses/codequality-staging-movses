@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/crypto/rule-HazelcastSymmetricEncryption"
+- id: "AIK_scala/crypto/rule-HazelcastSymmetricEncryption"
   languages:
   - "scala"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "scala/file/rule-FilenameUtils"
+- id: "AIK_scala/file/rule-FilenameUtils"
   languages:
   - "scala"
   message: |
