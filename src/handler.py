@@ -320,7 +320,7 @@ def start_scanns(event):
         run_bearer(event, working_dir, valid_files)
         # run_semgrep(event, working_dir, valid_files)
 
-        if 'aikido' in ALL_SCANERS:
+        if 'aikido' in scanners:
             run_aikido_sast(event, working_dir, valid_files)
 
 
