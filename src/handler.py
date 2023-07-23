@@ -314,18 +314,18 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 		
-		if 'default' in scanners:
+        if 'default' in scanners:
 		
-			LOG.info("running default scanners")
-			
-			run_brakeman(event, working_dir, valid_files)
-			run_checkov(event, working_dir, valid_files)
-			run_bandit(event, working_dir, valid_files)
-			run_njsscan(event, working_dir, valid_files)
-			run_semgrep_custom(event, working_dir, valid_files)
-			run_gosec(event, working_dir, valid_files)
-			run_bearer(event, working_dir, valid_files)
-			# run_semgrep(event, working_dir, valid_files)
+            LOG.info("running default scanners")
+            
+            run_brakeman(event, working_dir, valid_files)
+            run_checkov(event, working_dir, valid_files)
+            run_bandit(event, working_dir, valid_files)
+            run_njsscan(event, working_dir, valid_files)
+            run_semgrep_custom(event, working_dir, valid_files)
+            run_gosec(event, working_dir, valid_files)
+            run_bearer(event, working_dir, valid_files)
+            # run_semgrep(event, working_dir, valid_files)
 
         if 'aikido' in scanners:
             run_aikido_sast(event, working_dir, valid_files)
