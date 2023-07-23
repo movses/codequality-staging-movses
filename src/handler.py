@@ -324,11 +324,16 @@ def start_scanns(event):
             run_njsscan(event, working_dir, valid_files)
             run_semgrep_custom(event, working_dir, valid_files)
             run_gosec(event, working_dir, valid_files)
-            run_bearer(event, working_dir, valid_files)
             # run_semgrep(event, working_dir, valid_files)
 
         if 'aikido' in scanners:
             run_aikido_sast(event, working_dir, valid_files)
+			
+			
+        if 'default' in scanners:
+            LOG.info("running bonus bearer")
+            run_bearer(event, working_dir, valid_files)
+		
 
 
 def clear_tmp_folder():
