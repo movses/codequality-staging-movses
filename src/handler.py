@@ -289,11 +289,12 @@ def handler(raw_event_data, context):
     return {"status": "OK"}
 
 
-ALL_SCANNERS = ['aikido']
 
 
 def start_scanns(event):
-    scanners = event.get('scanners', ALL_SCANNERS)
+
+    scanners = event.get('scanners')
+	
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
         LOG.info("Working dir for unzip %s", temp_extract_dir)
@@ -312,15 +313,19 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
-
-        run_brakeman(event, working_dir, valid_files)
-        run_checkov(event, working_dir, valid_files)
-        run_bandit(event, working_dir, valid_files)
-        run_njsscan(event, working_dir, valid_files)
-        run_semgrep_custom(event, working_dir, valid_files)
-        run_gosec(event, working_dir, valid_files)
-        run_bearer(event, working_dir, valid_files)
-        # run_semgrep(event, working_dir, valid_files)
+		
+		if 'default' in scanners:
+		
+			LOG.info("running default scanners")
+			
+			run_brakeman(event, working_dir, valid_files)
+			run_checkov(event, working_dir, valid_files)
+			run_bandit(event, working_dir, valid_files)
+			run_njsscan(event, working_dir, valid_files)
+			run_semgrep_custom(event, working_dir, valid_files)
+			run_gosec(event, working_dir, valid_files)
+			run_bearer(event, working_dir, valid_files)
+			# run_semgrep(event, working_dir, valid_files)
 
         if 'aikido' in scanners:
             run_aikido_sast(event, working_dir, valid_files)
