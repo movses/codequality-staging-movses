@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/file_permissions/rule-mkdir"
+- id: "AIK_go/file_permissions/rule-mkdir"
   languages:
   - "go"
   patterns:

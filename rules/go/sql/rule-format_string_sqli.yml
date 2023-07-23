@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/sql/rule-format_string_sqli"
+- id: "AIK_go/sql/rule-format_string_sqli"
   languages:
   - "go"
   patterns:

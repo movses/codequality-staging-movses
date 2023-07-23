@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/filesystem/rule-dirtraversal"
+- id: "AIK_go/filesystem/rule-dirtraversal"
   languages:
   - "go"
   patterns:

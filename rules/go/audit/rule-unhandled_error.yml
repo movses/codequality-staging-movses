@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/audit/rule-unhandled_error"
+- id: "AIK_go/audit/rule-unhandled_error"
   languages:
   - "go"
   message: |

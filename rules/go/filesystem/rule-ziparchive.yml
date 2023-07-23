@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/filesystem/rule-ziparchive"
+- id: "AIK_go/filesystem/rule-ziparchive"
   languages:
   - "go"
   mode: "taint"

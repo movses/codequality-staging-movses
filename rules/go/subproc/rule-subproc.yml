@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/subproc/rule-subproc"
+- id: "AIK_go/subproc/rule-subproc"
   languages:
   - "go"
   patterns:

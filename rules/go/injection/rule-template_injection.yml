@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/injection/rule-template_injection"
+- id: "AIK_go/injection/rule-template_injection"
   languages:
   - "go"
   patterns:

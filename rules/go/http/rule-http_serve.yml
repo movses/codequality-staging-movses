@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/http/rule-http_serve"
+- id: "AIK_go/http/rule-http_serve"
   languages:
   - "go"
   patterns:

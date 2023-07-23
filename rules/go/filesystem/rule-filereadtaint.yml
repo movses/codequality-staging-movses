@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/filesystem/rule-filereadtaint"
+- id: "AIK_go/filesystem/rule-filereadtaint"
   languages:
   - "go"
   patterns:

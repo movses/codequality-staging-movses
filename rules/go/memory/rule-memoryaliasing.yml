@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/memory/rule-memoryaliasing"
+- id: "AIK_go/memory/rule-memoryaliasing"
   languages:
   - "go"
   patterns:
