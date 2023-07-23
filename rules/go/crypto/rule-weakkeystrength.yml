@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/crypto/rule-weakkeystrength"
+- id: "AIK_go/crypto/rule-weakkeystrength"
   languages:
   - "go"
   patterns:

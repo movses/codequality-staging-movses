@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/injection/rule-ssrf"
+- id: "AIK_go/injection/rule-ssrf"
   languages:
   - "go"
   patterns:

@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/http/rule-slowloris"
+- id: "AIK_go/http/rule-slowloris"
   languages:
   - "go"
   patterns:

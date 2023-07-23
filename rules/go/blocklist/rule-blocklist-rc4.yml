@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/blocklist/rule-blocklist-rc4"
+- id: "AIK_go/blocklist/rule-blocklist-rc4"
   languages:
   - "go"
   patterns:

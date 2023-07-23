@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/memory/rule-integer_overflow"
+- id: "AIK_go/memory/rule-integer_overflow"
   languages:
   - "go"
   patterns:

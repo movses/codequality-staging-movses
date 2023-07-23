@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/filesystem/rule-decompression_bomb"
+- id: "AIK_go/filesystem/rule-decompression_bomb"
   languages:
   - "go"
   mode: "taint"

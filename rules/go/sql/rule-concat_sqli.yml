@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/sql/rule-concat_sqli"
+- id: "AIK_go/sql/rule-concat_sqli"
   languages:
   - "go"
   patterns:

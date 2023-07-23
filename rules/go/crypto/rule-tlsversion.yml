@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/crypto/rule-tlsversion"
+- id: "AIK_go/crypto/rule-tlsversion"
   languages:
   - "go"
   patterns:

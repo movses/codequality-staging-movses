@@ -4,7 +4,7 @@
 # yamllint enable
 ---
 rules:
-- id: "go/filesystem/rule-tempfiles"
+- id: "AIK_go/filesystem/rule-tempfiles"
   languages:
   - "go"
   patterns:
