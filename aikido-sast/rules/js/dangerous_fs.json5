@@ -1,0 +1,23 @@
+{
+    id: "dangerous_fs",
+    language: "javascript",
+    message: "File operations on pathes from unverified source.",
+    location: {
+        exclude: ["node_modules", "test"],
+        extensions: ["js"],
+    },
+    dangerous_calls: [
+        // would cover most of casese
+        // TBD: do we need all the functions
+        { lib: "fs", function: "unlink"},
+        { lib: "fs", function: "readFile"},
+        { lib: "fs", function: "unlinkSync"},
+        { lib: "fs", function: "readFileSync"},
+
+        // fs alias
+        { lib: "node:fs", function: "unlink"},
+        { lib: "node:fs", function: "readFile"},
+        { lib: "node:fs", function: "unlinkSync"},
+        { lib: "node:fs", function: "readFileSync"},
+    ],
+}

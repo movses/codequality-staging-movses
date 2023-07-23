@@ -1,0 +1,28 @@
+{
+    id: "dangerous_fetch",
+    language: "javascript",
+    message: "Sending request to url from unverified source.",
+    location: {
+        exclude: ["node_modules", "test"],
+        extensions: ["js"],
+    },
+    dangerous_calls: [
+        { lib: "node-fetch", function: "fetch"},
+
+        { lib: "request", function: "request"},
+        { lib: "request-promise", function: "request"},
+
+        { lib: "axios", function: "axios" },
+        { lib: "axios", function: "request" },
+        { lib: "axios", function: "get" },
+        { lib: "axios", function: "post" },
+        { lib: "axios", function: "delete" },
+        { lib: "axios", function: "head" },
+        { lib: "axios", function: "options" },
+        { lib: "axios", function: "put" },
+        { lib: "axios", function: "patch" },
+        { lib: "axios", function: "postForm" },
+        { lib: "axios", function: "putForm" },
+        { lib: "axios", function: "patchForm" },
+    ],
+}

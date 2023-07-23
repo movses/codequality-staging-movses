@@ -1,0 +1,13 @@
+{
+    id: "unexpected_var_in_backtick",
+    language: "php",
+    message: "Unexpected variable in backtick usage",
+    location: {
+        exclude: ["vendor", "test"],
+        extensions: ["php"],
+    },
+    // I can't explain why we escape $ twice
+    dangerous_queries: ['( \
+            (shell_command_expression) @command \
+            (#match? @command "`.*\\\\$.*`"))']
+}
