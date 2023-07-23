@@ -287,11 +287,11 @@ def handler(raw_event_data, context):
     return {"status": "OK"}
 
 
-ALL_SCANERS = ['aikido']
+ALL_SCANNERS = ['aikido']
 
 
 def start_scanns(event):
-    scanners = event.get('scanners', ALL_SCANERS)
+    scanners = event.get('scanners', ALL_SCANNERS)
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
         LOG.info("Working dir for unzip %s", temp_extract_dir)
