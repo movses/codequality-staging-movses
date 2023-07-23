@@ -38,11 +38,11 @@ RUN curl -sL https://rpm.nodesource.com/setup_16.x | bash -
 RUN yum install -y gcc-c++ make nodejs
 
 # Prepare the SAST deps
-COPY sast/package* /app/sast/
+COPY aikido-sast/package* /app/sast/
 RUN npm --prefix /app/sast/ install
 
 # Copy SAST code
-COPY sast/ /app/sast/
+COPY aikido-sast/ /app/sast/
 
 # Copy function code
 COPY src/*.py ${LAMBDA_TASK_ROOT}/
