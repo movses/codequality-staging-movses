@@ -245,6 +245,8 @@ def run_gosec(args, working_dir, valid_files):
 
 
 def run_aikido_sast(args, working_dir, valid_files):
+
+    LOG.info("Running aikido sast")
     # only js_dangerous_calls rule for now
     raw_results = run(
         ["node", "/app/sast/index.js", "/app/sast/rules/js/", "./"],
