@@ -1,0 +1,14 @@
+{
+    id: "sql_injection",
+    language: "javascript",
+    message: "SQL Injection. Passing data from unknown source to dangerous function query",
+    location: {
+        exclude: ["node_modules", "test"],
+        extensions: ["js"],
+    },
+    dangerous_calls: [
+        { lib: "mysql", function: "query" },
+        // node-postgres
+        { lib: "pg", function: "query" },
+    ],
+}

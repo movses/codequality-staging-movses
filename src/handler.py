@@ -244,6 +244,19 @@ def run_gosec(args, working_dir, valid_files):
     post_to_core(sarif, "gosec", args)
 
 
+def run_aikido_sast(args, working_dir, valid_files):
+
+    LOG.info("Running aikido sast")
+    # only js_dangerous_calls rule for now
+    raw_results = run(
+        ["node", "/app/sast/index.js", "/app/sast/rules/js/", "./"],
+        cwd=working_dir,
+    )
+    sarif = prepare_results(raw_results, valid_files)
+    post_to_core(sarif, "aikido", args)
+
+
+
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
@@ -276,7 +289,12 @@ def handler(raw_event_data, context):
     return {"status": "OK"}
 
 
+
+
 def start_scanns(event):
+
+    scanners = event.get('scanners')
+	
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
         LOG.info("Working dir for unzip %s", temp_extract_dir)
@@ -295,16 +313,22 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
+		
+        if 'default' in scanners:
+		
+            LOG.info("running default scanners")
+            
+            run_brakeman(event, working_dir, valid_files)
+            run_checkov(event, working_dir, valid_files)
+            run_bandit(event, working_dir, valid_files)
+            run_njsscan(event, working_dir, valid_files)
+            run_semgrep_custom(event, working_dir, valid_files)
+            run_gosec(event, working_dir, valid_files)
+            run_bearer(event, working_dir, valid_files)
+            # run_semgrep(event, working_dir, valid_files)
 
-        run_brakeman(event, working_dir, valid_files)
-
-        run_checkov(event, working_dir, valid_files)
-        run_bandit(event, working_dir, valid_files)
-        run_njsscan(event, working_dir, valid_files)
-        run_semgrep_custom(event, working_dir, valid_files)
-        run_gosec(event, working_dir, valid_files)
-        run_bearer(event, working_dir, valid_files)
-        # run_semgrep(event, working_dir, valid_files)
+        if 'aikido' in scanners:
+            run_aikido_sast(event, working_dir, valid_files)
 
 
 def clear_tmp_folder():
