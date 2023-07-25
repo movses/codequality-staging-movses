@@ -10,8 +10,12 @@
         { lib: "node-fetch", function: "fetch"},
 
         { lib: "request", function: "request"},
+        { lib: "request", function: "get"},
+        { lib: "request", function: "post"},
         { lib: "request-promise", function: "request"},
-
+        { lib: "request-promise", function: "get"},
+        { lib: "request-promise", function: "post"},
+    
         { lib: "axios", function: "axios" },
         { lib: "axios", function: "request" },
         { lib: "axios", function: "get" },
@@ -24,5 +28,33 @@
         { lib: "axios", function: "postForm" },
         { lib: "axios", function: "putForm" },
         { lib: "axios", function: "patchForm" },
+
+        { lib: "needle", function: "needle" },
+        { lib: "needle", function: "head" },
+        { lib: "needle", function: "get" },
+        { lib: "needle", function: "post" },
+        { lib: "needle", function: "put" },
+        { lib: "needle", function: "patch" },
+        { lib: "needle", function: "delete" },
+        { lib: "needle", function: "request" },
+ 
+        { lib: "bent", function: "bent" },
+        { lib: "bent", function: "getJSON" },
+        { lib: "bent", function: "getBuffer" },
+        { lib: "bent", function: "post" },
+        { lib: "bent", function: "get" },
+
+        { lib: "urllib", function: "request"},
+
+        { lib: "https", function: "request"},
+        { lib: "https", function: "get"},
+        { lib: "node:https", function: "request"},
+        { lib: "node:https", function: "get"},
+
+        { lib: "superagent", function: "post" },
+        { lib: "superagent", function: "get" },
+
+        { lib: "got", function: "got" },
+        { lib: "got", function: "post" },
     ],
 }

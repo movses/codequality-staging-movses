@@ -24,12 +24,12 @@ class Result {
           physicalLocation: {
             artifactLocation: {
               uri: this.sourceFile.path,
-              region: {
-                startLine: this.node.startPosition.row,
-                endLine: this.node.endPosition.row,
-                snippet: {
-                  text: this.sourceFile.extractSnippet(this.node),
-                },
+            },
+            region: {
+              startLine: this.node.startPosition.row,
+              endLine: this.node.endPosition.row,
+              snippet: {
+                text: this.sourceFile.extractSnippet(this.node),
               },
             },
           },
