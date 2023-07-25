@@ -16,7 +16,7 @@ class ProgressTracker:
             cluster="eu",
         )
 
-    def send_failure_event(self, scan_type = 'sast-scan'):
+    def send_failure_event(self, scan_type="sast-scan"):
         self._pusher_client.trigger(
             self.channel,
             scan_type,
