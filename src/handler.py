@@ -278,7 +278,8 @@ def handler(raw_event_data, context):
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        progress_tracker.send_failure_event()
+        progress_tracker.send_failure_event("sast-scan")
+        progress_tracker.send_failure_event("iac-scan")
     finally:
 
         print_tmp_folder()
