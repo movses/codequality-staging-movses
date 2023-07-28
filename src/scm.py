@@ -76,6 +76,10 @@ def non_binary_or_big(zip_info):
     """Weed out 'python docs' that can contain thousands of index html pages."""
     if 'docs/' in zip_info.filename and 'index.html' in zip_info.filename:
         return False
+        
+    """Weed out test fixtures. Sitting in a test/ folder and also being a json is a high indication of this being a fixture."""
+    if 'test/' in zip_info.filename and '.json' in zip_info.filename:
+        return False
     
     return True
 
