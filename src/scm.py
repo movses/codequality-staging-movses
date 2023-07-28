@@ -80,6 +80,10 @@ def non_binary_or_big(zip_info):
     """Weed out test fixtures. Sitting in a test/ folder and also being a json is a high indication of this being a fixture."""
     if 'test/' in zip_info.filename and '.json' in zip_info.filename:
         return False
+    if 'tests/' in zip_info.filename and '.json' in zip_info.filename:
+        return False
+    if 'tests_' in zip_info.filename and '.json' in zip_info.filename:
+        return False
     if 'test_' in zip_info.filename and '.json' in zip_info.filename:
         return False
               
