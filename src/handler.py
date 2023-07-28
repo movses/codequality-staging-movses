@@ -202,7 +202,7 @@ def run_checkov(args, working_dir, valid_files):
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-    run(["checkov", "--skip-framework", "secrets", "--skip-download", "--output", "sarif", "-d", "."], cwd=working_dir)
+    run(["checkov", "--skip-framework", "secrets", "kustomize", "sca_image", "sca_package", "--skip-download", "--output", "sarif", "-d", "."], cwd=working_dir)
 
     raw_results = ""
     try:
