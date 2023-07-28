@@ -54,7 +54,7 @@ def get_azure_repo(url, access_token):
 
 EXTRACTED_FILE_MAX_SIZE = 1 * 1_024 * 1_024  # 4 Mb, because 5MB files crashes some scanners (njsscan)
 
-EXTENSIONS_BLACK_LIST = ["dll", "so", "zip", "eslintrc", "gitkeep", "feature", "eot", "inv", "css", "md", "png", "scss", "sh", "woff", "ttf", "woff2", "eot", "csv"]
+EXTENSIONS_BLACK_LIST = ["dll", "so", "zip", "eslintrc", "gitkeep", "feature", "eot", "inv", "svg", "css", "md", "png", "scss", "sh", "woff", "ttf", "woff2", "eot", "csv"]
 CONTAINS_BLACK_LIST = [".min.js", ".test.js", "jquery.js", "jquery-3.5.1.js", "angular-locale", "underscore.js", "underscore-1.13.1.js", ".spec.js", ".spec.ts", ".test.ts", "index.rst.txt", "_test.py"]
 
 
@@ -80,12 +80,15 @@ def non_binary_or_big(zip_info):
     """Weed out test fixtures. Sitting in a test/ folder and also being a json is a high indication of this being a fixture."""
     if 'test/' in zip_info.filename and '.json' in zip_info.filename:
         return False
+    if 'test2/' in zip_info.filename and '.json' in zip_info.filename:
+        return False
     if 'tests/' in zip_info.filename and '.json' in zip_info.filename:
         return False
     if 'tests_' in zip_info.filename and '.json' in zip_info.filename:
         return False
     if 'test_' in zip_info.filename and '.json' in zip_info.filename:
         return False
+              
               
     """Weed out obvious python test files."""
     if 'test_' in zip_info.filename and '.py' in zip_info.filename:
