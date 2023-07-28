@@ -72,7 +72,11 @@ def non_binary_or_big(zip_info):
     for black_list in CONTAINS_BLACK_LIST:
         if black_list in zip_info.filename:
             return False
-
+    
+    """Weed out 'python docs' that can contain thousands of index html pages."""
+    if 'docs/' in zip_info.filename and 'index.html' in zip_info.filename:
+        return False
+    
     return True
 
 
