@@ -1,56 +1,42 @@
-FROM golang:1.18 AS build
-ENV CGO_ENABLED=0 GOOS=linux
-WORKDIR /go/src/app
-COPY . .
+FROM registry.gitlab.com/gitlab-org/security-products/analyzers/spotbugs:latest
 
-# build the analyzer binary and automatically set the AnalyzerVersion
-# variable to the most recent version from the CHANGELOG.md file
-RUN CHANGELOG_VERSION=$(grep -m 1 '^## v.*$' "CHANGELOG.md" | sed 's/## v//') && \
-        PATH_TO_MODULE=`go list -m` && \
-        go build -ldflags="-X '$PATH_TO_MODULE/metadata.AnalyzerVersion=$CHANGELOG_VERSION'" -o analyzer
+# Install python/pip
+ENV PYTHONUNBUFFERED=1
+RUN apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python 
+RUN python3 -m ensurepip
+RUN pip3 install --no-cache --upgrade pip setuptools
 
-FROM alpine:3.14
+#
+# AWS Lambda python
+# 
 
-ARG ANT_VERSION
-ARG FINDSECBUGS_VERSION
-ARG GLIBC_VERSION=2.34-r0
-ARG ZLIB_VERSION=1:1.2.11-4-x86_64
-ARG ZLIB_SHA1SUM=be23c6422981570d2656623d4d5b0ab57703a1ed
-ARG GCC_LIBS_VERSION=10.2.0-6-x86_64
-ARG GCC_LIBS_SHA1SUM=3f870b3cf6bc2ecc13477fb44c0453d26df945ca
+# Define custom function directory
+ARG FUNCTION_DIR="/function"
 
-ENV FINDSECBUGS_VERSION ${FINDSECBUGS_VERSION:-1.12.0}
+# Include global arg in this stage of the build
+ARG FUNCTION_DIR
 
-ARG SCANNER_VERSION
-ENV SCANNER_VERSION ${SCANNER_VERSION:-4.7.3}
+# Install the function's dependencies
+# this required to build manylinux2014 wheels
+RUN apk add \
+  g++ \
+  make \
+  cmake \
+  automake \
+  unzip \
+  libtool \
+  curl-dev
 
-ENV ASDF_VERSION "v0.8.1"
-ENV ASDF_DATA_DIR="/opt/asdf"
+RUN pip3 install awslambdaric
 
-ENV SPOTBUGS_MOVE_TOOL_VERSION_FILES=yes
-ENV HOME=/root
-WORKDIR $HOME
+# sentry_sdk and pusher
+COPY requirements.txt  .
+RUN pip3 install -r requirements.txt
 
-RUN apk add --update --no-cache bash
+# Copy function code
+COPY src/*.py ${FUNCTION_DIR}/
 
-COPY config /root
-COPY spotbugs /spotbugs
-
-RUN bash /root/install.sh
-
-# Install analyzer
-COPY --from=build --chown=root:root /go/src/app/analyzer /analyzer-binary
-
-ENTRYPOINT []
-ADD start.sh /analyzer
-RUN chmod +x /analyzer
-
-RUN \
-    touch /root/.bash_profile; \
-    chmod -R g+rwx /root
-
-RUN mkdir -p /etc/ssl/certs/ && \
-    touch /etc/ssl/certs/ca-certificates.crt && \
-    chmod g+w /etc/ssl/certs/ca-certificates.crt
-
-CMD ["/analyzer", "run"]
+# Set runtime interface client as default command for the container runtime
+ENTRYPOINT [ "/usr/local/bin/python", "-m", "awslambdaric" ]
+# Pass the name of the function handler as an argument to the runtime
+CMD [ "lambda_function.handler" ]
