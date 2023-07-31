@@ -18,6 +18,7 @@ ARG FUNCTION_DIR
 
 # Install the function's dependencies
 # this required to build manylinux2014 wheels
+# https://github.com/awslabs/aws-lambda-cpp/issues/124
 RUN apk add \
   g++ \
   make \
@@ -25,7 +26,8 @@ RUN apk add \
   automake \
   unzip \
   libtool \
-  curl-dev
+  curl-dev \
+  curl-dev zlib-dev elfutils-dev
 
 RUN pip3 install awslambdaric
 
