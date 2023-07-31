@@ -27,6 +27,7 @@ RUN apk add \
   unzip \
   libtool \
   curl-dev \
+  python3-dev \
   curl-dev zlib-dev elfutils-dev
 
 RUN pip3 install awslambdaric
