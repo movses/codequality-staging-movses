@@ -37,7 +37,14 @@ RUN pip3 install -r requirements.scala.txt
 # Copy function code
 COPY src/*.py ${FUNCTION_DIR}/
 
+# https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
+# Building the runtime interface emulator into an image
+
+RUN curl -Lo /usr/local/bin/aws-lambda-rie \
+https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
+&& chmod +x /usr/local/bin/aws-lambda-rie 
+
 # Set runtime interface client as default command for the container runtime
-ENTRYPOINT [ "/usr/bin/python", "-m", "awslambdaric" ]
+ENTRYPOINT [ "/usr/local/bin/aws-lambda-rie", "/usr/bin/python", "-m", "awslambdaric" ]
 # Pass the name of the function handler as an argument to the runtime
-CMD [ "lambda_function.handler" ]
+CMD [ "handler.handler" ]
