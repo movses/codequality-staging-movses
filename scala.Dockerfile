@@ -28,18 +28,16 @@ RUN apk add \
   libtool \
   curl-dev \
   python3-dev \
-  curl-dev zlib-dev elfutils-dev
+  curl-dev zlib-dev elfutils-dev 
 
-RUN pip3 install awslambdaric
-
-# sentry_sdk and pusher
-COPY requirements.txt  .
-RUN pip3 install -r requirements.txt
+# awslambdaric, sentry_sdk and pusher
+COPY requirements.scala.txt  .
+RUN pip3 install -r requirements.scala.txt
 
 # Copy function code
 COPY src/*.py ${FUNCTION_DIR}/
 
 # Set runtime interface client as default command for the container runtime
-ENTRYPOINT [ "/usr/local/bin/python", "-m", "awslambdaric" ]
+ENTRYPOINT [ "/usr/bin/python", "-m", "awslambdaric" ]
 # Pass the name of the function handler as an argument to the runtime
 CMD [ "lambda_function.handler" ]
