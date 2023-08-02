@@ -160,3 +160,11 @@ EMPTY_SARIF = json.dumps(
         ]
     }
 )
+
+
+def spotbugs_to_sarif_result():
+    """Internal fuinction to convert one result."""
+    return {}
+
+def spotbugs_to_sarif():
+    """Convert gitlabs internal format to sarif."""
