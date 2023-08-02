@@ -245,10 +245,20 @@ def run_gosec(args, working_dir, valid_files):
 
 
 def run_spotbugs(args, working_dir, valid_files):
-    raw_results = run([
+    run([
         "/analyzer", "run",
-        "--fail-never=True"], cwd=working_dir)
-    print(raw_results)
+        # do not fail on compilation errors
+        "--fail-never=True"
+    ], cwd=working_dir)
+
+    raw_results = ""
+    try:
+        raw_results = open(os.path.join(working_dir, "gl-sast-report.json")).read()
+        print(raw_results)
+    except Exception as e:
+        LOG.exception("Error reading spotbugs results %s", e)
+        return
+
     # if not raw_results.strip():
     #     # empty results
     #     sarif = EMPTY_SARIF
