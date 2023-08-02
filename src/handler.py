@@ -244,6 +244,19 @@ def run_gosec(args, working_dir, valid_files):
     post_to_core(sarif, "gosec", args)
 
 
+def run_spotbugs(args, working_dir, valid_files):
+    raw_results = run([
+        "/analyzer", "run",
+        "--fail-never=True"], cwd=working_dir)
+    print(raw_results)
+    # if not raw_results.strip():
+    #     # empty results
+    #     sarif = EMPTY_SARIF
+    # else:
+    #     sarif = prepare_results(raw_results, valid_files)
+    # post_to_core(sarif, "gosec", args)
+
+
 def run_aikido_sast(args, working_dir, valid_files):
 
     LOG.info("Running aikido sast")
@@ -295,7 +308,7 @@ def handler(raw_event_data, context):
 def start_scanns(event):
 
     scanners = event.get('scanners')
-	
+
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
         LOG.info("Working dir for unzip %s", temp_extract_dir)
@@ -329,12 +342,13 @@ def start_scanns(event):
 
         if 'aikido' in scanners:
             run_aikido_sast(event, working_dir, valid_files)
-			
-			
+
         if 'default' in scanners:
             LOG.info("running bonus bearer")
             run_bearer(event, working_dir, valid_files)
-		
+
+        if 'spotbugs' in scanners:
+            run_spotbugs(event, working_dir, valid_files)
 
 
 def clear_tmp_folder():
