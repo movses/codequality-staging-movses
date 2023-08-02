@@ -25,13 +25,8 @@ RUN apk add \
   curl-dev zlib-dev elfutils-dev 
 
 # awslambdaric, sentry_sdk and pusher
-COPY requirements.scala.txt  .
-RUN pip3 install -r requirements.scala.txt
-
-WORKDIR /function
-
-# Copy function code
-COPY src/*.py /function/
+COPY requirements.spotbugs.txt  .
+RUN pip3 install -r requirements.spotbugs.txt
 
 # https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
 # Building the runtime interface emulator into an image
@@ -39,6 +34,11 @@ COPY src/*.py /function/
 RUN curl -Lo /usr/local/bin/aws-lambda-rie \
 https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
 && chmod +x /usr/local/bin/aws-lambda-rie 
+
+WORKDIR /function
+
+# Copy function code
+COPY src/*.py /function/
 
 # Set runtime interface client as default command for the container runtime
 ENTRYPOINT [ "/usr/local/bin/aws-lambda-rie", "/usr/bin/python", "-m", "awslambdaric" ]
