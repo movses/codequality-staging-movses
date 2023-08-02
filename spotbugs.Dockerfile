@@ -10,12 +10,6 @@ RUN pip3 install --no-cache --upgrade pip setuptools
 # AWS Lambda python
 # 
 
-# Define custom function directory
-ARG FUNCTION_DIR="/function"
-
-# Include global arg in this stage of the build
-ARG FUNCTION_DIR
-
 # Install the function's dependencies
 # this required to build manylinux2014 wheels
 # https://github.com/awslabs/aws-lambda-cpp/issues/124
@@ -34,8 +28,10 @@ RUN apk add \
 COPY requirements.scala.txt  .
 RUN pip3 install -r requirements.scala.txt
 
+WORKDIR /function
+
 # Copy function code
-COPY src/*.py ${FUNCTION_DIR}/
+COPY src/*.py /function/
 
 # https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
 # Building the runtime interface emulator into an image
