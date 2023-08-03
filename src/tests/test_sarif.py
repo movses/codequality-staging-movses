@@ -212,10 +212,11 @@ SPOTBUGS_SAMPLE = {
             "confidence": "Medium",
             "scanner": {"id": "find_sec_bugs", "name": "Find Security Bugs"},
             "location": {
-                "file": "findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java",
-                "start_line": 18,
-                "class": "testcode.pathtraversal.PathTraversalTempDirectory",
-                "method": "main",
+                "file": "findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",
+                "start_line": 22,
+                "end_line": 24,
+                "class": "testcode.spring.SpringEntityLeakController",
+                "method": "api3",
             },
             "identifiers": [
                 {
@@ -236,25 +237,36 @@ SPOTBUGS_SAMPLE = {
 }
 
 SPOTBUGS_SAMPLE_SARIF = {
-    "level": "error",
-    "message": {"text": "'x' is assigned a value but never used."},
-    "locations": [
+    "runs": [
         {
-            "physicalLocation": {
-                "artifactLocation": {
-                    "uri": "file:///C:/dev/sarif/sarif-tutorials/samples/Introduction/simple-example.js",
-                    "index": 0,
-                },
-                "region": {"startLine": 1, "startColumn": 5},
-            }
+            "results": [
+                {
+                    "level": "Medium",
+                    "message": {"text": "Potential Path Traversal (file read)"},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "file:///findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",
+                                },
+                                "region": {"startLine": 22, "endLine": 24},
+                            },
+                            "properties": {
+                                "class": "testcode.spring.SpringEntityLeakController",
+                                "method": "api3",
+                            },
+                        }
+                    ],
+                    "ruleId": "Potential Path Traversal (file read)",
+                    "properties": {
+                        "confidence": "Medium",
+                        "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",
+                    },
+                }
+            ],
+            "tool": {"driver": {"name": "find_sec_bugs"}},
         }
-    ],
-    "ruleId": "no-unused-vars",
-    "ruleIndex": 0,
-    "properties": {
-        "severity": "Medium",
-        "confidence": "Medium",
-    },
+    ]
 }
 
 
