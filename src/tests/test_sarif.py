@@ -157,7 +157,7 @@ SARIF_LONG_SNIPPET = {
                                     "startLine": 1,
                                     "endLine": 6,
                                     "snippet": {
-                                        "text": "line1\n line2\n line3\n line4\n line5\n line6\n"
+                                        "text": "line1\n line2\n line3\n line4\n line5\n line6\n"  # noqa: E501
                                     },
                                 },
                             }

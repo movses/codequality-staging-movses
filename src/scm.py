@@ -114,7 +114,8 @@ def non_binary_or_big(zip_info):
     if "docs/" in zip_info.filename and "index.html" in zip_info.filename:
         return False
 
-    """Weed out test fixtures. Sitting in a test/ folder and also being a json is a high indication of this being a fixture."""
+    """Weed out test fixtures. Sitting in a test/ folder and also being a json
+       is a high indication of this being a fixture."""
     if "test/" in zip_info.filename and ".json" in zip_info.filename:
         return False
     if "test2/" in zip_info.filename and ".json" in zip_info.filename:

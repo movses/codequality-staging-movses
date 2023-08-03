@@ -118,7 +118,8 @@ def assert_valid_file_names(sarif, valid_file_names):
                 uri = unquote(uri)
                 if uri not in valid_file_names:
                     if not could_be_rendered_helm_chart(uri):
-                        # checkov renders some yaml charts to new files , which we are still interested in!
+                        # checkov renders some yaml charts to new files,
+                        # which we are still interested in!
                         raise BadFileError(
                             f"Unexpecded filename '{uri}' inside SARIF report."
                         )
