@@ -193,7 +193,7 @@ def run_semgrep_custom(args, working_dir, valid_files):
 
 def run_checkov(args, working_dir, valid_files):
 
-    if 'checkov' in args.get('self_managed_scanners'):
+    if "checkov" in args.get("self_managed_scanners"):
         # the user will give their own checkov findings
         # we do not have to do this hsere
         return
@@ -202,7 +202,22 @@ def run_checkov(args, working_dir, valid_files):
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-    run(["checkov", "--skip-framework", "secrets", "kustomize", "sca_image", "sca_package", "--skip-download", "--output", "sarif", "-d", "."], cwd=working_dir)
+    run(
+        [
+            "checkov",
+            "--skip-framework",
+            "secrets",
+            "kustomize",
+            "sca_image",
+            "sca_package",
+            "--skip-download",
+            "--output",
+            "sarif",
+            "-d",
+            ".",
+        ],
+        cwd=working_dir,
+    )
 
     raw_results = ""
     try:
@@ -279,7 +294,6 @@ def run_aikido_sast(args, working_dir, valid_files):
     post_to_core(sarif, "aikido", args)
 
 
-
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
@@ -313,11 +327,9 @@ def handler(raw_event_data, context):
     return {"status": "OK"}
 
 
-
-
 def start_scanns(event):
 
-    scanners = event.get('scanners')
+    scanners = event.get("scanners")
 
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
@@ -337,11 +349,11 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
-		
-        if 'default' in scanners:
-		
+
+        if "default" in scanners:
+
             LOG.info("running default scanners")
-            
+
             run_brakeman(event, working_dir, valid_files)
             run_checkov(event, working_dir, valid_files)
             run_bandit(event, working_dir, valid_files)
@@ -350,14 +362,14 @@ def start_scanns(event):
             run_gosec(event, working_dir, valid_files)
             # run_semgrep(event, working_dir, valid_files)
 
-        if 'aikido' in scanners:
+        if "aikido" in scanners:
             run_aikido_sast(event, working_dir, valid_files)
 
-        if 'default' in scanners:
+        if "default" in scanners:
             LOG.info("running bonus bearer")
             run_bearer(event, working_dir, valid_files)
 
-        if 'spotbugs' in scanners:
+        if "spotbugs" in scanners:
             run_spotbugs(event, working_dir, valid_files)
 
 

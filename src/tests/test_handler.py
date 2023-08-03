@@ -20,7 +20,8 @@ def test_start_scanns_unexpected_file_exception(run, get_scm_repo):
     # run of any command returns dummy JSON
     run.return_value = SAFIR
     with pytest.raises(BadFileError, match="Unexpecded filename"):
-        handler.start_scanns({})
+        # default message should include scanners
+        handler.start_scanns({"scanners": ["default"]})
 
 
 SAFIR = """
