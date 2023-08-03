@@ -10,6 +10,7 @@ from sarif import (
     trim_snippets,
     assert_valid_file_names,
     BadFileError,
+    spotbugs_to_sarif,
 )
 
 
@@ -197,35 +198,40 @@ SARIF_SAMPLE_NO_LOCATION = {
 }
 
 
-SPOTBUGS_SAMPLE_RESULT = {
-    "id": "6ba35d4c01cec0b33043a08606388b6b825d7add456d666a702304006effd2ec",
-    "category": "sast",
-    "name": "Potential Path Traversal (file read)",
-    "message": "Potential Path Traversal (file read)",
-    "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",
-    "cve": "1ce5bc5d0d095661c7eaf85c21227a28:PATH_TRAVERSAL_IN:findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java:18",
-    "severity": "Medium",
-    "confidence": "Medium",
-    "scanner": {"id": "find_sec_bugs", "name": "Find Security Bugs"},
-    "location": {
-        "file": "findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java",
-        "start_line": 18,
-        "class": "testcode.pathtraversal.PathTraversalTempDirectory",
-        "method": "main",
-    },
-    "identifiers": [
+SPOTBUGS_SAMPLE = {
+    "version": "15.0.4",
+    "vulnerabilities": [
         {
-            "type": "find_sec_bugs_type",
-            "name": "Find Security Bugs-PATH_TRAVERSAL_IN",
-            "value": "PATH_TRAVERSAL_IN",
-            "url": "https://find-sec-bugs.github.io/bugs.htm#PATH_TRAVERSAL_IN",
-        },
-        {
-            "type": "cwe",
-            "name": "CWE-22",
-            "value": "22",
-            "url": "https://cwe.mitre.org/data/definitions/22.html",
-        },
+            "id": "6ba35d4c01cec0b33043a08606388b6b825d7add456d666a702304006effd2ec",
+            "category": "sast",
+            "name": "Potential Path Traversal (file read)",
+            "message": "Potential Path Traversal (file read)",
+            "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",
+            "cve": "1ce5bc5d0d095661c7eaf85c21227a28:PATH_TRAVERSAL_IN:findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java:18",
+            "severity": "Medium",
+            "confidence": "Medium",
+            "scanner": {"id": "find_sec_bugs", "name": "Find Security Bugs"},
+            "location": {
+                "file": "findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java",
+                "start_line": 18,
+                "class": "testcode.pathtraversal.PathTraversalTempDirectory",
+                "method": "main",
+            },
+            "identifiers": [
+                {
+                    "type": "find_sec_bugs_type",
+                    "name": "Find Security Bugs-PATH_TRAVERSAL_IN",
+                    "value": "PATH_TRAVERSAL_IN",
+                    "url": "https://find-sec-bugs.github.io/bugs.htm#PATH_TRAVERSAL_IN",
+                },
+                {
+                    "type": "cwe",
+                    "name": "CWE-22",
+                    "value": "22",
+                    "url": "https://cwe.mitre.org/data/definitions/22.html",
+                },
+            ],
+        }
     ],
 }
 
@@ -245,5 +251,12 @@ SPOTBUGS_SAMPLE_SARIF = {
     ],
     "ruleId": "no-unused-vars",
     "ruleIndex": 0,
-    "properties": {},
+    "properties": {
+        "severity": "Medium",
+        "confidence": "Medium",
+    },
 }
+
+
+def test_spotbugs_to_sarif():
+    assert spotbugs_to_sarif(SPOTBUGS_SAMPLE) == SPOTBUGS_SAMPLE_SARIF

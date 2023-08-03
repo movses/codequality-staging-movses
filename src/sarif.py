@@ -162,9 +162,14 @@ EMPTY_SARIF = json.dumps(
 )
 
 
-def spotbugs_to_sarif_result():
-    """Internal fuinction to convert one result."""
-    return {}
-
-def spotbugs_to_sarif():
+def spotbugs_to_sarif(report):
     """Convert gitlabs internal format to sarif."""
+    results = []
+    return {
+            "runs": [
+            {
+                "results": results,
+                "tool": {"driver": {"name": "find_sec_bugs"}},
+            }
+        ]
+    }
