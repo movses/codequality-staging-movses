@@ -197,7 +197,6 @@ SARIF_SAMPLE_NO_LOCATION = {
     ]
 }
 
-
 SPOTBUGS_SAMPLE = {
     "version": "15.0.4",
     "vulnerabilities": [
@@ -206,13 +205,13 @@ SPOTBUGS_SAMPLE = {
             "category": "sast",
             "name": "Potential Path Traversal (file read)",
             "message": "Potential Path Traversal (file read)",
-            "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",
-            "cve": "1ce5bc5d0d095661c7eaf85c21227a28:PATH_TRAVERSAL_IN:findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java:18",
+            "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",  # noqa: E501
+            "cve": "1ce5bc5d0d095661c7eaf85c21227a28:PATH_TRAVERSAL_IN:findsecbugs-samples-java/src/test/java/testcode/pathtraversal/PathTraversalTempDirectory.java:18",  # noqa: E501
             "severity": "Medium",
             "confidence": "Medium",
             "scanner": {"id": "find_sec_bugs", "name": "Find Security Bugs"},
             "location": {
-                "file": "findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",
+                "file": "findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",  # noqa: E501
                 "start_line": 22,
                 "end_line": 24,
                 "class": "testcode.spring.SpringEntityLeakController",
@@ -247,7 +246,7 @@ SPOTBUGS_SAMPLE_SARIF = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "file:///findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",
+                                    "uri": "file:///findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",  # noqa: E501
                                 },
                                 "region": {"startLine": 22, "endLine": 24},
                             },
@@ -260,7 +259,7 @@ SPOTBUGS_SAMPLE_SARIF = {
                     "ruleId": "Potential Path Traversal (file read)",
                     "properties": {
                         "confidence": "Medium",
-                        "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",
+                        "description": "This API (java/nio/file/Files.createTempDirectory(Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;) reads a file whose location might be specified by user input",  # noqa: E501
                     },
                 }
             ],

@@ -21,6 +21,7 @@ from config import (
     SENTRY_TRACES_SAMPLE_RATE,
 )
 from sarif import (
+    spotbugs_to_sarif,
     fill_snippets,
     clean_rules,
     clean_up_rule_id,
@@ -260,26 +261,27 @@ def run_gosec(args, working_dir, valid_files):
 
 
 def run_spotbugs(args, working_dir, valid_files):
-    run([
-        "/analyzer", "run",
-        # do not fail on compilation errors
-        "--fail-never=True"
-    ], cwd=working_dir)
+    run(
+        [
+            "/analyzer",
+            "run",
+            # do not fail on compilation errors
+            "--fail-never=True",
+        ],
+        cwd=working_dir,
+    )
 
-    raw_results = ""
+    sarif = {}
     try:
         raw_results = open(os.path.join(working_dir, "gl-sast-report.json")).read()
-        print(raw_results)
+        results = json.loads(raw_results)
+        sarif = spotbugs_to_sarif(results)
+        sarif = fill_snippets(working_dir, sarif)
     except Exception as e:
         LOG.exception("Error reading spotbugs results %s", e)
         return
 
-    # if not raw_results.strip():
-    #     # empty results
-    #     sarif = EMPTY_SARIF
-    # else:
-    #     sarif = prepare_results(raw_results, valid_files)
-    # post_to_core(sarif, "gosec", args)
+    post_to_core(sarif, "spotbugs", args)
 
 
 def run_aikido_sast(args, working_dir, valid_files):
