@@ -41,7 +41,7 @@ def test_fill_snippets():
 
 
 def test_trim_snippets():
-    sarif = trim_snippets(SARIF_LONG_SNIPPET)
+    sarif = trim_snippets(SARIF_LONG_SNIPPET, max_lines=5)
     result = sarif["runs"][0]["results"][0]
     assert (
         result["locations"][0]["physicalLocation"]["region"]["snippet"]["text"]

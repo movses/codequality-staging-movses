@@ -86,10 +86,10 @@ def trim_snippets(sarif, max_lines=SNIPPET_MAX_LINES):
                 )
 
                 lines = snippet.get("text", "").splitlines()
-                if len(lines) > SNIPPET_MAX_LINES:
-                    # trim to first SNIPPET_MAX_LINES lines
+                if len(lines) > max_lines:
+                    # trim to first max_lines lines
                     location["physicalLocation"]["region"]["snippet"] = {
-                        "text": "\n".join(lines[:SNIPPET_MAX_LINES])
+                        "text": "\n".join(lines[:max_lines])
                     }
 
     return sarif
