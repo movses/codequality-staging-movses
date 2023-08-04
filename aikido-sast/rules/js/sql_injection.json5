@@ -10,5 +10,7 @@
         { lib: "mysql", function: "query" },
         // node-postgres
         { lib: "pg", function: "query" },
+        // node-postgres
+        { lib: "sql-client", function: "execute" },
     ],
 }
