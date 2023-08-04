@@ -41,7 +41,7 @@ def test_fill_snippets():
 
 
 def test_trim_snippets():
-    sarif = trim_snippets(SARIF_LONG_SNIPPET)
+    sarif = trim_snippets(SARIF_LONG_SNIPPET, max_lines=5)
     result = sarif["runs"][0]["results"][0]
     assert (
         result["locations"][0]["physicalLocation"]["region"]["snippet"]["text"]
@@ -157,7 +157,7 @@ SARIF_LONG_SNIPPET = {
                                     "startLine": 1,
                                     "endLine": 6,
                                     "snippet": {
-                                        "text": "line1\n line2\n line3\n line4\n line5\n line6\n"
+                                        "text": "line1\n line2\n line3\n line4\n line5\n line6\n"  # noqa: E501
                                     },
                                 },
                             }

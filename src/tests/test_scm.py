@@ -22,15 +22,15 @@ def test_zip_folder_chars_in_path():
 
 def test_non_binary_or_big():
     # folders should be extracted
-    assert non_binary_or_big(ZipInfo(filename="folder/")) == True
+    assert non_binary_or_big(ZipInfo(filename="folder/")) is True
 
     # files with blacklist extension
-    assert non_binary_or_big(ZipInfo(filename="system.dll")) == False
+    assert non_binary_or_big(ZipInfo(filename="system.dll")) is False
 
     # big files from blacklist
     zip_info = ZipInfo(filename="big.txt")
     zip_info.file_size = 10_000_000
-    assert non_binary_or_big(zip_info) == False
+    assert non_binary_or_big(zip_info) is False
 
     # some usual file
-    assert non_binary_or_big(ZipInfo(filename="code.js")) == True
+    assert non_binary_or_big(ZipInfo(filename="code.js")) is True
