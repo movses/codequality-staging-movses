@@ -8,6 +8,18 @@ function range(start, end) {
   return Array.from({ length: end - start + 1 }, (_, i) => i + start);
 }
 
+function nodesLineNumbers(nodes) {
+  const lineNumbers = [];
+  nodes.forEach((node) => {
+    if (!node) {
+      return;
+    }
+    lineNumbers.push(...range(node.startPosition.row, node.endPosition.row));
+  });
+
+  return lineNumbers;
+}
+
 class SourceFile {
   path;
 
@@ -56,15 +68,7 @@ class SourceFile {
   }
 
   extractSnippetFromNodes(nodes) {
-    const lineNumbers = [];
-    nodes.forEach((node) => {
-      if (!node) {
-        return;
-      }
-      lineNumbers.push(...range(node.startPosition.row, node.endPosition.row));
-    });
-
-    return this.extractSnippetFromLines(lineNumbers);
+    return this.extractSnippetFromLines(nodesLineNumbers(nodes));
   }
 
   extractRawSnippet(startRow, endRow) {
@@ -73,7 +77,6 @@ class SourceFile {
   }
 
   extractSnippet(node, size = SNIPPET_SIZE) {
-    // node.startPosition - is conterintuitive, but it works
     return this.extractRawSnippet(node.startPosition.row - size, node.endPosition.row + size);
   }
 
@@ -137,4 +140,6 @@ class SourceFile {
 
 module.exports = {
   SourceFile,
+  nodesLineNumbers,
+  range
 };
