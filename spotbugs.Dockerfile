@@ -35,12 +35,17 @@ RUN curl -Lo /usr/local/bin/aws-lambda-rie \
 https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
 && chmod +x /usr/local/bin/aws-lambda-rie 
 
-WORKDIR /function
+# Fix bug in analyser https://gitlab.com/gitlab-org/gitlab/-/issues/255323
+RUN chmod -R g+rwx /root
 
 # Copy function code
+WORKDIR /function
+
 COPY src/*.py /function/
 
 # Set runtime interface client as default command for the container runtime
-ENTRYPOINT [ "/usr/local/bin/aws-lambda-rie", "/usr/bin/python", "-m", "awslambdaric" ]
+# For local run you need to add ENTRYPOINT [ "/usr/local/bin/aws-lambda-rie" ...
+ENTRYPOINT [ "/usr/bin/python", "-m", "awslambdaric" ]
+
 # Pass the name of the function handler as an argument to the runtime
 CMD [ "handler.handler" ]
