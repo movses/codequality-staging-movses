@@ -100,12 +100,14 @@ function extractDangarousCalls(sourceFiles, dangerousCalls) {
     });
   });
 
-  return fillCallTraces(sourceFiles, calls);
+  return calls;
 }
 
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
-    return extractDangarousCalls(sourceFiles, rule.dangerous_calls).map(
+    const calls = extractDangarousCalls(sourceFiles, rule.dangerous_calls);
+    const callWithTraces = fillCallTraces(sourceFiles, calls);
+    return callWithTraces.map(
       (result) => new Result(
         result.sourceFile,
         result.node,

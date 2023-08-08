@@ -27,7 +27,7 @@ function listFiles(relativePath) {
 }
 
 function filterLocation(location, fileName) {
-  const { ext, dir } = path.parse(fileName);
+  const { ext, dir, base } = path.parse(fileName);
   // filter out extensions
   if (location.extensions && (!location.extensions.includes(ext.slice(1)))) {
     return false;
@@ -35,9 +35,15 @@ function filterLocation(location, fileName) {
 
   // filter dirs
   const dirs = dir.split(path.sep);
-  if (location.exclude) {
-    const exclude = dirs.some((d) => location.exclude.includes(d));
+  if (location.excludeFolders) {
+    const exclude = dirs.some((d) => location.excludeFolders.includes(d));
     if (exclude) {
+      return false;
+    }
+  }
+
+  if (location.excludeFiles) {
+    if (location.excludeFiles.some((excludeFile) => base.includes(excludeFile))) {
       return false;
     }
   }
