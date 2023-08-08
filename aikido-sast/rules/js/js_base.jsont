@@ -1,0 +1,11 @@
+{   
+    location: {
+        excludeFolders: [
+            "node_modules", "bower_components",
+            "test", "tests",
+            ".github"
+        ],
+        extensions: ["js", "mjs", "cjs"],
+        excludeFiles: ["_test_", ".test."]
+    },
+}
