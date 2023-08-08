@@ -1,4 +1,3 @@
-
 const JSON5 = require('json5');
 const log = require('./source/log');
 
@@ -25,9 +24,23 @@ const getSourceFile = require('./source/langs/getSourceFile');
 const { runRule } = require('./source/rules');
 const { SourceFiles } = require('./source/SourceFiles');
 
+function loadRule(rulePath) {
+  const rule = JSON5.parse(fs.readFileSync(rulePath, 'utf8'));
+
+  /* eslint-disable no-underscore-dangle */
+  if (rule.__extends__) {
+    const extendsPath = path.join(rulePath, '..', rule.__extends__);
+    const baseRule = loadRule(extendsPath);
+
+    return { ...baseRule, ...rule };
+  }
+
+  return rule;
+}
+
 function loadRules(rulePath) {
   const files = listFiles(rulePath);
-  return files.map((fileName) => JSON5.parse(fs.readFileSync(fileName, 'utf8')));
+  return files.map((fileName) => loadRule(fileName));
 }
 
 function loadFiles(root) {

@@ -2,10 +2,7 @@
     id: "js_dangerous_mail",
     language: "javascript",
     message: "Sending mail to unverified adress or with unverified content.",
-    location: {
-        exclude: ["node_modules", "test"],
-        extensions: ["js"],
-    },
+    __extends__: "js_base.jsont",
     dangerous_calls: [
         {
             lib: "@sendgrid/mail",

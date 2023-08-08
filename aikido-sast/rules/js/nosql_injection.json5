@@ -1,0 +1,10 @@
+{
+    id: "sql_injection",
+    language: "javascript",
+    message: "NoSQL Injection. Passing data from unknown source to dangerous function.",
+    __extends__: "js_base.jsont",
+    dangerous_calls: [
+        { lib: "mongodb", function: "findOne" },
+        { lib: "mongodb", function: "find" },
+    ],
+}

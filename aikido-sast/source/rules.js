@@ -1,48 +1,55 @@
 const { Result } = require('./Result');
 const { getTrace, buildTraces, forEachPath } = require('./trace');
+const { nodesLineNumbers, range } = require('./SourceFile');
 
-const SAST_FULL_SNIPPETS = (process.env.SAST_FULL_SNIPPETS === 'true');
+// flag to add full snippets to output (default: true)
+const SAST_FULL_SNIPPETS = (process.env.SAST_FULL_SNIPPETS !== 'false');
 
-function extractLocation(sourceFile, nodes) {
+function extractLocation(sourceFile, lines, additionalLines) {
   // SARIF-like location field with snippet
-  const firstNode = nodes[0];
-  const lastNode = nodes[nodes.length - 1];
-  let snippet = '';
-  if (nodes.length === 1) {
-    snippet = sourceFile.extractSnippet(firstNode);
-  } else if (SAST_FULL_SNIPPETS) {
-    snippet = sourceFile.extractRawSnippet(firstNode.startPosition.row, lastNode.endPosition.row);
-  } else {
-    snippet = sourceFile.extractSnippetFromNodes(nodes);
+  const snippet = {
+    text: sourceFile.extractSnippetFromLines(lines),
+  };
+  if (SAST_FULL_SNIPPETS) {
+    snippet.fullText = sourceFile.extractSnippetFromLines(lines.concat(additionalLines));
   }
 
   return {
     uri: sourceFile.path,
     region: {
-      startLine: firstNode.startPosition.row,
-      endLine: lastNode.endPosition.row,
-      snippet: {
-        text: snippet,
-      },
+      startLine: Math.min(...lines),
+      endLine: Math.max(...lines),
+      snippet,
     },
   };
 }
 
 function pathToLocations(fullPath) {
-  return fullPath.map((part) => {
-    if (part.parentFunction) {
-      return extractLocation(part.sourceFile, [
-        // add import nodes to snippet
-        ...part.importNodes,
-        // add parent function name params to snippet
-        part.parentFunction.nameNode, part.parentFunction.parametersNode,
-        part.node]);
+  return fullPath.map((trace) => {
+    let lines = [];
+    let additionalLines = [];
+
+    // lines with call node
+    lines = lines.concat(nodesLineNumbers([trace.node]));
+
+    // lines with import statement
+    lines = lines.concat(nodesLineNumbers(trace.importNodes));
+
+    // parent function lines
+    if (trace.parentFunction) {
+      lines = lines.concat(nodesLineNumbers(
+        [trace.parentFunction.nameNode, trace.parentFunction.parametersNode],
+      ));
+      // all lines between parent fuunction declarationb and call
+      additionalLines = range(
+        trace.parentFunction.nameNode.startPosition.row,
+        trace.node.startPosition.row);
+    } else {
+      // no parent function, we add 10 previous lines
+      additionalLines = range(trace.node.startPosition.row - 10, trace.node.startPosition.row);
     }
 
-    return extractLocation(part.sourceFile, [
-      // add import nodes to snippet
-      ...part.importNodes,
-      part.node]);
+    return extractLocation(trace.sourceFile, lines, additionalLines);
   });
 }
 
@@ -93,12 +100,14 @@ function extractDangarousCalls(sourceFiles, dangerousCalls) {
     });
   });
 
-  return fillCallTraces(sourceFiles, calls);
+  return calls;
 }
 
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
-    return extractDangarousCalls(sourceFiles, rule.dangerous_calls).map(
+    const calls = extractDangarousCalls(sourceFiles, rule.dangerous_calls);
+    const callWithTraces = fillCallTraces(sourceFiles, calls);
+    return callWithTraces.map(
       (result) => new Result(
         result.sourceFile,
         result.node,

@@ -2,10 +2,7 @@
     id: "js_dangerous_calls",
     language: "javascript",
     message: "Passing data from unknown source to dangerous function",
-    location: {
-        exclude: ["node_modules", "test"],
-        extensions: ["js"],
-    },
+    __extends__: "js_base.jsont",
     dangerous_calls: [
     ]
 }
