@@ -45,7 +45,6 @@ WORKDIR /function
 COPY src/*.py /function/
 
 # Set runtime interface client as default command for the container runtime
-# For local run you need to add ENTRYPOINT [ "/usr/local/bin/aws-lambda-rie" ...
 ENTRYPOINT [ "/usr/bin/python", "-m", "awslambdaric" ]
 
 # Pass the name of the function handler as an argument to the runtime
