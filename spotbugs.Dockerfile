@@ -36,7 +36,8 @@ https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/dow
 && chmod +x /usr/local/bin/aws-lambda-rie 
 
 # Fix bug in analyser https://gitlab.com/gitlab-org/gitlab/-/issues/255323
-RUN chmod -R g+rwx /root
+RUN chmod -R 777 /root
+RUN ls -l -a /root
 
 # Copy function code
 WORKDIR /function
