@@ -33,7 +33,10 @@
 ## Local run (spotbugs)
 
     docker build . -f spotbugs.Dockerfile
-    docker run --env-file .env.sample -p 9000:8080 $(docker build -q . -f spotbugs.Dockerfile)
+    docker run --env-file .env.sample -p 9000:8080 \
+         --entrypoint /usr/local/bin/aws-lambda-rie \
+         $(docker build -q . -f spotbugs.Dockerfile) \
+         /usr/bin/python -m awslambdaric handler.handler
 
 ### Call spotbugs
 

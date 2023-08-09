@@ -267,6 +267,7 @@ def run_spotbugs(args, working_dir, valid_files):
             "run",
             # do not fail on compilation errors
             "--fail-never=True",
+            "--mavenLocalRepository=" + working_dir + "/.m2/"
         ],
         cwd=working_dir,
     )
@@ -275,6 +276,8 @@ def run_spotbugs(args, working_dir, valid_files):
     try:
         raw_results = open(os.path.join(working_dir, "gl-sast-report.json")).read()
         results = json.loads(raw_results)
+        LOG.debug("spotbugs reports %d vulnerabilities", len(report.get("vulnerabilities", [])))
+
         sarif = spotbugs_to_sarif(results)
         sarif = fill_snippets(working_dir, sarif)
     except Exception as e:
