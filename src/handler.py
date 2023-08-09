@@ -334,8 +334,8 @@ def start_scanns(event):
             run_brakeman(event, working_dir, valid_files)
             run_checkov(event, working_dir, valid_files)
             run_bandit(event, working_dir, valid_files)
-            run_njsscan(event, working_dir, valid_files)
             run_semgrep_custom(event, working_dir, valid_files)
+            run_njsscan(event, working_dir, valid_files)
             run_gosec(event, working_dir, valid_files)
             # run_semgrep(event, working_dir, valid_files)
 
