@@ -276,7 +276,7 @@ def run_spotbugs(args, working_dir, valid_files):
     try:
         raw_results = open(os.path.join(working_dir, "gl-sast-report.json")).read()
         results = json.loads(raw_results)
-        LOG.debug(
+        LOG.info(
             "Spotbugs reports %d vulnerabilities",
             len(results.get("vulnerabilities", [])))
 
