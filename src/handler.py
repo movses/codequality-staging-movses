@@ -282,11 +282,13 @@ def run_spotbugs(args, working_dir, valid_files):
 
         sarif = spotbugs_to_sarif(results)
         sarif = fill_snippets(working_dir, sarif)
+
+        result = json.dumps(sarif)
     except Exception as e:
         LOG.exception("Error reading spotbugs results %s", e)
         return
 
-    post_to_core(sarif, "spotbugs", args)
+    post_to_core(result, "spotbugs", args)
 
 
 def run_aikido_sast(args, working_dir, valid_files):
