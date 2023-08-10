@@ -21,7 +21,6 @@ from config import (
     SENTRY_TRACES_SAMPLE_RATE,
 )
 from sarif import (
-    spotbugs_to_sarif,
     fill_snippets,
     clean_rules,
     clean_up_rule_id,
@@ -30,6 +29,7 @@ from sarif import (
     BadFileError,
     EMPTY_SARIF,
 )
+from spotbugs import spotbugs_to_sarif
 
 from progress import ProgressTracker
 
