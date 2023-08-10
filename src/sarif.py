@@ -174,7 +174,7 @@ def spotbugs_to_sarif(report):
         loc = vuln.get("location", {})
         location = {
             "physicalLocation": {
-                "artifactLocation": {"uri": "file:///" + loc.get("file", "")},
+                "artifactLocation": {"uri": loc.get("file", "")},
                 "region": {
                     "startLine": loc.get("start_line", 0),
                     "endLine": loc.get("end_line", 0),

@@ -246,7 +246,7 @@ SPOTBUGS_SAMPLE_SARIF = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "file:///findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",  # noqa: E501
+                                    "uri": "findsecbugs-samples-java/src/test/java/testcode/spring/SpringEntityLeakController.java",  # noqa: E501
                                 },
                                 "region": {"startLine": 22, "endLine": 24},
                             },
