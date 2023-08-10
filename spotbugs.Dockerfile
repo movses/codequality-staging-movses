@@ -1,4 +1,4 @@
-FROM registry.gitlab.com/gitlab-org/security-products/analyzers/spotbugs:latest
+FROM registry.gitlab.com/gitlab-org/security-products/analyzers/spotbugs:4.2.2
 
 # Install python/pip
 ENV PYTHONUNBUFFERED=1
