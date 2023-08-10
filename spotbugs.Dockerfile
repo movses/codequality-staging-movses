@@ -28,13 +28,6 @@ RUN apk add \
 COPY requirements.spotbugs.txt  .
 RUN pip3 install -r requirements.spotbugs.txt
 
-# https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
-# Building the runtime interface emulator into an image
-
-RUN curl -Lo /usr/local/bin/aws-lambda-rie \
-https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
-&& chmod +x /usr/local/bin/aws-lambda-rie 
-
 # Fix bug in analyser https://gitlab.com/gitlab-org/gitlab/-/issues/255323
 RUN chmod -R 777 /root
 RUN ls -l -a /root

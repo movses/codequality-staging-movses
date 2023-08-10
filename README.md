@@ -40,5 +40,15 @@
 
 ### Call spotbugs
 
+Next is required to run lambda localy (add it to sepatare docker)
+
+    # https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
+    # Building the runtime interface emulator into an image
+    RUN curl -Lo /usr/local/bin/aws-lambda-rie \
+    https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
+    && chmod +x /usr/local/bin/aws-lambda-rie
+
+After you can run:
+
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
          -d '{"scm_repo_download_url": "https://github.com/find-sec-bugs/find-sec-bugs/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["spotbugs"]}'
