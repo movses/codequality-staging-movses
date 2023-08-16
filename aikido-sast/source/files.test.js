@@ -7,7 +7,6 @@ test('filterLocation filename', () => {
   expect(filterLocation({ excludeFiles: ['.test.'] }, 'some.test.js')).toBe(false);
 });
 
-
 test('filterLocation folders', () => {
   expect(filterLocation({ excludeFolders: ['node_modules'] }, 'node_modules/file.js')).toBe(false);
   expect(filterLocation({ excludeFolders: ['node_modules'] }, 'other/file.js')).toBe(true);
