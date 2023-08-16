@@ -141,5 +141,5 @@ class SourceFile {
 module.exports = {
   SourceFile,
   nodesLineNumbers,
-  range
+  range,
 };
