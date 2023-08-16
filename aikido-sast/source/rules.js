@@ -43,7 +43,8 @@ function pathToLocations(fullPath) {
       // all lines between parent fuunction declarationb and call
       additionalLines = range(
         trace.parentFunction.nameNode.startPosition.row,
-        trace.node.startPosition.row);
+        trace.node.startPosition.row,
+      );
     } else {
       // no parent function, we add 10 previous lines
       additionalLines = range(trace.node.startPosition.row - 10, trace.node.startPosition.row);
@@ -100,14 +101,41 @@ function extractDangarousCalls(sourceFiles, dangerousCalls) {
     });
   });
 
-  return calls;
+  return fillCallTraces(sourceFiles, calls);
+}
+
+function checkRequiredCalls(sourceFiles, rule) {
+  // we care on one rule only for now
+  const requireCall = rule.require_calls[0];
+  let libUsed = false;
+  let functionCalled = false;
+
+  sourceFiles.files.forEach((sourceFile) => {
+    sourceFile.extractImports().forEach((imp) => {
+      if (imp.path.startsWith(requireCall.lib)) {
+        libUsed = true;
+      }
+    });
+    sourceFile.extract_calls().forEach((call) => {
+      if (call.function === requireCall.function_not_used) {
+        functionCalled = true;
+      }
+    });
+  });
+
+  // if library is used, but function not called
+  if ((libUsed) && (!functionCalled)) {
+    return [
+      new Result(undefined, undefined, rule, {}),
+    ];
+  }
+
+  return [];
 }
 
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
-    const calls = extractDangarousCalls(sourceFiles, rule.dangerous_calls);
-    const callWithTraces = fillCallTraces(sourceFiles, calls);
-    return callWithTraces.map(
+    return extractDangarousCalls(sourceFiles, rule.dangerous_calls).map(
       (result) => new Result(
         result.sourceFile,
         result.node,
@@ -115,6 +143,10 @@ function runRule(sourceFiles, rule) {
         { traceSnippets: result.pathes },
       ),
     );
+  }
+
+  if (rule.require_calls) {
+    return checkRequiredCalls(sourceFiles, rule);
   }
 
   return [];

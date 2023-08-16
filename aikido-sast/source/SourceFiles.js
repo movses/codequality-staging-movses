@@ -1,4 +1,9 @@
+const fs = require('fs');
+
 const { MapOfSets } = require('./MapOfSets');
+
+const { filterLocation } = require('./files');
+const getSourceFile = require('./langs/getSourceFile');
 
 class SourceFiles {
   files;
@@ -6,9 +11,26 @@ class SourceFiles {
   // we cache list of files based on calls names
   queryCallsCache;
 
-  constructor(files) {
+  constructor(files, fileNames) {
+    this.fileNames = fileNames;
     this.files = files;
     this.queryCallsCache = new MapOfSets();
+  }
+
+  /**
+   * Get files for specific location and language
+   */
+  filesFromLocation(location, language) {
+    const files = this.fileNames.filter(
+      (fileName) => filterLocation(location, fileName.path),
+    ).map(
+      (fileName) => getSourceFile(
+        fileName.path,
+        fs.readFileSync(fileName.absolutePath, 'utf8'),
+        language,
+      ),
+    );
+    return new SourceFiles(files);
   }
 
   /**

@@ -264,7 +264,7 @@ def run_aikido_sast(args, working_dir, valid_files):
     LOG.info("Running aikido sast")
     # only js_dangerous_calls rule for now
     raw_results = run(
-        ["node", "/app/sast/index.js", "/app/sast/rules/js/", "./"],
+        ["node", "/app/sast/index.js", "/app/sast/rules/", "./"],
         cwd=working_dir,
     )
     sarif = prepare_results(raw_results, valid_files)

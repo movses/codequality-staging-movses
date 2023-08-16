@@ -20,7 +20,6 @@ const path = require('path');
 
 const { filterLocation, listFiles } = require('./source/files');
 const { safirReport } = require('./source/Result');
-const getSourceFile = require('./source/langs/getSourceFile');
 const { runRule } = require('./source/rules');
 const { SourceFiles } = require('./source/SourceFiles');
 
@@ -39,7 +38,9 @@ function loadRule(rulePath) {
 }
 
 function loadRules(rulePath) {
-  const files = listFiles(rulePath);
+  const files = listFiles(rulePath).filter(
+    (fileName) => filterLocation({ extensions: ['json5'] }, fileName),
+  );
   return files.map((fileName) => loadRule(fileName));
 }
 
@@ -52,24 +53,14 @@ function loadFiles(root) {
 }
 
 function runRules(rules, files) {
-  // Get file list based on config from first rule.
-  // This should be fixed when we have rules for multiple languages.
-  const firstRule = rules[0];
-  const filesForAllRules = files.filter(
-    (file) => filterLocation(firstRule.location, file.path),
-  ).map(
-    (file) => getSourceFile(
-      file.path,
-      fs.readFileSync(file.absolutePath, 'utf8'),
-      firstRule.language,
-    ),
-  );
-  const sourceFiles = new SourceFiles(filesForAllRules);
+  const allFiles = new SourceFiles(undefined, files);
 
   const results = [];
   rules.forEach((rule) => {
     log.info(`Running rule ${rule.id}`);
-    const ruleResults = runRule(sourceFiles, rule);
+    const filesForRule = allFiles.filesFromLocation(rule.location, rule.language);
+    log.info(`  Checking ${filesForRule.files.length} files`);
+    const ruleResults = runRule(filesForRule, rule);
     results.push(...ruleResults);
     log.info(`  Done. Found ${ruleResults.length} results.`);
   });

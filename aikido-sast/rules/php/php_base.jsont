@@ -1,0 +1,10 @@
+{   
+    location: {
+        excludeFolders:  [
+            "vendor",
+            "tests"
+        ],
+        extensions: ["php"],
+        excludeFiles: ["_test_", ".test."]
+    },
+}
