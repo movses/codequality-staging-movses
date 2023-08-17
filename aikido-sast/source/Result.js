@@ -15,10 +15,10 @@ class Result {
   }
 
   toJSON() {
-    let location = {};
+    const locations = [];
     if (this.sourceFile) {
       // do not set location for project wide rules (no source file)
-      location = {
+      locations.push({
         physicalLocation: {
           artifactLocation: {
             uri: this.sourceFile.path,
@@ -31,13 +31,13 @@ class Result {
             },
           },
         },
-      };
+      });
     }
     return {
       message: this.rule.message,
       ruleId: this.rule.id,
       info: this.info,
-      locations: [location],
+      locations,
     };
   }
 }
