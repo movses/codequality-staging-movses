@@ -45,7 +45,9 @@ def test_trim_snippets():
     result = sarif["runs"][0]["results"][0]
     assert (
         result["locations"][0]["physicalLocation"]["region"]["snippet"]["text"]
-        == "line1\n line2\n line3\n line4\n" + "...\n" + " line7\n line8\n line9\n line10"
+        == "line1\n line2\n line3\n line4\n"
+        + "...\n"
+        + " line7\n line8\n line9\n line10"
     )
 
 
@@ -75,6 +77,36 @@ def test_assert_valid_file_names_empty():
 
     # this is ok
     assert assert_valid_file_names(SARIF_SAMPLE_NO_LOCATION, ["other_file.py"])
+
+
+def test_assert_valid_file_names_global():
+    sarif = {
+        "runs": [
+            {
+                "results": [
+                    {
+                        "message": "Using addGlobalScope is required in Eloquent (laravel ORM)",
+                        "ruleId": "eloquent_require_scope",
+                        "info": {},
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": "GLOBAL"},
+                                    "region": {
+                                        "startLine": 1,
+                                        "endLine": 1,
+                                        "snippet": {"text": ""},
+                                    },
+                                }
+                            }
+                        ],
+                    }
+                ],
+                "tool": {"driver": {"name": "aikido_sast"}},
+            }
+        ]
+    }
+    assert assert_valid_file_names(sarif, [])
 
 
 SARIF_SAMPLE = {
