@@ -17,6 +17,7 @@ class Result {
   toJSON() {
     const locations = [];
     if (this.sourceFile) {
+      // do not set location for project wide rules (no source file)
       locations.push({
         physicalLocation: {
           artifactLocation: {
@@ -27,22 +28,6 @@ class Result {
             endLine: this.node.endPosition.row,
             snippet: {
               text: this.sourceFile.extractSnippet(this.node),
-            },
-          },
-        },
-      });
-    } else {
-      // we assume this is a glocal location
-      locations.push({
-        physicalLocation: {
-          artifactLocation: {
-            uri: 'GLOBAL',
-          },
-          region: {
-            startLine: 1,
-            endLine: 1,
-            snippet: {
-              text: '',
             },
           },
         },
