@@ -30,6 +30,11 @@
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
          -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["default"]}'
 
+Javascript sample repo:
+
+    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
+         -d '{"scm_repo_download_url": "https://github.com/denys-potapov/node-express-realworld-example-app/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["default"]}'
+
 ## Local run (spotbugs)
 
     docker build . -f spotbugs.Dockerfile
