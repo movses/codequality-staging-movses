@@ -1,5 +1,5 @@
 rules:
-  - id: shelljs_os_command_exec
+  - id: AIK_ts_shelljs_os_command_exec
     patterns:
       - pattern-inside: |
           require('shelljs')

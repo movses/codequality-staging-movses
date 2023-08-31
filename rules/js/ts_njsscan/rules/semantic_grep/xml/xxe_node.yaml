@@ -1,5 +1,5 @@
 rules:
-  - id: node_xxe
+  - id: AIK_ts_node_xxe
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

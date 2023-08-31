@@ -1,7 +1,7 @@
 # Rule is from https://github.com/returntocorp/semgrep-rules/blob/develop/javascript/jwt-hardcode/jwt-hardcode.yaml
 # module imports used as described in https://github.com/returntocorp/semgrep/issues/285
 rules:
-  - id: hardcoded_jwt_secret
+  - id: AIK_ts_hardcoded_jwt_secret
     patterns:
       - pattern-either:
           - pattern: |

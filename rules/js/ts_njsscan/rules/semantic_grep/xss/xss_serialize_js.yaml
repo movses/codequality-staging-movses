@@ -1,5 +1,5 @@
 rules:
-  - id: xss_serialize_javascript
+  - id: AIK_ts_xss_serialize_javascript
     patterns:
       - pattern-inside: |
           $S = require('serialize-javascript')

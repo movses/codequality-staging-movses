@@ -1,5 +1,5 @@
 rules:
-  - id: xxe_sax
+  - id: AIK_ts_xxe_sax
     pattern-either:
       - pattern: |
           require('sax')

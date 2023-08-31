@@ -1,5 +1,5 @@
 rules:
-  - id: jwt_not_revoked
+  - id: AIK_ts_jwt_not_revoked
     patterns:
       - pattern-inside: |
           $JWT = require('express-jwt')

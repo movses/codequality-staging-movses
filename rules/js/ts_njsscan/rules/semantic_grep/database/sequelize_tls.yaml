@@ -1,6 +1,6 @@
 # Source: https://github.com/returntocorp/semgrep-rules/blob/develop/javascript/sequelize/security/audit/sequelize-enforce-tls.yaml
 rules:
-  - id: sequelize_tls
+  - id: AIK_ts_sequelize_tls
     message: >
       The Sequelize connection string indicates that database server does not use
       TLS. Non TLS connections are susceptible to man in the

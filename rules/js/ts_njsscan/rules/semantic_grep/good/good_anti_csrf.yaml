@@ -1,5 +1,5 @@
 rules:
-  - id: anti_csrf_control
+  - id: AIK_ts_anti_csrf_control
     patterns:
       - pattern-inside: |
           $CSRUF = require('csurf')

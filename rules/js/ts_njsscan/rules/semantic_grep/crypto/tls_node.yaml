@@ -1,5 +1,5 @@
 rules:
-  - id: node_tls_reject
+  - id: AIK_ts_node_tls_reject
     patterns:
       - pattern-either:
           - pattern: |
@@ -15,7 +15,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-295
-  - id: node_curl_ssl_verify_disable
+  - id: AIK_ts_node_curl_ssl_verify_disable
     patterns:
       - pattern: |
           $X(..., {SSL_VERIFYPEER : 0}, ...)

@@ -1,5 +1,5 @@
 rules:
-  - id: node_md5
+  - id: AIK_ts_node_md5
     patterns:
       - pattern: |
           $X.createHash("md5")
@@ -12,7 +12,7 @@ rules:
     metadata:
       owasp-web: a9
       cwe: cwe-327
-  - id: node_sha1
+  - id: AIK_ts_node_sha1
     patterns:
       - pattern: |
           $X.createHash("sha1")
@@ -25,7 +25,7 @@ rules:
     metadata:
       owasp-web: a9
       cwe: cwe-327
-  - id: node_aes_ecb
+  - id: AIK_ts_node_aes_ecb
     patterns:
       - pattern-either:
           - pattern: |
@@ -41,7 +41,7 @@ rules:
     metadata:
       owasp-web: a9
       cwe: cwe-327
-  - id: node_aes_noiv
+  - id: AIK_ts_node_aes_noiv
     patterns:
       - pattern-either:
           - pattern: |
@@ -56,7 +56,7 @@ rules:
     metadata:
       owasp-web: a9
       cwe: cwe-327
-  - id: node_weak_crypto
+  - id: AIK_ts_node_weak_crypto
     patterns:
       - pattern-either:
           - pattern: |
@@ -71,7 +71,7 @@ rules:
     metadata:
       owasp-web: a9
       cwe: cwe-327
-  - id: node_insecure_random_generator
+  - id: AIK_ts_node_insecure_random_generator
     patterns:
       - pattern-either:
           - pattern: |

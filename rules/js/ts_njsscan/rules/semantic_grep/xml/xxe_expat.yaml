@@ -1,5 +1,5 @@
 rules:
-  - id: xxe_expat
+  - id: AIK_ts_xxe_expat
     patterns:
       - pattern-inside: |
           require('node-expat')

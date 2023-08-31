@@ -1,5 +1,5 @@
 rules:
-  - id: jwt_exposed_data
+  - id: AIK_ts_jwt_exposed_data
     patterns:
       - pattern-inside: |
           require('jose')

@@ -1,5 +1,5 @@
 rules:
-  - id: rate_limit_control
+  - id: AIK_ts_rate_limit_control
     patterns:
       - pattern-either:
         - pattern:

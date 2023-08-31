@@ -1,5 +1,5 @@
 rules:
-  - id: xss_disable_mustache_escape
+  - id: AIK_ts_xss_disable_mustache_escape
     pattern: $OBJ.escapeMarkup = false
     severity: WARNING
     languages:

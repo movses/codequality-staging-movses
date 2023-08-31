@@ -1,5 +1,5 @@
 rules:
-  - id: helmet_feature_disabled
+  - id: AIK_ts_helmet_feature_disabled
     patterns:
       - pattern-either:
           - pattern: |

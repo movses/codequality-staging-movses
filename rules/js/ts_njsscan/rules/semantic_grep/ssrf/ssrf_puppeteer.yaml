@@ -1,5 +1,5 @@
 rules:
-  - id: puppeteer_ssrf
+  - id: AIK_ts_puppeteer_ssrf
     patterns:
       - pattern-inside: |
           require('puppeteer')

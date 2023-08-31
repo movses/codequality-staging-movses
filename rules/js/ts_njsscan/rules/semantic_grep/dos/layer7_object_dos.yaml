@@ -1,5 +1,5 @@
 rules:
-  - id: layer7_object_dos
+  - id: AIK_ts_layer7_object_dos
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

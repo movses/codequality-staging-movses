@@ -1,5 +1,5 @@
 rules:
-  - id: electron_disable_websecurity
+  - id: AIK_ts_electron_disable_websecurity
     patterns:
       - pattern-either:
           - pattern: |
@@ -15,7 +15,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-346
-  - id: electron_allow_http
+  - id: AIK_ts_electron_allow_http
     patterns:
       - pattern-either:
           - pattern: >
@@ -32,7 +32,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-319
-  - id: electron_blink_integration
+  - id: AIK_ts_electron_blink_integration
     patterns:
       - pattern-either:
           - pattern: |
@@ -48,7 +48,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-272
-  - id: electron_nodejs_integration
+  - id: AIK_ts_electron_nodejs_integration
     patterns:
       - pattern-either:
           - pattern: |
@@ -65,7 +65,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-272
-  - id: electron_context_isolation
+  - id: AIK_ts_electron_context_isolation
     patterns:
       - pattern-either:
           - pattern: |
@@ -81,7 +81,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-693
-  - id: electron_experimental_features
+  - id: AIK_ts_electron_experimental_features
     patterns:
       - pattern-either:
           - pattern: |

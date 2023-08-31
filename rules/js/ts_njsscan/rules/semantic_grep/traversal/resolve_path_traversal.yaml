@@ -1,5 +1,5 @@
 rules:
-  - id: join_resolve_path_traversal
+  - id: AIK_ts_join_resolve_path_traversal
     patterns:
       - pattern-inside: |
           require('path')

@@ -1,5 +1,5 @@
 rules:
-  - id: generic_header_injection
+  - id: AIK_ts_generic_header_injection
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

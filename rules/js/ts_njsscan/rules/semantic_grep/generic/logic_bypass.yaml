@@ -1,5 +1,5 @@
 rules:
-  - id: node_logic_bypass
+  - id: AIK_ts_node_logic_bypass
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

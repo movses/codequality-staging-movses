@@ -1,5 +1,5 @@
 rules:
-  - id: vm2_code_injection
+  - id: AIK_ts_vm2_code_injection
     patterns:
       - pattern-inside: |
           require('vm2')
@@ -58,7 +58,7 @@ rules:
     metadata:
       owasp-web: a1
       cwe: cwe-94
-  - id: vm2_context_injection
+  - id: AIK_ts_vm2_context_injection
     patterns:
       - pattern-inside: |
           require('vm2')

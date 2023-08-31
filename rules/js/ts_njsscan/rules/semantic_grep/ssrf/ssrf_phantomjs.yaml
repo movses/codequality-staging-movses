@@ -1,5 +1,5 @@
 rules:
-  - id: phantom_ssrf
+  - id: AIK_ts_phantom_ssrf
     patterns:
       - pattern-inside: |
           require('phantom')

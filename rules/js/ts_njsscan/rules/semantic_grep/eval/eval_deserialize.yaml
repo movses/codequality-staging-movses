@@ -1,5 +1,5 @@
 rules:
-  - id: serializetojs_deserialize
+  - id: AIK_ts_serializetojs_deserialize
     patterns:
       - pattern-inside: |
           require('serialize-to-js')
@@ -15,7 +15,7 @@ rules:
     metadata:
       owasp-web: a8
       cwe: cwe-502
-  - id: node_deserialize
+  - id: AIK_ts_node_deserialize
     patterns:
       - pattern-inside: |
           require('node-serialize')

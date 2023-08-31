@@ -1,5 +1,5 @@
 rules:
-  - id: vm_runincontext_injection
+  - id: AIK_ts_vm_runincontext_injection
     patterns:
       - pattern-inside: |
           require('vm')
@@ -54,7 +54,7 @@ rules:
     metadata:
       owasp-web: a1
       cwe: cwe-94
-  - id: vm_runinnewcontext_injection
+  - id: AIK_ts_vm_runinnewcontext_injection
     patterns:
       - pattern-inside: |
           require('vm')
@@ -115,7 +115,7 @@ rules:
     metadata:
       owasp-web: a1
       cwe: cwe-94
-  - id: vm_compilefunction_injection
+  - id: AIK_ts_vm_compilefunction_injection
     patterns:
       - pattern-inside: |
           require('vm')
@@ -224,7 +224,7 @@ rules:
     metadata:
       owasp-web: a1
       cwe: cwe-94
-  - id: vm_code_injection
+  - id: AIK_ts_vm_code_injection
     patterns:
       - pattern-inside: |
           $VM = require('vm')
