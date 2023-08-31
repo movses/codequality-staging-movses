@@ -1,5 +1,5 @@
 rules:
-  - id: regex_dos
+  - id: AIK_ts_regex_dos
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

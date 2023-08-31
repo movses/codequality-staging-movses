@@ -1,5 +1,5 @@
 rules:
-  - id: node_knex_sqli_injection
+  - id: AIK_ts_node_knex_sqli_injection
     patterns:
       - pattern-either:
         - pattern-inside: |

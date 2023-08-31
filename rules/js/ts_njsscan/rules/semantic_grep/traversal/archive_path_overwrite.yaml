@@ -1,5 +1,5 @@
 rules:
-  - id: zip_path_overwrite
+  - id: AIK_ts_zip_path_overwrite
     patterns:
       - pattern-either:
           - pattern-inside: |
@@ -39,7 +39,7 @@ rules:
     metadata:
       owasp-web: a5
       cwe: cwe-22
-  - id: zip_path_overwrite2
+  - id: AIK_ts_zip_path_overwrite2
     patterns:
       - pattern-either:
           - pattern-inside: |
@@ -77,7 +77,7 @@ rules:
     metadata:
       owasp-web: a5
       cwe: cwe-22
-  - id: admzip_path_overwrite
+  - id: AIK_ts_admzip_path_overwrite
     patterns:
       - pattern-inside: |
           $X = require('adm-zip')
@@ -110,7 +110,7 @@ rules:
     metadata:
       owasp-web: a5
       cwe: cwe-22
-  - id: tar_path_overwrite
+  - id: AIK_ts_tar_path_overwrite
     patterns:
       - pattern-inside: |
           $X = require('tar-stream')

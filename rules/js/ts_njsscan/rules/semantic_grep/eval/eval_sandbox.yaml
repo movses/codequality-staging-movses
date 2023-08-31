@@ -1,5 +1,5 @@
 rules:
-  - id: sandbox_code_injection
+  - id: AIK_ts_sandbox_code_injection
     patterns:
       - pattern-inside: |
           require('sandbox')

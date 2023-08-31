@@ -1,5 +1,5 @@
 rules:
-  - id: buffer_noassert
+  - id: AIK_ts_buffer_noassert
     pattern-either:
       - pattern: '$OBJ.readUInt8(..., true)'
       - pattern: '$OBJ.readUInt16LE(..., true)'

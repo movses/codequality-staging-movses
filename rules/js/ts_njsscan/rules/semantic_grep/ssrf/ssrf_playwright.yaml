@@ -1,5 +1,5 @@
 rules:
-  - id: playwright_ssrf
+  - id: AIK_ts_playwright_ssrf
     patterns:
       - pattern-inside: |
           require('playwright')

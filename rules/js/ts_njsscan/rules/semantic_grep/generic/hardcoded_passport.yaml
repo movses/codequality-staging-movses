@@ -1,5 +1,5 @@
 rules:
-  - id: hardcoded_passport_secret
+  - id: AIK_ts_hardcoded_passport_secret
     pattern-either:
       - pattern: |
           $F = require("passport-auth0").Strategy;

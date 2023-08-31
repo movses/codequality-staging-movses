@@ -1,5 +1,5 @@
 rules:
-  - id: eval_require
+  - id: AIK_ts_eval_require
     patterns:
       - pattern-either:
           - pattern-inside: 'function ($REQ, $RES, ...) {...}'

@@ -1,5 +1,5 @@
 rules:
-  - id: server_side_template_injection
+  - id: AIK_ts_server_side_template_injection
     patterns:
       - pattern-either:
           - pattern-inside: |

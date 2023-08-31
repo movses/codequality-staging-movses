@@ -1,5 +1,5 @@
 rules:
-  - id: express_bodyparser
+  - id: AIK_ts_express_bodyparser
     patterns:
       - pattern-inside: |
           $APP = express()

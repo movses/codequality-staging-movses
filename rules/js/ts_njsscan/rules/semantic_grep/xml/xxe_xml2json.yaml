@@ -1,5 +1,5 @@
 rules:
-  - id: xxe_xml2json
+  - id: AIK_ts_xxe_xml2json
     patterns:
       - pattern-inside: |
           require('xml2json')

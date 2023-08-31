@@ -1,5 +1,5 @@
 rules:
-  - id: generic_os_command_exec
+  - id: AIK_ts_generic_os_command_exec
     patterns:
       - pattern-inside: |
           require('child_process')

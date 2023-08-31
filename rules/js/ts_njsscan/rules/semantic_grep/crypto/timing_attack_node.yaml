@@ -1,6 +1,6 @@
 # Rule inspired from: https://github.com/nodesecurity/eslint-plugin-security/blob/master/rules/detect-possible-timing-attacks.js
 rules:
-  - id: node_timing_attack
+  - id: AIK_ts_node_timing_attack
     patterns:
       - pattern-not: if ($Z == null) { ... };
       - pattern-not: if ($Z === null) { ... };

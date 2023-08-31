@@ -1,6 +1,6 @@
 # Source: https://github.com/returntocorp/semgrep-rules/blob/develop/javascript/sequelize/security/audit/sequelize-weak-tls-version.yaml
 rules:
-  - id: sequelize_weak_tls
+  - id: AIK_ts_sequelize_weak_tls
     message: >
       The Sequelize connection string indicates that an older version of TLS is
       in use. TLS1.0 and TLS1.1 are deprecated and should be used. By default,

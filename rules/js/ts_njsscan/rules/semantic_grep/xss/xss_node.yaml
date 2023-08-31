@@ -1,5 +1,5 @@
 rules:
-  - id: express_xss
+  - id: AIK_ts_express_xss
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

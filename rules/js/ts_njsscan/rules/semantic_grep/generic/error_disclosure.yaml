@@ -1,5 +1,5 @@
 rules:
-  - id: node_error_disclosure
+  - id: AIK_ts_node_error_disclosure
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}
@@ -29,7 +29,7 @@ rules:
     metadata:
       owasp-web: a3
       cwe: cwe-209
-  - id: generic_error_disclosure
+  - id: AIK_ts_generic_error_disclosure
     patterns:
       - pattern-either:
           - pattern: |

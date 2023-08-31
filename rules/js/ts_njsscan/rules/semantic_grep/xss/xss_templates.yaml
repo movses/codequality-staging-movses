@@ -1,5 +1,5 @@
 rules:
-  - id: handlebars_safestring
+  - id: AIK_ts_handlebars_safestring
     pattern-either:
       - pattern: $X.SafeString(...)
       - pattern: new Handlebars.SafeString(...)
@@ -12,7 +12,7 @@ rules:
     metadata:
       owasp-web: a1
       cwe: cwe-79
-  - id: handlebars_noescape
+  - id: AIK_ts_handlebars_noescape
     patterns:
       - pattern: |
           $X.compile(..., {noEscape: true}, ...)
@@ -25,7 +25,7 @@ rules:
     metadata:
       owasp-web: a1
       cwe: cwe-80
-  - id: squirrelly_autoescape
+  - id: AIK_ts_squirrelly_autoescape
     pattern: $X.autoEscaping(false)
     message: >-
       Handlebars SafeString will not escape the data passed through it.

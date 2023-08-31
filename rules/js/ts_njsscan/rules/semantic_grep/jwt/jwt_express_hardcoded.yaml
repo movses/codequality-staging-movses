@@ -1,5 +1,5 @@
 rules:
-  - id: jwt_express_hardcoded
+  - id: AIK_ts_jwt_express_hardcoded
     patterns:
       - pattern-inside: |
           $JWT = require('express-jwt')

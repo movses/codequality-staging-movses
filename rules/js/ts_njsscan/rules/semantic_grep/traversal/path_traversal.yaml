@@ -1,5 +1,5 @@
 rules:
-  - id: generic_path_traversal
+  - id: AIK_ts_generic_path_traversal
     patterns:
       - pattern-either:
         - pattern-inside: |

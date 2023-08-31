@@ -187,7 +187,7 @@ jobs:
     - name: Checkout the code
       uses: actions/checkout@v2
     - name: nodejsscan scan
-      id: njsscan
+      id: AIK_ts_njsscan
       uses: ajinabraham/njsscan-action@master
       with:
         args: '.'
@@ -213,7 +213,7 @@ jobs:
     - name: Checkout the code
       uses: actions/checkout@v2
     - name: nodejsscan scan
-      id: njsscan
+      id: AIK_ts_njsscan
       uses: ajinabraham/njsscan-action@master
       with:
         args: '. --sarif --output results.sarif || true'

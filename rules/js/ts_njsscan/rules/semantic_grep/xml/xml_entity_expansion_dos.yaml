@@ -1,5 +1,5 @@
 rules:
-  - id: node_entity_expansion
+  - id: AIK_ts_node_entity_expansion
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

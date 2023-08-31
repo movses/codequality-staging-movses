@@ -1,5 +1,5 @@
 rules:
-- id: node_nosqli_js_injection
+- id: AIK_ts_node_nosqli_js_injection
   patterns:
   - pattern-either:
     - pattern: |

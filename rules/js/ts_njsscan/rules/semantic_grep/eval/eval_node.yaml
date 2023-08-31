@@ -1,5 +1,5 @@
 rules:
-  - id: eval_nodejs
+  - id: AIK_ts_eval_nodejs
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

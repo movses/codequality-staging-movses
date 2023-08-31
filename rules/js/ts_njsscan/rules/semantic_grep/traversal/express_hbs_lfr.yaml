@@ -1,5 +1,5 @@
 rules:
-  - id: express_lfr
+  - id: AIK_ts_express_lfr
     patterns:
       - pattern-inside: |
           require('hbs')
@@ -27,7 +27,7 @@ rules:
     metadata:
       owasp-web: a5
       cwe: cwe-23
-  - id: express_lfr_warning
+  - id: AIK_ts_express_lfr_warning
     patterns:
       - pattern-not-inside: |
           require('hbs')

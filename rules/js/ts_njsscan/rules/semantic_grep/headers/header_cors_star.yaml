@@ -1,5 +1,5 @@
 rules:
-  - id: generic_cors
+  - id: AIK_ts_generic_cors
     patterns:
       - pattern: |
           $APP.options('*', cors(...))
@@ -12,7 +12,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-346
-  - id: express_cors
+  - id: AIK_ts_express_cors
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

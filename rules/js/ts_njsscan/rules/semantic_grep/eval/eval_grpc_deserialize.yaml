@@ -1,5 +1,5 @@
 rules:
-  - id: grpc_insecure_connection
+  - id: AIK_ts_grpc_insecure_connection
     patterns:
       - pattern-inside: |
           require('grpc')

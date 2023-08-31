@@ -1,5 +1,5 @@
 rules:
-  - id: node_ssrf
+  - id: AIK_ts_node_ssrf
     patterns:
       - pattern-either:
           - pattern-inside: |

@@ -1,5 +1,5 @@
 rules:
-  - id: header_xss_lusca
+  - id: AIK_ts_header_xss_lusca
     patterns:
       - pattern-inside: |
           $X = require('lusca')
@@ -20,7 +20,7 @@ rules:
     metadata:
       owasp-web: a6
       cwe: cwe-693
-  - id: header_xss_generic
+  - id: AIK_ts_header_xss_generic
     patterns:
       - pattern-either:
         - pattern-inside: function ($REQ, $RES, ...) {...}

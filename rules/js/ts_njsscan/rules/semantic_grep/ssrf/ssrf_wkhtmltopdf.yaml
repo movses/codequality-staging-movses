@@ -1,5 +1,5 @@
 rules:
-  - id: wkhtmltopdf_ssrf
+  - id: AIK_ts_wkhtmltopdf_ssrf
     patterns:
       - pattern-inside: |
           require('wkhtmltopdf')

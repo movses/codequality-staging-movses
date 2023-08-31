@@ -1,5 +1,5 @@
 rules:
-  - id: yaml_deserialize
+  - id: AIK_ts_yaml_deserialize
     patterns:
       - pattern-inside: |
           require('js-yaml')

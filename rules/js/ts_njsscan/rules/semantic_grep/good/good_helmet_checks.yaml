@@ -1,6 +1,6 @@
 # Convert this to INFO when semgrep supports that
 rules:
-  - id: helmet_header_check_csp
+  - id: AIK_ts_helmet_header_check_csp
     message: >-
       Content Security Policy header is present. More Information:
       https://helmetjs.github.io/docs/csp/
@@ -17,7 +17,7 @@ rules:
               helmet.contentSecurityPolicy({directives: ...})
           - pattern: |
               csp({directives: ...})
-  - id: helmet_header_check_crossdomain
+  - id: AIK_ts_helmet_header_check_crossdomain
     message: >-
       X-Permitted-Cross-Domain-Policies header set to off. More information:
       https://helmetjs.github.io/docs/crossdomain/
@@ -38,7 +38,7 @@ rules:
               helmet({permittedCrossDomainPolicies: { permittedPolicies: ... }})
           - pattern: |
               helmet.permittedCrossDomainPolicies()
-  - id: helmet_header_check_expect_ct
+  - id: AIK_ts_helmet_header_check_expect_ct
     message: >-
       Expect-CT header is present. More information:
       https://helmetjs.github.io/docs/expect-ct/
@@ -59,7 +59,7 @@ rules:
               hemlet.expectCt({enforce: ...,})
           - pattern: |
               helmet({expectCt: { enforce: ... }})
-  - id: helmet_header_feature_policy
+  - id: AIK_ts_helmet_header_feature_policy
     message: >-
       Feature-Policy header is present. More information:
       https://helmetjs.github.io/docs/feature-policy/
@@ -76,7 +76,7 @@ rules:
               helmet.featurePolicy(..., {features: ...}, ...)
           - pattern: |
               helmet({featurePolicy: {features: ...}})
-  - id: helmet_header_frame_guard
+  - id: AIK_ts_helmet_header_frame_guard
     message: >-
       X-Frame-Options header is present. More information:
       https://helmetjs.github.io/docs/frameguard/
@@ -95,7 +95,7 @@ rules:
               frameguard(...)
           - pattern: |
               helmet({frameguard: ...})
-  - id: helmet_header_dns_prefetch
+  - id: AIK_ts_helmet_header_dns_prefetch
     message: >-
       X-DNS-Prefetch-Control header is present and DNS Prefetch Control is
       enabled. More information:
@@ -119,7 +119,7 @@ rules:
               helmet({dnsPrefetchControl: {allow: false}})
           - pattern: |
               dnsPrefetchControl({ allow: false })
-  - id: helmet_header_x_powered_by
+  - id: AIK_ts_helmet_header_x_powered_by
     message: >-
       Default X-Powered-By is removed or modified. More information:
       https://helmetjs.github.io/docs/hide-powered-by/
@@ -140,7 +140,7 @@ rules:
               hidePoweredBy(...)
           - pattern: |
               helmet({hidePoweredBy: ...})
-  - id: helmet_header_hsts
+  - id: AIK_ts_helmet_header_hsts
     message: >-
       HSTS header is present. More information:
       https://helmetjs.github.io/docs/hsts/
@@ -159,7 +159,7 @@ rules:
               hsts({ maxAge: ...})
           - pattern: |
               helmet({hsts: ...})
-  - id: helmet_header_ienoopen
+  - id: AIK_ts_helmet_header_ienoopen
     message: >-
       X-Download-Options header is present. More information:
       https://helmetjs.github.io/docs/ienoopen/
@@ -178,7 +178,7 @@ rules:
               ieNoOpen()
           - pattern: |
               helmet({ieNoOpen: ...})  
-  - id: helmet_header_nosniff
+  - id: AIK_ts_helmet_header_nosniff
     message: >-
       Content-Type-Options header is present. More information:
       https://helmetjs.github.io/docs/dont-sniff-mimetype/
@@ -197,7 +197,7 @@ rules:
               noSniff()
           - pattern: |
               helmet({noSniff: ...})
-  - id: helmet_header_referrer_policy
+  - id: AIK_ts_helmet_header_referrer_policy
     message: >-
       Referrer-Policy header is present. More information:
       https://helmetjs.github.io/docs/referrer-policy/
@@ -214,7 +214,7 @@ rules:
               referrerPolicy(...)
           - pattern: |
               helmet({referrerPolicy: ...})
-  - id: helmet_header_xss_filter
+  - id: AIK_ts_helmet_header_xss_filter
     message: >-
       X-XSS-Protection header is present. More information:
       https://helmetjs.github.io/docs/xss-filter/
