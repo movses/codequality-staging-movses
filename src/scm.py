@@ -34,7 +34,10 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
     """Load zip from github repo."""
 
     if clone_url:
+        LOG.info("running via clone")
+         
         if commit_sha:
+            LOG.info("with specific commit")
             runCommand(
                 ["git", "clone", clone_url, "--no-checkout", "."],
                 cwd=temp_extract_dir,
