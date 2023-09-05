@@ -30,14 +30,20 @@ def runCommand(command, cwd, check=False):
 
     return result.stdout
 
-def get_github_repo(url, access_token, temp_extract_dir, clone_url):
+def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
     """Load zip from github repo."""
 
     if clone_url:
-        runCommand(
-            ["git", "clone", clone_url, "."],
-            cwd=temp_extract_dir,
-        )
+        if commit_sha:
+            runCommand(
+                ["git", "fetch", "origin", commit_sha, "."],
+                cwd=temp_extract_dir,
+            )
+        else:
+            runCommand(
+                ["git", "clone", clone_url, "--depth=1", "."],
+                cwd=temp_extract_dir,
+            )
         shutil.make_archive(temp_extract_dir, 'zip', temp_extract_dir)
         return open(temp_extract_dir+'.zip', "rb")
 
@@ -207,13 +213,14 @@ def get_scm_repo(scm_type: str, params: dict, temp_extract_dir: str) -> ZipFolde
     access_token = params.get("scm_read_token")
     url = params["scm_repo_download_url"]
     clone_url = params["scm_repo_clone_url"]
+    commit_sha = params["commit_sha"]
 
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
-        response = get_github_repo(url, access_token, temp_extract_dir, clone_url)
+        response = get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha)
     elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
         response = get_gitlab_repo(url, access_token)
     elif scm_type == "bitbucket":
