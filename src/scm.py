@@ -11,7 +11,7 @@ import subprocess
 import os
 import shutil
 
-def run(command, cwd, check=False):
+def runCommand(command, cwd, check=False):
     """Wrapper around subprocess.
 
     If check is true, and the process exits with a non-zero exit code,
@@ -34,7 +34,7 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, use_clone):
     """Load zip from github repo."""
 
     if use_clone:
-        run(
+        runCommand(
             ["git", "clone", clone_url, "."],
             cwd=temp_extract_dir,
         )
