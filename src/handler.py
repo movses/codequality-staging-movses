@@ -344,7 +344,7 @@ def start_scanns(event):
 
         LOG.info("Working dir for unzip %s", temp_extract_dir)
 
-        zipFolder = get_scm_repo(event.get("scm_type"), event)
+        zipFolder = get_scm_repo(event.get("scm_type"), event, temp_extract_dir)
 
         zipFolder.extract_all_to(temp_extract_dir)
 
