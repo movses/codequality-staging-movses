@@ -49,6 +49,10 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
                 cwd=temp_extract_dir,
             )
         shutil.make_archive(temp_extract_dir+'/zippedclone', 'zip', temp_extract_dir)
+
+        # remove all files that are not the zip
+        clear_dir_except(temp_extract_dir, temp_extract_dir+'/zippedclone.zip')
+
         return open(temp_extract_dir+'/zippedclone.zip', "rb")
 
 
@@ -233,3 +237,16 @@ def get_scm_repo(scm_type: str, params: dict, temp_extract_dir: str) -> ZipFolde
         raise NameError(f"Invalid scmType {scm_type}")
 
     return ZipFolder(BytesIO(response.read()))
+
+
+def clear_dir_except(dir, except_file):
+    for filename in os.listdir(dir):
+        file_path = os.path.join(dir, filename)
+
+        if file_path == except_file:
+            continue
+
+        if os.path.isfile(file_path) or os.path.islink(file_path):
+            os.unlink(file_path)
+        elif os.path.isdir(file_path):
+            shutil.rmtree(file_path)
