@@ -348,9 +348,12 @@ def start_scanns(event):
 
         cloneUrl = event["scm_repo_clone_url"]
         if cloneUrl:
+            
+            LOG.info("zip extract not needed")
             # we don't need to unzip as we already cloned it -> unzipped by default
             avoid_empty_if = 0
         else:
+            LOG.info("zip extract is next")
             zipFolder.extract_all_to(temp_extract_dir)
 
         # check if a single root folder is present inside of the zip
