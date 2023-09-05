@@ -7,51 +7,10 @@ from io import BytesIO
 from pathlib import Path
 
 from logger import logger as LOG
-import subprocess
-import os
-import shutil
 
-def runCommand(command, cwd, check=False):
-    """Wrapper around subprocess.
 
-    If check is true, and the process exits with a non-zero exit code,
-    a CalledProcessError exception will be raised."""
-    LOG.info(command)
-    result = subprocess.run(
-        command,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        cwd=cwd,
-        check=check,
-    )
-    if result.stderr:
-        LOG.info(result.stderr)
-
-    return result.stdout
-
-def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
+def get_github_repo(url, access_token):
     """Load zip from github repo."""
-
-    if clone_url:
-        if commit_sha:
-            runCommand(
-                ["git", "clone", clone_url, "--no-checkout", "."],
-                cwd=temp_extract_dir,
-            )
-            runCommand(
-                ["git", "read-tree", "-mu", commit_sha],
-                cwd=temp_extract_dir,
-            )
-        else:
-            runCommand(
-                ["git", "clone", clone_url, "--depth=1", "."],
-                cwd=temp_extract_dir,
-            )
-        shutil.make_archive(temp_extract_dir, 'zip', temp_extract_dir)
-        return open(temp_extract_dir+'.zip', "rb")
-
-
     request = Request(url)
 
     request.add_header("Accept", "application/vnd.github+json")
@@ -212,19 +171,17 @@ class ZipFolder:
             self.zip_file.extract(file, path)
 
 
-def get_scm_repo(scm_type: str, params: dict, temp_extract_dir: str) -> ZipFolder:
+def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     access_token = params.get("scm_read_token")
     url = params["scm_repo_download_url"]
-    clone_url = params["scm_repo_clone_url"]
-    commit_sha = params["commit_sha"]
 
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
-        response = get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha)
+        response = get_github_repo(url, access_token)
     elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
         response = get_gitlab_repo(url, access_token)
     elif scm_type == "bitbucket":
