@@ -36,6 +36,10 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
     if clone_url:
         if commit_sha:
             runCommand(
+                ["git", "clone", clone_url, "--no-checkout", "."],
+                cwd=temp_extract_dir,
+            )
+            runCommand(
                 ["git", "fetch", "origin", commit_sha, "."],
                 cwd=temp_extract_dir,
             )
