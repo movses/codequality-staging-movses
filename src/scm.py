@@ -30,10 +30,10 @@ def runCommand(command, cwd, check=False):
 
     return result.stdout
 
-def get_github_repo(url, access_token, temp_extract_dir, clone_url, use_clone):
+def get_github_repo(url, access_token, temp_extract_dir, clone_url):
     """Load zip from github repo."""
 
-    if use_clone:
+    if clone_url:
         runCommand(
             ["git", "clone", clone_url, "."],
             cwd=temp_extract_dir,
@@ -208,14 +208,12 @@ def get_scm_repo(scm_type: str, params: dict, temp_extract_dir: str) -> ZipFolde
     url = params["scm_repo_download_url"]
     clone_url = params["scm_repo_clone_url"]
 
-    use_clone = params.get("sys_group_id") == 113
-
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
-        response = get_github_repo(url, access_token, temp_extract_dir, clone_url, use_clone)
+        response = get_github_repo(url, access_token, temp_extract_dir, clone_url)
     elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
         response = get_gitlab_repo(url, access_token)
     elif scm_type == "bitbucket":
