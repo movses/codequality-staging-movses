@@ -40,7 +40,7 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
                 cwd=temp_extract_dir,
             )
             runCommand(
-                ["git", "read-tree", "-mu", commit_sha, "."],
+                ["git", "read-tree", "-mu", commit_sha],
                 cwd=temp_extract_dir,
             )
         else:
