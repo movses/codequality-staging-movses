@@ -55,8 +55,6 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
         return open(temp_extract_dir+'.zip', "rb")
 
 
-    LOG.info("doing zip based extract")
-    
     request = Request(url)
 
     request.add_header("Accept", "application/vnd.github+json")
