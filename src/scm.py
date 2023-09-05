@@ -34,7 +34,10 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
     """Load zip from github repo."""
 
     if clone_url:
+        LOG.info("running via clone")
+         
         if commit_sha:
+            LOG.info("with specific commit")
             runCommand(
                 ["git", "clone", clone_url, "--no-checkout", "."],
                 cwd=temp_extract_dir,
@@ -56,6 +59,8 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
         return open(temp_extract_dir+'/zippedclone.zip', "rb")
 
 
+    LOG.info("doing zip based extract")
+    
     request = Request(url)
 
     request.add_header("Accept", "application/vnd.github+json")
