@@ -51,8 +51,8 @@ def get_github_repo(url, access_token, temp_extract_dir, clone_url, commit_sha):
                 ["git", "clone", clone_url, "--depth=1", "."],
                 cwd=temp_extract_dir,
             )
-        shutil.make_archive(temp_extract_dir, 'zip', temp_extract_dir)
-        return open(temp_extract_dir+'.zip', "rb")
+        shutil.make_archive(temp_extract_dir+'/zippedclone', 'zip', temp_extract_dir)
+        return open(temp_extract_dir+'/zippedclone.zip', "rb")
 
 
     LOG.info("doing zip based extract")
