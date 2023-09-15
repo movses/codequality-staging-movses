@@ -51,7 +51,16 @@ function filterLocation(location, fileName) {
   return true;
 }
 
+function loadFiles(root) {
+  const files = listFiles(root);
+  return files.map((fileName) => ({
+    absolutePath: fileName,
+    path: path.relative(root, fileName),
+  }));
+}
+
 module.exports = {
   listFiles,
   filterLocation,
+  loadFiles,
 };

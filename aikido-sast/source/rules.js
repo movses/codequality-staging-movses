@@ -80,22 +80,32 @@ function fillCallTraces(sourceFiles, calls) {
   return calls;
 }
 
-function performSafetyAnalysis(call) {
-  const args = call.sourceFile.extractCallArguments(call.node);
-  if (!args) {
+function performSafetyAnalysis(call, danegerousParamsConfig) {
+  if (!danegerousParamsConfig) {
+    // if no config we switch to default behaviour
     return {
-      safe: true,
-      description: 'No arguments passed',
+      safe: false,
     };
   }
-  // we check only first argument (as current rules include only function,
-  // where first argument can be dangerouds)
-  const firstArgDependencies = call.sourceFile.nodeDependencices(args[0]);
+  if (danegerousParamsConfig.length > 1) {
+    // for now we can only support one dangerous parameter
+    throw new Error('Only one dangerous parameter is supported');
+  }
+  const paramIdx = danegerousParamsConfig[0].index;
 
-  if (!firstArgDependencies.length) {
+  const args = call.sourceFile.extractCallArguments(call.node);
+  if (!args[paramIdx]) {
     return {
       safe: true,
-      description: `First argument ${args[0].text} is constant.`,
+      description: `No argument at index ${paramIdx}`,
+    };
+  }
+  const argDependencies = call.sourceFile.nodeDependencices(args[paramIdx]);
+
+  if (!argDependencies.length) {
+    return {
+      safe: true,
+      description: `Argument at index ${paramIdx} ${args[0].text} is constant.`,
     };
   }
 
@@ -104,7 +114,7 @@ function performSafetyAnalysis(call) {
   };
 }
 
-function extractDangarousCalls(sourceFiles, dangerousCallsConfigs) {
+function extractDangarousCalls(sourceFiles, dangerousCallsConfigs, danegerousParamsConfig) {
   // collect dangerous calls
   const dangerousCalls = [];
   const dangerousFunctionNames = new Set(dangerousCallsConfigs.map((d) => d.function));
@@ -121,7 +131,7 @@ function extractDangarousCalls(sourceFiles, dangerousCallsConfigs) {
         node: call.node,
         sourceFile: call.sourceFile,
       };
-      const safetyAnalysis = performSafetyAnalysis(call);
+      const safetyAnalysis = performSafetyAnalysis(call, danegerousParamsConfig);
 
       if (safetyAnalysis.safe) {
         dangerousCall.safetyAnalysis = safetyAnalysis;
@@ -168,7 +178,7 @@ function checkRequiredCalls(sourceFiles, rule) {
 
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
-    return extractDangarousCalls(sourceFiles, rule.dangerous_calls).map(
+    return extractDangarousCalls(sourceFiles, rule.dangerous_calls, rule.dangerous_params).map(
       (result) => new Result(
         result.sourceFile,
         result.node,
