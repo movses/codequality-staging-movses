@@ -59,7 +59,7 @@ function fillCallTraces(sourceFiles, calls) {
   // collect traces
   const traces = [];
   calls.forEach((call) => {
-    if (call.trace.parentFunction) {
+    if ((call.trace) && (call.trace.parentFunction)) {
       traces.push(call.trace);
     }
   });
@@ -70,7 +70,7 @@ function fillCallTraces(sourceFiles, calls) {
     // we update call.pathes inplace
     // eslint-disable-next-line no-param-reassign
     call.pathes = [];
-    if (call.trace.parentFunction) {
+    if ((call.trace) && (call.trace.parentFunction)) {
       forEachPath(allTraces.get(call.trace.id), [], (fullPath) => {
         call.pathes.push(pathToLocations(fullPath));
       });
@@ -80,12 +80,46 @@ function fillCallTraces(sourceFiles, calls) {
   return calls;
 }
 
-function extractDangarousCalls(sourceFiles, dangerousCalls) {
+function performSafetyAnalysis(call, danegerousParamsConfig) {
+  if (!danegerousParamsConfig) {
+    // if no config we switch to default behaviour
+    return {
+      safe: false,
+    };
+  }
+  if (danegerousParamsConfig.length > 1) {
+    // for now we can only support one dangerous parameter
+    throw new Error('Only one dangerous parameter is supported');
+  }
+  const paramIdx = danegerousParamsConfig[0].index;
+
+  const args = call.sourceFile.extractCallArguments(call.node);
+  if (!args[paramIdx]) {
+    return {
+      safe: true,
+      description: `No argument at index ${paramIdx}`,
+    };
+  }
+  const argDependencies = call.sourceFile.nodeDependencices(args[paramIdx]);
+
+  if (!argDependencies.length) {
+    return {
+      safe: true,
+      description: `Argument at index ${paramIdx} ${args[0].text} is constant.`,
+    };
+  }
+
+  return {
+    safe: false,
+  };
+}
+
+function extractDangarousCalls(sourceFiles, dangerousCallsConfigs, danegerousParamsConfig) {
   // collect dangerous calls
-  const calls = [];
-  const dangerousFunctionNames = new Set(dangerousCalls.map((d) => d.function));
+  const dangerousCalls = [];
+  const dangerousFunctionNames = new Set(dangerousCallsConfigs.map((d) => d.function));
   sourceFiles.queryCallsTo(dangerousFunctionNames, (call) => {
-    dangerousCalls.forEach((dangerousCallConfig) => {
+    dangerousCallsConfigs.forEach((dangerousCallConfig) => {
       if (call.function !== dangerousCallConfig.function) {
         return;
       }
@@ -93,15 +127,24 @@ function extractDangarousCalls(sourceFiles, dangerousCalls) {
       if (imports.length === 0) {
         return;
       }
-      calls.push({
+      const dangerousCall = {
         node: call.node,
         sourceFile: call.sourceFile,
-        trace: getTrace(call.sourceFile, call.node),
-      });
+      };
+      const safetyAnalysis = performSafetyAnalysis(call, danegerousParamsConfig);
+
+      if (safetyAnalysis.safe) {
+        dangerousCall.safetyAnalysis = safetyAnalysis;
+      } else {
+        // we fill trace only on unsafe calls
+        dangerousCall.trace = getTrace(call.sourceFile, call.node);
+      }
+
+      dangerousCalls.push(dangerousCall);
     });
   });
 
-  return fillCallTraces(sourceFiles, calls);
+  return fillCallTraces(sourceFiles, dangerousCalls);
 }
 
 function checkRequiredCalls(sourceFiles, rule) {
@@ -135,12 +178,15 @@ function checkRequiredCalls(sourceFiles, rule) {
 
 function runRule(sourceFiles, rule) {
   if (rule.dangerous_calls) {
-    return extractDangarousCalls(sourceFiles, rule.dangerous_calls).map(
+    return extractDangarousCalls(sourceFiles, rule.dangerous_calls, rule.dangerous_params).map(
       (result) => new Result(
         result.sourceFile,
         result.node,
         rule,
-        { traceSnippets: result.pathes },
+        {
+          traceSnippets: result.pathes,
+          safetyAnalysis: result.safetyAnalysis,
+        },
       ),
     );
   }

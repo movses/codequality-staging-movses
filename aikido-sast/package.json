@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest",
+    "test": "jest samples/reports/",
+    "test:full": "jest",
     "lint": "npx eslint --ext .js --ignore-path .gitignore source/ bin/",
     "lint:fix": "npx eslint --fix --ext .js --ignore-path .gitignore source/ bin/"
   },

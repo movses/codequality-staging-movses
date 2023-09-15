@@ -3,6 +3,7 @@
     language: "javascript",
     message: "SQL Injection. Passing data from unknown source to dangerous function query",
     __extends__: "js_base.jsont",
+    dangerous_params: [ { index: 0 } ],
     dangerous_calls: [
         { lib: "mysql", function: "query" },
         // node-postgres

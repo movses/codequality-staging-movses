@@ -1,4 +1,3 @@
-const JSON5 = require('json5');
 const log = require('./source/log');
 
 if (!process.argv[3]) {
@@ -15,42 +14,11 @@ if (!process.argv[3]) {
 const RULES_PATH = process.argv[2];
 const PROJECT_ROOT = process.argv[3];
 
-const fs = require('fs');
-const path = require('path');
-
-const { filterLocation, listFiles } = require('./source/files');
+const { loadRules } = require('./source/loadRules');
+const { loadFiles } = require('./source/files');
 const { safirReport } = require('./source/Result');
 const { runRule } = require('./source/rules');
 const { SourceFiles } = require('./source/SourceFiles');
-
-function loadRule(rulePath) {
-  const rule = JSON5.parse(fs.readFileSync(rulePath, 'utf8'));
-
-  /* eslint-disable no-underscore-dangle */
-  if (rule.__extends__) {
-    const extendsPath = path.join(rulePath, '..', rule.__extends__);
-    const baseRule = loadRule(extendsPath);
-
-    return { ...baseRule, ...rule };
-  }
-
-  return rule;
-}
-
-function loadRules(rulePath) {
-  const files = listFiles(rulePath).filter(
-    (fileName) => filterLocation({ extensions: ['json5'] }, fileName),
-  );
-  return files.map((fileName) => loadRule(fileName));
-}
-
-function loadFiles(root) {
-  const files = listFiles(PROJECT_ROOT);
-  return files.map((fileName) => ({
-    absolutePath: fileName,
-    path: path.relative(root, fileName),
-  }));
-}
 
 function runRules(rules, files) {
   const allFiles = new SourceFiles(undefined, files);
