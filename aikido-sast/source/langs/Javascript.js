@@ -46,6 +46,7 @@ class JavascriptFile extends SourceFile {
       [
         (identifier)
         (shorthand_property_identifier_pattern)
+        (shorthand_property_identifier)
       ] @identifier
     )`).matches(node).map((match) => this.extractNodeText(match.captures[0].node));
   }
@@ -134,8 +135,11 @@ class JavascriptFile extends SourceFile {
 
   extractCallArguments(node) {
     const args = node.argumentsNode;
-
-    return args.namedChildren.map((arg) => this.extractNodeText(arg));
+    if (!args.namedChildren) {
+      return [];
+    }
+  
+    return args.namedChildren;
   }
 
   // return imports that match specified path
@@ -258,6 +262,14 @@ class JavascriptFile extends SourceFile {
     // context.parentFunction.node
 
     return context;
+  }
+
+  // retunrn list of identifiers, that node depends
+  // ex:
+  //   fn(a) - first argument depends on indentifier a
+  //   fn('abs') - second argument has no dependencies
+  nodeDependencices(node) {
+    return this.extractIdentifiers(node);
   }
 }
 

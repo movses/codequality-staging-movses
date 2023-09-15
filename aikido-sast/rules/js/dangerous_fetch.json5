@@ -3,6 +3,7 @@
     language: "javascript",
     message: "Sending request to url from unverified source.",
     __extends__: "js_base.jsont",
+    dangerous_params: [ { index: 0 } ],
     dangerous_calls: [
         { lib: "node-fetch", function: "fetch"},
 

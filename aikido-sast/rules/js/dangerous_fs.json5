@@ -3,6 +3,7 @@
     language: "javascript",
     message: "File operations on pathes from unverified source.",
     __extends__: "js_base.jsont",
+    dangerous_params: [ { index: 0 } ],
     dangerous_calls: [
         // would cover most of casese
         // TBD: do we need all the functions

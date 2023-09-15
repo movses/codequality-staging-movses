@@ -41,9 +41,26 @@ test('extractCallArguments', () => {
   const file = new JavascriptFile('test.js', SOURCE);
   const dangerCall = file.extract_calls()[1];
 
-  expect(file.extractCallArguments(dangerCall.node)).toEqual(
-    ['argument', '1'],
-  );
+  const args = file.extractCallArguments(dangerCall.node);
+
+  expect(args[0].text).toEqual('argument');
+  expect(args[1].text).toEqual('1');
+});
+
+test('nodeDependencices', () => {
+  const SHORT_HAND_CALL = `
+  danger({
+    argument: arg1,
+    arg2
+  }, 1);
+  `;
+  const file = new JavascriptFile('test.js', SHORT_HAND_CALL);
+  const dangerCall = file.extract_calls()[0];
+
+  const args = file.extractCallArguments(dangerCall.node);
+  const firstArgDependencies = file.nodeDependencices(args[0]);
+
+  expect(firstArgDependencies).toEqual(['arg1', 'arg2']);
 });
 
 describe('Find parent function', () => {
