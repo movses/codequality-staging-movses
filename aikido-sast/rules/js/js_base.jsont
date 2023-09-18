@@ -5,7 +5,7 @@
             "test", "tests",
             ".github"
         ],
-        extensions: ["js", "mjs", "cjs"],
+        extensions: ["js", "mjs", "cjs", "ts"],
         excludeFiles: ["_test_", ".test."]
     },
 }
