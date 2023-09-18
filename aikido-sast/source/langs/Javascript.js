@@ -3,6 +3,7 @@ const nodePath = require('path');
 const TreeSitterTypescript = require('tree-sitter-typescript').typescript;
 const { SourceFile } = require('../SourceFile');
 const { Context } = require('../Context');
+const log = require('../log');
 
 function normaliseImportPath(path) {
   const parts = nodePath.parse(path);
@@ -90,6 +91,13 @@ class JavascriptFile extends SourceFile {
       const names = [];
       const importNode = match.captures[0].node;
 
+      let path = 'UNDEFINED';
+      const { sourceNode } = importNode;
+      if (sourceNode) {
+        path = sourceNode.text.slice(1, -1);
+      } else {
+        log.error('Cannot find source in import', importNode.text);
+      }
       this.query(`
         (import_specifier
           name: (_) @name
@@ -105,7 +113,7 @@ class JavascriptFile extends SourceFile {
 
       return {
         node: match.captures[0].node,
-        path: importNode.sourceNode.text.slice(1, -1),
+        path,
         names,
       };
     });
