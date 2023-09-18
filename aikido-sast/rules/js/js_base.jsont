@@ -3,9 +3,22 @@
         excludeFolders: [
             "node_modules", "bower_components",
             "test", "tests",
-            ".github"
+            ".github",
+            // grunt/compile.js etc.
+            "grunt",
         ],
-        extensions: ["js", "mjs", "cjs"],
-        excludeFiles: ["_test_", ".test."]
+        extensions: ["js", "mjs", "cjs", "ts"],
+        excludeFiles: [
+            "_test_",
+            ".test.",
+            // different config scripts
+            "esbuild.script",
+            "Gruntfile",
+            "karma.conf",
+            "postcss.config",
+            "tailwind.config",
+            "webpack.config",
+            "rollup.config",
+        ]
     },
 }

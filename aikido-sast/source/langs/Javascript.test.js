@@ -115,6 +115,22 @@ describe('Find parent function', () => {
     expect(functionDeclaration.params).toEqual(['arg']);
   });
 
+  test('Arrow function without brackets', () => {
+    const CODE = `
+    const func = x => {
+      console.log(x);
+    };
+    `;
+
+    const file = new JavascriptFile('single.js', CODE);
+    const consoleCall = file.extract_calls()[0];
+
+    const functionDeclaration = file.findParentFunction(consoleCall.node);
+
+    expect(functionDeclaration.name).toEqual('func');
+    expect(functionDeclaration.params).toEqual(['x']);
+  });
+
   test('Arrow function as default export', () => {
     const ARROW_FUNCTION = `
     module.exports = async (arg) => {

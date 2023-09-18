@@ -1,5 +1,6 @@
 const nodePath = require('path');
-const TreeSitterJavascript = require('tree-sitter-javascript');
+// Javascript should be a subset of TypeScript
+const TreeSitterTypescript = require('tree-sitter-typescript').typescript;
 const { SourceFile } = require('../SourceFile');
 const { Context } = require('../Context');
 
@@ -23,7 +24,7 @@ class JavascriptFile extends SourceFile {
   importsCache = undefined;
 
   constructor(path, source) {
-    super(path, source, TreeSitterJavascript);
+    super(path, source, TreeSitterTypescript);
   }
 
   extractFunctionName(node) {
@@ -138,7 +139,7 @@ class JavascriptFile extends SourceFile {
     if (!args.namedChildren) {
       return [];
     }
-  
+
     return args.namedChildren;
   }
 
@@ -190,7 +191,19 @@ class JavascriptFile extends SourceFile {
       }
 
       if (current.type === 'arrow_function') {
-        const params = current.parametersNode;
+        let parametersNode;
+        const params = [];
+
+        if (current.parametersNode) {
+          // brackets (x) => {};
+          parametersNode = current.parametersNode;
+          params.push(...parametersNode.namedChildren.map((arg) => this.extractNodeText(arg)));
+        } else {
+          // no brackets x => {};
+          parametersNode = current.parameterNode;
+          params.push(this.extractNodeText(parametersNode));
+        }
+
         if (current.parent.type === 'assignment_expression') {
           const left = current.parent.leftNode;
 
@@ -204,8 +217,8 @@ class JavascriptFile extends SourceFile {
             node: current,
             name,
             nameNode: left,
-            parametersNode: current.parametersNode,
-            params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
+            parametersNode,
+            params,
           };
         }
         if (current.parent.type === 'variable_declarator') {
@@ -217,8 +230,8 @@ class JavascriptFile extends SourceFile {
             node: current,
             name,
             nameNode: left,
-            parametersNode: current.parametersNode,
-            params: params.namedChildren.map((arg) => this.extractNodeText(arg)),
+            parametersNode,
+            params,
           };
         }
       }
