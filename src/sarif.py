@@ -89,9 +89,9 @@ def trim_snippets(sarif, max_lines=SNIPPET_MAX_LINES):
                 if len(lines) > max_lines:
                     half_lines = max_lines // 2
                     new_snippet = (
-                        lines[:half_lines] +  # first lines
-                        ["..."] +  # separate
-                        lines[-half_lines:]  # last lines
+                        lines[:half_lines]  # first lines
+                        + ["..."]  # separate
+                        + lines[-half_lines:]  # last lines
                     )
                     # trim to first max_lines lines
                     location["physicalLocation"]["region"]["snippet"] = {

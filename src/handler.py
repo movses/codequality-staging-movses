@@ -267,7 +267,7 @@ def run_spotbugs(args, working_dir, valid_files):
             "run",
             # do not fail on compilation errors
             "--fail-never=True",
-            "--mavenLocalRepository=" + working_dir + "/.m2/"
+            "--mavenLocalRepository=" + working_dir + "/.m2/",
         ],
         cwd=working_dir,
     )
@@ -278,7 +278,8 @@ def run_spotbugs(args, working_dir, valid_files):
         results = json.loads(raw_results)
         LOG.info(
             "Spotbugs reports %d vulnerabilities",
-            len(results.get("vulnerabilities", [])))
+            len(results.get("vulnerabilities", [])),
+        )
 
         sarif = spotbugs_to_sarif(results)
         sarif = fill_snippets(working_dir, sarif)
