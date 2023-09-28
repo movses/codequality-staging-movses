@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-fscanf_sscanf"
+- id: "AIK_c/buffer/rule-fscanf_sscanf"
   languages:
   - "c"
   message: |

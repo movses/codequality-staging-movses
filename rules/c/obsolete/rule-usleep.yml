@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/obsolete/rule-usleep"
+- id: "AIK_c/obsolete/rule-usleep"
   languages:
   - "c"
   message: |

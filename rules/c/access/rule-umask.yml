@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/access/rule-umask"
+- id: "AIK_c/access/rule-umask"
   languages:
   - "c"
   message: |

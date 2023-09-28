@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/format/rule-snprintf_vsnprintf"
+- id: "AIK_c/format/rule-snprintf_vsnprintf"
   languages:
   - "c"
   message: |

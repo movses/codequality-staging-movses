@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-getopt_getopt_long"
+- id: "AIK_c/buffer/rule-getopt_getopt_long"
   languages:
   - "c"
   message: |

@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/access/rule-RpcImpersonateClient_ImpersonateLoggedOnUser"
+- id: "AIK_c/access/rule-RpcImpersonateClient_ImpersonateLoggedOnUser"
   languages:
   - "c"
   message: |

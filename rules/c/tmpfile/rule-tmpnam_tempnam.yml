@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/tmpfile/rule-tmpnam_tempnam"
+- id: "AIK_c/tmpfile/rule-tmpnam_tempnam"
   languages:
   - "c"
   message: |

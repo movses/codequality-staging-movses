@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/race/rule-access"
+- id: "AIK_c/race/rule-access"
   languages:
   - "c"
   message: |

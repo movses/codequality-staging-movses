@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-getwd"
+- id: "AIK_c/buffer/rule-getwd"
   languages:
   - "c"
   message: |

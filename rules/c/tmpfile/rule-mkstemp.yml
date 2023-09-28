@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/tmpfile/rule-mkstemp"
+- id: "AIK_c/tmpfile/rule-mkstemp"
   languages:
   - "c"
   message: |

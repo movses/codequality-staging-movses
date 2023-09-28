@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-equal_mismatch"
+- id: "AIK_c/buffer/rule-equal_mismatch"
   languages:
   - "c"
   message: |
