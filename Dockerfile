@@ -33,9 +33,11 @@ RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/insta
 
 # Node v16x
 # Latest thet supported by Amazon linux
-RUN curl -sL https://rpm.nodesource.com/setup_16.x | bash -
+RUN yum install https://rpm.nodesource.com/pub_16.x/nodistro/repo/nodesource-release-nodistro-1.noarch.rpm -y
+RUN yum install nodejs -y --setopt=nodesource-nodejs.module_hotfixes=1
+
 # make and gcc-c++ for building gyp
-RUN yum install -y gcc-c++ make nodejs
+RUN yum install -y gcc-c++ make
 
 # Prepare the SAST deps
 COPY aikido-sast/package* /app/sast/
