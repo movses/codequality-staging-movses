@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/misc/rule-SetSecurityDescriptorDacl"
+- id: "AIK_c/misc/rule-SetSecurityDescriptorDacl"
   languages:
   - "c"
   message: |

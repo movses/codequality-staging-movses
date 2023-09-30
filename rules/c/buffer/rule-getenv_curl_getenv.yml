@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-getenv_curl_getenv"
+- id: "AIK_c/buffer/rule-getenv_curl_getenv"
   languages:
   - "c"
   message: |

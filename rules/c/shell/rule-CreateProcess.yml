@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/shell/rule-CreateProcess"
+- id: "AIK_c/shell/rule-CreateProcess"
   languages:
   - "c"
   message: |

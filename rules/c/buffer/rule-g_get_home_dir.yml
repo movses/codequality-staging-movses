@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-g_get_home_dir"
+- id: "AIK_c/buffer/rule-g_get_home_dir"
   languages:
   - "c"
   message: |

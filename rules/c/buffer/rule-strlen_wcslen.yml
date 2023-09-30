@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-strlen_wcslen"
+- id: "AIK_c/buffer/rule-strlen_wcslen"
   languages:
   - "c"
   message: |

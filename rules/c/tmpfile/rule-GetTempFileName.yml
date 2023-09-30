@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/tmpfile/rule-GetTempFileName"
+- id: "AIK_c/tmpfile/rule-GetTempFileName"
   languages:
   - "c"
   message: |

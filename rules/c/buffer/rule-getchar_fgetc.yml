@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-getchar_fgetc"
+- id: "AIK_c/buffer/rule-getchar_fgetc"
   languages:
   - "c"
   message: |

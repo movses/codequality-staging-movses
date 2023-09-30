@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-streadd_strecpy"
+- id: "AIK_c/buffer/rule-streadd_strecpy"
   languages:
   - "c"
   message: |

@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-memcpy_CopyMemory"
+- id: "AIK_c/buffer/rule-memcpy_CopyMemory"
   languages:
   - "c"
   message: |

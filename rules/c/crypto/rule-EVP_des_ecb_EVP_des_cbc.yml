@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/crypto/rule-EVP_des_ecb_EVP_des_cbc"
+- id: "AIK_c/crypto/rule-EVP_des_ecb_EVP_des_cbc"
   languages:
   - "c"
   message: |

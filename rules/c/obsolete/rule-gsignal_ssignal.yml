@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/obsolete/rule-gsignal_ssignal"
+- id: "AIK_c/obsolete/rule-gsignal_ssignal"
   languages:
   - "c"
   message: |

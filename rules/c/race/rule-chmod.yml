@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/race/rule-chmod"
+- id: "AIK_c/race/rule-chmod"
   languages:
   - "c"
   message: |

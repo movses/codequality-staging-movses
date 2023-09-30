@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-realpath"
+- id: "AIK_c/buffer/rule-realpath"
   languages:
   - "c"
   message: |
