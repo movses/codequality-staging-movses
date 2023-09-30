@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-strncat"
+- id: "AIK_c/buffer/rule-strncat"
   languages:
   - "c"
   message: |

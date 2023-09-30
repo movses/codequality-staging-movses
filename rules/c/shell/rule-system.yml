@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/shell/rule-system"
+- id: "AIK_c/shell/rule-system"
   languages:
   - "c"
   message: |

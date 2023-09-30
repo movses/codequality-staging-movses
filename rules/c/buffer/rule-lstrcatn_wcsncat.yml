@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-lstrcatn_wcsncat"
+- id: "AIK_c/buffer/rule-lstrcatn_wcsncat"
   languages:
   - "c"
   message: |

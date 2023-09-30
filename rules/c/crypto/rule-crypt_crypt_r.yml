@@ -8,7 +8,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/crypto/rule-crypt_crypt_r"
+- id: "AIK_c/crypto/rule-crypt_crypt_r"
   languages:
   - "c"
   message: |

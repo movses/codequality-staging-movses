@@ -85,7 +85,7 @@ def test_assert_valid_file_names_global():
             {
                 "results": [
                     {
-                        "message": "Using addGlobalScope is required in Eloquent (laravel ORM)",
+                        "message": "Using addGlobalScope is required in Eloquent (laravel ORM)",  # noqa: E501
                         "ruleId": "eloquent_require_scope",
                         "info": {},
                         "locations": [

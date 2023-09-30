@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/buffer/rule-MultiByteToWideChar"
+- id: "AIK_c/buffer/rule-MultiByteToWideChar"
   languages:
   - "c"
   message: |

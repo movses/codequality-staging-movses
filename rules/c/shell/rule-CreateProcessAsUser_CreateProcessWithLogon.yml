@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/shell/rule-CreateProcessAsUser_CreateProcessWithLogon"
+- id: "AIK_c/shell/rule-CreateProcessAsUser_CreateProcessWithLogon"
   languages:
   - "c"
   message: |

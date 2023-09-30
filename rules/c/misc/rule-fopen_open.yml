@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/misc/rule-fopen_open"
+- id: "AIK_c/misc/rule-fopen_open"
   languages:
   - "c"
   message: |

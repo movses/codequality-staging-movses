@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/obsolete/rule-ulimit"
+- id: "AIK_c/obsolete/rule-ulimit"
   languages:
   - "c"
   message: |

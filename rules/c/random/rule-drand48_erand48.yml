@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/random/rule-drand48_erand48"
+- id: "AIK_c/random/rule-drand48_erand48"
   languages:
   - "c"
   message: |

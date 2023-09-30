@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "c/free/rule-memalign"
+- id: "AIK_c/free/rule-memalign"
   languages:
   - "c"
   message: |

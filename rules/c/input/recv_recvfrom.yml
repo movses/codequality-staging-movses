@@ -4,7 +4,7 @@
 # source: https://github.com/david-a-wheeler/flawfinder/blob/e0d8827c3b714a883ce8036edc832721f4619524/flawfinder.py
 # yamllint enable
 rules:
-- id: "c/input/rule-recv_recvfrom"
+- id: "AIK_c/input/rule-recv_recvfrom"
   languages:
   - "c"
   message: |
