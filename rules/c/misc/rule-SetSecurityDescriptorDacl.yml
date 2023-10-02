@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-SetSecurityDescriptorDacl"
   languages:
   - "c"
+  - "cpp"
   message: |
     When `SetSecurityDescriptorDacl` is called with a null `pDacl` parameter and the
     `bDaclPresent` flag is `TRUE`, all access to the object is allowed. An attacker

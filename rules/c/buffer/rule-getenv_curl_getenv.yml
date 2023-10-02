@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-getenv_curl_getenv"
   languages:
   - "c"
+  - "cpp"
   message: |
     This function's return value should be treated as untrusted input as it could be
     modified by an attacker. Possible risks include:

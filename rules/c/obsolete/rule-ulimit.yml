@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/obsolete/rule-ulimit"
   languages:
   - "c"
+  - "cpp"
   message: |
     The ulimit function is obsolete and no longer recommended. Use `getrlimit(2)`,
     `setrlimit`, or `sysconf` instead.

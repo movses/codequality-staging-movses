@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-AddAccessAllowedAce"
   languages:
   - "c"
+  - "cpp"
   message: |
     Make sure that you set inheritance by hand if you wish it to inherit.
   metadata:

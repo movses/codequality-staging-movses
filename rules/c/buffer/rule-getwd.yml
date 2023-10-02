@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-getwd"
   languages:
   - "c"
+  - "cpp"
   message: |
     `getwd` does not contain a parameter to limit how many characters can be copied into the
     destination buffer. For portability and security reasons `getwd` has been deprecated in

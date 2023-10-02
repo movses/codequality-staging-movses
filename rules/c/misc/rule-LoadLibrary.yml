@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-LoadLibrary"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `LoadLibrary` function is used to load DLLs dynamically. Depending on the filepath
     parameter,

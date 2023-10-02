@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/crypto/rule-EVP_rc4_40_EVP_rc2_40_cbc"
   languages:
   - "c"
+  - "cpp"
   message: |
     The RC4 algorithm is vulnerable to many attacks and should no longer be used for encrypting
     data streams.

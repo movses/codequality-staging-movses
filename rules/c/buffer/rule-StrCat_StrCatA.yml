@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-StrCat_StrCatA"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `StrCat` family of functions do not guarantee the final string to be null terminated.
     Consider using one of the following alternatives: `StringCbCat`, `StringCbCatEx`,

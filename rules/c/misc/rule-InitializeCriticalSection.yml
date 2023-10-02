@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-InitializeCriticalSection"
   languages:
   - "c"
+  - "cpp"
   message: |
     Use InitializeCriticalSectionAndSpinCount instead.
   metadata:

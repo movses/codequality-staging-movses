@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-getpass"
   languages:
   - "c"
+  - "cpp"
   message: |
     This function is obsolete and not portable. It was in SUSv2 but removed by POSIX.2. What
     it does exactly varies considerably between systems, particularly in where its prompt is

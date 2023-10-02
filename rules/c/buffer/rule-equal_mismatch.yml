@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-equal_mismatch"
   languages:
   - "c"
+  - "cpp"
   message: |
     This function is often discouraged by most C++ coding standards in favor of its safer
     alternatives provided since C++14. Consider using a form of this function:

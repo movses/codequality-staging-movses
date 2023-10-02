@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/obsolete/rule-gsignal_ssignal"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `gsignal` and `ssignal` functions are obsolete and no longer recommended. Consider
     using the `raise` or `sigaction` functions instead for process signalling.

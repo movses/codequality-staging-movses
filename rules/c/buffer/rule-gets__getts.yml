@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-gets__getts"
   languages:
   - "c"
+  - "cpp"
   message: |
     The gets() function reads a line from stdin into the provided buffer
     until either a terminating newline or EOF. This terminating newline or

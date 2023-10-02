@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-MultiByteToWideChar"
   languages:
   - "c"
+  - "cpp"
   message: |
     The input buffer is the number of bytes in the string, but the size
     of the output buffer is the number of characters. To avoid overflows, the

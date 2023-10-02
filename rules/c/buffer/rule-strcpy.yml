@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-strcpy"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `strcpy` family of functions do not provide the ability to limit or check buffer
     sizes before copying to a destination buffer. This can lead to buffer overflows. Consider
