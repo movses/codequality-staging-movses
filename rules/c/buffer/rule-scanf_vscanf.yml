@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-scanf_vscanf"
   languages:
   - "c"
+  - "cpp"
   message: |
     Format specifiers can take optional field widths, which should be
     used to limit how many characters are copied into the target buffer.

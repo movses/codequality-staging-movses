@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/shell/rule-CreateProcessAsUser_CreateProcessWithLogon"
   languages:
   - "c"
+  - "cpp"
   message: |
     Due to how `CreateProcess` parses spaces, an attacker may be able to exploit this function
     by creating a binary with the same name that is loaded first, depending on the search path

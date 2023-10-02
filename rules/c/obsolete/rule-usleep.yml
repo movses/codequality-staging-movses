@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/obsolete/rule-usleep"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `usleep` function has been deprecated, use `nanosleep` or `setitimer` instead.
 

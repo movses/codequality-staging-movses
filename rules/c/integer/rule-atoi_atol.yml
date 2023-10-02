@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/integer/rule-atoi_atol"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `atoi` family of functions can potentially overflow or underflow integer values. Consider
     using `stroul` instead.

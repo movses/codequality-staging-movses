@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/race/rule-access"
   languages:
   - "c"
+  - "cpp"
   message: |
     Usage of the `access` function call hints at a potential Time Of Check Time Of Use (TOCTOU)
     vulnerability. Using the `access` function to check if a file exists and is readable before

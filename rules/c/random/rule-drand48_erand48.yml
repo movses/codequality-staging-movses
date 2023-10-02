@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/random/rule-drand48_erand48"
   languages:
   - "c"
+  - "cpp"
   message: |
     The detected function is not sufficient at generating security-related random numbers,
     such as those used in key and nonce creation. Consider using the libsodium library's

@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/access/rule-RpcImpersonateClient_ImpersonateLoggedOnUser"
   languages:
   - "c"
+  - "cpp"
   message: |
     These functions may be used to either drop or change account privileges. If the calls
     fail, the process will continue to run with the privileges assigned to it on start. Depending

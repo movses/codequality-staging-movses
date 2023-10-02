@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/race/rule-chown"
   languages:
   - "c"
+  - "cpp"
   message: |
     Usage of the `chown` function call hints at a potential Time Of Check Time Of Use (TOCTOU)
     vulnerability. An attacker may be able to modify the file being specified by the `chmod`

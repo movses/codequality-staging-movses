@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/free/rule-memalign"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `memalign` function may not check that the alignment argument is correct. Calling
     free (on non Linux-based systems) may fail and in certain circumstances this failure

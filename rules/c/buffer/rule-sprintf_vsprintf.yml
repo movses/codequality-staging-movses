@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-sprintf_vsprintf"
   languages:
   - "c"
+  - "cpp"
   message: |
     Use sprintf_s, snprintf, or vsnprintf instead. The `sprintf` family of functions do not allow
     callers to set limits on how many bytes the destination buffer can hold. Consider using more

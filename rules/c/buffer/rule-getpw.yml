@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-getpw"
   languages:
   - "c"
+  - "cpp"
   message: |
     The getpw() function is dangerous as it may overflow the provided
     buffer when reading from the `/etc/passwd` file.  While the passwd file

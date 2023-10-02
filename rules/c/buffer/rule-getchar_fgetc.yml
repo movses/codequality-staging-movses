@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-getchar_fgetc"
   languages:
   - "c"
+  - "cpp"
   message: |
     CWE-20: Check buffer boundaries if used in a loop including recursive loops
   metadata:

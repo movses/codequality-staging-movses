@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/tmpfile/rule-mkstemp"
   languages:
   - "c"
+  - "cpp"
   message: |
     Some older Unix-like systems, `mkstemp` would create temp files with 0666 permissions,
     meaning the file created would be read/write access for all users.

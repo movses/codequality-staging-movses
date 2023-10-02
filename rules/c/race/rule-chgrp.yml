@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/race/rule-chgrp"
   languages:
   - "c"
+  - "cpp"
   message: |
     Use fchgrp( ) instead.
   metadata:

@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-lstrcat_wcscat"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `strcat` family of functions are unable to limit how many bytes are copied
     to the destination buffer. It is recommended to use more secure alternatives such as

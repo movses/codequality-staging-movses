@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-char_TCHAR"
   languages:
   - "c"
+  - "cpp"
   message: |
     Perform bounds checking, use functions that limit length, or ensure that the size is larger
     than the maximum possible length.

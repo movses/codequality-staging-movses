@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-memcpy_CopyMemory"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `memcpy` family of functions require the developer to validate that the destination buffer
     is the same size or larger than the source buffer. Buffer overflows could be introduced if care

@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-strccpy_strcadd"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `strccpy` and `strcadd` functions do not allow the caller to check that the destination
     size

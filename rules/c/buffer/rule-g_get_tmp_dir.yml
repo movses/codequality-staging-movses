@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-g_get_tmp_dir"
   languages:
   - "c"
+  - "cpp"
   message: |
     This function is synonymous with `getenv("TMP")` and should be treated
     as untrusted input as it could be modified by an attacker. Possible risks

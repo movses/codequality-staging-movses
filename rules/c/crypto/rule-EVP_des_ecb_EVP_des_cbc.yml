@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/crypto/rule-EVP_des_ecb_EVP_des_cbc"
   languages:
   - "c"
+  - "cpp"
   message: |
     The DES algorithm has not been recommended for over 15 years and was withdrawn from NIST (FIPS
     46-3) in 2005.
