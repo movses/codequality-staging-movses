@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/tmpfile/rule-GetTempFileName"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `GetTempFileName` function works by generating a randomly named file, creating the file
     (if it does not exist) and then closing it. An application wishing to use this temporary file

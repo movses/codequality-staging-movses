@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-lstrcatn_wcsncat"
   languages:
   - "c"
+  - "cpp"
   message: |
     Consider using more secure alternatives such as `snprintf`, instead of the
     `wcsncat` family of functions.

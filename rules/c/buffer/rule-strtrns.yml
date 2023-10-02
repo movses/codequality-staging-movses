@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-strtrns"
   languages:
   - "c"
+  - "cpp"
   message: |
     This function is easy to misuse by not accounting for the space necessary when transforming
     strings. Ensure that the destination buffer is large enough to fit the transformed output.

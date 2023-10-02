@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-getopt_getopt_long"
   languages:
   - "c"
+  - "cpp"
   message: |
     Check implementation on installation, or limit the size of all string inputs.
   metadata:

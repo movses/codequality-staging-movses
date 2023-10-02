@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-realpath"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `realpath` function should not be called with a destination buffer as it could
     lead to overflowing if the path is greater than PATH_LEN. It is instead recommended

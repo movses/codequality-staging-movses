@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/race/rule-vfork"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `vfork` function is suffers from portability issues and is not recommended. In
     some Linux systems `vfork` is vulnerable to a race condition while the child process

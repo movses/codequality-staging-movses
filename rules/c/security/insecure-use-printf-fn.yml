@@ -22,7 +22,8 @@ rules:
       vulnerability_class:
         - Improper Validation
     languages:
-      - c
+    - "c"
+    - "cpp"
     severity: WARNING
     patterns:
       - pattern-either:

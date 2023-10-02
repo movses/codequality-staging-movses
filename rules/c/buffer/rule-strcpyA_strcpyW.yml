@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-strcpyA_strcpyW"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `StrCpy` family of functions do not guarantee the final string to be null terminated.
     Consider

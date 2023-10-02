@@ -20,5 +20,6 @@ rules:
       vulnerability_class:
         - Dangerous Method or Function
     languages:
-      - c
+    - "c"
+    - "cpp"
     severity: ERROR

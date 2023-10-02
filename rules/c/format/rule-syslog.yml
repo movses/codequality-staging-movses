@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/format/rule-syslog"
   languages:
   - "c"
+  - "cpp"
   message: |
     Format string vulnerabilities allow an attacker to read or in some cases, potentially write
     data to

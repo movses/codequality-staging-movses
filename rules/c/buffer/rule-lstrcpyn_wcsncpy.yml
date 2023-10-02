@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-lstrcpyn_wcsncpy"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `lstrcpyn` family of functions do not always check for invalid pointers or check if there
     is sufficient space prior to copying. The count argument limits the number of characters copied

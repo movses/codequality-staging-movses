@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/shell/rule-system"
   languages:
   - "c"
+  - "cpp"
   message: |
     It is generally not recommended to call out to the operating system to execute commands.
     When the application is executing file system based commands, user input should never be used

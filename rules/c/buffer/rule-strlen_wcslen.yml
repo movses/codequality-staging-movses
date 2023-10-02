@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/buffer/rule-strlen_wcslen"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `strlen` family of functions does not handle strings that are not null
     terminated. This can lead to buffer over reads and cause the application to

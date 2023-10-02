@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/tmpfile/rule-tmpnam_tempnam"
   languages:
   - "c"
+  - "cpp"
   message: |
     There exists a possible race condition in between the time that `tempnam` or `tmpnam`
     returns a pathname, and the time that the program opens it, another program might create

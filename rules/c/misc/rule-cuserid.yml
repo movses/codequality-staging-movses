@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-cuserid"
   languages:
   - "c"
+  - "cpp"
   message: |
     `cuserid()` is poorly defined (e.g., some systems use the effective
     UID, like Linux, while others like System V use the real UID). Therefore, you can't trust

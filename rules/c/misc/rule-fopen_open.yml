@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-fopen_open"
   languages:
   - "c"
+  - "cpp"
   message: |
     Usage of the `open` family of functions may hint at a potential Time Of Check Time Of Use
     (TOCTOU)

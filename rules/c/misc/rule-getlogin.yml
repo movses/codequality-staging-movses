@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-getlogin"
   languages:
   - "c"
+  - "cpp"
   message: |
     The `getlogin` function suffers from many bugs or unknown behaviors depending on the
     system. Often, it gives only the first 8 characters of the login name. The user

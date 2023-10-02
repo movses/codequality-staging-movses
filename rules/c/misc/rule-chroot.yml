@@ -8,6 +8,7 @@ rules:
 - id: "AIK_c/misc/rule-chroot"
   languages:
   - "c"
+  - "cpp"
   message: |
     Make sure the program immediately chdir("/"), closes file descriptors, and drops root
     privileges, and that all necessary files (and no more!) are in the new root.
