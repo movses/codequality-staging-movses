@@ -24,5 +24,8 @@ rules:
     shortDescription: "Potential for OS command injection"
     cwe: "CWE-78"
     owasp: "A1:2017-Injection"
-  pattern: "system(...)"
+  patterns:
+    - pattern: system(...)
+    - pattern-not: system("...")
+    - pattern-not: system()
   severity: "ERROR"
