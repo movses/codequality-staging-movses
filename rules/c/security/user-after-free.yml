@@ -30,5 +30,6 @@ rules:
       vulnerability_class:
         - Memory Issues
     languages:
-      - c
+    - "c"
+    - "cpp"
     severity: WARNING
