@@ -1,5 +1,5 @@
 rules:
-- id: yaml-parsing
+- id: AIK_c/yaml-parsing
   message: This rule is deprecated.
   severity: WARNING
   languages:

@@ -1,5 +1,5 @@
 rules:
-- id: dangerous-syscall
+- id: AIK_c/dangerous-syscall
   pattern: |
     syscall
   message: >-

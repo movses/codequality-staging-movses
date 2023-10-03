@@ -1,5 +1,5 @@
 rules:
-- id: rails-check-json-parsing-rce
+- id: AIK_c/rails-check-json-parsing-rce
   patterns:
   - pattern: a()
   - pattern: b()

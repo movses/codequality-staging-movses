@@ -1,5 +1,5 @@
 rules:
-- id: ssl-mode-no-verify
+- id: AIK_c/ssl-mode-no-verify
   pattern: OpenSSL::SSL::VERIFY_NONE
   message: >-
     Detected SSL that will accept an unverified connection.

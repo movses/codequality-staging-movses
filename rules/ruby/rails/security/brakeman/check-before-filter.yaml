@@ -1,5 +1,5 @@
 rules:
-- id: check-before-filter
+- id: AIK_c/check-before-filter
   mode: search
   patterns:
   - pattern-either:

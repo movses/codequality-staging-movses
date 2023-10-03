@@ -1,5 +1,5 @@
 rules:
-- id: tainted-sql-string
+- id: AIK_c/tainted-sql-string
   languages:
   - ruby
   severity: ERROR

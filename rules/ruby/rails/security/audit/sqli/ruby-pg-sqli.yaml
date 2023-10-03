@@ -1,5 +1,5 @@
 rules:
-- id: ruby-pg-sqli
+- id: AIK_c/ruby-pg-sqli
   mode: taint
   pattern-propagators:
   - pattern: $X << $Y

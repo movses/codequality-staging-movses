@@ -1,5 +1,5 @@
 rules:
-- id: libxml-backend
+- id: AIK_c/libxml-backend
   languages: [ruby]
   pattern: ActiveSupport::XmlMini.backend = "LibXML"
   severity: WARNING

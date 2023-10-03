@@ -1,5 +1,5 @@
 rules:
-- id: rails-skip-forgery-protection
+- id: AIK_c/rails-skip-forgery-protection
   pattern: skip_forgery_protection
   message: This call turns off CSRF protection allowing CSRF attacks against the application
   languages:

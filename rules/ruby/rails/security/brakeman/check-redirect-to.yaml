@@ -1,5 +1,5 @@
 rules:
-- id: check-redirect-to
+- id: AIK_c/check-redirect-to
   mode: taint
   pattern-sources:
   - patterns:

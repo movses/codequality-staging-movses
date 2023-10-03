@@ -1,5 +1,5 @@
 rules:
-- id: cookie-serialization
+- id: AIK_c/cookie-serialization
   message: >-
     Checks if code allows cookies to be deserialized using Marshal. If the attacker
     can craft a valid cookie, this could lead to

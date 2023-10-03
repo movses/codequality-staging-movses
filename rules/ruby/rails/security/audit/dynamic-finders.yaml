@@ -1,5 +1,5 @@
 rules:
-- id: dynamic-finders
+- id: AIK_c/dynamic-finders
   metadata:
     owasp:
     - A01:2017 - Injection

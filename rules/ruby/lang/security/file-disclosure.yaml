@@ -1,5 +1,5 @@
 rules:
-- id: file-disclosure
+- id: AIK_c/file-disclosure
   message: >-
     Special requests can determine whether a file exists on a filesystem that's outside
     the Rails app's

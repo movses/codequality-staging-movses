@@ -1,5 +1,5 @@
 rules:
-- id: json-encoding
+- id: AIK_c/json-encoding
   message: This rule is deprecated.
   metadata:
     cwe:

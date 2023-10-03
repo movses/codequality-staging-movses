@@ -1,5 +1,5 @@
 rules:
-- id: model-attributes-attr-protected
+- id: AIK_c/model-attributes-attr-protected
   message: This rule is deprecated.
   metadata:
     cwe:

@@ -1,5 +1,5 @@
 rules:
-- id: model-attributes-attr-accessible
+- id: AIK_c/model-attributes-attr-accessible
   patterns:
   - pattern-not: |
       class $CLASS < $TYPE

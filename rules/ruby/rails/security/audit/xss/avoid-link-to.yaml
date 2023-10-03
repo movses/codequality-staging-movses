@@ -1,5 +1,5 @@
 rules:
-- id: avoid-link-to
+- id: AIK_c/avoid-link-to
   metadata:
     source-rule-url: https://github.com/presidentbeef/brakeman/blob/main/lib/brakeman/checks/check_link_to.rb
     owasp:

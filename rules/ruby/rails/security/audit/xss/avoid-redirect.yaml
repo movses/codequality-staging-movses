@@ -1,5 +1,5 @@
 rules:
-- id: avoid-redirect
+- id: AIK_c/avoid-redirect
   metadata:
     owasp:
     - A01:2021 - Broken Access Control

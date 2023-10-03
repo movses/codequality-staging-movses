@@ -1,5 +1,5 @@
 rules:
-- id: bad-deserialization
+- id: AIK_c/bad-deserialization
   mode: taint
   pattern-sources:
   - pattern-either:

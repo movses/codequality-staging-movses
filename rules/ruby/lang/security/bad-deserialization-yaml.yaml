@@ -1,5 +1,5 @@
 rules:
-- id: bad-deserialization-yaml
+- id: AIK_c/bad-deserialization-yaml
   patterns:
   - pattern: |
       YAML.load($...ARGS)

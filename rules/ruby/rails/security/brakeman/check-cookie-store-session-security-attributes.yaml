@@ -1,5 +1,5 @@
 rules:
-- id: check-cookie-store-session-security-attributes
+- id: AIK_c/check-cookie-store-session-security-attributes
   patterns:
   - pattern-either:
     - patterns:

@@ -1,5 +1,5 @@
 rules:
-- id: jruby-xml
+- id: AIK_c/jruby-xml
   patterns:
   - pattern: a()
   - pattern: b()

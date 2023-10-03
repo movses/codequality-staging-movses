@@ -1,5 +1,5 @@
 rules:
-- id: bad-send
+- id: AIK_c/bad-send
   message: >-
     Checks for unsafe use of Object#send, try, __send__, and public_send. These only
     account for unsafe

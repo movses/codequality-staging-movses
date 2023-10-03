@@ -1,5 +1,5 @@
 rules:
-- id: check-sql
+- id: AIK_c/check-sql
   mode: taint
   pattern-sources:
   - pattern-either:

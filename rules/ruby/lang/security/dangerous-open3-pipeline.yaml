@@ -1,5 +1,5 @@
 rules:
-- id: dangerous-open3-pipeline
+- id: AIK_c/dangerous-open3-pipeline
   patterns:
   - pattern: |
       Open3.$PIPE(...)

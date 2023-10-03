@@ -1,5 +1,5 @@
 rules:
-- id: ruby-jwt-exposed-data
+- id: AIK_c/ruby-jwt-exposed-data
   message: >-
     The object is passed strictly to jsonwebtoken.sign(...)
     Make sure that sensitive information is not exposed through JWT token payload.

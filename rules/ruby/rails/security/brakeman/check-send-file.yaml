@@ -1,5 +1,5 @@
 rules:
-- id: check-send-file
+- id: AIK_c/check-send-file
   mode: taint
   pattern-sources:
   - pattern-either:

@@ -1,5 +1,5 @@
 rules:
-- id: mass-assignment-vuln
+- id: AIK_c/mass-assignment-vuln
   patterns:
   - pattern-either:
     - pattern: |

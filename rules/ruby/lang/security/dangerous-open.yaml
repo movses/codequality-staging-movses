@@ -1,5 +1,5 @@
 rules:
-- id: dangerous-open
+- id: AIK_c/dangerous-open
   patterns:
   - pattern: |
       open($CMD,...)

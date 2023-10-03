@@ -1,5 +1,5 @@
 rules:
-- id: detailed-exceptions
+- id: AIK_c/detailed-exceptions
   metadata:
     owasp:
     - A01:2021 - Broken Access Control

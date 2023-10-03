@@ -1,5 +1,5 @@
 rules:
-- id: quote-table-name
+- id: AIK_c/quote-table-name
   metadata:
     owasp:
     - A01:2017 - Injection

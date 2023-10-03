@@ -1,5 +1,5 @@
 rules:
-- id: mime-type-dos
+- id: AIK_c/mime-type-dos
   metadata:
     owasp: 'A05:2021 - Security Misconfiguration'
     cwe:

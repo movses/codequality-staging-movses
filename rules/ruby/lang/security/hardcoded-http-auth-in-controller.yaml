@@ -1,5 +1,5 @@
 rules:
-- id: hardcoded-http-auth-in-controller
+- id: AIK_c/hardcoded-http-auth-in-controller
   patterns:
   - pattern-inside: |
       class $CONTROLLER < ApplicationController

@@ -1,5 +1,5 @@
 rules:
-- id: dangerous-link-to
+- id: AIK_c/dangerous-link-to
   message: >-
     Detected a template variable used in 'link_to'. This will
     generate dynamic data in the 'href' attribute.

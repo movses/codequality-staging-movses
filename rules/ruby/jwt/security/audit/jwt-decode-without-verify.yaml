@@ -1,5 +1,5 @@
 rules:
-- id: ruby-jwt-decode-without-verify
+- id: AIK_c/ruby-jwt-decode-without-verify
   message: >-
     Detected the decoding of a JWT token without a verify step.
     JWT tokens must be verified before use, otherwise the token's

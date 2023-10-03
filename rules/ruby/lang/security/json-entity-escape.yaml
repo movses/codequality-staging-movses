@@ -1,5 +1,5 @@
 rules:
-- id: json-entity-escape
+- id: AIK_c/json-entity-escape
   pattern-either:
   - pattern: |
       ActiveSupport.escape_html_entities_in_json = false

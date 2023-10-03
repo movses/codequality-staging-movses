@@ -1,5 +1,5 @@
 rules:
-- id: mass-assignment-protection-disabled
+- id: AIK_c/mass-assignment-protection-disabled
   pattern: $MODEL.new(params[...], ..., :without_protection => true, ...)
   message: >-
     Mass assignment protection disabled for '$MODEL'. This could

@@ -1,5 +1,5 @@
 rules:
-- id: rails-check-page-caching-cve
+- id: AIK_c/rails-check-page-caching-cve
   patterns:
   - pattern: a()
   - pattern: b()

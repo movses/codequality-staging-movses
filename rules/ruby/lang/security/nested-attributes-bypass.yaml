@@ -1,5 +1,5 @@
 rules:
-- id: nested-attributes-bypass
+- id: AIK_c/nested-attributes-bypass
   message: This rule is deprecated.
   metadata:
     cwe:

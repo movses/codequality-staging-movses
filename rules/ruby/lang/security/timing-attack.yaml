@@ -1,5 +1,5 @@
 rules:
-- id: timing-attack
+- id: AIK_c/timing-attack
   message: This rule is deprecated.
   metadata:
     cwe:

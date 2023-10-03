@@ -1,5 +1,5 @@
 rules:
-- id: divide-by-zero
+- id: AIK_c/divide-by-zero
   message: >-
     Detected a possible ZeroDivisionError.
   metadata:

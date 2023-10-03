@@ -1,5 +1,5 @@
 rules:
-- id: rails-check-header-dos
+- id: AIK_c/rails-check-header-dos
   languages:
   - generic
   patterns:
