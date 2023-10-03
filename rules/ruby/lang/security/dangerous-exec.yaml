@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/dangerous-exec
+- id: AIK_ruby/dangerous-exec
   mode: taint
   pattern-sources:
   - patterns:

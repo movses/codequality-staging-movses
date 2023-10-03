@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/sequel-sqli
+- id: AIK_ruby/sequel-sqli
   languages:
   - ruby
   message: >-

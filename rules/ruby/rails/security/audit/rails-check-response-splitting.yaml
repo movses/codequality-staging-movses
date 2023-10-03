@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/rails-check-response-splitting
+- id: AIK_ruby/rails-check-response-splitting
   patterns:
   - pattern: a()
   - pattern: b()

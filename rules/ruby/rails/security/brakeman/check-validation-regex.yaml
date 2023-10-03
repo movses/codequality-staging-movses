@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-validation-regex
+- id: AIK_ruby/check-validation-regex
   mode: search
   patterns:
   - pattern-either:

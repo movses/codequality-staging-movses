@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/bad-deserialization-env
+- id: AIK_ruby/bad-deserialization-env
   mode: taint
   pattern-sources:
   - pattern-either:

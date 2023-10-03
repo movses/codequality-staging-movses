@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-tainted-ftp-call
+- id: AIK_ruby/avoid-tainted-ftp-call
   metadata:
     owasp:
     - A05:2017 - Broken Access Control

@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/mysql2-sqli
+- id: AIK_ruby/mysql2-sqli
   languages:
   - ruby
   message: >-

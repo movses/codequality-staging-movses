@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/create-with
+- id: AIK_ruby/create-with
   patterns:
   - pattern-not: |
       $FUNC.create_with($PARAMSB.permit(...))

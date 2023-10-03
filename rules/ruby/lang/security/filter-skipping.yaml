@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/filter-skipping
+- id: AIK_ruby/filter-skipping
   patterns:
   - pattern-not: |
       $CALL "=~/.*(/:action.*).*/", $ACTION

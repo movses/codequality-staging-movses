@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/rails-check-render-dos
+- id: AIK_ruby/rails-check-render-dos
   patterns:
   - pattern: a()
   - pattern: b()

@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-regex-dos
+- id: AIK_ruby/check-regex-dos
   mode: taint
   pattern-sources:
   - patterns:

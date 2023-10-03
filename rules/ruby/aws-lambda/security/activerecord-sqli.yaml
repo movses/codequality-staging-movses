@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/activerecord-sqli
+- id: AIK_ruby/activerecord-sqli
   languages:
   - ruby
   message: >-

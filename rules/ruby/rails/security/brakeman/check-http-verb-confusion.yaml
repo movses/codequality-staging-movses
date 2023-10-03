@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-http-verb-confusion
+- id: AIK_ruby/check-http-verb-confusion
   mode: search
   patterns:
   - pattern: |

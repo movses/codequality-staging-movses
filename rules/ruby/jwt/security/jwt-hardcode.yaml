@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/ruby-jwt-hardcoded-secret
+- id: AIK_ruby/ruby-jwt-hardcoded-secret
   message: >-
     Hardcoded JWT secret or private key is used.
     This is a Insufficiently Protected Credentials weakness: https://cwe.mitre.org/data/definitions/522.html

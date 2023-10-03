@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/pg-sqli
+- id: AIK_ruby/pg-sqli
   languages:
   - ruby
   message: >-

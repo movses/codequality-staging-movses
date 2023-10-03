@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-default-routes
+- id: AIK_ruby/avoid-default-routes
   metadata:
     owasp:
     - A01:2021 - Broken Access Control

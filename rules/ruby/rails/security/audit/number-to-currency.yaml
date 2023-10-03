@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/number-to-currency
+- id: AIK_ruby/number-to-currency
   metadata:
     owasp:
     - A07:2017 - Cross-Site Scripting (XSS)

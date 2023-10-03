@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/ruby-jwt-none-alg
+- id: AIK_ruby/ruby-jwt-none-alg
   message: >-
     Detected use of the 'none' algorithm in a JWT token.
     The 'none' algorithm assumes the integrity of the token has already

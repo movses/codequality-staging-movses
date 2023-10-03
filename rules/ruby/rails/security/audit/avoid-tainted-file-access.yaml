@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-tainted-file-access
+- id: AIK_ruby/avoid-tainted-file-access
   metadata:
     owasp:
     - A05:2017 - Broken Access Control

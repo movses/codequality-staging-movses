@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/dangerous-open
+- id: AIK_ruby/dangerous-open
   patterns:
   - pattern: |
       open($CMD,...)

@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/ruby-eval
+- id: AIK_ruby/ruby-eval
   message: >-
     Use of eval with user-controllable input detected. This can lead 
     to attackers running arbitrary code. Ensure external data does not 

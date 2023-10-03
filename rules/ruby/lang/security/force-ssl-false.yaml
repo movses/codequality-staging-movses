@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/force-ssl-false
+- id: AIK_ruby/force-ssl-false
   message: >-
     Checks for configuration setting of force_ssl to false. Force_ssl forces usage
     of HTTPS, which

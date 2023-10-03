@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-unsafe-reflection-methods
+- id: AIK_ruby/check-unsafe-reflection-methods
   mode: taint
   pattern-sources:
   - pattern-either:

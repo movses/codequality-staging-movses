@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/var-in-href
+- id: AIK_ruby/var-in-href
   message: >-
     Detected a template variable used in an anchor tag with
     the 'href' attribute. This allows a malicious actor to

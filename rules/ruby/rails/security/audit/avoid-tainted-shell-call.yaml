@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-tainted-shell-call
+- id: AIK_ruby/avoid-tainted-shell-call
   metadata:
     owasp:
     - A01:2017 - Injection

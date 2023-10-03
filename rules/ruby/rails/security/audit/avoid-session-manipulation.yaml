@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-session-manipulation
+- id: AIK_ruby/avoid-session-manipulation
   metadata:
     shortDescription: Allowing an attacker to manipulate the session may lead to unintended behavior.
     tags: [security]

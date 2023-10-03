@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/mail-to
+- id: AIK_ruby/mail-to
   metadata:
     owasp:
     - A07:2017 - Cross-Site Scripting (XSS)

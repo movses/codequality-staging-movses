@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/dangerous-subshell
+- id: AIK_ruby/dangerous-subshell
   patterns:
   - pattern: |
       `...#{$VAL}...`

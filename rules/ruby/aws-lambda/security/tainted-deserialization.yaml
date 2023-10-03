@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/tainted-deserialization
+- id: AIK_ruby/tainted-deserialization
   mode: taint
   languages: [ruby]
   message: >-

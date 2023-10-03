@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/xml-external-entities-enabled
+- id: AIK_ruby/xml-external-entities-enabled
   languages: [ruby]
   patterns:
   - pattern-either:

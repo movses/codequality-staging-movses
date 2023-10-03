@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-render-dynamic-path
+- id: AIK_ruby/avoid-render-dynamic-path
   metadata:
     owasp:
     - A05:2017 - Broken Access Control

@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/nested-attributes
+- id: AIK_ruby/nested-attributes
   message: This rule is deprecated.
   metadata:
     cwe:

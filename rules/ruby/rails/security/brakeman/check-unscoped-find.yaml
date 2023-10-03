@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-unscoped-find
+- id: AIK_ruby/check-unscoped-find
   mode: taint
   pattern-sources:
   - pattern-either:

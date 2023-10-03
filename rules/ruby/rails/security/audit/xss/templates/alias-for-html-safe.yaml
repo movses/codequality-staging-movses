@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/alias-for-html-safe
+- id: AIK_ruby/alias-for-html-safe
   message: >-
     The syntax `<%== ... %>` is an alias for `html_safe`. This means the
     content inside these tags will be rendered as raw HTML. This may expose

@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-permit-attributes-high
+- id: AIK_ruby/check-permit-attributes-high
   patterns:
   - pattern: $P.permit($ATTRIBUTE)
   - metavariable-regex:

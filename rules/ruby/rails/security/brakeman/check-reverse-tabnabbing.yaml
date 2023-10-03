@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-reverse-tabnabbing
+- id: AIK_ruby/check-reverse-tabnabbing
   mode: search
   paths:
     include:

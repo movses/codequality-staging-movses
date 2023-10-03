@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/check-sql
+- id: AIK_ruby/check-sql
   mode: taint
   pattern-sources:
   - pattern-either:

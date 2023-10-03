@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/raw-html-format
+- id: AIK_ruby/raw-html-format
   languages: [ruby]
   severity: WARNING
   message: >-

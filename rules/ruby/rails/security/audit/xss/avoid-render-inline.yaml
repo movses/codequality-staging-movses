@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-render-inline
+- id: AIK_ruby/avoid-render-inline
   metadata:
     source-rule-url: https://github.com/presidentbeef/brakeman/blob/main/lib/brakeman/checks/check_render_inline.rb
     owasp:

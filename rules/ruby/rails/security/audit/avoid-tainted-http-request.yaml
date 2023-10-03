@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/avoid-tainted-http-request
+- id: AIK_ruby/avoid-tainted-http-request
   metadata:
     owasp:
     - A10:2021 - Server-Side Request Forgery (SSRF)

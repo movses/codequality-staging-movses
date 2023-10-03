@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/missing-csrf-protection
+- id: AIK_ruby/missing-csrf-protection
   patterns:
   - pattern: |
       class $CONTROLLER < ActionController::Base

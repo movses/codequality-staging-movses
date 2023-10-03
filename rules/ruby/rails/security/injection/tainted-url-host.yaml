@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/tainted-url-host
+- id: AIK_ruby/tainted-url-host
   languages: [ruby]
   severity: WARNING
   message: >-

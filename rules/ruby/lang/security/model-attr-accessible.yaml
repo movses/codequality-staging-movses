@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/model-attr-accessible
+- id: AIK_ruby/model-attr-accessible
   message: >-
     Checks for dangerous permitted attributes that can lead to mass assignment vulnerabilities.
     Query parameters allowed using permit

@@ -1,5 +1,5 @@
 rules:
-- id: AIK_c/rails-check-page-caching-gem
+- id: AIK_ruby/rails-check-page-caching-gem
   patterns:
   - pattern: a()
   - pattern: b()
