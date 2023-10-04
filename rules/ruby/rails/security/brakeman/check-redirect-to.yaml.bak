@@ -1,3 +1,4 @@
+# duplicates BRAKE0018
 rules:
 - id: AIK_ruby/check-redirect-to
   mode: taint
