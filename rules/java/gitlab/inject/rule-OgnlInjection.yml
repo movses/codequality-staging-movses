@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-OgnlInjection"
+- id: "AIK_java/inject/rule-OgnlInjection"
   languages:
   - "java"
   mode: "taint"

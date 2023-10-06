@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/unsafe/rule-ExternalConfigControl"
+- id: "AIK_java/unsafe/rule-ExternalConfigControl"
   languages:
   - "java"
   patterns:

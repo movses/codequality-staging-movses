@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-SpotbugsPathTraversalAbsolute"
+- id: "AIK_java/inject/rule-SpotbugsPathTraversalAbsolute"
   languages:
   - "java"
   mode: "taint"

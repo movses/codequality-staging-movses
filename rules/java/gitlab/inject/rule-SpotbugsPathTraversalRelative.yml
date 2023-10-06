@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-SpotbugsPathTraversalRelative"
+- id: "AIK_java/inject/rule-SpotbugsPathTraversalRelative"
   languages:
   - "java"
   message: |

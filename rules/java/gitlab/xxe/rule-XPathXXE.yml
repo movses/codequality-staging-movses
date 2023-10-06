@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xxe/rule-XPathXXE"
+- id: "AIK_java/xxe/rule-XPathXXE"
   languages:
   - "java"
   message: |

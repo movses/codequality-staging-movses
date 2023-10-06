@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/cookie/rule-TrustBoundaryViolation"
+- id: "AIK_java/cookie/rule-TrustBoundaryViolation"
   languages:
   - "java"
   message: |

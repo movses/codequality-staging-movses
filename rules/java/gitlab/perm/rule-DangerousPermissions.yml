@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/perm/rule-DangerousPermissions"
+- id: "AIK_java/perm/rule-DangerousPermissions"
   pattern-either:
   - pattern: |
       $RUNVAR = new RuntimePermission("createClassLoader");

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/strings/rule-BadHexConversion"
+- id: "AIK_java/strings/rule-BadHexConversion"
   languages:
   - "java"
   message: |

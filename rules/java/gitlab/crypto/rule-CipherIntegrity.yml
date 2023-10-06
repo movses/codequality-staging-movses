@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-CipherIntegrity"
+- id: "AIK_java/crypto/rule-CipherIntegrity"
   languages:
   - "java"
   patterns:

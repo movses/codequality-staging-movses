@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/file/rule-FilenameUtils"
+- id: "AIK_java/file/rule-FilenameUtils"
   languages:
   - "java"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-FileDisclosure"
+- id: "AIK_java/inject/rule-FileDisclosure"
   languages:
   - "java"
   mode: "taint"

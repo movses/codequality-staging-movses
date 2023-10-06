@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/cookie/rule-CookieUsage"
+- id: "AIK_java/cookie/rule-CookieUsage"
   languages:
   - "java"
   message: |

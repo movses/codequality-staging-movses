@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xss/rule-WicketXSS"
+- id: "AIK_java/xss/rule-WicketXSS"
   languages:
   - "java"
   patterns:

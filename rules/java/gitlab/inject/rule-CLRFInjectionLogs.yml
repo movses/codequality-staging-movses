@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-CLRFInjectionLogs"
+- id: "AIK_java/inject/rule-CLRFInjectionLogs"
   languages:
   - "java"
   patterns:

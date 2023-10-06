@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/smtp/rule-SmtpClient"
+- id: "AIK_java/smtp/rule-SmtpClient"
   languages:
   - "java"
   message: |

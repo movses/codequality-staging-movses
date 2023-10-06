@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-CipherDESedeInsecure"
+- id: "AIK_java/crypto/rule-CipherDESedeInsecure"
   languages:
   - "java"
   patterns:

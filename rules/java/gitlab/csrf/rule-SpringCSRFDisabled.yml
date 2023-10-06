@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/csrf/rule-SpringCSRFDisabled"
+- id: "AIK_java/csrf/rule-SpringCSRFDisabled"
   languages:
   - "java"
   pattern-either:

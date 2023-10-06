@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xxe/rule-XMLRdr"
+- id: "AIK_java/xxe/rule-XMLRdr"
   languages:
   - "java"
   message: |

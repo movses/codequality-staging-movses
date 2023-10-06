@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xss/rule-XSSServletParameter"
+- id: "AIK_java/xss/rule-XSSServletParameter"
   languages:
   - "java"
   message: |

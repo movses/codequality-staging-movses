@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xml/rule-SAMLIgnoreComments"
+- id: "AIK_java/xml/rule-SAMLIgnoreComments"
   languages:
   - "java"
   message: |

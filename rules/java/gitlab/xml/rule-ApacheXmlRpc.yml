@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xml/rule-ApacheXmlRpc"
+- id: "AIK_java/xml/rule-ApacheXmlRpc"
   languages:
   - "java"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/strings/rule-ImproperUnicode"
+- id: "AIK_java/strings/rule-ImproperUnicode"
   languages:
   - "java"
   message: |

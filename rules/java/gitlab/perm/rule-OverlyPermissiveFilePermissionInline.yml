@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/perm/rule-OverlyPermissiveFilePermissionInline"
+- id: "AIK_java/perm/rule-OverlyPermissiveFilePermissionInline"
   languages:
   - "java"
   patterns:

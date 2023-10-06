@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xml/rule-XmlDecoder"
+- id: "AIK_java/xml/rule-XmlDecoder"
   languages:
   - "java"
   message: |

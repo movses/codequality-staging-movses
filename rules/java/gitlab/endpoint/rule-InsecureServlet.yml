@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/endpoint/rule-InsecureServlet"
+- id: "AIK_java/endpoint/rule-InsecureServlet"
   languages:
   - "java"
   message: |

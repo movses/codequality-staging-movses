@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-BeanPropertyInjection"
+- id: "AIK_java/inject/rule-BeanPropertyInjection"
   languages:
   - "java"
   message: |

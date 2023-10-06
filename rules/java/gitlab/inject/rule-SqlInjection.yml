@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-SqlInjection"
+- id: "AIK_java/inject/rule-SqlInjection"
   languages:
   - "java"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/smtp/rule-InsecureSmtp"
+- id: "AIK_java/smtp/rule-InsecureSmtp"
   languages:
   - "java"
   patterns:

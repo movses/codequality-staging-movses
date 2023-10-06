@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-InsufficientKeySizeRsa"
+- id: "AIK_java/crypto/rule-InsufficientKeySizeRsa"
   languages:
   - "java"
   patterns:

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/ldap/rule-AnonymousLDAP"
+- id: "AIK_java/ldap/rule-AnonymousLDAP"
   languages:
   - "java"
   patterns:

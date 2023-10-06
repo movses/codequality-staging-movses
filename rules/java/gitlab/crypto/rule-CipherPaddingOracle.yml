@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-CipherPaddingOracle"
+- id: "AIK_java/crypto/rule-CipherPaddingOracle"
   languages:
   - "java"
   patterns:

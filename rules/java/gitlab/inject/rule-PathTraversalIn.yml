@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-PathTraversalIn"
+- id: "AIK_java/inject/rule-PathTraversalIn"
   languages:
   - "java"
   message: |

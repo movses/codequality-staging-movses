@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/ldap/rule-EntryPoisoning"
+- id: "AIK_java/ldap/rule-EntryPoisoning"
   languages:
   - "java"
   message: |

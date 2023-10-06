@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/password/rule-HardcodeKeyEquals"
+- id: "AIK_java/password/rule-HardcodeKeyEquals"
   languages:
   - "java"
   patterns:

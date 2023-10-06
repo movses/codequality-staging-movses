@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/strings/rule-FormatStringManipulation"
+- id: "AIK_java/strings/rule-FormatStringManipulation"
   languages:
   - "java"
   patterns:

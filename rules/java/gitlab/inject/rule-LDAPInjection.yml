@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-LDAPInjection"
+- id: "AIK_java/inject/rule-LDAPInjection"
   languages:
   - "java"
   mode: "taint"

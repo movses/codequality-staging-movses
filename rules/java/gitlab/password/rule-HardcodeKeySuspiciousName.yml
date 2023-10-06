@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/password/rule-HardcodeKeySuspiciousName"
+- id: "AIK_java/password/rule-HardcodeKeySuspiciousName"
   languages:
   - "java"
   message: |

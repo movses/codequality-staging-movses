@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/ssrf/rule-SSRF"
+- id: "AIK_java/ssrf/rule-SSRF"
   languages:
   - "java"
   message: |

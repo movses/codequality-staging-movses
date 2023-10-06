@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/strings/rule-NormalizeAfterValidation"
+- id: "AIK_java/strings/rule-NormalizeAfterValidation"
   patterns:
   - pattern: |
       $Y = java.util.regex.Pattern.compile("[<>]");

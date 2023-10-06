@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xml/rule-XsltTransform"
+- id: "AIK_java/xml/rule-XsltTransform"
   languages:
   - "java"
   mode: "taint"

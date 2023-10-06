@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/endpoint/rule-UnencryptedSocket"
+- id: "AIK_java/endpoint/rule-UnencryptedSocket"
   languages:
   - "java"
   message: |

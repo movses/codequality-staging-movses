@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/cors/rule-PermissiveCORS"
+- id: "AIK_java/cors/rule-PermissiveCORS"
   languages:
   - "java"
   message: |

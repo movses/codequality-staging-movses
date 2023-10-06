@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/strings/rule-ModifyAfterValidation"
+- id: "AIK_java/strings/rule-ModifyAfterValidation"
   languages:
   - "java"
   patterns:

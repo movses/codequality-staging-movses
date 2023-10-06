@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xxe/rule-Trans"
+- id: "AIK_java/xxe/rule-Trans"
   languages:
   - "java"
   message: |

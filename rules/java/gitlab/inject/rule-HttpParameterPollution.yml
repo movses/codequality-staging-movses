@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-HttpParameterPollution"
+- id: "AIK_java/inject/rule-HttpParameterPollution"
   languages:
   - "java"
   mode: "taint"

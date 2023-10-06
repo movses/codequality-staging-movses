@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/unsafe/rule-InformationExposureVariant2"
+- id: "AIK_java/unsafe/rule-InformationExposureVariant2"
   languages:
   - "java"
   patterns:

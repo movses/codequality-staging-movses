@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-WeakMessageDigest"
+- id: "AIK_java/crypto/rule-WeakMessageDigest"
   languages:
   - "java"
   patterns:

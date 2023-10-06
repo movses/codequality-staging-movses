@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-CustomInjection"
+- id: "AIK_java/inject/rule-CustomInjection"
   languages:
   - "java"
   patterns:

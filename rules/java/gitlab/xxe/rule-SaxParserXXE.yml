@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/xxe/rule-SaxParserXXE"
+- id: "AIK_java/xxe/rule-SaxParserXXE"
   languages:
   - "java"
   message: |

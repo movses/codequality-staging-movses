@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/random/rule-PseudoRandom"
+- id: "AIK_java/random/rule-PseudoRandom"
   languages:
   - "java"
   patterns:

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-WeakTLSProtocolVersion"
+- id: "AIK_java/crypto/rule-WeakTLSProtocolVersion"
   languages:
   - "java"
   patterns:

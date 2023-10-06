@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/inject/rule-ELInjection"
+- id: "AIK_java/inject/rule-ELInjection"
   languages:
   - "java"
   message: |

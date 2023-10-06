@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/form/rule-FormValidate"
+- id: "AIK_java/form/rule-FormValidate"
   languages:
   - "java"
   message: |

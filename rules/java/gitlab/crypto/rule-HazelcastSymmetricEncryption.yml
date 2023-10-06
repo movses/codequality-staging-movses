@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-HazelcastSymmetricEncryption"
+- id: "AIK_java/crypto/rule-HazelcastSymmetricEncryption"
   languages:
   - "java"
   patterns:

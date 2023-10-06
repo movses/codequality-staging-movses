@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/crypto/rule-CustomMessageDigest"
+- id: "AIK_java/crypto/rule-CustomMessageDigest"
   languages:
   - "java"
   patterns:

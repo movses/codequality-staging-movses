@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/templateinjection/rule-TemplateInjection"
+- id: "AIK_java/templateinjection/rule-TemplateInjection"
   languages:
   - "java"
   message: |

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "java/file/rule-FileUploadFileName"
+- id: "AIK_java/file/rule-FileUploadFileName"
   languages:
   - "java"
   message: |
