@@ -1,28 +1,27 @@
-active-debug-code-printstacktrace.yaml
-bypass-tls-verification.yaml
-command-injection-formatted-runtime-call.yaml
-cookie-missing-secure-flag.yaml
-el-injection.yaml
-formatted-sql-string.yaml
-gitlab
-httpservlet-path-traversal.yaml
-insecure-hostname-verifier.yaml
-java-jwt-none-alg.yaml
-jax-rs-path-traversal.yaml
-jdbc-sql-formatted-string.yaml
-no-scriptlets.yaml
-object-deserialization.yaml
-rule-ExternalConfigControl.yml
-rule-UnvalidatedRedirect.yml
-servletresponse-writer-xss.yaml
-spring-csrf-disabled.yaml
-spring-http-invoker-service-exposed.yaml
-spring-unvalidated-redirect.yaml
-tainted-sql-from-http-request.yaml
-tainted-sqli.yaml
-tainted-ssrf-spring-add.yaml
-tainted-ssrf-spring-format.yaml
-tainted-ssrf.yaml
-tainted-xpath-from-http-request.yaml
-xml-decoder.yaml
+D	active-debug-code-printstacktrace.yaml
+D	bypass-tls-verification.yaml
+D	command-injection-formatted-runtime-call.yaml
+D	cookie-missing-secure-flag.yaml
+D	el-injection.yaml
+D	formatted-sql-string.yaml
+D	httpservlet-path-traversal.yaml
+D	insecure-hostname-verifier.yaml
++	java-jwt-none-alg.yaml
++	jax-rs-path-traversal.yaml
+D	jdbc-sql-formatted-string.yaml
++	no-scriptlets.yaml
++	object-deserialization.yaml
+D	rule-ExternalConfigControl.yml
+D	rule-UnvalidatedRedirect.yml
+D	servletresponse-writer-xss.yaml
++	spring-csrf-disabled.yaml (Duplicate but better)
++	spring-http-invoker-service-exposed.yaml
++	spring-unvalidated-redirect.yaml
++	tainted-sql-from-http-request.yaml
++	tainted-sqli.yaml
++	tainted-ssrf-spring-add.yaml
++	tainted-ssrf-spring-format.yaml
++	tainted-ssrf.yaml
+D	tainted-xpath-from-http-request.yaml
+D	xml-decoder.yaml
 xmlinputfactory-external-entities-enabled.yaml
