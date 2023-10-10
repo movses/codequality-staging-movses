@@ -4,16 +4,16 @@ D	command-injection-formatted-runtime-call.yaml
 D	cookie-missing-secure-flag.yaml
 D	el-injection.yaml
 D	formatted-sql-string.yaml
-D	httpservlet-path-traversal.yaml
-D	insecure-hostname-verifier.yaml
+D	httpservlet-path-traversal.yaml	inject/rule-PathTraversalIn.yml inject/rule-PathTraversalOut.yml
+D	insecure-hostname-verifier.yaml	endpoint/rule-WeakHostNameVerification.yml
 +	java-jwt-none-alg.yaml
 +	jax-rs-path-traversal.yaml
-D	jdbc-sql-formatted-string.yaml
+D	jdbc-sql-formatted-string.yaml	inject/rule-SqlInjection.yml (wider rule, keep both)
 +	no-scriptlets.yaml
 +	object-deserialization.yaml
-D	rule-ExternalConfigControl.yml
-D	rule-UnvalidatedRedirect.yml
-D	servletresponse-writer-xss.yaml
+D	rule-ExternalConfigControl.yml	unsafe/rule-ExternalConfigControl.yml
+D	rule-UnvalidatedRedirect.yaml	endpoint/rule-UnvalidatedRedirect.yml
+D	servletresponse-writer-xss.yaml	xss/rule-XSSReqParamToServletWriter.yaml rule-XSSServlet.yml
 +	spring-csrf-disabled.yaml (Duplicate but better)
 +	spring-http-invoker-service-exposed.yaml
 +	spring-unvalidated-redirect.yaml
@@ -24,5 +24,5 @@ D	servletresponse-writer-xss.yaml
 +	tainted-ssrf.yaml
 D	tainted-xpath-from-http-request.yaml	xpathi/rule-XpathInjection.yml
 D	xml-decoder.yaml	rule-XmlDecoder.yml
-D	xmlinputfactory-external-entities-enabled.yaml	rule-XMLStreamRdr.yml (wider rule keep it)
+D	xmlinputfactory-external-entities-enabled.yaml	rule-XMLStreamRdr.yml (wider rule, keep both)
 
