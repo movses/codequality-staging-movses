@@ -22,6 +22,7 @@ D	servletresponse-writer-xss.yaml
 +	tainted-ssrf-spring-add.yaml
 +	tainted-ssrf-spring-format.yaml
 +	tainted-ssrf.yaml
-D	tainted-xpath-from-http-request.yaml
-D	xml-decoder.yaml
-xmlinputfactory-external-entities-enabled.yaml
+D	tainted-xpath-from-http-request.yaml	xpathi/rule-XpathInjection.yml
+D	xml-decoder.yaml	rule-XmlDecoder.yml
+D	xmlinputfactory-external-entities-enabled.yaml	rule-XMLStreamRdr.yml (wider rule keep it)
+
