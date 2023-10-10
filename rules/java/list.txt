@@ -1,9 +1,9 @@
-D	active-debug-code-printstacktrace.yaml
-D	bypass-tls-verification.yaml
-D	command-injection-formatted-runtime-call.yaml
-D	cookie-missing-secure-flag.yaml
-D	el-injection.yaml
-D	formatted-sql-string.yaml
+D	active-debug-code-printstacktrace.yaml	unsafe/rule-InformationExposure.yml unsafe/rule-InformationExposureVariant2.yml (keep all)
+D	bypass-tls-verification.yaml	endpoint/rule-WeakHostNameVerification.yml
+D	command-injection-formatted-runtime-call.yaml	inject/rule-CommandInjection.yml
+D	cookie-missing-secure-flag.yaml	cookie/rule-CookieInsecure.yml
+D	el-injection.yaml	inject/rule-ELInjection.yml
+D	formatted-sql-string.yaml	inject/rule-CustomInjection.yml inject/rule-SqlInjection.yml (keep all)
 D	httpservlet-path-traversal.yaml	inject/rule-PathTraversalIn.yml inject/rule-PathTraversalOut.yml
 D	insecure-hostname-verifier.yaml	endpoint/rule-WeakHostNameVerification.yml
 +	java-jwt-none-alg.yaml
