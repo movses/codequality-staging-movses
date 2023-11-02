@@ -95,10 +95,6 @@
        ]
     },
     {
-       "name":"Ant Build System",
-       "type":"data"
-    },
-    {
        "name":"ApacheConf",
        "type":"markup",
        "extensions":[
@@ -1182,10 +1178,6 @@
        ]
     },
     {
-       "name":"Isabelle ROOT",
-       "type":"programming"
-    },
-    {
        "name":"J",
        "type":"programming",
        "extensions":[
@@ -1601,10 +1593,6 @@
        "extensions":[
           ".matlab"
        ]
-    },
-    {
-       "name":"Maven POM",
-       "type":"data"
     },
     {
        "name":"Max",
