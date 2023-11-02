@@ -21,6 +21,8 @@ module.exports.getProgrammingLanguageUsageMap = function(files) {
         programmingLanguageUsageMap[programLanguageName] = programmingLanguageUsageMap[programLanguageName] || 0
         ++programmingLanguageUsageMap[programLanguageName]
     }
+
+    return programmingLanguageUsageMap
 }
 
 function getProgrammingLanguageNameByExtension(ext) {
