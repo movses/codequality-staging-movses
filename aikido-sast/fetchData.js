@@ -18,30 +18,10 @@ const { listFiles } = require('./source/files');
 const files = listFiles(PROJECT_ROOT);
 log.info(`Loaded ${files.length} files from ${PROJECT_ROOT}`);
 
-const result = {}
+const { getProgrammingLanguageUsageMap } = require('./program-languages/program-languages')
 
-const path = require('path');
-const { getProgrammingLanguageNameByExtension } = require('./program-languages/language-extensions')
-
-const fileUsageMap = {}
-
-for (const fileName of files) {
-    const { ext } = path.parse(fileName);
-
-    if (!ext) {
-        continue
-    }
-
-    const programLanguageName = getProgrammingLanguageNameByExtension(ext)
-    
-    if (!programLanguageName) {
-        continue
-    }
-
-    fileUsageMap[programLanguageName] = fileUsageMap[programLanguageName] || 0
-    ++fileUsageMap[programLanguageName]
+const result = {
+    programming_language_usage_map: getProgrammingLanguageUsageMap(files)
 }
-
-result.programming_language_usage_map = fileUsageMap
 
 process.stdout.write(JSON.stringify(result, null, 2));
