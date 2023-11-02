@@ -303,6 +303,13 @@ def run_aikido_sast(args, working_dir, valid_files):
     sarif = prepare_results(raw_results, valid_files)
     post_to_core(sarif, "aikido", args)
 
+    data = run(
+        ["node", "/app/sast/fetchData.js", "./"],
+        cwd=working_dir,
+    )
+
+    post_to_core(data, "aikido-data", args)
+
 
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
