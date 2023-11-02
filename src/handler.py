@@ -15,6 +15,7 @@ from urllib.parse import urlencode
 from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
+    FETCH_DATA_CALLBACK_URL,
     CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
@@ -90,6 +91,10 @@ def post_to_core(data, name, args):
 
     params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
+
+    if name == "aikido-data":
+        url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
+
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
