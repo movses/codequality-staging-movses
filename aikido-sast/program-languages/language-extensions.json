@@ -10,7 +10,6 @@
        "name":"AGS Script",
        "type":"programming",
        "extensions":[
-          ".asc",
           ".ash"
        ]
     },
@@ -18,8 +17,7 @@
        "name":"AMPL",
        "type":"programming",
        "extensions":[
-          ".ampl",
-          ".mod"
+          ".ampl"
        ]
     },
     {
@@ -104,15 +102,7 @@
        "name":"ApacheConf",
        "type":"markup",
        "extensions":[
-          ".apacheconf",
-          ".vhost"
-       ]
-    },
-    {
-       "name":"Apex",
-       "type":"programming",
-       "extensions":[
-          ".cls"
+          ".apacheconf"
        ]
     },
     {
@@ -159,7 +149,6 @@
        "extensions":[
           ".asm",
           ".a51",
-          ".inc",
           ".nasm"
        ]
     },
@@ -219,17 +208,9 @@
        ]
     },
     {
-       "name":"BitBake",
-       "type":"programming",
-       "extensions":[
-          ".bb"
-       ]
-    },
-    {
        "name":"BlitzBasic",
        "type":"programming",
        "extensions":[
-          ".bb",
           ".decls"
        ]
     },
@@ -258,7 +239,6 @@
        "name":"Brainfuck",
        "type":"programming",
        "extensions":[
-          ".b",
           ".bf"
        ]
     },
@@ -311,7 +291,6 @@
           ".hh",
           ".hpp",
           ".hxx",
-          ".inc",
           ".inl",
           ".ipp",
           ".tcc",
@@ -401,13 +380,6 @@
        ]
     },
     {
-       "name":"Charity",
-       "type":"programming",
-       "extensions":[
-          ".ch"
-       ]
-    },
-    {
        "name":"ChucK",
        "type":"programming",
        "extensions":[
@@ -464,7 +436,6 @@
        "extensions":[
           ".coffee",
           "._coffee",
-          ".cake",
           ".cjsx",
           ".cson",
           ".iced"
@@ -503,23 +474,14 @@
        "name":"Component Pascal",
        "type":"programming",
        "extensions":[
-          ".cp",
           ".cps"
-       ]
-    },
-    {
-       "name":"Cool",
-       "type":"programming",
-       "extensions":[
-          ".cl"
        ]
     },
     {
        "name":"Coq",
        "type":"programming",
        "extensions":[
-          ".coq",
-          ".v"
+          ".coq"
        ]
     },
     {
@@ -616,13 +578,6 @@
        ]
     },
     {
-       "name":"DTrace",
-       "type":"programming",
-       "extensions":[
-          ".d"
-       ]
-    },
-    {
        "name":"Darcs Patch",
        "type":"data",
        "extensions":[
@@ -680,7 +635,6 @@
        "name":"ECL",
        "type":"programming",
        "extensions":[
-          ".ecl",
           ".eclxml"
        ]
     },
@@ -750,7 +704,6 @@
        "type":"programming",
        "extensions":[
           ".erl",
-          ".es",
           ".escript",
           ".hrl",
           ".xrl",
@@ -770,7 +723,6 @@
        "name":"FLUX",
        "type":"programming",
        "extensions":[
-          ".fx",
           ".flux"
        ]
     },
@@ -811,17 +763,9 @@
        ]
     },
     {
-       "name":"Filterscript",
-       "type":"programming",
-       "extensions":[
-          ".fs"
-       ]
-    },
-    {
        "name":"Formatted",
        "type":"data",
        "extensions":[
-          ".for",
           ".eam.fs"
        ]
     },
@@ -831,12 +775,8 @@
        "extensions":[
           ".fth",
           ".4th",
-          ".f",
-          ".for",
           ".forth",
-          ".fr",
-          ".frt",
-          ".fs"
+          ".frt"
        ]
     },
     {
@@ -847,17 +787,9 @@
        ]
     },
     {
-       "name":"Frege",
-       "type":"programming",
-       "extensions":[
-          ".fr"
-       ]
-    },
-    {
        "name":"G-code",
        "type":"data",
        "extensions":[
-          ".g",
           ".gco",
           ".gcode"
        ]
@@ -873,19 +805,15 @@
        "name":"GAP",
        "type":"programming",
        "extensions":[
-          ".g",
           ".gap",
-          ".gd",
-          ".gi",
-          ".tst"
+          ".gi"
        ]
     },
     {
        "name":"GAS",
        "type":"programming",
        "extensions":[
-          ".s",
-          ".ms"
+          ".s"
        ]
     },
     {
@@ -903,7 +831,6 @@
           ".fp",
           ".frag",
           ".frg",
-          ".fs",
           ".fsh",
           ".fshader",
           ".geo",
@@ -915,13 +842,6 @@
           ".vrx",
           ".vsh",
           ".vshader"
-       ]
-    },
-    {
-       "name":"Game Maker Language",
-       "type":"programming",
-       "extensions":[
-          ".gml"
        ]
     },
     {
@@ -989,7 +909,6 @@
        "name":"Gosu",
        "type":"programming",
        "extensions":[
-          ".gs",
           ".gst",
           ".gsx",
           ".vark"
@@ -1014,13 +933,6 @@
        "type":"programming",
        "extensions":[
           ".gf"
-       ]
-    },
-    {
-       "name":"Graph Modeling Language",
-       "type":"data",
-       "extensions":[
-          ".gml"
        ]
     },
     {
@@ -1059,10 +971,7 @@
           ".7",
           ".8",
           ".9",
-          ".l",
           ".me",
-          ".ms",
-          ".n",
           ".rno",
           ".roff"
        ]
@@ -1109,8 +1018,6 @@
           ".html",
           ".htm",
           ".html.hl",
-          ".inc",
-          ".st",
           ".xht",
           ".xhtml"
        ]
@@ -1150,14 +1057,6 @@
        "type":"data",
        "extensions":[
           ".http"
-       ]
-    },
-    {
-       "name":"Hack",
-       "type":"programming",
-       "extensions":[
-          ".hh",
-          ".php"
        ]
     },
     {
@@ -1207,17 +1106,9 @@
        ]
     },
     {
-       "name":"HyPhy",
-       "type":"programming",
-       "extensions":[
-          ".bf"
-       ]
-    },
-    {
        "name":"IDL",
        "type":"programming",
        "extensions":[
-          ".pro",
           ".dlm"
        ]
     },
@@ -1235,7 +1126,6 @@
           ".ini",
           ".cfg",
           ".prefs",
-          ".pro",
           ".properties"
        ]
     },
@@ -1356,13 +1246,6 @@
        ]
     },
     {
-       "name":"Jasmin",
-       "type":"programming",
-       "extensions":[
-          ".j"
-       ]
-    },
-    {
        "name":"Java",
        "type":"programming",
        "extensions":[
@@ -1385,7 +1268,6 @@
           ".bones",
           ".es",
           ".es6",
-          ".frag",
           ".gs",
           ".jake",
           ".jsb",
@@ -1439,8 +1321,6 @@
        "name":"KiCad",
        "type":"programming",
        "extensions":[
-          ".sch",
-          ".brd",
           ".kicad_pcb"
        ]
     },
@@ -1533,7 +1413,6 @@
        "name":"Lex",
        "type":"programming",
        "extensions":[
-          ".l",
           ".lex"
        ]
     },
@@ -1549,8 +1428,7 @@
        "name":"Limbo",
        "type":"programming",
        "extensions":[
-          ".b",
-          ".m"
+          ".b"
        ]
     },
     {
@@ -1559,13 +1437,6 @@
        "extensions":[
           ".ld",
           ".lds"
-       ]
-    },
-    {
-       "name":"Linux Kernel Module",
-       "type":"data",
-       "extensions":[
-          ".mod"
        ]
     },
     {
@@ -1629,18 +1500,10 @@
        ]
     },
     {
-       "name":"LoomScript",
-       "type":"programming",
-       "extensions":[
-          ".ls"
-       ]
-    },
-    {
        "name":"Lua",
        "type":"programming",
        "extensions":[
           ".lua",
-          ".fcgi",
           ".nse",
           ".pd_lua",
           ".rbxs",
@@ -1651,19 +1514,11 @@
        "name":"M",
        "type":"programming",
        "extensions":[
-          ".mumps",
-          ".m"
+          ".mumps"
        ]
     },
     {
        "name":"M4",
-       "type":"programming",
-       "extensions":[
-          ".m4"
-       ]
-    },
-    {
-       "name":"M4Sugar",
        "type":"programming",
        "extensions":[
           ".m4"
@@ -1688,8 +1543,7 @@
        "name":"MUF",
        "type":"programming",
        "extensions":[
-          ".muf",
-          ".m"
+          ".muf"
        ]
     },
     {
@@ -1697,7 +1551,6 @@
        "type":"programming",
        "extensions":[
           ".mak",
-          ".d",
           ".mk",
           ".mkfile"
        ]
@@ -1735,10 +1588,8 @@
        "extensions":[
           ".mathematica",
           ".cdf",
-          ".m",
           ".ma",
           ".mt",
-          ".nb",
           ".nbp",
           ".wl",
           ".wlt"
@@ -1748,8 +1599,7 @@
        "name":"Matlab",
        "type":"programming",
        "extensions":[
-          ".matlab",
-          ".m"
+          ".matlab"
        ]
     },
     {
@@ -1773,14 +1623,6 @@
        "extensions":[
           ".mediawiki",
           ".wiki"
-       ]
-    },
-    {
-       "name":"Mercury",
-       "type":"programming",
-       "extensions":[
-          ".m",
-          ".moo"
        ]
     },
     {
@@ -1815,13 +1657,6 @@
        ]
     },
     {
-       "name":"Modula-2",
-       "type":"programming",
-       "extensions":[
-          ".mod"
-       ]
-    },
-    {
        "name":"Module Management System",
        "type":"programming",
        "extensions":[
@@ -1837,13 +1672,6 @@
        ]
     },
     {
-       "name":"Moocode",
-       "type":"programming",
-       "extensions":[
-          ".moo"
-       ]
-    },
-    {
        "name":"MoonScript",
        "type":"programming",
        "extensions":[
@@ -1855,13 +1683,6 @@
        "type":"programming",
        "extensions":[
           ".myt"
-       ]
-    },
-    {
-       "name":"NCL",
-       "type":"programming",
-       "extensions":[
-          ".ncl"
        ]
     },
     {
@@ -1910,20 +1731,10 @@
        ]
     },
     {
-       "name":"NewLisp",
-       "type":"programming",
-       "extensions":[
-          ".nl",
-          ".lisp",
-          ".lsp"
-       ]
-    },
-    {
        "name":"Nginx",
        "type":"markup",
        "extensions":[
-          ".nginxconf",
-          ".vhost"
+          ".nginxconf"
        ]
     },
     {
@@ -2010,7 +1821,6 @@
        "name":"Objective-J",
        "type":"programming",
        "extensions":[
-          ".j",
           ".sj"
        ]
     },
@@ -2039,7 +1849,6 @@
        "name":"OpenCL",
        "type":"programming",
        "extensions":[
-          ".cl",
           ".opencl"
        ]
     },
@@ -2047,8 +1856,7 @@
        "name":"OpenEdge ABL",
        "type":"programming",
        "extensions":[
-          ".p",
-          ".cls"
+          ".p"
        ]
     },
     {
@@ -2092,8 +1900,7 @@
        "name":"PAWN",
        "type":"programming",
        "extensions":[
-          ".pwn",
-          ".inc"
+          ".pwn"
        ]
     },
     {
@@ -2103,8 +1910,6 @@
           ".php",
           ".aw",
           ".ctp",
-          ".fcgi",
-          ".inc",
           ".php3",
           ".php4",
           ".php5",
@@ -2121,23 +1926,14 @@
           ".pkb",
           ".pks",
           ".plb",
-          ".plsql",
-          ".sql"
-       ]
-    },
-    {
-       "name":"PLpgSQL",
-       "type":"programming",
-       "extensions":[
-          ".sql"
+          ".plsql"
        ]
     },
     {
        "name":"POV-Ray SDL",
        "type":"programming",
        "extensions":[
-          ".pov",
-          ".inc"
+          ".pov"
        ]
     },
     {
@@ -2182,9 +1978,7 @@
           ".pas",
           ".dfm",
           ".dpr",
-          ".inc",
-          ".lpr",
-          ".pp"
+          ".lpr"
        ]
     },
     {
@@ -2193,15 +1987,11 @@
        "extensions":[
           ".pl",
           ".al",
-          ".cgi",
-          ".fcgi",
           ".perl",
           ".ph",
           ".plx",
           ".pm",
-          ".pod",
-          ".psgi",
-          ".t"
+          ".psgi"
        ]
     },
     {
@@ -2214,11 +2004,8 @@
           ".p6",
           ".p6l",
           ".p6m",
-          ".pl",
           ".pl6",
-          ".pm",
-          ".pm6",
-          ".t"
+          ".pm6"
        ]
     },
     {
@@ -2226,13 +2013,6 @@
        "type":"data",
        "extensions":[
           ".pkl"
-       ]
-    },
-    {
-       "name":"PicoLisp",
-       "type":"programming",
-       "extensions":[
-          ".l"
        ]
     },
     {
@@ -2299,8 +2079,6 @@
        "name":"Prolog",
        "type":"programming",
        "extensions":[
-          ".pl",
-          ".pro",
           ".prolog",
           ".yap"
        ]
@@ -2323,7 +2101,6 @@
        "name":"Public Key",
        "type":"data",
        "extensions":[
-          ".asc",
           ".pub"
        ]
     },
@@ -2362,8 +2139,6 @@
        "extensions":[
           ".py",
           ".bzl",
-          ".cgi",
-          ".fcgi",
           ".gyp",
           ".lmi",
           ".pyde",
@@ -2477,7 +2252,6 @@
        "type":"programming",
        "extensions":[
           ".reb",
-          ".r",
           ".r2",
           ".r3",
           ".rebol"
@@ -2499,17 +2273,9 @@
        ]
     },
     {
-       "name":"Ren'Py",
-       "type":"programming",
-       "extensions":[
-          ".rpy"
-       ]
-    },
-    {
        "name":"RenderScript",
        "type":"programming",
        "extensions":[
-          ".rs",
           ".rsh"
        ]
     },
@@ -2533,13 +2299,11 @@
        "extensions":[
           ".rb",
           ".builder",
-          ".fcgi",
           ".gemspec",
           ".god",
           ".irbrc",
           ".jbuilder",
           ".mspec",
-          ".pluginspec",
           ".podspec",
           ".rabl",
           ".rake",
@@ -2605,7 +2369,6 @@
           ".sql",
           ".cql",
           ".ddl",
-          ".inc",
           ".prc",
           ".tab",
           ".udf",
@@ -2616,7 +2379,6 @@
        "name":"SQLPL",
        "type":"programming",
        "extensions":[
-          ".sql",
           ".db2"
        ]
     },
@@ -2678,7 +2440,6 @@
        "extensions":[
           ".scm",
           ".sld",
-          ".sls",
           ".sps",
           ".ss"
        ]
@@ -2688,8 +2449,7 @@
        "type":"programming",
        "extensions":[
           ".sci",
-          ".sce",
-          ".tst"
+          ".sce"
        ]
     },
     {
@@ -2708,7 +2468,6 @@
           ".bats",
           ".cgi",
           ".command",
-          ".fcgi",
           ".ksh",
           ".sh.in",
           ".tmux",
@@ -2755,8 +2514,7 @@
        "name":"Smalltalk",
        "type":"programming",
        "extensions":[
-          ".st",
-          ".cs"
+          ".st"
        ]
     },
     {
@@ -2771,7 +2529,6 @@
        "type":"programming",
        "extensions":[
           ".sp",
-          ".inc",
           ".sma"
        ]
     },
@@ -2823,7 +2580,6 @@
        "name":"SuperCollider",
        "type":"programming",
        "extensions":[
-          ".sc",
           ".scd"
        ]
     },
@@ -2900,13 +2656,6 @@
        "type":"markup",
        "extensions":[
           ".tea"
-       ]
-    },
-    {
-       "name":"Terra",
-       "type":"programming",
-       "extensions":[
-          ".t"
        ]
     },
     {
@@ -3055,7 +2804,6 @@
        "extensions":[
           ".vb",
           ".bas",
-          ".cls",
           ".frm",
           ".frx",
           ".vba",
@@ -3136,7 +2884,6 @@
           ".kml",
           ".launch",
           ".mdpolicy",
-          ".mm",
           ".mod",
           ".mxml",
           ".nproj",
@@ -3163,8 +2910,6 @@
           ".tmPreferences",
           ".tmSnippet",
           ".tmTheme",
-          ".ts",
-          ".tsx",
           ".ui",
           ".urdf",
           ".ux",
@@ -3369,9 +3114,8 @@
        "name":"xBase",
        "type":"programming",
        "extensions":[
-          ".prg",
-          ".ch",
-          ".prw"
+           ".prg",
+           ".prw"
        ]
     }
  ]
