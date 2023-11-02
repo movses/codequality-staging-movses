@@ -22,7 +22,7 @@ const path = require('path');
 
 const fileUsageMap = {}
 
-files.forEach(fileName => {
+for (const fileName of files) {
     const { ext } = path.parse(fileName);
     const extension = ext.split('.')[1]
 
@@ -30,7 +30,6 @@ files.forEach(fileName => {
         fileUsageMap[extension] = fileUsageMap[extension] || 0
         ++fileUsageMap[extension]
     }
-
-})
+}
 
 process.stdout.write(JSON.stringify(fileUsageMap, null, 2));
