@@ -15,6 +15,7 @@ from urllib.parse import urlencode
 from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
+    FETCH_DATA_CALLBACK_URL,
     CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
@@ -90,6 +91,10 @@ def post_to_core(data, name, args):
 
     params = args | {"source_path": name}
     url = CALLBACK_URL + "?" + urlencode(params)
+
+    if name == "aikido-data":
+        url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
+
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
@@ -302,6 +307,13 @@ def run_aikido_sast(args, working_dir, valid_files):
     )
     sarif = prepare_results(raw_results, valid_files)
     post_to_core(sarif, "aikido", args)
+
+    data = run(
+        ["node", "/app/sast/fetchData.js", "./"],
+        cwd=working_dir,
+    )
+
+    post_to_core(data, "aikido-data", args)
 
 
 def handler(raw_event_data, context):
