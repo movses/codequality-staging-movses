@@ -19,17 +19,25 @@ const files = listFiles(PROJECT_ROOT);
 log.info(`Loaded ${files.length} files from ${PROJECT_ROOT}`);
 
 const path = require('path');
+const { getProgrammingLanguageNameByExtension } = require('./program-languages/language-extensions')
 
 const fileUsageMap = {}
 
 for (const fileName of files) {
     const { ext } = path.parse(fileName);
-    const extension = ext.split('.')[1]
 
-    if (extension) {
-        fileUsageMap[extension] = fileUsageMap[extension] || 0
-        ++fileUsageMap[extension]
+    if (!extension) {
+        continue
     }
+
+    const programLanguageName = getProgrammingLanguageNameByExtension(ext)
+    
+    if (!programLanguageName) {
+        continue
+    }
+
+    fileUsageMap[programLanguageName] = fileUsageMap[extension] || 0
+    ++fileUsageMap[programLanguageName]
 }
 
 process.stdout.write(JSON.stringify(fileUsageMap, null, 2));
