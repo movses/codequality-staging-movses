@@ -1,6 +1,6 @@
 FROM public.ecr.aws/lambda/python:3.11
 
-# golang
+# golang 
 RUN yum install -y tar gzip git gcc which
 RUN yum install -y go
 
