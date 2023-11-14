@@ -9,16 +9,22 @@ class ProgressTracker:
         # import pusher when needed
         import pusher
 
-        self._pusher_client = pusher.Pusher(
-            app_id=PUSHER_APP_ID,
-            key=PUSHER_APP_KEY,
-            secret=PUSHER_APP_SECRET,
-            cluster="eu",
-        )
+        try:
+            self._pusher_client = pusher.Pusher(
+                app_id=PUSHER_APP_ID,
+                key=PUSHER_APP_KEY,
+                secret=PUSHER_APP_SECRET,
+                cluster="eu",
+            )
+        except:
+            return
 
     def send_failure_event(self, scan_type="sast-scan"):
-        self._pusher_client.trigger(
-            self.channel,
-            scan_type,
-            {"type": "failure", "repositoryId": self.repository_id},
-        )
+        try:    
+            self._pusher_client.trigger(
+                self.channel,
+                scan_type,
+                {"type": "failure", "repositoryId": self.repository_id},
+            )
+        except:
+            return
