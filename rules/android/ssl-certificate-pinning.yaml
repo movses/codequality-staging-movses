@@ -1,0 +1,14 @@
+rules:
+  - id: ssl-certificate-pinning
+    message: Make sure to pin SSL certificate
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - AndroidManifest.xml
+    patterns:
+      - pattern-not: |
+          <application ... android:networkSecurityConfig=...>
