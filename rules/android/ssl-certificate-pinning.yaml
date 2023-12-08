@@ -1,5 +1,5 @@
 rules:
-  - id: ssl-certificate-pinning
+  - id: AIK_android/ssl-certificate-pinning
     message: Make sure to pin SSL certificate
     severity: WARNING
     metadata:
@@ -10,5 +10,13 @@ rules:
       include:
         - AndroidManifest.xml
     patterns:
+      - pattern: |
+          <manifest ...>
+          ...
+          </manifest>
       - pattern-not: |
+          <manifest ...>
+          ...
           <application ... android:networkSecurityConfig=...>
+          ...
+          </manifest>
