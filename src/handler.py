@@ -210,7 +210,7 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
         cwd=working_dir,
     )
     sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
-    post_to_core(sarif, "semgrep-custom", args)
+    post_to_core(sarif, "semgrep-custom-v1", args)
 
 
 def run_checkov(args, working_dir, valid_files):
