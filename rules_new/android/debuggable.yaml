@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_android/debuggable
+    message: CWE-489
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - AndroidManifest.xml
+    patterns:
+      - pattern: |
+          <manifest ...>
+          ...
+          <application ... android:debuggable="true" ...>
+          ...
+          </manifest>
