@@ -1,0 +1,26 @@
+# BAD
+<manifest>
+    <application android:debuggable="true">
+        <activity>
+
+        </activity>
+    </application>
+</manifest>
+
+# GOOD: debuggable defaults to false
+<manifest>
+    <application>
+        <activity>
+
+        </activity>
+    </application>
+</manifest>
+
+# GOOD
+<manifest>
+    <application android:debuggable="false">
+        <activity>
+
+        </activity>
+    </application>
+</manifest>

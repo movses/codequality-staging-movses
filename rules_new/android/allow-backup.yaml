@@ -1,0 +1,22 @@
+rules:
+  - id: AIK_android/allow-backup
+    message: CWE-312
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - AndroidManifest.xml
+    patterns:
+      - pattern: |
+          <manifest ...>
+          ...
+          </manifest>
+      - pattern-not: |
+          <manifest ...>
+          ...
+          <application ... android:allowBackup="false" ...>
+          ...
+          </manifest>

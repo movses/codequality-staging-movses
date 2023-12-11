@@ -1,0 +1,22 @@
+rules:
+  - id: AIK_android/ssl-certificate-pinning
+    message: CWE-295
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - AndroidManifest.xml
+    patterns:
+      - pattern: |
+          <manifest ...>
+          ...
+          </manifest>
+      - pattern-not: |
+          <manifest ...>
+          ...
+          <application ... android:networkSecurityConfig=...>
+          ...
+          </manifest>
