@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_android/debuggable
+  - id: AIK_android_debuggable
     message: CWE-489
     severity: WARNING
     metadata:

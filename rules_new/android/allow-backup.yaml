@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_android/allow-backup
+  - id: AIK_android_allow-backup
     message: CWE-312
     severity: WARNING
     metadata:
