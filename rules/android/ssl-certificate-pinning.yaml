@@ -1,6 +1,6 @@
 rules:
   - id: AIK_android/ssl-certificate-pinning
-    message: Make sure to pin SSL certificate
+    message: CWE-295
     severity: WARNING
     metadata:
       category: security
