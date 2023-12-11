@@ -197,6 +197,22 @@ def run_semgrep_custom(args, working_dir, valid_files):
     post_to_core(sarif, "semgrep-custom", args)
 
 
+def run_semgrep_new_custom(args, working_dir, valid_files):
+    # run semgrep custom rules with latest semgrep engine
+    raw_results = run(
+        [
+            "semgrep",
+            "--sarif",
+            "--config",
+            "/var/lib/rules_new/",
+            ".",
+        ],
+        cwd=working_dir,
+    )
+    sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
+    post_to_core(sarif, "semgrep-custom-v1", args)
+
+
 def run_checkov(args, working_dir, valid_files):
 
     if "checkov" in args.get("self_managed_scanners", []):
@@ -386,6 +402,9 @@ def start_scanns(event):
 
         if "aikido" in scanners:
             run_aikido_sast(event, working_dir, valid_files)
+
+        if "semgrep-custom-v1":
+            run_semgrep_new_custom(event, working_dir, valid_files)
 
         if "default" in scanners:
             LOG.info("running bonus bearer")
