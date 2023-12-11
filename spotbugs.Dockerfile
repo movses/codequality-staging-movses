@@ -32,6 +32,12 @@ RUN pip3 install -r requirements.spotbugs.txt
 RUN chmod -R 777 /root
 RUN ls -l -a /root
 
+# https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
+# Building the runtime interface emulator into an image
+RUN curl -Lo /usr/local/bin/aws-lambda-rie \
+https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
+&& chmod +x /usr/local/bin/aws-lambda-rie 
+
 # Copy function code
 WORKDIR /function
 
