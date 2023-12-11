@@ -38,6 +38,9 @@ RUN curl -Lo /usr/local/bin/aws-lambda-rie \
 https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
 && chmod +x /usr/local/bin/aws-lambda-rie 
 
+# Custom semgrep rules
+COPY rules_new/ /var/lib/rules_new/
+
 # Copy function code
 WORKDIR /function
 
