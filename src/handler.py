@@ -403,7 +403,7 @@ def start_scanns(event):
         if "aikido" in scanners:
             run_aikido_sast(event, working_dir, valid_files)
 
-        if "semgrep-custom-new":
+        if "semgrep-custom-v1":
             run_semgrep_new_custom(event, working_dir, valid_files)
 
         if "default" in scanners:
