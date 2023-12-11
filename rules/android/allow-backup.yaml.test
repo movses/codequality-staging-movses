@@ -1,0 +1,26 @@
+# BAD
+<manifest>
+    <application android:allowBackup="true">
+        <activity>
+
+        </activity>
+    </application>
+</manifest>
+
+# BAD: allowbackup defaults to true
+<manifest>
+    <application>
+        <activity>
+
+        </activity>
+    </application>
+</manifest>
+
+# GOOD
+<manifest>
+    <application android:allowBackup="false">
+        <activity>
+
+        </activity>
+    </application>
+</manifest>
