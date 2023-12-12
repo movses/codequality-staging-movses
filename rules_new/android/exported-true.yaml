@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_android_exported-true
+    message: CWE-926
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - AndroidManifest.xml
+    patterns:
+        - pattern: |
+            <manifest ...>
+            ...
+            </manifest>
+        - pattern: android:exported="true"
