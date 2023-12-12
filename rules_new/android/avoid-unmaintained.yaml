@@ -1,0 +1,27 @@
+rules:
+  - id: AIK_android_avoid-unmaintained
+    message: CWE-1104
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - pom.xml
+    patterns:
+      - pattern-regex: <url>.*bintray\.com.*<\/url>
+      - pattern-either:
+        - pattern: |
+            <repository ...>
+            ...
+            <url>...</url>
+            ...
+            </repository>
+        - pattern: |
+            <pluginRepository ...>
+            ...
+            <url>...</url>
+            ...
+            </pluginRepository>
+        
