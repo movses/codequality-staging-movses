@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- BAD: This password field uses the `text` input type, which allows the input to be saved to the keyboard cache. -->
+    <EditText
+        android:inputType="text"
+        android:id="@+id/password_bad"
+    /> 
+    
+    <!-- BAD -->
+    <EditText
+        android:inputType="text"
+        android:id="@+id/password_bad"
+    /> 
+
+    <!-- BAD -->
+    <EditText
+        android:inputType="text"
+        android:id="@+id/creditcard_bad"
+    /> 
+
+    <!-- GOOD -->
+    <EditText
+        android:inputType="text"
+        android:id="@+id/name"
+    /> 
+
+    <!-- GOOD -->
+    <EditText
+        android:inputType="blib"
+        android:id="@+id/password_bad"
+    /> 
+
+    <!-- GOOD -->
+    <EditText
+        android:inputType="textPassword"
+        android:id="@+id/password_bad"
+    /> 
+
+    <!-- GOOD -->
+    <EditText
+        android:inputType="textPassword"
+        android:id="@+id/password_bad"
+    /> 
+
+    <!-- GOOD -->
+    <EditText
+        android:inputType="nosuggestions"
+        android:id="@+id/password_bad"
+    /> 
+
+    <!-- GOOD -->
+    <EditText
+        android:inputType="textnosuggestions"
+        android:id="@+id/password_bad"
+    /> 
+
+    <!-- GOOD:  assume this is not a password. -->
+    <EditText
+        android:id="@+id/something"
+        android:inputType="textPassword"/>  
+
+    <!-- GOOD -->
+    <EditText
+        android:id="@+id/password_good"
+        android:inputType="textPassword"/> 
+
+</LinearLayout>
