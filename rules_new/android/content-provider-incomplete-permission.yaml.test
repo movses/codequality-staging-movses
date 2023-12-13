@@ -55,7 +55,7 @@
 
 <manifest ... >
     <application ...>
-      <!-- BAD: only 'android:writePermission' is set -->
+      <!-- BAD: no permissions set -->
       <provider
           android:name=".MyContentProvider"
           android:authorities="table"
