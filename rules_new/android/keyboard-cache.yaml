@@ -1,0 +1,22 @@
+rules:
+  - id: AIK_android_keyboard-cache
+    message: CWE-524
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - /res/layout/
+    patterns:
+        - pattern: |
+            <EditText
+              ...
+              android:id="..."
+              ...
+              android:inputType="text"
+              ...
+            >
+        - pattern-regex: android:id="(?i).*(bank|credit|debit|(pass(wd|word|code|phrase))|security).*"
+

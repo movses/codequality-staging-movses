@@ -1,0 +1,30 @@
+<manifest>
+    <application> 
+        <activity android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
+<manifest>
+    <application> 
+        <activity>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
+# matches
+<manifest>
+    <application> 
+        <activity >
+            <intent-filter android:exported="true">
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
