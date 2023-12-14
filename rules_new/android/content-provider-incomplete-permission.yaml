@@ -1,0 +1,21 @@
+rules:
+  - id: AIK_android_content-provider-incomplete-permission
+    message: CWE-926
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - AndroidManifest.xml
+    patterns:
+      - pattern: |
+          <manifest ...>
+          ...
+          </manifest>
+      - pattern: |
+          <provider ...>
+          ...
+          </provider>
+      - pattern-not-regex: (android:writePermission|android:readPermission|android:permission)

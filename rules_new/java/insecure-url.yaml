@@ -1,0 +1,33 @@
+rules:
+  - id: AIK_java_insecure-url
+    message: CWE-829
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - xml
+    paths:
+      include:
+        - pom.xml
+    patterns:
+      - pattern-regex: <url>http://.*<\/url>
+      - pattern-either:
+        - pattern: |
+            <repository ...>
+            ...
+            <url>...</url>
+            ...
+            </repository>
+        - pattern: |
+            <pluginRepository ...>
+            ...
+            <url>...</url>
+            ...
+            </pluginRepository>
+        - pattern: |
+            <snapshotRepository ...>
+            ...
+            <url>...</url>
+            ...
+            </snapshotRepository>
+        
