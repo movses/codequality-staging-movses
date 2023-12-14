@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_android_insecure-url
+  - id: AIK_java_insecure-url
     message: CWE-829
     severity: WARNING
     metadata:

@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_android_avoid-unmaintained
+  - id: AIK_java_avoid-unmaintained
     message: CWE-1104
     severity: WARNING
     metadata:
