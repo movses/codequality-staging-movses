@@ -2,22 +2,6 @@
 rules:
   - id: AIK_ts_node_timing_attack
     patterns:
-      - pattern-not: if ($Z == null) { ... };
-      - pattern-not: if ($Z === null) { ... };
-      - pattern-not: if ($Z != null) { ... };
-      - pattern-not: if ($Z !== null) { ... };
-      - pattern-not: if ($Q != undefined) { ... };
-      - pattern-not: if ($Q !== undefined) { ... };
-      - pattern-not: if ($Q == undefined) { ... };
-      - pattern-not: if ($Q === undefined) { ... };
-      - pattern-not: return $Y == null;
-      - pattern-not: return $Y === null;
-      - pattern-not: return $Y != null;
-      - pattern-not: return $Y !== null;
-      - pattern-not: return $Y == undefined;
-      - pattern-not: return $Y === undefined;
-      - pattern-not: return $Y != undefined;
-      - pattern-not: return $Y !== undefined;
       - pattern-either:
           - pattern: |
               if (password == $X) {
@@ -483,6 +467,9 @@ rules:
               return $X != api;
           - pattern: |
               return api != $X;
+      - metavariable-regex: # regexp to exclude next strings
+          metavariable: $X
+          regex: (?!.*null)(?!.*undefined)(?!.*'')(?!.*"")
     message: >-
       String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks.
       More info: https://snyk.io/blog/node-js-timing-attack-ccc-ctf/
