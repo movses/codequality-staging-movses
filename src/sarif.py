@@ -149,7 +149,7 @@ def clean_rules(sarif):
 
 
 AIKIDO_PREFIX = "AIK_"
-
+USER_RULES_PREFIX = "USER_RULES"
 
 def clean_up_rule_id(sarif):
     """Remove prefix from AIK_* rules."""
@@ -159,6 +159,9 @@ def clean_up_rule_id(sarif):
             if AIKIDO_PREFIX in rule_id:
                 # remove everything before prefix
                 result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
+            if USER_RULES_PREFIX in rule_id:
+                # remove everything before prefix
+                result["ruleId"] = rule_id[rule_id.find(USER_RULES_PREFIX) :]
 
     return sarif
 
