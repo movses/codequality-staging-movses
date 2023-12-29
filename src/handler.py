@@ -223,8 +223,6 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules):
 
         raw_results = run(
             [
-                sys.executable,
-                "-m",
                 "semgrep",
                 "--sarif",
                 "--config",
