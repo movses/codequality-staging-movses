@@ -216,8 +216,9 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules):
     # run latest semgrep engine with user defined rules
     with tempfile.TemporaryDirectory("USER_RULES", None, "/tmp") as temp_rules_dir:
         # Write files to temporary folder
-        for idx, rule_yaml in enumerate(rules):
-            f = open(temp_rules_dir + "/rule" + str(idx) + ".yaml", "w")
+        for user_rule_id in rules:
+            rule_yaml = rules[user_rule_id]
+            f = open(temp_rules_dir + "/rule_" + str(user_rule_id) + ".yaml", "w")
             f.write(rule_yaml)
             f.close()
 
@@ -437,7 +438,7 @@ def start_scanns(event):
             run_spotbugs(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
-            run_semgrep_user_defined(event, working_dir, valid_files, event.get('semgrep_rules', []))
+            run_semgrep_user_defined(event, working_dir, valid_files, event.get('semgrep_rules', {}))
 
 
 def clear_tmp_folder():
