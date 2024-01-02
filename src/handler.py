@@ -214,7 +214,7 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules):
     # run latest semgrep engine with user defined rules
-    with tempfile.TemporaryDirectory("USER_RULES", None, "/tmp") as temp_rules_dir:
+    with tempfile.TemporaryDirectory("_USER_RULES", None, "/tmp") as temp_rules_dir:
         # Write files to temporary folder
         for user_rule_id in rules:
             rule_yaml = rules[user_rule_id]
