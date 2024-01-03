@@ -149,7 +149,7 @@ def clean_rules(sarif):
 
 
 AIKIDO_PREFIX = "AIK_"
-USER_RULES_PREFIX = "_USER_RULES"
+USER_RULES_PREFIX = "CUSTOM-RULE-"
 
 def clean_up_rule_id(sarif):
     """Remove prefix from AIK_* rules."""
