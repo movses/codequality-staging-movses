@@ -6,6 +6,8 @@ import tempfile
 import json
 import os
 import shutil
+import base64
+import zlib
 from subprocess import call
 
 
@@ -212,6 +214,34 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
     sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
     post_to_core(sarif, "semgrep-custom-v1", args)
 
+def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
+    # run latest semgrep engine with user defined rules
+    decoded_rules_str = base64.b64decode(rules_str)
+    decompressed_rules_str = zlib.decompress(decoded_rules_str, 32+zlib.MAX_WBITS)
+    rules = json.loads(decompressed_rules_str)
+
+    with tempfile.TemporaryDirectory("_USER_RULES", None, "/tmp") as temp_rules_dir:
+        # Write files to temporary folder
+        for user_rule_id in rules:
+            rule_yaml = rules[user_rule_id]
+            f = open(temp_rules_dir + "/rule_" + str(user_rule_id) + ".yaml", "w")
+            f.write(rule_yaml)
+            f.close()
+
+        raw_results = run(
+            [
+                "semgrep",
+                "--sarif",
+                "--config",
+                temp_rules_dir,
+                ".",
+            ],
+            cwd=working_dir,
+        )
+
+        sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
+        post_to_core(sarif, "semgrep-user", args)
+
 
 def run_checkov(args, working_dir, valid_files):
 
@@ -412,6 +442,9 @@ def start_scanns(event):
 
         if "spotbugs" in scanners:
             run_spotbugs(event, working_dir, valid_files)
+
+        if "semgrep_user_defined" in scanners:
+            run_semgrep_user_defined(event, working_dir, valid_files, event.get('semgrep_rules'))
 
 
 def clear_tmp_folder():
