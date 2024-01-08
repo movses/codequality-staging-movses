@@ -47,6 +47,7 @@ rules:
                         ...
                       }
                   - pattern: (String $INPUT)
+              - patterns:
                   - pattern-inside: |
                       $ANNOT $FUNC (..., HttpServletRequest $INPUT, ...) {
                         ...
