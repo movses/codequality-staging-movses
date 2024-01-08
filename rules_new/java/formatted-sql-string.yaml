@@ -47,6 +47,11 @@ rules:
                         ...
                       }
                   - pattern: (String $INPUT)
+                  - pattern-inside: |
+                      $ANNOT $FUNC (..., HttpServletRequest $INPUT, ...) {
+                        ...
+                      }
+                  - pattern: $INPUT
           - focus-metavariable: $INPUT
         label: INPUT
       - patterns:
