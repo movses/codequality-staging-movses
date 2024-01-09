@@ -26,10 +26,11 @@ def could_be_rendered_helm_chart(file_path):
     return False
 
 
-def extract_snippet(root, location):
+def extract_snippet(root, location, add_lines_above=0):
     """Extract snippet from local file.
 
-    location - dict from SARIF.runs.results.locations"""
+    location - dict from SARIF.runs.results.locations
+    add_lines_above - add number of lines before start_line"""
     physical_location = location.get("physicalLocation", {})
     file_name = physical_location.get("artifactLocation", {}).get("uri")
 
@@ -42,6 +43,7 @@ def extract_snippet(root, location):
         return
 
     try:
+        start_line = int(start_line) - add_lines_above
         full_path = os.path.join(root, file_name)
         return extract_lines(full_path, start_line, end_line)
     except Exception as e:
@@ -62,6 +64,33 @@ def fill_snippets(root, sarif):
                     # skip if there is snippet already
                     continue
                 snippet = extract_snippet(root, location)
+                if not snippet:
+                    # we can't extract snippet
+                    continue
+                # CAUTION: we modify sarif dict inplace
+                location["physicalLocation"]["region"]["snippet"] = snippet
+
+    return sarif
+
+
+SNIPPET_LINES_BEFORE = 7
+ENLARGE_FILE_EXTENSIONS = ["java"]
+
+
+def enlarge_snippets(root, sarif):
+    """Load SARIF file and add more lines to snippet.
+    Only for ENLARGE_FILE_EXTENSIONS file extension."""
+    for run in sarif["runs"]:
+        for result in run["results"]:
+            for location in result["locations"]:
+                physical_location = location.get("physicalLocation", {})
+                file_name = physical_location.get("artifactLocation", {}).get("uri", "")
+                extension = file_name.split(".")[-1]
+                if extension not in ENLARGE_FILE_EXTENSIONS:
+                    # skip if other extension
+                    continue
+
+                snippet = extract_snippet(root, location, SNIPPET_LINES_BEFORE)
                 if not snippet:
                     # we can't extract snippet
                     continue
@@ -150,6 +179,7 @@ def clean_rules(sarif):
 
 AIKIDO_PREFIX = "AIK_"
 USER_RULES_PREFIX = "CUSTOM-RULE-"
+
 
 def clean_up_rule_id(sarif):
     """Remove prefix from AIK_* rules."""
