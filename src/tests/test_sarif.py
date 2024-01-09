@@ -10,6 +10,7 @@ from sarif import (
     trim_snippets,
     assert_valid_file_names,
     BadFileError,
+    enlarge_snippets,
 )
 
 
@@ -227,3 +228,45 @@ SARIF_SAMPLE_NO_LOCATION = {
         }
     ]
 }
+
+
+def test_enlarge_snippets_ignore_files():
+    # if .py file - we do nothing
+    assert enlarge_snippets(TEST_ROOT, SARIF_SAMPLE) == SARIF_SAMPLE
+
+
+def test_enlarge_snippets_java_sample():
+    SARIF_JAVA = {
+        "runs": [
+            {
+                "results": [
+                    {
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": "assets/main.java"},
+                                    "region": {"startLine": 11},
+                                }
+                            }
+                        ],
+                        "message": {"text": "Found something."},
+                        "ruleId": "var.lib.rules.AIK_node_error_send",
+                    }
+                ],
+            }
+        ]
+    }
+
+    sarif = enlarge_snippets(TEST_ROOT, SARIF_JAVA)
+    result = sarif["runs"][0]["results"][0]
+    snippet = result["locations"][0]["physicalLocation"]["region"]["snippet"]
+    assert (
+        snippet.strip() == """// line 4
+
+class HelloWorld {
+
+    public static void main(String[] args) {
+        // line 9
+        // line 10
+        System.out.println("Hello, World!");"""
+    )
