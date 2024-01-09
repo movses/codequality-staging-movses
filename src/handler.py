@@ -24,6 +24,7 @@ from config import (
     SENTRY_TRACES_SAMPLE_RATE,
 )
 from sarif import (
+    enlarge_snippets,
     fill_snippets,
     clean_rules,
     clean_up_rule_id,
@@ -211,7 +212,10 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
         ],
         cwd=working_dir,
     )
-    sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
+    sarif = prepare_results(raw_results, valid_files, filters=[
+        clean_up_rule_id,
+        lambda sarif: enlarge_snippets(working_dir, sarif)
+    ])
     post_to_core(sarif, "semgrep-custom-v1", args)
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
