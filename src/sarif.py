@@ -74,7 +74,9 @@ def fill_snippets(root, sarif):
 
 
 SNIPPET_LINES_BEFORE = 7
+MIN_SNIPPET_LINES = 1
 ENLARGE_FILE_EXTENSIONS = ["java"]
+ENLARGE_RULE_IDS = ["AIK_java_formatted-sql-string"]
 
 
 def enlarge_snippets(root, sarif):
@@ -82,18 +84,29 @@ def enlarge_snippets(root, sarif):
     Only for ENLARGE_FILE_EXTENSIONS file extension."""
     for run in sarif["runs"]:
         for result in run["results"]:
+            if result.get("ruleId") not in ENLARGE_RULE_IDS:
+                # skip if unknown rule id
+                continue
+
             for location in result["locations"]:
                 physical_location = location.get("physicalLocation", {})
+
                 file_name = physical_location.get("artifactLocation", {}).get("uri", "")
                 extension = file_name.split(".")[-1]
                 if extension not in ENLARGE_FILE_EXTENSIONS:
                     # skip if other extension
                     continue
 
+                current_snippet = physical_location.get("region", {}).get("snippet", "")
+                if len(current_snippet.splitlines()) > MIN_SNIPPET_LINES:
+                    # if snippet is longer than 1 line
+                    continue
+
                 snippet = extract_snippet(root, location, SNIPPET_LINES_BEFORE)
                 if not snippet:
                     # we can't extract snippet
                     continue
+
                 # CAUTION: we modify sarif dict inplace
                 location["physicalLocation"]["region"]["snippet"] = snippet
 

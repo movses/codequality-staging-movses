@@ -235,7 +235,7 @@ def test_enlarge_snippets_ignore_files():
     assert enlarge_snippets(TEST_ROOT, SARIF_SAMPLE) == SARIF_SAMPLE
 
 
-def test_enlarge_snippets_java_sample():
+def test_enlarge_snippets_ignore_rules():
     SARIF_JAVA = {
         "runs": [
             {
@@ -256,12 +256,37 @@ def test_enlarge_snippets_java_sample():
             }
         ]
     }
+    assert enlarge_snippets(TEST_ROOT, SARIF_JAVA) == SARIF_JAVA
+
+
+def test_enlarge_snippets_java_sample():
+    SARIF_JAVA = {
+        "runs": [
+            {
+                "results": [
+                    {
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": "assets/main.java"},
+                                    "region": {"startLine": 11},
+                                }
+                            }
+                        ],
+                        "message": {"text": "Found something."},
+                        "ruleId": "AIK_java_formatted-sql-string",
+                    }
+                ],
+            }
+        ]
+    }
 
     sarif = enlarge_snippets(TEST_ROOT, SARIF_JAVA)
     result = sarif["runs"][0]["results"][0]
     snippet = result["locations"][0]["physicalLocation"]["region"]["snippet"]
     assert (
-        snippet.strip() == """// line 4
+        snippet.strip()
+        == """// line 4
 
 class HelloWorld {
 
