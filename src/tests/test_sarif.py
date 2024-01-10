@@ -259,6 +259,34 @@ def test_enlarge_snippets_ignore_rules():
     assert enlarge_snippets(TEST_ROOT, SARIF_JAVA) == SARIF_JAVA
 
 
+def test_enlarge_snippets_ignore_existing():
+    SARIF_JAVA = {
+        "runs": [
+            {
+                "results": [
+                    {
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": "assets/main.java"},
+                                    "region": {
+                                        "startLine": 1,
+                                        "endLine": 6,
+                                        "snippet": {"text": "line1\n line2"},
+                                    },
+                                }
+                            }
+                        ],
+                        "message": {"text": "Found something."},
+                        "ruleId": "AIK_java_formatted-sql-string",
+                    }
+                ],
+            }
+        ]
+    }
+    assert enlarge_snippets(TEST_ROOT, SARIF_JAVA) == SARIF_JAVA
+
+
 def test_enlarge_snippets_java_sample():
     SARIF_JAVA = {
         "runs": [
