@@ -97,7 +97,11 @@ def enlarge_snippets(root, sarif):
                     # skip if other extension
                     continue
 
-                current_snippet = physical_location.get("region", {}).get("snippet", "")
+                current_snippet = (
+                    physical_location.get("region", {})
+                    .get("snippet", {})
+                    .get("text", "")
+                )
                 if len(current_snippet.splitlines()) > MIN_SNIPPET_LINES:
                     # if snippet is longer than 1 line
                     continue
