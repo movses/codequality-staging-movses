@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_java_formatted-sql-string
+  - id: AIK_java_formatted-sql-string-legacy
     metadata:
       cwe:
         - "CWE-89: Improper Neutralization of Special Elements used in an SQL
