@@ -1,6 +1,7 @@
 rules:
   - id: AIK_csharp-path-traversal-generic
     severity: ERROR
+    message:  more generic path traversal attack
     metadata:
       likelihood: MEDIUM
       impact: HIGH
