@@ -1,0 +1,51 @@
+rules:
+  - id: AIK_csharp-path-traversal-generic
+    severity: ERROR
+    metadata:
+      likelihood: MEDIUM
+      impact: HIGH
+      confidence: LOW
+      category: security
+      subcategory:
+        - audit
+      cwe:
+        - "CWE-22: Improper Limitation of a Pathname to a Restricted Directory
+          ('Path Traversal')"
+      cwe2020-top25: true
+      cwe2021-top25: true
+      cwe2022-top25: true
+      functional-categories:
+        - file::sink::file-access::file
+        - net::source::remote-procedure-call::gRPC
+      owasp:
+        - A05:2017 - Broken Access Control
+        - A01:2021 - Broken Access Control
+      references:
+        - https://owasp.org/Top10/A01_2021-Broken_Access_Control
+        - https://owasp.org/www-community/attacks/Path_Traversal
+        - https://portswigger.net/web-security/file-path-traversal
+      technology:
+        - .NET
+        - csharp
+        - dotnet
+        - file
+        - grpc
+      license: Copyright 2023 Semgrep, Inc.
+      vulnerability_class:
+        - Path Traversal
+    languages:
+      - csharp
+    patterns:
+          - focus-metavariable: $PATH
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: File.$METHOD($PATH,...)
+                      - pattern: FileLog.$METHOD($PATH,...)
+                      - pattern: System.IO.File.$METHOD($PATH,...)
+                  - pattern-not: File.$METHOD("...",...)
+                  - pattern-not: FileLog.$METHOD("...",...)
+                  - pattern-not: File.$METHOD("...",...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?i)^(read|write|open|create)
