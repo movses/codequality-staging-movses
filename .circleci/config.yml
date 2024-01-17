@@ -11,6 +11,7 @@ aliases:
 
 orbs:
     aws-cli: circleci/aws-cli@3.1.3
+    python: circleci/python@2.0.3
 
 jobs:
     # shallow clone for speed
@@ -30,6 +31,23 @@ jobs:
                   key: sourcecode-{{ .Revision }}
                   paths:
                       - .
+    test:
+        docker:
+            - image: cimg/python:3.11
+        steps:
+            - *restore_source
+            # lint code
+            - run: pip install flake8
+            - run: flake8 src/
+            
+            # - python/install-packages:
+            #     pkg-manager: pip
+            # - run: pytest src/
+            #     name: Lint code
+            #     command: pytest
+            # - run: flake8
+            #     name: Run tests
+            #     command: 
     deploy_staging:
         docker: *base_image
         resource_class: small
@@ -77,6 +95,9 @@ workflows:
     default_pipeline:
         jobs:
             - checkout_code
+            - test:
+                requires:
+                    - checkout_code
             # ONLY DEPLOY TO STAGING ON `staging` branch
             ############################################
             - deploy_staging:
