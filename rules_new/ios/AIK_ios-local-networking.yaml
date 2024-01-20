@@ -1,0 +1,32 @@
+rules:
+  - id: AIK_ios-local-networking
+    message: Local networking allowed
+    severity: WARNING
+    metadata:
+      likelihood: LOW
+      impact: LOW
+      confidence: HIGH
+      cwe: "CWE-272: Least Privilege Violation"
+      technology:
+        - ios
+        - macos
+      license: MIT
+    languages:
+      - xml
+    options:
+      symbolic_propagation: true
+    paths:
+      include:
+        - Info.plist
+    patterns:
+      - pattern: |
+          <dict>
+          ...
+          <key>$KEY</key>
+          <true/>
+          ...
+          </dict>
+      - metavariable-comparison:
+          metavariable: $KEY
+          comparison: str($KEY) == "NSAllowsLocalNetworking"
+      - focus-metavariable: $KEY

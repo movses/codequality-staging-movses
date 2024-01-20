@@ -1,0 +1,32 @@
+rules:
+  - id: AIK_ios-arbitrary-loads
+    message: File loads over http allowed
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: HIGH
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      technology:
+        - ios
+        - macos
+      license: MIT
+    languages:
+      - xml
+    options:
+      symbolic_propagation: true
+    paths:
+      include:
+        - Info.plist
+    patterns:
+      - pattern: |
+          <dict>
+          ...
+          <key>$KEY</key>
+          <true/>
+          ...
+          </dict>
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: ^(NSAllowsArbitraryLoads|NSTemporaryExceptionAllowsInsecureHTTPLoads)$
+      - focus-metavariable: $KEY
