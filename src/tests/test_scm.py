@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 from scm import ZipFolder, non_binary_or_big
 from zipfile import ZipInfo
@@ -34,3 +35,19 @@ def test_non_binary_or_big():
 
     # some usual file
     assert non_binary_or_big(ZipInfo(filename="code.js")) is True
+
+
+def test_rename_on_extract():
+    file_name = TEST_ROOT + "/assets/plist_in_src_folder.zip"
+    zip_folder = ZipFolder(open(file_name, "rb"))
+    pathes = zip_folder.file_pathes()
+
+    assert str(pathes[0]) == "main.java"
+    assert str(pathes[1]) == "src/main.plist"
+
+    temp_folder = tempfile.mkdtemp()
+    zip_folder.extract_all_to(temp_folder)
+
+    # check if plist file is renamed to plist.xml
+    assert not os.path.isfile(temp_folder + "/src/main.plist")
+    assert os.path.isfile(temp_folder + "/src/main.plist.xml")

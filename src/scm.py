@@ -134,6 +134,14 @@ def non_binary_or_big(zip_info):
     return True
 
 
+def rename_if_needed(filename):
+    """Rename file if needed."""
+    if filename.endswith(".plist"):
+        return filename + ".xml"
+
+    return filename
+
+
 class ZipFolder:
     def __init__(self, input_file):
         self.zip_file = ZipFile(input_file)
@@ -167,8 +175,9 @@ class ZipFolder:
 
     def extract_all_to(self, path):
         """Extract zip to a specific path."""
-        for file in filter(non_binary_or_big, self.zip_file.infolist()):
-            self.zip_file.extract(file, path)
+        for zip_info in filter(non_binary_or_big, self.zip_file.infolist()):
+            zip_info.filename = rename_if_needed(zip_info.filename)
+            self.zip_file.extract(zip_info, path)
 
 
 def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
