@@ -1,0 +1,53 @@
+rules:
+  - id: AIK_ios-ATS-CA-pins
+    message: CA pinning missing
+    severity: WARNING
+    metadata:
+      likelihood: LOW
+      impact: LOW
+      confidence: HIGH
+      cwe: "CWE-272: Least Privilege Violation"
+      technology:
+        - ios
+        - macos
+      license: MIT
+    languages:
+      - xml
+    options:
+      symbolic_propagation: true
+    paths:
+      include:
+        - Info.plist
+    patterns:
+      - pattern: |
+          <plist ...>
+          <dict>
+          ...
+          <key>NSAppTransportSecurity</key>
+          <dict>
+          ...
+          <key>NSPinnedDomains</key>
+            <dict>
+              <key>...</key>
+              <dict>
+              ...
+              <key>$ENTITYTYPE</key>
+              <array>
+                <dict>
+                ...
+                <key>$HASH</key>
+                ...
+                </dict>
+              </array>
+              </dict>
+            </dict>
+          ...
+          </dict>
+          ...
+          </dict>
+          </plist>
+      - metavariable-comparison:
+          metavariable: $ENTITYTYPE
+          comparison: str($ENTITYTYPE) == "NSPinnedCAIdentities"
+      - focus-metavariable:
+          - $ENTITYTYPE
