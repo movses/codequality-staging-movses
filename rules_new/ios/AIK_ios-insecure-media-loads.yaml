@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_ios-insecure-media-loads
+  - id: ATS_ios-insecure-media-loads
     message: Media over http allowed
     severity: WARNING
     metadata:
@@ -10,14 +10,13 @@ rules:
       technology:
         - ios
         - macos
-      license: MIT
     languages:
       - xml
     options:
       symbolic_propagation: true
     paths:
       include:
-        - Info.plist
+        - Info.plist.xml
     patterns:
       - pattern: |
           <dict>

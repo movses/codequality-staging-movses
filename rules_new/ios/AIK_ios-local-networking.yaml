@@ -17,7 +17,7 @@ rules:
       symbolic_propagation: true
     paths:
       include:
-        - Info.plist
+        - Info.plist.xml
     patterns:
       - pattern: |
           <dict>
