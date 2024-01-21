@@ -1,5 +1,5 @@
 rules:
-  - id: ATS_ios-insecure-media-loads
+  - id: AIK_ios-insecure-media-loads
     message: Media over http allowed
     severity: WARNING
     metadata:

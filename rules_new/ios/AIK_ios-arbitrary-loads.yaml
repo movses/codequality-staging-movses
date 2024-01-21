@@ -1,5 +1,5 @@
 rules:
-  - id: ats_ios-arbitrary-loads
+  - id: AIK_ios-arbitrary-loads
     message: File loads over http allowed
     severity: WARNING
     metadata:
