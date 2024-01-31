@@ -1,0 +1,43 @@
+rules:
+  - id: AIK_ts_sql_injection_template_literal
+    mode: taint
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $CONN.execute( ...)
+              - pattern: $DB.query( ...)
+              - pattern: $DB.fromRaw( ...)
+              - pattern: $DB.whereRaw( ...)
+              - pattern: $DB.raw( ...)
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - patterns:
+              - pattern-inside: function ... ($REQ, $RES) {...}
+              - pattern-either:
+                  - pattern: $REQ.$QUERY
+                  - pattern: $REQ.$BODY.$PARAM
+            - patterns:
+              - pattern-inside: |
+                  function $FUN(..., $INPUT, ...) {
+                    ...
+                  }
+              - pattern-not-inside: |
+                  function ... (..., $INPUT: number,...) {...}
+              - pattern: ($INPUT)
+      - patterns:
+          - pattern-either:
+              - pattern: $X + $INPUT
+              - pattern: $X += $INPUT
+              - pattern: $X = ...+ $INPUT
+              - pattern: $X =  $INPUT +...
+              - pattern: $X= `...$INPUT...`
+        label: CONCAT
+        requires: INPUT
+    pattern-sanitizers:
+      - patterns:
+          - pattern: parseInt(...)
+    message: Possible SQL injection
+    languages:
+      - typescript
+    severity: ERROR

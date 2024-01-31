@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_py_LFI
+    mode: taint
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open( ...)
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - patterns:
+              - pattern-inside: |
+                  def $FUN(..., $INPUT, ...):
+                    ...
+    message: Possible LFI 
+    languages:
+      -  python
+    severity: ERROR
