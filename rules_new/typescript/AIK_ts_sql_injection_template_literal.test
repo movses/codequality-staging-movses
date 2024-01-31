@@ -1,0 +1,67 @@
+function get(res, req) {
+    vuln(res.id);
+    vuln2(res.id);
+    ok1();
+    ok2();
+}
+
+function vuln(id) {
+    const query = `SELECT * from ${id}`;
+    // ruleid: AIK_js_sql_injection_template_literal
+    con.execute(query);
+}
+
+function vuln2(id) {
+    // ruleid: AIK_js_sql_injection_template_literal
+    con.execute(`SELECT * from ${id}`);
+}
+
+function ok1() {
+    const id = 1;
+    const query = `SELECT * from ${id}`;
+    // ok: AIK_js_sql_injection_template_literal
+    con.execute(query);
+}
+function vuln3( id) {
+    
+    var test = "test" + id;
+    let con = null;
+    
+     // ruleid: AIK_js_sql_injection_template_literal
+    con.execute('SELECT * from '+test);
+}
+
+function vuln3_casted( id:number) {
+    
+    var test = "test" + id;
+    let con = null;
+    
+    // ok: AIK_js_sql_injection_template_literal
+    con.execute('SELECT * from '+test);
+}
+
+function vuln_good( id) {
+    
+    var test = "test" + parseInt(id);
+    let con = null;
+    
+    // ok: AIK_js_sql_injection_template_literal
+    con.execute('SELECT * from '+test);
+}
+
+function vuln4( id) {
+    
+    var test = id;
+    test = "test" + "tests";
+    let con = null;
+    
+    // ok: AIK_js_sql_injection_template_literal
+    con.execute('SELECT * from '+test);
+}
+
+function ok2() {
+    const id = 2;
+    const query = `SELECT * from ${id}`;
+    // ok: AIK_js_sql_injection_template_literal
+    con.execute(query);
+}

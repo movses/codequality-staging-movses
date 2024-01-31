@@ -1,0 +1,21 @@
+@app.route('/files/<fname>')
+
+def files(fname):
+
+    with open(f"{fname}", 'r') as f:
+
+        content = f.read()
+
+    return f"{content}"
+
+
+
+def files(fname):
+    
+    klojo = f"{fname}"
+
+    with open( klojo, 'r') as f:
+
+        content = f.read()
+
+    return f"{content}"
