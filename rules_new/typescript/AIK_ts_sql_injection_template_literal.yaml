@@ -9,6 +9,28 @@ rules:
               - pattern: $DB.fromRaw( ...)
               - pattern: $DB.whereRaw( ...)
               - pattern: $DB.raw( ...)
+          - pattern-either:
+              - pattern-inside: |
+                  $MYSQL = require('$IMPORT')
+                  ...
+              - pattern-inside: |
+                  $MYSQL = require('$IMPORT').$FUNC(...)
+                  ...
+              - pattern-inside: |
+                  import $MYSQL from '$IMPORT'
+                  ...
+              - pattern-inside: |
+                  import { ..., $MYSQL, ... } from '$IMPORT'
+                  ...
+              - pattern-inside: |
+                  import $MYSQL,{ ... } from '$IMPORT'
+                  ...
+              - pattern-inside: |
+                  import * as $MYSQL from '$IMPORT'
+                  ...
+          - metavariable-regex:
+              metavariable: $IMPORT
+              regex: ^(mysql|mysql2|sequelize|pg|knex|mssql)
     pattern-sources:
       - patterns:
           - pattern-either:
