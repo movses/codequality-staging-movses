@@ -1,6 +1,10 @@
+
 @app.route('/files/<fname>')
 
 def files(fname):
+
+    file = open("-CRASH.log", "a")
+
 
     with open(f"{fname}", 'r') as f:
 
