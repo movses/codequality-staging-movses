@@ -29,9 +29,12 @@ rules:
               - pattern-inside: |
                   import * as $MYSQL from '$IMPORT'
                   ...
+              - pattern-inside: |
+                  import { ..., $IMPORT, ... } from $MYSQL
+                  ...
           - metavariable-regex:
               metavariable: $IMPORT
-              regex: ^(mysql|mysql2|sequelize|pg|knex|mssql)
+              regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
     pattern-sources:
       - patterns:
           - pattern-either:
