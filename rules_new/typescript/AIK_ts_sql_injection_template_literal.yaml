@@ -48,6 +48,12 @@ rules:
               - pattern-not-inside: |
                   function ... (..., $INPUT: number,...) {...}
               - pattern: ($INPUT)
+            - patterns:
+              - pattern-inside: |
+                  (..., $INPUT, ...) => {
+                    ...
+                  }
+              - pattern: ($INPUT)
       - patterns:
           - pattern-either:
               - pattern: $X + $INPUT
