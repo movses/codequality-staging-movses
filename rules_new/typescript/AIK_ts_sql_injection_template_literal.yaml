@@ -3,22 +3,13 @@ rules:
     mode: taint
     pattern-sinks:
       - patterns:
+          - focus-metavariable: $SQLSTR
           - pattern-either:
-              - pattern: $CONN.execute( ...)
-              - pattern: $DB.query( ...)
-              - pattern: $DB.fromRaw( ...)
-              - pattern: $DB.whereRaw( ...)
-              - pattern: $DB.raw( ...)
-          - pattern-not: $CONN.execute( "...")
-          - pattern-not: $DB.query( "...")
-          - pattern-not: $DB.fromRaw( "...")
-          - pattern-not: $DB.whereRaw( "...")
-          - pattern-not: $DB.raw( "...")
-          - pattern-not-regex: execute\([ \t\r\n\f]*\`[^$]*\`
-          - pattern-not-regex: query\([ \t\r\n\f]*\`[^$]*\`
-          - pattern-not-regex: fromRaw\([ \t\r\n\f]*\`[^$]*\`
-          - pattern-not-regex: whereRaw\([ \t\r\n\f]*\`[^$]*\`
-          - pattern-not-regex: raw\([ \t\r\n\f]*[]\`[^$]*\`
+              - pattern: $CONN.execute($SQLSTR, ...)
+              - pattern: $DB.query($SQLSTR, ...)
+              - pattern: $DB.fromRaw($SQLSTR, ...)
+              - pattern: $DB.whereRaw($SQLSTR, ...)
+              - pattern: $DB.raw($SQLSTR, ...)
           - pattern-either:
               - pattern-inside: |
                   $MYSQL = require('$IMPORT')
