@@ -9,6 +9,16 @@ rules:
               - pattern: $DB.fromRaw( ...)
               - pattern: $DB.whereRaw( ...)
               - pattern: $DB.raw( ...)
+          - pattern-not: $CONN.execute( "...")
+          - pattern-not: $DB.query( "...")
+          - pattern-not: $DB.fromRaw( "...")
+          - pattern-not: $DB.whereRaw( "...")
+          - pattern-not: $DB.raw( "...")
+          - pattern-not-regex: execute\([ \t\r\n\f]*\`[^$]*\`
+          - pattern-not-regex: query\([ \t\r\n\f]*\`[^$]*\`
+          - pattern-not-regex: fromRaw\([ \t\r\n\f]*\`[^$]*\`
+          - pattern-not-regex: whereRaw\([ \t\r\n\f]*\`[^$]*\`
+          - pattern-not-regex: raw\([ \t\r\n\f]*[]\`[^$]*\`
           - pattern-either:
               - pattern-inside: |
                   $MYSQL = require('$IMPORT')
