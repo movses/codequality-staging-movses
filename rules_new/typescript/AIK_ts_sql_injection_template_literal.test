@@ -43,7 +43,7 @@ function vuln3_casted( id:number) {
     var test = "test" + id;
     let con = null;
     
-    // ok: AIK_js_sql_injection_template_literal
+    // AIK_js_sql_injection_template_literal
     con.execute('SELECT * from '+test);
 }
 

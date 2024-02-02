@@ -48,8 +48,6 @@ rules:
                   function $FUN(..., $INPUT, ...) {
                     ...
                   }
-              - pattern-not-inside: |
-                  function ... (..., $INPUT: number,...) {...}
               - pattern: ($INPUT)
             - patterns:
               - pattern-inside: |
