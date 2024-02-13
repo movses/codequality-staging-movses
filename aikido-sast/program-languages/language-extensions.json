@@ -3105,5 +3105,12 @@
            ".prg",
            ".prw"
        ]
+    },
+    {
+       "name":"Solidity",
+       "type":"programming",
+       "extensions":[
+           ".sol"
+       ]
     }
  ]
