@@ -29,8 +29,11 @@ jobs:
         aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
         aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
         aws-region: eu-west-1
-    - name: Sync files to S3 bucket
+    - name: Zip rules
       run: |
-        aws s3 sync rules_new s3://semgrep-rules-selfscanner --delete
+        zip -r all_rules.zip rules rules_new
+    - name: Sync zip to S3 bucket
+      run: |
+        aws s3 sync all_rules.zip s3://semgrep-rules-selfscanner --delete
 
 
