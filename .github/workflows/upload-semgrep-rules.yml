@@ -1,0 +1,36 @@
+# This workflow will upload semgrep rules to S3 to be used by Aikido selfscanner
+
+name: Upload Semgrep rules to S3
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    - name: Setup AWS CLI Staging
+      uses: aws-actions/configure-aws-credentials@v1
+      if: github.ref == 'refs/heads/staging'
+      with:
+        aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_STAGING }}
+        aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_STAGING }}
+        aws-region: eu-west-1
+    - name: Setup AWS CLI Production
+      uses: aws-actions/configure-aws-credentials@v1
+      if: github.ref == 'refs/heads/main'
+      with:
+        aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
+        aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
+        aws-region: eu-west-1
+    - name: Sync files to S3 bucket
+      run: |
+        aws s3 sync rules_new s3://semgrep-rules-selfscanner --delete
+
+
