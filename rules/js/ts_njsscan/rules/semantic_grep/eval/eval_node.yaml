@@ -2,6 +2,17 @@ rules:
   - id: AIK_ts_eval_nodejs
     patterns:
       - pattern-either:
+        - pattern-inside: |
+            import { ...,$IMPORT,... } from 'next/router';
+            ...
+            $REQ = $IMPORT();
+            ...
+        - pattern-inside: |
+            import $IMPORT from 'next/router';
+            ...
+            $REQ = $IMPORT();
+            ...
+        - pattern-inside: function ($REQ, $RES, ...) {...}
         - pattern-inside: function ($REQ, $RES, ...) {...}
         - pattern-inside: function $FUNC($REQ, $RES, ...) {...}
         - pattern-inside: $X = function $FUNC($REQ, $RES, ...) {...}
@@ -61,6 +72,7 @@ rules:
       Side Injection or Remote Code Injection
     languages:
       - typescript
+      - javascript
     severity: ERROR
     metadata:
       owasp-web: a1
