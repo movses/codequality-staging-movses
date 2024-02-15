@@ -71,7 +71,6 @@ rules:
       Side Injection or Remote Code Injection
     languages:
       - typescript
-      - javascript
     severity: ERROR
     metadata:
       owasp-web: a1
