@@ -9,36 +9,22 @@ on:
       - staging
 
 jobs:
-  get-yaml-files-matrix:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v2
-      - id: set-matrix
-        run: echo "::set-output name=matrix::$(ls -R rules/**/*.{yml,yaml} | jq -R -s -c 'split("\n")[:-1]')"
-  reformat-yaml-rules:
-    needs: get-yaml-files-matrix
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        yaml-file: ${{ fromJson(needs.get-yaml-files-matrix.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@v2
-      - name: Replace slashes in rules yamls by valid chars
-        uses: TaiStudio/action-edit-YML@main
-        with:
-          type: 'mutiple'
-          files: ${{ matrix.yaml-file }}
-          elementSTR: "['rules'][0]['id']"
-          replace: "/"
-          replaceFor: "_._"
   build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
+    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer semgrep version
+    # In newer versions / character is no longer allowed, so we need to replace it with some valid chars
+    # We use _._, so we can reparse this to slashes when saving issues by these rules in Aikido core
+    - name: Replace slashes in rules yamls by valid chars
+      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
+      with:
+        directory	: 'rules'
+        attribute: "id"
+        replace: "/"
+        replaceFor: "_._"
     - name: Setup AWS CLI Staging
       uses: aws-actions/configure-aws-credentials@v1
       if: github.ref == 'refs/heads/staging'
