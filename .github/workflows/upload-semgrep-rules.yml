@@ -21,7 +21,7 @@ jobs:
     - name: Replace slashes in rules yamls by valid chars
       uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
       with:
-        directory	: 'rules'
+        directory: 'rules'
         attribute: "id"
         replace: "/"
         replaceFor: "_._"
