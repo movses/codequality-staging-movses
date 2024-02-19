@@ -21,8 +21,8 @@ jobs:
     needs: get-yaml-files-matrix
     runs-on: ubuntu-latest
     strategy:
-    matrix:
-      yaml-file: ${{ fromJson(needs.get-yaml-files-matrix.outputs.matrix) }}
+      matrix:
+        yaml-file: ${{ fromJson(needs.get-yaml-files-matrix.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v2
       - name: Replace slashes in rules yamls by valid chars
