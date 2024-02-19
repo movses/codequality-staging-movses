@@ -5,10 +5,34 @@ name: Upload Semgrep rules to S3
 on:
   push:
     branches:
-      - main
+      - production
       - staging
 
 jobs:
+  get-yaml-files-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v2
+      - id: set-matrix
+        run: echo "::set-output name=matrix::$(ls -R rules/**/*.{yml,yaml} | jq -R -s -c 'split("\n")[:-1]')"
+  reformat-yaml-rules:
+    needs: get-yaml-files-matrix
+    runs-on: ubuntu-latest
+    strategy:
+    matrix:
+      yaml-file: ${{ fromJson(needs.get-yaml-files-matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v2
+      - name: Replace slashes in rules yamls by valid chars
+        uses: TaiStudio/action-edit-YML@main
+        with:
+          type: 'mutiple'
+          files: ${{ matrix.yaml-file }}
+          elementSTR: "['rules'][0]['id']"
+          replace: "/"
+          replaceFor: "_._"
   build:
     runs-on: ubuntu-latest
     steps:
@@ -24,14 +48,14 @@ jobs:
         aws-region: eu-west-1
     - name: Setup AWS CLI Production
       uses: aws-actions/configure-aws-credentials@v1
-      if: github.ref == 'refs/heads/main'
+      if: github.ref == 'refs/heads/production'
       with:
         aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
         aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
         aws-region: eu-west-1
     - name: Zip rules
       run: |
-        zip -r all_rules.zip rules_selfscanner rules_new
+        zip -r all_rules.zip rules rules_new
     - name: Sync zip to S3 bucket
       run: |
         aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
