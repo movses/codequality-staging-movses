@@ -78,6 +78,7 @@ EXTENSIONS_BLACK_LIST = [
     "woff2",
     "eot",
     "csv",
+    "zap"
 ]
 CONTAINS_BLACK_LIST = [
     ".min.js",
