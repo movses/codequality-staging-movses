@@ -249,6 +249,10 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
 
 def run_checkov(args, working_dir, valid_files):
 
+    # if include_iac_scan isset and it's false, we skip checkov
+    if "include_iac_scan" in args and not args["include_iac_scan"]:
+        return
+
     if "checkov" in args.get("self_managed_scanners", []):
         # the user will give their own checkov findings
         # we do not have to do this hsere
