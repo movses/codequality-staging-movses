@@ -6,13 +6,9 @@ module.exports.getProgrammingLanguageUsageMap = function(files) {
     const programmingLanguageUsageMap = {}
 
     for (const fileName of files) {
-        const { ext } = path.parse(fileName);
+        const { ext, base } = path.parse(fileName);
 
-        if (!ext) {
-            continue
-        }
-
-        const programLanguageName = getProgrammingLanguageNameByExtension(ext)
+        const programLanguageName = getProgrammingLanguageNameByExtensionOrFileName(ext, base)
         
         if (!programLanguageName) {
             continue
@@ -25,8 +21,22 @@ module.exports.getProgrammingLanguageUsageMap = function(files) {
     return programmingLanguageUsageMap
 }
 
-function getProgrammingLanguageNameByExtension(ext) {
-    const programmingLanguageInfo = programmingLanguagesInfo.find(info => info.extensions.includes(ext))
+function getProgrammingLanguageNameByExtensionOrFileName(ext, baseFileName) {
+    const programmingLanguageInfo = programmingLanguagesInfo.find(info => {
+        const hasMatchingExtensions = info.extensions.includes(ext)
+        if (hasMatchingExtensions) {
+            return true
+        }
+
+        if (info.filenames) {
+            const hasMatchingFileNames = info.filenames.includes(baseFileName)
+            if (hasMatchingFileNames) {
+                return true
+            }
+        }
+
+        return false
+    })
 
     if (!programmingLanguageInfo) {
         return null
