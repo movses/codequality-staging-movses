@@ -33,7 +33,6 @@ from sarif import (
     BadFileError,
     EMPTY_SARIF,
 )
-from spotbugs import spotbugs_to_sarif
 
 from progress import ProgressTracker
 
@@ -152,34 +151,6 @@ def run_semgrep(args, working_dir, valid_files):
     )
     sarif = prepare_results(raw_results, valid_files)
     post_to_core(sarif, "semgrep", args)
-
-
-def run_bearer(args, working_dir, valid_files):
-    raw_results = run(
-        [
-            "/home/go/bin/bearer",
-            "scan",
-            "--quiet",  # Suppress non-essential messages
-            # ignore default folders
-            "--skip-path",
-            "vendor",
-            "--skip-path",
-            "node_modules",
-            "--format",
-            "json",
-            ".",
-        ],
-        cwd=working_dir,
-    )
-
-    try:
-        json.loads(raw_results)
-        # TODO map bearer json to sarif and apply filters
-    except Exception as e:
-        LOG.exception("Error parsing bearer results as json %s", e)
-        return
-
-    post_to_core(raw_results, "bearer", args)
 
 
 def run_semgrep_custom(args, working_dir, valid_files):
@@ -319,38 +290,6 @@ def run_gosec(args, working_dir, valid_files):
     post_to_core(sarif, "gosec", args)
 
 
-def run_spotbugs(args, working_dir, valid_files):
-    run(
-        [
-            "/analyzer",
-            "run",
-            # do not fail on compilation errors
-            "--fail-never=True",
-            "--mavenLocalRepository=" + working_dir + "/.m2/",
-        ],
-        cwd=working_dir,
-    )
-
-    sarif = {}
-    try:
-        raw_results = open(os.path.join(working_dir, "gl-sast-report.json")).read()
-        results = json.loads(raw_results)
-        LOG.info(
-            "Spotbugs reports %d vulnerabilities",
-            len(results.get("vulnerabilities", [])),
-        )
-
-        sarif = spotbugs_to_sarif(results)
-        sarif = fill_snippets(working_dir, sarif)
-
-        result = json.dumps(sarif)
-    except Exception as e:
-        LOG.exception("Error reading spotbugs results %s", e)
-        return
-
-    post_to_core(result, "spotbugs", args)
-
-
 def run_aikido_sast(args, working_dir, valid_files):
 
     LOG.info("Running aikido sast")
@@ -443,13 +382,6 @@ def start_scanns(event):
 
         if "semgrep-custom-v1"  in scanners:
             run_semgrep_new_custom(event, working_dir, valid_files)
-
-        if "default" in scanners:
-            LOG.info("running bonus bearer")
-            run_bearer(event, working_dir, valid_files)
-
-        if "spotbugs" in scanners:
-            run_spotbugs(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(event, working_dir, valid_files, event.get('semgrep_rules'))

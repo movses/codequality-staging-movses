@@ -28,9 +28,6 @@ RUN gem install brakeman -v 5.4.1
 # Custom semgrep rules
 COPY rules/ /var/lib/rules/
 
-# Bearer v1.9.0
-RUN curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh -s -- -b /home/go/bin v1.16.0
-
 # Node v16x
 # Latest thet supported by Amazon linux
 RUN yum install https://rpm.nodesource.com/pub_16.x/nodistro/repo/nodesource-release-nodistro-1.noarch.rpm -y
