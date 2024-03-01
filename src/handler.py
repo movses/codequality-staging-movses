@@ -33,7 +33,6 @@ from sarif import (
     BadFileError,
     EMPTY_SARIF,
 )
-from spotbugs import spotbugs_to_sarif
 
 from progress import ProgressTracker
 
@@ -291,38 +290,6 @@ def run_gosec(args, working_dir, valid_files):
     post_to_core(sarif, "gosec", args)
 
 
-def run_spotbugs(args, working_dir, valid_files):
-    run(
-        [
-            "/analyzer",
-            "run",
-            # do not fail on compilation errors
-            "--fail-never=True",
-            "--mavenLocalRepository=" + working_dir + "/.m2/",
-        ],
-        cwd=working_dir,
-    )
-
-    sarif = {}
-    try:
-        raw_results = open(os.path.join(working_dir, "gl-sast-report.json")).read()
-        results = json.loads(raw_results)
-        LOG.info(
-            "Spotbugs reports %d vulnerabilities",
-            len(results.get("vulnerabilities", [])),
-        )
-
-        sarif = spotbugs_to_sarif(results)
-        sarif = fill_snippets(working_dir, sarif)
-
-        result = json.dumps(sarif)
-    except Exception as e:
-        LOG.exception("Error reading spotbugs results %s", e)
-        return
-
-    post_to_core(result, "spotbugs", args)
-
-
 def run_aikido_sast(args, working_dir, valid_files):
 
     LOG.info("Running aikido sast")
@@ -415,9 +382,6 @@ def start_scanns(event):
 
         if "semgrep-custom-v1"  in scanners:
             run_semgrep_new_custom(event, working_dir, valid_files)
-
-        if "spotbugs" in scanners:
-            run_spotbugs(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(event, working_dir, valid_files, event.get('semgrep_rules'))
