@@ -144,15 +144,18 @@ def rename_if_needed(filename):
 
 
 class ZipFolder:
-    def __init__(self, input_file):
+    def __init__(self, input_file, scm_type = ""):
         self.zip_file = ZipFile(input_file)
         # find root folder inside zip
-        self.root = self.find_root()
+        self.root = self.find_root( scm_type )
 
-    def find_root(self):
+    def find_root(self, scm_type = "" ):
         """Return top level folder of zip.
 
         In case of azure empty path will be returned."""
+        if scm_type == "azure_devops":
+            return ""
+        
         all_roots = set()
         for file_name in self.zip_file.namelist():
             all_roots.add(Path(file_name).parts[0])
@@ -199,4 +202,4 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     else:
         raise NameError(f"Invalid scmType {scm_type}")
 
-    return ZipFolder(BytesIO(response.read()))
+    return ZipFolder(BytesIO(response.read()), scm_type)
