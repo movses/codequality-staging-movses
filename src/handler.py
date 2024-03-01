@@ -154,34 +154,6 @@ def run_semgrep(args, working_dir, valid_files):
     post_to_core(sarif, "semgrep", args)
 
 
-def run_bearer(args, working_dir, valid_files):
-    raw_results = run(
-        [
-            "/home/go/bin/bearer",
-            "scan",
-            "--quiet",  # Suppress non-essential messages
-            # ignore default folders
-            "--skip-path",
-            "vendor",
-            "--skip-path",
-            "node_modules",
-            "--format",
-            "json",
-            ".",
-        ],
-        cwd=working_dir,
-    )
-
-    try:
-        json.loads(raw_results)
-        # TODO map bearer json to sarif and apply filters
-    except Exception as e:
-        LOG.exception("Error parsing bearer results as json %s", e)
-        return
-
-    post_to_core(raw_results, "bearer", args)
-
-
 def run_semgrep_custom(args, working_dir, valid_files):
     # run semgrep custom rules
     raw_results = run(
@@ -443,10 +415,6 @@ def start_scanns(event):
 
         if "semgrep-custom-v1"  in scanners:
             run_semgrep_new_custom(event, working_dir, valid_files)
-
-        if "default" in scanners:
-            LOG.info("running bonus bearer")
-            run_bearer(event, working_dir, valid_files)
 
         if "spotbugs" in scanners:
             run_spotbugs(event, working_dir, valid_files)
