@@ -357,7 +357,7 @@ def start_scanns(event):
         # check if a single root folder is present inside of the zip
         # if so, we should use this as working dir
         working_dir = temp_extract_dir
-        single_root_folder = zipFolder.find_root( event.get("scm_type") )
+        single_root_folder = zipFolder.find_root( event.get("scm_type"), event.get("scm_repo_uid") )
         if single_root_folder:
             working_dir = os.path.join(working_dir, single_root_folder)
 
