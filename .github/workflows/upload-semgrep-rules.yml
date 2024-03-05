@@ -1,0 +1,54 @@
+# This workflow will upload semgrep rules to S3 to be used by Aikido selfscanner
+
+name: Upload Semgrep rules to S3
+
+on:
+  push:
+    branches:
+      - production
+      - staging
+
+jobs:
+  build:
+    runs-on: S3-deployer
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer semgrep version
+    # In newer versions / character is no longer allowed, so we need to replace it with some valid chars
+    # We use _._, so we can reparse this to slashes when saving issues by these rules in Aikido core
+    - name: Replace slashes in rules yamls by valid chars
+      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
+      with:
+        directory: 'rules'
+        attribute: "id"
+        replace: "/"
+        replaceFor: "_._"
+    - name: Setup AWS CLI Staging
+      uses: aws-actions/configure-aws-credentials@v1
+      if: github.ref == 'refs/heads/staging'
+      with:
+        aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_STAGING }}
+        aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_STAGING }}
+        aws-region: eu-west-1
+    - name: Setup AWS CLI Production
+      uses: aws-actions/configure-aws-credentials@v1
+      if: github.ref == 'refs/heads/production'
+      with:
+        aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
+        aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
+        aws-region: eu-west-1
+    - name: Zip rules
+      run: |
+        zip -r all_rules.zip rules rules_new
+    - name: Sync zip to S3 bucket
+      if: github.ref == 'refs/heads/staging'
+      run: |
+        aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
+    - name: Sync zip to S3 bucket
+      if: github.ref == 'refs/heads/production'
+      run: |
+        aws s3 cp all_rules.zip s3://aikido-semgrep-rules-selfscanner
+
+
