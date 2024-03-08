@@ -18,12 +18,14 @@
             <id>jcenter</id>
             <name>JCenter</name>
             <!-- BAD! Don't use JCenter -->
+            <!-- ruleid:AIK_java_avoid-unmaintained --> 
             <url>https://jcenter.bintray.com</url>
         </repository>
         <snapshotRepository>
             <id>jcenter-snapshots</id>
             <name>JCenter</name>
-            <!-- BAD! Don't use JCenter -->
+            <!-- TODO: BAD! Don't use JCenter -->
+            <!-- todoruleid:AIK_java_avoid-unmaintained --> 
             <url>https://jcenter.bintray.com</url>
         </snapshotRepository>
     </distributionManagement>
@@ -32,6 +34,7 @@
             <id>jcenter</id>
             <name>JCenter</name>
             <!-- BAD! Don't use JCenter -->
+            <!-- ruleid:AIK_java_avoid-unmaintained --> 
             <url>https://jcenter.bintray.com</url>
         </repository>
         <repository>
@@ -45,6 +48,7 @@
             <id>jcenter</id>
             <name>JCenter</name>
             <!-- BAD! Don't use Bintray -->
+            <!-- ruleid:AIK_java_avoid-unmaintained --> 
             <url>https://dl.bintray.com/groovy/maven</url>
         </repository>
     </repositories>
@@ -53,6 +57,7 @@
             <id>jcenter-plugins</id>
             <name>JCenter</name>
             <!-- BAD! Don't use JCenter -->
+            <!-- ruleid:AIK_java_avoid-unmaintained --> 
             <url>https://jcenter.bintray.com</url>
         </pluginRepository>
         <pluginRepository>

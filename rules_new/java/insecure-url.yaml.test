@@ -17,18 +17,19 @@
         <repository>
             <id>insecure-releases</id>
             <name>Insecure Repository Releases</name>
-            <!-- BAD! Use HTTPS -->
+            <!-- ruleid:AIK_java_insecure-url -->
             <url>http://insecure-repository.example</url>
         </repository>
         <repository>
             <id>insecure-releases</id>
             <name>Insecure Repository Releases</name>
+            <!-- ok:AIK_java_insecure-url -->
             <url>https://secure-repository.example</url>
         </repository>
         <snapshotRepository>
             <id>insecure-snapshots</id>
             <name>Insecure Repository Snapshots</name>
-            <!-- BAD! Use HTTPS -->
+            <!-- ruleid:AIK_java_insecure-url -->
             <url>http://insecure-repository.example</url>
         </snapshotRepository>
     </distributionManagement>
@@ -36,7 +37,7 @@
         <repository>
             <id>insecure</id>
             <name>Insecure Repository</name>
-            <!-- BAD! Use HTTPS -->
+            <!-- ruleid:AIK_java_insecure-url -->
             <url>http://insecure-repository.example</url>
         </repository>
     </repositories>
@@ -44,7 +45,7 @@
         <pluginRepository>
             <id>insecure-plugins</id>
             <name>Insecure Repository Releases</name>
-            <!-- BAD! Use HTTPS -->
+            <!-- ruleid:AIK_java_insecure-url -->
             <url>http://insecure-repository.example</url>
         </pluginRepository>
     </pluginRepositories>
