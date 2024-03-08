@@ -6,18 +6,19 @@
     <!-- BAD: This password field uses the `text` input type, which allows the input to be saved to the keyboard cache. -->
     <EditText
         android:inputType="text"
+        <!-- ruleid:AIK_android_keyboard-cache -->
         android:id="@+id/password_bad"
     /> 
     
-    <!-- BAD -->
     <EditText
         android:inputType="text"
+        <!-- ruleid:AIK_android_keyboard-cache -->
         android:id="@+id/password_bad"
     /> 
 
-    <!-- BAD -->
     <EditText
         android:inputType="text"
+        <!-- ruleid:AIK_android_keyboard-cache -->
         android:id="@+id/creditcard_bad"
     /> 
 
