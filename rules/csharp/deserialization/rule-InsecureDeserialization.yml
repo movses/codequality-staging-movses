@@ -22,6 +22,7 @@ rules:
   - pattern-not: "new System.Runtime.Serialization.DataContractSerializer(\"...\")"
   - pattern-not: "new System.Runtime.Serialization.Json.DataContractJsonSerializer(\"...\")"
   - pattern-not: "new System.Xml.Serialization.XmlSerializer(\"...\")"
+  - pattern-not: new System.Xml.Serialization.XmlSerializer(...)
   - pattern-not: "new System.Resources.ResourceReader(\"...\")"
   - pattern-not: "(System.Messaging.XmlMessageFormatter $E).Read(\"...\")"
   - pattern-not: "(System.Messaging.BinaryMessageFormatter $E).Read(\"...\")"
