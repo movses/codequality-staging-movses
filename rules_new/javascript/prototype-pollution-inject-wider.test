@@ -57,10 +57,10 @@ function formDataToJSON(formData) {
 
     if (isLast) {
       if (utils.hasOwnProp(target, name)) {
-        // ruleid: AIK_prototype-pollution-inject
+        // ruleid: AIK_prototype-pollution-inject-wider
         target[name] = [target[name], value];
       } else {
-        // ruleid: AIK_prototype-pollution-inject
+        // ruleid: AIK_prototype-pollution-inject-wider
         target[name] = value;
       }
 
@@ -68,14 +68,14 @@ function formDataToJSON(formData) {
     }
 
     if (!target[name] || !utils.isObject(target[name])) {
-      // ruleid: AIK_prototype-pollution-inject
+      // ruleid: AIK_prototype-pollution-inject-wider
       target[name] = [];
     }
 
     const result = buildPath(path, value, target[name], index);
 
     if (result && utils.isArray(target[name])) {
-      // ruleid: AIK_prototype-pollution-inject
+      // ruleid: AIK_prototype-pollution-inject-wider
       target[name] = arrayToObject(target[name]);
     }
 
@@ -201,20 +201,20 @@ var myObj = {}
 
 app.get('/test1', function(req, res) {
   var prop = req.query.userControlled
-  // ruleid: AIK_prototype-pollution-inject
+  // ruleid: AIK_prototype-pollution-inject-wider
   myObj[prop] = function() {}
   res.send('ok')
 })
 
 app.get('/test2', function(req, res) {
-  // ruleid: AIK_prototype-pollution-inject
+  // ruleid: AIK_prototype-pollution-inject-wider
   myObj[req.body] = foobar()
   res.send('ok')
 })
 
 app.get('/okTest', function(req, res) {
   var prop = "$" + req.query.userControlled
-  // ok: AIK_prototype-pollution-inject
+  // ok: AIK_prototype-pollution-inject-wider
   myObj[prop] = function() {}
   res.send('ok')
 })

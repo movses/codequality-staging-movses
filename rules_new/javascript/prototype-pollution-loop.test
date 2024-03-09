@@ -14,7 +14,7 @@ function test1(name, value) {
       if (!helper.isObject(config[item])) {
         config[item] = {};
       }
-      // ruleid:prototype-pollution-loop
+      // ruleid:AIK_prototype-pollution-loop
       config = config[item];
     }
   });
@@ -37,7 +37,7 @@ function test2(obj, props, value) {
     if (typeof obj[thisProp] == 'undefined') {
       obj[thisProp] = {};
     }
-    // ruleid:prototype-pollution-loop
+    // ruleid:AIK_prototype-pollution-loop
     obj = obj[thisProp];
     if (!obj || typeof obj != 'object') {
       return false;
@@ -52,7 +52,7 @@ function test3(obj, prop, val) {
   const last = segs.pop();
   while (segs.length) {
     const key = segs.shift();
-    // ruleid:prototype-pollution-loop
+    // ruleid:AIK_prototype-pollution-loop
     obj = obj[key] || (obj[key] = {});
   }
   obj[last] = val;
@@ -68,7 +68,7 @@ function okTest1(name) {
 
   const length = name.length;
   name.forEach((item, index) => {
-    // ok:prototype-pollution-loop
+    // ok:AIK_prototype-pollution-loop
     config = config[index];
   });
   return this;
@@ -80,7 +80,7 @@ function okTest2(name) {
 
   const length = name.length;
   for (let i = 0; i < name.length; i++) {
-    // ok:prototype-pollution-loop
+    // ok:AIK_prototype-pollution-loop
     config = config[i];
   }
   return this;
@@ -105,7 +105,7 @@ function test7(name, value) {
       }
        if (id !== 'constructor' && id !== '__proto__') {
    
-          // ok:prototype-pollution-loop
+          // ok:AIK_prototype-pollution-loop
           config = config[item];
        }
     }

@@ -18,10 +18,10 @@
     </application>
 </manifest>
 
-# matches
 <manifest>
     <application> 
         <activity >
+            <!-- ruleid:AIK_android_exported-true -->
             <intent-filter android:exported="true">
                 <action android:name="android.intent.action.VIEW" />
             </intent-filter>

@@ -5,6 +5,9 @@
 rules:
 - id: "AIK_csharp/deserialization/rule-InsecureDeserialization"
   patterns:
+  - pattern-not-inside: |
+      new XmlSerializer(...);
+      ...
   - pattern-not: "$OBJ.Deserialize(\"...\")"
   - pattern-not: "$OBJ.UnsafeDeserialize(\"...\")"
   - pattern-not: "$OBJ.UnsafeDeserializeMethodResponse(\"...\")"

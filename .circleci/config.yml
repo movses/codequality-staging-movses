@@ -30,6 +30,15 @@ jobs:
                   key: sourcecode-{{ .Revision }}
                   paths:
                       - .
+    test:
+        docker:
+            - image: cimg/python:3.11
+        steps:
+            - *restore_source
+            - run: pip install semgrep==1.52.0
+            # validate and test semgrep rules_new/
+            - run: semgrep --validate --config rules_new/
+            - run: semgrep --test rules_new/
     deploy_staging:
         docker: *base_image
         resource_class: small
@@ -77,6 +86,9 @@ workflows:
     default_pipeline:
         jobs:
             - checkout_code
+            - test:
+                  requires:
+                    - checkout_code
             # ONLY DEPLOY TO STAGING ON `staging` branch
             ############################################
             - deploy_staging:
