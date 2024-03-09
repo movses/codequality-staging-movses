@@ -18,7 +18,7 @@ rules:
   - pattern-not: "$OBJ.DeserializeRequest(\"...\")"
   - pattern-not: "$OBJ.ToObject(\"...\")"   
   - pattern-not: "$OBJ.DeserializeResponse(\"...\")"
-  - pattern-not: "JsonSerializer.Deserialize(\"...\")"
+  - pattern-not: JsonSerializer.Deserialize(...)
   - pattern-not: "new System.Runtime.Serialization.DataContractSerializer(\"...\")"
   - pattern-not: "new System.Runtime.Serialization.Json.DataContractJsonSerializer(\"...\")"
   - pattern-not: "new System.Xml.Serialization.XmlSerializer(\"...\")"
