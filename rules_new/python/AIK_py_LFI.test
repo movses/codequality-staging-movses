@@ -5,7 +5,7 @@ def files(fname):
 
     file = open("-CRASH.log", "a")
 
-
+    # ruleid: AIK_py_LFI
     with open(f"{fname}", 'r') as f:
 
         content = f.read()
@@ -17,7 +17,7 @@ def files(fname):
 def files(fname):
     
     klojo = f"{fname}"
-
+    # ruleid: AIK_py_LFI
     with open( klojo, 'r') as f:
 
         content = f.read()

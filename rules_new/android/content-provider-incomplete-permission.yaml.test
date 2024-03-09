@@ -15,6 +15,7 @@
     <application ...>
       <!-- BAD: only 'android:readPermission' is set -->
       <!-- NOTE: we won't detect this as bad atm (because at least one permission is set) -->
+      <!-- todoruleid:AIK_android_content-provider-incomplete-permission -->
       <provider
           android:name=".MyContentProvider"
           android:authorities="table"
@@ -42,6 +43,7 @@
     <application ...>
       <!-- BAD: only 'android:writePermission' is set -->
       <!-- NOTE: we won't detect this as bad atm (because at least one permission is set) -->
+      <!-- todoruleid:AIK_android_content-provider-incomplete-permission -->
       <provider
           android:name=".MyContentProvider"
           android:authorities="table"
@@ -56,6 +58,7 @@
 <manifest ... >
     <application ...>
       <!-- BAD: no permissions set -->
+      <!-- ruleid:AIK_android_content-provider-incomplete-permission -->
       <provider
           android:name=".MyContentProvider"
           android:authorities="table"
