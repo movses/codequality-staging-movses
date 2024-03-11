@@ -79,6 +79,8 @@ rules:
       - patterns:
         - pattern: $COLUMN
         - metavariable-pattern:
+            # check if column is array (exception for where array syntax)
+            # this covered separetelly
             metavariable: $COLUMN
             patterns:
                 - pattern-not: |
