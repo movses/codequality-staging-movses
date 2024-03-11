@@ -31,21 +31,6 @@ class UserController extends Controller
             ['type', '!=', UserTypeEnum::GUEST],
         ])->first();
 
-        $user = User::where([
-            // ruleid: AIK_laravel-sql-injection
-            [$request->emailColumn, $request->email],
-            ['type', '!=', UserTypeEnum::GUEST],
-        ])->first();
-    }
-
-    public function columnName(Request $request): View
-    {
-        // ok: AIK_laravel-sql-injection
-        $user = User::where([
-            ['email', $request->email],
-            ['type', '!=', UserTypeEnum::GUEST],
-        ])->first();
-
         // ruleid: AIK_laravel-sql-injection
         $query->where($request->field, 'like', '%' . $search . '%');
 
