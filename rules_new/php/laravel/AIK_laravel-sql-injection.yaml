@@ -140,11 +140,13 @@ rules:
           - pattern-inside: $MODEL_OR_DB->orWhere($COLUMN, ...)
           - pattern-inside: $MODEL_OR_DB->addSelect($COLUMN)
       - patterns:
-        # Array syntax of where is still vulnerable
+        # Array syntax of where is vulnerable
         - pattern: $COLUMN
         - pattern-either:
           - pattern-inside: |
                 $MODEL_OR_DB->where([..., [$COLUMN, ...], ...])
+          - pattern-inside: |
+                $MODEL_OR_DB->orWhere([..., [$COLUMN, ...], ...])
       - patterns:
         - pattern: $QUERY
         - pattern-inside: DB::unprepared($QUERY)
