@@ -23,6 +23,21 @@ class UserController extends Controller
         $orders = DB::table('orders')->selectRaw($tainted);
     }
 
+    public function columnName(Request $request): View
+    {
+        // ok: AIK_laravel-sql-injection
+        $user = User::where([
+            ['email', $request->email],
+            ['type', '!=', UserTypeEnum::GUEST],
+        ])->first();
+
+        $user = User::where([
+            // ruleid: AIK_laravel-sql-injection
+            [$request->emailColumn, $request->email],
+            ['type', '!=', UserTypeEnum::GUEST],
+        ])->first();
+    }
+
 }
  
 use Closure;
