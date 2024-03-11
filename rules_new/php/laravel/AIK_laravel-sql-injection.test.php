@@ -34,6 +34,13 @@ class UserController extends Controller
         // ruleid: AIK_laravel-sql-injection
         $query->where($request->field, 'like', '%' . $search . '%');
 
+        Integrations::where([
+            // ruleid: AIK_laravel-sql-injection
+            $request->id => $request->id,
+            'user_id' => Auth::id(),
+            'team_id' => Auth::user()->currentTeam->id
+        ])->delete();
+
         $user = User::where([
             // ruleid: AIK_laravel-sql-injection
             [$request->emailColumn, $request->email],

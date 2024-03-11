@@ -147,6 +147,10 @@ rules:
                 $MODEL_OR_DB->where([..., [$COLUMN, ...], ...])
           - pattern-inside: |
                 $MODEL_OR_DB->orWhere([..., [$COLUMN, ...], ...])
+          - pattern-inside: |
+                $MODEL_OR_DB->where([..., $COLUMN => $VALUE, ...])
+          - pattern-inside: |
+                $MODEL_OR_DB->orWhere([..., $COLUMN => $VALUE, ...])
       - patterns:
         - pattern: $QUERY
         - pattern-inside: DB::unprepared($QUERY)
