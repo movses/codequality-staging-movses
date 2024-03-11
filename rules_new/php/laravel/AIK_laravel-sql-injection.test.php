@@ -47,6 +47,29 @@ class UserController extends Controller
             ['type', '!=', UserTypeEnum::GUEST],
         ])->first();
     }
+
+    public function falsesRegression($tainted): View
+    {
+        $translation = Translation::where([
+              ['translation_key', '=', 'helpcenter.entry.content.' . $tainted],
+              ['language_id', '=', $tainted->id],
+              ['type', '=', 'helpcenter'],
+        ])->first();
+
+        $attachments = Upload::orderBy('created_at','DESC')->where([
+            ['path', '=', $tainted]])->first();
+
+        $deviceinput = DeviceInput::where([
+            ['device_id', $tainted],
+            ['topic', $tainted],
+        ])->first();
+
+        $instance = NotificationInstance::where([
+            ['notification_channel_id', 3],
+            ['identifier', $identifier],
+            ['user_id', $id],
+        ])->first();
+    }
 }
  
 use Closure;
