@@ -70,6 +70,20 @@ class UserController extends Controller
             ['user_id', $id],
         ])->first();
     }
+
+    public function truesRegression($tainted): View
+    {
+        // ruleid: AIK_laravel-sql-injection
+        $entities = $class::where($tainted->statusName, $tainted->statusCode)->get();
+
+        // ruleid: AIK_laravel-sql-injection
+        $tags = $tags->orderByRaw($tainted . ' ' . $tainted)->paginate($tainted);
+
+        // ruleid: AIK_laravel-sql-injection
+        $suggestions = sCode::whereIn('code', $tainted)->orderByRaw($tainted)->get();
+    }
+
+    
 }
  
 use Closure;
