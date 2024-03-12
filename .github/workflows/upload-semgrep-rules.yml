@@ -25,6 +25,14 @@ jobs:
         attribute: "id"
         replace: "/"
         replaceFor: "_._"
+    - name: Remove any non-rules files
+      run: |
+          mkdir rules_for_zip
+          find rules_new -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+          find rules -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+    - name: cd into rules directory
+      run: |
+        cd rules_for_zip
     - name: Setup AWS CLI Staging
       uses: aws-actions/configure-aws-credentials@v1
       if: github.ref == 'refs/heads/staging'
