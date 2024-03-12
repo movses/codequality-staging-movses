@@ -33,6 +33,9 @@ jobs:
     - name: cd into rules directory
       run: |
         cd rules_for_zip
+    - name: ls
+      run: |
+        ls -R
     - name: Setup AWS CLI Staging
       uses: aws-actions/configure-aws-credentials@v1
       if: github.ref == 'refs/heads/staging'
