@@ -78,6 +78,13 @@ rules:
           - pattern-inside: DB::table(...)->count($COLUMNS)
       - patterns:
         - pattern: $COLUMN
+        - metavariable-pattern:
+            # check if column is array (exception for where array syntax)
+            # this covered separetelly
+            metavariable: $COLUMN
+            patterns:
+                - pattern-not: |
+                     [ ... ]
         - pattern-either:
           - pattern-inside: $MODEL_OR_DB->whereIn($COLUMN, ...)
           - pattern-inside: $MODEL_OR_DB->orWhereIn($COLUMN, ...)
@@ -114,8 +121,9 @@ rules:
           - pattern-inside: $MODEL_OR_DB->having($COLUMN, ...)
           - pattern-inside: $MODEL_OR_DB->orHaving($COLUMN, ...)
           - pattern-inside: $MODEL_OR_DB->havingBetween($COLUMN, ...)
-          - pattern-inside: $MODEL_OR_DB->orderBy($COLUMN, ...)
-          - pattern-inside: $MODEL_OR_DB->orderByDesc($COLUMN)
+          # ORDER BY user input is injection, but technically unexploitable
+          # - pattern-inside: $MODEL_OR_DB->orderBy($COLUMN, ...)
+          # - pattern-inside: $MODEL_OR_DB->orderByDesc($COLUMN)
           - pattern-inside: DB::table(...)->latest($COLUMN)
           - pattern-inside: DB::table(...)->oldest($COLUMN)
           - pattern-inside: $MODEL_OR_DB->forPageBeforeId($PERPAGE, $LASTID, $COLUMN)
@@ -133,6 +141,18 @@ rules:
           - pattern-inside: $MODEL_OR_DB->where($COLUMN, ...)
           - pattern-inside: $MODEL_OR_DB->orWhere($COLUMN, ...)
           - pattern-inside: $MODEL_OR_DB->addSelect($COLUMN)
+      - patterns:
+        # Array syntax of where is vulnerable
+        - pattern: $COLUMN
+        - pattern-either:
+          - pattern-inside: |
+                $MODEL_OR_DB->where([..., [$COLUMN, ...], ...])
+          - pattern-inside: |
+                $MODEL_OR_DB->orWhere([..., [$COLUMN, ...], ...])
+          - pattern-inside: |
+                $MODEL_OR_DB->where([..., $COLUMN => $VALUE, ...])
+          - pattern-inside: |
+                $MODEL_OR_DB->orWhere([..., $COLUMN => $VALUE, ...])
       - patterns:
         - pattern: $QUERY
         - pattern-inside: DB::unprepared($QUERY)
