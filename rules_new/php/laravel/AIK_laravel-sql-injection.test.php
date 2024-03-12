@@ -69,6 +69,10 @@ class UserController extends Controller
             ['identifier', $identifier],
             ['user_id', $id],
         ])->first();
+
+        $q->join('users', 'recordtype_user.user_id', 'users.id')
+            ->where('location', '=', $tainted->locationName)
+            ->orWhereNull('location');
     }
 
     public function truesRegression($tainted): View

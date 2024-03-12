@@ -61,7 +61,7 @@ rules:
         - pattern: $COLUMNS
         - pattern-either:
           - pattern-inside: $MODEL_OR_DB->whereNull($COLUMNS, ...)
-          - pattern-inside: $MODEL_OR_DB->orWhereNull($COLUMN)
+          - pattern-inside: $MODEL_OR_DB->orWhereNull($COLUMNS)
           - pattern-inside: $MODEL_OR_DB->whereNotNull($COLUMNS, ...)
           - pattern-inside: $MODEL_OR_DB->whereRowValues($COLUMNS, ...)
           - pattern-inside: $MODEL_OR_DB->orWhereRowValues($COLUMNS, ...)
