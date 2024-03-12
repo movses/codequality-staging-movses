@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: S3-deployer
     steps:
     - uses: actions/checkout@v3
       with:
@@ -51,7 +51,12 @@ jobs:
       run: |
         zip -r all_rules.zip rules rules_new
     - name: Sync zip to S3 bucket
+      if: github.ref == 'refs/heads/staging'
       run: |
         aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
+    - name: Sync zip to S3 bucket
+      if: github.ref == 'refs/heads/production'
+      run: |
+        aws s3 cp all_rules.zip s3://aikido-semgrep-rules-selfscanner
 
 
