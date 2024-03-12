@@ -23,6 +23,67 @@ class UserController extends Controller
         $orders = DB::table('orders')->selectRaw($tainted);
     }
 
+    public function columnName(Request $request): View
+    {
+        // ok: AIK_laravel-sql-injection
+        $user = User::where([
+            ['email', $request->email],
+            ['type', '!=', UserTypeEnum::GUEST],
+        ])->first();
+
+        // ruleid: AIK_laravel-sql-injection
+        $query->where($request->field, 'like', '%' . $search . '%');
+
+        Integrations::where([
+            // ruleid: AIK_laravel-sql-injection
+            $request->id => $request->id,
+            'user_id' => Auth::id(),
+            'team_id' => Auth::user()->currentTeam->id
+        ])->delete();
+
+        $user = User::where([
+            // ruleid: AIK_laravel-sql-injection
+            [$request->emailColumn, $request->email],
+            ['type', '!=', UserTypeEnum::GUEST],
+        ])->first();
+    }
+
+    public function falsesRegression($tainted): View
+    {
+        $translation = Translation::where([
+              ['translation_key', '=', 'helpcenter.entry.content.' . $tainted],
+              ['language_id', '=', $tainted->id],
+              ['type', '=', 'helpcenter'],
+        ])->first();
+
+        $attachments = Upload::orderBy('created_at','DESC')->where([
+            ['path', '=', $tainted]])->first();
+
+        $deviceinput = DeviceInput::where([
+            ['device_id', $tainted],
+            ['topic', $tainted],
+        ])->first();
+
+        $instance = NotificationInstance::where([
+            ['notification_channel_id', 3],
+            ['identifier', $identifier],
+            ['user_id', $id],
+        ])->first();
+    }
+
+    public function truesRegression($tainted): View
+    {
+        // ruleid: AIK_laravel-sql-injection
+        $entities = $class::where($tainted->statusName, $tainted->statusCode)->get();
+
+        // ruleid: AIK_laravel-sql-injection
+        $tags = $tags->orderByRaw($tainted . ' ' . $tainted)->paginate($tainted);
+
+        // ruleid: AIK_laravel-sql-injection
+        $suggestions = sCode::whereIn('code', $tainted)->orderByRaw($tainted)->get();
+    }
+
+    
 }
  
 use Closure;
