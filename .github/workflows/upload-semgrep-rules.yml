@@ -25,6 +25,11 @@ jobs:
         attribute: "id"
         replace: "/"
         replaceFor: "_._"
+    - name: Remove any non-rules files
+      run: |
+          mkdir rules_for_zip
+          find rules_new -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+          find rules -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
     - name: Setup AWS CLI Staging
       uses: aws-actions/configure-aws-credentials@v1
       if: github.ref == 'refs/heads/staging'
@@ -41,14 +46,17 @@ jobs:
         aws-region: eu-west-1
     - name: Zip rules
       run: |
+        cd rules_for_zip
         zip -r all_rules.zip rules rules_new
     - name: Sync zip to S3 bucket
       if: github.ref == 'refs/heads/staging'
       run: |
+        cd rules_for_zip
         aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
     - name: Sync zip to S3 bucket
       if: github.ref == 'refs/heads/production'
       run: |
+        cd rules_for_zip
         aws s3 cp all_rules.zip s3://aikido-semgrep-rules-selfscanner
 
 
