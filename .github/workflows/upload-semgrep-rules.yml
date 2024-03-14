@@ -18,10 +18,18 @@ jobs:
     # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer semgrep version
     # In newer versions / character is no longer allowed, so we need to replace it with some valid chars
     # We use _._, so we can reparse this to slashes when saving issues by these rules in Aikido core
+    # It also strips out comments
     - name: Replace slashes in rules yamls by valid chars
       uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
       with:
         directory: 'rules'
+        attribute: "id"
+        replace: "/"
+        replaceFor: "_._"
+    - name: Replace slashes in rules yamls by valid chars
+      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
+      with:
+        directory: 'rules_new'
         attribute: "id"
         replace: "/"
         replaceFor: "_._"
