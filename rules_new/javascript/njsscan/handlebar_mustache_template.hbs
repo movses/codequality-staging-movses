@@ -1,0 +1,47 @@
+<!-- ok: AIK_handlebar_mustache_template -->
+{{{include 'html/partials/some-partial.html'}}}
+
+<script id="template-header" type="x-tmpl-mustache">
+    <div class="jumbotron text-center">
+        <!-- ruleid: AIK_handlebar_mustache_template -->
+        <h1 class="display-4">Oi, meu nome é {{{autor.nome}}} {{autor.sobrenome}}!</h1>
+        <p class="lead">Isso é apenas uma demonstração de como utilizar o Mustache.JS</p>
+    </div>
+</script>
+
+<script id="template-cards" type="x-tmpl-mustache">
+    <div class="text-center">
+        <!-- ok: AIK_handlebar_mustache_template -->
+        <h2>Apresentando o time da <b>{{time.nome}}</b></h2>
+        <!-- ruleid: AIK_handlebar_mustache_template -->
+        <h6>Predio {{{time.predio}}}</h6>
+    </div>
+    {{#time}}
+    <div class="container" style="margin-top: 30px;">
+        <div class="row">
+            {{#squads}}
+            <div class="col-sm-6">
+                <div class="card">
+                    <div class="card-header text-center">
+                        <!-- ruleid: AIK_handlebar_mustache_template -->
+                        <b>{{&nome}}</b>
+                        <!-- ok: AIK_handlebar_mustache_template -->
+                        <b>{{ "A&nbsp;"*100 }}</b>
+                    </div>
+                    <div class="card-body">
+                        <!-- ok: AIK_handlebar_mustache_template -->
+                        {{! Partial de tabela de membros do Squad }}
+                        {{> template-table}}
+                    </div>
+                </div>
+            </div>
+            {{/squads}}
+        </div>
+    </div>
+    {{/time}}
+</script>
+
+<!-- ok: AIK_handlebar_mustache_template -->
+<custom-element color="{{ form.controls.name.invalid && form.controls.name.touched ? 'red': 'green' }}"></custom-element>
+
+</html>
