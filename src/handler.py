@@ -104,10 +104,11 @@ def post_to_core(data, name, args):
         response = urlopen(request).read()
         LOG.info("Core response %s", response)
 
-        response = urlopen(
-            Request(TRIGGER_PROCESSING_URL, data=response, headers=headers), timeout=1
-        ).read()
-        LOG.info("Trigger processing %s", response)
+        if not name == "aikido-data":
+            response = urlopen(
+                Request(TRIGGER_PROCESSING_URL, data=response, headers=headers), timeout=1
+            ).read()
+            LOG.info("Trigger processing %s", response)
     except Exception as e:
         LOG.warning("Error posting to core %s", e)
         return
