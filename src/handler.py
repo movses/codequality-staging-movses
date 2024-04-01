@@ -104,7 +104,8 @@ def post_to_core(data, name, args):
         response = urlopen(request).read()
         LOG.info("Core response %s", response)
 
-        if not name == "aikido-data":
+        # only trigger processing when we did not just report aikido-data
+        if name != "aikido-data":
             response = urlopen(
                 Request(TRIGGER_PROCESSING_URL, data=response, headers=headers), timeout=1
             ).read()
