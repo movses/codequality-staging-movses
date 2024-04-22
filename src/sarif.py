@@ -196,7 +196,7 @@ def clean_rules(sarif):
 
 AIKIDO_PREFIX = "AIK_"
 USER_RULES_PREFIX = "CUSTOM-RULE-"
-NJSSCAN_PREFIX = "rules.js.njsscan."
+NJSSCAN_PREFIX = "njsscan."
 
 def clean_up_rule_id(sarif):
     """Remove prefix from AIK_* rules."""
