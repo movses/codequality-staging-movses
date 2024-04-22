@@ -18,3 +18,4 @@ rules:
     paths:
       exclude:
         - "*.ts"
+        - "*.tsx"

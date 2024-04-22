@@ -28,6 +28,7 @@ rules:
     paths:
       exclude:
         - "*.ts"
+        - "*.tsx"
     severity: ERROR
     metadata:
       owasp-web: a1
@@ -81,6 +82,7 @@ rules:
     paths:
       exclude:
         - "*.ts"
+        - "*.tsx"
     severity: ERROR
     metadata:
       owasp-web: a1
