@@ -491,6 +491,7 @@ rules:
     paths:
       exclude:
         - "*.ts"
+        - "*.tsx"
     severity: WARNING
     metadata:
       owasp-web: a9

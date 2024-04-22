@@ -39,6 +39,7 @@ rules:
     paths:
       exclude:
         - "*.ts"
+        - "*.tsx"
     metadata:
       owasp-web: a5
       cwe: cwe-22
