@@ -36,6 +36,9 @@ rules:
       user input does not reach `join()` or `resolve()`. 
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     metadata:
       owasp-web: a5
       cwe: cwe-22

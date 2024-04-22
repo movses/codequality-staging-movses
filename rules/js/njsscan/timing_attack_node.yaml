@@ -488,6 +488,9 @@ rules:
       More info: https://snyk.io/blog/node-js-timing-attack-ccc-ctf/
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: WARNING
     metadata:
       owasp-web: a9

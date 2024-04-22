@@ -61,6 +61,9 @@ rules:
       Side Injection or Remote Code Injection
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: ERROR
     metadata:
       owasp-web: a1

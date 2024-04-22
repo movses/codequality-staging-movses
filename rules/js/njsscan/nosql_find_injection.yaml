@@ -67,6 +67,9 @@ rules:
   message: Untrusted user input in findOne() function can result in NoSQL Injection.
   languages:
   - javascript
+  paths:
+    exclude:
+      - "*.ts"
   severity: ERROR
   metadata:
     owasp-web: a1

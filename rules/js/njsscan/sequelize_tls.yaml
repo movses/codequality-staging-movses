@@ -7,6 +7,9 @@ rules:
       middle (MITM) attacks.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: WARNING
     metadata:
       owasp-web: a6
