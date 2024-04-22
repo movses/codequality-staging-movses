@@ -15,3 +15,6 @@ rules:
     severity: ERROR
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"

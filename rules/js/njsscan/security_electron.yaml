@@ -11,6 +11,9 @@ rules:
       execution of insecure code from any domain.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: ERROR
     metadata:
       owasp-web: a6
@@ -28,6 +31,9 @@ rules:
       to Man in the middle attacks.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: ERROR
     metadata:
       owasp-web: a6
@@ -44,6 +50,9 @@ rules:
       features may affect the security of the application.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: WARNING
     metadata:
       owasp-web: a6
@@ -61,6 +70,9 @@ rules:
       app is vulnerable to Cross Site Scripting (XSS).
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: WARNING
     metadata:
       owasp-web: a6
@@ -77,6 +89,9 @@ rules:
       vulnerabilities.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: WARNING
     metadata:
       owasp-web: a6
@@ -93,6 +108,9 @@ rules:
       applications.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: WARNING
     metadata:
       owasp-web: a6

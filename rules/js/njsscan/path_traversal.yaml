@@ -122,6 +122,9 @@ rules:
       Traversal Attacks.
     languages:
       - javascript
+    paths:
+      exclude:
+        - "*.ts"
     severity: ERROR
     metadata:
       owasp-web: a5
