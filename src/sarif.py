@@ -211,7 +211,7 @@ def clean_up_rule_id(sarif):
                 result["ruleId"] = rule_id[rule_id.find(USER_RULES_PREFIX) :]
             if NJSSCAN_PREFIX in rule_id:
                 # remove NJSSCAN_PREFIX
-                result["ruleId"] = rule_id[rule_id.find(NJSSCAN_PREFIX) :]
+                result["ruleId"] = rule_id[ ( rule_id.find(NJSSCAN_PREFIX) + len(NJSSCAN_PREFIX) )  :]
 
     return sarif
 
