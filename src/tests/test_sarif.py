@@ -62,6 +62,22 @@ def test_clean_up_rule_id():
     assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_node_error_send"
 
 
+def test_clean_up_rule_id_njsscan():
+    sarif = clean_up_rule_id({
+        "runs": [
+            {
+                "results": [
+                    {
+                        "message": {"text": "Found something."},
+                        "ruleId": "rules.js.njsscan.grpc_insecure_connection",
+                    },
+                ],
+            }
+        ]
+    })
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "grpc_insecure_connection"
+
+
 def test_assert_valid_file_names():
     # this is ok
     assert assert_valid_file_names(
