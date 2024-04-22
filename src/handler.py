@@ -151,7 +151,7 @@ def run_semgrep(args, working_dir, valid_files):
         [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
         cwd=working_dir,
     )
-    sarif = prepare_results(raw_results, valid_files)
+    sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
     post_to_core(sarif, "semgrep", args)
 
 
