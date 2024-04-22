@@ -1,0 +1,20 @@
+<div class="card-header text-center">
+    <!-- ruleid: AIK_ejs_ect_template -->
+    <b><%- nome %></b>
+</div>
+<div class="card-body">
+    <!-- ok: AIK_ejs_ect_template -->
+    <%= template-table %>
+</div>
+<div>
+    <!-- ok: AIK_ejs_ect_template -->
+    <%- include('partials/example', {data: data}); %>
+</div>
+
+<!-- https://github.com/ajinabraham/njsscan/blob/master/tests/assets/templates/true_positives/ejs_template.ejs -->
+
+<!-- ruleid: AIK_ejs_ect_template -->
+<%-xdd-%>
+
+<!-- ok: AIK_ejs_ect_template -->
+<%- include('user/show', {user: user}); %>
