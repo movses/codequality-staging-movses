@@ -57,13 +57,15 @@ rules:
           $P.$M(...)
       - pattern-inside: |
           $P.$M("...",...)
-    - pattern-inside: |
-        class $P < ActiveRecord::Base
-          ...
-        end
+    # Also can appear in controllers, so remove this restriction
+    # - pattern-inside: |
+    #     class $P < ActiveRecord::Base
+    #       ...
+    #     end
     - metavariable-regex:
         metavariable: $M
-        regex: (where|find|first|last|select|minimum|maximum|calculate|sum|average)
+        # added execute|delete_by|destroy_by
+        regex: (where|find|first|last|select|minimum|maximum|calculate|sum|average|execute|delete_by|destroy_by)
   message: Found potential SQL injection due to unsafe SQL query construction via $X. Where possible,
     prefer parameterized queries.
   languages:

@@ -323,11 +323,10 @@ class UsersController < ApplicationController
     @user = User.new
   end
 
-
   def update1
     # ruleid:AIK_ruby_check-sql
     User.where("name = '#{params[:name]}'")
-    # ruleid:AIK_ruby_check-sql
+    # ok:AIK_ruby_check-sql
     @user.update(name: "#{params[:name]}")
     # ruleid:AIK_ruby_check-sql
     User.delete_by("id = #{params[:id]}")
