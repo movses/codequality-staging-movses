@@ -13,7 +13,7 @@ rules:
       - pattern-inside: file_put_contents($SOURCE, ...)
       - pattern-inside: readfile($SOURCE, ...)
       - pattern-inside: fopen($SOURCE, ...)
-      - pattern-inside: file_exists($SOURCE, ...)
+      - pattern-inside: file_exists($SOURCE)
   pattern-sources:
   - patterns:
     - pattern-either:
