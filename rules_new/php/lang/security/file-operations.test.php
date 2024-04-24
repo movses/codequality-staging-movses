@@ -1,0 +1,20 @@
+<?php
+define("DEFAULT_PICTURE", "default.png");
+
+$user_id = $_GET['user_id'];
+$place_id = $_GET['place_id'];
+
+# ruleid: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . $place_id);
+echo $retrieve_place;
+
+# ruleid: AIK_php-file-operations
+$handle = fopen("/var/www/html/users/profile_pictures/" . $user_id, "r");
+while(!feof($handle)) {
+    $line = fgets($handle);
+    echo $line;
+}
+
+# ok: AIK_php-file-operations
+$retrieve_default_profile_picture = file_get_contents("/var/www/html/users/profile_pictures/" . DEFAULT_PICTURE);
+echo $retrieve_default_profile_picture;
