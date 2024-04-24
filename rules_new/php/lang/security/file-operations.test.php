@@ -18,3 +18,6 @@ while(!feof($handle)) {
 # ok: AIK_php-file-operations
 $retrieve_default_profile_picture = file_get_contents("/var/www/html/users/profile_pictures/" . DEFAULT_PICTURE);
 echo $retrieve_default_profile_picture;
+
+# ruleid: AIK_php-file-operations
+$does_file_exist = file_exists("/var/www/html/users/" . $_GET['user_id']);
