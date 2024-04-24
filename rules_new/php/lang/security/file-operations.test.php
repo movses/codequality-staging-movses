@@ -33,4 +33,14 @@ class A {
         # ok: AIK_php-file-operations
         $server = file_get_contents($server_path);
     }
+
+    function c($user_path, $something_else) {
+        # ruleid: AIK_php-file-operations
+        $user = file_get_contents($something_else);
+    }
+
+    function d($aws_path, $user_path, $server_path) {
+        # ruleid: AIK_php-file-operations
+        $user = file_get_contents($aws_path);
+    }
 }
