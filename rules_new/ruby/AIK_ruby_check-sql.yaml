@@ -1,94 +1,91 @@
-# Source: https://github.com/semgrep/semgrep-rules/blob/develop/ruby/rails/security/brakeman/check-sql.yaml
-# tests covers also: https://github.com/semgrep/semgrep-rules/blob/develop/ruby/rails/security/injection/tainted-sql-string.yaml
-
 rules:
-- id: AIK_ruby_check-sql
-  mode: taint
-  pattern-sources:
-  - pattern-either:
-    - pattern: |
-        cookies[...]
-    - patterns:
-      - pattern: |
-          cookies. ... .$PROPERTY[...]
-      - metavariable-regex:
-          metavariable: $PROPERTY
-          regex: (?!signed|encrypted)
-    - pattern: |
-        params[...]
-    - pattern: |
-        request.env[...]
-  pattern-sanitizers:
-  - patterns:
-    - pattern-either:
+  - id: AIK_ruby_check-sql
+    message: SQL injection
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern: params[...]
+      - pattern: request.env[...]
+      - pattern: cookies[...]
+    pattern-sinks:
+    #  $MODEL.where(...)
       - patterns:
-        - pattern: $X
-        - pattern-either:
+          - pattern: $RAW_SQL
           - pattern-inside: |
-              :$KEY => $X
-          - pattern-inside: |
-              ["...",$X,...]
-      - pattern: |
-          params[...].to_i
-      - pattern: |
-          params[...].to_f
+              $MODEL.$WHERE($RAW_SQL, ...)
+          - pattern-not-inside: |
+              $MODEL.$WHERE([...])
+          - pattern-not-inside: |
+              $MODEL.$WHERE({ ... })
+          - metavariable-regex:
+              metavariable: $WHERE
+              regex: (where|not|rewhere|find_by|delete_by|destroy_by)
       - patterns:
-        - pattern: |
-            params[...] ? $A : $B
-        - metavariable-pattern:
-            metavariable: $A
-            patterns:
-            - pattern-not: |
-                params[...]
-        - metavariable-pattern:
-            metavariable: $B
-            patterns:
-            - pattern-not: |
-                params[...]
-  pattern-sinks:
-  - patterns:
-    - pattern: $X
-    - pattern-not-inside: |
-        $P.where("...",...)
-    - pattern-not-inside: |
-        $P.where(:$KEY => $VAL,...)
-    - pattern-either:
-      - pattern-inside: |
-          $P.$M(...)
-      - pattern-inside: |
-          $P.$M("...",...)
-    # Also can appear in controllers, so remove this restriction
-    # - pattern-inside: |
-    #     class $P < ActiveRecord::Base
-    #       ...
-    #     end
-    - metavariable-regex:
-        metavariable: $M
-        # added execute|delete_by|destroy_by
-        regex: (where|find|first|last|select|minimum|maximum|calculate|sum|average|execute|delete_by|destroy_by)
-  message: Found potential SQL injection due to unsafe SQL query construction via $X. Where possible,
-    prefer parameterized queries.
-  languages:
-  - ruby
-  severity: ERROR
-  metadata:
-    source-rule-url: https://github.com/presidentbeef/brakeman/blob/main/lib/brakeman/checks/check_sql.rb
-    category: security
-    cwe:
-    - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
-    owasp:
-    - A01:2017 - Injection
-    - A03:2021 - Injection
-    technology:
-    - ruby
-    - rails
-    references:
-    - https://owasp.org/www-community/attacks/SQL_Injection
-    - https://github.com/presidentbeef/brakeman/blob/main/test/apps/rails3.1/app/models/product.rb
-    cwe2022-top25: true
-    cwe2021-top25: true
-    subcategory:
-    - vuln
-    likelihood: MEDIUM
-    impact: MEDIUM
-    confidence: MEDIUM
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.$WHERE([$RAW_SQL, ...])
+          - metavariable-regex:
+              metavariable: $WHERE
+              regex: (where|not|rewhere|find_by|delete_by|destroy_by)
+    #  $MODEL.find(..., :conditions )
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :conditions => $RAW_SQL, ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :conditions => [...], ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :conditions => {...}, ...)
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :conditions => [$RAW_SQL, ...], ...)
+    #  $MODEL.find(..., :having )
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :having => $RAW_SQL, ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :having => [...], ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :having => {...}, ...)
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :having => [$RAW_SQL, ...], ...)
+    #   rest of vuln find params
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :group => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :joins => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :select => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :joins => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :select => RAW_SQL, ...)
+      - pattern: $MODEL.calculate($AGG, ...)
+    # skip next, as they will probably generate false positives (to general method name)
+    #   - pattern: $MODEL.average(...)
+    #   - pattern: $MODEL.count(...)
+    #   - pattern: $MODEL.maximum(...)
+    #   - pattern: $MODEL.minimum(...)
+    #   - pattern: $MODEL.average(...)
+    #   - pattern: $MODEL.from(...)
+      - pattern: $MODEL.select(...)
+      - pattern: $MODEL.having(...)
+      - pattern: $MODEL.group(...)
+      # ActiveRecord::Base.connection.execute
+      - pattern: ActiveRecord::Base.connection.execute(...)
