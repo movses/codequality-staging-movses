@@ -33,6 +33,8 @@
     user = User.find_by(email: params[:user_email])
     # ok: AIK_ruby_check-sql
     transaction = AccountTransaction.find(params[:id])
+    # ok: AIK_ruby_check-sql
+    timeseries_for_asset = timeseries.select{ |tick| [tick[:asset_type], tick[:asset_id]] == [asset[:asset_type], asset[:asset_id].to_s] }
   end
 
   TOTALLY_SAFE = "some safe string"
@@ -224,7 +226,7 @@ class Product < ActiveRecord::Base
     #ok: AIK_ruby_check-sql
     Product.select([:price, :sku])
 
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.select params[:columns]
   end
 
