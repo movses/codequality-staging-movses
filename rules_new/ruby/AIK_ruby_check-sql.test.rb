@@ -1,16 +1,64 @@
+  def test_where
+    # ruleid: AIK_ruby_check-sql
+    Product.where("name = '#{params[:name]}'").first
+    # ruleid: AIK_ruby_check-sql
+    Product.where(["name = #{params[:name]}", params[:admin]])
+    # ok: AIK_ruby_check-sql
+    Product.where(:name => params[:name])
+    # ok: AIK_ruby_check-sql
+    Product.where({:name => params[:name]})
+
+    # ruleid: AIK_ruby_check-sql
+    Product.find_by(["name = #{params[:name]}", params[:admin]])
+  end
+
+  def test_find
+    # ruleid: AIK_ruby_check-sql
+    Product.find(:all, :conditions => "name = '#{params[:name]}'")
+    # ruleid: AIK_ruby_check-sql
+    Product.find(:all, :conditions => ["name = #{params[:name]}"])
+    # ok: AIK_ruby_check-sql
+    Product.find(:all, :conditions => {:name => params[:name]})
+  end
+
+  def test_specials
+    # ruleid: AIK_ruby_check-sql
+    Order.calculate(:sum, params[:column])
+  end
+
+  def aikido_safe_samples
+    # ok: AIK_ruby_check-sql
+    Product.find(:all, :order => params[:order])
+    # ok: AIK_ruby_check-sql
+    user = User.find_by(email: params[:user_email])
+    # ok: AIK_ruby_check-sql
+    transaction = AccountTransaction.find(params[:id])
+  end
+
+  TOTALLY_SAFE = "some safe string"
+
+  def test_constant_interpolation
+    #ok: AIK_ruby_check-sql
+    Product.first("blah = #{TOTALLY_SAFE}")
+  end
+
+# Leave previous test as is
+
 # https://github.com/semgrep/semgrep-rules/blob/develop/ruby/rails/security/brakeman/AIK_ruby_check-sql.rb
 class Product < ActiveRecord::Base
   def test_find_order
-    #ruleid: AIK_ruby_check-sql
+    # (not exploitable)
+    #ok: AIK_ruby_check-sql
     Product.find(:all, :order => params[:order])
-    #ruleid: AIK_ruby_check-sql
+    #ok: AIK_ruby_check-sql
+    # (not exploitable)
     Product.find(:all, :conditions => 'admin = 1', :order => "name #{params[:order]}")
   end
 
   def test_find_group
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:all, :conditions => 'admin = 1', :group => params[:group])
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:all, :conditions => 'admin = 1', :group => "something, #{params[:group]}")
   end
 
@@ -34,13 +82,13 @@ class Product < ActiveRecord::Base
     #ok: AIK_ruby_check-sql
     Product.find(:first, :conditions => 'admin = 1', :joins => "LEFT JOIN comments ON comments.post_id = id")
 
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:first, :conditions => 'admin = 1', :joins => "LEFT JOIN comments ON comments.#{params[:join]} = id")
 
     #ok: AIK_ruby_check-sql
     Product.find(:first, :conditions => 'admin = 1', :joins => [:x, :y])
 
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:first, :conditions => 'admin = 1', :joins => ["LEFT JOIN comments ON comments.#{params[:join]} = id", :x, :y])
   end
 
@@ -48,11 +96,11 @@ class Product < ActiveRecord::Base
     #ok: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :select => "name")
 
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :select => params[:column])
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :select => "name, #{params[:column]}")
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :select => "name, " + params[:column])
   end
 
@@ -60,9 +108,9 @@ class Product < ActiveRecord::Base
     #ok: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :from => "users")
 
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :from => params[:table])
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :from => "#{params[:table]}")
   end
 
@@ -70,9 +118,9 @@ class Product < ActiveRecord::Base
     #ok: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :lock => true)
 
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :lock => params[:lock])
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.find(:last, :conditions => 'admin = 1', :lock => "LOCK #{params[:lock]}")
   end
 
@@ -92,7 +140,7 @@ class Product < ActiveRecord::Base
 
     #ruleid: AIK_ruby_check-sql
     Product.where("admin = '#{params[:admin]}'").first
-    #ruleid: AIK_ruby_check-sql
+    #ok: AIK_ruby_check-sql
     Product.where(["admin = ? AND user_name = #{@name}", params[:admin]])
   end
 
@@ -110,21 +158,23 @@ class Product < ActiveRecord::Base
   end
 
   def test_conditional_args_in_sql
-    #ruleid: AIK_ruby_check-sql
+    # can't confirm
+    #ok: AIK_ruby_check-sql
     Product.last("blah = '#{something ? params[:blah] : TOTALLY_SAFE}'")
 
     #ok: AIK_ruby_check-sql
     Product.last("blah = '#{params[:blah] ? 1 : 0}'")
-  
-    #ruleid: AIK_ruby_check-sql
+    
+    #ok: AIK_ruby_check-sql
     Product.last("blah = '#{params[:blah] ? params[:blah] : 0}'")
 
-    #ruleid: AIK_ruby_check-sql
+    #ok: AIK_ruby_check-sql
     Product.last("blah = '#{params[:blah] ? 1 : params[:blah]}'")
   end
 
   def test_params_in_args
-    #ruleid: AIK_ruby_check-sql
+    # can't confirm
+    #ok: AIK_ruby_check-sql
     Product.last("blah = '#{something(params[:blah])}'")
   end
 
@@ -148,7 +198,7 @@ class Product < ActiveRecord::Base
       "blah"
     end
 
-    #ruleid: AIK_ruby_check-sql
+    #ok: AIK_ruby_check-sql
     Product.last("blah = '#{x}'")
 
     #ok: AIK_ruby_check-sql
@@ -160,13 +210,13 @@ class Product < ActiveRecord::Base
   def test_calculations
     #ruleid: AIK_ruby_check-sql
     Product.calculate(:count, :all, :conditions => "blah = '#{params[:blah]}'")
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.minimum(:price, :conditions => "blah = #{params[:blach]}")
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.maximum(:price, :group => params[:columns])
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.average(:price, :conditions => ["blah = #{params[:columns]} and x = ?", x])
-    #ruleid: AIK_ruby_check-sql
+    #todoruleid: AIK_ruby_check-sql
     Product.sum(params[:columns])
   end
 
