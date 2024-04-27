@@ -84,7 +84,7 @@ rules:
     #   - pattern: $MODEL.minimum(...)
     #   - pattern: $MODEL.average(...)
     #   - pattern: $MODEL.from(...)
-      - pattern: $MODEL.select(...)
+    #  - pattern: $MODEL.select(...)
       - pattern: $MODEL.having(...)
       - pattern: $MODEL.group(...)
       # ActiveRecord::Base.connection.execute
