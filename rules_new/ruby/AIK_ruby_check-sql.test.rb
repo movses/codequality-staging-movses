@@ -35,6 +35,21 @@
     transaction = AccountTransaction.find(params[:id])
     # ok: AIK_ruby_check-sql
     timeseries_for_asset = timeseries.select{ |tick| [tick[:asset_type], tick[:asset_id]] == [asset[:asset_type], asset[:asset_id].to_s] }
+    
+    # ok: AIK_ruby_check-sql
+    company_type = CompanyType.find_by_title params[:type_filter]
+
+    resources = params[:resources]
+    # ok: AIK_ruby_check-sql
+    resources = resources.group('companies.id')
+
+    @tag_name = params[:tag]
+    # ok: AIK_ruby_check-sql
+    @posts = Blog::Tag.find_by_name!(@tag_name).posts.published.sorted_by_date.page params[:page]
+
+    @reservist = params[:rev]
+    # ok: AIK_ruby_check-sql
+    CancellationMailer.delay.notification(@reservist)  
   end
 
   TOTALLY_SAFE = "some safe string"

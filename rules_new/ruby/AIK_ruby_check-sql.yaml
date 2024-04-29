@@ -21,14 +21,14 @@ rules:
               $MODEL.$WHERE({ ... })
           - metavariable-regex:
               metavariable: $WHERE
-              regex: (where|not|rewhere|find_by|delete_by|destroy_by)
+              regex: (where|not|rewhere|find_by|delete_by|destroy_by)$
       - patterns:
           - pattern: $RAW_SQL
           - pattern-inside: |
               $MODEL.$WHERE([$RAW_SQL, ...])
           - metavariable-regex:
               metavariable: $WHERE
-              regex: (where|not|rewhere|find_by|delete_by|destroy_by)
+              regex: (where|not|rewhere|find_by|delete_by|destroy_by)$
     #  $MODEL.find(..., :conditions )
       - patterns:
           - pattern: $RAW_SQL
@@ -55,6 +55,16 @@ rules:
           - pattern: $RAW_SQL
           - pattern-inside: |
               $MODEL.find(..., :having => [$RAW_SQL, ...], ...)
+     #  $MODEL.group($COLUMNS)       
+      - patterns:
+          - pattern: $COLUMNS
+          - pattern-inside: |
+              $MODEL.group($COLUMNS)
+     #  $MODEL.having($COLUMNS)  
+      - patterns:
+          - pattern: $COLUMNS
+          - pattern-inside: |
+              $MODEL.having($COLUMNS)
     #   rest of vuln find params
       # - patterns:
       #     - pattern: $RAW_SQL
@@ -85,7 +95,5 @@ rules:
     #   - pattern: $MODEL.average(...)
     #   - pattern: $MODEL.from(...)
     #  - pattern: $MODEL.select(...)
-      - pattern: $MODEL.having(...)
-      - pattern: $MODEL.group(...)
       # ActiveRecord::Base.connection.execute
       - pattern: ActiveRecord::Base.connection.execute(...)
