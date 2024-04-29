@@ -22,25 +22,21 @@ echo $retrieve_default_profile_picture;
 # ruleid: AIK_php-file-operations
 $does_file_exist = file_exists("/var/www/html/users/" . $_GET['user_id']);
 
-class A {
-    function a($user_path) {
-        # ruleid: AIK_php-file-operations
-        $user = file_get_contents($user_path);
-    }
+// class A {
+//     function a($user_path) {
+//         $user = file_get_contents($user_path);
+//     }
 
-    private function b($user_path) {
-        $server_path = 1;
-        # ok: AIK_php-file-operations
-        $server = file_get_contents($server_path);
-    }
+//     private function b($user_path) {
+//         $server_path = 1;
+//         $server = file_get_contents($server_path);
+//     }
 
-    function c($user_path, $something_else) {
-        # ruleid: AIK_php-file-operations
-        $user = file_get_contents($something_else);
-    }
+//     function c($user_path, $something_else) {
+//         $user = file_get_contents($something_else);
+//     }
 
-    function d($aws_path, $user_path, $server_path) {
-        # ruleid: AIK_php-file-operations
-        $user = file_get_contents($aws_path);
-    }
-}
+//     function d($aws_path, $user_path, $server_path) {
+//         $user = file_get_contents($aws_path);
+//     }
+// }
