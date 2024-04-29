@@ -8,9 +8,9 @@ rules:
     pattern-sources:
         - patterns:
             - pattern: $PARAM
-            - pattern-inside: |
-                $FUNC(..., $PARAM, ...) { ... }
+            - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
     pattern-sinks:
-        - patterns:
-            - pattern: |
-                $RUNTIME.exec(...)
+        - pattern-either:
+            - pattern-inside: (java.lang.Runtime $RUNTIME).exec(...)
+            - pattern-inside: $RUNTIME.getRuntime().exec(...)
+            - pattern-inside: (Runtime $RUNTIME).exec(...)
