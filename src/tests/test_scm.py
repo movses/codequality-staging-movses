@@ -37,6 +37,18 @@ def test_non_binary_or_big():
     assert non_binary_or_big(ZipInfo(filename="code.js")) is True
 
 
+def test_non_binary_or_big_edge():
+    # big php is ok
+    zip_info = ZipInfo(filename="big.php")
+    zip_info.file_size = 500_000
+    assert non_binary_or_big(zip_info) is True
+
+    # big js is not ok
+    zip_info = ZipInfo(filename="big.js")
+    zip_info.file_size = 500_000
+    assert non_binary_or_big(zip_info) is False
+
+
 def test_rename_on_extract():
     file_name = TEST_ROOT + "/assets/plist_in_src_folder.zip"
     zip_folder = ZipFolder(open(file_name, "rb"))
