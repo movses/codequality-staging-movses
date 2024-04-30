@@ -146,9 +146,12 @@ def run_brakeman(args, working_dir, valid_files):
     post_to_core(sarif, "brakeman", args)
 
 
+SEMGREP_MAX_FILE_SIZE = "--max-target-bytes=300000"  # ~300Kb
+
+
 def run_semgrep(args, working_dir, valid_files):
     raw_results = run(
-        [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
+        [sys.executable, "-m", "semgrep", "--sarif", SEMGREP_MAX_FILE_SIZE, "--config", "auto", "."],
         cwd=working_dir,
     )
     sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
@@ -163,6 +166,7 @@ def run_semgrep_custom(args, working_dir, valid_files):
             "-m",
             "semgrep",
             "--sarif",
+            SEMGREP_MAX_FILE_SIZE,
             "--config",
             "/var/lib/rules/",
             ".",
@@ -179,6 +183,7 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
         [
             "semgrep",
             "--sarif",
+            SEMGREP_MAX_FILE_SIZE,
             "--config",
             "/var/lib/rules_new/",
             ".",
@@ -209,6 +214,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
             [
                 "semgrep",
                 "--sarif",
+                SEMGREP_MAX_FILE_SIZE,
                 "--config",
                 temp_rules_dir,
                 ".",
