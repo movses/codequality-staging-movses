@@ -65,7 +65,7 @@
     results = results.where('brewery_auth_core_users.email': params['email'].chomp) if params[:email]
 
     auth_session = params[:auth]
-    # ok: AIK_ruby_check-sql
+    # ok: AIK_ruby_check-sql (in this case ruby gives back an array, which is safe)
     user = User.kept.find_by(auth_session[:user_attributes].slice("id"))
 
     auth_session = params[:auth]
