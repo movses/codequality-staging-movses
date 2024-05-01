@@ -26,6 +26,16 @@
     Order.calculate(:sum, params[:column])
   end
 
+  def aikido_true_vuln
+    # see - https://rails-sqli.org/
+    # ruleid: AIK_ruby_check-sql
+    payroll_period = Payroll::Period.find_by(params[:period])
+
+    attr = params[:attr]
+    # ruleid: AIK_ruby_check-sql
+    user = User.find_by(attr)
+  end
+
   def aikido_safe_samples
     # ok: AIK_ruby_check-sql
     Product.find(:all, :order => params[:order])
@@ -49,7 +59,18 @@
 
     @reservist = params[:rev]
     # ok: AIK_ruby_check-sql
-    CancellationMailer.delay.notification(@reservist)  
+    CancellationMailer.delay.notification(@reservist)
+
+    # ok: AIK_ruby_check-sql
+    results = results.where('brewery_auth_core_users.email': params['email'].chomp) if params[:email]
+
+    auth_session = params[:auth]
+    # ok: AIK_ruby_check-sql (in this case ruby gives back an array, which is safe)
+    user = User.kept.find_by(auth_session[:user_attributes].slice("id"))
+
+    auth_session = params[:auth]
+    # ruleid: AIK_ruby_check-sql
+    user = User.kept.find_by(auth_session[:user_attributes].slice(0))
   end
 
   TOTALLY_SAFE = "some safe string"
