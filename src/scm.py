@@ -53,8 +53,11 @@ def get_azure_repo(url, access_token):
 
 
 EXTRACTED_FILE_MAX_SIZE = (
-    1 * 1_024 * 1_024
-)  # 4 Mb, because 5MB files crashes some scanners (njsscan)
+    750 * 1_024
+)  # 750 Kb, seems a reasonable size (~30k lines of code)
+
+JS_FILE_MAX_SIZE = 300 * 1_024 # (~10k lines of code)
+
 
 EXTENSIONS_BLACK_LIST = [
     "dll",
@@ -90,6 +93,7 @@ CONTAINS_BLACK_LIST = [
     "underscore-1.13.1.js",
     ".spec.js",
     ".spec.ts",
+    "_spec.rb",
     ".test.ts",
     "index.rst.txt",
     "_test.py",
@@ -100,11 +104,15 @@ def non_binary_or_big(zip_info):
     """Check if file is zip_entry is binary of big file."""
     if zip_info.is_dir():
         return True
-    if zip_info.file_size > EXTRACTED_FILE_MAX_SIZE:
-        return False
 
     extension = Path(zip_info.filename).suffix[1:]
     if extension in EXTENSIONS_BLACK_LIST:
+        return False
+
+    if zip_info.file_size > EXTRACTED_FILE_MAX_SIZE:
+        return False
+    # smaller max filesize for JS. 
+    if extension == "js" and zip_info.file_size > JS_FILE_MAX_SIZE:
         return False
 
     for black_list in CONTAINS_BLACK_LIST:
