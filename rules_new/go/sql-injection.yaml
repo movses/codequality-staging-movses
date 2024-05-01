@@ -7,30 +7,27 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
-      - metavariable-regex:
-          metavariable: $TYPE
-          regex: \*?[a-zA-Z]+\d*\.(DB|Conn|Stmt|Tx)
       - focus-metavariable: $SOURCE
       - pattern-either:
         - pattern-inside: | 
-              ($DB : $TYPE).Query($SOURCE, ...)
+              $DB.Query($SOURCE, ...)
         - pattern-inside: | 
-              ($DB : $TYPE).QueryRow($SOURCE, ...)
+              $DB.QueryRow($SOURCE, ...)
         - pattern-inside: | 
-              ($DB : $TYPE).Prepare($SOURCE, ...)
+              $DB.Prepare($SOURCE, ...)
         - pattern-inside: | 
-              ($DB : $TYPE).Exec($SOURCE, ...)
+              $DB.Exec($SOURCE, ...)
     - patterns:
       - focus-metavariable: $SOURCE
       - pattern-either:
         - pattern-inside: | 
-              ($DB : $TYPE).QueryContext($PARAM, $SOURCE, ...)
+              $DB.QueryContext($PARAM, $SOURCE, ...)
         - pattern-inside: | 
-              ($DB : $TYPE).QueryRowContext($PARAM, $SOURCE, ...)
+              $DB.QueryRowContext($PARAM, $SOURCE, ...)
         - pattern-inside: | 
-              ($DB : $TYPE).PrepareContext($PARAM, $SOURCE, ...)
+              $DB.PrepareContext($PARAM, $SOURCE, ...)
         - pattern-inside: | 
-              ($DB : $TYPE).ExecContext($PARAM, $SOURCE, ...)
+              $DB.ExecContext($PARAM, $SOURCE, ...)
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
