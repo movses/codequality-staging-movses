@@ -26,7 +26,7 @@ rules:
           - pattern-not-inside: |
               $MODEL.$WHERE({ ... })
           - pattern-not-inside: |
-              $MODEL.$WHERE('$KEY': ...)
+              $MODEL.$WHERE('$KEY': ..., ...)
           - metavariable-regex:
               metavariable: $WHERE
               regex: (where|not|rewhere|find_by|delete_by|destroy_by)$
