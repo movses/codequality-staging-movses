@@ -10,8 +10,11 @@ rules:
       - pattern: request.env[...]
       - pattern: cookies[...]
     pattern-sanitizers:
-      - pattern: |
-          $PARAMS.slice(...)
+      - patterns: 
+        - pattern: $PARAMS.slice(...)
+        - pattern-not: $PARAMS.slice(0)
+        - pattern-not: $PARAMS.slice(1)
+        - pattern-not: $PARAMS.slice(2)
     pattern-sinks:
     #  $MODEL.where(...)
       - patterns:

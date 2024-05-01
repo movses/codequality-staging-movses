@@ -67,6 +67,10 @@
     auth_session = params[:auth]
     # ok: AIK_ruby_check-sql
     user = User.kept.find_by(auth_session[:user_attributes].slice("id"))
+
+    auth_session = params[:auth]
+    # ruleid: AIK_ruby_check-sql
+    user = User.kept.find_by(auth_session[:user_attributes].slice(0))
   end
 
   TOTALLY_SAFE = "some safe string"
