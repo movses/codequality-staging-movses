@@ -9,6 +9,9 @@ rules:
       - pattern: params[...]
       - pattern: request.env[...]
       - pattern: cookies[...]
+    pattern-sanitizers:
+      - pattern: |
+          $PARAMS.slice(...)
     pattern-sinks:
     #  $MODEL.where(...)
       - patterns:
@@ -19,6 +22,8 @@ rules:
               $MODEL.$WHERE([...])
           - pattern-not-inside: |
               $MODEL.$WHERE({ ... })
+          - pattern-not-inside: |
+              $MODEL.$WHERE('$KEY': ...)
           - metavariable-regex:
               metavariable: $WHERE
               regex: (where|not|rewhere|find_by|delete_by|destroy_by)$
