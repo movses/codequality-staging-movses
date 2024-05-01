@@ -7,7 +7,10 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
-      - focus-metavariable: $SOURCE
+      - pattern: $SOURCE
+      - metavariable-regex:
+          metavariable: $SOURCE
+          regex: .*\b(?:SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
       - pattern-either:
         - pattern-inside: | 
               $DB.Query($SOURCE, ...)
@@ -18,7 +21,10 @@ rules:
         - pattern-inside: | 
               $DB.Exec($SOURCE, ...)
     - patterns:
-      - focus-metavariable: $SOURCE
+      - pattern: $SOURCE
+      - metavariable-regex:
+          metavariable: $SOURCE
+          regex: .*\b(?:SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
       - pattern-either:
         - pattern-inside: | 
               $DB.QueryContext($PARAM, $SOURCE, ...)

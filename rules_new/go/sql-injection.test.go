@@ -78,7 +78,7 @@ func AddUser(username string) error {
 		log.Fatalln("unexpected sql.Open error:", err)
 	}
 
-	// we don't catch these ones yet, but we might have to
+	// ruleid: AIK_go_sql_injection
 	a, err := db.Exec(
 		"INSERT INTO user (name) VALUES(" + username + ")")
 	if err != nil {
