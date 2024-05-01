@@ -64,6 +64,15 @@
     # ok: AIK_ruby_check-sql
     results = results.where('brewery_auth_core_users.email': params['email'].chomp) if params[:email]
 
+    # ok: AIK_ruby_check-sql
+    results = results.where("brewery_auth_core_users.email": params['email'].chomp) if params[:email]
+
+    # ok: AIK_ruby_check-sql
+    profile_channel = ProfileChannel.find_by "id" => params[:id], "actor.id" => @api_user.get_id
+
+    # ok: AIK_ruby_check-sql
+    titbit = Titbit.find_by("id" => params[:entity_id].squish, "channel_code" => "instagram", 'adminUpdates.feed_matches' => {'$ne' => nil})
+
     auth_session = params[:auth]
     # ok: AIK_ruby_check-sql
     user = User.kept.find_by(auth_session[:user_attributes].slice("id"))
