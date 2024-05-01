@@ -93,6 +93,7 @@ CONTAINS_BLACK_LIST = [
     "underscore-1.13.1.js",
     ".spec.js",
     ".spec.ts",
+    "_spec.rb",
     ".test.ts",
     "index.rst.txt",
     "_test.py",
