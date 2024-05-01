@@ -79,8 +79,7 @@ func AddUser(username string) error {
 	}
 
 	// ruleid: AIK_go_sql_injection
-	a, err := db.Exec(
-		"INSERT INTO user (name) VALUES(" + username + ")")
+	a, err := db.Exec("INSERT INTO user (name) VALUES(" + username + ")")
 	if err != nil {
 		return err
 	}
