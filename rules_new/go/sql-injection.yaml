@@ -34,7 +34,38 @@ rules:
               $DB.PrepareContext($PARAM, $SOURCE, ...)
         - pattern-inside: | 
               $DB.ExecContext($PARAM, $SOURCE, ...)
+    - patterns:
+      - pattern: $SOURCE
+      - pattern-either:
+        - pattern-inside: | 
+              $DB.Query($SOURCE, ...)
+        - pattern-inside: | 
+              $DB.QueryRow($SOURCE, ...)
+        - pattern-inside: | 
+              $DB.Prepare($SOURCE, ...)
+        - pattern-inside: | 
+              $DB.Exec($SOURCE, ...)
+    - patterns:
+      - pattern: $SOURCE
+      - pattern-either:
+        - pattern-inside: | 
+              $DB.QueryContext($CONTEXT, $SOURCE, ...)
+        - pattern-inside: | 
+              $DB.QueryRowContext($CONTEXT, $SOURCE, ...)
+        - pattern-inside: | 
+              $DB.PrepareContext($CONTEXT, $SOURCE, ...)
+        - pattern-inside: | 
+              $DB.ExecContext($CONTEXT, $SOURCE, ...)
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
-      - pattern-inside: func $FUNC(..., $SOURCE string, ...) { ... }
+      - pattern-either:
+        - pattern-inside: func $FUNC(..., $SOURCE string, ...) { ... }
+    - patterns:
+      - metavariable-pattern:
+          metavariable: $FORMAT_STR_VALUE
+          patterns:
+            - pattern-inside: func $FUNC(..., $FORMAT_STR_VALUE string, ...) { ... }
+      - pattern-either: 
+        - pattern-inside: fmt.Sprintf(..., $FORMAT_STR_VALUE, ...)
+          
