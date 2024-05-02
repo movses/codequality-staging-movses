@@ -123,8 +123,8 @@ func SelectUsername(username string) {
 	if err != nil {
 		panic(err)
 	}
-	// ruleid: AIK_go_sql_injection
 	q := "SELECT name FROM users WHERE username = '" + username + "'"
+	// ruleid: AIK_go_sql_injection
 	_, err = db.Exec(q, "params")
 	if err != nil {
 		panic(err)
