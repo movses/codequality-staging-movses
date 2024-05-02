@@ -19,9 +19,26 @@ while(!feof($handle)) {
 $retrieve_default_profile_picture = file_get_contents("/var/www/html/users/profile_pictures/" . DEFAULT_PICTURE);
 echo $retrieve_default_profile_picture;
 
-# ruleid: AIK_php-file-operations
-$does_file_exist = file_exists("/var/www/html/users/" . $_GET['user_id']);
+# SSRF will be covered by different rule
+# ok: AIK_php-file-operations
+$retrieve_default_profile_picture = file_get_contents("https://app.cloudinary.com/images/" . $_GET['profile_uuid']);
+echo $retrieve_default_profile_picture;
 
+# ok: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['tmp_name']);
+
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['full_path']);
+
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['type']);
+
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['name']);
+
+$somevar = 'foo';
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_FILES[$somevar]['name']);
 // class A {
 //     function a($user_path) {
 //         $user = file_get_contents($user_path);
