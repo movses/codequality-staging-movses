@@ -24,6 +24,11 @@ echo $retrieve_default_profile_picture;
 $retrieve_default_profile_picture = file_get_contents("https://app.cloudinary.com/images/" . $_GET['profile_uuid']);
 echo $retrieve_default_profile_picture;
 
+# SSRF will be covered by different rule
+# ok: AIK_php-file-operations
+$retrieve_default_profile_picture = file_get_contents("http://app.cloudinary.com/images/" . $_GET['profile_uuid']);
+echo $retrieve_default_profile_picture;
+
 # ok: AIK_php-file-operations
 $get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['tmp_name']);
 
