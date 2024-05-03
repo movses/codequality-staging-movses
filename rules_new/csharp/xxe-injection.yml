@@ -8,28 +8,24 @@ rules:
   - "csharp"
   mode: "taint"
   pattern-sanitizers:
-  - patterns:
-    - pattern-either:
-          - pattern-inside: |
-                (XmlReaderSettings $SETTINGS).ProhibitDtd = true;
-                ...
-          - pattern-inside: |
-                (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
-                ...
-          - pattern-inside: |
-                (XmlDocument $DOC).XmlResolver = null;
-                ...
-          - pattern-inside: |
-                var $DOC = new XmlDocument { ..., XmlResolver = null, ... };
-                ...
-          - pattern-inside: |
-                new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... , XmlResolver = null, ... };
-                ...
+  - pattern: |
+      (XmlReaderSettings $SETTINGS).ProhibitDtd = true;
+      ...
+  - pattern: |
+      (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+      ...
+  - pattern: |
+      (XmlDocument $DOC).XmlResolver = null;
+      ...
+  - pattern: |
+      var $DOC = new XmlDocument { ..., XmlResolver = null, ... };
+      ...
+  - pattern: |
+      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... , XmlResolver = null, ... };
+      ...
   pattern-sinks:
-  - patterns:
-    - pattern-either:
-      - pattern-inside: "XmlReader.Create(..., $SETTINGS);"
-      - pattern-inside: "(XmlDocument $DOC).Load(...);"
+  - pattern: "XmlReader.Create(..., $SETTINGS);"
+  - pattern: "(XmlDocument $DOC).Load(...);"
   pattern-sources:
   - pattern: "var $SETTINGS = new XmlReaderSettings();"
   - pattern: "var $DOC = new XmlDocument(...);"
