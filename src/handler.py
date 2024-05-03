@@ -293,7 +293,6 @@ def run_gosec(args, working_dir, valid_files):
 
 
 def run_aikido_sast(args, working_dir, valid_files):
-
     LOG.info("Running aikido sast")
     # only js_dangerous_calls rule for now
     raw_results = run(
@@ -311,7 +310,7 @@ def fetch_aikido_data(args, working_dir):
         cwd=working_dir,
     )
     post_to_core(data, "aikido-data", args)
-    
+
 
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
@@ -366,7 +365,7 @@ def start_scanns(event):
             working_dir = os.path.join(working_dir, single_root_folder)
 
         LOG.info("Working dir for scans %s", working_dir)
-        
+
         # first, collect some data about repo
         fetch_aikido_data(event, working_dir)
 
