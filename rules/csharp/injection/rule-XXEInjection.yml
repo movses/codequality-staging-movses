@@ -31,8 +31,9 @@ rules:
       - pattern-inside: "XmlReader.Create(..., $SETTINGS);"
       - pattern-inside: "(XmlDocument $DOC).Load(...);"
   pattern-sources:
-  - patterns:
-    - pattern-inside: "var $SETTINGS = new XmlReaderSettings();"
+  - pattern: "var $SETTINGS = new XmlReaderSettings();"
+  - pattern: "var $DOC = new XmlDocument(...);"
+  - pattern: "var $DOC = new XmlDocument {...};"
   message: |
     External XML entities are a feature of XML parsers that allow documents to contain references
     to
