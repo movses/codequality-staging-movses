@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/injection/rule-XXEInjection"
+- id: "AIK_csharp_xxe_injection"
   languages:
   - "csharp"
   mode: "taint"
