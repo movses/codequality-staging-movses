@@ -305,11 +305,14 @@ def run_aikido_sast(args, working_dir, valid_files):
 
 def fetch_aikido_data(args, working_dir):
     LOG.info("Fetching aikido data")
-    data = run(
-        ["node", "/app/sast/fetchData.js", "./"],
-        cwd=working_dir,
-    )
-    post_to_core(data, "aikido-data", args)
+    try:    
+        data = run(
+            ["node", "/app/sast/fetchData.js", "./"],
+            cwd=working_dir,
+        )
+        post_to_core(data, "aikido-data", args)
+    except Exception as e:
+        LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
 def handler(raw_event_data, context):
@@ -366,12 +369,12 @@ def start_scanns(event):
 
         LOG.info("Working dir for scans %s", working_dir)
 
-        # first, collect some data about repo
-        fetch_aikido_data(event, working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
         if "default" in scanners:
+            # first, collect some data about repo
+            fetch_aikido_data(event, working_dir)
 
             LOG.info("running default scanners")
 
