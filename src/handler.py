@@ -303,13 +303,15 @@ def run_aikido_sast(args, working_dir, valid_files):
     sarif = prepare_results(raw_results, valid_files)
     post_to_core(sarif, "aikido", args)
 
+
+def fetch_aikido_data(args, working_dir):
+    LOG.info("Fetching aikido data")
     data = run(
         ["node", "/app/sast/fetchData.js", "./"],
         cwd=working_dir,
     )
-
     post_to_core(data, "aikido-data", args)
-
+    
 
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
@@ -364,6 +366,9 @@ def start_scanns(event):
             working_dir = os.path.join(working_dir, single_root_folder)
 
         LOG.info("Working dir for scans %s", working_dir)
+        
+        # first, collect some data about repo
+        fetch_aikido_data(event, working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
