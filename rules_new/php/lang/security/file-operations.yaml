@@ -21,7 +21,6 @@ rules:
     - pattern-either:
       - pattern: $_GET
       - pattern: $_POST
-      - pattern: $_SERVER
       - pattern: $_COOKIE
       - pattern: $_REQUEST
       - pattern: $_FILES[...]['name']
