@@ -13,7 +13,7 @@ namespace consoleAppDNF4.CSharp.Injection
                 settings.ProhibitDtd = false;
                 settings.DtdProcessing = DtdProcessing.Parse;
 
-                // ruleid: AIK_csharp/injection/rule-XXEInjection
+                // ruleid: AIK_csharp_xxe_injection
                 XmlReader reader = XmlReader.Create(path, settings);
 
                 while (reader.Read())
@@ -37,7 +37,7 @@ namespace consoleAppDNF4.CSharp.Injection
                 var settings = new XmlReaderSettings();
                 settings.DtdProcessing = DtdProcessing.Prohibit;
 
-                // ok: AIK_csharp/injection/rule-XXEInjection
+                // ok: AIK_csharp_xxe_injection
                 XmlReader reader = XmlReader.Create(path, settings);
 
                 while (reader.Read())
@@ -61,7 +61,7 @@ namespace consoleAppDNF4.CSharp.Injection
                 var settings = new XmlReaderSettings();
                 settings.ProhibitDtd = false;
 
-                // ruleid: AIK_csharp/injection/rule-XXEInjection
+                // ruleid: AIK_csharp_xxe_injection
                 XmlReader reader = XmlReader.Create(path, settings);
 
                 while (reader.Read())
@@ -82,7 +82,7 @@ namespace consoleAppDNF4.CSharp.Injection
         {
             try
             {
-                // ok: AIK_csharp/injection/rule-XXEInjection
+                // ok: AIK_csharp_xxe_injection
                 XmlReader reader = XmlReader.Create(path);
 
                 while (reader.Read())
@@ -118,10 +118,10 @@ namespace consoleAppDNF4.CSharp.Injection
 
             using (var ms = new MemoryStream(fileContent))
             {
-                // ok: AIK_csharp/injection/rule-XXEInjection
+                // ok: AIK_csharp_xxe_injection
                 using (var reader = XmlReader.Create(ms, settings))
                 {
-                    // ok: AIK_csharp/injection/rule-XXEInjection
+                    // ok: AIK_csharp_xxe_injection
                     document.Load(reader);
                 }
             }
