@@ -86,11 +86,14 @@ EXTENSIONS_BLACK_LIST = [
 CONTAINS_BLACK_LIST = [
     ".min.js",
     ".test.js",
+	"/pdfjs/",
+	"/lib/pdf.js",
     "jquery.js",
-    "jquery-3.5.1.js",
     "angular-locale",
     "underscore.js",
     "underscore-1.13.1.js",
+	"bootstrap.bundle.js",
+	"moment-with-locales.js",
     ".spec.js",
     ".spec.ts",
     "_spec.rb",
@@ -139,7 +142,20 @@ def non_binary_or_big(zip_info):
     """Weed out obvious python test files."""
     if "test_" in zip_info.filename and ".py" in zip_info.filename:
         return False
-
+	
+	
+    """Weed out compiled jquery files."""
+    if "jquery-" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+	
+	
+    """Weed out compiled jquery files."""
+    if "jquery." in zip_info.filename and ".js" in zip_info.filename:
+        return False
+	
+	
+	
+	
     return True
 
 
