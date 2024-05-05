@@ -96,6 +96,7 @@ CONTAINS_BLACK_LIST = [
 	"bootstrap.bundle.js",
 	"moment-with-locales.js",
 	"moment.js",
+	"moment/locale",
 	"MicrosoftAjax.js",
     ".spec.js",
     ".spec.ts",
