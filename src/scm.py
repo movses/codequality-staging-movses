@@ -106,6 +106,7 @@ CONTAINS_BLACK_LIST = [
     ".spec.ts",
     "_spec.rb",
     ".test.ts",
+    ".test.php",
     "index.rst.txt",
     "_test.py",
 ]
