@@ -89,6 +89,7 @@ CONTAINS_BLACK_LIST = [
 	"/pdfjs/",
 	"/lib/pdf.js",
     "jquery.js",
+    "jquery-3.5.1.js",
     "angular-locale",
     "underscore.js",
     "underscore-1.13.1.js",
