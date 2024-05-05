@@ -100,6 +100,7 @@ CONTAINS_BLACK_LIST = [
 	"moment.js",
 	"moment/locale",
 	"MicrosoftAjax.js",
+	"/MicrosoftAjax.debug.js",
     ".spec.js",
     ".spec.ts",
     "_spec.rb",
