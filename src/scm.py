@@ -94,6 +94,7 @@ CONTAINS_BLACK_LIST = [
     "underscore.js",
     "underscore-1.13.1.js",
 	"bootstrap.bundle.js",
+	"bootstrap.js",
 	"moment-with-locales.js",
 	"moment.js",
 	"moment/locale",
