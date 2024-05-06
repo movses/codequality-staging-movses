@@ -5,6 +5,9 @@ rules:
   languages:
     - go
   severity: ERROR
+  pattern-sanitizers:
+    - patterns:
+      - pattern-inside: pq.QuoteIdentifier(...)
   pattern-sinks:
     - patterns:
       - pattern: $SOURCE
@@ -59,13 +62,11 @@ rules:
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
-      - pattern-either:
-        - pattern-inside: func $FUNC(..., $SOURCE string, ...) { ... }
+      - pattern: func $FUNC(..., $SOURCE string, ...) { ... }
     - patterns:
       - metavariable-pattern:
           metavariable: $FORMAT_STR_VALUE
-          patterns:
-            - pattern-inside: func $FUNC(..., $FORMAT_STR_VALUE string, ...) { ... }
+          pattern: func $FUNC(..., $FORMAT_STR_VALUE string, ...) { ... }
       - pattern-either: 
         - pattern-inside: fmt.Sprintf(..., $FORMAT_STR_VALUE, ...)
           

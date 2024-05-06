@@ -130,3 +130,60 @@ func SelectUsername(username string) {
 		panic(err)
 	}
 }
+
+const staticQuery = "SELECT * FROM foo WHERE age < 32"
+
+func main() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ok: AIK_go_sql_injection
+	rows, err := db.Query(staticQuery)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func main2(name string) {
+	db, err := sql.Open("postgres", "localhost")
+	if err != nil {
+		panic(err)
+	}
+
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(name))
+	// ok: AIK_go_sql_injection
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func main3(name string) {
+	db, err := sql.Open("postgres", "localhost")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", name)
+	// ruleid: AIK_go_sql_injection
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func main4(name string) {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_sql_injection
+	rows, err := db.QueryContext(context.Background(), "select * from foo where name = "+name)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
