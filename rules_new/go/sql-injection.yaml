@@ -66,7 +66,8 @@ rules:
     - patterns:
       - metavariable-pattern:
           metavariable: $FORMAT_STR_VALUE
-          pattern: func $FUNC(..., $FORMAT_STR_VALUE string, ...) { ... }
+          patterns: 
+            - pattern-inside: func $FUNC(..., $FORMAT_STR_VALUE string, ...) { ... }
       - pattern-either: 
         - pattern-inside: fmt.Sprintf(..., $FORMAT_STR_VALUE, ...)
           
