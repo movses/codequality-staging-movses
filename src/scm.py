@@ -164,6 +164,11 @@ def non_binary_or_big(zip_info):
         return False
 	
 	
+    """Weed out compiled jquery files."""
+    if "jquery_" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+	
+	
 	
 	
     return True
