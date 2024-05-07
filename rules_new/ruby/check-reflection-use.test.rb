@@ -1,0 +1,31 @@
+class MarketData
+    def print(*args)
+      puts("Market: " + args.join(' '))
+    end
+  end
+  
+  obj = MarketData.new()
+  obj.print('New York Christmas Market') # => 'Hello World'
+  obj.send('print', 'California') # => 'Hello World'
+  # ruleid: AIK_check-reflection-use
+  obj.send(params[:id])
+
+  class HelloWorld
+    def print(*args)
+      puts("Hello " + args.join(' '))
+    end
+  end
+  
+  obj = HelloWorld.new()
+  obj.print('world') # => 'Hello World'
+  # ok: AIK_check-reflection-use
+  obj.send('print', 'world') # => 'Hello World'
+
+  # ruleid: AIK_check-reflection-use
+  obj.send('echo', params[:name])
+
+  # ruleid: AIK_check-reflection-use
+  Kernel.send('echo', params[:name])
+
+  # ok: AIK_check-reflection-use
+  Kernel.send('print', 'world') # => 'Hello World'
