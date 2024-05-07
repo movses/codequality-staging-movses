@@ -48,4 +48,4 @@ rules:
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
-      - pattern: func $FUNC(..., $SOURCE string, ...) { ... }
+      - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }

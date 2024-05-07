@@ -14,6 +14,46 @@ type Product struct {
 	Price    string
 }
 
+type User struct {
+	name string
+	id   int64
+}
+
+func CheckIfUserExists(user User) error {
+	// ruleid: AIK_go_sql_injection
+	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return nil
+}
+
+func SelectUser(user User) {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT name FROM users where name = ?")
+	// ok: AIK_go_sql_injection
+	_, err = db.PrepareContext(context.Background(), q, user.name)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return
+
+}
+
+func CheckIfUserExists2(user User) error {
+	// ruleid: AIK_go_sql_injection
+	rows, err := db.Query("SELECT * FROM users WHERE username = " + pq.QuoteIdentifier(user.name))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return nil
+}
+
 func GetProducts(ctx context.Context, db *sql.Conn, category string) ([]Product, error) {
 	// ruleid: AIK_go_sql_injection
 	rows, err := db.QueryContext(ctx, "SELECT * FROM product WHERE category=1"+category)
