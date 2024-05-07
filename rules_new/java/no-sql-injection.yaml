@@ -9,12 +9,11 @@ rules:
     - patterns:
       - pattern-inside: blabla(...)
   pattern-sinks:
-    - pattern-either:
-      - patterns:
-        - pattern: $SOURCE
-        - pattern-either:
-          - pattern-inside: | 
-                $DB.find($SOURCE, ...)
+    - patterns:
+      - pattern: $SOURCE
+      - pattern-either:
+        - pattern-inside: | 
+              $DB.find($SOURCE, ...)
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
