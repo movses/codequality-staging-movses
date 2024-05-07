@@ -1,0 +1,19 @@
+rules:
+  - id: AIK_check-reflection-use
+    message: You are using the 'send' method on a Ruby object with user input, which allows an attacker to call any method on the object (incl. any defined Kernel methods), which leads to RCE.
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern: params
+      - pattern: request.env
+      - pattern: cookies
+    pattern-sinks:
+      - patterns:
+        - metavariable-regex:
+             metavariable: $METHOD
+             regex: (send|__send__) 
+        - pattern-either: 
+          - pattern: $OBJ.$METHOD(...)
+          - pattern: Kernel.$METHOD(...)
