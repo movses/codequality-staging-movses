@@ -1,0 +1,23 @@
+rules:
+  - id: AIK_mass-assignment
+    message: An object is created using permit!, which overrides the default mass assignment protection and potentially allows an user to change fields they shouldn't be allowed to change.
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern: params
+      - pattern: request.env
+      - pattern: cookies
+    pattern-sinks:
+      - pattern-either:
+          - pattern-inside: $MODEL.new($SOURCE.permit!)
+          - pattern-inside: $MODEL.create($SOURCE.permit!)
+          - pattern-inside: $MODEL.update($SOURCE.permit!)
+          - pattern-inside: $MODEL.destroy($SOURCE.permit!)
+          - pattern-inside: $MODEL.save($SOURCE.permit!)
+          - pattern-inside: $MODEL.new!($SOURCE.permit!)
+          - pattern-inside: $MODEL.create!($SOURCE.permit!)
+          - pattern-inside: $MODEL.update!($SOURCE.permit!)
+          - pattern-inside: $MODEL.destroy!($SOURCE.permit!)
+          - pattern-inside: $MODEL.save!($SOURCE.permit!)

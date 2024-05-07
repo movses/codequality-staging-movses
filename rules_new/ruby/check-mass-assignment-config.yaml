@@ -1,0 +1,9 @@
+rules:
+  - id: AIK_check-mass-assignment-config
+    message: The default mass assignment protection configuration is overridden and set to 'True', which is discouraged as it may introduce mass assignment vulnerabilities.
+    languages:
+      - ruby
+    severity: ERROR
+    pattern-either:
+          - pattern-inside: Rails.configuration.action_controller.permit_all_parameters = true
+          - pattern-inside: ActionController::Parameters.permit_all_parameters = true
