@@ -45,7 +45,7 @@ func SelectUser(user User) {
 }
 
 func CheckIfUserExists2(user User) error {
-	// ruleid: AIK_go_sql_injection
+	// ok: AIK_go_sql_injection
 	rows, err := db.Query("SELECT * FROM users WHERE username = " + pq.QuoteIdentifier(user.name))
 	if err != nil {
 		return nil, err
