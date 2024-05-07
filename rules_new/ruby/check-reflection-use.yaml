@@ -10,6 +10,10 @@ rules:
       - pattern: request.env
       - pattern: cookies
     pattern-sinks:
-      - pattern-either: 
-        - pattern: $OBJ.send(...)
-        - pattern: Kernel.send(...)
+      - patterns:
+        - metavariable-regex:
+             metavariable: $METHOD
+             regex: (send|__send__) 
+        - pattern-either: 
+          - pattern: $OBJ.$METHOD(...)
+          - pattern: Kernel.$METHOD(...)

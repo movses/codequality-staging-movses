@@ -19,13 +19,14 @@ class MarketData
   obj = HelloWorld.new()
   obj.print('world') # => 'Hello World'
   # ok: AIK_check-reflection-use
-  obj.send('print', 'world') # => 'Hello World'
+  obj.__send__('print', 'world') # => 'Hello World'
 
   # ruleid: AIK_check-reflection-use
-  obj.send('echo', params[:name])
+  obj.__send__('echo', params[:name])
 
   # ruleid: AIK_check-reflection-use
   Kernel.send('echo', params[:name])
 
   # ok: AIK_check-reflection-use
-  Kernel.send('print', 'world') # => 'Hello World'
+  Kernel.__send__('print', 'world') # => 'Hello World'
+  
