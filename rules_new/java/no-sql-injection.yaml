@@ -9,11 +9,12 @@ rules:
     - patterns:
       - pattern-inside: blabla(...)
   pattern-sinks:
-    - patterns:
-      - pattern: $SOURCE
-      - pattern-either:
-        - pattern-inside: | 
-              $DB.find($SOURCE, ...)
+    - pattern-either:
+      - patterns:
+        - pattern: $SOURCE
+        - pattern-either:
+          - pattern-inside: | 
+                $DB.find($SOURCE, ...)
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
@@ -28,15 +29,15 @@ rules:
         - pattern-inside: (BasicDBObject $S).put("$where", $FORMAT_STR_VALUE)
         - pattern-inside: (HashMap<String, String> $HM).put("$where",$FORMAT_STR_VALUE)
   pattern-propagators:
-    - pattern: (BasicDBObject $S).put("$where",$X)
+    - pattern: (BasicDBObject $BDBO).put("$where",$X)
       from: $X
-      to: $S
-    - pattern: (BasicDBObject $S).append("$where",$X)
+      to: $BDBO
+    - pattern: (BasicDBObject $BDBO).append("$where",$X)
       from: $X
-      to: $S
+      to: $BDBO
     - pattern: (HashMap<String, String> $HM).put("$where",$X)
       from: $X
-      to: $S
-    - pattern: (BasicDBObject $S).putAll($X)
-      from: $X
-      to: $S
+      to: $HM
+    - pattern: (BasicDBObject $BDBO).putAll($HM)
+      from: $HM
+      to: $BDBO
