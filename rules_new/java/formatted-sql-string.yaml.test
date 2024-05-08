@@ -121,7 +121,8 @@ public class SQLStringBuilderBuffer {
         // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().execute(sb.toString());
     }
-// Failing Tests Propagation does not seem to work TODO
+
+// TODO Failing Test; Propagation does not seem to work properly.
 //        pattern-propagators:
 //            - pattern: (StringBuffer $S).append($X)
 //                from: $X
@@ -133,7 +134,7 @@ public class SQLStringBuilderBuffer {
 //        Connection c = db.getConnection();
 //        StringBuilder sb = new StringBuilder();
 //        sb.append("SELECT * FROM ");
-//        db.append(tableName);
+//        sb.append(tableName); It does not see this makes sb tainted
 //        // [ruleid]:AIK_java_formatted-sql-string
 //        ResultSet rs = c.createStatement().execute(sb.toString());
 //    }
@@ -146,11 +147,12 @@ public class SQLStringBuilderBuffer {
         ResultSet rs = c.createStatement().execute(sb.toString());
     }
 
+// TODO Failing Test; Propagation does not seem to work properly.
 //    public void getByBuffer2(String tableName) throws SQLException {
 //        Connection c = db.getConnection();
 //        StringBuffer sb = new StringBuffer();
 //        sb.append("SELECT * FROM ");
-//        db.append(tableName);
+//        sb.append(tableName); It does not see this makes sb tainted
 //        // [ruleid]:AIK_java_formatted-sql-string
 //        ResultSet rs = c.createStatement().execute(sb.toString());
 //    }

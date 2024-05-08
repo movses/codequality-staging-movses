@@ -529,8 +529,8 @@ public class ContactsService {
     return results;
   }
 
-  //Test StringBuilder -> need propagators for this
-  //It works without them, but then you need the PRO engine.
+  //Test StringBuilder, StringBuffer -> need pattern-propagators for this
+  //It works without them, but then you need the PRO engine (does the tracing automatically).
   public ArrayList<Document> basicDBObjectStringBuilder(String userName, String email) {
     BasicDBObject query = new BasicDBObject();
     StringBuilder sb = new StringBuilder();
