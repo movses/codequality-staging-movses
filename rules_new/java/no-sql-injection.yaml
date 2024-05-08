@@ -5,38 +5,38 @@ rules:
   languages:
     - java
   severity: ERROR
-  pattern-sanitizers:
-    - patterns:
-      - pattern-inside: blabla(...)
+  options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
   pattern-sinks:
     - patterns:
+      - pattern-inside: |
+            import com.mongodb.$ANY;
+            ...
       - pattern: $SOURCE
       - pattern-either:
         - pattern-inside: | 
-              $DB.find($SOURCE, ...)
+              $QUERY.put("$where", $SOURCE)
+        - pattern-inside: | 
+              $QUERY.append("$where", $SOURCE)
+        - pattern-inside: | 
+              $QUERY.start("$where", $SOURCE)
+        - pattern-inside: | 
+              $QUERY.add("$where", $SOURCE)
+        - pattern-inside: | 
+              new BasicDBObject("$where", $SOURCE)
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
       - pattern: $FUNC(..., String $SOURCE, ...) { ... }
     - patterns:
-      - metavariable-pattern:
-          metavariable: $FORMAT_STR_VALUE
-          patterns: 
-            - pattern-inside: $FUNC(..., $FORMAT_STR_VALUE string, ...) { ... }
-      - pattern-either: 
-        - pattern-inside: (BasicDBObject $S).append("$where", $FORMAT_STR_VALUE)
-        - pattern-inside: (BasicDBObject $S).put("$where", $FORMAT_STR_VALUE)
-        - pattern-inside: (HashMap<String, String> $HM).put("$where",$FORMAT_STR_VALUE)
+      - focus-metavariable: $REQ
+      - pattern: $FUNC(..., HttpServletRequest $REQ, ...) { ... }
   pattern-propagators:
-    - pattern: (BasicDBObject $BDBO).put("$where",$X)
+    - pattern: (StringBuilder $SB).append($X)
       from: $X
-      to: $BDBO
-    - pattern: (BasicDBObject $BDBO).append("$where",$X)
+      to: $SB
+    - pattern: (StringBuffer $SB).append($X)
       from: $X
-      to: $BDBO
-    - pattern: (HashMap<String, String> $HM).put("$where",$X)
-      from: $X
-      to: $HM
-    - pattern: (BasicDBObject $BDBO).putAll($HM)
-      from: $HM
-      to: $BDBO
+      to: $SB
+    
