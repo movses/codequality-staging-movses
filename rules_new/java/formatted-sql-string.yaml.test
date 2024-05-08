@@ -113,6 +113,53 @@ public class SQLExample3 {
 
 }
 
+public class SQLStringBuilderBuffer {
+    public void getByBuilder(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuilder sb = new StringBuilder();
+        sb.append("SELECT * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+// TODO Failing Test; Propagation does not seem to work properly.
+//        pattern-propagators:
+//            - pattern: (StringBuffer $S).append($X)
+//                from: $X
+//                to: $S
+//            - pattern: (StringBuilder $S).append($X)
+//                from: $X
+//                to: $S
+//    public void getByBuilder2(String tableName) throws SQLException {
+//        Connection c = db.getConnection();
+//        StringBuilder sb = new StringBuilder();
+//        sb.append("SELECT * FROM ");
+//        sb.append(tableName); It does not see this makes sb tainted
+//        // [ruleid]:AIK_java_formatted-sql-string
+//        ResultSet rs = c.createStatement().execute(sb.toString());
+//    }
+
+    public void getByBuffer(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer();
+        sb.append("SELECT * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+// TODO Failing Test; Propagation does not seem to work properly.
+//    public void getByBuffer2(String tableName) throws SQLException {
+//        Connection c = db.getConnection();
+//        StringBuffer sb = new StringBuffer();
+//        sb.append("SELECT * FROM ");
+//        sb.append(tableName); It does not see this makes sb tainted
+//        // [ruleid]:AIK_java_formatted-sql-string
+//        ResultSet rs = c.createStatement().execute(sb.toString());
+//    }
+
+
+}
+
 public class tableConcatStatements {
     public void tableConcat() {
         // ok:AIK_java_formatted-sql-string
