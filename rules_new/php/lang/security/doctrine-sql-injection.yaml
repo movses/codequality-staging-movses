@@ -21,6 +21,7 @@ rules:
       - pattern-inside: $CONNECTION::iterateNumeric($SOURCE, ...)
       - pattern-inside: $CONNECTION::iterateAssociative($SOURCE, ...)
       - pattern-inside: $CONNECTION::iterateKeyValue($SOURCE, ...)
+      - pattern-inside: $CONNECTION::createQuery($SOURCE, ...)
       - pattern-inside: $CONNECTION::iterateAssociativeIndexed($SOURCE, ...)
       - pattern-inside: $CONNECTION::iterateColumn($SOURCE, ...)
   pattern-sources:
