@@ -30,7 +30,9 @@ rules:
       - pattern: $_GET
       - pattern: $_POST
       - pattern: $_SERVER
-      - pattern: $_FILES
+      - pattern: $_FILES[...]['name']
+      - pattern: $_FILES[...]['full_path']
+      - pattern: $_FILES[...]['type']
       - pattern: $_COOKIE
       - pattern: $_REQUEST
   - patterns:
