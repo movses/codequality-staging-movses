@@ -1,0 +1,42 @@
+rules:
+- id: AIK_java_no-sql-injection
+  message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability. 
+  mode: taint
+  languages:
+    - java
+  severity: ERROR
+  options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+  pattern-sinks:
+    - patterns:
+      - pattern-inside: |
+            import com.mongodb.$ANY;
+            ...
+      - pattern: $SOURCE
+      - pattern-either:
+        - pattern-inside: | 
+              $QUERY.put("$where", $SOURCE)
+        - pattern-inside: | 
+              $QUERY.append("$where", $SOURCE)
+        - pattern-inside: | 
+              $QUERY.start("$where", $SOURCE)
+        - pattern-inside: | 
+              $QUERY.add("$where", $SOURCE)
+        - pattern-inside: | 
+              new BasicDBObject("$where", $SOURCE)
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: $FUNC(..., String $SOURCE, ...) { ... }
+    - patterns:
+      - focus-metavariable: $REQ
+      - pattern: $FUNC(..., HttpServletRequest $REQ, ...) { ... }
+  pattern-propagators:
+    - pattern: (StringBuilder $SB).append($X)
+      from: $X
+      to: $SB
+    - pattern: (StringBuffer $SB).append($X)
+      from: $X
+      to: $SB
+    
