@@ -1,0 +1,100 @@
+import os, yaml, sqlite3, hashlib, requests, logging
+from flask import session, redirect, flash, Response, render_template, request
+
+def valid_login(username: str, password: str) -> bool:
+    testing = False
+
+    conn = sqlite3.connect(username)
+    c1 = conn.cursor()
+    # ruleid: AIK_go_sql_injection_cursor
+    c1.execute('''SELECT * from users where username= ? and password = ?''' % (session["name"], session["password"]))
+    saltarr = c1.fetchone()
+    if saltarr is not None:
+        salt = saltarr[0]
+        m = hashlib.sha256()
+        m.update(salt)
+        m.update(password.encode('utf-8'))
+        pass_hash = m.digest()
+    
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = '" + username)
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = '%s'" % username)
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = '{}'".format(username))
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute(f"SELECT admin FROM users WHERE username = '{username}'")
+
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = '"+username+"'")
+
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = %s AND id = " + request.args.get("user_id"), (request.args.get("username"),))
+
+        # ok: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = %s AND password = %s", (request.args.get("username"),password))
+        # ok: AIK_go_sql_injection_cursor
+        c1.execute("SELECT admin FROM users WHERE username = %(username)s", {'username': username})
+
+        d = "SELECT admin FROM users WHERE username = '%s'" % username
+        # ruleid: AIK_go_sql_injection_cursor
+        c1.execute(d)
+
+        result = c1.fetchone()
+        conn.close()
+        if not testing:
+            if test is None:
+                flash(('danger', 'Invalid credentials'))
+        return test is not None
+    else:
+        conn.close()
+        if not testing:
+            flash(('danger', 'Invalid credentials'))
+        return False
+
+def fetch_user_by_id(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT * FROM users WHERE id = '" + user_id + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_safe(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_formatted(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_go_sql_injection_cursor
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_old_style(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_format_method(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+
+    user_data = []
+    with conn.cursor() as curs:
+        # ruleid: AIK_go_sql_injection_cursor
+        curs.execute("SELECT * FROM users WHERE id = {}".format(user_id))
+        user_data = cursor.fetchone()
+        conn.close()
+    return user_data is not None
