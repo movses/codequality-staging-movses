@@ -19,6 +19,7 @@ rules:
       - pattern: $CURSOR.execute($SOURCE, ...)
       - pattern-not: $CURSOR.execute(... , { $SOURCE })
       - pattern-not: $CURSOR.execute(... , ( $SOURCE ,))
+      - pattern-not: $CURSOR.execute(..., [$SOURCE])
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
