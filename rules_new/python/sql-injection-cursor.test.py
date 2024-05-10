@@ -98,3 +98,39 @@ def fetch_user_by_id_format_method(user_id: str) -> bool:
         user_data = cursor.fetchone()
         conn.close()
     return user_data is not None
+
+def safe_fetch_user_details(user_id: str) -> bool:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    details = cursor.fetchone()
+    conn.close()
+    return details is not None
+
+def safe_fetch_product_by_name(product_name: str) -> bool:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT * FROM products WHERE name = ?", (product_name,))
+    product = cursor.fetchone()
+    conn.close()
+    return product is not None
+
+def safe_check_login(username: str, password: str) -> bool:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
+    user = cursor.fetchone()
+    conn.close()
+    return user is not None
+
+def safe_get_user_permissions(user_id: str) -> list:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_go_sql_injection_cursor
+    cursor.execute("SELECT permissions FROM access_control WHERE user_id = ?", (user_id,))
+    permissions = cursor.fetchall()
+    conn.close()
+    return permissions
