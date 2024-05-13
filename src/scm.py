@@ -111,6 +111,12 @@ CONTAINS_BLACK_LIST = [
     "_spec.rb",
     ".test.ts",
     ".test.php",
+    "/tests/",
+    "/Tests/",
+    "__test__",
+    "__tests__",
+    "/unittests/",
+    "/UnitTests/",
     "index.rst.txt",
     "_test.py",
 ]
