@@ -16,7 +16,7 @@ class ProgressTracker:
                 secret=PUSHER_APP_SECRET,
                 cluster="eu",
             )
-        except:
+        except Exception:
             return
 
     def send_failure_event(self, scan_type="sast-scan"):
@@ -26,5 +26,5 @@ class ProgressTracker:
                 scan_type,
                 {"type": "failure", "repositoryId": self.repository_id},
             )
-        except:
+        except Exception:
             return
