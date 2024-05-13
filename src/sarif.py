@@ -1,4 +1,5 @@
 """Random SARIF helpers."""
+
 import os
 import json
 

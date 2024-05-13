@@ -56,7 +56,7 @@ EXTRACTED_FILE_MAX_SIZE = (
     750 * 1_024
 )  # 750 Kb, seems a reasonable size (~30k lines of code)
 
-JS_FILE_MAX_SIZE = 300 * 1_024 # (~10k lines of code)
+JS_FILE_MAX_SIZE = 300 * 1_024  # (~10k lines of code)
 
 
 EXTENSIONS_BLACK_LIST = [
@@ -86,26 +86,26 @@ EXTENSIONS_BLACK_LIST = [
 CONTAINS_BLACK_LIST = [
     ".min.js",
     ".test.js",
-	"/pdfjs/",
-	"/lib/pdf.js",
+    "/pdfjs/",
+    "/lib/pdf.js",
     "jquery.js",
     "jquery-3.5.1.js",
     "hogan_3.0.1.js",
     "angular-locale",
     "underscore.js",
     "underscore-1.13.1.js",
-	"bootstrap.bundle.js",
+    "bootstrap.bundle.js",
     "bootstrap4.bundle.js",
-	"bootstrap.js",
-	"bootstrap4.js",
-	"bootstrap-colorpicker/serve.js",
-	"fullcalendar.js",
-	"moment-with-locales.js",
-	"moment.js",
-	"moment/locale",
-	"MicrosoftAjax.js",
-	"/MicrosoftAjax.debug.js",
-	"MicrosoftAjaxSerialization.js",
+    "bootstrap.js",
+    "bootstrap4.js",
+    "bootstrap-colorpicker/serve.js",
+    "fullcalendar.js",
+    "moment-with-locales.js",
+    "moment.js",
+    "moment/locale",
+    "MicrosoftAjax.js",
+    "/MicrosoftAjax.debug.js",
+    "MicrosoftAjaxSerialization.js",
     ".spec.js",
     ".spec.ts",
     "_spec.rb",
@@ -133,7 +133,7 @@ def non_binary_or_big(zip_info):
 
     if zip_info.file_size > EXTRACTED_FILE_MAX_SIZE:
         return False
-    # smaller max filesize for JS. 
+    # smaller max filesize for JS.
     if extension == "js" and zip_info.file_size > JS_FILE_MAX_SIZE:
         return False
 
@@ -161,33 +161,25 @@ def non_binary_or_big(zip_info):
     """Weed out obvious python test files."""
     if "test_" in zip_info.filename and ".py" in zip_info.filename:
         return False
-	
-	
+
     """Weed out compiled jquery files."""
     if "jquery-" in zip_info.filename and ".js" in zip_info.filename:
         return False
-	
-	
+
     """Weed out compiled jquery files."""
     if "jquery." in zip_info.filename and ".js" in zip_info.filename:
         return False
-	
-	
+
     """Weed out compiled jquery files."""
     if "jquery_" in zip_info.filename and ".js" in zip_info.filename:
         return False
-	
-	
-    	
+
     """Weed out specific migrations files that can number in the 100s (eg migrations/202305310000001-fix-stages.js - the numbers are there for prefixes of years """
     if "/migrations/" in zip_info.filename and "202" in zip_info.filename:
         return False
     if "/migrations/" in zip_info.filename and "203" in zip_info.filename:
         return False
-	
-	
-	
-	
+
     return True
 
 
