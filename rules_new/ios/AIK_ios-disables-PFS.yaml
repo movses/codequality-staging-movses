@@ -1,0 +1,33 @@
+rules:
+  - id: AIK_ios-disables-PFS
+    message: Perfect Forward security off
+    severity: WARNING
+    metadata:
+      likelihood: LOW
+      impact: MEDIUM
+      confidence: HIGH
+      cwe:
+        - "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      technology:
+        - ios
+        - macos
+      license: MIT
+    languages:
+      - xml
+    options:
+      symbolic_propagation: true
+    paths:
+      include:
+        - Info.plist.xml
+    patterns:
+      - pattern: |
+          <dict>
+          ...
+          <key>$KEY</key>
+          <false/>
+          ...
+          </dict>
+      - metavariable-comparison:
+          metavariable: $KEY
+          comparison: str($KEY) == "NSExceptionRequiresForwardSecrecy"
+      - focus-metavariable: $KEY

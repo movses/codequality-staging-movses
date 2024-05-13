@@ -1,0 +1,31 @@
+rules:
+- id: AIK_php-file-operations
+  message: "The web server performs file operations on user input, which can lead to path traversal attacks."
+  languages:
+    - php
+  severity: ERROR
+  mode: taint
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+      - pattern-inside: file_get_contents($SOURCE, ...)
+      - pattern-inside: file_put_contents($SOURCE, ...)
+      - pattern-inside: readfile($SOURCE, ...)
+      - pattern-inside: fopen($SOURCE, ...)
+      - pattern-inside: file_exists($SOURCE)
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_SERVER
+      - pattern: $_FILES
+      - pattern: $_COOKIE
+      - pattern: $_REQUEST
+  # - patterns:
+  #   - focus-metavariable: $SOURCE
+  #   - pattern-either:
+  #     - pattern: private function $FUNC(..., $SOURCE, ...) { ... }
+  #     - pattern: public function $FUNC(..., $SOURCE, ...) { ... }
+  #     - pattern: function $FUNC(..., $SOURCE, ...) { ... }

@@ -1,0 +1,37 @@
+rules:
+  - id: AIK_ios-minimum-tls-version
+    message: Minimum TLS version outdated
+    severity: WARNING
+    metadata:
+      likelihood: LOW
+      impact: MEDIUM
+      confidence: HIGH
+      cwe: "CWE-757: Selection of Less-Secure Algorithm During Negotiation ('Algorithm
+        Downgrade')"
+      technology:
+        - ios
+        - macos
+      license: MIT
+    languages:
+      - xml
+    options:
+      symbolic_propagation: true
+    paths:
+      include:
+        - Info.plist.xml
+    patterns:
+      - pattern: |
+          <dict>
+          ...
+          <key>$KEY</key>
+          ...
+          </dict>
+      - metavariable-comparison:
+          metavariable: $KEY
+          comparison: str($KEY) == "NSTemporaryExceptionMinimumTLSVersion"
+      - patterns:
+          - pattern: <string>$VALUE</string>
+      - focus-metavariable: $VALUE
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^(TLSv1.0|TLSv1.1|TLSv1.2)$

@@ -599,6 +599,9 @@
     {
        "name":"Dockerfile",
        "type":"data",
+       "filenames": [
+         "Dockerfile"
+       ],
        "extensions":[
           ".dockerfile"
        ]
@@ -3104,6 +3107,13 @@
        "extensions":[
            ".prg",
            ".prw"
+       ]
+    },
+    {
+       "name":"Solidity",
+       "type":"programming",
+       "extensions":[
+           ".sol"
        ]
     }
  ]

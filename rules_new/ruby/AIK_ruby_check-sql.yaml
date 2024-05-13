@@ -1,0 +1,99 @@
+rules:
+  - id: AIK_ruby_check-sql
+    message: SQL injection
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern: params[...]
+      - pattern: request.env[...]
+      - pattern: cookies[...]
+    pattern-sinks:
+    #  $MODEL.where(...)
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.$WHERE($RAW_SQL, ...)
+          - pattern-not-inside: |
+              $MODEL.$WHERE([...])
+          - pattern-not-inside: |
+              $MODEL.$WHERE({ ... })
+          - metavariable-regex:
+              metavariable: $WHERE
+              regex: (where|not|rewhere|find_by|delete_by|destroy_by)$
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.$WHERE([$RAW_SQL, ...])
+          - metavariable-regex:
+              metavariable: $WHERE
+              regex: (where|not|rewhere|find_by|delete_by|destroy_by)$
+    #  $MODEL.find(..., :conditions )
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :conditions => $RAW_SQL, ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :conditions => [...], ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :conditions => {...}, ...)
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :conditions => [$RAW_SQL, ...], ...)
+    #  $MODEL.find(..., :having )
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :having => $RAW_SQL, ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :having => [...], ...)
+          - pattern-not-inside: |
+              $MODEL.find(..., :having => {...}, ...)
+      - patterns:
+          - pattern: $RAW_SQL
+          - pattern-inside: |
+              $MODEL.find(..., :having => [$RAW_SQL, ...], ...)
+     #  $MODEL.group($COLUMNS)       
+      - patterns:
+          - pattern: $COLUMNS
+          - pattern-inside: |
+              $MODEL.group($COLUMNS)
+     #  $MODEL.having($COLUMNS)  
+      - patterns:
+          - pattern: $COLUMNS
+          - pattern-inside: |
+              $MODEL.having($COLUMNS)
+    #   rest of vuln find params
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :group => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :joins => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :select => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :joins => RAW_SQL, ...)
+      # - patterns:
+      #     - pattern: $RAW_SQL
+      #     - pattern-inside: |
+      #         $MODEL.find(..., :select => RAW_SQL, ...)
+      - pattern: $MODEL.calculate($AGG, ...)
+    # skip next, as they will probably generate false positives (to general method name)
+    #   - pattern: $MODEL.average(...)
+    #   - pattern: $MODEL.count(...)
+    #   - pattern: $MODEL.maximum(...)
+    #   - pattern: $MODEL.minimum(...)
+    #   - pattern: $MODEL.average(...)
+    #   - pattern: $MODEL.from(...)
+    #  - pattern: $MODEL.select(...)
+      # ActiveRecord::Base.connection.execute
+      - pattern: ActiveRecord::Base.connection.execute(...)

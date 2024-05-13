@@ -1,0 +1,92 @@
+# This workflow will upload semgrep rules to S3 to be used by Aikido selfscanner
+
+name: Upload Semgrep rules to S3
+
+on:
+  push:
+    branches:
+      - production
+      - staging
+
+jobs:
+
+  validate-semgrep-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Python
+        uses: actions/setup-python@61a6322f88396a6271a6ee3565807d608ecaddd1  # v4
+        with:
+          python-version: 3.11
+      - name: Install semgrep
+        run: |
+          python -m pip install semgrep==1.52.0
+      - name: Validate Semgrep rules
+        run: |
+           semgrep --validate --config rules_new/
+      - name: Test Semgrep rules
+        run: |
+           semgrep --test rules_new/
+  
+  build:
+    runs-on: S3-deployer
+    needs: [validate-semgrep-rules]
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer semgrep version
+    # In newer versions / character is no longer allowed, so we need to replace it with some valid chars
+    # We use _._, so we can reparse this to slashes when saving issues by these rules in Aikido core
+    # It also strips out comments
+    - name: Replace slashes in rules yamls by valid chars
+      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
+      with:
+        directory: 'rules'
+        attribute: "id"
+        replace: "/"
+        replaceFor: "_._"
+    - name: Replace slashes in rules yamls by valid chars
+      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
+      with:
+        directory: 'rules_new'
+        attribute: "id"
+        replace: "/"
+        replaceFor: "_._"
+    - name: Remove any non-rules files
+      run: |
+          mkdir rules_for_zip
+          find rules_new -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+          find rules -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+    - name: Setup AWS CLI Staging
+      uses: aws-actions/configure-aws-credentials@v1
+      if: github.ref == 'refs/heads/staging'
+      with:
+        aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_STAGING }}
+        aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_STAGING }}
+        aws-region: eu-west-1
+    - name: Setup AWS CLI Production
+      uses: aws-actions/configure-aws-credentials@v1
+      if: github.ref == 'refs/heads/production'
+      with:
+        aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
+        aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
+        aws-region: eu-west-1
+    - name: Zip rules
+      run: |
+        cd rules_for_zip
+        zip -r all_rules.zip rules rules_new
+    - name: Sync zip to S3 bucket
+      if: github.ref == 'refs/heads/staging'
+      run: |
+        cd rules_for_zip
+        aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
+    - name: Sync zip to S3 bucket
+      if: github.ref == 'refs/heads/production'
+      run: |
+        cd rules_for_zip
+        aws s3 cp all_rules.zip s3://aikido-semgrep-rules-selfscanner
+
+

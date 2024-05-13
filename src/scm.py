@@ -78,6 +78,7 @@ EXTENSIONS_BLACK_LIST = [
     "woff2",
     "eot",
     "csv",
+    "snap"
 ]
 CONTAINS_BLACK_LIST = [
     ".min.js",
@@ -134,16 +135,28 @@ def non_binary_or_big(zip_info):
     return True
 
 
+def rename_if_needed(filename):
+    """Rename file if needed."""
+    if filename.endswith(".plist"):
+        return filename + ".xml"
+
+    return filename
+
+
 class ZipFolder:
-    def __init__(self, input_file):
+    def __init__(self, input_file, scm_type = "", scm_repo_uid = ""):
         self.zip_file = ZipFile(input_file)
         # find root folder inside zip
-        self.root = self.find_root()
+        self.root = self.find_root( scm_type, scm_repo_uid )
 
-    def find_root(self):
+    def find_root(self, scm_type = "", scm_repo_uid = ""):
         """Return top level folder of zip.
 
         In case of azure empty path will be returned."""
+        if scm_type == "azure_devops":
+            if not scm_repo_uid.startswith("tfvc_"):
+                return ""
+        
         all_roots = set()
         for file_name in self.zip_file.namelist():
             all_roots.add(Path(file_name).parts[0])
@@ -168,12 +181,14 @@ class ZipFolder:
     def extract_all_to(self, path):
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
+            file.filename = rename_if_needed(file.filename)
             self.zip_file.extract(file, path)
 
 
 def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     access_token = params.get("scm_read_token")
+    scm_repo_uid = params.get("scm_repo_uid")
     url = params["scm_repo_download_url"]
 
     LOG.info("---- scm_repo_download_url: %s", url)
@@ -189,4 +204,4 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     else:
         raise NameError(f"Invalid scmType {scm_type}")
 
-    return ZipFolder(BytesIO(response.read()))
+    return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)

@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_java_command-injection
+    message: Untrusted user input in exec() function.
+    languages:
+      - java
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+        - patterns:
+            - pattern: $PARAM
+            - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
+    pattern-sinks:
+        - pattern-either:
+            - pattern-inside: (java.lang.Runtime $RUNTIME).exec(...)
+            - pattern-inside: $RUNTIME.getRuntime().exec(...)
+            - pattern-inside: (Runtime $RUNTIME).exec(...)

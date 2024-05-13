@@ -5,6 +5,9 @@
 rules:
 - id: "AIK_csharp/deserialization/rule-InsecureDeserialization"
   patterns:
+  - pattern-not-inside: |
+      new XmlSerializer(...);
+      ...
   - pattern-not: "$OBJ.Deserialize(\"...\")"
   - pattern-not: "$OBJ.UnsafeDeserialize(\"...\")"
   - pattern-not: "$OBJ.UnsafeDeserializeMethodResponse(\"...\")"
@@ -13,11 +16,13 @@ rules:
   - pattern-not: "$OBJ.DeserializeFromReader(\"...\")"
   - pattern-not: "$OBJ.DeserializeFromStream(\"...\")"
   - pattern-not: "$OBJ.DeserializeRequest(\"...\")"
-  - pattern-not: "$OBJ.ToObject(\"...\")"
+  - pattern-not: "$OBJ.ToObject(\"...\")"   
   - pattern-not: "$OBJ.DeserializeResponse(\"...\")"
+  - pattern-not: JsonSerializer.Deserialize(...)
   - pattern-not: "new System.Runtime.Serialization.DataContractSerializer(\"...\")"
   - pattern-not: "new System.Runtime.Serialization.Json.DataContractJsonSerializer(\"...\")"
   - pattern-not: "new System.Xml.Serialization.XmlSerializer(\"...\")"
+  - pattern-not: new System.Xml.Serialization.XmlSerializer(...)
   - pattern-not: "new System.Resources.ResourceReader(\"...\")"
   - pattern-not: "(System.Messaging.XmlMessageFormatter $E).Read(\"...\")"
   - pattern-not: "(System.Messaging.BinaryMessageFormatter $E).Read(\"...\")"

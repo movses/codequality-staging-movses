@@ -1,0 +1,31 @@
+rules:
+  - id: AIK_ios-insecure-media-loads
+    message: Media over http allowed
+    severity: WARNING
+    metadata:
+      likelihood: LOW
+      impact: LOW
+      confidence: HIGH
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      technology:
+        - ios
+        - macos
+    languages:
+      - xml
+    options:
+      symbolic_propagation: true
+    paths:
+      include:
+        - Info.plist.xml
+    patterns:
+      - pattern: |
+          <dict>
+          ...
+          <key>$KEY</key>
+          <true/>
+          ...
+          </dict>
+      - metavariable-comparison:
+          metavariable: $KEY
+          comparison: str($KEY) == "NSAllowsArbitraryLoadsForMedia"
+      - focus-metavariable: $KEY
