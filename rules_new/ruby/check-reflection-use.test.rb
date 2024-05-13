@@ -14,12 +14,19 @@ class MarketData
     def print(*args)
       puts("Hello " + args.join(' '))
     end
+
+    def send_all(*args)
+      puts("Hello " + args.join(' '))
+    end
   end
   
   obj = HelloWorld.new()
   obj.print('world') # => 'Hello World'
   # ok: AIK_check-reflection-use
   obj.__send__('print', 'world') # => 'Hello World'
+
+   # ok: AIK_check-reflection-use
+  obj.send_all('print', 'world')
 
   # ruleid: AIK_check-reflection-use
   obj.__send__('echo', params[:name])
