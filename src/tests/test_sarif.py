@@ -63,18 +63,20 @@ def test_clean_up_rule_id():
 
 
 def test_clean_up_rule_id_njsscan():
-    sarif = clean_up_rule_id({
-        "runs": [
-            {
-                "results": [
-                    {
-                        "message": {"text": "Found something."},
-                        "ruleId": "rules.js.njsscan.grpc_insecure_connection",
-                    },
-                ],
-            }
-        ]
-    })
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "rules.js.njsscan.grpc_insecure_connection",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
     assert sarif["runs"][0]["results"][0]["ruleId"] == "grpc_insecure_connection"
 
 

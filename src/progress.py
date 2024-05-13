@@ -20,7 +20,7 @@ class ProgressTracker:
             return
 
     def send_failure_event(self, scan_type="sast-scan"):
-        try:    
+        try:
             self._pusher_client.trigger(
                 self.channel,
                 scan_type,
