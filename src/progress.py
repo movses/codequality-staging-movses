@@ -16,15 +16,15 @@ class ProgressTracker:
                 secret=PUSHER_APP_SECRET,
                 cluster="eu",
             )
-        except:
+        except Exception:
             return
 
     def send_failure_event(self, scan_type="sast-scan"):
-        try:    
+        try:
             self._pusher_client.trigger(
                 self.channel,
                 scan_type,
                 {"type": "failure", "repositoryId": self.repository_id},
             )
-        except:
+        except Exception:
             return

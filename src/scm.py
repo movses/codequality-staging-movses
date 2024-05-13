@@ -81,7 +81,7 @@ EXTENSIONS_BLACK_LIST = [
     "woff2",
     "eot",
     "csv",
-    "snap"
+    "snap",
 ]
 CONTAINS_BLACK_LIST = [
     ".min.js",
@@ -192,19 +192,19 @@ def rename_if_needed(filename):
 
 
 class ZipFolder:
-    def __init__(self, input_file, scm_type = "", scm_repo_uid = ""):
+    def __init__(self, input_file, scm_type="", scm_repo_uid=""):
         self.zip_file = ZipFile(input_file)
         # find root folder inside zip
-        self.root = self.find_root( scm_type, scm_repo_uid )
+        self.root = self.find_root(scm_type, scm_repo_uid)
 
-    def find_root(self, scm_type = "", scm_repo_uid = ""):
+    def find_root(self, scm_type="", scm_repo_uid=""):
         """Return top level folder of zip.
 
         In case of azure empty path will be returned."""
         if scm_type == "azure_devops":
             if not scm_repo_uid.startswith("tfvc_"):
                 return ""
-        
+
         all_roots = set()
         for file_name in self.zip_file.namelist():
             all_roots.add(Path(file_name).parts[0])
