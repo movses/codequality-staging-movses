@@ -107,7 +107,8 @@ def post_to_core(data, name, args):
         # only trigger processing when we did not just report aikido-data
         if name != "aikido-data":
             response = urlopen(
-                Request(TRIGGER_PROCESSING_URL, data=response, headers=headers), timeout=1
+                Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
+                timeout=1,
             ).read()
             LOG.info("Trigger processing %s", response)
     except Exception as e:
@@ -185,16 +186,18 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
         ],
         cwd=working_dir,
     )
-    sarif = prepare_results(raw_results, valid_files, filters=[
-        clean_up_rule_id,
-        lambda sarif: enlarge_snippets(working_dir, sarif)
-    ])
+    sarif = prepare_results(
+        raw_results,
+        valid_files,
+        filters=[clean_up_rule_id, lambda sarif: enlarge_snippets(working_dir, sarif)],
+    )
     post_to_core(sarif, "semgrep-custom-v1", args)
+
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
     # run latest semgrep engine with user defined rules
     decoded_rules_str = base64.b64decode(rules_str)
-    decompressed_rules_str = zlib.decompress(decoded_rules_str, 32+zlib.MAX_WBITS)
+    decompressed_rules_str = zlib.decompress(decoded_rules_str, 32 + zlib.MAX_WBITS)
     rules = json.loads(decompressed_rules_str)
 
     with tempfile.TemporaryDirectory("_USER_RULES", None, "/tmp") as temp_rules_dir:
@@ -305,7 +308,7 @@ def run_aikido_sast(args, working_dir, valid_files):
 
 def fetch_aikido_data(args, working_dir):
     LOG.info("Fetching aikido data")
-    try:    
+    try:
         data = run(
             ["node", "/app/sast/fetchData.js", "./"],
             cwd=working_dir,
@@ -363,12 +366,13 @@ def start_scanns(event):
         # check if a single root folder is present inside of the zip
         # if so, we should use this as working dir
         working_dir = temp_extract_dir
-        single_root_folder = zipFolder.find_root( event.get("scm_type"), event.get("scm_repo_uid") )
+        single_root_folder = zipFolder.find_root(
+            event.get("scm_type"), event.get("scm_repo_uid")
+        )
         if single_root_folder:
             working_dir = os.path.join(working_dir, single_root_folder)
 
         LOG.info("Working dir for scans %s", working_dir)
-
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
@@ -389,11 +393,13 @@ def start_scanns(event):
         if "aikido" in scanners:
             run_aikido_sast(event, working_dir, valid_files)
 
-        if "semgrep-custom-v1"  in scanners:
+        if "semgrep-custom-v1" in scanners:
             run_semgrep_new_custom(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
-            run_semgrep_user_defined(event, working_dir, valid_files, event.get('semgrep_rules'))
+            run_semgrep_user_defined(
+                event, working_dir, valid_files, event.get("semgrep_rules")
+            )
 
 
 def clear_tmp_folder():

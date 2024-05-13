@@ -35,6 +35,11 @@ jobs:
             - image: cimg/python:3.11
         steps:
             - *restore_source
+            - run: pip install flake8 pytest
+            # Lint code (DISABLED FOR NOW)
+            - run: flake8 src/
+            # Test code
+            - run: pytest src/
             - run: pip install semgrep==1.52.0
             # validate and test semgrep rules_new/
             - run: semgrep --validate --config rules_new/
@@ -88,7 +93,7 @@ workflows:
             - checkout_code
             - test:
                   requires:
-                    - checkout_code
+                      - checkout_code
             # ONLY DEPLOY TO STAGING ON `staging` branch
             ############################################
             - deploy_staging:
