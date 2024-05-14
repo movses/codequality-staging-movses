@@ -1,0 +1,41 @@
+rules:
+- id: AIK_go_file_operations
+  message: The web server performs file operations on potential user input, which can lead to path traversal attacks.
+  mode: taint
+  languages:
+    - go
+  severity: ERROR
+  pattern-sanitizers:
+    - patterns:
+      - pattern: |
+          filepath.Clean($USERFILEPATH)
+          ...
+          filepath.Join(..., $USERFILEPATH)
+          ...
+  pattern-sinks:
+    - patterns:
+      - pattern: $SOURCE
+      - pattern: |
+                ...
+                import $OS "os"
+                ... 
+      - pattern-either: 
+        - pattern: $OS.OpenFile($SOURCE, ...)
+        - pattern: $OS.Create($SOURCE, ...)
+        - pattern: $OS.ReadFile($SOURCE, ...)
+        - pattern: $OS.Open($SOURCE, ...)
+    - patterns:
+      - pattern: $SOURCE
+      - pattern: |
+                ...
+                import "os"
+                ...
+      - pattern-either:
+        - pattern: os.OpenFile($SOURCE, ...)
+        - pattern: os.Create($SOURCE, ...)
+        - pattern: os.ReadFile($SOURCE, ...)
+        - pattern: os.Open($SOURCE, ...)
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
