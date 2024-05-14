@@ -10,8 +10,8 @@ import (
 )
 
 // Unsafe function of openFile()
-func openFile(dir string, filePath string) {
-	fp := filepath.Join(dir, filePath)
+func openFile(filePath string) {
+	fp := filepath.Join("/restricted/path/", filePath)
 	// ruleid: AIK_go_file_operations
 	_, err := os.OpenFile(fp, os.O_RDONLY, 0600)
 	if err != nil {
@@ -20,10 +20,24 @@ func openFile(dir string, filePath string) {
 }
 
 
-// Safe function of openFile()
-func openFile(dir string, filePath string) {
-	fp := filepath.Join(dir, filePath)
+// Wrong use/order of Clean and Join
+func openFile(filePath string) {
+	fp := filepath.Join("/restricted/path/", filePath)
 	fp = filepath.Clean(fp)
+	
+	// ruleid: AIK_go_file_operations
+	_, err := os.OpenFile(fp, os.O_RDONLY, 0600)
+	if err != nil {
+		panic(err)
+	}
+}
+
+// Safe function of openFile()
+func openFile(filePath string) {
+	filePath = filepath.Clean(filePath)
+	fp := filepath.Join("/restricted/path/", filePath)
+	
+	// ok: AIK_go_file_operations
 	_, err := os.OpenFile(fp, os.O_RDONLY, 0600)
 	if err != nil {
 		panic(err)

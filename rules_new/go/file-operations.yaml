@@ -8,9 +8,9 @@ rules:
   pattern-sanitizers:
     - patterns:
       - pattern: |
-          filepath.Join(...)
+          filepath.Clean($USERFILEPATH)
           ...
-          filepath.Clean(...)
+          filepath.Join(..., $USERFILEPATH)
           ...
   pattern-sinks:
     - patterns:
