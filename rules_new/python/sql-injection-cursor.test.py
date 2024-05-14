@@ -1,6 +1,27 @@
 import os, yaml, sqlite3, hashlib, requests, logging
 from flask import session, redirect, flash, Response, render_template, request
 
+def fetch_user_by_id_formatted(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    query = "SELECT * FROM users WHERE id = ?"
+    # ok: AIK_go_sql_injection_cursor
+    cursor.execute(query, [user_id])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+
+def unsafe_fetch_user_by_id_formatted(user_id: str, company_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    query = "SELECT * FROM users WHERE id = ? AND company_id = " + company_id
+    # ruleid: AIK_go_sql_injection_cursor
+    cursor.execute(query, [user_id])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
 def valid_login(username: str, password: str) -> bool:
     testing = False
 
