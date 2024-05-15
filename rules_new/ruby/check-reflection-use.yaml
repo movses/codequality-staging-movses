@@ -11,8 +11,9 @@ rules:
       - pattern: cookies
     pattern-sinks:
       - patterns:
+        - focus-metavariable: $SOURCE
         - pattern-either: 
-          - pattern: $OBJ.send(...)
-          - pattern: $OBJ.__send__(...)
-          - pattern: Kernel.__send__(...)
-          - pattern: Kernel.send(...)
+          - pattern: $OBJ.send($SOURCE, ...)
+          - pattern: $OBJ.__send__($SOURCE, ...)
+          - pattern: Kernel.__send__($SOURCE, ...)
+          - pattern: Kernel.send($SOURCE, ...)
