@@ -1,0 +1,56 @@
+rules:
+  - id: AIK_php_no-sql-injection
+    message: A noSQL statement is being concatenated with a potentially
+      user-controllable string, which could lead to a noSQL injection
+      vulnerability.
+    mode: taint
+    languages:
+      - php
+    severity: ERROR
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                (new MongoDB\Client)->$ANY;
+                ...
+            - pattern-inside: |
+                new MongoClient();
+                ...
+        - pattern: $SOURCE
+        - pattern-either:
+            - pattern-inside: |
+                $COLLECTION->find($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->findOne($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->aggregate($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->insertOne($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->insertMany($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->updateOne($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->updateMany($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->deleteOne($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->deleteMany($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->replaceOne($SOURCE, ...)
+            - pattern-inside: |
+                $COLLECTION->findOneAndReplace($SOURCE, ...)
+            - pattern-inside: |
+                $DB->execute($SOURCE)
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern: function $FUNC(..., $SOURCE, ...) { ... }
+          - focus-metavariable: $SOURCE
+      - patterns:
+          - pattern: |
+              function $FUNC(..., Request $REQUEST, ...) {...}
+          - focus-metavariable: $REQUEST
