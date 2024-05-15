@@ -1,0 +1,43 @@
+rules:
+- id: AIK_doctrine-sql-injection
+  message: "The application uses Doctrine's database functions with potentially user input in the query, which could lead to a SQL injection."
+  languages:
+    - php
+  severity: ERROR
+  mode: taint
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+      - pattern-inside: $CONNECTION::prepare($SOURCE, ...)
+      - pattern-inside: $CONNECTION::executeCacheQuery($SOURCE, ...)
+      - pattern-inside: $CONNECTION::executeQuery($SOURCE, ...)
+      - pattern-inside: $CONNECTION::executeStatement($SOURCE, ...)
+      - pattern-inside: $CONNECTION::fetchOne($SOURCE, ...)
+      - pattern-inside: $CONNECTION::fetchAllNumeric($SOURCE, ...)
+      - pattern-inside: $CONNECTION::fetchAllAssociativeIndexed($SOURCE, ...)
+      - pattern-inside: $CONNECTION::fetchAllAssociative($SOURCE, ...)
+      - pattern-inside: $CONNECTION::fetchFirstColumn($SOURCE, ...)
+      - pattern-inside: $CONNECTION::iterateNumeric($SOURCE, ...)
+      - pattern-inside: $CONNECTION::iterateAssociative($SOURCE, ...)
+      - pattern-inside: $CONNECTION::iterateKeyValue($SOURCE, ...)
+      - pattern-inside: $CONNECTION::createQuery($SOURCE, ...)
+      - pattern-inside: $CONNECTION::iterateAssociativeIndexed($SOURCE, ...)
+      - pattern-inside: $CONNECTION::iterateColumn($SOURCE, ...)
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_SERVER
+      - pattern: $_FILES[...]['name']
+      - pattern: $_FILES[...]['full_path']
+      - pattern: $_FILES[...]['type']
+      - pattern: $_COOKIE
+      - pattern: $_REQUEST
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+      - pattern: private function $FUNC(..., $SOURCE, ...) { ... }
+      - pattern: public function $FUNC(..., $SOURCE, ...) { ... }
+      - pattern: function $FUNC(..., $SOURCE, ...) { ... }     
