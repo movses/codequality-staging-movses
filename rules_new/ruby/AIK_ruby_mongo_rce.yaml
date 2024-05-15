@@ -1,0 +1,36 @@
+rules:
+  - id: AIK_ruby_mongo_rce
+    languages:
+      - ruby
+    severity: ERROR
+    message: Mongoid RCE. Untrusted user input can be executed as code
+    mode: taint
+    pattern-sources:
+      - pattern: params[...]
+      - pattern: request.env[...]
+      - pattern: cookies[...]
+    pattern-sinks:
+      - patterns: 
+        - focus-metavariable: $CODE
+        - pattern-either:
+            - pattern: |
+                "$where" => $CODE
+            - pattern: |
+                "$function" => $CODE
+            - pattern: |
+                "$accumulator" => $CODE
+        - pattern-inside: |
+            $MODEL.find(...)
+      - patterns: 
+        - focus-metavariable: $CODE
+        - pattern-either:
+            - pattern: |
+                "$where" => $CODE
+            - pattern: |
+                "$function" => $CODE
+            - pattern: |
+                "$accumulator" => $CODE
+        - pattern-inside: |
+            $MODEL.where(...)
+      - pattern: |
+          $OBJ.map_reduce(..., ...)
