@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_js_ssfr
+  - id: AIK_js_ssrf
     message: Untrusted input used to construct an HTTP request can result in a Server-Side 
       Request Forgery (SSRF) vulnerability. SSRF enables attackers to send crafted requests 
       from the server to other internal or external systems. This can lead to unauthorized 
@@ -99,9 +99,29 @@ rules:
               - pattern-inside: |
                   import * as $X from 'needle'
                   ...
+              - pattern-inside: |
+                  $X = require("axios")
+                  ...
+              - pattern-inside: |
+                  import * as $X from 'axios'
+                  ...
+              - pattern-inside: |
+                  import * as $X from 'axios'
+                  ...
+              - pattern-inside: |
+                  $X = require("fetch")
+                  ...
+              - pattern-inside: |
+                  import * as $X from 'fetch'
+                  ...
+              - pattern-inside: |
+                  import * as $X from 'fetch'
+                  ...
           - pattern-either:
               - pattern: $REQUIRE.$METHOD($QUERY,...)
           - focus-metavariable: $QUERY
           - metavariable-regex:
               metavariable: $METHOD
               regex: (?i)get|post|put|patch|del|head|delete
+    pattern-sanitizers:
+      - pattern: encodeUriComponent(...)

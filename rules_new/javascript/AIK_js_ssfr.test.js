@@ -6,66 +6,66 @@ module.exports = function badNormal () {
   return (req: Request, res: Response, next: NextFunction) => {
     const url = "//"+req.body.imageUrl
     const url1 = req.body['imageUrl'] + 123
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(url)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.delete(url1+123)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(`https://reddit.com/${req.query.url}/fooo`)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get("https://google.com/"+req.query.url)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(config_value.foo+req.query.url)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(config_value.foo+req.body.shouldalsonotcatch)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(config_value.foo+req)
 
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(req.body.url)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(`${req.query.b}/fooo1`)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.patch("//"+req.query.f+config_value.url)
 
     const a = req.body.url
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.put(a)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.del(`${url1}/fooo`)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.head(a+config_value.url)
 
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(c+a)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(`${c}${a}/fooo`)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(c+a+config_value.url)
 
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(c)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(`${c}`)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get(c+config_value.url)
 
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(req.body['url'])
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(`${req.body['url']}/fooo`)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(req.body['url']+config_value.url)
 
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get("https://"+url1)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(`https://${req.body['url']}/fooo`)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get("https://"+req.body['url']+config_value.url)
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get("//"+req.body['url']+config_value.url)
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
     request.get("//"+c+req.body['url']+config_value.url)
 
 }
@@ -75,7 +75,7 @@ module.exports = function badNormal () {
 module.exports = function badWithTypes () {
   return ({ body }: Request, res: Response, next: NextFunction) => {
     const url = body.url
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.get(url)
   }
 
@@ -84,7 +84,7 @@ module.exports = function badWithTypes () {
 module.exports = function goodWithTypes () {
   return ({ params, query, session }: Request, res: Response, next: NextFunction) => {
     const url = session
-    // ok: AIK_js_ssfr
+    // ok: AIK_js_ssrf
      request.get(url)
   }
 
@@ -100,7 +100,7 @@ function advanced () {
   }
   function joinModeOrDeepSemgrep (url: string, res: Response, next: NextFunction) {
 
-    // ruleid: AIK_js_ssfr
+    // ruleid: AIK_js_ssrf
     request.post(url)
   }
 
