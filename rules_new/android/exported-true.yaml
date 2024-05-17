@@ -8,7 +8,7 @@ rules:
       - xml
     paths:
       include:
-        - AndroidManifest.xml
+        - "*AndroidManifest.xml"
     patterns:
         - pattern: |
             <manifest ...>
