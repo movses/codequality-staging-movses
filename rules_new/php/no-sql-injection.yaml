@@ -54,3 +54,4 @@ rules:
           - pattern: |
               function $FUNC(..., Request $REQUEST, ...) {...}
           - focus-metavariable: $REQUEST
+          
