@@ -123,5 +123,3 @@ rules:
           - metavariable-regex:
               metavariable: $METHOD
               regex: (?i)get|post|put|patch|del|head|delete
-    pattern-sanitizers:
-      - pattern: encodeUriComponent(...)
