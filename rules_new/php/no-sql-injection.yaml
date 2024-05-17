@@ -50,3 +50,7 @@ rules:
           - focus-metavariable: $SOURCE
           - pattern: function $FUNC(..., $SOURCE, ...) { ... }
           - focus-metavariable: $SOURCE
+      - patterns:
+          - pattern: |
+              function $FUNC(..., Request $REQUEST, ...) {...}
+          - focus-metavariable: $REQUEST
