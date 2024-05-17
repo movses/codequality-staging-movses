@@ -41,6 +41,21 @@ $get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['type']);
 # ruleid: AIK_php-file-operations
 $get_file = file_get_contents("/var/www/html/users/" . $_FILES['x']['name']);
 
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_SERVER['HTTP_X_TEST']);
+
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_SERVER['REQUEST_URI']);
+
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_SERVER['QUERY_STRING']);
+
+# ok: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_SERVER['DOCUMENT_ROOT']);
+
+# ruleid: AIK_php-file-operations
+$get_file = file_get_contents("/var/www/html/users/" . $_SERVER['argv']);
+
 $somevar = 'foo';
 # ruleid: AIK_php-file-operations
 $get_file = file_get_contents("/var/www/html/users/" . $_FILES[$somevar]['name']);
