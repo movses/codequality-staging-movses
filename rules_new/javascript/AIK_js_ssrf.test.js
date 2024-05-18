@@ -68,6 +68,12 @@ module.exports = function badNormal () {
     // ok: AIK_js_ssrf
     request.get("//"+c+req.body['url']+config_value.url)
 
+    // no other methods with get or post or ...
+    // ok: AIK_js_ssrf
+    request.getTranslation("https://"+url1)
+    // ok: AIK_js_ssrf
+    request.deleteTranslation("https://"+url1)
+
 }
 }
 

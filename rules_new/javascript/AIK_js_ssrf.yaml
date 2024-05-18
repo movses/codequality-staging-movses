@@ -122,4 +122,4 @@ rules:
           - focus-metavariable: $QUERY
           - metavariable-regex:
               metavariable: $METHOD
-              regex: (?i)get|post|put|patch|del|head|delete
+              regex: (?i)get$|post$|put$|patch$|del$|head$|delete$
