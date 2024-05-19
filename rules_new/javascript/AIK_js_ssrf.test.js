@@ -74,7 +74,15 @@ module.exports = function badNormal () {
     // ok: AIK_js_ssrf
     request.deleteTranslation("https://"+url1)
 
-}
+    // ok: AIK_js_ssrf
+    request.get(`repos/getethos/ethos/pulls/${url}/reviews`)
+    // ok: AIK_js_ssrf
+    request.get(`/api/v1/policy/${req.body['url']}/document?pageSize=100`, { headers })
+    // ruleid: AIK_js_ssrf
+    request.get(`${url}/reviews`)
+    // ruleid: AIK_js_ssrf
+    request.get(`${req.body['url']}/document?pageSize=100`, { headers })
+  }
 }
 
 
