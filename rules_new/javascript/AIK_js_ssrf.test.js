@@ -74,6 +74,7 @@ module.exports = function badNormal () {
     // ok: AIK_js_ssrf
     request.deleteTranslation("https://"+url1)
 
+    // avoid false positives where there is a param not at the start of the string
     // ok: AIK_js_ssrf
     request.get(`repos/getethos/ethos/pulls/${url}/reviews`)
     // ok: AIK_js_ssrf
