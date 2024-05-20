@@ -11,9 +11,14 @@ rules:
       - pattern: cookies
     pattern-sinks:
       - patterns:
+        - metavariable-regex: 
+            regex: (i?)(send|__send__)$
+            metavariable: $METHOD
         - focus-metavariable: $SOURCE
         - pattern-either: 
-          - pattern: $OBJ.send($SOURCE, ...)
-          - pattern: $OBJ.__send__($SOURCE, ...)
-          - pattern: Kernel.__send__($SOURCE, ...)
-          - pattern: Kernel.send($SOURCE, ...)
+          - pattern: $OBJ.$METHOD($SOURCE, ...)
+        - pattern-not-inside: |
+                  $OBJ.$METHOD("...#{...}...", ...)
+        - pattern-not-inside: |
+                  $OBJ.$METHOD(... + $INPUT, ...)
+        
