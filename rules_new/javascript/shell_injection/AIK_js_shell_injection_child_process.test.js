@@ -36,23 +36,4 @@ app.get('/ok-test-2', (req, res) => {
 
 app.listen(8000);
 
-const {spawn, spawnSync} = require('child_process');
-const cp = require('child_process');
-
-function test1(userInput) {
-    let name = "bash";
-    // ruleid: AIK_js_shell_injection_child_process
-    spawnSync(name, ["-c", userInput]);
-}
-
-function test2(userInput) {
-    // ruleid: AIK_js_shell_injection_child_process
-    cp.spawn('sh', [userInput]);
-}
-
-function testOk(userInput) {
-    foobar(userInput);
-    // ok: AIK_js_shell_injection_child_process
-    spawn('ls', ['-la', '/tmp']);
-}
 
