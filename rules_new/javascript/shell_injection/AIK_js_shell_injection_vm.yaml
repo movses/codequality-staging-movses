@@ -26,6 +26,9 @@ rules:
                   $FUNC = function ($EVENT, ...) {...}
                   ...
                   exports.handler = $FUNC
+      - patterns:
+        - focus-metavariable: $CODE
+        - pattern: function $FUNC(..., $CODE, ...) { ... }
     pattern-sinks:
       - patterns:
           - pattern-either:

@@ -78,3 +78,20 @@ exports.handler = async (event) => {
 
     script1.runInThisContext();
 }
+
+function test3(input) {
+    const code = `
+        var x = ${input};
+        `
+    // ruleid: AIK_js_shell_injection_vm
+    return new $VM.Script(code)
+}
+
+async function okTest1(code) {
+    code = `
+        console.log("Hello world")
+    `;
+
+    // ok: AIK_js_shell_injection_vm
+    return new SourceTextModule(code)
+}

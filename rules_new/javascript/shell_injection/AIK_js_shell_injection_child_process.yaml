@@ -12,14 +12,19 @@ rules:
       symbolic_propagation: true
     pattern-sources:
       - patterns:
-          - pattern-either:
-              - pattern-inside: function ... (...,$REQ, ...) {...}
-          - pattern-either:
-              - pattern: $REQ.query
-              - pattern: $REQ.body
-              - pattern: $REQ.params
-              - pattern: $REQ.cookies
-              - pattern: $REQ.headers
+        - pattern-inside: function ... (...,$REQ, ...) {...}
+        - pattern-either:
+            - pattern: $REQ.query
+            - pattern: $REQ.body
+            - pattern: $REQ.params
+            - pattern: $REQ.cookies
+            - pattern: $REQ.headers
+      - patterns:
+          - pattern-inside: |
+              function ... (...,$CODE,...) {
+                ...
+              }
+          - focus-metavariable: $CODE
     pattern-sinks:
       - patterns:
           - pattern: child_process.$EXEC($CMD,...)
