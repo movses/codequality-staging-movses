@@ -1,0 +1,19 @@
+rules:
+  - id: AIK_js_shell_injection_shelljs
+    message: If unverified user data can reach the `exec` method it can result in
+      Remote Code Execution
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function ... (..., $ARG,...) {...}
+          - focus-metavariable: $ARG
+    pattern-sinks:
+      - patterns:
+          - pattern: $SHELL.exec(...)
+          - pattern-inside: |
+              require('shelljs');
+              ...
