@@ -20,19 +20,6 @@ rules:
               - pattern: $REQ.params
               - pattern: $REQ.cookies
               - pattern: $REQ.headers
-      - patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  (...,{ $REQ }: Request,...) => {...}
-              - pattern-inside: |
-                  (...,{ $REQ }: $EXPRESS.Request,...) => {...}
-          - focus-metavariable: $REQ
-          - pattern-either:
-              - pattern: params
-              - pattern: query
-              - pattern: cookies
-              - pattern: headers
-              - pattern: body
     pattern-sinks:
       - patterns:
           - pattern: child_process.$EXEC($CMD,...)
