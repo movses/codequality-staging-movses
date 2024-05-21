@@ -6,14 +6,14 @@ rules:
       - javascript
       - typescript
     severity: ERROR
-    patterns:
-      - pattern-inside: |
-          require('shelljs');
-          ...
-      - pattern-not-inside: |
-          require('shelljs');
-          ...
-          var $INPUT = "...";
-          ...
-      - pattern: $SHELL.exec($INPUT,...)
-      - pattern-not: $SHELL.exec("...",...)
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function ... (..., $ARG,...) {...}
+          - focus-metavariable: $ARG
+    pattern-sinks:
+      - patterns:
+          - pattern: $SHELL.exec(...)
+          - pattern-inside: |
+              require('shelljs');
+              ...
