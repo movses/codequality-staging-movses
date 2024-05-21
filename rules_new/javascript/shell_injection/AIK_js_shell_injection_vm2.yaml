@@ -1,0 +1,36 @@
+rules:
+  - id: AIK_js_shell_injection_vm2
+    message: The `vm2` module enables compiling and running code within V8 Virtual
+      Machine contexts. The `vm2` module is not a security mechanism. Do not use
+      it to run untrusted code. If code passed to `vm2` functions is controlled
+      by user input it could result in command injection. Do not let user input
+      in `vm2` functions.
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - focus-metavariable: $CODE
+        - pattern: function $FUNC(..., $CODE, ...) { ... }
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  require('vm2');
+                  ...
+              - pattern-inside: |
+                  import 'vm2'
+                  ...
+          - pattern: $VM.run($CODE,...);
+    pattern-propagators:
+      - pattern: $VM = new VMScript(..., $CODE, ...);
+        from: $CODE
+        to: $VM
+      - pattern: $VM = new NodeVM(..., $CODE, ...);
+        from: $CODE
+        to: $VM
+      - pattern: $VM = new VM(..., $CODE, ...);
+        from: $CODE
+        to: $VM
