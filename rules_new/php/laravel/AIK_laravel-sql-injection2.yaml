@@ -1,0 +1,28 @@
+rules:
+- id: AIK_laravel-sql-injection2
+  severity: WARNING
+  message: >-
+    Detected a SQL query based on user input.
+    This could lead to SQL injection, which could potentially result in sensitive data being exfiltrated
+    by attackers. Instead, use parameterized queries and prepared statements.
+  languages: [php]
+  mode: taint
+  pattern-sources:
+    - patterns:
+      # any argument in controller class
+      - pattern: function $FUNC(..., $ARG, ...) {...}
+      - focus-metavariable: $ARG
+      - pattern-inside: |
+          class $CLASS extends Controller {...}
+    - patterns:
+      # any function that accepts request (middleware)
+      - pattern: |
+          function $FUNC(..., Illuminate\Http\Request $REQUEST, ...) {...}
+      - focus-metavariable: $REQUEST
+  pattern-sinks:
+    - patterns:
+      - pattern: |
+          DB::$EXEC(...)
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: (?i)(select|scalar|selectResultSets|insert|update|delete|statement|unprepared|raw)$
