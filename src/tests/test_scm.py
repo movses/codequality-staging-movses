@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-from scm import ZipFolder, non_binary_or_big
+from scm import ZipFolder, non_binary_or_big, is_minified
 from zipfile import ZipInfo
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -63,3 +63,18 @@ def test_rename_on_extract():
     # check if plist file is renamed to plist.xml
     assert not os.path.isfile(temp_folder + "/src/main.plist")
     assert os.path.isfile(temp_folder + "/src/main.plist.xml")
+
+
+def test_is_minified_true():
+    # 12582 bytes / 28 lines ~ 449 bytes per line
+    f = open(TEST_ROOT + "/assets/lodash.core.min.js", "rb")
+    lodash_min = f.read()
+
+    assert is_minified(lodash_min) is True
+
+
+def test_is_minified_false():
+    sample_code = b"""
+        ususal = True
+    """
+    assert is_minified(sample_code) is False

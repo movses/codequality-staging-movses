@@ -188,6 +188,22 @@ def non_binary_or_big(zip_info):
     return True
 
 
+# In aikido source the bytes/line ~ 30
+# Max imaginable is 100
+MAX_AVG_BYTES_PER_LINE = 100
+
+
+def is_minified(file_contents):
+    """Check if file looks like minfied:
+    file is large, but has small number of lines."""
+    size = len(file_contents)
+    lines = file_contents.count(b"\n")
+    if (size / lines) > MAX_AVG_BYTES_PER_LINE:
+        return True
+
+    return False
+
+
 def rename_if_needed(filename):
     """Rename file if needed."""
     if filename.endswith(".plist"):
