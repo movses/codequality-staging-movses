@@ -69,11 +69,25 @@ def test_is_minified_true():
     # 12582 bytes / 28 lines ~ 449 bytes per line
     f = open(TEST_ROOT + "/assets/lodash.core.min.js", "rb")
     lodash_min = f.read()
-
     assert is_minified(lodash_min) is True
+
+    # 87k bytes / 2 lines ~ 40k bytes per line
+    f = open(TEST_ROOT + "/assets/jquery-3.7.1.min.js", "rb")
+    jquery_min = f.read()
+    assert is_minified(jquery_min) is True
+
+    # 100kbytes / 5 lines ~ 20k bytes per line
+    f = open(TEST_ROOT + "/assets/mootools-core.min.js", "rb")
+    mootools_min = f.read()
+    assert is_minified(mootools_min) is True
 
 
 def test_is_minified_false():
+    # 14032 / 448 lines ~ 31 bytes per line
+    f = open(TEST_ROOT + "/assets/sqllite.os.c", "rb")
+    sqllite_min = f.read()
+    assert is_minified(sqllite_min) is False
+
     sample_code = b"""
         ususal = True
     """
