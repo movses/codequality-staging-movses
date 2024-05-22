@@ -69,10 +69,7 @@ rules:
     message: Possible SQL injection
     languages:
       - javascript
-    paths:
-      exclude:
-        - "*.ts"
-        - "*.tsx"
+      - typescript
     severity: ERROR
     metadata:
       owasp-web: a1
