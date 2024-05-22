@@ -17,6 +17,9 @@ rules:
           - pattern-inside: |
               require('oracledb')
               ...
+          - pattern-inside: |
+              require('sqlite3')
+              ...
       - pattern-either:
           - pattern: |
               $CON.query(<... $REQ.$QUERY.$VAR ...>, ...)
