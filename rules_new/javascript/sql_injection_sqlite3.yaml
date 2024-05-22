@@ -1,5 +1,5 @@
 rules:
-  - id: node_sqli_injection_sqlite3
+  - id: AIK_node_sqli_injection_sqlite3
     mode: taint
     pattern-sinks:
       - patterns:

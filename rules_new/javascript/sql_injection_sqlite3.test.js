@@ -3,19 +3,19 @@ import sqlite3 from 'sqlite3';
 
 function vuln(id) {
     const query = `SELECT * from ${id}`;
-    // ruleid: node_sqli_injection_sqlite3
+    // ruleid: AIK_node_sqli_injection_sqlite3
     con.run(query);
 }
 
 function vuln2(id) {
-    // ruleid: node_sqli_injection_sqlite3
+    // ruleid: AIK_node_sqli_injection_sqlite3
     con.get(`SELECT * from ${id}`);
 }
 
 function ok1() {
     const id = 1;
     const query = `SELECT * from ${id}`;
-    // ok: node_sqli_injection_sqlite3
+    // ok: AIK_node_sqli_injection_sqlite3
     con.all(query);
 }
 function vuln3( id) {
@@ -23,7 +23,7 @@ function vuln3( id) {
     var test = "test" + id;
     let con = null;
 
-     // ruleid: node_sqli_injection_sqlite3
+     // ruleid: AIK_node_sqli_injection_sqlite3
     con.each('SELECT * from '+test);
 }
 
@@ -31,7 +31,7 @@ function vuln_good( id) {
 
     var test = "test" + id;
 
-    // ruleid: node_sqli_injection_sqlite3
+    // ruleid: AIK_node_sqli_injection_sqlite3
     con.exec('SELECT * from '+test);
 }
 
@@ -41,19 +41,19 @@ function vuln4( id) {
     test = "test" + "tests";
     let con = null;
 
-    // ok: node_sqli_injection_sqlite3
+    // ok: AIK_node_sqli_injection_sqlite3
     con.prepare('SELECT * from '+test);
 }
 
 function ok2() {
     const id = 2;
     const query = `SELECT * from ${id}`;
-    // ok: node_sqli_injection_sqlite3
+    // ok: AIK_node_sqli_injection_sqlite3
     con.map(query);
 }
 
 function ok2(id) {
-    // ok: node_sqli_injection_sqlite3
+    // ok: AIK_node_sqli_injection_sqlite3
     db.run("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
 }
 
