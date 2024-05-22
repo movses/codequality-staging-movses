@@ -91,6 +91,11 @@ function vuln6( id) {
     con.query<RowDataPacket[]>('SELECT * from '+test);
 }
 
+function ok1(id) {
+    // ok: node_sqli_injection
+    db.query("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
+}
+
 
 function ok2() {
     const id = 2;
@@ -98,3 +103,37 @@ function ok2() {
     // ok: node_sqli_injection
     con.execute(query);
 } 
+
+app.post('/login', function (req, res) {
+    // ruleid: node_sqli_injection
+    sequelize.query('SELECT * FROM Products WHERE name LIKE ' +  req.body.username);
+  })
+
+router.get('/example1/user/:id', (req,res) => {
+    let userId = req.params.id;
+    let query = {
+        sql : "SELECT * FROM users WHERE id=" + userId
+    }
+    // ruleid: node_sqli_injection
+    connection.query(query,(err, result) => {
+        res.json(result);
+    });
+})
+
+router.get('/example2/user/:id',  (req,res) => {
+    let userId = req.params.id;
+    // ruleid: node_sqli_injection
+    connection.query("SELECT * FROM users WHERE id=" + userId,(err, result) => {
+        res.json(result);
+    });
+})
+
+router.get('/example3/user/:id',  (req,res) => {
+    let userId = req.params.id;
+    // ruleid: node_sqli_injection
+    connection.query({
+        sql : "SELECT * FROM users WHERE id=" +userId
+    },(err, result) => {
+        res.json(result);
+    });
+})
