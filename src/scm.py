@@ -56,7 +56,7 @@ EXTRACTED_FILE_MAX_SIZE = (
     750 * 1_024
 )  # 750 Kb, seems a reasonable size (~30k lines of code)
 
-JS_FILE_MAX_SIZE = 300 * 1_024  # (~10k lines of code)
+JS_FILE_MAX_SIZE = 200 * 1_024  # (~7k lines of code)
 
 
 EXTENSIONS_BLACK_LIST = [
