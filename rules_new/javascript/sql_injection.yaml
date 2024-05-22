@@ -1,5 +1,5 @@
 rules:
-  - id: sql_injection
+  - id: node_sqli_injection
     mode: taint
     pattern-sinks:
       - patterns:
