@@ -1,0 +1,100 @@
+import express from 'express';
+import cors from 'cors';
+import mysql, { Connection } from 'mysql2/promise';
+import sourceMapSupport from 'source-map-support'
+sourceMapSupport.install();
+
+
+function get(res, req) {
+    vuln(res.id);
+    vuln2(res.id);
+    ok1();
+    ok2();
+}
+
+function vuln(id) {
+    const query = `SELECT * from ${id}`;
+    // ruleid: node_sqli_injection
+    con.execute(query);
+}
+
+function vuln2(id) {
+    // ruleid: node_sqli_injection
+    con.execute(`SELECT * from ${id}`);
+}
+
+function ok1() {
+    const id = 1;
+    const query = `SELECT * from ${id}`;
+    // ok: node_sqli_injection
+    con.execute(query);
+}
+
+function vuln3( id) {
+
+    var test = "test" + id;
+    let con = null;
+
+     // ruleid: node_sqli_injection
+    con.execute('SELECT * from '+test);
+}
+
+function vuln4_concat( id) {
+
+    var test = id.concat("test");
+    var test2 = "test".concat(id);
+    var test3 = id.toString().concat("test");
+    var test4 = "test".concat(id.toString());
+
+    // ruleid: node_sqli_injection
+    con.execute('SELECT * from ' + test);
+    // ruleid: node_sqli_injection
+    con.execute('SELECT * from ' + test2);
+    // ruleid: node_sqli_injection
+    con.execute('SELECT * from ' + test3);
+    // ruleid: node_sqli_injection
+    con.execute('SELECT * from ' + test4);
+}
+
+function vuln_good( id) {
+
+    var test = "test" + parseInt(id);
+    let con = null;
+
+    // ok: node_sqli_injection
+    con.execute('SELECT * from '+test);
+}
+
+function vuln4( id) {
+
+    var test = id;
+    test = "test" + "tests";
+    let con = null;
+
+    // ok: node_sqli_injection
+    con.execute('SELECT * from '+test);
+}
+
+function vuln5( id) {
+
+    const query = `SELECT * FROM users WHERE username = '${id}'`;
+
+    // ruleid: node_sqli_injection
+    con.execute(query);
+}
+
+function vuln6( id) {
+
+    var test = "test" + id;
+
+    // ruleid: node_sqli_injection
+    con.query<RowDataPacket[]>('SELECT * from '+test);
+}
+
+
+function ok2() {
+    const id = 2;
+    const query = `SELECT * from ${id}`;
+    // ok: node_sqli_injection
+    con.execute(query);
+} 
