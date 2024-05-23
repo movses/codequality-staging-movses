@@ -12,6 +12,7 @@ rules:
               - pattern: $DB.exec($SQLSTR, ...)
               - pattern: $DB.prepare($SQLSTR, ...)
               - pattern: $DB.map($SQLSTR, ...)
+          - pattern-not: exec($SQLSTR, ...)
           - pattern-either:
               - pattern-inside: |
                   $MYSQL = require('sqlite3')

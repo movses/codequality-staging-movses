@@ -1,4 +1,5 @@
 import sqlite3 from 'sqlite3';
+import { exec } from 'child_process';
 
 
 function vuln(id) {
@@ -57,10 +58,9 @@ function ok2(id) {
     db.run("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
 }
 
-function vuln_good( id) {
-
+export function runCommand(userInput) {
     // ok: AIK_node_sqli_injection_sqlite3
-    exec(`ls ${id}`, (err, stdout, stderr) => {
+    exec(`ls ${userInput}`, (err, stdout, stderr) => {
         if (err) {
             console.error(err);
             return;
