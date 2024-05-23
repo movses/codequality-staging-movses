@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import mysql, { Connection } from 'mysql2/promise';
 import sourceMapSupport from 'source-map-support'
+import { query } from 'somelibrary';
 sourceMapSupport.install();
 
 
@@ -63,6 +64,15 @@ function vuln_good( id) {
 
     // ok: AIK_node_sqli_injection
     con.execute('SELECT * from '+test);
+}
+
+function vuln_good( id) {
+
+    var test = "test" + parseInt(id);
+    let con = null;
+
+    // ok: AIK_node_sqli_injection
+    query('blabla ' + id);
 }
 
 function vuln4( id) {
