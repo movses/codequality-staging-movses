@@ -1,4 +1,5 @@
 import sqlite3 from 'sqlite3';
+import { exec } from 'child_process';
 
 
 function vuln(id) {
@@ -32,7 +33,7 @@ function vuln_good( id) {
     var test = "test" + id;
 
     // ruleid: AIK_node_sqli_injection_sqlite3
-    con.exec('SELECT * from '+test);
+    con.exec(`SELECT * from ${test}`);
 }
 
 function vuln4( id) {
@@ -55,5 +56,16 @@ function ok2() {
 function ok2(id) {
     // ok: AIK_node_sqli_injection_sqlite3
     db.run("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
+}
+
+export function runCommand(userInput) {
+    // ok: AIK_node_sqli_injection_sqlite3
+    exec(`ls ${userInput}`, (err, stdout, stderr) => {
+        if (err) {
+            console.error(err);
+            return;
+        }
+        console.log(stdout);
+    });
 }
 
