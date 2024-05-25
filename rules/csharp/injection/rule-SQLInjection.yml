@@ -11,7 +11,16 @@ rules:
     - patterns:
       - metavariable-regex:
           metavariable: "$FUNC"
-          regex: "^(SqlQuery|Query|ExecuteSqlCommand|ExecuteSqlCommandAsync|ExecuteSqlRaw|ExecuteSqlRawAsync|FromSqlRaw|FromSql|GetSqlStringCommand|ExecuteDataSet|ExecuteReader|ExecuteNonQuery|ExecuteScalar|CreateSQLQuery)$"
+          regex: "^(SqlQuery|ExecuteSqlCommand|ExecuteSqlCommandAsync|ExecuteSqlRaw|ExecuteSqlRawAsync|FromSqlRaw|FromSql|GetSqlStringCommand|ExecuteDataSet|ExecuteReader|ExecuteNonQuery|ExecuteScalar|CreateSQLQuery)$"
+      - pattern: "$DB.$FUNC($ARG, ...);"
+      - pattern-not: "$DB.$FUNC(\"...\", ...);"
+    - patterns:
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(Query)$
+      - metavariable-regex:
+          metavariable: $DB
+          regex: ^(Conn|Db|db)$
       - pattern: "$DB.$FUNC($ARG, ...);"
       - pattern-not: "$DB.$FUNC(\"...\", ...);"
     - patterns:
