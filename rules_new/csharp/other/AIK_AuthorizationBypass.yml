@@ -1,5 +1,5 @@
 rules:
-- id: "AIK_AuthorizationBypass"
+- id: "AIK_csharp_other_AuthorizationBypass"
   languages:
   - "csharp"
   message: |
