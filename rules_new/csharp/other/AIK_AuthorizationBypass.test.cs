@@ -2,7 +2,7 @@ using System.Web.Mvc;
 
 namespace MvcMovie.Controllers;
 
-// ruleid: AIK_AuthorizationBypass
+// ruleid: AIK_csharp_other_AuthorizationBypass
 public class HomeCtrl : Controller
 {
 
@@ -22,7 +22,7 @@ public class HomeCtrl : Controller
 
 }
 
-// ok: AIK_AuthorizationBypass
+// ok: AIK_csharp_other_AuthorizationBypass
 [Authorize(Roles = BusUsers.ADMIN_ROLES), AuthCheckMvc]
 public class AdminController : Controller
 {
@@ -33,7 +33,7 @@ public class AdminController : Controller
     }
 }
 
-// ok: AIK_AuthorizationBypass
+// ok: AIK_csharp_other_AuthorizationBypass
 [Authorize]
 public class AdminController : Controller
 {
