@@ -1,0 +1,250 @@
+rules:
+  - id: AIK_csharp_SQLInjection-systemdata
+    message: Untrusted input might be used to build a database query, which can lead
+      to a SQL injection vulnerability. An attacker can execute malicious SQL
+      statements and gain unauthorized access to sensitive data, modify, delete
+      data, or execute arbitrary system commands. To prevent this vulnerability,
+      use prepared statements that do not concatenate user-controllable strings
+      and use parameterized queries where SQL commands and user data are
+      strictly separated. Also, consider using an object-relational (ORM)
+      framework to operate with safer abstractions.
+    severity: ERROR
+    languages:
+      - csharp
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $VAR
+          - metavariable-pattern:
+              metavariable: $T
+              patterns:
+                - pattern-not-regex: (int|long|float|double|bool|Guid)
+          - pattern-either:
+              - pattern-inside: IActionResult $FN(..., $T $VAR, ...) {...}
+              - pattern-inside: Task<IActionResult> $FN(..., $T $VAR, ...) {...}
+              - pattern-inside: ActionResult<$TYPE> $FN(..., $T $VAR, ...) {...}
+              - pattern-inside: Task<ActionResult<$TYPE>> $FN(..., $T $VAR, ...) {...}
+              - pattern-inside: $X.MapGet($ROUTE, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.MapPost($ROUTE, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.MapPut($ROUTE, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.MapDelete($ROUTE, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.MapPatch($ROUTE, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.MapMethods($ROUTE, $M, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.Map($ROUTE, (..., $T $VAR, ...) => {...})
+              - pattern-inside: $X.MapFallback($ROUTE, (..., $T $VAR, ...) => {...})
+    pattern-propagators:
+      - from: $FROM
+        patterns:
+          - patterns:
+              - pattern-either:
+                  - pattern: (StringBuilder $TO).Append(..., $FROM,...)
+                  - pattern: (StringBuilder $TO).AppendLine(..., $FROM,...)
+                  - pattern: (StringBuilder $TO).AppendFormat(..., $FROM,...)
+                  - pattern: (StringBuilder $TO).AppendJoin(..., $FROM,...)
+                  - pattern: (StringBuilder $TO).Replace(..., $FROM,...)
+                  - pattern: (StringBuilder $TO).Insert(..., $FROM,...)
+                  - patterns:
+                      - pattern-either:
+                          - pattern: $TO.Append(..., $FROM,...)
+                          - pattern: $TO.AppendLine(..., $FROM,...)
+                          - pattern: $TO.AppendFormat(..., $FROM,...)
+                          - pattern: $TO.AppendJoin(..., $FROM,...)
+                          - pattern: $TO.Replace(..., $FROM,...)
+                          - pattern: $TO.Insert(..., $FROM,...)
+                      - pattern-either:
+                          - pattern-inside: |
+                              var $TO = new StringBuilder(...);
+                              ...
+                          - pattern-inside: |
+                              $TO = new StringBuilder(...);
+                              ...
+        to: $TO
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $QUERY
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: new SqlCommand($QUERY, ...)
+                      - pattern: (SqlCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new SqlCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new SqlCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new SqlCommand(...)) {...}
+                              - pattern-inside: using (var $C = new SqlCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using System.Data.SqlClient;
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new OleDbCommand($QUERY, ...)
+                      - pattern: (OleDbCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new OleDbCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new OleDbCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new OleDbCommand(...)) {...}
+                              - pattern-inside: using (var $C = new OleDbCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using System.Data.OleDb;
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new OdbcCommand($QUERY, ...)
+                      - pattern: (OdbcCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new OdbcCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new OdbcCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new OdbcCommand(...)) {...}
+                              - pattern-inside: using (var $C = new OdbcCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using System.Data.Odbc;
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new OracleCommand($QUERY, ...)
+                      - pattern: (OracleCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new OracleCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new OracleCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new OracleCommand(...)) {...}
+                              - pattern-inside: using (var $C = new OracleCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using System.Data.OracleClient;
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new NpgsqlCommand($QUERY, ...)
+                      - pattern: (NpgsqlCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new NpgsqlCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new NpgsqlCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new NpgsqlCommand(...)) {...}
+                              - pattern-inside: using (var $C = new NpgsqlCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using Npgsql;
+                      ...
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new EntityCommand($QUERY, ...)
+                      - pattern: (EntityCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new EntityCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new EntityCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new EntityCommand(...)) {...}
+                              - pattern-inside: using (var $C = new EntityCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using System.Data.EntityClient;
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new MySqlCommand($QUERY, ...)
+                      - pattern: (MySqlCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new MySqlCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new MySqlCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new MySqlCommand(...)) {...}
+                              - pattern-inside: using (var $C = new MySqlCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using MySql.Data.MySqlClient;
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern: new SqliteCommand($QUERY, ...)
+                      - pattern: (SqliteCommand $C).CommandText = $QUERY
+                      - patterns:
+                          - pattern-either:
+                              - pattern-inside: |
+                                  $TYPE $C = new SqliteCommand(...);
+                                  ...
+                              - pattern-inside: |
+                                  var $C = new SqliteCommand(...);
+                                  ...
+                              - pattern-inside: using ($TYPE $C = new SqliteCommand(...)) {...}
+                              - pattern-inside: using (var $C = new SqliteCommand(...)) {...}
+                          - pattern: $C.CommandText = $QUERY
+                  - pattern-inside: |
+                      using Microsoft.Data.Sqlite;
+                      ...
+              - patterns:
+                  - focus-metavariable: $QUERY
+                  - pattern-either:
+                      - pattern-inside: |
+                          $TYPE $C = $CONN.CreateCommand(...);
+                          ...
+                      - pattern-inside: |
+                          var $C = $CONN.CreateCommand(...);
+                          ...
+                      - pattern-inside: using ($TYPE $C = $CONN.CreateCommand(...)) {...}
+                      - pattern-inside: using (var $C = $CONN.CreateCommand(...)) {...}
+                  - pattern: $C.CommandText = $QUERY
+    pattern-sanitizers:
+      - patterns:
+          - pattern: Convert.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (ToBase64CharArray|ToBase64String|ToBoolean|ToDateTime|ToDecimal|ToDouble|ToInt16|ToInt32|ToInt64|ToSByte|ToSingle|ToUInt16|ToUInt32|ToUInt64)
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse(...)
+              - pattern: $INT.TryParse(...)
+              - pattern: $INT.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: (Int32|Int128|Int16|Int64|IntPtr|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt128|UInt16|UInt32|UInt64|UIntPtr)
+      - patterns:
+          - pattern-either:
+              - pattern: (int $NUM)
+              - pattern: (long $NUM)
+              - pattern: (float $NUM)
+              - pattern: (double $NUM)
+              - pattern: (bool $NUM)
+              - pattern: (Guid $NUM)
+              - pattern: var $X = (int) ...;
+              - pattern: var $X = (long) ...;
+              - pattern: var $X = (float) ...;
+              - pattern: var $X = (double) ...;
+              - pattern: var $X = (bool) ...;
+              - pattern: var $X = (Guid) ...;
