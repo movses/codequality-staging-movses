@@ -26,7 +26,7 @@ public class HomeCtrl : Controller
             {
                 connection.Open();
                 string sqlQuery = "SELECT * FROM YourTable WHERE id = " + inputVal;
-                // ruleid: AIK_csharp_SQLInjection-systemdata2
+                // ruleid: AIK_csharp_SQLInjection-system-asp
                 using (var cmd = new SqlCommand(sqlQuery, connection))
                 {
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -64,7 +64,7 @@ public class HomeCtrl : Controller
 
                 using (var cmd = new SqlCommand())
                 {
-                    // ruleid: AIK_csharp_SQLInjection-systemdata2
+                    // ruleid: AIK_csharp_SQLInjection-system-asp
                     cmd.CommandText = sqlQuery;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -96,7 +96,7 @@ public class HomeCtrl : Controller
         using (OleDbConnection connection = new OleDbConnection(_connectionString))
         {
             var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", form.Line);
-            // ok: AIK_csharp_SQLInjection-systemdata2
+            // ok: AIK_csharp_SQLInjection-system-asp
             OleDbCommand command = new OleDbCommand(queryString, connection);
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             connection.Open();
@@ -113,7 +113,7 @@ public class HomeController
         using (OleDbConnection connection = new OleDbConnection(_connectionString))
         {
             var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
-            // ruleid: AIK_csharp_SQLInjection-systemdata2
+            // ruleid: AIK_csharp_SQLInjection-system-asp
             OleDbCommand command = new OleDbCommand(queryString, connection);
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             connection.Open();
@@ -128,7 +128,7 @@ public class HomeController
         using (var connection = new SqlConnection(_connectionString))
         {
             var command = connection.CreateCommand();
-            // ruleid: AIK_csharp_SQLInjection-systemdata2
+            // ruleid: AIK_csharp_SQLInjection-system-asp
             command.CommandText = query;
             connection.Open();
             var reader = command.ExecuteReader();
@@ -148,7 +148,7 @@ public class ThisIsCtrller
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OdbcCommand command = new OdbcCommand();
-            // ruleid: AIK_csharp_SQLInjection-systemdata2
+            // ruleid: AIK_csharp_SQLInjection-system-asp
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -164,7 +164,7 @@ public class ThisIsCtrller
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OdbcCommand command = new OdbcCommand();
-            // ok: AIK_csharp_SQLInjection-systemdata2
+            // ok: AIK_csharp_SQLInjection-system-asp
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -184,7 +184,7 @@ public class NotController
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OdbcCommand command = new OdbcCommand();
-            // ok: AIK_csharp_SQLInjection-systemdata2
+            // ok: AIK_csharp_SQLInjection-system-asp
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();

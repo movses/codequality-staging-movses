@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_csharp_SQLInjection-systemdata2
+  - id: AIK_csharp_SQLInjection-system-asp
     message: Untrusted input might be used to build a database query, which can lead
       to a SQL injection vulnerability. An attacker can execute malicious SQL
       statements and gain unauthorized access to sensitive data, modify, delete
