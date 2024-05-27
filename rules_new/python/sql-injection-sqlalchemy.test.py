@@ -69,8 +69,10 @@ class PostResource(Resource):
             rawQueryString = f"SELECT * FROM post WHERE id = {id}"
             # ruleid: AIK_python_sqlalchemy_sql_injection
             query = text(rawQueryString)
+
             result = db.session.execute(query).fetchone()
             a = f"SELECT * FROM users WHERE id = {id}"
+            # ruleid: AIK_python_sqlalchemy_sql_injection
             result = db.session.execute(a, {"id": id}) # safe usage, but still unsafely concatenated
             if result:
                 return {'id': result.id, 'title': result.title, 'content': result.content}
