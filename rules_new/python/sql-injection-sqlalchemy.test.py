@@ -46,8 +46,8 @@ class PostResource(Resource):
     def get(self, id):
         """Fetch a post given its identifier"""
         try:
-            # ruleid: AIK_python_sqlalchemy_sql_injection
             rawQueryString = f"SELECT * FROM post WHERE id = {id}"
+            # ruleid: AIK_python_sqlalchemy_sql_injection
             query = text(rawQueryString)
             result = db.session.execute(query).fetchone()
             if result:
@@ -66,8 +66,8 @@ class PostResource(Resource):
     def get(self, id):
         """Fetch a post given its identifier"""
         try:
-            # ruleid: AIK_python_sqlalchemy_sql_injection
             rawQueryString = f"SELECT * FROM post WHERE id = {id}"
+            # ruleid: AIK_python_sqlalchemy_sql_injection
             query = text(rawQueryString)
             result = db.session.execute(query).fetchone()
             a = f"SELECT * FROM users WHERE id = {id}"
