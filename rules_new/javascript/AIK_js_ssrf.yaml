@@ -17,68 +17,7 @@ rules:
     options:
       symbolic_propagation: true
     pattern-sources:
-      - label: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern-inside: function ... (...,$REQ, ...) {...}
-          - pattern-either:
-              - pattern: $REQ.query
-              - pattern: $REQ.body
-              - pattern: $REQ.params
-              - pattern: $REQ.cookies
-              - pattern: $REQ.headers
-      - label: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  function ... (..., $URL: string, ...) {...}
-      - label: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  (...,{..., $REQ,... }: Request,...) => {...}
-              - pattern-inside: |
-                  (...,{..., $REQ,... }: $EXPRESS.Request,...) => {...}
-          - focus-metavariable: $REQ
-          - pattern-either:
-              - pattern: params
-              - pattern: query
-              - pattern: cookies
-              - pattern: headers
-              - pattern: body
-      - label: CONCAT
-        requires: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern: |
-                  `...${$X}...`
-              - pattern: |
-                  $F + $X
-          - pattern-not: |
-              `${$X}...`
-          - pattern-not: |
-              "https://" + $X
-          - pattern-not: |
-              "http://" + $X
-          - pattern-not: |
-              "//" + $X
-          - pattern-not: |
-              `http://${$X}...`
-          - pattern-not: |
-              `https://${$X}...`
-          - pattern-not: |
-              `//${$X}...`
-          - pattern-not: |
-              $X + $F
-          - focus-metavariable: $X
-      - label: EDGECASE
-        patterns:
-          - patterns:
-              - pattern: $X.$Y. ... + $X.$Y. ...
-              - focus-metavariable: $X
-        requires: TAINTED_INPUT
-    pattern-sinks:
-      - requires: TAINTED_INPUT and not CONCAT or TAINTED_INPUT and EDGECASE
+      - label: IMPORT
         patterns:
           - pattern-either:
               - pattern-inside: |
@@ -117,6 +56,69 @@ rules:
               - pattern-inside: |
                   import * as $X from 'fetch'
                   ...
+      - label: TAINTED_INPUT
+        patterns:
+          - pattern-either:
+              - pattern-inside: function ... (...,$REQ, ...) {...}
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.cookies
+              - pattern: $REQ.headers
+      - label: TAINTED_INPUT
+        patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function ... (..., $URL: string, ...) {...}
+      - label: TAINTED_INPUT
+        patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  (...,{..., $REQ,... }: Request,...) => {...}
+              - pattern-inside: |
+                  (...,{..., $REQ,... }: $EXPRESS.Request,...) => {...}
+          - focus-metavariable: $REQ
+          - pattern-either:
+              - pattern: params
+              - pattern: query
+              - pattern: cookies
+              - pattern: headers
+              - pattern: body
+      - label: CONCAT
+        requires: TAINTED_INPUT and IMPORT
+        patterns:
+          - pattern-either:
+              - pattern: |
+                  `...${$X}...`
+              - pattern: |
+                  $F + $X
+          - pattern-not: |
+              `${$X}...`
+          - pattern-not: |
+              "https://" + $X
+          - pattern-not: |
+              "http://" + $X
+          - pattern-not: |
+              "//" + $X
+          - pattern-not: |
+              `http://${$X}...`
+          - pattern-not: |
+              `https://${$X}...`
+          - pattern-not: |
+              `//${$X}...`
+          - pattern-not: |
+              $X + $F
+          - focus-metavariable: $X
+      - label: EDGECASE
+        patterns:
+          - patterns:
+              - pattern: $X.$Y. ... + $X.$Y. ...
+              - focus-metavariable: $X
+        requires: TAINTED_INPUT and IMPORT
+    pattern-sinks:
+      - requires: IMPORT and TAINTED_INPUT and not CONCAT or IMPORT and TAINTED_INPUT and EDGECASE
+        patterns:
           - pattern-either:
               - pattern: $REQUIRE.$METHOD($QUERY,...)
           - focus-metavariable: $QUERY
