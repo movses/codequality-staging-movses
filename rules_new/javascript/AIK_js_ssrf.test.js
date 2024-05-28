@@ -83,6 +83,9 @@ module.exports = function badNormal () {
     request.get(`${url}/reviews`)
     // ruleid: AIK_js_ssrf
     request.get(`${req.body['url']}/document?pageSize=100`, { headers })
+
+    // ok: AIK_js_ssrf
+    this.client.get(`v1/basisprofielen/${url}`)
   }
 }
 
