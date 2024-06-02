@@ -44,7 +44,6 @@ rules:
         - https://laravel.com/docs/9.x/queries
       technology:
         - laravel
-      license: Copyright 2023 Semgrep, Inc.
       vulnerability_class:
         - SQL Injection
     languages:
