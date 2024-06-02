@@ -1,8 +1,6 @@
 rules:
   - id: AIK_java_active-debug-code-printstacktrace
-    message: Possible active debug code detected. Deploying an application with
-      debug code can create unintended entry points or expose sensitive
-      information.
+    message: Possible active debug code detected. 
     severity: WARNING
     metadata:
       likelihood: LOW
@@ -18,13 +16,9 @@ rules:
         - A06:2017 - Security Misconfiguration
         - A05:2021 - Security Misconfiguration
       references:
-        - https://cwe.mitre.org/data/definitions/489.html
-        - https://www.acunetix.com/vulnerabilities/web/stack-trace-disclosure-java/
-        - https://owasp.org/www-project-web-security-testing-guide/v41/4-Web_Application_Security_Testing/08-Testing_for_Error_Handling/02-Testing_for_Stack_Traces
         - https://www.securecodewarrior.com/blog/coders-conquer-security-share-learn-series-information-exposure
       technology:
         - java
-      license: proprietary license - copyright © r2c
     languages:
       - java
     pattern-either:
