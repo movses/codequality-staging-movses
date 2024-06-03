@@ -1,127 +1,66 @@
 rules:
   - id: AIK_js_ssrf
-    message: Untrusted input used to construct an HTTP request can result in a Server-Side 
-      Request Forgery (SSRF) vulnerability. SSRF enables attackers to send crafted requests 
-      from the server to other internal or external systems. This can lead to unauthorized 
-      access to sensitive data and, in some cases, allow attackers to control applications 
-      or systems that trust the compromised service. To mitigate this vulnerability, avoid 
-      letting user input form the base request. Instead, treat user input as part of the 
-      path or query parameter and encode it correctly. When user input is essential for 
-      preparing the HTTP request, enforce strict input validation. Additionally, whenever 
-      possible, use allowlists to restrict interactions to expected, trusted domains.
-    severity: ERROR
     languages:
-      - javascript
-      - typescript
+      - js
+    severity: ERROR
+    message: Tained var $URL in $LIB call SSRF
     mode: taint
-    options:
-      symbolic_propagation: true
     pattern-sources:
-      - label: IMPORT
-        patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  $REQUIRE = require('request')
-                  ...
-              - pattern-inside: |
-                  import * as $REQUIRE from 'request'
-                  ...
-              - pattern-inside: |
-                  import $REQUIRE from 'request'
-                  ...
-              - pattern-inside: |
-                  $X = require("needle")
-                  ...
-              - pattern-inside: |
-                  import * as $X from 'needle'
-                  ...
-              - pattern-inside: |
-                  import * as $X from 'needle'
-                  ...
-              - pattern-inside: |
-                  $X = require("axios")
-                  ...
-              - pattern-inside: |
-                  import * as $X from 'axios'
-                  ...
-              - pattern-inside: |
-                  import * as $X from 'axios'
-                  ...
-              - pattern-inside: |
-                  $X = require("fetch")
-                  ...
-              - pattern-inside: |
-                  import * as $X from 'fetch'
-                  ...
-              - pattern-inside: |
-                  import * as $X from 'fetch'
-                  ...
-      - label: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern-inside: function ... (...,$REQ, ...) {...}
-          - pattern-either:
-              - pattern: $REQ.query
-              - pattern: $REQ.body
-              - pattern: $REQ.params
-              - pattern: $REQ.cookies
-              - pattern: $REQ.headers
-      - label: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  function ... (..., $URL: string, ...) {...}
-      - label: TAINTED_INPUT
-        patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  (...,{..., $REQ,... }: Request,...) => {...}
-              - pattern-inside: |
-                  (...,{..., $REQ,... }: $EXPRESS.Request,...) => {...}
-          - focus-metavariable: $REQ
-          - pattern-either:
-              - pattern: params
-              - pattern: query
-              - pattern: cookies
-              - pattern: headers
-              - pattern: body
-      - label: CONCAT
-        requires: TAINTED_INPUT and IMPORT
-        patterns:
-          - pattern-either:
-              - pattern: |
-                  `...${$X}...`
-              - pattern: |
-                  $F + $X
-          - pattern-not: |
-              `${$X}...`
-          - pattern-not: |
-              "https://" + $X
-          - pattern-not: |
-              "http://" + $X
-          - pattern-not: |
-              "//" + $X
-          - pattern-not: |
-              `http://${$X}...`
-          - pattern-not: |
-              `https://${$X}...`
-          - pattern-not: |
-              `//${$X}...`
-          - pattern-not: |
-              $X + $F
-          - focus-metavariable: $X
-      - label: EDGECASE
-        patterns:
-          - patterns:
-              - pattern: $X.$Y. ... + $X.$Y. ...
-              - focus-metavariable: $X
-        requires: TAINTED_INPUT and IMPORT
+      - patterns:
+        # both anonymous and named function params
+        - pattern-inside: |
+            function ... (..., $PARAM, ...) {
+              ...
+            }
+        - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - patterns:
+        # prepend host to tainted var
+        - pattern: |
+            "$HOST" + $URL
+        - focus-metavariable: $URL
+        - metavariable-regex:
+            # We check if host ends with slash
+            metavariable: $HOST
+            regex: .*/$
+      - patterns:
+        # prepend host to tainted var (string templae)
+        - pattern: |
+            `$HOST${$URL}...` 
+        - focus-metavariable: $URL
+        - metavariable-regex:
+            # We check if host ends with slash
+            metavariable: $HOST
+            regex: .*/$
     pattern-sinks:
-      - requires: IMPORT and TAINTED_INPUT and not CONCAT or IMPORT and TAINTED_INPUT and EDGECASE
-        patterns:
-          - pattern-either:
-              - pattern: $REQUIRE.$METHOD($QUERY,...)
-          - focus-metavariable: $QUERY
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: (?i)get$|post$|put$|patch$|del$|head$|delete$
+      # axios
+      - patterns:
+        # check for import
+        - pattern-either:
+            - pattern-inside: |
+                $LIB = require('axios')
+                ...
+            - pattern-inside: |
+                $LIB = require('axios').default
+                ...
+            - pattern-inside: |
+                import $LIB from 'axios'
+                ...
+        - pattern-either:
+            - patterns:
+              # axios.get(url);
+              - pattern: $LIB.$METHOD($URL, ...)
+              - focus-metavariable: $URL
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (get|post|put|patch|delete)
+            - patterns:
+              # axios(config);
+              - pattern: |
+                  $LIB({..., url: $URL, ...})
+              - focus-metavariable: $URL
+            - patterns:
+              # axios.request(config);
+              - pattern: |
+                  $LIB.request({..., url: $URL, ...})
+              - focus-metavariable: $URL
