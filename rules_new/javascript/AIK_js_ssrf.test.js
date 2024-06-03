@@ -62,7 +62,7 @@ function needleCalls(param) {
 
 import got from 'got';
 
-function needleCalls(param) {
+function gotCalls(param) {
   // ruleid: AIK_js_ssrf
   const {data} = await got.post(param, {
     json: {
@@ -71,9 +71,9 @@ function needleCalls(param) {
   }).json();
 };
 
+import fetch from 'node-fetch';
 
-
-
-
-
-
+function fetchCalls(param) {
+  // ruleid: AIK_js_ssrf
+  const response = await fetch(param);
+};
