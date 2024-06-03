@@ -64,3 +64,73 @@ rules:
               - pattern: |
                   $LIB.request({..., url: $URL, ...})
               - focus-metavariable: $URL
+      # request
+      - patterns:
+        # check for import
+        - pattern-either:
+            - pattern-inside: |
+                $LIB = require('request')
+                ...
+            - pattern-inside: |
+                import $LIB from 'request'
+                ...
+        - pattern-either:
+            - patterns:
+              # request.get(url);
+              - pattern: $LIB.$METHOD($URL, ...)
+              - focus-metavariable: $URL
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (get|post|put|patch|delete)
+            - patterns:
+              # request(url);
+              - pattern: $LIB(URL)
+              - focus-metavariable: $URL
+      # needle
+      - patterns:
+        # check for import
+        - pattern-either:
+            - pattern-inside: |
+                $LIB = require('needle')
+                ...
+            - pattern-inside: |
+                import $LIB from 'needle'
+                ...
+        - pattern-either:
+            - patterns:
+              # needle.get(url);
+              - pattern: $LIB.$METHOD($URL, ...)
+              - focus-metavariable: $URL
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (get|post|put|patch|delete)
+            - patterns:
+              # needle(method, url, ...);
+              - pattern: $LIB($METHOD, $URL)
+              - focus-metavariable: $URL
+            - patterns:
+              # needle.request(method, url, ...);
+              - pattern: $LIB.request($METHOD, $URL)
+              - focus-metavariable: $URL
+      # got
+      - patterns:
+        # check for import
+        - pattern-either:
+            - pattern-inside: |
+                $LIB = require('got')
+                ...
+            - pattern-inside: |
+                import $LIB from 'got'
+                ...
+        - pattern-either:
+            - patterns:
+              # got.get(url);
+              - pattern: $LIB.$METHOD($URL, ...)
+              - focus-metavariable: $URL
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (get|post|put|patch|delete)
+            - patterns:
+              # got(url, ...);
+              - pattern: $LIB($URL)
+              - focus-metavariable: $URL
