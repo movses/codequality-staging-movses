@@ -151,9 +151,9 @@ def run_semgrep(args, working_dir, valid_files):
     raw_results = run(
         [
             sys.executable, "-m", "semgrep",
-            "--sarif", 
-            "--config", "auto", 
-            "--metrics", "off", 
+            "--sarif",
+            "--config", "auto",
+            "--metrics", "off",
             "."
         ],
         cwd=working_dir,
