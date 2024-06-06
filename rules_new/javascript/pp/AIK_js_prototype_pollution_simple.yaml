@@ -32,3 +32,21 @@ rules:
           - metavariable-regex:
               metavariable: $VALUE
               regex: ([^\d"'].*)
+      - patterns:
+          # Same as simple case, but with two assigments
+          # Next pattern covers assigment inside loops
+          - pattern: |
+              ... {
+                ...
+                $ITEM = $OBJ[$KEY];
+                ...
+              }
+              ...
+              $ITEM[$SUBKEY] = $VALUE
+          - focus-metavariable: $KEY
+          - metavariable-regex:
+              metavariable: $SUBKEY
+              regex: ([^\d"''].*)
+          - metavariable-regex:
+              metavariable: $VALUE
+              regex: ([^\d"'].*)
