@@ -188,6 +188,23 @@ def non_binary_or_big(zip_info):
     return True
 
 
+# In aikido source the bytes/line ~ 30
+# Max imaginable is 100 (400 is a overshoot,)
+MAX_AVG_BYTES_PER_LINE = 400
+
+
+def is_minified(file_contents):
+    """Check if file looks like minfied:
+    file is large, but has small number of lines."""
+    size = len(file_contents)
+    lines = file_contents.count(b"\n") + 1  # empty file is 1-line file
+
+    if (size / lines) > MAX_AVG_BYTES_PER_LINE:
+        return True
+
+    return False
+
+
 def rename_if_needed(filename):
     """Rename file if needed."""
     if filename.endswith(".plist"):
@@ -235,6 +252,11 @@ class ZipFolder:
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
             file.filename = rename_if_needed(file.filename)
+
+            file_contents = self.zip_file.read(file)
+            if is_minified(file_contents):
+                continue
+
             self.zip_file.extract(file, path)
 
 
