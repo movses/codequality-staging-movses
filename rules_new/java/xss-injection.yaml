@@ -32,9 +32,14 @@ rules:
     #               $TYPE $VAR = $RES.getWriter();
     #               ...
     #               $VAR.$METHOD(...);
+  
   pattern-sources:
     - patterns:
-      - pattern-either:
-        - pattern: $FUNC(..., String $SOURCE , ... , HttpServletResponse $RES , ...) { ... }
-        - pattern: $FUNC(... , HttpServletResponse $RES , ... , String $SOURCE) { ... }
-        - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
+      - focus-metavariable: $REQ
+      - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: $FUNC(... , HttpServletResponse $RES , ... , String $SOURCE) { ... }
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: $FUNC(..., String $SOURCE , ... , HttpServletResponse $RES , ...) { ... }

@@ -19,9 +19,8 @@ public class VulnerableServlet extends HttpServlet {
         } else if ("echoWithSuffix".equals(action)) {
             // ruleid: AIK_xss_injection
             response.getOutputStream().print(param + "test");
-        } else if ("hardcoded".equals(action)) {
             // ok: AIK_xss_injection
-            response.getOutputStream().print("hardcoded");
+            response.getOutputStream().print("hardcoasdasdasdasdasdded");
         }
     }
 
