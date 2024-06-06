@@ -82,6 +82,12 @@ def test_is_minified_true():
     assert is_minified(mootools_min) is True
 
 
+    # 16Kb / 8 lines ~ 2k bytes per line
+    f = open(TEST_ROOT + "/assets/prism.js", "rb")
+    prism_min = f.read()
+    assert is_minified(prism_min) is True
+
+
 def test_is_minified_false():
     # 14032 / 448 lines ~ 31 bytes per line
     f = open(TEST_ROOT + "/assets/sqllite.os.c", "rb")
