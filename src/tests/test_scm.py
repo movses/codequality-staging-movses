@@ -81,7 +81,6 @@ def test_is_minified_true():
     mootools_min = f.read()
     assert is_minified(mootools_min) is True
 
-
     # 16Kb / 8 lines ~ 2k bytes per line
     f = open(TEST_ROOT + "/assets/prism.js", "rb")
     prism_min = f.read()
