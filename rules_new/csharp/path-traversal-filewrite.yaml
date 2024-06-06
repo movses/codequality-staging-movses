@@ -31,7 +31,6 @@ rules:
         - dotnet
         - file
         - grpc
-      license: Copyright 2023 Semgrep, Inc.
       vulnerability_class:
         - Path Traversal
     languages:

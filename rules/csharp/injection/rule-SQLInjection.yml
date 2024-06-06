@@ -16,6 +16,15 @@ rules:
       - pattern-not: "$DB.$FUNC(\"...\", ...);"
     - patterns:
       - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(Query)$
+      - metavariable-regex:
+          metavariable: $DB
+          regex: ^(Conn|Db|db)$
+      - pattern: "$DB.$FUNC($ARG, ...);"
+      - pattern-not: "$DB.$FUNC(\"...\", ...);"
+    - patterns:
+      - metavariable-regex:
           metavariable: "$FUNC"
           regex: "^(ExecuteQuery|ExecuteCommand)$"
       - pattern-inside: |
