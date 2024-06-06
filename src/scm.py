@@ -189,8 +189,8 @@ def non_binary_or_big(zip_info):
 
 
 # In aikido source the bytes/line ~ 30
-# Max imaginable is 100
-MAX_AVG_BYTES_PER_LINE = 100
+# Max imaginable is 100 (400 is a overshoot,)
+MAX_AVG_BYTES_PER_LINE = 400
 
 
 def is_minified(file_contents):
