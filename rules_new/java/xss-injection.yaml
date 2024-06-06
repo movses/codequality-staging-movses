@@ -1,0 +1,22 @@
+rules:
+- id: AIK_xss_injection
+  message: Potentially unsanitized user input flows into HTTP response output sinks, which leads to a cross-site scripting attack.
+  mode: taint
+  languages:
+    - java
+  severity: ERROR
+  pattern-sinks:
+    - patterns:
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(write|print)$
+      - pattern: $RES.getOutputStream().$METHOD(...);
+    # - patterns:
+    #   - pattern: |
+    #               $TYPE $VAR = $RES.getWriter();
+    #               ...
+    #               $VAR.$METHOD(...);
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $REQ
+      - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
