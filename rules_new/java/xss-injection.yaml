@@ -11,6 +11,22 @@ rules:
           metavariable: $METHOD
           regex: ^(write|print)$
       - pattern: $RES.getOutputStream().$METHOD(...);
+      - pattern-not-inside: |
+                  $RES.setContentType("application/json");
+                  ...
+                  $RES.getOutputStream().$METHOD(...);
+      - pattern-not-inside: |
+                  $RES.getOutputStream().$METHOD(...);
+                  ...
+                  $RES.setContentType("application/json");
+      - pattern-not-inside: |
+                  $RES.setContentType("application/xml");
+                  ...
+                  $RES.getOutputStream().$METHOD(...);
+      - pattern-not-inside: |
+                  $RES.getOutputStream().$METHOD(...);
+                  ...
+                  $RES.setContentType("application/xml");
     # - patterns:
     #   - pattern: |
     #               $TYPE $VAR = $RES.getWriter();
@@ -18,5 +34,7 @@ rules:
     #               $VAR.$METHOD(...);
   pattern-sources:
     - patterns:
-      - focus-metavariable: $REQ
-      - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
+      - pattern-either:
+        - pattern: $FUNC(..., String $SOURCE , ... , HttpServletResponse $RES , ...) { ... }
+        - pattern: $FUNC(... , HttpServletResponse $RES , ... , String $SOURCE) { ... }
+        - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
