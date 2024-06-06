@@ -11,15 +11,12 @@ rules:
           metavariable: $METHOD
           regex: ^(write|print)$
       - pattern: $RES.getOutputStream().$METHOD(...);
-    - patterns:
-      - pattern: |
-                  $TYPE $VAR = $RES.getWriter();
-                  ...
-                  $VAR.$METHOD(...);
+    # - patterns:
+    #   - pattern: |
+    #               $TYPE $VAR = $RES.getWriter();
+    #               ...
+    #               $VAR.$METHOD(...);
   pattern-sources:
-    - patterns:
-      - focus-metavariable: $SOURCE
-      - pattern: $FUNC(..., HttpServletResponse $RES , ... , String $SOURCE, ...) { ... }
     - patterns:
       - focus-metavariable: $REQ
       - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
