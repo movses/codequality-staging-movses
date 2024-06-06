@@ -3,7 +3,7 @@ rules:
     message: PP simple case (no recursion)
     severity: ERROR
     languages:
-      - js
+      - javascript
       - typescript
     mode: taint
     pattern-sources:
