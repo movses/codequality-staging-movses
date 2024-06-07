@@ -1,6 +1,6 @@
 rules:
 - id: AIK_python_sqlalchemy_sql_injection
-  message: $SOURCE A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability. 
+  message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability. 
   mode: taint
   languages:
     - python
