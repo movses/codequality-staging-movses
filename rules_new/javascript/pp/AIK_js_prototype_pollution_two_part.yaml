@@ -1,0 +1,47 @@
+rules:
+  - id: AIK_js_prototype_pollution_two_part
+    message: Prototype pollutions. Same as AIK_js_prototype_pollution_simple
+        But assigment consist of two parts.
+    severity: ERROR
+    languages:
+      - javascript
+      - typescript
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              function ... (..., $PARAM, ...) {
+                ...
+              }
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - pattern: |
+          if (<...'__proto__' ...>) {
+            ...
+          }
+      # key = `${request.day}-${request.week}`
+      - pattern: |
+          `...`
+      # key = request.keys.findIndex(...)
+      - pattern: |
+          (...).findIndex(...)
+    pattern-sinks:
+      - patterns:
+          # Same as simple case, but with two assigments
+          # Next pattern covers assigment inside loops
+          - pattern: |
+              {
+                ...
+                $ITEM = $OBJ[$KEY];
+                ...
+              }
+              ...
+              $ITEM[$SUBKEY] = $VALUE
+          # Add value here for better snippet
+          - focus-metavariable: [$KEY, $VALUE]
+          - metavariable-regex:
+              metavariable: $SUBKEY
+              regex: ([^\d"''].*)
+          - metavariable-regex:
+              metavariable: $VALUE
+              regex: ([^\d"'].*)

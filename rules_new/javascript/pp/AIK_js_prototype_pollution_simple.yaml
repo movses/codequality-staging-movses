@@ -18,35 +18,32 @@ rules:
           if (<...'__proto__' ...>) {
             ...
           }
+      # key = `${request.day}-${request.week}`
+      - pattern: |
+          `...`
+      # key = request.keys.findIndex(...)
+      - pattern: |
+          (...).findIndex(...)
     pattern-sinks:
       - patterns:
-          # Semrep taint track only one variable, so:
-          # - We select to track $KEY
-          # - We use regexp to check that $SUBKEY and $VALUE are non constants
+          # Semrep taint track only one variable, 
+          # so we select to track $KEY 
           - pattern: |
               $OBJ[$KEY][$SUBKEY] = $VALUE
-          - focus-metavariable: $KEY
+          - focus-metavariable: [$KEY]
+          # Exclude math
+          - pattern-not: $X += $Y
+          - pattern-not: $X /= $Y
+          - pattern-not: $X *= $Y
+          # Exclude empty assigments
+          - pattern-not: $X = []
+          - pattern-not: $X = {}
+          # We use regexp to check that $SUBKEY and $VALUE are non constants
           - metavariable-regex:
               metavariable: $SUBKEY
-              regex: ([^\d"''].*)
+              # first char - not digit or quote, last letter not A-Z
+              regex: ([^\d"''].*[^A-Z])
           - metavariable-regex:
               metavariable: $VALUE
-              regex: ([^\d"'].*)
-      - patterns:
-          # Same as simple case, but with two assigments
-          # Next pattern covers assigment inside loops
-          - pattern: |
-              ... {
-                ...
-                $ITEM = $OBJ[$KEY];
-                ...
-              }
-              ...
-              $ITEM[$SUBKEY] = $VALUE
-          - focus-metavariable: $KEY
-          - metavariable-regex:
-              metavariable: $SUBKEY
-              regex: ([^\d"''].*)
-          - metavariable-regex:
-              metavariable: $VALUE
-              regex: ([^\d"'].*)
+              # first char - not digit or quote, last letter not A-Z
+              regex: ([^\d"''].*[^A-Z])
