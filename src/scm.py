@@ -185,6 +185,10 @@ def non_binary_or_big(zip_info):
     if "/migrations/" in zip_info.filename and "203" in zip_info.filename:
         return False
 
+    # avoid scanning php in vendor folders
+    if "vendor/" in zip_info.filename and ".php" in zip_info.filename:
+        return False
+
     return True
 
 
