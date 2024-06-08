@@ -63,17 +63,24 @@ class PostResource(Resource):
 class PostResource(Resource):
     @ns.doc('get_post')
     @ns.marshal_with(post_model)
-    def get(self, id):
+    def get(self, ida, digest):
         """Fetch a post given its identifier"""
         try:
-            rawQueryString = f"SELECT * FROM post WHERE id = {id}"
+            rawQueryString = f"SELECT * FROM post WHERE id = " + ida
             # ruleid: AIK_python_sqlalchemy_sql_injection
             query = text(rawQueryString)
 
+
+            ab = "SELECT content FROM blobs WHERE digest = :digest;"
+            # should not flag!
+            # ok: AIK_python_sqlalchemy_sql_injection
+            db.session.execute("CREATE DATABASE", {"digest": digest, "kowed": digest})
+            db.session.execute(ab, {"digest": digest})
+
             result = db.session.execute(query).fetchone()
-            a = f"SELECT * FROM users WHERE id = {id}"
+            a = f"SELECT * FROM users WHERE id =  " + ida
             # ruleid: AIK_python_sqlalchemy_sql_injection
-            result = db.session.execute(a, {"id": id}) # safe usage, but still unsafely concatenated
+            result = db.session.execute(a ,{"new": "asd"}) # safe usage, but still unsafely concatenated
             if result:
                 return {'id': result.id, 'title': result.title, 'content': result.content}
             else:
@@ -91,8 +98,8 @@ class SafePostResource(Resource):
     def get(self, id):
         """Fetch a post given its identifier using a parameterized query to avoid SQL injection"""
         try:
-            # ok: AIK_python_sqlalchemy_sql_injection
             query = "SELECT * FROM post WHERE id = :id"
+            # ok: AIK_python_sqlalchemy_sql_injection
             result = db.session.execute(query, {'id': id})
             if result:
                 return {'id': result.id, 'title': result.title, 'content': result.content}
