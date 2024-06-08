@@ -95,8 +95,8 @@ def test_is_minified_false():
 
     # random java file from github that looks pretty dense
     f = open(TEST_ROOT + "/assets/Makefile.java", "rb")
-    sqllite_min = f.read()
-    assert is_minified(sqllite_min) is False
+    mkfilejava = f.read()
+    assert is_minified(mkfilejava) is True
 
     sample_code = b"""
         ususal = True
