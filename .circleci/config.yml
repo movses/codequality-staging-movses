@@ -40,7 +40,7 @@ jobs:
             - run: flake8 src/
             # Test code
             - run: pytest src/
-            - run: pip install semgrep==1.52.0
+            - run: pip install semgrep==1.74.0
             # validate and test semgrep rules_new/
             - run: semgrep --validate --config rules_new/
             - run: semgrep --test rules_new/
