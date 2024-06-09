@@ -114,7 +114,7 @@ class UserController extends Controller
 
   public function show(stirng $contact):Repon
   {
-      // ruleid: AIK_laravel-sql-injection-v3
+      // ruleid: AIK_laravel-sql-injection
       $users = DB::select("select * from users where id = $contact");
       return view('user.index', ['users' => $users]);
   }
