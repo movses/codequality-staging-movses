@@ -158,7 +158,10 @@ rules:
         - pattern-inside: DB::unprepared($QUERY)
       - patterns:
         - pattern: $QUERY
-        - pattern-inside: DB::raw($QUERY) 
+        - pattern-inside: DB::raw($QUERY)
+      - patterns:
+        - pattern: $QUERY
+        - pattern-inside: DB::select($QUERY)
     pattern-sanitizers:
       - pattern: |
           $X ? $Y : $Z;
