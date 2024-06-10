@@ -189,6 +189,10 @@ def non_binary_or_big(zip_info):
     if "vendor/" in zip_info.filename and ".php" in zip_info.filename:
         return False
 
+    # in python virtual environments, .python_packages is the directory where dependencies are stored
+    if ".python_packages/" in zip_info.filename and ".py" in zip_info.filename:
+        return False 
+
     return True
 
 
