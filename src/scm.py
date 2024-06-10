@@ -191,7 +191,7 @@ def non_binary_or_big(zip_info):
 
     # in python virtual environments, .python_packages is the directory where dependencies are stored
     if ".python_packages/" in zip_info.filename and ".py" in zip_info.filename:
-        return False 
+        return False
 
     return True
 
