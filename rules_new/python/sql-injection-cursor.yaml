@@ -16,12 +16,7 @@ rules:
         - pattern: |
               with $DB.cursor(...) as $CURSOR:
                   ...
-      - pattern-either: 
-        - pattern: $CURSOR.execute($SQL + $SOURCE, ...)
-        - pattern: $CURSOR.execute($SOURCE + $SQL, ...)
-        - pattern: $CURSOR.execute($SQL % $SOURCE, ...)
-        - pattern: $CURSOR.execute(f"...{$SOURCE}...", ...)
-        - pattern: $CURSOR.execute($SQL.format($SOURCE), ...)
+      - pattern: $CURSOR.execute($SOURCE, ...)
       - pattern-not: $CURSOR.execute(... , { $SOURCE })
       - pattern-not: $CURSOR.execute(... , ( $SOURCE ,))
       - pattern-not: $CURSOR.execute(..., [$SOURCE])
