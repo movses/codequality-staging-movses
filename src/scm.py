@@ -193,6 +193,12 @@ def non_binary_or_big(zip_info):
     if ".python_packages/" in zip_info.filename and ".py" in zip_info.filename:
         return False
 
+    # also a common folder in python venv
+    if "site-packages/" in zip_info.filename and ".py" in zip_info.filename:
+        # python3.XX should also be present in the path
+        if "python" in zip_info.filename:
+            return False
+
     return True
 
 
