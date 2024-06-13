@@ -353,7 +353,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/tmp/tmpr47uo2jc/0/coredns/templates/service.yaml"
+                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/tmp/tmpr47uo2jc/0/coredns/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -367,7 +367,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/tmp/tmpub867yhy/0/coredns/templates/service.yaml"
+                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/tmp/tmpub867yhy/0/coredns/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -396,7 +396,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"
+                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -410,7 +410,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"
+                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }

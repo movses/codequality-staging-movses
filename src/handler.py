@@ -275,7 +275,10 @@ def run_checkov(args, working_dir, valid_files):
         LOG.exception("Error reading checkov results %s", e)
         return
 
-    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets, sanitize_virtual_compile_file_paths])
+    sarif = prepare_results(raw_results, valid_files, filters=[
+        trim_snippets,
+        sanitize_virtual_compile_file_paths
+    ])
     post_to_core(sarif, "checkov", args)
 
 
