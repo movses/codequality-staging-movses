@@ -1,0 +1,29 @@
+rules:
+- id: AIK_python_sqlalchemy_sql_injection
+  message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability. 
+  mode: taint
+  languages:
+    - python
+  options:
+      symbolic_propagation: true
+  severity: ERROR
+  pattern-sinks:
+    - patterns:
+      - pattern: sqlalchemy.sql.text($SOURCE)
+    - patterns:
+      - pattern-either:
+        - pattern: $CURSOR.session.execute($SOURCE + $ANY, ...)
+      - pattern-not: $CURSOR.session.execute(... , ( $SOURCE ,))
+      - pattern-not: | 
+                    $CURSOR.session.execute(..., { $SOURCE , })
+      - pattern-not: $CURSOR.session.execute(... , [$SOURCE])
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern-inside: |
+          def $FUNC(..., $SOURCE, ...):
+              ...
+    - patterns:
+      - pattern-either:
+        - pattern: request
+        - pattern: session

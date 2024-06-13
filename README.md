@@ -5,7 +5,7 @@
 1. Goto circle ci https://app.circleci.com/pipelines/github/AikidoSec/lambda-sast
 2. Select branch and click Trigger Pipeline button. 
 3. deploy_any_branch_to_staging will run only when triggered manually. 
- 
+  
 ## Spotbugs expected run duration and memory
 
     REPORT RequestId: faa0c698-1c58-4bdb-a499-997ece31bb59  Init Duration: 0.22 ms  Duration: 89554.50 ms   Billed Duration: 89555 ms   Memory Size: 3008 MB    Max Memory Used: 3008 MB    

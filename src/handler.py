@@ -150,7 +150,13 @@ def run_brakeman(args, working_dir, valid_files):
 
 def run_semgrep(args, working_dir, valid_files):
     raw_results = run(
-        [sys.executable, "-m", "semgrep", "--sarif", "--config", "auto", "."],
+        [
+            sys.executable, "-m", "semgrep",
+            "--sarif",
+            "--config", "auto",
+            "--metrics", "off",
+            "."
+        ],
         cwd=working_dir,
     )
     sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
@@ -167,6 +173,8 @@ def run_semgrep_custom(args, working_dir, valid_files):
             "--sarif",
             "--config",
             "/var/lib/rules/",
+            "--metrics",
+            "off",
             ".",
         ],
         cwd=working_dir,
@@ -183,6 +191,8 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
             "--sarif",
             "--config",
             "/var/lib/rules_new/",
+            "--metrics",
+            "off",
             ".",
         ],
         cwd=working_dir,
@@ -215,6 +225,8 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
                 "--sarif",
                 "--config",
                 temp_rules_dir,
+                "--metrics",
+                "off",
                 ".",
             ],
             cwd=working_dir,
