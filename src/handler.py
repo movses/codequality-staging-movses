@@ -32,6 +32,7 @@ from sarif import (
     trim_snippets,
     BadFileError,
     EMPTY_SARIF,
+    sanitize_virtual_compile_file_paths
 )
 
 from progress import ProgressTracker
@@ -262,7 +263,7 @@ def run_checkov(args, working_dir, valid_files):
         LOG.exception("Error reading checkov results %s", e)
         return
 
-    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
+    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets, sanitize_virtual_compile_file_paths])
     post_to_core(sarif, "checkov", args)
 
 

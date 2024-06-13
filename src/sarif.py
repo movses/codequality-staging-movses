@@ -2,6 +2,7 @@
 
 import os
 import json
+import re
 
 from urllib.parse import unquote
 
@@ -230,3 +231,27 @@ EMPTY_SARIF = json.dumps(
         ]
     }
 )
+
+
+def sanitize_virtual_compile_file_paths(sarif):
+    for run in sarif["runs"]:
+        for result in run["results"]:
+            for location in result["locations"]:
+                physical_location = location.get("physicalLocation", {})
+                filepath = physical_location.get("artifactLocation", {}).get("uri")
+                sanitized_filepath = sanitize_vcompile_filepath(filepath)
+                location["physicalLocation"]["artifactLocation"][
+                    "uri"
+                ] = sanitized_filepath
+
+
+def sanitize_vcompile_filepath(filepath):
+    virtual_compile_folder_pattern = r"tmp/(tmp\w+)/"
+    replacement = "aik-v-compile/"
+
+    if re.search(virtual_compile_folder_pattern, filepath):
+        new_filepath = re.sub(virtual_compile_folder_pattern, replacement, filepath)
+        return new_filepath
+    else:
+        # Return the original filepath if no pattern match is found
+        return filepath

@@ -11,6 +11,7 @@ from sarif import (
     assert_valid_file_names,
     BadFileError,
     enlarge_snippets,
+    sanitize_virtual_compile_file_paths,
 )
 
 
@@ -341,3 +342,95 @@ class HelloWorld {
         // line 10
         System.out.println("Hello, World!");"""
     )
+
+
+SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
+    "runs": [
+        {
+            "results": [
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/tmp/tmpr47uo2jc/0/coredns/templates/service.yaml"
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/tmp/tmpub867yhy/0/coredns/templates/service.yaml"
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+            ],
+            "tool": {
+                "driver": {
+                    "name": "semgrep",
+                    "rules": ["some rules"],
+                }
+            },
+        }
+    ]
+}
+
+SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
+    "runs": [
+        {
+            "results": [
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+            ],
+            "tool": {
+                "driver": {
+                    "name": "semgrep",
+                    "rules": ["some rules"],
+                }
+            },
+        }
+    ]
+}
+
+
+def test_sanitize_virtual_compile_file_paths():
+    output = sanitize_virtual_compile_file_paths(SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE)
+    assert (output) == SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT
