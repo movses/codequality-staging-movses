@@ -376,6 +376,20 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
                     "message": {"text": "Found something."},
                     "ruleId": "var.lib.rules.AIK_node_error_send",
                 },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/0/coredns/templates/service.yaml"  # noqa: E501
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
             ],
             "tool": {
                 "driver": {
@@ -411,6 +425,20 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
                             "physicalLocation": {
                                 "artifactLocation": {
                                     "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"  # noqa: E501
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/0/coredns/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
