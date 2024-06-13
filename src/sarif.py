@@ -243,7 +243,7 @@ def sanitize_virtual_compile_file_paths(sarif):
                 location["physicalLocation"]["artifactLocation"][
                     "uri"
                 ] = sanitized_filepath
-    
+
     return sarif
 
 
