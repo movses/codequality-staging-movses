@@ -46,4 +46,9 @@ function edgeSafe(request) {
 
     // ok: AIK_js_prototype_pollution_simple
     item[request.key][CONSTANT] = request.value;
+
+
+    item[request.name][request.date + ''] = request.numeratorNum / request.denominatorNum * 100;
+
+    item.details[request.url][request.curSelector] = item.details[request.url][request.curSelector] ?? {};
 }
