@@ -56,15 +56,15 @@ rules:
           - metavariable-regex:
               metavariable: $KEY
               # first char - not digit or quote, last letter not A-Z
-              # no / * ? or operators
+              # no / * or - operators
               regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
           - metavariable-regex:
               metavariable: $SUBKEY
               # first char - not digit or quote, last letter not A-Z
-              # no / * ? or operators
+              # no / * or - operators
               regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
           - metavariable-regex:
               metavariable: $VALUE
               # first char - not digit or quote, last letter not A-Z
-              # no / * ? or operators
+              # no / * or - operators
               regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
