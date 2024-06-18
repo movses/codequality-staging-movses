@@ -46,5 +46,9 @@ function edgeSafe(request) {
     item[request.date + ''] = request.numeratorNum / request.denominatorNum * 100;
 
     // ok: AIK_js_prototype_pollution_two_part
-    item.details[request.curSelector] = item.details[request.url][request.curSelector] ?? {};
+    item[request.curSelector] = request.value ? 100000 : -100000;
+
+    // edge of edge case
+    // ruleid: AIK_js_prototype_pollution_two_part
+    item[request.curSelector] = item[request.url][request.curSelector] ?? {};
 }
