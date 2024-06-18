@@ -51,5 +51,9 @@ function edgeSafe(request) {
     item[request.name][request.date + ''] = request.numeratorNum / request.denominatorNum * 100;
 
     // ok: AIK_js_prototype_pollution_simple
+    item[key][request.subkey]= request.value ? 100000 : -100000;
+
+    // but, ?? is not safe
+    // ruleid: AIK_js_prototype_pollution_simple
     item.details[request.url][request.curSelector] = item.details[request.url][request.curSelector] ?? {};
 }
