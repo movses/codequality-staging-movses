@@ -183,7 +183,6 @@ def non_binary_or_big(zip_info):
     if "tinymce/" in zip_info.filename and ".js" in zip_info.filename:
         return False
 
-
     # Weed out specific migrations files that can number in the 100s
     # (eg migrations/202305310000001-fix-stages.js
     #    the numbers are there for prefixes of years
