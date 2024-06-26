@@ -14,3 +14,6 @@ rules:
         - pattern: "//cdn.polyfill.io"
     languages:
       - generic
+    paths:
+      exclude:
+        - "*.yaml"
