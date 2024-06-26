@@ -10,5 +10,7 @@ rules:
         - pattern: "http://cdn.polyfill.io"
         - pattern: "https://polyfill.io"
         - pattern: "http://polyfill.io"
+        - pattern: "//polyfill.io"
+        - pattern: "//cdn.polyfill.io"
     languages:
       - generic
