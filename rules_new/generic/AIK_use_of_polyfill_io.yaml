@@ -8,5 +8,7 @@ rules:
       - pattern-either:
         - pattern: "https://cdn.polyfill.io"
         - pattern: "http://cdn.polyfill.io"
+        - pattern: "https://polyfill.io"
+        - pattern: "http://polyfill.io"
     languages:
       - generic
