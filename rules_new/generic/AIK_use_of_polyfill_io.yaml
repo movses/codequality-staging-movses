@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_use_of_polyfill_io
+    message: Found references to cdn.polyfill.io. You may be embedding its scripts in your application. cdn.polyfill.io was taken over and serves malware. See: https://news.ycombinator.com/item?id=40791829.
+    severity: ERROR
+    options:
+      symbolic_propagation: true
+    patterns:
+      - pattern-either:
+        - pattern: "https://cdn.polyfill.io"
+        - pattern: "http://cdn.polyfill.io"
+    languages:
+      - generic
