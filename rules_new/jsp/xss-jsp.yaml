@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_jsp_xss
+    severity: ERROR
+    languages:
+      - generic
+    paths:
+      include:
+        - "*.jsp"
+    patterns:
+      - pattern: "<%= request.getParameter(...) %>"
