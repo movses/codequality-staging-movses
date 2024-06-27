@@ -24,6 +24,7 @@
             greeting = "Good Night!";
         }
     %>
+    // ruleid: AIK_jsp_xss
     <p><%= request.getParameter('hi') %></p>
 </body>
 </html>
