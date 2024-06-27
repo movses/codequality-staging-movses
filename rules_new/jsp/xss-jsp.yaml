@@ -1,6 +1,7 @@
 rules:
   - id: AIK_jsp_xss
     severity: ERROR
+    message: xss in jsp
     languages:
       - generic
     paths:
