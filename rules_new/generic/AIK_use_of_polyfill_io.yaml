@@ -12,10 +12,10 @@ rules:
         - pattern: "http://polyfill.io"
         - pattern: "//polyfill.io"
         - pattern: "//cdn.polyfill.io"
-        - pattern-regex: "\b(?:https?:\/\/|\/\/)?(?:cdn\\.)?bootcdn\\.net\b"
-        - pattern-regex: "\b(?:https?:\/\/|\/\/)?(?:cdn\\.)?bootcss\\.com\b"
-        - pattern-regex: "\b(?:https?:\/\/|\/\/)?(?:cdn\\.)?staticfile\\.net\b"
-        - pattern-regex: "\b(?:https?:\/\/|\/\/)?(?:cdn\\.)?staticfile\\.org\b"
+        - pattern-regex: "(https?://|//)cdn\\.bootcdn\\.net"
+        - pattern-regex: "(https?://|//)cdn\\.bootcss\\.com"
+        - pattern-regex: "(https?://|//)cdn\\.staticfile\\.net"
+        - pattern-regex: "(https?://|//)cdn\\.staticfile\\.org"
     languages:
       - generic
     paths:
