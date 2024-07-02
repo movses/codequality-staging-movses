@@ -175,6 +175,14 @@ def non_binary_or_big(zip_info):
     if "jquery_" in zip_info.filename and ".js" in zip_info.filename:
         return False
 
+    """Weed out compiled tinymce files."""
+    if "tiny_mce/" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+
+    """Weed out compiled tinymce files."""
+    if "tinymce/" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+
     # Weed out specific migrations files that can number in the 100s
     # (eg migrations/202305310000001-fix-stages.js
     #    the numbers are there for prefixes of years
@@ -184,6 +192,20 @@ def non_binary_or_big(zip_info):
         return False
     if "/migrations/" in zip_info.filename and "203" in zip_info.filename:
         return False
+
+    # avoid scanning php in vendor folders
+    if "vendor/" in zip_info.filename and ".php" in zip_info.filename:
+        return False
+
+    # in PY venv, .python_packages is the directory where dependencies are stored
+    if ".python_packages/" in zip_info.filename and ".py" in zip_info.filename:
+        return False
+
+    # also a common folder in python venv
+    if "site-packages/" in zip_info.filename and ".py" in zip_info.filename:
+        # python3.XX should also be present in the path
+        if "python" in zip_info.filename:
+            return False
 
     return True
 

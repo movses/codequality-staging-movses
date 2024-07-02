@@ -20,5 +20,7 @@ rules:
         - pattern-not-inside: |
                   $OBJ.$METHOD("...#{...}...", ...)
         - pattern-not-inside: |
+                  $OBJ.$METHOD("...#{...}...".$CALL, ...)
+        - pattern-not-inside: |
                   $OBJ.$METHOD(... + $INPUT, ...)
         

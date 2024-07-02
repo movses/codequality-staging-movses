@@ -1,0 +1,43 @@
+rules:
+  - id: AIK_use_of_polyfill_io
+    message: Found references to cdn.polyfill.io. 
+    severity: ERROR
+    options:
+      symbolic_propagation: true
+    patterns:
+      - pattern-either:
+        - pattern: "https://cdn.polyfill.io"
+        - pattern: "http://cdn.polyfill.io"
+        - pattern: "https://polyfill.io"
+        - pattern: "http://polyfill.io"
+        - pattern: "//polyfill.io"
+        - pattern: "//cdn.polyfill.io"
+        - pattern: "https://bootcdn.net"
+        - pattern: "http://bootcdn.net"
+        - pattern: "//bootcdn.net"
+        - pattern: "https://bootcss.com"
+        - pattern: "http://bootcss.com"
+        - pattern: "//bootcss.com"
+        - pattern: "https://staticfile.net"
+        - pattern: "http://staticfile.net"
+        - pattern: "//staticfile.net"
+        - pattern: "https://staticfile.org"
+        - pattern: "http://staticfile.org"
+        - pattern: "//staticfile.org"
+        - pattern: "https://cdn.bootcdn.net"
+        - pattern: "http://cdn.bootcdn.net"
+        - pattern: "//cdn.bootcdn.net"
+        - pattern: "https://cdn.bootcss.com"
+        - pattern: "http://cdn.bootcss.com"
+        - pattern: "//cdn.bootcss.com"
+        - pattern: "https://cdn.staticfile.net"
+        - pattern: "http://cdn.staticfile.net"
+        - pattern: "//cdn.staticfile.net"
+        - pattern: "https://cdn.staticfile.org"
+        - pattern: "http://cdn.staticfile.org"
+        - pattern: "//cdn.staticfile.org"
+    languages:
+      - generic
+    paths:
+      exclude:
+        - "*.yaml"
