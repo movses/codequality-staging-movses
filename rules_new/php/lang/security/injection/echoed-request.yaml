@@ -14,6 +14,7 @@ rules:
   - pattern: echo ...;
   pattern-sanitizers:
   - pattern: isset(...)
+  - pattern: intval(...)
   - pattern: empty(...)
   - pattern: $X = $ANYFUNC(...);
   - patterns:
