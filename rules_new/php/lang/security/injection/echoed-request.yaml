@@ -16,7 +16,6 @@ rules:
   - pattern: isset(...)
   - pattern: intval(...)
   - pattern: (int)(...)
-  - pattern: (bool)(...)
   - pattern: empty(...)
   - pattern: $X = $ANYFUNC(...);
   - patterns:
