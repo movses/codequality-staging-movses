@@ -13,10 +13,6 @@ rules:
     - pattern: $FUNC(...)
     - metavariable-regex:
         metavariable: $FUNC
-        regex: |
-          (?i)\bstrcpy\b|(?i)\bwcscpy\b|(?i)\bstrncpy\b|(?i)\bwcsncpy\b|(?i)\bstrccpy\b|(?i)\bstrcadd\b|(?i)\bstreadd\b|
-          (?i)\bstrecpy\b|(?i)\bstrcpyA\b|(?i)\bstrcpyW\b|(?i)\bStrCpy\b|(?i)\bStrCpyA\b|(?i)\blstrcpyA\b|(?i)\blstrcpyW\b|
-          (?i)\b_tccpy\b|(?i)\b_mbccpy\b|(?i)\b_ftcscpy\b|(?i)\b_mbsncpy\b|(?i)\bStrCpyN\b|(?i)\bStrCpyNA\b|(?i)\bStrCpyNW\b|
-          (?i)\bStrNCpy|(?i)\bstrcpynA\b|(?i)\bStrNCpyA\b|(?i)\bStrNCpyW\b|(?i)\blstrcpynA\b|(?i)\blstrcpynW\b
+        regex: (?i)\b(?:strcpy(?:A|W)?|wcscpy|strncpy|wcsncpy|strccpy|strcadd|streadd|strecpy|StrCpy(?:A|N(?:A|W)?)?|lstrcpy(?:A|W|nA|nW)?|_tccpy|_mbccpy|_ftcscpy|_mbsncpy|StrNCpy(?:A|W)?|strcpynA|lstrcpynA|lstrcpynW)\b
     - pattern-not-inside: $VAR = malloc(...); ...
   severity: "ERROR"

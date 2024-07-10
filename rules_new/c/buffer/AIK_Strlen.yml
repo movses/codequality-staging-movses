@@ -21,6 +21,6 @@ rules:
     - pattern: $FUNC($VAR)
     - metavariable-regex:
         metavariable: $FUNC
-        regex: (?i)\bstrlen\b|(?i)\bwcslen\b|(?i)\b_tcslen\b|(?i)\b_mbslen\b
+        regex: (?i)\b(?:strlen|wcslen|_tcslen|_mbslen)\b
     - pattern-not-inside: $VAR[...] = 0; ...
   severity: "ERROR"

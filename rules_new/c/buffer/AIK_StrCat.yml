@@ -17,10 +17,6 @@ rules:
     - pattern: $FUNC(...)
     - metavariable-regex:
         metavariable: $FUNC
-        regex: |
-          (?i)\bStrCat\b|(?i)\bStrCatA\b|(?i)\bStrcatW\b|(?i)\blstrcatA\b|(?i)\blstrcatW\b|(?i)\bstrCatBuff\b|(?i)\bStrCatBuffA\b|
-          (?i)\bStrCatBuffW\b|(?i)\bStrCatChainW\b|(?i)\b_tccat\b|(?i)\b_mbccat\b|(?i)\b_ftcscat\b|(?i)\bStrCatN\b|(?i)\bStrCatNA\b|
-          (?i)\bStrCatNW\b|(?i)\bStrNCat\b|(?i)\bStrNCatA\b|(?i)\bStrNCatW\b|(?i)\blstrncat\b|(?i)\blstrcatnA\b|(?i)\blstrcatnW\b|
-          (?i)\blstrcatn\b|(?i)\bwcsncat\b|(?i)\b_tcsncat\b|(?i)\b_mbsnbcat\b
+        regex: (?i)\b(?:StrCat(?:A|W|Buff(?:A|W)?|ChainW|N(?:A|W)?)?|lstrcat(?:A|W|nA|nW|n)?|_tccat|_mbccat|_ftcscat|StrNCat(?:A|W)?|wcsncat|_tcsncat|_mbsnbcat)\b
     - pattern-not-inside: $VAR = malloc(...); ...
   severity: "ERROR"
