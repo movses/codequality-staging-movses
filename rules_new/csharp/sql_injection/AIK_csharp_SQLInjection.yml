@@ -1,0 +1,86 @@
+rules:
+  - id: "AIK_csharp_SQLInjection"
+    message: Untrusted input might be used to build a database query, which can lead
+      to a SQL injection vulnerability. An attacker can execute malicious SQL
+      statements and gain unauthorized access to sensitive data, modify, delete
+      data, or execute arbitrary system commands. To prevent this vulnerability,
+      use prepared statements that do not concatenate user-controllable strings
+      and use parameterized queries where SQL commands and user data are
+      strictly separated. Also, consider using an object-relational (ORM)
+      framework to operate with safer abstractions.
+    metadata:
+      shortDescription: "Improper Neutralization of Special Elements used in an SQL
+        Command ('SQL Injection')"
+      category: "security"
+      cwe: "CWE-89"
+    severity: ERROR
+    languages:
+      - csharp
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+    pattern-sinks:
+      - pattern-either:
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: (SqlQuery|ExecuteSqlCommand|ExecuteSqlCommandAsync|ExecuteSqlRaw|ExecuteSqlRawAsync|FromSqlRaw|FromSql|GetSqlStringCommand|ExecuteDataSet|ExecuteReader|ExecuteNonQuery|ExecuteScalar|CreateSQLQuery|Query)
+              - pattern: $DB.$FUNC($ARG)
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: (ExecuteQuery|ExecuteCommand)
+              - pattern-inside: |
+                  using System.Data.Linq;
+                  ...
+              - pattern: (DataContext $CTX).$FUNC($ARG, ...)
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $IMPL
+                  regex: (SqlCommand|OracleCommand|NpgsqlCommand|MySqlCommand|EntityCommand|OdbcCommand|OleDbCommand|SqliteCommand)
+              - pattern-either:
+                  - pattern: new $IMPL($ARG, ...);
+                  - pattern: ($IMPL $CMD).CommandText = <...$ARG...>
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: (ExecuteDataRow|ExecuteDataRowAsync|ExecuteDataset|ExecuteDatasetAsync|ExecuteNonQuery|ExecuteNonQueryAsync|ExecuteReader|ExecuteReaderAsync|ExecuteScalar|ExecuteScalarAsync|UpdateDataSet|UpdateDataSetAsync)
+              - pattern-inside: |
+                  using MySql.Data.MySqlClient;
+                  ...
+              - pattern: MySqlHelper.$FUNC(..., $ARG, ...)
+          - patterns:
+              - pattern-inside: |
+                  using Cassandra;
+                  ...
+              - pattern: (Session $SESS).Execute($ARG, ...)
+    pattern-sanitizers:
+      - patterns:
+          - pattern: Convert.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (ToBase64CharArray|ToBase64String|ToBoolean|ToDateTime|ToDecimal|ToDouble|ToInt16|ToInt32|ToInt64|ToSByte|ToSingle|ToUInt16|ToUInt32|ToUInt64)
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse(...)
+              - pattern: $INT.TryParse(...)
+              - pattern: $INT.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: (Int32|Int128|Int16|Int64|IntPtr|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt128|UInt16|UInt32|UInt64|UIntPtr)
+      - patterns:
+          - pattern-either:
+              - pattern: (int $NUM)
+              - pattern: (long $NUM)
+              - pattern: (float $NUM)
+              - pattern: (double $NUM)
+              - pattern: (bool $NUM)
+              - pattern: (Guid $NUM)
+              - pattern: var $X = (int) ...;
+              - pattern: var $X = (long) ...;
+              - pattern: var $X = (float) ...;
+              - pattern: var $X = (double) ...;
+              - pattern: var $X = (bool) ...;
+              - pattern: var $X = (Guid) ...;
