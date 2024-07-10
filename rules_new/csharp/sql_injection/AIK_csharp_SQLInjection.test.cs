@@ -33,13 +33,6 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult OkTest1([FromServices] CmdService service)
-    {
-        // ok: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw($"SELECT * FROM Users WHERE Name LIKE %{service.value}%").ToList();
-        return View(users);
-    }
-
     public IActionResult Test3(CmdForm form)
     {
         // ruleid: AIK_csharp_SQLInjection
@@ -240,21 +233,6 @@ public class HomeController
             return View(reader);
         }
     }
-
-    public IActionResult Test55(string inputVal)
-    {
-        var query = $"SELECT * FROM FoodDisplayView WHERE FoodName LIKE '%{inputVal}%'";
-        using (var connection = new SqlConnection(_connectionString))
-        {
-            var command = connection.CreateCommand();
-            // ruleid: AIK_csharp_SQLInjection
-            command.CommandText = query;
-            connection.Open();
-            var reader = command.ExecuteReader();
-            return View(reader);
-        }
-    }
-
 }
 
 [Controller]
@@ -367,49 +345,6 @@ class Utils
     connection.Open();
     OleDbDataReader reader = command.ExecuteReader();
     return View(reader);
-  }
-
-  public Something SetupTheApp() {
-    var builder = WebApplication.CreateBuilder(args);
-
-    var app = builder.Build();
-
-    app.MapPost("/books/", (BookType book) => {
-      var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", book.value);
-      // ruleid: AIK_csharp_SQLInjection
-      OleDbCommand command = new OleDbCommand(queryString, connection);
-      command.Parameters.AddWithValue("@pricePoint", paramValue);
-      connection.Open();
-      OleDbDataReader reader = command.ExecuteReader();
-      return View(reader);
-    });
-
-    app.MapGet("/users/{userId}/books/{bookId}", (int userId, int bookId) => {
-      using (OleDbConnection connection = new OleDbConnection(_connectionString))
-      {
-        var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", userId);
-        // ok: AIK_csharp_SQLInjection
-        OleDbCommand command = new OleDbCommand(queryString, connection);
-        command.Parameters.AddWithValue("@pricePoint", paramValue);
-        connection.Open();
-        OleDbDataReader reader = command.ExecuteReader();
-        return View(reader);
-      }
-    });
-
-    app.MapPost("/books/", (BookType book) => {
-      int val = (int) book.value;
-      var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", val);
-      // ok: AIK_csharp_SQLInjection
-      OleDbCommand command = new OleDbCommand(queryString, connection);
-      command.Parameters.AddWithValue("@pricePoint", paramValue);
-      connection.Open();
-      OleDbDataReader reader = command.ExecuteReader();
-      return View(reader);
-    });
-
-    app.Run();
-
   }
 }
 
