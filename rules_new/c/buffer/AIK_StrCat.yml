@@ -4,7 +4,7 @@ rules:
   - "c"
   - "cpp"
   message: |
-    The `strcat` and `strcpy` family of functions do not guarantee the final string to be null terminated.
+    The `strcat` and family of functions do not guarantee the final string to be null terminated.
     Consider using one of the following alternatives: `StringCbCat`, `StringCbCatEx`,
     `StringCbCatN`, `StringCbCatNEx`, `StringCchCat`, `StringCchCatEx`, `StringCchCatN`, or
     `StringCchCatNEx` or `snprintf`.
