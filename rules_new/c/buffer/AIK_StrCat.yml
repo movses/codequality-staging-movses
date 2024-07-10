@@ -1,5 +1,5 @@
 rules:
-- id: "AIK_c_StrCat_Strcpy"
+- id: "AIK_c_StrCat"
   languages:
   - "c"
   - "cpp"
@@ -21,10 +21,6 @@ rules:
           (?i)\bStrCat\b|(?i)\bStrCatA\b|(?i)\bStrcatW\b|(?i)\blstrcatA\b|(?i)\blstrcatW\b|(?i)\bstrCatBuff\b|(?i)\bStrCatBuffA\b|
           (?i)\bStrCatBuffW\b|(?i)\bStrCatChainW\b|(?i)\b_tccat\b|(?i)\b_mbccat\b|(?i)\b_ftcscat\b|(?i)\bStrCatN\b|(?i)\bStrCatNA\b|
           (?i)\bStrCatNW\b|(?i)\bStrNCat\b|(?i)\bStrNCatA\b|(?i)\bStrNCatW\b|(?i)\blstrncat\b|(?i)\blstrcatnA\b|(?i)\blstrcatnW\b|
-          (?i)\blstrcatn\b|(?i)\bwcsncat\b|(?i)\b_tcsncat\b|(?i)\b_mbsnbcat\b|(?i)\bstrcpy\b|(?i)\bwcscpy\b|(?i)\bstrncpy\b|
-          (?i)\bwcsncpy\b|(?i)\bstrccpy\b|(?i)\bstrcadd\b|(?i)\bstreadd\b|(?i)\bstrecpy\b|(?i)\bstrcpyA\b|(?i)\bstrcpyW\b|
-          (?i)\bStrCpy\b|(?i)\bStrCpyA\b|(?i)\blstrcpyA\b|(?i)\blstrcpyW\b|(?i)\b_tccpy\b|(?i)\b_mbccpy\b|(?i)\b_ftcscpy\b|
-          (?i)\b_mbsncpy\b|(?i)\bStrCpyN\b|(?i)\bStrCpyNA\b|(?i)\bStrCpyNW\b|(?i)\bStrNCpy|(?i)\bstrcpynA\b|(?i)\bStrNCpyA\b|
-          (?i)\bStrNCpyW\b|(?i)\blstrcpynA\b|(?i)\blstrcpynW\b
+          (?i)\blstrcatn\b|(?i)\bwcsncat\b|(?i)\b_tcsncat\b|(?i)\b_mbsnbcat\b
     - pattern-not-inside: $VAR = malloc(...); ...
   severity: "ERROR"

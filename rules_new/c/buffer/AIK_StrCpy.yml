@@ -1,0 +1,26 @@
+rules:
+- id: "AIK_c_Strcpy"
+  languages:
+  - "c"
+  - "cpp"
+  message: |
+    The `strcat` and `strcpy` family of functions do not guarantee the final string to be null terminated.
+    Consider using one of the following alternatives: `StringCbCat`, `StringCbCatEx`,
+    `StringCbCatN`, `StringCbCatNEx`, `StringCchCat`, `StringCchCatEx`, `StringCchCatN`, or
+    `StringCchCatNEx` or `snprintf`.
+
+    For more information please see: https://learn.microsoft.com/en-us/windows/win32/api/strsafe/
+  metadata:
+    shortDescription: "Insecure string processing function"
+    cwe: "CWE-120"
+  patterns:
+    - pattern: $FUNC(...)
+    - metavariable-regex:
+        metavariable: $FUNC
+        regex: |
+          (?i)\bstrcpy\b|(?i)\bwcscpy\b|(?i)\bstrncpy\b|(?i)\bwcsncpy\b|(?i)\bstrccpy\b|(?i)\bstrcadd\b|(?i)\bstreadd\b|
+          (?i)\bstrecpy\b|(?i)\bstrcpyA\b|(?i)\bstrcpyW\b|(?i)\bStrCpy\b|(?i)\bStrCpyA\b|(?i)\blstrcpyA\b|(?i)\blstrcpyW\b|
+          (?i)\b_tccpy\b|(?i)\b_mbccpy\b|(?i)\b_ftcscpy\b|(?i)\b_mbsncpy\b|(?i)\bStrCpyN\b|(?i)\bStrCpyNA\b|(?i)\bStrCpyNW\b|
+          (?i)\bStrNCpy|(?i)\bstrcpynA\b|(?i)\bStrNCpyA\b|(?i)\bStrNCpyW\b|(?i)\blstrcpynA\b|(?i)\blstrcpynW\b
+    - pattern-not-inside: $VAR = malloc(...); ...
+  severity: "ERROR"
