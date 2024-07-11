@@ -26,7 +26,7 @@ rules:
           - patterns:
               - metavariable-regex:
                   metavariable: $FUNC
-                  regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSqlRaw?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
+                  regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSql(?:Raw)?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
               - pattern: $DB.$FUNC($ARG)
           - patterns:
               - metavariable-regex:
