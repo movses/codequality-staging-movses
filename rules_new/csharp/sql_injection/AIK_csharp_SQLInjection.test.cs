@@ -6,6 +6,7 @@ using System.Data;
 using System.Data.OleDb;
 using System.Data.SqlClient;
 using System.Data.Odbc;
+using System.Data.Linq;
 
 namespace MvcMovie.Controllers;
 
@@ -37,6 +38,43 @@ public class HomeCtrl : Controller
     {
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw(string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", form.Line)).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var users = db.Query("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = db.QueryMyOwnMethod("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = db.Execute("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = db.ExecuteQuery("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = db.ExecuteCommand("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
         return View(users);
     }
 
