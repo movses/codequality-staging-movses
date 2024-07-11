@@ -29,6 +29,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    // Sanitizers tests
     public IActionResult Test1(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
@@ -247,6 +248,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    //Only exact matches, avoid other method names with Query in them
     public View Test1(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
@@ -254,6 +256,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    //Only exact matches with ExecuteQuery or ExecuteCommand
     public View Test1(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
