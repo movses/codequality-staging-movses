@@ -1,5 +1,4 @@
 import logging
-from logging.handlers import SysLogHandler
 from config import APP_ENV
 
 logger = logging.getLogger("lambda-sast")
@@ -12,12 +11,6 @@ formatter = logging.Formatter(
 
 if APP_ENV == "production":
     # Lambda environment
-    syslog = SysLogHandler(address=("logs3.papertrailapp.com", 50002))
-
-    syslog.setLevel(logging.INFO)
-    syslog.setFormatter(formatter)
-
-    logger.addHandler(syslog)
 else:
     # local run
     handler = logging.StreamHandler()
