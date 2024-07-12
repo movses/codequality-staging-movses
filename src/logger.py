@@ -9,9 +9,7 @@ formatter = logging.Formatter(
     datefmt="%b %d %H:%M:%S",
 )
 
-if APP_ENV == "production":
-    # Lambda environment
-else:
+if APP_ENV != "production":
     # local run
     handler = logging.StreamHandler()
 
