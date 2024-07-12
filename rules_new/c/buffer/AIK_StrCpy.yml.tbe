@@ -1,0 +1,18 @@
+rules:
+- id: "AIK_c_Strcpy"
+  languages:
+  - "c"
+  - "cpp"
+  message: |
+    The `strcpy` family of functions do not guarantee the final string to be null terminated.
+    Consider using alternative safe functions
+  metadata:
+    shortDescription: "Insecure string processing function"
+    cwe: "CWE-120"
+  patterns:
+    - pattern: $FUNC(...)
+    - metavariable-regex:
+        metavariable: $FUNC
+        regex: (?i)\b(?:strcpy(?:A|W)?|wcscpy|strncpy|wcsncpy|strccpy|strcadd|streadd|strecpy|StrCpy(?:A|N(?:A|W)?)?|lstrcpy(?:A|W|nA|nW)?|_tccpy|_mbccpy|_ftcscpy|_mbsncpy|StrNCpy(?:A|W)?|strcpynA|lstrcpynA|lstrcpynW)\b
+    - pattern-not-inside: $VAR = malloc(...); ...
+  severity: "ERROR"
