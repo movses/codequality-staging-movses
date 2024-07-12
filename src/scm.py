@@ -111,6 +111,7 @@ CONTAINS_BLACK_LIST = [
     "_spec.rb",
     ".test.ts",
     ".test.php",
+    "_test.php",
     "/tests/",
     "/Tests/",
     "__test__",
@@ -175,6 +176,14 @@ def non_binary_or_big(zip_info):
     if "jquery_" in zip_info.filename and ".js" in zip_info.filename:
         return False
 
+    """Weed out compiled tinymce files."""
+    if "tiny_mce/" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+
+    """Weed out compiled tinymce files."""
+    if "tinymce/" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+
     # Weed out specific migrations files that can number in the 100s
     # (eg migrations/202305310000001-fix-stages.js
     #    the numbers are there for prefixes of years
@@ -185,7 +194,38 @@ def non_binary_or_big(zip_info):
     if "/migrations/" in zip_info.filename and "203" in zip_info.filename:
         return False
 
+    # avoid scanning php in vendor folders
+    if "vendor/" in zip_info.filename and ".php" in zip_info.filename:
+        return False
+
+    # in PY venv, .python_packages is the directory where dependencies are stored
+    if ".python_packages/" in zip_info.filename and ".py" in zip_info.filename:
+        return False
+
+    # also a common folder in python venv
+    if "site-packages/" in zip_info.filename and ".py" in zip_info.filename:
+        # python3.XX should also be present in the path
+        if "python" in zip_info.filename:
+            return False
+
     return True
+
+
+# In aikido source the bytes/line ~ 30
+# Max imaginable is 100 (400 is a overshoot,)
+MAX_AVG_BYTES_PER_LINE = 400
+
+
+def is_minified(file_contents):
+    """Check if file looks like minfied:
+    file is large, but has small number of lines."""
+    size = len(file_contents)
+    lines = file_contents.count(b"\n") + 1  # empty file is 1-line file
+
+    if (size / lines) > MAX_AVG_BYTES_PER_LINE:
+        return True
+
+    return False
 
 
 def rename_if_needed(filename):
@@ -235,6 +275,11 @@ class ZipFolder:
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
             file.filename = rename_if_needed(file.filename)
+
+            file_contents = self.zip_file.read(file)
+            if is_minified(file_contents):
+                continue
+
             self.zip_file.extract(file, path)
 
 

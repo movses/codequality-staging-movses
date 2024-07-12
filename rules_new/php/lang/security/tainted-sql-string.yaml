@@ -31,6 +31,10 @@ rules:
   - pattern-either:
     - pattern: mysqli_real_escape_string(...)
     - pattern: real_escape_string(...)
+    - pattern: intval(...)
+    - pattern: date(...)
+    - pattern: (int)(...)
+    - pattern: (bool)(...)
     - pattern: $MYSQLI->real_escape_string(...)
   pattern-sources:
   - patterns:

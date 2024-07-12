@@ -1,11 +1,5 @@
-# yamllint disable
-# The ruleset is generated from flawfinder official rule repository hosted on github.
-# License: GPL 2.0 (c) 1989, 1991 Free Software Foundation, Inc.
-# source: https://github.com/david-a-wheeler/flawfinder/blob/e0d8827c3b714a883ce8036edc832721f4619524/flawfinder.py
-# yamllint enable
----
 rules:
-- id: "AIK_c/buffer/rule-strlen_wcslen"
+- id: "AIK_c_Strlen"
   languages:
   - "c"
   - "cpp"
@@ -23,10 +17,10 @@ rules:
   metadata:
     shortDescription: "Function does not handle null terminated strings properly"
     cwe: "CWE-126"
-    owasp: "A1:2017-Injection"
-  pattern-either:
-  - pattern: "strlen(...)"
-  - pattern: "wcslen(...)"
-  - pattern: "_tcslen(...)"
-  - pattern: "_mbslen(...)"
-  severity: "INFO"
+  patterns:
+    - pattern: $FUNC($VAR)
+    - metavariable-regex:
+        metavariable: $FUNC
+        regex: (?i)\b(?:strlen|wcslen|_tcslen|_mbslen)\b
+    - pattern-not-inside: $VAR[...] = 0; ...
+  severity: "ERROR"

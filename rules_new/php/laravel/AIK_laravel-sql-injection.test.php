@@ -102,3 +102,6 @@ class EnsureTokenIsValid
         return DB::table('orders')::whereRaw('some = ' . $request->input('token'));
     }
 }
+
+
+

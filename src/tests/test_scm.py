@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-from scm import ZipFolder, non_binary_or_big
+from scm import ZipFolder, non_binary_or_big, is_minified
 from zipfile import ZipInfo
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -63,3 +63,42 @@ def test_rename_on_extract():
     # check if plist file is renamed to plist.xml
     assert not os.path.isfile(temp_folder + "/src/main.plist")
     assert os.path.isfile(temp_folder + "/src/main.plist.xml")
+
+
+def test_is_minified_true():
+    # 12582 bytes / 28 lines ~ 449 bytes per line
+    f = open(TEST_ROOT + "/assets/lodash.core.min.js", "rb")
+    lodash_min = f.read()
+    assert is_minified(lodash_min) is True
+
+    # 87k bytes / 2 lines ~ 40k bytes per line
+    f = open(TEST_ROOT + "/assets/jquery-3.7.1.min.js", "rb")
+    jquery_min = f.read()
+    assert is_minified(jquery_min) is True
+
+    # 100kbytes / 5 lines ~ 20k bytes per line
+    f = open(TEST_ROOT + "/assets/mootools-core.min.js", "rb")
+    mootools_min = f.read()
+    assert is_minified(mootools_min) is True
+
+    # 16Kb / 8 lines ~ 2k bytes per line
+    f = open(TEST_ROOT + "/assets/prism.js", "rb")
+    prism_min = f.read()
+    assert is_minified(prism_min) is True
+
+
+def test_is_minified_false():
+    # 14032 / 448 lines ~ 31 bytes per line
+    f = open(TEST_ROOT + "/assets/sqllite.os.c", "rb")
+    sqllite_min = f.read()
+    assert is_minified(sqllite_min) is False
+
+    # random java file from github that looks pretty dense
+    f = open(TEST_ROOT + "/assets/Makefile.java", "rb")
+    mkfilejava = f.read()
+    assert is_minified(mkfilejava) is False
+
+    sample_code = b"""
+        ususal = True
+    """
+    assert is_minified(sample_code) is False
