@@ -47,10 +47,7 @@ rules:
       - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
-              ...
-              $HOST_V = "$HOST"
-              ...
-              `${$HOST_V}$ANY${$URL}...`
+              `${$HOST}$ANY${$URL}...`
           - focus-metavariable: $URL
           - metavariable-regex:
               # We check if text in between starts with slash

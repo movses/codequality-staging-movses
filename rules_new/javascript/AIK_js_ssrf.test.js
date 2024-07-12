@@ -91,3 +91,11 @@ async function postVariables(fileKey, payload)
     url: `${this.baseUrl2}/v1/files/${fileKey}/variables`
   })
 }
+
+async function postVariables2(fileKey, payload)
+{
+  const resp = await axios.request({
+    // ruleid: AIK_js_ssrf
+    url: `${fileKey}/v1/files/${this.baseUrl}/variables`
+  })
+}
