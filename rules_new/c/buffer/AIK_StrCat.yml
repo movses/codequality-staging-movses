@@ -1,0 +1,22 @@
+rules:
+- id: "AIK_c_StrCat"
+  languages:
+  - "c"
+  - "cpp"
+  message: |
+    The `strcat` and family of functions do not guarantee the final string to be null terminated.
+    Consider using one of the following alternatives: `StringCbCat`, `StringCbCatEx`,
+    `StringCbCatN`, `StringCbCatNEx`, `StringCchCat`, `StringCchCatEx`, `StringCchCatN`, or
+    `StringCchCatNEx` or `snprintf`.
+
+    For more information please see: https://learn.microsoft.com/en-us/windows/win32/api/strsafe/
+  metadata:
+    shortDescription: "Insecure string processing function"
+    cwe: "CWE-120"
+  patterns:
+    - pattern: $FUNC(...)
+    - metavariable-regex:
+        metavariable: $FUNC
+        regex: (?i)\b(StrCat|StrCatA|StrcatW|lstrcatA|lstrcatW|strCatBuff|StrCatBuffA|StrCatBuffW|StrCatChainW|_tccat|_mbccat|_ftcscat|StrCatN|StrCatNA|StrCatNW|StrNCat|StrNCatA|StrNCatW|lstrncat|lstrcatnA|lstrcatnW|lstrcatn|wcsncat|_tcsncat|_mbsnbcat)\b
+    - pattern-not-inside: $VAR = malloc(...); ...
+  severity: "ERROR"
