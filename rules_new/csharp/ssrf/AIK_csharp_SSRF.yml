@@ -37,3 +37,45 @@ rules:
               - pattern: (HttpClient $C).PutAsync($URL, ...)
               - pattern: new Uri($URL, ...)
               - pattern: new HttpRequestMessage($X, $URL, ...)
+    pattern-sanitizers:
+      - patterns:
+          # prepend host to tainted var
+          - pattern: |
+              "$HOST" + $URL
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+/$
+      - patterns:
+          # prepend host to tainted var (string template)
+          - pattern: $"$HOST{$URL}..."
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+/$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: |
+              ...
+              $HOST_V = "$HOST"
+              ...
+              $"{$HOST_V}$ANY${$URL}..."
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: /.*$
+      - patterns:
+          # prepend host to tainted var (string template, set in variable)
+          - pattern: |
+              ...
+              $HOST_V = "$HOST"
+              ...
+              $"{$HOST_V}...${$URL}..."
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+/$

@@ -9,6 +9,8 @@ namespace GrpcGreeter.Services
     {
       private readonly ILogger<GreeterService> _logger;
       private readonly HttpClient _httpClient;
+      private const string Resource = "external/siblingModeration";
+      private const string Resource2 = "external/siblingModeration/";
 
       public GreeterService(ILogger<GreeterService> logger)
       {
@@ -22,6 +24,28 @@ namespace GrpcGreeter.Services
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, request.Name));
         // ok: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "request.Name"));
+        // ruleid: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "request.Name" + request.Name));
+        // ok: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://google.com/" + request.Name));
+        // ok: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "com/" + request.Name));
+        // ruleid: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "//" + request.Name));
+        // ruleid: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + request.Name));
+        // ok: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://google.com/{request.Name}"));
+        // ruleid: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{request.Name}"));
+        // ok: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https/{request.Name}"));
+        // ruleid: AIK_csharp_SSRF
+        var responseMessage = await _httpClient.GetAsync($"{Resource}children/{request.Name}");
+        // ok: AIK_csharp_SSRF
+        var responseMessage = await _httpClient.GetAsync($"{Resource}/children?Year={request.Name}");
+        // ok: AIK_csharp_SSRF
+        var responseMessage = await _httpClient.GetAsync($"{Resource2}children?Year={request.Name}");
 
         return Task.FromResult(new HelloReply
         {
