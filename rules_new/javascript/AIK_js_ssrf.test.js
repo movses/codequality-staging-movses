@@ -18,6 +18,10 @@ function domainNameSanitize(param) {
   axios.get(`https://example.com/${param}.json`);
   // ruleid: AIK_js_ssrf
   axios.get("https://example.com" + param);
+  // ruleid: AIK_js_ssrf
+  axios.get("https://" + param);
+  // ruleid: AIK_js_ssrf
+  axios.get("//" + param);
 }
 
 

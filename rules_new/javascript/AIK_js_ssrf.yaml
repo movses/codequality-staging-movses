@@ -22,7 +22,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: .*/$
+              regex: ^(?!https?://$|//$).+/$
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: |
@@ -31,7 +31,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: .*/$
+              regex: ^(?!https?://$|//$).+/$
       - patterns:
           # prepend host to tainted var (string template, set in variable)
           - pattern: |
@@ -43,7 +43,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: .*/$
+              regex: ^(?!https?://$|//$).+/$
       - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
