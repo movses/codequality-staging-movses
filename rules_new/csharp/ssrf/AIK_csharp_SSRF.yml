@@ -58,10 +58,9 @@ rules:
       - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
+              var $HOST_V = "...";
               ...
-              $HOST_V = "$HOST"
-              ...
-              $"{$HOST_V}$ANY${$URL}..."
+              $CLIENT.$METHOD($"{$HOST_V}$ANY{$URL}...");
           - focus-metavariable: $URL
           - metavariable-regex:
               # We check if text in between starts with slash
@@ -71,9 +70,9 @@ rules:
           # prepend host to tainted var (string template, set in variable)
           - pattern: |
               ...
-              $HOST_V = "$HOST"
+              var $HOST_V = "$HOST";
               ...
-              $"{$HOST_V}...${$URL}..."
+              $CLIENT.$METHOD($"{$HOST_V}...{$URL}...");
           - focus-metavariable: $URL
           - metavariable-regex:
               # We check if host ends with slash
