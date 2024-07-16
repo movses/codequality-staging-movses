@@ -24,6 +24,15 @@ rules:
               metavariable: $HOST
               regex: ^(?!https?://$|//$).+/$
       - patterns:
+          # prepend host to tainted var
+          - pattern: |
+              '$HOST' + $URL
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+/$
+      - patterns:
           # prepend host to tainted var (string template)
           - pattern: |
               `$HOST${$URL}...`
@@ -45,6 +54,18 @@ rules:
               metavariable: $HOST
               regex: ^(?!https?://$|//$).+/$
       - patterns:
+          # prepend host to tainted var (string template, set in variable)
+          - pattern: |
+              ...
+              $HOST_V = '$HOST'
+              ...
+              `${$HOST_V}...${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+/$
+      - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
               `${$HOST}$ANY${$URL}...`
@@ -53,6 +74,33 @@ rules:
               # We check if text in between starts with slash
               metavariable: $ANY
               regex: /.*$
+      - patterns:
+            - pattern: |
+                  `${$HOST}...${$URL}...`
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  # We check if url is based on config
+                  metavariable: $HOST
+                  regex: (?i).*(config|baseurl).*$
+      - patterns:
+            - pattern: |
+                  ...
+                  $HOST_V = $HOST
+                  ...
+                  `${$HOST_V}...${$URL}...`
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  # We check if url is based on config
+                  metavariable: $HOST
+                  regex: (?i).*(config|baseurl).*$
+      - patterns:
+            - pattern: |
+                  $HOST + $URL
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                # We check if url is based on config
+                metavariable: $HOST
+                regex: (?i).*(config|baseurl).*$
     pattern-sinks:
       # axios
       - patterns:

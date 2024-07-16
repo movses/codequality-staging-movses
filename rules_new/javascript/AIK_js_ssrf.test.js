@@ -3,8 +3,8 @@ const axios = require('axios').default;
 // const axios = require('axios');
 // import axios from 'axios';
 
-this.baseUrl = "https://api.figma.com/"
-this.baseUrl2 = "https://api.figma.com"
+this.exUrl = "https://api.figma.com/"
+this.exUrl2 = "https://api.figma.com"
 
 function safeCalls(param) {
   // ok: AIK_js_ssrf
@@ -16,6 +16,8 @@ function domainNameSanitize(param) {
   axios.get("https://example.com/" + param + ".json");
   // ok: AIK_js_ssrf
   axios.get(`https://example.com/${param}.json`);
+  // ok: AIK_js_ssrf
+  axios.get(`${config.baseUrl}${param}.json`);
   // ruleid: AIK_js_ssrf
   axios.get("https://example.com" + param);
   // ruleid: AIK_js_ssrf
@@ -88,11 +90,21 @@ async function postVariables(fileKey, payload)
 {
   const resp = await axios.request({
     // ok: AIK_js_ssrf
-    url: `${this.baseUrl}v1/files/${fileKey}/variables`
+    url: `${this.exUrl}v1/files/${fileKey}/variables`
   })
   const resp2 = await axios.request({
     // ok: AIK_js_ssrf
-    url: `${this.baseUrl2}/v1/files/${fileKey}/variables`
+    url: `${this.exUrl2}/v1/files/${fileKey}/variables`
+  })
+  const url = config.url
+  const resp3 = await axios.request({
+    // ok: AIK_js_ssrf
+    url: `${url}/v1/files/${fileKey}/variables`
+  })
+  const url2 = PRODconfig.url + fileKey
+  const resp4 = await axios.request({
+    // ok: AIK_js_ssrf
+    url: `${url2}/v1/files/${fileKey}/variables`
   })
 }
 
@@ -100,6 +112,6 @@ async function postVariables2(fileKey, payload)
 {
   const resp = await axios.request({
     // ruleid: AIK_js_ssrf
-    url: `${fileKey}/v1/files/${this.baseUrl}/variables`
+    url: `${fileKey}/v1/files/${this.exUrl}/variables`
   })
 }
