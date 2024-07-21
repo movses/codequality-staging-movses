@@ -215,11 +215,9 @@ def non_binary_or_big(zip_info):
     # avoid scanning go 3rd party deps
     if "pkg/mod/github.com/" in zip_info.filename and ".go" in zip_info.filename:
         return False
-
     # avoid scanning go 3rd party deps
     if "pkg/mod/golang.org/" in zip_info.filename and ".go" in zip_info.filename:
         return False
-
     # avoid scanning go 3rd party deps
     if "pkg/mod/google.golang.org/" in zip_info.filename and ".go" in zip_info.filename:
         return False
