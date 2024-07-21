@@ -211,7 +211,7 @@ def non_binary_or_big(zip_info):
     # avoid scanning dependencies in bower_components (bower.io) folder
     if "bower_components/" in zip_info.filename and ".js" in zip_info.filename:
         return False
-		
+
     # avoid scanning go 3rd party deps
     if "pkg/mod/github.com/" in zip_info.filename and ".go" in zip_info.filename:
         return False
