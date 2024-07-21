@@ -302,7 +302,7 @@ def run_bandit(args, working_dir, valid_files):
 
 
 def run_gosec(args, working_dir, valid_files):
-    raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "-exclude=G104,G301,G103,G601,G307,G602,G401,G306", "./..."], cwd=working_dir)
+    raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "-exclude=G114,G404,G104,G301,G103,G601,G307,G602,G401,G306", "./..."], cwd=working_dir)
     if not raw_results.strip():
         # empty results
         sarif = EMPTY_SARIF
