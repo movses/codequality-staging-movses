@@ -1,0 +1,40 @@
+rules:
+  - id: AIK_310
+    message: "Using urllib_urlopen to open remote URLs is dangerous if the input URL is not checked. This function allows urls in the form of file: which could result in opening local files instead of remote files. Other custom schemes are possible as well."
+    severity: ERROR
+    languages:
+      - python
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern-either:
+              - pattern-inside: |
+                  def $FUNC(..., $PARAM, ...):
+                      ...
+    pattern-sinks:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib.request.$METHOD($PARAM, ...)
+                  - pattern: urllib.$METHOD($PARAM, ...)
+                  - pattern: six.moves.urllib.request.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(urlopen|urlretrieve|URLopener|FancyURLopener)$
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib2.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(urlopen|Request)$
+    pattern-sanitizers:
+      - patterns:
+          - pattern: |
+              "$HOST" + $URL
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
