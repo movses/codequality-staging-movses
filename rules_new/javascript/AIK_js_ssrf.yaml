@@ -17,6 +17,15 @@ rules:
       - patterns:
           # prepend host to tainted var
           - pattern: |
+              "$SLASH" + $URL + "..." + $URL2
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if host starts with slash, only
+              metavariable: $SLASH
+              regex: ^/[^/].+$
+      - patterns:
+          # prepend host to tainted var
+          - pattern: |
               "$HOST" + $URL
           - focus-metavariable: $URL
           - metavariable-regex:
