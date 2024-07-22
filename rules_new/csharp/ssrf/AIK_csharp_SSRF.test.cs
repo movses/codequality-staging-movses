@@ -38,6 +38,10 @@ namespace GrpcGreeter.Services
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{request.Name}"));
         // ok: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https/{request.Name}"));
+        // ok: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"/test/{request.Name}/test/{request.SirName}"));
+        // ok: AIK_csharp_SSRF
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "com/" + request.Name + "/com/" + request.Name));
 
         return Task.FromResult(new HelloReply
         {

@@ -46,7 +46,25 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+/$
+              regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          # prepend host to tainted var
+          - pattern: |
+              "$HOST" + $URL + ... + $URL2
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          # prepend host to tainted var
+          - pattern: |
+              "$HOST" + $URL + ... + $URL2 + ... + $URL3
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: $"$HOST{$URL}..."
@@ -54,7 +72,23 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+/$
+              regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          # prepend host to tainted var (string template)
+          - pattern: $"$HOST{$URL}...{$URL2}..."
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          # prepend host to tainted var (string template)
+          - pattern: $"$HOST{$URL}...{$URL2}...{$URL3}..."
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
       - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
@@ -77,4 +111,4 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+/$
+              regex: ^(?!https?://$|//$).+(/|=)$
