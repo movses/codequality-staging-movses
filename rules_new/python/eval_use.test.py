@@ -22,8 +22,8 @@ def concatenate_and_execute(code):
 
 
 def fixed_string_execute(code):
-    # ok: AIK_eval_use
     fixed_string = "This is a fixed string."
+    # ok: AIK_eval_use
     eval("unused_variable = 'This is not used'")
     return fixed_string
 
