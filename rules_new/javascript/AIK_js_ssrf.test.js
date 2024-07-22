@@ -31,7 +31,13 @@ function domainNameSanitize(param) {
   // ok: AIK_js_ssrf
   axios.put(`/api/v2/accounts/${userid}/accounts/${userid}/users/${param}`, {} )
   // ok: AIK_js_ssrf
+  axios.put(`/api/v2/accounts/${userid}/accounts/${userid}/users/${param}/data`, {} )
+  // ok: AIK_js_ssrf
   axios.put("/api/v2/accounts/"+userid+"/accounts/"+userid+"/users/"+param, {} )
+  // ok: AIK_js_ssrf
+  axios.put("/api/v2/accounts/"+userid+"/accounts/"+userid+"/users/"+param+"/data", {} )
+  // ok: AIK_js_ssrf
+  axios.put("/api/v2/accounts/users?id="+param, {} )
 }
 
 
