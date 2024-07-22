@@ -24,9 +24,10 @@ function domainNameSanitize(param) {
   axios.get("https://" + param);
   // ruleid: AIK_js_ssrf
   axios.get("//" + param);
-  // ok: AIK_js_ssrf
+  // TODO: should be sanitized
+  // ruleid: AIK_js_ssrf
   axios.put(`/api/v2/accounts/${userid}/users/${param}`, {} )
-  // ruleid: AIK_js_ssrf TODO: should be sanitized
+  // ok: AIK_js_ssrf
   axios.put("/api/v2/accounts/"+userid+"/users/"+param, {} )
 }
 
