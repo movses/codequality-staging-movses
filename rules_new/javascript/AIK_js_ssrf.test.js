@@ -24,11 +24,14 @@ function domainNameSanitize(param) {
   axios.get("https://" + param);
   // ruleid: AIK_js_ssrf
   axios.get("//" + param);
-  // TODO: should be sanitized
-  // ruleid: AIK_js_ssrf
+  // ok: AIK_js_ssrf
   axios.put(`/api/v2/accounts/${userid}/users/${param}`, {} )
   // ok: AIK_js_ssrf
   axios.put("/api/v2/accounts/"+userid+"/users/"+param, {} )
+  // ok: AIK_js_ssrf
+  axios.put(`/api/v2/accounts/${userid}/accounts/${userid}/users/${param}`, {} )
+  // ok: AIK_js_ssrf
+  axios.put("/api/v2/accounts/"+userid+"/accounts/"+userid+"/users/"+param, {} )
 }
 
 
