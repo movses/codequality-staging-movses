@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_eval_use
+  - id: AIK_python_B307
     mode: taint
     languages:
       -  python
