@@ -78,6 +78,31 @@ namespace consoleAppDNF4.CSharp.Injection
             }
         }
 
+          public void TestReaderSettingsSafeWithXmlTextReader(string path)
+        {
+            try
+            {
+                using (XmlTextReader reader = new XmlTextReader(path))
+                {
+                    reader.DtdProcessing = DtdProcessing.Prohibit;
+
+                    XmlDocument doc = new XmlDocument();
+                    // ok: AIK_csharp_xxe_injection
+                    doc.Load(reader); // Parsing the XML using .Load() method
+
+                    XmlNodeList elements = doc.DocumentElement.GetElementsByTagName("*");
+                    foreach (XmlNode element in elements)
+                    {
+                        Console.WriteLine("Inner XML: " + element.InnerXml);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+
         private void TestReaderWithoutSettings(string path)
         {
             try
