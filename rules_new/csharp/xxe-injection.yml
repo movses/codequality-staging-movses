@@ -15,6 +15,9 @@ rules:
       (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
       ...
   - pattern: |
+      (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+      ...
+  - pattern: |
       (XmlDocument $DOC).XmlResolver = null;
       ...
   - pattern: |
