@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_B310
+  - id: AIK_python_B310
     message: "Using urllib_urlopen to open remote URLs is dangerous if the input URL is not checked. This function allows urls in the form of file: which could result in opening local files instead of remote files. Other custom schemes are possible as well."
     severity: ERROR
     languages:
