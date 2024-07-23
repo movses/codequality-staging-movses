@@ -30,6 +30,13 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib2.$METHOD(url=$PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(urlopen|Request)$
     pattern-sanitizers:
       - patterns:
           - pattern: |

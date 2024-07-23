@@ -87,3 +87,8 @@ def fetch_user_by_id(user_id: str) -> str:
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener("/{}".format(user_id))
+
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B310
+    return urllib2.Request(url=user_id, data=params, headers=headers)
