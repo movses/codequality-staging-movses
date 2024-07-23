@@ -37,4 +37,39 @@ rules:
           - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+          - pattern: |
+              f"$HOST{$URL}..."
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+          - pattern: |
+              $STR.join("$HOST", $URL)
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+          - pattern: |
+              $STR % ("$HOST", $URL)
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+          - pattern: |
+              $STR.format("$HOST", $URL)
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+          - pattern: |
+              "$HOST".format($URL, ...)
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
