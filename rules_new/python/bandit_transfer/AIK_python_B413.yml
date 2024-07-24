@@ -5,7 +5,11 @@ rules:
     languages:
       - python
     patterns:
-      - pattern: from Crypto.$CLASS import $METHOD
+      - pattern-either:
+        - pattern: from Crypto.$PACKAGE import $CLASS
+        - pattern: from Crypto.$PACKAGE.$SUBCLASS import $CLASS
+        - pattern: import Crypto.$PACKAGE.$CLASS
+        - pattern: import Crypto.$PACKAGE
       - metavariable-regex:
-           metavariable: $CLASS
-           regex: ^(Cipher|Hash|IO|Protocol|PublicKey|Random|Signature|Util)$
+         metavariable: $PACKAGE
+         regex: ^(Cipher|Hash|IO|Protocol|PublicKey|Random|Signature|Util)$
