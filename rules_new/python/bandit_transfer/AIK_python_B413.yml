@@ -1,0 +1,11 @@
+rules:
+  - id: AIK_python_B413
+    message: "The pyCrypto library and its module RSA are no longer actively maintained and have been deprecated."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+      - pattern: from Crypto.$CLASS import $METHOD
+      - metavariable-regex:
+           metavariable: $CLASS
+           regex: ^(Cipher|Hash|IO|Protocol|PublicKey|Random|Signature|Util)$
