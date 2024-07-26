@@ -6,3 +6,4 @@ rules:
       - python
     patterns:
       - pattern: assert ...
+      - pattern-not-regex: .*#\s?nosec\s* |
