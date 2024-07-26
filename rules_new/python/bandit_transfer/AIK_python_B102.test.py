@@ -18,6 +18,18 @@ def concatenate_and_execute(code):
     return True
 
 def concatenate_and_execute(code):
+    # ok: AIK_python_B102
+    exec("concatenated = 'Prefix_' + " + code) # nosec
+    return True
+
+def concatenate_and_execute(code):
+    exec( # nosec
+        # ok: AIK_python_B102
+        "concatenated = 'Prefix_' + " + code
+    )
+    return True
+
+def concatenate_and_execute(code):
     # ruleid: AIK_python_B102
     exec("concatenated = 'Prefix_' + " + code, globals=None)
     return True
@@ -37,6 +49,13 @@ def numeric_execuation(code):
     # ok: AIK_python_B102
     exec("number = 42")
     return True
+
+def numeric_execuation(file_name):
+    with open(
+            os.path.join(os.path.dirname(__file__), "..", "src", "flask_login", file_name)
+    ) as f:
+        # ruleid: AIK_python_B102
+        exec(f.read(), about)
 
 user_input = request.form.get('code')
 try:

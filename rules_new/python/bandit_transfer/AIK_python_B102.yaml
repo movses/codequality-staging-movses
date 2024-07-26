@@ -8,15 +8,16 @@ rules:
     pattern-sinks:
       - patterns:
           - focus-metavariable: $INPUT
-          - pattern-either:
-              - pattern: exec($INPUT, ...)
+          - pattern: |
+              exec($INPUT, ...)
+          - pattern-not-regex: .*#\s?nosec\s* |
     pattern-sources:
-    - patterns:
-      - focus-metavariable: $SOURCE
-      - pattern-inside: |
-          def $FUNC(..., $SOURCE, ...):
-              ...
-    - patterns:
-      - pattern-either:
-        - pattern: request
-        - pattern: session
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern-inside: |
+              def $FUNC(..., $SOURCE, ...):
+                  ...
+      - patterns:
+          - pattern-either:
+              - pattern: request
+              - pattern: session
