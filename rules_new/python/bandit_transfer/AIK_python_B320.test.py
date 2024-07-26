@@ -4,6 +4,30 @@ def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B320
     return lxml.etree.parse(user_id)
 
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B320
+    return lxml.etree.fromstring(user_id)
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B320
+    return lxml.etree.RestrictedElement(user_id, "test")
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B320
+    return lxml.etree.GlobalParserTLS(user_id)
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B320
+    return lxml.etree.getDefaultParser(user_id)
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B320
+    return lxml.etree.check_docinfo(user_id)
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ok: AIK_python_B320
+    return lxml.etree.blabla(user_id)
+
 def fetch_user_by_id(user_input: str) -> str:
     # ruleid: AIK_python_B320
     return etree.fromstring(user_input, parser)
