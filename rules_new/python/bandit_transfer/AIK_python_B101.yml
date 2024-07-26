@@ -7,3 +7,4 @@ rules:
     patterns:
       - pattern: assert ...
       - pattern-not-regex: .*#\s?nosec\s* |
+      - pattern-not-regex: .*#\s?nosec\s*
