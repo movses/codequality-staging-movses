@@ -13,6 +13,16 @@ def fetch_user_by_id(user_id: str) -> str:
     return lxml.etree.RestrictedElement(user_id, "test")
 
 def fetch_user_by_id(user_id: str) -> str:
+    # ok: AIK_python_B320
+    return lxml.etree.RestrictedElement(user_id, "test") #nosec
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ok: AIK_python_B320
+    return lxml.etree.RestrictedElement( #nosec
+        user_id, "test"
+    )
+
+def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B320
     return lxml.etree.GlobalParserTLS(user_id)
 
