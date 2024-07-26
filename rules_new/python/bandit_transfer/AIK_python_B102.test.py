@@ -23,6 +23,13 @@ def concatenate_and_execute(code):
     return True
 
 def concatenate_and_execute(code):
+    # ok: AIK_python_B102
+    exec( # nosec
+        "concatenated = 'Prefix_' + " + code
+    )
+    return True
+
+def concatenate_and_execute(code):
     exec( # nosec
         # ok: AIK_python_B102
         "concatenated = 'Prefix_' + " + code
