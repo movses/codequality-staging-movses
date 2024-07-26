@@ -12,6 +12,8 @@ rules:
               - pattern-inside: |
                   def $FUNC(..., $PARAM, ...):
                       ...
+          - pattern-not-regex: .*#\s?nosec\s* |
+          - pattern-not-regex: .*#\s?nosec\s*
     pattern-sinks:
       - pattern-either:
           - patterns:
