@@ -21,6 +21,8 @@ import Crypto.Signature
 # ruleid: AIK_python_B413
 import Crypto.Util
 # ok: AIK_python_B413
+import Crypto.Util #nosec
+# ok: AIK_python_B413
 import Crypto.Blabla
 
 def fetch_user_by_id(user_id: str) -> str:
