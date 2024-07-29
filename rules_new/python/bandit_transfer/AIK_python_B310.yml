@@ -23,6 +23,8 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|urlretrieve|URLopener|FancyURLopener)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-either:
@@ -30,6 +32,8 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-either:
@@ -37,6 +41,8 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
     pattern-sanitizers:
       - patterns:
           - pattern: |
