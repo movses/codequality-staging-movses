@@ -11,6 +11,8 @@ safe1_env = Environment(loader=loader, autoescape=True)
 # ok: AIK_python_B701
 safe2_env = Environment(loader=loader, autoescape=select_autoescape())
 # ok: AIK_python_B701
+safe2_env = Environment(loader=loader, autoescape=jinja2.select_autoescape())
+# ok: AIK_python_B701
 safe3_env = Environment(loader=loader) #nosec
 
 def render_response_from_env(env):

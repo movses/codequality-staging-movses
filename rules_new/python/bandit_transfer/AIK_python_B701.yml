@@ -8,6 +8,6 @@ rules:
         - pattern: jinja2.Environment(...)
         - pattern-not: jinja2.Environment(..., autoescape=True, ...)
         - pattern-not: jinja2.Environment(..., autoescape=select_autoescape(), ...)
-        - pattern-not: jinja2.Environment(..., $JINJA.autoescape=select_autoescape(), ...)
+        - pattern-not: jinja2.Environment(..., autoescape=$JINJA.select_autoescape(), ...)
         - pattern-not-regex: .*#\s?nosec\s*
         - pattern-not-regex: .*#\s?nosec\s* |
