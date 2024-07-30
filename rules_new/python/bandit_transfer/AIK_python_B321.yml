@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_python_B321
+    message: "You're using the Python FTP API, which has poor support for encryption."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+        - pattern-either:
+          - pattern: from ftplib import $CLASS
+          - pattern: import ftplib
+        - pattern-not-regex: .*#\s?nosec\s*
+        - pattern-not-regex: .*#\s?nosec\s* |
