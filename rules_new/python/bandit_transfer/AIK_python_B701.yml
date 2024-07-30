@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_python_B701
+    message: "Jinja2 is a Python HTML templating system. It wil automatically filter input string to escape any HTML content, but this option is off by default."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+        - pattern: jinja2.Environment(...)
+        - pattern-not: jinja2.Environment(..., autoescape=True, ...)
+        - pattern-not: jinja2.Environment(..., autoescape=select_autoescape(), ...)
+        - pattern-not-regex: .*#\s?nosec\s*
+        - pattern-not-regex: .*#\s?nosec\s* |
