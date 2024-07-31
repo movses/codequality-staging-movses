@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/endpoint/rule-UnvalidatedRedirect"
+- id: "AIK_csharp_endpoint_rule_UnvalidatedRedirect"
   languages:
   - "csharp"
   mode: "taint"
@@ -21,13 +21,13 @@ rules:
   pattern-sinks:
   - patterns:
     - pattern-not-inside: |
-        if (IsLocalUrl(...)) {
+        if (<... IsLocalUrl(...) ...>) {
             ...
             Redirect(...);
             ...
         }
     - pattern-not-inside: |
-        if ($URL.IsLocalUrl(...)) {
+        if (<... $URL.IsLocalUrl(...) ...>) {
             ...
             Redirect(...);
             ...
