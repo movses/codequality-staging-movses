@@ -15,6 +15,41 @@ namespace DifferentNamespace.Controllers
             _authenticationService = authenticationService;
         }
 
+         [HttpGet]
+        public ActionResult UnsafeRedirect(string returnUrl)
+        {
+            // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return Redirect(returnUrl);
+        }
+
+        [HttpPut]
+        public ActionResult AuthenticateViaPut(AuthenticationModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            Session.Clear();
+            var authResult = _authenticationService.AuthenticateUser(model);
+
+            if (Url.IsLocalUrl(model.ReturnUrl))
+            {
+                // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                return Redirect(model.ReturnUrl); // AIKIDO
+            }
+            else if (authResult.IsAuthenticated)
+            {
+                return RedirectToAction("Dashboard", "Main");
+            }
+            else
+            {
+                model.ErrorMessage = authResult.ErrorMessage;
+                ModelState.AddModelError("", authResult.ErrorMessage);
+                return View(model);
+            }
+        }
+
         [HttpPost]
         public ActionResult Authenticate(AuthenticationModel model)
         {
@@ -24,10 +59,9 @@ namespace DifferentNamespace.Controllers
             }
 
             Session.Clear();
-            model.ReturnUrl = SanitizeRedirectUrl(model.ReturnUrl, false);
             var authResult = _authenticationService.AuthenticateUser(model);
 
-            if (authResult.IsAuthenticated && Url.IsLocalUrl(authResult.ReturnUrl))
+            if (authResult.IsAuthenticated && Url.IsLocalUrl(model.ReturnUrl))
             {
                 // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
                 return Redirect(authResult.ReturnUrl); // AIKIDO
