@@ -32,6 +32,18 @@ rules:
             Redirect(...);
             ...
         }
+    - pattern-not-inside: |
+        if (IsLocalUrl(...)) {
+            ...
+            Redirect(...);
+            ...
+        }
+    - pattern-not-inside: |
+        if ($URL.IsLocalUrl(...)) {
+            ...
+            Redirect(...);
+            ...
+        }
     - pattern-either:
       - pattern: "Redirect(...)"
       - pattern: "RedirectPermanent(...)"
