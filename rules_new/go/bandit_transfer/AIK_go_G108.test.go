@@ -23,7 +23,7 @@ import (
 )
 
 // ok: AIK_go_G108
-import ( //nosec
+import ( //#nosec
 "fmt/debug"
 "log"
 "net/http"
