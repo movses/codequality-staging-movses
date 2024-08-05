@@ -15,7 +15,7 @@ func main() {
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
 
-// ruleid: AIK_go_G108
+// ok: AIK_go_G108
 import (
 "fmt/debug"
 "log"
@@ -26,7 +26,7 @@ import (
 import ( //#nosec
 "fmt/debug"
 "log"
-"net/http"
+"net/http/pprof"
 )
 
 // ok: AIK_go_G108
