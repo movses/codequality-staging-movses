@@ -1,8 +1,0 @@
-{
-    id: "js_dangerous_calls",
-    language: "javascript",
-    message: "Passing data from unknown source to dangerous function",
-    __extends__: "js_base.jsont",
-    dangerous_calls: [
-    ]
-}
