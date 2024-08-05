@@ -13,5 +13,11 @@ rules:
           ReadHeaderTimeout: ...,
           ...
           }
+      - pattern-not: |
+          http.Server{
+          ...,
+          ReadTimeout: ...,
+          ...
+          }
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
