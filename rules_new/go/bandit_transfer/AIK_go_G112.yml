@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_go_G112
+    message: "Simple DOS attack possible due to http.server misconfiguration"
+    severity: ERROR
+    languages:
+      - go
+    patterns:
+      - pattern-either:
+          - pattern: |
+              http.Server{...}
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |
