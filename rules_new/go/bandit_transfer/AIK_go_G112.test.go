@@ -1,37 +1,56 @@
 package main
 
-// ruleid: AIK_go_G108
 import (
 	"fmt"
-	"log"
 	"net/http"
-	_ "net/http/pprof"
+	"sync"
+	"time"
 )
 
 func main() {
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintf(w, "Hello World!")
+		fmt.Fprintf(w, "Hello, %s!", r.URL.Path[1:])
 	})
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	// ruleid: AIK_go_G112
+	err := (&http.Server{
+		Addr: ":1234",
+	}).ListenAndServe()
+	if err != nil {
+		panic(err)
+	}
 }
 
-// ruleid: AIK_go_G108
-import (
-"fmt/debug"
-"log"
-"net/http"
-)
+func main2() {
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "Hello, %s!", r.URL.Path[1:])
+	})
+	// ok: AIK_go_G112
+	server := &http.Server{
+		Addr:              ":1234",
+		ReadHeaderTimeout: 3 * time.Second,
+	}
+	err := server.ListenAndServe()
+	if err != nil {
+		panic(err)
+	}
+}
 
-// ok: AIK_go_G108
-import ( //#nosec
-"fmt/debug"
-"log"
-"net/http"
-)
+type Server struct {
+	hs  *http.Server
+	mux *http.ServeMux
+	mu  sync.Mutex
+}
 
-// ok: AIK_go_G108
-import (
-"fmt"
-"log"
-"net/http"
-)
+func New(listenAddr string) *Server {
+	mux := http.NewServeMux()
+
+	// ok: AIK_go_G112
+	return &Server{
+		hs: &http.Server{ // #nosec G112 - Not publicly exposed
+			Addr:    listenAddr,
+			Handler: mux,
+		},
+		mux: mux,
+		mu:  sync.Mutex{},
+	}
+}

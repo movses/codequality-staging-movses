@@ -5,8 +5,13 @@ rules:
     languages:
       - go
     patterns:
-      - pattern-either:
-          - pattern: |
-              http.Server{...}
+      - pattern: |
+          http.Server{...}
+      - pattern-not: |
+          http.Server{
+          ...,
+          ReadHeaderTimeout: ...,
+          ...
+          }
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
