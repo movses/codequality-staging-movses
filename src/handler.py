@@ -406,8 +406,9 @@ def start_scanns(event):
             run_gosec(event, working_dir, valid_files)
             # run_semgrep(event, working_dir, valid_files)
 
-        if "aikido" in scanners:
-            run_aikido_sast(event, working_dir, valid_files)
+        # Disable due performance reasons
+        # if "aikido" in scanners:
+        #     run_aikido_sast(event, working_dir, valid_files)
 
         if "semgrep-custom-v1" in scanners:
             run_semgrep_new_custom(event, working_dir, valid_files)
