@@ -21,6 +21,162 @@ class UserController extends Controller
         $users = DB::table('users')->where(1)->select(DB::raw($tainted));
         // ruleid: AIK_laravel-sql-injection
         $orders = DB::table('orders')->selectRaw($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->find('id', $tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->paginate(4, $tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->select($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->get($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->count($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->latest($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->oldest($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->implode($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->min($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->max($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->sum($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->avg($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->increment($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $orders = DB::table('orders')->decrement($tainted);
+
+
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->groupByRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->havingRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->orHavingRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->orderByRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->selectRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->fromRaw($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereNull($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereNull($tainted->field);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereNotNull($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRowValues($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereRowValues($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->getCountForPagination($tainted->field);
+        // ruleid: AIK_laravel-sql-injection
+        $query->insertUsing($tainted->field, 'like', '%' . $search . '%');
+        // ruleid: AIK_laravel-sql-injection
+        $query->simplePaginate(4, $tainted->field);
+        // ruleid: AIK_laravel-sql-injection
+        $query->cursorPaginate(4, $tainted->field);
+        // ruleid: AIK_laravel-sql-injection
+        $query->aggregate(4, $tainted->field);
+        // ruleid: AIK_laravel-sql-injection
+        $query->numericAggregate(4, $tainted->field);
+
+
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereIn($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereIn($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereNotIn($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereNotIn($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereIntegerInRaw($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereIntegerInRaw($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereIntegerNotInRaw($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereIntegerNotInRaw($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereBetweenColumns($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereBetween($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereBetweenColumns($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereNotBetween($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereNotBetweenColumns($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereNotBetween($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereNotBetweenColumns($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereNotNull($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereDate($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereDate($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereTime($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereTime($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereDay($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereDay($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereMonth($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereMonth($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereYear($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereYear($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereJsonContains($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereJsonContains($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereJsonDoesntContain($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereJsonDoesntContain($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereJsonLength($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhereJsonLength($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->having($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orHaving($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->havingBetween($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->value($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->pluck($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->average($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->orWhere($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->where($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->addSelect($tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->forPageBeforeId(4,5,$tainted);
+        // ruleid: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,$tainted);
     }
 
     public function columnName(Request $request): View
@@ -103,5 +259,46 @@ class EnsureTokenIsValid
     }
 }
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
+class Product extends BaseModel implements CanHaveLowLevelValidation, CanHavePrices
+{
+
+    public function scopeHideSavedProduct($query, $departmentId = null)
+    {
+        if (employer()) {
+            $query->leftJoin('cheeky_data as pe', function ($join) use ($departmentId) {
+                $join->on('pe.product_id', '=', 'products.id')
+                    // ok: AIK_laravel-sql-injection
+                    ->on('pe.employer_id', '=', DB::raw(employer()?->id));
+
+                if ($departmentId) {
+                    // ruleid: AIK_laravel-sql-injection
+                    $join->on('pe.department_id', '=', DB::raw($departmentId));
+                }
+            })->whereNull('pe.id')
+                ->groupBy('products.id');
+        }
+    }
+
+
+
+    public function scopeSetStatusSaved($query, Employer $employer, $departmentId = null)
+    {
+        $query->leftJoin('cheeky_data as pe2', function ($join) use ($departmentId, $employer) {
+            $join->on('pe2.product_id', '=', 'products.id');
+            // ruleid: AIK_laravel-sql-injection
+            $join->on('pe2.employer_id', '=', DB::select($employer->id));
+
+            if ($departmentId) {
+                // ruleid: AIK_laravel-sql-injection
+                $join->on('pe2.department_id', '=', DB::unprepared($departmentId));
+            }
+        });
+    }
+
+
+}
 

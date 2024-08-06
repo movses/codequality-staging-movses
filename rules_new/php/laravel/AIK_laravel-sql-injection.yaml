@@ -31,7 +31,10 @@ rules:
       - pattern: function $FUNC(..., $ARG, ...) {...}
       - focus-metavariable: $ARG
       - pattern-inside: |
-          class $CLASS extends Controller {...}
+          class $CLASS extends $EXTENDED {...}
+      - metavariable-regex:
+          metavariable: $EXTENDED
+          regex: .*(Controller|Model)
     - patterns:
       # any function that accepts request (middleware)
       - pattern: |
