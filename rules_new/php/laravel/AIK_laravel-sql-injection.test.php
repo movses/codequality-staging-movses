@@ -177,6 +177,27 @@ class UserController extends Controller
         $query->forPageBeforeId(4,5,$tainted);
         // ruleid: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,$tainted);
+
+
+        $sanitized = (int)$tainted;
+        // ok: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,$sanitized);
+        $sanitized2 = (float)$tainted;
+        // ok: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,$sanitized2);
+        $sanitized3 = (bool)$tainted;
+        // ok: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,$sanitized3);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((int)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(intval($tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,(float)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,(bool)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->forPageAfterId(4,5,$tainted?'yes':'no');
     }
 
     public function columnName(Request $request): View
