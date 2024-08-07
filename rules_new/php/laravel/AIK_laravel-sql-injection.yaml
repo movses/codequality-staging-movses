@@ -176,5 +176,3 @@ rules:
       - pattern: (float)$X
       - pattern: $Y=(bool)$X;
       - pattern: (bool)$X
-      - pattern: |
-          $X ? $Y : $Z;
