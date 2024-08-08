@@ -1,0 +1,19 @@
+rules:
+  - id: AIK_python_B611
+    message: "Use it only as a last resort. Using this API puts the developer in charge of escaping user input so that it cannot lead to SQL injection flaws."
+    severity: ERROR
+    languages:
+      - python
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern: |
+                  def $FUNC(..., $PARAM, ...):
+                      ...
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern: django.db.models.expressions.RawSQL($PARAM, ...)
+          - pattern-not-regex: .*#\s?nosec\s*
+          - pattern-not-regex: .*#\s?nosec\s* |
