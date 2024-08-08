@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_python_B201
+    message: "Running Flask applications in debug mode results in the Werkzeug debugger being enabled. This includes a feature that allows arbitrary code execution. Documentation for both Flask and Werkzeug strongly suggests that debug mode should never be enabled on production systems."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+        - pattern-either:
+          - pattern-inside: |
+              from flask import Flask
+              ...
+          - pattern-inside: |
+              import Flask
+              ...
+        - pattern: $APP.run(..., debug=True, ...)
+        - pattern-not-regex: .*#\s?nosec\s*
+        - pattern-not-regex: .*#\s?nosec\s* |
