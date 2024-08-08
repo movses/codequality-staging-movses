@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_python_B306
+    message: "Use of known insecure functon to create temp files"
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+        - pattern: tempfile.mktemp(...)
+        - pattern-not-regex: .*#\s?nosec\s*
+        - pattern-not-regex: .*#\s?nosec\s* |
