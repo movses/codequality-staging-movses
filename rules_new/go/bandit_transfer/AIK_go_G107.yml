@@ -1,0 +1,45 @@
+rules:
+  - id: AIK_go_G107
+    message: "Url provided to HTTP request as taint input SSRF"
+    severity: ERROR
+    languages:
+      - go
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+            - patterns:
+                - pattern-either:
+                    - patterns:
+                        - pattern-inside: |
+                            $CLIENT := &http.Client{...}
+                            ...
+                        - pattern: $CLIENT.$METHOD($URL, ...)
+                    - pattern: http.$METHOD($URL, ...)
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: ^(Get|Head|Post|PostForm)$
+            - patterns:
+                - pattern: |
+                    http.NewRequest("$METHOD", $URL, ...)
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: ^(GET|HEAD|POST|POSTFORM)$
+        - focus-metavariable: $URL
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+            - pattern: |
+                "$URLSTR" + $INPUT
+            - patterns:
+                - pattern-either:
+                    - pattern: fmt.Fprintf($F, "$URLSTR", $INPUT, ...)
+                    - pattern: fmt.Sprintf("$URLSTR", $INPUT, ...)
+                    - pattern: fmt.Printf("$URLSTR", $INPUT, ...)
+        - metavariable-regex:
+            metavariable: $URLSTR
+            regex: .*//[a-zA-Z0-10]+\..*
