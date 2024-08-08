@@ -5,6 +5,9 @@ rules:
     languages:
       - python
     patterns:
-      - pattern: django.db.models.query.QuerySet.extra(...)
+      - pattern-inside: |
+          import django.db.models
+          ...
+      - pattern: $QUERYSET.extra(...)
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
