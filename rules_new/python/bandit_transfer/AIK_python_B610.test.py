@@ -9,7 +9,7 @@ def do_call(input: str) -> str:
     return django.db.models.query.QuerySet.extra("dangerous " + input)
 
 def do_call(input: str) -> str:
-    # ok: AIK_python_B610
+    # ruleid: AIK_python_B610
     return QuerySet.extra("input")
 
 def do_call(input: str) -> str:
