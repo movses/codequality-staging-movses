@@ -9,6 +9,12 @@ rules:
       - patterns:
           - focus-metavariable: $SOURCE
           - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern: |
+              $IN := bufio.NewReader(os.Stdin)
+              $SOURCE, ... := $IN.ReadString(...)
+              ...
     pattern-sinks:
       - patterns:
         - pattern-either:
@@ -32,14 +38,26 @@ rules:
         - focus-metavariable: $URL
     pattern-sanitizers:
       - patterns:
-        - pattern-either:
-            - pattern: |
-                "$URLSTR" + $INPUT
-            - patterns:
-                - pattern-either:
-                    - pattern: fmt.Fprintf($F, "$URLSTR", $INPUT, ...)
-                    - pattern: fmt.Sprintf("$URLSTR", $INPUT, ...)
-                    - pattern: fmt.Printf("$URLSTR", $INPUT, ...)
-        - metavariable-regex:
-            metavariable: $URLSTR
-            regex: .*//[a-zA-Z0-10]+\..*
+          - pattern-either:
+              - pattern: |
+                  "$URLSTR" + $INPUT
+              - patterns:
+                  - pattern-either:
+                      - pattern: fmt.Fprintf($F, "$URLSTR", $INPUT, ...)
+                      - pattern: fmt.Sprintf("$URLSTR", $INPUT, ...)
+                      - pattern: fmt.Printf("$URLSTR", $INPUT, ...)
+          - metavariable-regex:
+              metavariable: $URLSTR
+              regex: .*//[a-zA-Z0-10]+\..*
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  url.URL{
+                      ...,
+                      Path: $INPUT,
+                      ...,
+                    }
+      - patterns:
+          - pattern-either:
+              - pattern-regex: .*#\s?nosec\s*
+              - pattern-regex: .*#\s?nosec\s* |

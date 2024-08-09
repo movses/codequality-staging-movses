@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bufio"
 	"crypto/tls"
 	"encoding/hex"
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	"os"
 )
 
 func handlerIndexFmt(w http.ResponseWriter, r *http.Request) {
@@ -394,7 +396,121 @@ func get(url string) {
 	}
 	fmt.Println(resp.Status)
 }
-func main2() {
+
+func get(url string) {
+	// ok: AIK_go_G107
+	resp, err := http.Get(url) //#nosec
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func get(url string) {
+	// ok: AIK_go_G107
+	resp, err := http.Get("https://www.google.be/" + url)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func get(url string) {
+	// ruleid: AIK_go_G107
+	resp, err := http.Get("https://" + url)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func main3() {
 	url := "http://127.0.0.1"
 	get(url)
+}
+
+func main2() {
+	in := bufio.NewReader(os.Stdin)
+	url, err := in.ReadString('\n')
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G107
+	resp, err := http.Get(url)
+	if err != nil {
+		panic(err)
+	}
+	defer resp.Body.Close()
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%s", body)
+}
+
+const url = "http://127.0.0.1"
+func main5() {
+	// ok: AIK_go_G107
+	resp, err := http.Get(url)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func main6() {
+	var url string = "http://127.0.0.1"
+	// ok: AIK_go_G107
+	resp, err := http.Get(url)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func main7() {
+	url := "http://127.0.0.1"
+	// ok: AIK_go_G107
+	resp, err := http.Get(url)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func main8() {
+	url1 := "test"
+	var url2 string = "http://127.0.0.1"
+	url2 = url1
+	// ok: AIK_go_G107
+	resp, err := http.Get(url2)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(resp.Status)
+}
+
+func getObject(client *http.Client, bucket string, name string, offset int64) (*http.Response, error) {
+	// copied from google.golang.org/cloud/storage#NewReader :
+	// to set the additional "Range" header
+	u := &url.URL{
+		Scheme: "https",
+		Host:   "storage.googleapis.com",
+		Path:   fmt.Sprintf("/%s/%s", bucket, name),
+	}
+	// ok: AIK_go_G107
+	req, err := http.NewRequest("GET", u.String(), nil)
+}
+
+func startSession(client *http.Client, bucket string, name string) (uri string, err error) {
+	u := &url.URL{
+		Scheme:   "https",
+		Host:     "www.googleapis.com",
+		Path:     fmt.Sprintf("/upload/storage/v1/b/%v/o", bucket),
+		RawQuery: fmt.Sprintf("uploadType=resumable&name=%v", name),
+	}
+	err = retry(func() error {
+		// ok: AIK_go_G107
+		req, err := http.NewRequest("POST", u.String(), nil)
+	}
 }
