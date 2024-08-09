@@ -15,7 +15,7 @@ import subprocess
 
 def do_call(user_id: str) -> str:
     # ruleid: AIK_python_B602
-    return subprocess.call(user_id)
+    return subprocess.run(user_id, shell=True)
 
 def do_call(user_id: str) -> str:
     # ok: AIK_python_B602
@@ -23,7 +23,7 @@ def do_call(user_id: str) -> str:
 
 def do_call(file):
     # ruleid: AIK_python_B602
-    output = subprocess.call(file)
+    output = subprocess.call(file, shell=True)
 
 def do_call(file):
     # ok: AIK_python_B602
@@ -37,4 +37,4 @@ def do_call(file):
 
 def do_call(file):
     # ruleid: AIK_python_B602
-    proc = subprocess.Popen([PSQL_BINS["dropdb"], file], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc = subprocess.Popen([PSQL_BINS["dropdb"], file], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)

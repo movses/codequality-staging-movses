@@ -18,9 +18,9 @@ rules:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern: subprocess.$METHOD($PARAM, ...)
+              - pattern: subprocess.$METHOD($PARAM, ..., shell=True, ...)
               - metavariable-regex:
                   metavariable: $METHOD
-                  regex: ^(Popen|call)$
+                  regex: ^(Popen|call|run)$
               - pattern-not-regex: .*#\s?nosec\s*
               - pattern-not-regex: .*#\s?nosec\s* |
