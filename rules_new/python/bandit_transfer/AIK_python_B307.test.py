@@ -17,6 +17,16 @@ def add_and_execute(code):
     eval("result = 5 + " + code) #nosec
     return True
 
+def add_and_execute3(code):
+    # ok: AIK_python_B307
+    eval("result = 5 + " + code) # noqa
+    return True
+
+def add_and_execute2(code):
+    # ok: AIK_python_B307
+    eval("result = 5 + " + code) # noqa
+    return True
+
 def add_and_execute(code):
     # ruleid: AIK_python_B307
     eval(f"result = 5 + {code}")
