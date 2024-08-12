@@ -10,10 +10,11 @@ rules:
                     import subprocess
                     ...
       - focus-metavariable: $PARAM
-      - pattern: subprocess.$METHOD($PARAM, ..., shell=True, ...)
+      - pattern: subprocess.$METHOD($PARAM, ..., shell=$ANY, ...)
       - metavariable-regex:
           metavariable: $METHOD
           regex: ^(Popen|call|run|check_call|check_output)$
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
-      - pattern-not: subprocess.$METHOD("...", ..., shell=True, ...)
+      - pattern-not: subprocess.$METHOD("...", ...)
+      - pattern-not: subprocess.$METHOD($PARAM, ..., shell=False, ...)
