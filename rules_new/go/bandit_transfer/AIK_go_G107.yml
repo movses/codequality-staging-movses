@@ -13,6 +13,7 @@ rules:
           - focus-metavariable: $SOURCE
           - pattern: |
               $IN := bufio.NewReader(os.Stdin)
+              ...
               $SOURCE, ... := $IN.ReadString(...)
               ...
     pattern-sinks:
