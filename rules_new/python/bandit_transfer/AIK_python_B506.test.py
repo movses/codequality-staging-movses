@@ -2,7 +2,7 @@ def fetch_user_by_id(user_id: str) -> str:
     yaml = ruamel.yaml.YAML(typ="safe")
     template = env.get_template(os.path.basename(filename))
     rendered_template = template.render()
-    # ok: AIK_python_B506
+    # ruleid: AIK_python_B506
     return yaml.load(rendered_template)
 
 import yaml
@@ -39,7 +39,7 @@ def read_yaml_file_safely(file):
 def set_organ(self, organ_identifier):
     with pkg_resources.path(denoise.mask_refine, 'feature_limits.yml') as fpath:
         with open(fpath) as fp:
-            # ok: AIK_python_B506
+            # ruleid: AIK_python_B506
             feature_limits = yaml.load(fp, Loader=yaml.FullLoader)
         self.feature_limits = feature_limits[organ_identifier]
 
