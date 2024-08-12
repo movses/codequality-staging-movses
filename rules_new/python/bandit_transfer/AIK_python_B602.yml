@@ -16,5 +16,5 @@ rules:
           regex: ^(Popen|call|run|check_call|check_output)$
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
-      - pattern-not: subprocess.$METHOD("...", ..., shell=False, ...)
+      - pattern-not: subprocess.$METHOD("...", ...)
       - pattern-not: subprocess.$METHOD($PARAM, ..., shell=False, ...)
