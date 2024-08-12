@@ -4,23 +4,16 @@ rules:
     severity: ERROR
     languages:
       - python
-    mode: taint
-    pattern-sources:
-      - patterns:
-          - pattern-inside: |
-                  import subprocess
-                  ...
-          - pattern: $PARAM
-          - pattern: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
-    pattern-sinks:
-      - pattern-either:
-          - patterns:
-              - focus-metavariable: $PARAM
-              - pattern: subprocess.$METHOD($PARAM, ..., shell=True, ...)
-              - metavariable-regex:
-                  metavariable: $METHOD
-                  regex: ^(Popen|call|run)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
+    mode: search
+    patterns:
+      - pattern-inside: | 
+                    import subprocess
+                    ...
+      - focus-metavariable: $PARAM
+      - pattern: subprocess.$METHOD($PARAM, ..., shell=True, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(Popen|call|run|check_call|check_output)$
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |
+      - pattern-not: subprocess.$METHOD("...", ..., shell=True, ...)
