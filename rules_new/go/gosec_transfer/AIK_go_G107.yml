@@ -10,9 +10,13 @@ rules:
           - focus-metavariable: $SOURCE
           - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
       - patterns:
-          - focus-metavariable: $SOURCE
+          - pattern: |
+              $SOURCE := os.Getenv(...)
+              ...
+      - patterns:
           - pattern: |
               $IN := bufio.NewReader(os.Stdin)
+              ...
               $SOURCE, ... := $IN.ReadString(...)
               ...
     pattern-sinks:
