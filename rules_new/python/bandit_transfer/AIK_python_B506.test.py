@@ -2,7 +2,7 @@ def fetch_user_by_id(user_id: str) -> str:
     yaml = ruamel.yaml.YAML(typ="safe")
     template = env.get_template(os.path.basename(filename))
     rendered_template = template.render()
-    # ruleid: AIK_python_B506
+    # ok: AIK_python_B506
     return yaml.load(rendered_template)
 
 import yaml
