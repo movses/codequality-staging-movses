@@ -1,5 +1,5 @@
 rules:
-- id: AIK_gosec_G204
+- id: AIK_go_G204
   message: The web server executes commands on potential user input, which leads to a command injection.
   mode: taint
   languages:
