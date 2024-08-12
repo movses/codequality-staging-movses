@@ -30,6 +30,14 @@ def do_call(file):
     output = subprocess.call(file, shell=True)
 
 def do_call(file):
+    # ok: AIK_python_B602
+    output = subprocess.call(file, shell=False)
+
+def do_call(file):
+    # ruleid: AIK_python_B602
+    output = subprocess.call(file, shell=self.shell)
+    
+def do_call(file):
     # ruleid: AIK_python_B602
     output = subprocess.check_call(file, shell=True)
 
