@@ -38,18 +38,6 @@ rules:
                       metavariable: $FUNCTION
                       regex: ^(Open|OpenFile|Create)$
                   - focus-metavariable: $SOURCE
-              - patterns:
-                  - pattern: $LIB.ReadFile(filepath.Join(..., SOURCE, ...),...)
-                  - metavariable-regex:
-                      metavariable: $LIB
-                      regex: ^(os|ioutil)$
-                  - focus-metavariable: $SOURCE
-              - patterns:
-                  - pattern: os.$FUNCTION(filepath.Join(..., $SOURCE, ...),...)
-                  - metavariable-regex:
-                      metavariable: $FUNCTION
-                      regex: ^(Open|OpenFile|Create)$
-                  - focus-metavariable: $SOURCE
     pattern-sanitizers:
       - patterns:
           - pattern: filepath.$FUNCTION($INPUT, ...)
