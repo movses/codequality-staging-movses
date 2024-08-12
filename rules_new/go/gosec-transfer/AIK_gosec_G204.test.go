@@ -9,7 +9,7 @@ import (
 )
 
 func pingIPAddress(ipaddress string) {
-	// ruleid: AIK_go_shell_injection
+	// ruleid: AIK_gosec_G204
 	cmd := exec.Command("sh", "-c", "ping", ipaddress)
 	err := cmd.Run()
 	if err != nil {
@@ -18,7 +18,7 @@ func pingIPAddress(ipaddress string) {
 }
 
 func sendSlackCommand(message string) {
-	// ok: AIK_go_shell_injection
+	// ok: AIK_gosec_G204
 	cmd := slack.Command("Finish your work! Message: " + messsage)
 	if err != nil {
 		panic(err)
@@ -27,7 +27,7 @@ func sendSlackCommand(message string) {
 
 // NOTE: We might want to flag this in the future, depending on whether you could achieve reliable argument injection this way? 
 func pingIPAddress(ipaddress string) {
-	// ok: AIK_go_shell_injection
+	// ok: AIK_gosec_G204
 	cmd := exec.Command("ping", ipaddress)
 	err := cmd.Run()
 	if err != nil {
@@ -40,7 +40,7 @@ func readFolder(folder string) {
   
 	cmd := &exec.Cmd {
 	  Path: "ls",
-	  // ok: AIK_go_shell_injection
+	  // ok: AIK_gosec_G204
 	  Args: []string{"-la", username}
 	}
   }
@@ -53,7 +53,7 @@ func cmdWriteInjection(password string) {
 		log.Fatal(err)
 	}
 	cmd.Start()
-	// ruleid: AIK_go_shell_injection
+	// ruleid: AIK_gosec_G204
 	writer.Write([]byte(password))
 }
 
@@ -65,7 +65,7 @@ func cmdWriteInjectionAlias(password string) {
 		log.Fatal(err)
 	}
 	cmd.Start()
-	// ruleid: AIK_go_shell_injection
+	// ruleid: AIK_gosec_G204
 	writer.Write([]byte(password))
 }
 
@@ -73,13 +73,13 @@ func cmdStructInjection(username string) {
   
   cmd := &exec.Cmd {
     Path: "/bin/some/custom/folder/sh",
-	// ruleid: AIK_go_shell_injection
+	// ruleid: AIK_gosec_G204
     Args: []string{"-c", username}
   }
 }
 
 func healthCheckPingIPAddress(userPath string) {
-	// ruleid: AIK_go_shell_injection
+	// ruleid: AIK_gosec_G204
 	path, err := exec.LookPath(userPath)
 	if err != nil {
 		log.Fatal(err)
@@ -93,6 +93,6 @@ func healthCheckPingIPAddress(userPath string) {
 
 // Taken from https://github.com/sqreen/go-dvwa/blob/master/vulnerable/system.go
 func System(ctx context.Context, cmd string) ([]byte, error) {
-	// ruleid: AIK_go_shell_injection
+	// ruleid: AIK_gosec_G204
 	return exec.CommandContext(ctx, "sh", "-c", cmd).CombinedOutput()
 }
