@@ -1,5 +1,5 @@
 rules:
-- id: AIK_go_sql_injection
+- id: AIK_go_G202
   message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability. 
   mode: taint
   languages:

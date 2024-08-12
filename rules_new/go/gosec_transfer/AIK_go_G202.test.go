@@ -20,7 +20,7 @@ type User struct {
 }
 
 func CheckIfUserExists(user User) error {
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name)
 	if err != nil {
 		return nil, err
@@ -35,7 +35,7 @@ func SelectUser(user User) {
 		panic(err)
 	}
 	q := fmt.Sprintf("SELECT name FROM users where name = ?")
-	// ok: AIK_go_sql_injection
+	// ok: AIK_go_G202
 	_, err = db.PrepareContext(context.Background(), q, user.name)
 	if err != nil {
 		log.Fatal(err)
@@ -45,7 +45,7 @@ func SelectUser(user User) {
 }
 
 func CheckIfUserExists2(user User) error {
-	// ok: AIK_go_sql_injection
+	// ok: AIK_go_G202
 	rows, err := db.Query("SELECT * FROM users WHERE username = " + pq.QuoteIdentifier(user.name))
 	if err != nil {
 		return nil, err
@@ -55,7 +55,7 @@ func CheckIfUserExists2(user User) error {
 }
 
 func GetProducts(ctx context.Context, db *sql.Conn, category string) ([]Product, error) {
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	rows, err := db.QueryContext(ctx, "SELECT * FROM product WHERE category=1"+category)
 	if err != nil {
 		return nil, err
@@ -73,7 +73,7 @@ func GetProducts(ctx context.Context, db *sql.Conn, category string) ([]Product,
 }
 
 func GetUsers(ctx context.Context, db *sql.DB, id string) error {
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	_, err := db.ExecContext(ctx, "SELECT * FROM users WHERE id='"+id+"'")
 	if err != nil {
 		return err
@@ -83,13 +83,13 @@ func GetUsers(ctx context.Context, db *sql.DB, id string) error {
 }
 
 func GetProductsSoldout(ctx context.Context, db *sql.Stmt, category string) error {
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	_ = db.QueryRow("SELECT * FROM product WHERE category='" + category + "' AND status = 'sold_out'")
 	return nil
 }
 
 func InsertUsers(ctx context.Context, db *sql.Stmt, name string) error {
-	// ok: AIK_go_sql_injection
+	// ok: AIK_go_G202
 	_, err := db.Exec("INSERT INTO user (name) VALUES (?)", name)
 	if err != nil {
 		return err
@@ -105,7 +105,7 @@ func AddUser(username string) error {
 	}
 
 	q := fmt.Sprintf("SELECT * FROM foo where name = '%s'", username)
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	_, err = db.Exec(q)
 	if err != nil {
 		return err
@@ -125,7 +125,7 @@ func AddCar(name2 string) {
 	}
 	defer tx.Rollback()
 	q := fmt.Sprintf("select * from cars where name = '%s'", name2)
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	rows, err := tx.QueryContext(context.Background(), q)
 	if err != nil {
 		panic(err)
@@ -143,12 +143,12 @@ func SelectUser(username string) {
 		panic(err)
 	}
 	q := fmt.Sprintf("SELECT name FROM users where '%s' = ?", username)
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	stmt, err := db.PrepareContext(context.Background(), q)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	stmt.QueryRow(fmt.Sprintf("%s", username), username).Scan(&album)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -164,7 +164,7 @@ func SelectUsername(username string) {
 		panic(err)
 	}
 	q := "SELECT name FROM users WHERE username = '" + username + "'"
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	_, err = db.Exec(q, "params")
 	if err != nil {
 		panic(err)
@@ -178,7 +178,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	// ok: AIK_go_sql_injection
+	// ok: AIK_go_G202
 	rows, err := db.Query(staticQuery)
 	if err != nil {
 		panic(err)
@@ -193,7 +193,7 @@ func main2(name string) {
 	}
 
 	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(name))
-	// ok: AIK_go_sql_injection
+	// ok: AIK_go_G202
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -207,7 +207,7 @@ func main3(name string) {
 		panic(err)
 	}
 	q := fmt.Sprintf("SELECT * FROM %s where id = 1", name)
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -220,7 +220,7 @@ func main4(name string) {
 	if err != nil {
 		panic(err)
 	}
-	// ruleid: AIK_go_sql_injection
+	// ruleid: AIK_go_G202
 	rows, err := db.QueryContext(context.Background(), "select * from foo where name = "+name)
 	if err != nil {
 		panic(err)
