@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_python_B506
+    message: "Yaml.load() has the ability to construct an arbitrary Python object. This is dangerous if you receive a YAML document from an untrusted source."
+    severity: ERROR
+    languages:
+      - python
+    mode: search
+    patterns:
+      - pattern: yaml.load($PARAM, ...)
+      - pattern-not: yaml.load($PARAM, Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load($PARAM, Loader=yaml.CSafeLoader)
+      - pattern-not: yaml.load("...", ...)
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |
