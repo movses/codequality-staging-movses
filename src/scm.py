@@ -235,12 +235,14 @@ def is_minified(file_contents):
 
     return False
 
+
 def is_skippable_directory(filename, skippable_directories):
     for directory in skippable_directories:
         if directory in filename:
             return True
 
     return False
+
 
 def rename_if_needed(filename):
     """Rename file if needed."""
