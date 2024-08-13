@@ -103,6 +103,7 @@ def test_is_minified_false():
     """
     assert is_minified(sample_code) is False
 
+
 def test_is_skippable_directory_true():
     assert is_skippable_directory("blib/node_modules/blob", ["node_modules"]) is True
     assert is_skippable_directory("node_modules", ["node_modules", "vendor"]) is True
