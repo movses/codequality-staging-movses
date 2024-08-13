@@ -235,6 +235,12 @@ def is_minified(file_contents):
 
     return False
 
+def is_skippable_directory(filename, skippable_directories):
+    for directory in skippable_directories:
+        if directory in filename:
+            return True
+
+    return False
 
 def rename_if_needed(filename):
     """Rename file if needed."""
@@ -279,10 +285,13 @@ class ZipFolder:
         full_path = str(Path(self.root) / path)
         return self.zip_file.read(full_path)
 
-    def extract_all_to(self, path):
+    def extract_all_to(self, path, skippable_directories=[]):
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
             file.filename = rename_if_needed(file.filename)
+
+            if is_skippable_directory(file.filename, skippable_directories):
+                continue
 
             file_contents = self.zip_file.read(file)
             if is_minified(file_contents):
