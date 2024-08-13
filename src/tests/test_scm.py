@@ -58,7 +58,7 @@ def test_rename_on_extract():
     assert str(pathes[1]) == "src/main.plist"
 
     temp_folder = tempfile.mkdtemp()
-    zip_folder.extract_all_to(temp_folder)
+    zip_folder.extract_all_to(temp_folder, [])
 
     # check if plist file is renamed to plist.xml
     assert not os.path.isfile(temp_folder + "/src/main.plist")
