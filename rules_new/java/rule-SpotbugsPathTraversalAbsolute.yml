@@ -3,10 +3,12 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_java/inject/rule-SpotbugsPathTraversalAbsolute"
+- id: "AIK_java_inject_rule-SpotbugsPathTraversalAbsolute"
   languages:
   - "java"
   mode: "taint"
+  options:
+    symbolic_propagation: true
   pattern-sanitizers:
   - pattern: "org.apache.commons.io.FilenameUtils.getName(...)"
   pattern-sinks:
@@ -58,8 +60,8 @@ rules:
   pattern-sources:
   - pattern: "(HttpServletRequest $REQ).getParameter(...)"
   - patterns:
-    - pattern-inside: |-
-        $FUNC(..., @RequestParam $TYPE $REQ, ...) {...}
+    - pattern-inside: |
+        $FUNC(..., $TYPE $REQ, ...) {...}
     - focus-metavariable: "$REQ"
   message: |
     The application dynamically constructs file or path information. If the path
