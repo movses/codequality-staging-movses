@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-from scm import ZipFolder, non_binary_or_big, is_minified
+from scm import ZipFolder, non_binary_or_big, is_minified, is_skippable_directory
 from zipfile import ZipInfo
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -102,3 +102,12 @@ def test_is_minified_false():
         ususal = True
     """
     assert is_minified(sample_code) is False
+
+
+def test_is_skippable_directory_true():
+    assert is_skippable_directory("blib/node_modules/blob", ["node_modules"]) is True
+    assert is_skippable_directory("node_modules", ["node_modules", "vendor"]) is True
+    assert is_skippable_directory("/vendor/sflkdsdf/", ["node_modules", "vendor"]) is True
+    assert is_skippable_directory("jlsdfjvendorsdlkfjlsd", ["vendor"]) is True
+    assert is_skippable_directory("vendor", []) is False
+    assert is_skippable_directory("vendor", ["node_modules"]) is False
