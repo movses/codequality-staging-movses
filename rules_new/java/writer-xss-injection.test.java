@@ -11,19 +11,8 @@ public class VulnerableServlet extends HttpServlet {
         res.addHeader(HttpHeaders.CACHE_CONTROL, NO_CACHE_NO_STORE); // HTTP 1.1
         res.addHeader(HttpHeaders.PRAGMA, NO_CACHE); // HTTP 1.0
         res.addHeader(HttpHeaders.EXPIRES, "0"); // Proxies
-        // ruleid: AIK_java_servletresponse-writer-xss
-        res.getOutputStream().write(message.getBytes(StandardCharsets.UTF_8));
         res.setContentType("text/html");
-        res.setStatus(HttpServletResponse.SC_OK);
-        res.getOutputStream().close();
-    }
-
-    private void sendResponse(HttpServletResponse res, String message) throws IOException {
-        res.addHeader(HttpHeaders.CACHE_CONTROL, NO_CACHE_NO_STORE); // HTTP 1.1
-        res.addHeader(HttpHeaders.PRAGMA, NO_CACHE); // HTTP 1.0
-        res.addHeader(HttpHeaders.EXPIRES, "0"); // Proxies
-        res.setContentType("application/json");
-        // ok: AIK_java_servletresponse-writer-xss
+        // ruleid: AIK_java_servletresponse-writer-xss
         res.getWriter().write("hi" + message);
         res.setStatus(HttpServletResponse.SC_OK);
         res.getOutputStream().close();
