@@ -1,0 +1,33 @@
+rules:
+- id: AIK_java_servletresponse-writer-xss
+  message: Potentially unsanitized user input flows into HTTP response output sinks, which leads to a cross-site scripting attack.
+  mode: taint
+  languages:
+    - java
+  options:
+    symbolic_propagation: true
+  severity: ERROR
+  pattern-sinks:
+    - patterns:
+      - pattern-not-inside: |
+                  ...
+                  $RES.setContentType("application/json");
+      - pattern-not-inside: |
+                  ...
+                  $RES.setContentType("application/xml");
+      - pattern-either: 
+        - pattern: | 
+                  $TYPE $VAR = $RES.getWriter();
+                  ...
+                  $VAR.$METHOD(...);
+        - pattern: $RES.getWriter().write(...);
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $REQ
+      - pattern: $FUNC(..., HttpServletRequest $REQ, ... , HttpServletResponse $RES , ...) { ... }
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: $FUNC(... , HttpServletResponse $RES , ... , String $SOURCE) { ... }
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: $FUNC(..., String $SOURCE , ... , HttpServletResponse $RES , ...) { ... }
