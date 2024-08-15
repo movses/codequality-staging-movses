@@ -11,6 +11,9 @@ rules:
     - patterns:
       - pattern-not-inside: |
                   ...
+                  $RES.setContentType("text/plain");
+      - pattern-not-inside: |
+                  ...
                   $RES.setContentType("application/json");
       - pattern-not-inside: |
                   ...
