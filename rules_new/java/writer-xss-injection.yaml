@@ -25,7 +25,7 @@ rules:
           patterns:
             - metavariable-regex:
                 metavariable: $CONTENT_TYPES
-                regex: .(application\/json|application\/xml|text\/xml|text\/event-stream|application\/vnd.ms-excel|text\/xsl).*
+                regex: .(application\/json|application\/xml|text\/xml|text\/event-stream|application\/vnd.ms-excel|text\/xsl|text\/plain|application\/x-www-form-urlencoded).*
             - pattern-inside: |
                   ...
                   $RES.setContentType($CONTENT_TYPES);
