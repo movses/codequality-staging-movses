@@ -60,6 +60,15 @@ public class VulnerableServlet extends HttpServlet {
         out.print(paramValue);
     }
 
+    protected void doPost4(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        response.setContentType("application/json"); // without charset
+        String paramValue = request.getParameter("param");
+        // ok: AIK_java_servletresponse-writer-xss
+        PrintWriter out = response.getWriter();
+        out.print(paramValue);
+    }
+
+
     protected void doPost7(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String paramValue = request.getParameter("param");
         // ruleid: AIK_java_servletresponse-writer-xss
