@@ -7,17 +7,28 @@ rules:
   options:
     symbolic_propagation: true
   severity: ERROR
+  pattern-sanitizers:
+    - patterns:
+      - pattern: Encode.forJavaScript(...)
+      - pattern: Encode.forHtml(...)
   pattern-sinks:
     - patterns:
-      - pattern-not-inside: |
+      - pattern-not-inside:
+          patterns:
+            - pattern-inside: |
                   ...
-                  $RES.setContentType("text/plain");
-      - pattern-not-inside: |
+                  $RES.setHeader("Content-Disposition", $HEADER_VALUE);
+            - metavariable-regex: 
+                  metavariable: $HEADER_VALUE
+                  regex: .*attachment.*
+      - pattern-not-inside:
+          patterns:
+            - metavariable-regex:
+                metavariable: $CONTENT_TYPES
+                regex: .(application\/json|application\/xml|text\/xml|text\/event-stream|application\/vnd.ms-excel|text\/xsl|text\/plain|application\/x-www-form-urlencoded).*
+            - pattern-inside: |
                   ...
-                  $RES.setContentType("application/json");
-      - pattern-not-inside: |
-                  ...
-                  $RES.setContentType("application/xml");
+                  $RES.setContentType($CONTENT_TYPES);
       - pattern-either: 
         - pattern: | 
                   $TYPE $VAR = $RES.getWriter();
