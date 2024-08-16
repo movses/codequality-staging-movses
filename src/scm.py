@@ -121,6 +121,7 @@ CONTAINS_BLACK_LIST = [
     "/UnitTests/",
     "index.rst.txt",
     "_test.py",
+    "/tests.py",
 ]
 
 
