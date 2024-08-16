@@ -370,6 +370,7 @@ def handler(raw_event_data, context):
 def start_scanns(event):
 
     scanners = event.get("scanners")
+    skippable_directories = event.get("skippable_directories", [])
 
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
@@ -377,7 +378,7 @@ def start_scanns(event):
 
         zipFolder = get_scm_repo(event.get("scm_type"), event)
 
-        zipFolder.extract_all_to(temp_extract_dir)
+        zipFolder.extract_all_to(temp_extract_dir, skippable_directories)
 
         # check if a single root folder is present inside of the zip
         # if so, we should use this as working dir

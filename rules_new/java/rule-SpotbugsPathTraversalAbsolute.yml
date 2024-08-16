@@ -61,7 +61,7 @@ rules:
   - pattern: "(HttpServletRequest $REQ).getParameter(...)"
   - patterns:
     - pattern-inside: |
-        $FUNC(..., $TYPE $REQ, ...) {...}
+        $FUNC(..., @RequestParam $TYPE $REQ, ...) {...}
     - focus-metavariable: "$REQ"
   message: |
     The application dynamically constructs file or path information. If the path

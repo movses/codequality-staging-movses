@@ -65,12 +65,12 @@ public class VulnerableController {
     }
 
     private File createFileFromUri(URI uri) {
-        // ruleid: AIK_java_inject_rule-SpotbugsPathTraversalAbsolute
+        // ok: AIK_java_inject_rule-SpotbugsPathTraversalAbsolute
         return new File(uri);
     }
 
     private String readFileContent(File file) throws IOException {
-        // ruleid: AIK_java_inject_rule-SpotbugsPathTraversalAbsolute
+        // ok: AIK_java_inject_rule-SpotbugsPathTraversalAbsolute
         BufferedReader reader = new BufferedReader(new FileReader(file));
         StringBuilder content = new StringBuilder();
         String line;
