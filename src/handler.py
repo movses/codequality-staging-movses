@@ -292,15 +292,6 @@ def run_njsscan(args, working_dir, valid_files):
     post_to_core(sarif, "njsscan", args)
 
 
-def run_bandit(args, working_dir, valid_files):
-    raw_results = run(
-        [sys.executable, "-m", "bandit", "--format", "sarif", "-r", "."],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "bandit", args)
-
-
 def run_gosec(args, working_dir, valid_files):
     raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "-exclude=G114,G404,G104,G301,G103,G601,G307,G602,G401,G306", "./..."], cwd=working_dir)
     if not raw_results.strip():
@@ -401,7 +392,6 @@ def start_scanns(event):
 
             run_brakeman(event, working_dir, valid_files)
             run_checkov(event, working_dir, valid_files)
-            run_bandit(event, working_dir, valid_files)
             run_semgrep_custom(event, working_dir, valid_files)
             # run_njsscan(event, working_dir, valid_files) - deprecrated
             run_gosec(event, working_dir, valid_files)
