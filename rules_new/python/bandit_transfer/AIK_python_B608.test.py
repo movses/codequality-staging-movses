@@ -402,3 +402,49 @@ def banditExamples(identifier: str, value: str):
     cur.execute("""UPDATE foo
     SET value = 'b'
     WHERE id = '%s'""", identifier)
+
+def delete_permissions(cursor, schema, database):
+    username = f'{schema}_geco'
+
+    revoke_table_privileges = 'REVOKE ALL PRIVILEGES ON ALL ' \
+                              'TABLES IN SCHEMA ' \
+                              '' \
+                              '' \
+                              f'"{schema}" FROM "{username}";'
+    revoke_sequence_privileges = 'REVOKE ALL PRIVILEGES ON ALL SEQUENCES ' \
+                                 f'IN SCHEMA "{schema}" FROM "{username}";'
+    revoke_function_privileges = 'REVOKE ALL PRIVILEGES ON ALL FUNCTIONS ' \
+                                 f'IN SCHEMA "{schema}" FROM "{username}";'
+    revoke_schema_privileges = f'REVOKE USAGE ON SCHEMA "{schema}" ' \
+                               f'FROM "{username}";'
+    revoke_database_privileges = 'REVOKE ALL PRIVILEGES ON ' \
+                                 f'DATABASE {database} FROM "{username}";'
+    try:
+        # ruleid: AIK_python_B608
+        cursor.execute(revoke_table_privileges)
+    except ProgrammingError:
+        pass
+
+    try:
+        # ruleid: AIK_python_B608
+        cursor.execute(revoke_sequence_privileges)
+    except ProgrammingError:
+        pass
+
+    try:
+        # ruleid: AIK_python_B608
+        cursor.execute(revoke_function_privileges)
+    except ProgrammingError:
+        pass
+
+    try:
+        # ruleid: AIK_python_B608
+        cursor.execute(revoke_schema_privileges)
+    except ProgrammingError:
+        pass
+
+    try:
+        # ruleid: AIK_python_B608
+        cursor.execute(revoke_database_privileges)
+    except ProgrammingError:
+        pass
