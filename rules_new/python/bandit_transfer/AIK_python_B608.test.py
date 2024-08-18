@@ -280,3 +280,125 @@ api.add_namespace(ns)
 
 if __name__ == '__main__':
     app.run(debug=True)
+
+
+def banditExamples(identifier: str, value: str):
+    conn = sqlite3.connect('app.db')
+    cur = conn.cursor()
+
+    # bad
+    # ruleid: AIK_python_B608
+    cur.execute("SELECT * FROM foo WHERE id = '%s'" % identifier)
+    # ruleid: AIK_python_B608
+    cur.execute("INSERT INTO foo VALUES ('a', 'b', '%s')" % value)
+    # ruleid: AIK_python_B608
+    cur.execute("DELETE FROM foo WHERE id = '%s'" % identifier)
+    # ruleid: AIK_python_B608
+    cur.execute("UPDATE foo SET value = 'b' WHERE id = '%s'" % identifier)
+    # bad alternate forms
+    # ruleid: AIK_python_B608
+    cur.execute("SELECT * FROM foo WHERE id = '" + identifier + "'")
+    # ruleid: AIK_python_B608
+    cur.execute("SELECT * FROM foo WHERE id = '{}'".format(identifier))
+    # ruleid: AIK_python_B608
+    cur.execute("SELECT * FROM foo WHERE id = '[VALUE]'".replace("[VALUE]", identifier))
+
+    # bad f-strings
+    # ruleid: AIK_python_B608
+    cur.execute(f"SELECT {identifier} FROM foo WHERE id = 1")
+    # ruleid: AIK_python_B608
+    cur.execute(f"SELECT {identifier + value} FROM foo WHERE id = 1")
+    # ruleid: AIK_python_B608
+    cur.execute(f"INSERT INTO {identifier} VALUES (1)")
+    # ruleid: AIK_python_B608
+    cur.execute(f"UPDATE {identifier} SET id = 1")
+
+    # good
+    # ok: AIK_python_B608
+    cur.execute("SELECT * FROM foo WHERE id = '%s'", identifier)
+    # ok: AIK_python_B608
+    cur.execute("INSERT INTO foo VALUES ('a', 'b', '%s')", value)
+    # ok: AIK_python_B608
+    cur.execute("DELETE FROM foo WHERE id = '%s'", identifier)
+    # ok: AIK_python_B608
+    cur.execute("UPDATE foo SET value = 'b' WHERE id = '%s'", identifier)
+
+    # bad
+    # ruleid: AIK_python_B608
+    cur.execute("""SELECT *
+    FROM foo
+    WHERE id = '%s'""" % identifier)
+    # ruleid: AIK_python_B608
+    cur.execute("""INSERT INTO foo
+    VALUES ('a', 'b', '%s')""" % value)
+    # ruleid: AIK_python_B608
+    cur.execute("""DELETE FROM foo
+    WHERE id = '%s'""" % identifier)
+    # ruleid: AIK_python_B608
+    cur.execute("""UPDATE foo
+    SET value = 'b'
+    WHERE id = '%s'""" % identifier)
+    # bad alternate forms
+    # ruleid: AIK_python_B608
+    cur.execute("""SELECT *
+    FROM foo
+    WHERE id = '""" + identifier + "'")
+    # ruleid: AIK_python_B608
+    cur.execute("""SELECT *
+    FROM foo
+    WHERE id = '{}'""".format(identifier))
+
+    # ruleid: AIK_python_B608
+    cur.execute(f"""
+    SELECT
+        {identifier}
+    FROM foo
+    WHERE id = 1""")
+
+    # ruleid: AIK_python_B608
+    cur.execute(f"""
+    SELECT
+        {identifier + value}
+    FROM foo
+    WHERE id = 1""")
+
+    # ruleid: AIK_python_B608
+    cur.execute(f"""
+    INSERT INTO
+        {identifier}
+    VALUES (1)""")
+    # ruleid: AIK_python_B608
+    cur.execute(f"""
+    UPDATE {identifier}
+    SET id = 1""")
+
+    # implicit concatenation mixed with f-strings
+    # ruleid: AIK_python_B608
+    cur.execute("SELECT "
+                f"{identifier} "
+                "FROM foo "
+                "WHERE id = 1"
+                )
+    # ruleid: AIK_python_B608
+    cur.execute("INSERT INTO "
+                f"{identifier} "
+                "VALUES (1)")
+    # ruleid: AIK_python_B608
+    cur.execute(f"UPDATE {identifier} "
+                "SET id = 1")
+
+    # good
+    # ok: AIK_python_B608
+    cur.execute("""SELECT *
+    FROM foo
+    WHERE id = '%s'""", identifier)
+    # ok: AIK_python_B608
+    cur.execute("""INSERT INTO foo
+    VALUES ('a', 'b', '%s')""", value)
+    # ok: AIK_python_B608
+    cur.execute("""DELETE FROM foo
+    WHERE id = '%s'""", identifier)
+    # ok: AIK_python_B608
+    cur.execute("""UPDATE foo
+    SET value = 'b'
+    WHERE id = '%s'""", identifier)
