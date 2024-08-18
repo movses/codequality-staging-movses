@@ -29,6 +29,9 @@ rules:
               - pattern: |
                   with $DB.cursor(...) as $CURSOR:
                       ...
+              - pattern-inside: |
+                  def $FUNC(..., $CURSOR, ...):
+                      ...
           - pattern: $CURSOR.execute($SOURCE, ...)
           - pattern-not: $CURSOR.execute(... , { $SOURCE })
           - pattern-not: $CURSOR.execute(... , ( $SOURCE ,))
