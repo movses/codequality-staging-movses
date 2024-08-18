@@ -14,7 +14,7 @@ RUN ./get_helm.sh
 RUN yum install -y amazon-linux-extras
 RUN PYTHON=python2 amazon-linux-extras install ruby2.6
 
-# semgrep 1.10.0 and bandit 1.7.4
+# semgrep 1.10.0
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
