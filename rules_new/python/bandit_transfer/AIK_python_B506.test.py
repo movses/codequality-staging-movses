@@ -14,6 +14,22 @@ def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B506
     return yaml.load(user_id)
 
+def fetch_user_by_id23(user_id: str) -> str:
+    # ruleid: AIK_python_B506
+    return yaml.load_all(user_id)
+
+def fetch_user_by_id24(user_id: str) -> str:
+    # ruleid: AIK_python_B506
+    return yaml.unsafe_load(user_id)
+
+def fetch_user_by_id26(user_id: str) -> str:
+    # ruleid: AIK_python_B506
+    return yaml.full_load_all(user_id)
+
+def fetch_user_by_id26(user_id: str) -> str:
+    # ok: AIK_python_B506
+    return yaml.load_all(user_id, Loader=yaml.SafeLoader)
+
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B506
     return yaml.load("be")
