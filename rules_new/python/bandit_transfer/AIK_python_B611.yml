@@ -17,3 +17,11 @@ rules:
           - pattern: django.db.models.expressions.RawSQL($PARAM, ...)
           - pattern-not-regex: .*#\s?nosec\s*
           - pattern-not-regex: .*#\s?nosec\s* |
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern: $MODEL.objects.raw($SOURCE, ...)
+          - pattern-not: $MODEL.objects.raw(..., ( $SOURCE ,))
+          - pattern-not: $MODEL.objects.raw(..., { $SOURCE })
+          - pattern-not: $MODEL.objects.raw(..., [ $SOURCE ])
+          - pattern-not-regex: .*#\s?nosec\s*
+          - pattern-not-regex: .*#\s?nosec\s* |
