@@ -1,0 +1,114 @@
+class BaseController < ActionController::Base
+  def test_redirect
+    params[:action] = :index
+    #ruleid: AIK_ruby_BRAKE0018
+    redirect_to params
+  end
+
+  def redirect_to_strong_params
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to params.permit(:domain) # should warn
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to params.permit(:page, :sort) # should not warn
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to [params.permit(:domain)]
+  end
+
+  def test_only_path_wrong
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to params[:user], :only_path => true #This should still warn
+  end
+  def test_only_path_correct
+    params.merge! :only_path => true
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to params
+  end
+
+  def wrong_redirect_only_path
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to(params.bla.merge(:only_path => true, :display => nil))
+  end
+
+  def redirect_only_path_with_unsafe_hash
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to(params.to_unsafe_hash.merge(:only_path => true, :display => nil))
+  end
+
+  def redirect_only_path_with_unsafe_h
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to(params.to_unsafe_h.merge(:only_path => true, :display => nil))
+    end
+end
+
+class UsersController < ApplicationController
+
+  def redirect_param_with_fallback
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to params[:redirect_url] || "/"
+  end
+
+  def redirect_url_from_param_with_fallback
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to url_from(params[:redirect_url]) || "/"
+  end
+
+  def redirect_with_allow_host
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to params[:x], allow_other_host: true # low confidence warning
+  end
+
+  def redirect_with_explicit_not_allow
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to params[:x], allow_other_host: false # no warning
+  end
+
+  def redirect_back_with_fallback
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_back fallback_location: params[:x]
+  end
+
+  def redirect_back_or_to_with_fallback
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_back_or_to params[:x]
+  end
+
+  def redirect_back_or_to_with_fallback_disallow_host
+    # ok: AIK_ruby_BRAKE0018
+    redirect_back_or_to params[:x], allow_other_host: false # no warning
+  end
+
+  def redirect_to_some_places
+    if something
+      # ok: AIK_ruby_BRAKE0018
+      redirect_to params.merge(:host => "example.com") # Should not warn
+    else
+      # ruleid: AIK_ruby_BRAKE0018
+      redirect_to params.merge(:host => params[:host]) # Should warn
+    end
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to params.merge(:action => :home)
+  end
+
+  def test_only_path_correct
+    # ok: AIK_ruby_BRAKE0018
+    params.merge! :only_path => true
+    redirect_to params
+    # ok: AIK_ruby_BRAKE0018
+    redirect_to(params.merge(:only_path => true, :display => nil))
+  end
+
+  def redirect_to_model
+    # None of these should warn in Rails 4
+    if stuff
+      # ok: AIK_ruby_BRAKE0018
+      redirect_to User.find_by(:name => params[:name])
+    elsif other_stuff
+      # ok: AIK_ruby_BRAKE0018
+      redirect_to User.find_by!(:name => params[:name])
+    else
+      # ok: AIK_ruby_BRAKE0018
+      redirect_to User.where(:stuff => 1).take
+    end
+  end
+
+end
