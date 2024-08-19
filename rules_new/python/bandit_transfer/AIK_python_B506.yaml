@@ -6,12 +6,17 @@ rules:
       - python
     mode: search
     patterns:
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(load|unsafe_load|unsafe_load_all|full_load_all|load_all)$
       - pattern-inside: |
               import yaml
               ...
-      - pattern: yaml.load($PARAM, ...)
+      - pattern: yaml.$METHOD($PARAM, ...)
+      - pattern-not: yaml.load_all($PARAM, Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load_all($PARAM, Loader=yaml.CSafeLoader)
       - pattern-not: yaml.load($PARAM, Loader=yaml.SafeLoader)
       - pattern-not: yaml.load($PARAM, Loader=yaml.CSafeLoader)
-      - pattern-not: yaml.load("...", ...)
+      - pattern-not: yaml.$METHOD("...", ...)
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
