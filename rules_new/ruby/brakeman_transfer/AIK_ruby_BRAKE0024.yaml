@@ -1,0 +1,28 @@
+rules:
+  - id: AIK_ruby_BRAKE0024
+    message: Remote Code Execution possible via eval()-type functions
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern: params
+      - pattern: request.env
+      - pattern: cookies
+      - patterns:
+         - pattern: |
+             cookies. ... .$PROPERTY[...]
+         - metavariable-regex:
+             metavariable: $PROPERTY
+             regex: (?!signed|encrypted)
+    pattern-sinks:
+      - patterns:
+          - metavariable-regex:
+              regex: (i?)((safe_)?constantize|(module_|class_|instance_)?eval|(qualified_)?const_get)$
+              metavariable: $METHOD
+          - focus-metavariable: $SOURCE
+          - pattern-either:
+              - pattern: $OBJ.$METHOD($SOURCE, ...)
+              - pattern: $OBJ.$METHOD.$OTHER($SOURCE, ...)
+              - pattern: $SOURCE.$METHOD
+              - pattern: $SOURCE.$METHOD.$OTHER(...)
