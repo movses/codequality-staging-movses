@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_ruby_BRAKE0014
+    message: Possible command injection via exec()-type functions
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - pattern-either:
+              - pattern: params
+              - pattern: request.env
+              - pattern: cookies
+              - patterns:
+                 - pattern: |
+                     cookies. ... .$PROPERTY[...]
+                 - metavariable-regex:
+                     metavariable: $PROPERTY
+                     regex: (?!signed|encrypted)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                - metavariable-regex:
+                    regex: (i?)(capture2|capture2e|capture3|exec|pipeline|pipeline_r|pipeline_rw|pipeline_start|pipeline_w|popen|popen2e|popen3|spawn|syscall|system)$
+                    metavariable: $METHOD
+                - focus-metavariable: $SOURCE
+                - pattern-either:
+                    - pattern: $OBJ.$METHOD($SOURCE, ...)
+                    - pattern: $METHOD($SOURCE, ...)
+                    - pattern: $METHOD "... $SOURCE ..."
+              - patterns:
+                  - focus-metavariable: $SOURCE
+                  - pattern: |
+                      `...#{$SOURCE}...`
+                  - pattern-not: |
+                      `...#{"..."}...`
+                  - pattern-not-inside: |
+                      $VAL = "..."
+                      ...
