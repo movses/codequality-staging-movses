@@ -4,6 +4,8 @@ class BaseController < ActionController::Base
     #ruleid: AIK_ruby_BRAKE0014
     system("gs -dPDFA=2 -dBATCH -dNOPAUSE -dNOOUTERSAVE -dUseCIEColor #{color_process} -sDEVICE=pdfwrite -dPDFACompatibilityPolicy=1 -sOutputFile=#{output.path} #{input.path}")
     #ruleid: AIK_ruby_BRAKE0014
+    Process.spawn(" -sOutputFile=#{output.path}")
+    #ruleid: AIK_ruby_BRAKE0014
     system "sfdisk --print-id #{output} 1 | grep 8e"
     #ruleid: AIK_ruby_BRAKE0014
     `cd #{tempdir}; zip #{output} *.xml *.pdf`
@@ -28,6 +30,9 @@ class BaseController < ActionController::Base
     cmd = `foo #{user_input} bar #{smth_else}`
 
     # ok: AIK_ruby_BRAKE0014
+    cmd = `foo #{user_input.shellescape} bar #{smth_else}`
+
+    # ok: AIK_ruby_BRAKE0014
     smth = `ls testdir`.split[1]
 
     # ok: AIK_ruby_BRAKE0014
@@ -36,6 +41,24 @@ class BaseController < ActionController::Base
     hardcode = "testdir"
     # ok: AIK_ruby_BRAKE0014
     ok_cmd2 = %{ls #{hardcode} -lah}
+
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{user_input.shellescape}")
+
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{user_input.shelljoin}")
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{Shellwords.escape(user_input)}")
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{Shellwords.join(user_input)}")
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{Shellwords.shellescape(user_input)}")
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{Shellwords.shelljoin(user_input)}")
+
+    shellwords_escape = Shellwords.escape(user_input)
+    # ok: AIK_ruby_BRAKE0014
+    system("identify -format '%wx%h' #{shellwords_escape}")
 
   end
   

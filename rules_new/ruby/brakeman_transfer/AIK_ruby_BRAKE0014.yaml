@@ -5,6 +5,8 @@ rules:
       - ruby
     severity: ERROR
     mode: taint
+    options:
+      symbolic_propagation: true
     pattern-sources:
       - pattern-either:
           - patterns:
@@ -14,27 +16,75 @@ rules:
               - pattern: request.env
               - pattern: cookies
               - patterns:
-                 - pattern: |
-                     cookies. ... .$PROPERTY[...]
-                 - metavariable-regex:
-                     metavariable: $PROPERTY
-                     regex: (?!signed|encrypted)
+                  - pattern: |
+                      cookies. ... .$PROPERTY[...]
+                  - metavariable-regex:
+                      metavariable: $PROPERTY
+                      regex: (?!signed|encrypted)
     pattern-sinks:
       - patterns:
           - pattern-either:
               - patterns:
-                - metavariable-regex:
-                    regex: (i?)(capture2|capture2e|capture3|exec|pipeline|pipeline_r|pipeline_rw|pipeline_start|pipeline_w|popen|popen2e|popen3|spawn|syscall|system)$
-                    metavariable: $METHOD
-                - focus-metavariable: $SOURCE
-                - pattern-either:
-                    - pattern: $OBJ.$METHOD($SOURCE, ...)
-                    - pattern: $METHOD($SOURCE, ...)
-                    - pattern: $METHOD "... $SOURCE ..."
+                  - metavariable-regex:
+                      regex: (i?)(capture2|capture2e|capture3|exec|pipeline|pipeline_r|pipeline_rw|pipeline_start|pipeline_w|popen|popen2e|popen3|spawn|syscall|system)$
+                      metavariable: $METHOD
+                  - focus-metavariable: $SOURCE
+                  - pattern-either:
+                      - pattern: $OBJ.$METHOD($SOURCE, ...)
+                      - pattern: $METHOD($SOURCE, ...)
+                      - pattern: $METHOD "... $SOURCE ..."
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{....shellescape}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{....shelljoin}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{Shellwords.escape(...)}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{Shellwords.join(...)}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{Shellwords.shellescape(...)}...")
+                  - pattern-not: |
+                      $OBJ. $METHOD("...#{Shellwords.shelljoin(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{....shellescape}...")
+                  - pattern-not: |
+                      $METHOD("...#{....shelljoin}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.escape(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.join(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.shellescape(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.shelljoin(...)}...")
+                  - pattern-not: |
+                      $METHOD "...#{....shellescape}..."
+                  - pattern-not: |
+                      $METHOD "...#{....shelljoin}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.escape(...)}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.join(...)}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.shellescape(...)}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.shelljoin(...)}..."
               - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern: |
                       `...#{$SOURCE}...`
+                  - pattern-not: |
+                      `...#{....shellescape}...`
+                  - pattern-not: |
+                      `...#{....shelljoin}...`
+                  - pattern-not: |
+                      `...#{Shellwords.escape(...)}...`
+                  - pattern-not: |
+                      `...#{Shellwords.join(...)}...`
+                  - pattern-not: |
+                      `...#{Shellwords.shellescape(...)}...`
+                  - pattern-not: |
+                      `...#{Shellwords.shelljoin(...)}...`
                   - pattern-not: |
                       `...#{"..."}...`
                   - pattern-not-inside: |
