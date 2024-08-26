@@ -7,7 +7,7 @@ def fetch_user_by_id(user_id: str) -> str:
 
 import yaml
 import pkg_resources
-from yaml import SafeLoader
+from yaml.loader import SafeLoader
 import argparse
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -33,6 +33,14 @@ def fetch_user_by_id26(user_id: str) -> str:
 def fetch_user_by_id26(user_id: str) -> str:
     # ok: AIK_python_B506
     return yaml.load_all(user_id, yaml.SafeLoader)
+
+def fetch_user_by_id26(user_id: str) -> str:
+    # ok: AIK_python_B506
+    return yaml.load_all(user_id, Loader=SafeLoader)
+
+def fetch_user_by_id26(user_id: str) -> str:
+    # ok: AIK_python_B506
+    return yaml.load_all(user_id, SafeLoader)
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B506
@@ -74,7 +82,7 @@ def set_organ3(self, organ_identifier):
     with pkg_resources.path(denoise.mask_refine, 'feature_limits.yml') as fpath:
         with open(fpath) as fp:
             # ok: AIK_python_B506
-            feature_limits = yaml.load(fp, Loader=SafeLoader)
+            feature_limits = yaml.load(fp, SafeLoader)
         self.feature_limits = feature_limits[organ_identifier]
 
 def comp_yaml(self):
