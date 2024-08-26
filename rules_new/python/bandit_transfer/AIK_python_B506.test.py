@@ -30,6 +30,10 @@ def fetch_user_by_id26(user_id: str) -> str:
     # ok: AIK_python_B506
     return yaml.load_all(user_id, Loader=yaml.SafeLoader)
 
+def fetch_user_by_id26(user_id: str) -> str:
+    # ok: AIK_python_B506
+    return yaml.load_all(user_id, yaml.SafeLoader)
+
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B506
     return yaml.load("be")
