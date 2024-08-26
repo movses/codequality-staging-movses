@@ -15,12 +15,26 @@ rules:
       - pattern: yaml.$METHOD($PARAM, ...)
       - pattern-not: yaml.load_all($PARAM, Loader=yaml.SafeLoader)
       - pattern-not: yaml.load_all($PARAM, Loader=yaml.CSafeLoader)
+
       - pattern-not: yaml.load($PARAM, Loader=yaml.SafeLoader)
       - pattern-not: yaml.load($PARAM, Loader=yaml.CSafeLoader)
+
       - pattern-not: yaml.load_all($PARAM, yaml.SafeLoader)
       - pattern-not: yaml.load_all($PARAM, yaml.CSafeLoader)
+
       - pattern-not: yaml.load($PARAM, yaml.SafeLoader)
       - pattern-not: yaml.load($PARAM, yaml.CSafeLoader)
+  
+      - pattern-not: yaml.load_all($PARAM, Loader=yaml.loader.SafeLoader)
+      - pattern-not: yaml.load_all($PARAM, Loader=yaml.loader.CSafeLoader)
+      - pattern-not: yaml.load($PARAM, Loader=yaml.loader.SafeLoader)
+      - pattern-not: yaml.load($PARAM, Loader=yaml.loader.CSafeLoader)
+
+      - pattern-not: yaml.load_all($PARAM, yaml.loader.SafeLoader)
+      - pattern-not: yaml.load_all($PARAM, yaml.loader.CSafeLoader)
+
+      - pattern-not: yaml.load($PARAM, yaml.loader.SafeLoader)
+      - pattern-not: yaml.load($PARAM, yaml.loader.CSafeLoader)
       - pattern-not: yaml.$METHOD("...", ...)
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |
