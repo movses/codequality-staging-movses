@@ -22,6 +22,27 @@ namespace DifferentNamespace.Controllers
             return Redirect(returnUrl);
         }
 
+        [HttpGet]
+        public ActionResult UnsafeRedirect(string returnUrl)
+        {
+            // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return Redirect(returnUrl);
+        }
+
+        [HttpGet]
+        public ActionResult SafeRedirect2(string returnUrl)
+        {
+            // todook: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return Redirect(Url.Action("asd") + returnUrl);
+        }
+
+        [HttpGet]
+        public ActionResult SafeRedirect3(string returnUrl)
+        {
+            // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return Redirect(Url.Action(returnUrl));
+        }
+
         [HttpPut]
         public ActionResult AuthenticateViaPut(AuthenticationModel model)
         {
