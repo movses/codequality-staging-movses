@@ -50,7 +50,6 @@ rules:
       - pattern: "RedirectToRoute(...)"
       - pattern: "RedirectToRoutePermanent(...)"
       - pattern: "new RedirectResult(...)"
-    - pattern-not: Redirect($ANY + $USERINPUT)
     - pattern-not: Redirect(Url.Action($USERINPUT))
   message: |
     The application may allow open redirects if created using user supplied input. Open redirects
