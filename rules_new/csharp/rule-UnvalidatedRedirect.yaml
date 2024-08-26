@@ -18,6 +18,7 @@ rules:
     - pattern: "Action(...)"
     - pattern: "HttpRouteUrl(...)"
     - pattern: "RouteUrl(...)"
+    - pattern: Url.Action(...)
   pattern-sinks:
   - patterns:
     - pattern-not-inside: |
@@ -50,7 +51,6 @@ rules:
       - pattern: "RedirectToRoute(...)"
       - pattern: "RedirectToRoutePermanent(...)"
       - pattern: "new RedirectResult(...)"
-    - pattern-not: Redirect(Url.Action($USERINPUT))
   message: |
     The application may allow open redirects if created using user supplied input. Open redirects
     are
