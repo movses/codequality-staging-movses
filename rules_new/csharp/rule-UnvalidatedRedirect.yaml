@@ -18,6 +18,7 @@ rules:
     - pattern: "Action(...)"
     - pattern: "HttpRouteUrl(...)"
     - pattern: "RouteUrl(...)"
+    - pattern: Url.Action(...)
   pattern-sinks:
   - patterns:
     - pattern-not-inside: |
