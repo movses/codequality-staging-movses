@@ -22,4 +22,3 @@ def test_handles_invalid_yaml_from_dot_aikido():
     excluded_paths = get_excluded_paths_from_dot_aikido_file(zip_file)
 
     assert excluded_paths == []
-    
