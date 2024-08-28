@@ -60,6 +60,29 @@ class BaseController < ActionController::Base
     # ok: AIK_ruby_BRAKE0014
     system("identify -format '%wx%h' #{shellwords_escape}")
 
+    command = [
+      user_input,
+      "access",
+      "tcp",
+      "--service-token-id",
+      body["service_token_id"],
+      "--service-token-secret",
+      body["service_token_secret"],
+      "--hostname",
+      body["tunnel_hostname"],
+      "--url",
+      "tcp://localhost:#{local_port}",
+      "--destination",
+      destination(body),
+      "--loglevel",
+      "debug",
+      "--logfile",
+      log_file,
+    ]
+
+    # ok: AIK_ruby_BRAKE0014
+    @pid = Process.spawn(*command, out: $stdout, err: $stdout)
+
   end
   
 end

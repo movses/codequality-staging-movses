@@ -90,3 +90,9 @@ rules:
                   - pattern-not-inside: |
                       $VAL = "..."
                       ...
+    pattern-sanitizers:
+        - patterns:
+              - pattern-inside: |
+                    $VAR = [$SOURCE, ...]
+                    ...
+                    Process.spawn(*$VAR, ...)
