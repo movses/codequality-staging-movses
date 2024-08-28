@@ -30,7 +30,7 @@ spec:
       containers:
         - name: nginx-ingress-controller
           # ruleid: AIK_yaml_cve_2024_7646_ingress_check
-          image: quay.io/kubernetes-ingress-controller/nginx-ingress-controller:1.11.2
+          image: quay.io/kubernetes-ingress-controller/nginx-ingress-controller:1.11.1
           args:
             - /nginx-ingress-controller
             - --configmap=$(POD_NAMESPACE)/nginx-configuration
@@ -151,8 +151,8 @@ spec:
       hostNetwork: true
       containers:
         - name: nginx-ingress-controller
-          # ok: AIK_yaml_cve_2024_7646_ingress_check
-          image: registry.k8s.io/ingress-nginx/controller:v1.13.0@sha256:1405cc613bd95b2c6edd8b2a152510ae91c7e62aea4698500d23b2145960ab9c
+          # ruleid: AIK_yaml_cve_2024_7646_ingress_check
+          image: registry.k8s.io/ingress-nginx/controller:v1.10.0@sha256:1405cc613bd95b2c6edd8b2a152510ae91c7e62aea4698500d23b2145960ab9c
           args:
             - /nginx-ingress-controller
             - --configmap=$(POD_NAMESPACE)/nginx-configuration
