@@ -1,6 +1,7 @@
 from logger import logger as LOG
 import yaml
 
+
 def get_excluded_paths_from_dot_aikido_file(zip_file):
     try:
         dot_aikido_file_entry = find_dot_aikido_file(zip_file)
@@ -16,6 +17,7 @@ def get_excluded_paths_from_dot_aikido_file(zip_file):
         LOG.info(err)
         return []
 
+
 def find_dot_aikido_file(zip_file):
     zip_entries = zip_file.namelist()
 
@@ -25,6 +27,7 @@ def find_dot_aikido_file(zip_file):
         return None
 
     return dot_aikido_file_entry
+
 
 def get_excluded_paths_from_dot_aikido_yaml(dot_aikido_yaml):
     dot_aikido_content = yaml.safe_load(dot_aikido_yaml)
@@ -36,3 +39,4 @@ def get_excluded_paths_from_dot_aikido_yaml(dot_aikido_yaml):
     LOG.info(f"Detected .aikido file with excluded paths: {excluded_paths}")
 
     return excluded_paths
+    
