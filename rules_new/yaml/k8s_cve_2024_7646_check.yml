@@ -10,7 +10,7 @@ rules:
         - metavariable-regex:
             metavariable: $VALUE
             regex: (?i).*(?P<CONTROLLER>nginx-ingress-controller):(?P<VERSION>(0\.[0-9]+\.[0-9]+)|(1\.(([0-9]|10)\.[0-9]+|11\.[0-1]))).*
-      - patterns: # ingress-nginx/controller:0.0.1
+      - patterns: # /kubernetes-ingress-controller/nginx-ingress-controller:v1.1.0
         - pattern: "image: $VALUE"
         - metavariable-regex:
             metavariable: $VALUE
@@ -20,4 +20,9 @@ rules:
         - metavariable-regex:
             metavariable: $VALUE
             regex: (?i).*(?P<CONTROLLER>ingress-nginx/controller):v(?P<VERSION>(0\.[0-9]+\.[0-9]+)|(1\.(([0-9]|10)\.[0-9]+|11\.[0-1]))).*
+      - patterns: # ingress-nginx/controller:0.0.1
+        - pattern: "image: $VALUE"
+        - metavariable-regex:
+            metavariable: $VALUE
+            regex: (?i).*(?P<CONTROLLER>ingress-nginx/controller):(?P<VERSION>(0\.[0-9]+\.[0-9]+)|(1\.(([0-9]|10)\.[0-9]+|11\.[0-1]))).*
     severity: "WARNING"
