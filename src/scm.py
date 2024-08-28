@@ -7,6 +7,7 @@ from io import BytesIO
 from pathlib import Path
 
 from logger import logger as LOG
+from dotAikido import get_excluded_paths_from_dot_aikido_file
 
 
 def get_github_repo(url, access_token):
@@ -294,11 +295,13 @@ class ZipFolder:
         return self.zip_file.read(full_path)
 
     def extract_all_to(self, path, skippable_directories=[]):
+        excluded_paths = get_excluded_paths_from_dot_aikido_file(self.zip_file)
+        all_skippable_paths = skippable_directories + excluded_paths
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
             file.filename = rename_if_needed(file.filename)
 
-            if is_skippable_directory(file.filename, skippable_directories):
+            if is_skippable_directory(file.filename, all_skippable_paths):
                 continue
 
             file_contents = self.zip_file.read(file)
