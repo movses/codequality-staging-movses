@@ -39,30 +39,5 @@ rules:
     languages:
       - generic
     paths:
-      include:
-        - "*.vue"
-        - "*.php"
-        - "*.twig"
-        - "*.html"
-        - "*.erb"
-        - "*.cshtml"
-        - "*.Master"
-        - "*.tpl"
-        - "*.vcl"
-        - "*.rs"
-        - "*.hbs"
-        - "*.djhtml"
-        - "*.js"
-        - "*.component"
-        - "*.ts"
-        - "*.ascx"
-        - "*.tsx"
-        - "*.py"
-        - "*.php-ELEMENTS"
-        - "*.cs"
-        - "*.haml"
-        - "*.pug"
-        - "*.ftlh"
-        - "*.ctp"
-        - "*.xml"
-        - "*.ejs"
+      exclude:
+        - "*.yaml"
