@@ -74,6 +74,22 @@ def valid_login(username: str, password: str) -> bool:
             flash(('danger', 'Invalid credentials'))
         return False
 
+async def send_reply(
+        send_reply_request: SendReplyRequest,
+        usecase: SendReplyUseCase = Depends(lambda: send_reply_use_case),
+):
+    # ok: AIK_python_B608
+    result = await usecase.execute(send_reply_request)
+    return JSONResponse(content=result.model_dump(), status_code=200)
+
+def send_reply(
+        send_reply_request: SendReplyRequest,
+        cursor: Cursor,
+):
+    # ruleid: AIK_python_B608
+    result = await cursor.execute(send_reply_request)
+    return JSONResponse(content=result.model_dump(), status_code=200)
+
 def fetch_user_by_id(user_id: str) -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
