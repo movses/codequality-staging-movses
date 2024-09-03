@@ -42,7 +42,7 @@ rules:
                   ...
           - metavariable-regex:
               metavariable: $CURSOR
-              regex: (?i)(.*cursor.*|.*cs.*|.*cr.*|.*client.*|.*clickhouse.*|.*salesforce.*)
+              regex: (?i)(.*cursor.*|.*cs.*|.*cr.*|.*client.*|.*clickhouse.*|.*salesforce.*|.*session.*)
           - pattern: $CURSOR.execute($SOURCE, ...)
           - pattern-not: $CURSOR.execute(... , { $SOURCE })
           - pattern-not: $CURSOR.execute(... , ( $SOURCE ,))
