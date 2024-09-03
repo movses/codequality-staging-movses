@@ -13,9 +13,25 @@ rules:
     pattern-sources:
       - patterns:
           - focus-metavariable: $PARAM
-          - pattern-inside: |
-              import $LIB.JdbcTemplate 
-              ...
+          - pattern-either:
+              - pattern-inside: |
+                  import $LIB.JdbcTemplate 
+                  ...
+              - pattern-inside: |
+                  import java.sql
+                  ...
+              - pattern-inside: |
+                  import java.sql.Connection
+                  ...
+              - pattern-inside: |
+                  import org.ktorm.*
+                  ...
+              - pattern-inside: |
+                  import org.ktorm.database.*
+                  ...
+              - pattern-inside: |
+                  import org.ktorm.database.Database
+                  ...
           - pattern-either:
               - pattern-inside: |
                   fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
@@ -31,26 +47,48 @@ rules:
               metavariable: $TYPE
               regex: ^(?!(Int|Long|Float|Double|Short|Byte|Char|UByte|UInt|ULong|UShort|Boolean))
     pattern-sinks:
-      - patterns:
-          - pattern-either:
-              - pattern: |
-                  ($DB: JdbcTemplate).$METHOD($SQL,...)
-              - patterns:
-                  - pattern-either:
-                      - pattern-inside: |
-                          $DB = JdbcTemplate(...)
-                          ...
-                      - pattern-inside: |
-                          class $CL(...) {
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: |
+                      ($DB: JdbcTemplate).$METHOD($SQL,...)
+                  - patterns:
+                      - pattern-either:
+                          - pattern-inside: |
+                              $DB = JdbcTemplate(...)
                               ...
-                              val $DB = JdbcTemplate(...)
-                              ...
-                          }
-                  - pattern: $DB.$METHOD($SQL, ...)
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: (?i)^(batchUpdate|execute|query|queryForList|queryForMap|queryForObject|queryForRowSet|queryForStream|update)$
-          - focus-metavariable: $SQL
+                          - pattern-inside: |
+                              class $CL(...) {
+                                  ...
+                                  val $DB = JdbcTemplate(...)
+                                  ...
+                              }
+                      - pattern: $DB.$METHOD($SQL, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (?i)^(batchUpdate|execute|query|queryForList|queryForMap|queryForObject|queryForRowSet|queryForStream|update)$
+              - focus-metavariable: $SQL
+          - patterns:
+              - pattern-either:
+                  - pattern: >
+                      ($CN: sql.Connection).prepareStatement($SQL,
+                      ...)
+                  - patterns:
+                      - pattern-either:
+                          - patterns:
+                              - pattern-inside: |
+                                  $STMT = $DB.createStatement(...)
+                                  ...
+                              - pattern: $STMT.$EXEC($SQL, ...)
+                          - pattern: |
+                              ($STMT: Statement).$EXEC($SQL, ...)
+                      - metavariable-regex:
+                          metavariable: $EXEC
+                          regex: ^execute
+              - focus-metavariable: $SQL
+          - patterns:
+              - pattern: $CN.prepareStatement($SQL, ...)
+              - focus-metavariable: $SQL
     pattern-sanitizers:
       - patterns:
           - pattern: $X.$METHOD(...)
