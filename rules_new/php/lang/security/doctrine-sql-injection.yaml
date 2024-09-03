@@ -7,6 +7,9 @@ rules:
   mode: taint
   pattern-sinks:
   - patterns:
+    - pattern-inside: |
+        use Doctrine\DBAL\Connection;
+        ...
     - focus-metavariable: $SOURCE
     - pattern-either:
       - pattern-inside: $CONNECTION::prepare($SOURCE, ...)

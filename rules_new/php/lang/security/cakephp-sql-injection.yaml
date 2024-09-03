@@ -19,7 +19,7 @@ rules:
       - pattern: |
                 $CONNECTION = Cake\Datasource\ConnectionManager::get($NAME);
                 ...
-                $CONNECTION->$METHOD($SOURCE);
+                $CONNECTION->$METHOD($SOURCE, ...);
   - patterns:
     - focus-metavariable: $SOURCE
     - pattern-either:
