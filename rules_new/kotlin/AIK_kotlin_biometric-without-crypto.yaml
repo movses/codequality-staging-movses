@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_kotlin_biometric-without-crypto
+    message: "Using biometric authentication without a cryptographic solution is security-sensitive"
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          $PROMPT = BiometricPrompt(...)
+          ...
+      - pattern: $PROMPT.authenticate(...)
+      - pattern-not: $PROMPT.authenticate(..., BiometricPrompt.CryptoObject(...))
