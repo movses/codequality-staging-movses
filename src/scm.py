@@ -118,6 +118,7 @@ CONTAINS_BLACK_LIST = [
     "__tests__",
     "/unittests/",
     "database_migrations/",
+    "scripts/migration/",
     "/fixtures/",
     "/UnitTests/",
     "index.rst.txt",
