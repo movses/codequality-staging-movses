@@ -37,6 +37,15 @@ function vuln3( id) {
     var test = "test" + id;
     let con = null;
 
+     // ruleid: AIK_node_sqli_injection
+    con.execute('SELECT * from '+ test);
+}
+
+function vuln3b( id) {
+
+    var test = "test" + id;
+    let con = null;
+
      // ok: AIK_node_sqli_injection
     con.execute('SELECT * from '+ format(test));
 }
