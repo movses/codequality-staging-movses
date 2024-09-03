@@ -1,0 +1,11 @@
+rules:
+  - id: AIK_kotlin_webview-debug
+    message: "Delivering code in production with debug features activated is security-sensitive."
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          import android.webkit.WebView
+          ...
+      - pattern: WebView.setWebContentsDebuggingEnabled(true)

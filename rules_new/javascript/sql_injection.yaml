@@ -72,6 +72,26 @@ rules:
     pattern-sanitizers:
       - patterns:
           - pattern: parseInt(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $PGFORMAT = require('pg-format')
+                  ...
+              - pattern-inside: |
+                  import $PGFORMAT from 'pg-format'
+                  ...
+              - pattern-inside: |
+                  import { ..., $PGFORMAT, ... } from 'pg-format'
+                  ...
+              - pattern-inside: |
+                  import * as $PGFORMAT from 'pg-format'
+                  ...
+              - pattern-inside: |
+                  import $PGFORMAT, { ... } from 'pg-format'
+                  ...
+          - pattern: $PGFORMAT(...)
+
+
     message: Possible SQL injection
     languages:
       - javascript
