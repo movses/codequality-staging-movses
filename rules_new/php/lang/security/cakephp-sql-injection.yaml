@@ -1,0 +1,50 @@
+rules:
+- id: AIK_cakephp-sql-injection
+  message: "The application uses CakePHP's native database functions with potential user input."
+  languages:
+    - php
+  options:
+    taint_assume_safe_numbers: true
+    symbolic_propagation: true
+    taint_assume_safe_booleans: true
+  severity: ERROR
+  mode: taint
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - metavariable-regex:
+        metavariable: $METHOD
+        regex: (?i)(execute|query)$
+    - pattern-either:
+      - pattern: |
+                $CONNECTION = Cake\Datasource\ConnectionManager::get($NAME);
+                ...
+                $CONNECTION->$METHOD($SOURCE);
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+      - pattern-inside: |
+                App::uses('Model', 'Model');
+                ...
+      - pattern-inside: |
+                class $MODEL extends AppModel {
+                  ...
+                }
+    - pattern-either:
+      - pattern: $this->query($SOURCE)
+      - pattern: $this->execute($SOURCE, ...)
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_SERVER
+      - pattern: $_FILES[...]['name']
+      - pattern: $_FILES[...]['full_path']
+      - pattern: $_FILES[...]['type']
+      - pattern: $_COOKIE
+      - pattern: $_REQUEST
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+      - pattern: function $FUNC(..., $SOURCE, ...) { ... }     
