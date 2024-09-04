@@ -1,0 +1,11 @@
+rules:
+  - id: AIK_kotlin_android-external-storage
+    message: "Accessing Android external storage is security-sensitive"
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          import android.content.Context
+          ...
+      - pattern: $CONTEXT.getExternalFilesDir(...)
