@@ -39,5 +39,8 @@ class MyIntentReceiver {
         context.registerReceiver(receiver, filter, broadcastPermission, scheduler)
         // ok: AIK_kotlin_receive-intents
         context.registerReceiver(receiver, filter, broadcastPermission, scheduler, flags)
+
+        // ok: AIK_kotlin_receive-intents
+        LocalBroadcastManager.getInstance(this).registerReceiver(receiver, filter)
     }
 }
