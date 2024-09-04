@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.UserHandle
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 
 public class MyIntentBroadcast {
     fun broadcast(intent: Intent,
@@ -56,6 +57,8 @@ public class MyIntentBroadcast2 {
 
         // ok: AIK_kotlin_broadcast-intents
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
+        // ok: AIK_kotlin_broadcast-intents
+        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
 
         intent.setPackage("package")
         // ok: AIK_kotlin_broadcast-intents
