@@ -18,3 +18,9 @@ rules:
           - pattern: $CONTEXT.sendBroadcastAsUser($INTENT, $USER, null)
           - pattern: $CONTEXT.sendOrderedBroadcast($INTENT, null)
           - pattern: $CONTEXT.sendOrderedBroadcastAsUser($INTENT, $USER, null, ...)
+      - pattern-not-inside: |
+          $INTENT.setPackage(...)
+          ...
+      - pattern-not-inside: |
+          $INTENT.package = ...
+          ...

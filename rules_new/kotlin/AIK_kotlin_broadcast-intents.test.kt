@@ -53,5 +53,9 @@ public class MyIntentBroadcast2 {
         // ok: AIK_kotlin_broadcast-intents
         context.sendOrderedBroadcastAsUser(intent, user,broadcastPermission, resultReceiver,
             scheduler, initialCode, initialData, initialExtras)
+
+        intent.setPackage("package")
+        // ok: AIK_kotlin_broadcast-intents
+        context.sendBroadcast(intent)
     }
 }
