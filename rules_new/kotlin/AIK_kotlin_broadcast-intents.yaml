@@ -24,3 +24,9 @@ rules:
       - pattern-not-inside: |
           $INTENT.package = ...
           ...
+      - pattern-not: LocalBroadcastManager. ... .sendBroadcast($INTENT)
+      - pattern-not: LocalBroadcastManager. ... .sendBroadcastAsUser($INTENT, $USER)
+      - pattern-not: LocalBroadcastManager. ... .sendBroadcast($INTENT, null)
+      - pattern-not: LocalBroadcastManager. ... .sendBroadcastAsUser($INTENT, $USER, null)
+      - pattern-not: LocalBroadcastManager. ... .sendOrderedBroadcast($INTENT, null)
+      - pattern-not: LocalBroadcastManager. ... .sendOrderedBroadcastAsUser($INTENT, $USER, null, ...)
