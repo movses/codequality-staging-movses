@@ -11,3 +11,21 @@ rules:
       - pattern-either:
         - pattern: WebView.webContentsDebuggingEnabled = true
         - pattern: WebView.setWebContentsDebuggingEnabled(true)
+      - pattern-not-inside: |
+          if ($ANY.DEBUG) { ... }
+      - pattern-not-inside: |
+          if ($ANY == "debug") { ... }
+      - pattern-not-inside: |
+          if ($ANY == "DEBUG") { ... }
+      - pattern-not-inside: |
+          if ("debug" == $ANY) { ... }
+      - pattern-not-inside: |
+          if ("DEBUG" == $ANY) { ... }
+      - pattern-not-inside: |
+          if ($ANY.equals("debug")) { ... }
+      - pattern-not-inside: |
+          if ($ANY.equals("DEBUG")) { ... }
+      - pattern-not-inside: |
+          if ("debug".equals($ANY)) { ... }
+      - pattern-not-inside: |
+          if ("DEBUG".equals($ANY)) { ... }
