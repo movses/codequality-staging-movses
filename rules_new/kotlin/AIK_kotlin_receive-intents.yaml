@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_kotlin_receive-intents
+    message: "Receiving intents is security-sensitive"
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          import android.content.Context
+          ...
+      - pattern-inside: |
+          import android.content.BroadcastReceiver
+          ...
+      - pattern-either:
+          - pattern: $CONTEXT.registerReceiver($RECEIVER, $FILTER)
+          - pattern: $CONTEXT.registerReceiver($RECEIVER, $FILTER, $FLAGS)
+          - pattern: $CONTEXT.registerReceiver($RECEIVER, $FILTER, null, $SCHEDULER)
+          - pattern: $CONTEXT.registerReceiver($RECEIVER, $FILTER, null, $SCHEDULER, $FLAGS)
