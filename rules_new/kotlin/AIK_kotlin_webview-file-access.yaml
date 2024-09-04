@@ -11,3 +11,7 @@ rules:
       - pattern-either:
           - pattern: $WEBVIEW.getSettings().setAllowContentAccess(true)
           - pattern: $WEBVIEW.getSettings().setAllowFileAccess(true)
+          - pattern: $WEBVIEW.allowContentAccess = true
+          - pattern: $WEBVIEW.allowFileAccess = true
+          - pattern: allowContentAccess = true
+          - pattern: allowFileAccess = true
