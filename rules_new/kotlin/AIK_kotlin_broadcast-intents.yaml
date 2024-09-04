@@ -1,0 +1,20 @@
+rules:
+  - id: AIK_kotlin_broadcast-intents
+    message: "Broadcasting intents is security-sensitive"
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          import android.content.Context
+          ...
+      - pattern-inside: |
+          import android.content.Intent
+          ...
+      - pattern-either:
+          - pattern: $CONTEXT.sendBroadcast($INTENT)
+          - pattern: $CONTEXT.sendBroadcastAsUser($INTENT, $USER)
+          - pattern: $CONTEXT.sendBroadcast($INTENT, null)
+          - pattern: $CONTEXT.sendBroadcastAsUser($INTENT, $USER, null)
+          - pattern: $CONTEXT.sendOrderedBroadcast($INTENT, null)
+          - pattern: $CONTEXT.sendOrderedBroadcastAsUser($INTENT, $USER, null, ...)
