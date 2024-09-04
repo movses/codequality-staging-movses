@@ -10,18 +10,18 @@ webView.getSettings().setAllowFileAccess(false)
 // ok: AIK_kotlin_webview-file-access
 webView.getSettings().setAllowContentAccess(false)
 // ruleid: AIK_kotlin_webview-file-access
-webView.settings.setAllowFileAccess = true
+webView.settings.allowFileAccess = true
 // ruleid: AIK_kotlin_webview-file-access
-webView.settings.setAllowContentAccess = true
+webView.settings.allowContentAccess = true
 // ok: AIK_kotlin_webview-file-access
-webView.settings.setAllowFileAccess = false
+webView.settings.allowFileAccess = false
 // ok: AIK_kotlin_webview-file-access
-webView.settings.setAllowContentAccess = false
+webView.settings.allowContentAccess = false
 // ruleid: AIK_kotlin_webview-file-access
-setAllowFileAccess = true
+allowFileAccess = true
 // ruleid: AIK_kotlin_webview-file-access
-setAllowContentAccess = true
+allowContentAccess = true
 // ok: AIK_kotlin_webview-file-access
-setAllowFileAccess = false
+allowFileAccess = false
 // ok: AIK_kotlin_webview-file-access
-setAllowContentAccess = false
+allowContentAccess = false
