@@ -6,8 +6,6 @@ class AccessExternalFiles {
         // ruleid: AIK_kotlin_android-external-storage
         context.getExternalFilesDir(null)
         // ruleid: AIK_kotlin_android-external-storage
-        context.getExternalFilesDir = null
-        // ruleid: AIK_kotlin_android-external-storage
-        getExternalFilesDir = null
+        context.externalFilesDir
     }
 }
