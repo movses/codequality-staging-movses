@@ -8,4 +8,7 @@ rules:
       - pattern-inside: |
           import android.webkit.WebView
           ...
-      - pattern: $WEBVIEW.getSettings().setJavaScriptEnabled(true)
+      - pattern-either:
+          - pattern: $WEBVIEW.getSettings().setJavaScriptEnabled(true)
+          - pattern: javaScriptEnabled = true
+          - pattern: $WEBVIEW.javaScriptEnabled = true
