@@ -8,4 +8,6 @@ rules:
       - pattern-inside: |
           import android.webkit.WebView
           ...
-      - pattern: WebView.setWebContentsDebuggingEnabled(true)
+      - pattern-either:
+        - pattern: WebView.webContentsDebuggingEnabled = true
+        - pattern: WebView.setWebContentsDebuggingEnabled(true)
