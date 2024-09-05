@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_kotlin_webview-file-access
+    message: "Enabling universal access from the file:// scheme is unsafe. It allows origins in the file:// scheme to access content from any origin (including web origins)."
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          import android.webkit.WebView
+          ...
+      - pattern-either:
+          - pattern: $WEBVIEW.getSettings().setAllowUniversalAccessFromFileURLs(true)
+          - pattern: $WEBVIEW.setAllowUniversalAccessFromFileURLs(true)
+          - pattern: $WEBVIEW.setAllowUniversalAccessFromFileURLs = true
+          - pattern: setAllowUniversalAccessFromFileURLs = true
