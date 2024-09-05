@@ -4,8 +4,6 @@ GEM
   	# ruleid: AIK_ruby_BRAKE0116
     rails (5.1.0)
   	# ruleid: AIK_ruby_BRAKE0116
-    rails (5.1.0)
-  	# ruleid: AIK_ruby_BRAKE0116
     rails (5.1.0.2)
   	# ruleid: AIK_ruby_BRAKE0116
     rails (6.0.0)
@@ -18,40 +16,6 @@ GEM
   	# ok: AIK_ruby_BRAKE0116
     rails (5.2.5)
   	# ok: AIK_ruby_BRAKE0116
-    rails (5.2.8)
-  	# ok: AIK_ruby_BRAKE0116
-    rails (5.3.0)
-  	# ok: AIK_ruby_BRAKE0116
-    rails (5.3)
-  	# ok: AIK_ruby_BRAKE0116
     rails (6.4.0)
   	# ok: AIK_ruby_BRAKE0116
     rails (7.2.5)
-  	# ok: AIK_ruby_BRAKE0116
-    rails (7.6.5)
-  	# ok: AIK_ruby_BRAKE0116
-    rails (8.6.5)
-  	# ok: AIK_ruby_BRAKE0116
-    rails (8.0)
-	
-  	# ruleid: AIK_ruby_BRAKE0116
-	gem 'rails', '>= 5.0'
-
-
-  	# ruleid: AIK_ruby_BRAKE0116
-	rails (3.2.13)
-
-    # ruleid: AIK_ruby_BRAKE0116
-	rails (4.2.3)
-
-    # ruleid: AIK_ruby_BRAKE0116
-	rails (5.0.7.2)
-
-    # ruleid: AIK_ruby_BRAKE0116
-	rails (6.0.0)
-
-    # ruleid: AIK_ruby_BRAKE0116
-	rails (3.2.13)
-
-    # ruleid: AIK_ruby_BRAKE0116
-	rails (4.0.2)
