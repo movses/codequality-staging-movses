@@ -10,5 +10,6 @@ rules:
           ...
       - pattern-either:
           - pattern: $WEBVIEW.getSettings().setAllowUniversalAccessFromFileURLs(true)
+          - pattern: $WEBVIEW.setAllowUniversalAccessFromFileURLs(true)
           - pattern: $WEBVIEW.setAllowUniversalAccessFromFileURLs = true
           - pattern: setAllowUniversalAccessFromFileURLs = true
