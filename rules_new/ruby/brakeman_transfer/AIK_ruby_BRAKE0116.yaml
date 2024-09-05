@@ -11,7 +11,7 @@ rules:
     patterns:
       - pattern-either:
           - patterns:
-              - pattern: rails ($MAJOR.$MINOR.$PATCH ...)
+              - pattern: rails ...$MAJOR.$MINOR.$PATCH ...
               - metavariable-comparison:
                   comparison: $MAJOR < 6
                   metavariable: $MAJOR
@@ -22,7 +22,7 @@ rules:
                   comparison: $PATCH < 5
                   metavariable: $PATCH
           - patterns:
-              - pattern: rails ($MAJOR.$MINOR.$PATCH ...)
+              - pattern: rails ...$MAJOR.$MINOR.$PATCH ...
               - metavariable-comparison:
                   comparison: $MAJOR < 7 and $MAJOR > 5
                   metavariable: $MAJOR
@@ -32,3 +32,24 @@ rules:
               - metavariable-comparison:
                   comparison: $PATCH < 4
                   metavariable: $PATCH
+          - patterns:
+              - pattern: rails ...$MAJOR.$MINOR ...
+              - metavariable-comparison:
+                  comparison: $MAJOR < 4
+                  metavariable: $MAJOR
+          - patterns:
+              - pattern: rails ...$MAJOR.$MINOR ...
+              - metavariable-comparison:
+                  comparison: $MAJOR < 6
+                  metavariable: $MAJOR
+              - metavariable-comparison:
+                  comparison: $MINOR == 0
+                  metavariable: $MINOR
+          - patterns:
+              - pattern: rails ...$MAJOR.$MINOR ...
+              - metavariable-comparison:
+                  comparison: $MAJOR < 7 and $MAJOR > 5
+                  metavariable: $MAJOR
+              - metavariable-comparison:
+                  comparison: $MINOR == 0
+                  metavariable: $MINOR
