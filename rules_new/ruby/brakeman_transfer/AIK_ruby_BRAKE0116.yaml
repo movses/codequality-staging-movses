@@ -6,7 +6,8 @@ rules:
     severity: ERROR
     paths:
       include:
-        - "*.lock"
+        - "Gemfile"
+        - "Gemfile.lock"
     patterns:
       - pattern-either:
           - patterns:
