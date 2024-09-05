@@ -7,10 +7,10 @@ class MyWebViewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
     
 
-        // ruleid: AIK_kotlin_webview-file-access
+        // ruleid: AIK_kotlin_webview-file-access-universal
         webview.setAllowUniversalAccessFromFileURLs(true);
 
-        // ruleid: AIK_kotlin_webview-file-access
+        // ruleid: AIK_kotlin_webview-file-access-universal
         webview.getSettings().setAllowUniversalAccessFromFileURLs(true)
 
         // Enable JavaScript
@@ -20,7 +20,7 @@ class MyWebViewActivity : AppCompatActivity() {
         // Enable file access and universal access from file URLs
         webSettings.allowFileAccess = true
         webSettings.allowContentAccess = true
-        // ruleid: AIK_kotlin_webview-file-access
+        // ruleid: AIK_kotlin_webview-file-access-universal
         webSettings.setAllowUniversalAccessFromFileURLs = true  // This enables universal access
 
         // Optional settings
