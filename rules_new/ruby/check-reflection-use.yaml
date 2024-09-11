@@ -12,7 +12,7 @@ rules:
     pattern-sinks:
       - patterns:
         - metavariable-regex: 
-            regex: (i?)(send|__send__)$
+            regex: (?i)(send|__send__|public_send)$
             metavariable: $METHOD
         - focus-metavariable: $SOURCE
         - pattern-either: 
