@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_ruby_BRAKE0024
+  - id: AIK_ruby_BRAKE0013
     message: Remote Code Execution possible via eval()-type functions
     languages:
       - ruby
