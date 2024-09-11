@@ -104,8 +104,8 @@ module Aikido::Agent
 
       # Normalize objects with composite keys whose #id might be an Array.
       # ruleid: AIK_check-reflection-use
-      id = Array(model.public_send(data))&.join(":")
-      name = model.public_send(data) if name_attr && model.respond_to?(name_attr)
+      id = Array(model.public_send(params[:id]))&.join(":")
+      name = model.public_send(params[:name]) if name_attr && model.respond_to?(name_attr)
 
       attrs = {id: id, name: name}
     elsif data.respond_to?(:to_hash)
