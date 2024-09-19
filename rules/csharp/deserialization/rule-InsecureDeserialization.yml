@@ -12,6 +12,18 @@ rules:
   - pattern-not-inside: |
       new XmlSerializer(...);
       ...
+  - pattern-not-inside: |
+      using Newtonsoft.Json;
+      ...
+  - pattern-not-inside: |
+      using System.Runtime.Serialization.Json;
+      ...
+  - pattern-not-inside: |
+      using Newtonsoft.Json.Linq;
+      ...      
+  - pattern-not-inside: |
+      using System.Text.Json;
+      ... 
   - pattern-not: "$OBJ.Deserialize(\"...\")"
   - pattern-not: "$OBJ.UnsafeDeserialize(\"...\")"
   - pattern-not: "$OBJ.UnsafeDeserializeMethodResponse(\"...\")"
