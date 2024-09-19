@@ -6,6 +6,10 @@ rules:
 - id: "AIK_csharp/deserialization/rule-InsecureDeserialization"
   patterns:
   - pattern-not-inside: |
+      namespace IO.Swagger.Api{
+      ...
+      }
+  - pattern-not-inside: |
       new XmlSerializer(...);
       ...
   - pattern-not: "$OBJ.Deserialize(\"...\")"
