@@ -9,9 +9,11 @@ rules:
         - "*.dart"
     options: 
       generic_comment_style: c
-      generic_engine: aliengrep
+      # generic_engine: aliengrep
     patterns:
-      - pattern-inside: | 
-              import 'package:webview_flutter/webview_flutter.dart';
-              ...
+      # Since AndroidWebViewController's enableDebugging method is only accessed via a static method
+      # We comment this out (in favour of performance of the rule)
+      # - pattern-inside: | 
+      #        import 'package:webview_flutter_android/webview_flutter_android.dart';
+      #        ...
       - pattern: AndroidWebViewController.enableDebugging(true);

@@ -23,6 +23,7 @@ class WebViewExample extends StatefulWidget {
 
 class _WebViewExampleState extends State<WebViewExample> {
   late WebViewController _controller;
+  final HI = AndroidWebViewController.enableDebugging(true);
 
   @override
   void initState() {
