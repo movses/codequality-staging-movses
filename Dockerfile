@@ -18,9 +18,6 @@ RUN PYTHON=python2 amazon-linux-extras install ruby2.6
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# gosec
-RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /home/go/bin v2.20.0
-
 # brakeman 5.4.1
 RUN ruby -v
 RUN gem install brakeman -v 5.4.1
