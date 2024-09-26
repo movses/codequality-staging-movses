@@ -31,7 +31,6 @@ from sarif import (
     assert_valid_file_names,
     trim_snippets,
     BadFileError,
-    EMPTY_SARIF,
     sanitize_virtual_compile_file_paths
 )
 
