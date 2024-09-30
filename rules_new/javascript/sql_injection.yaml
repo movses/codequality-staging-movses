@@ -53,22 +53,13 @@ rules:
                   function $FUN(..., $INPUT, ...) {
                     ...
                   }
-              - pattern: ($INPUT)
+              - pattern: $INPUT
             - patterns:
               - pattern-inside: |
                   (..., $INPUT, ...) => {
                     ...
                   }
-              - pattern: ($INPUT)
-      - patterns:
-          - pattern-either:
-              - pattern: $X + $INPUT
-              - pattern: $X += $INPUT
-              - pattern: $X = ...+ $INPUT
-              - pattern: $X =  $INPUT +...
-              - pattern: $X= `...$INPUT...`
-        label: CONCAT
-        requires: INPUT
+              - pattern: $INPUT
     pattern-sanitizers:
       - patterns:
           - pattern: parseInt(...)
@@ -90,8 +81,6 @@ rules:
                   import $PGFORMAT, { ... } from 'pg-format'
                   ...
           - pattern: $PGFORMAT(...)
-
-
     message: Possible SQL injection
     languages:
       - javascript
@@ -100,6 +89,3 @@ rules:
         - "*.ts"
         - "*.tsx"
     severity: ERROR
-    metadata:
-      owasp-web: a1
-      cwe: cwe-89
