@@ -17,7 +17,7 @@ rules:
       - patterns:
           - pattern: $PARAM
           - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
-    patterns-sinks:
+    pattern-sinks:
       - pattern: |
           var $VAR = new File($FILENAME)
           …
