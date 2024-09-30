@@ -7,19 +7,11 @@ rules:
     paths:
       include:
         - "*.dart"
-    options: 
+    options:
       generic_comment_style: c
       generic_engine: aliengrep
-      taint_assume_safe_numbers: true
-      taint_assume_safe_booleans: true
-    mode: taint
-    pattern-sources:
-      - patterns:
-          - pattern: $PARAM
-          - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
-    pattern-sinks:
+    patterns:
       - pattern: |
-          var $VAR = new File($FILENAME)
-          …
-          $VAR.writeAsString($PARAM)
-      - focus-metavariable: $PARAM
+          File file = File(...);
+          ...
+          $VAR.writeAsString($PARAM);
