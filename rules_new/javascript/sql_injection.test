@@ -16,19 +16,19 @@ function get(res, req) {
 
 function vuln(id) {
     const query = `SELECT * from ${id}`;
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query(query);
 }
 
 function vuln2(id) {
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query(`SELECT * from ${id}`);
 }
 
 function ok1() {
     const id = 1;
     const query = `SELECT * from ${id}`;
-    // ok: AIK_sequelize_sql_injection
+    // ok: AIK_node_sqli_injection
     sequelize.query(query);
 }
 
@@ -37,7 +37,7 @@ function vuln3( id) {
     var test = "test" + id;
     let con = null;
 
-     // ruleid: AIK_sequelize_sql_injection
+     // ruleid: AIK_node_sqli_injection
     sequelize.query('SELECT * from '+ test);
 }
 
@@ -46,7 +46,7 @@ function vuln3b( id) {
     var test = "test" + id;
     let con = null;
 
-     // ok: AIK_sequelize_sql_injection
+     // ok: AIK_node_sqli_injection
     sequelize.query('SELECT * from '+ format(test));
 }
 
@@ -57,13 +57,13 @@ function vuln4_concat( id) {
     var test3 = id.toString().concat("test");
     var test4 = "test".concat(id.toString());
 
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query('SELECT * from ' + test);
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query('SELECT * from ' + test2);
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query('SELECT * from ' + test3);
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query('SELECT * from ' + test4);
 }
 
@@ -72,7 +72,7 @@ function vuln_good( id) {
     var test = "test" + parseInt(id);
     let con = null;
 
-    // ok: AIK_sequelize_sql_injection
+    // ok: AIK_node_sqli_injection
     sequelize.query('SELECT * from '+test);
 }
 
@@ -82,7 +82,7 @@ function vuln4( id) {
     test = "test" + "tests";
     let con = null;
 
-    // ok: AIK_sequelize_sql_injection
+    // ok: AIK_node_sqli_injection
     sequelize.query('SELECT * from '+test);
 }
 
@@ -90,7 +90,7 @@ function vuln5( id) {
 
     const query = `SELECT * FROM users WHERE username = '${id}'`;
 
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query(query);
 }
 
@@ -98,12 +98,12 @@ function vuln6( id) {
 
     var test = "test" + id;
 
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query('SELECT * from '+test);
 }
 
 function ok1(id) {
-    // ok: AIK_sequelize_sql_injection
+    // ok: AIK_node_sqli_injection
     sequelize.query("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
 }
 
@@ -111,12 +111,12 @@ function ok1(id) {
 function ok2() {
     const id = 2;
     const query = `SELECT * from ${id}`;
-    // ok: AIK_sequelize_sql_injection
+    // ok: AIK_node_sqli_injection
     sequelize.query(query);
 } 
 
 router.get('/example3/user/:id',  (req,res) => {
     let userId = req.params.id;
-    // ruleid: AIK_sequelize_sql_injection
+    // ruleid: AIK_node_sqli_injection
     sequelize.query("SELECT * FROM users WHERE id=" +userId);
 })

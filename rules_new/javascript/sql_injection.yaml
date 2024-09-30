@@ -2,44 +2,48 @@ rules:
   - id: AIK_node_sqli_injection
     mode: taint
     pattern-sinks:
-      - patterns:
-          - focus-metavariable: $SQLSTR
-          - pattern-either:
-              - pattern: $CONN.execute($SQLSTR, ...)
-              - pattern: $DB.query($SQLSTR, ...)
-              - pattern: $DB.fromRaw($SQLSTR, ...)
-              - pattern: $DB.whereRaw($SQLSTR, ...)
-              - pattern: $DB.raw($SQLSTR, ...)
-          - pattern-not: execute($SQLSTR, ...)
-          - pattern-not: query($SQLSTR, ...)
-          - pattern-not: fromRaw($SQLSTR, ...)
-          - pattern-not: whereRaw($SQLSTR, ...)
-          - pattern-not: raw($SQLSTR, ...)
-          - pattern-either:
-              - pattern-inside: |
-                  $MYSQL = require('$IMPORT')
-                  ...
-              - pattern-inside: |
-                  $MYSQL = require('$IMPORT').$FUNC(...)
-                  ...
-              - pattern-inside: |
-                  import $MYSQL from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import { ..., $MYSQL, ... } from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import $MYSQL,{ ... } from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import * as $MYSQL from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import { ..., $IMPORT, ... } from $MYSQL
-                  ...
-          - metavariable-regex:
-              metavariable: $IMPORT
-              regex: ^(.*(?i)mysql.*|mysql2|pg|knex|mssql|.*(?i)postgre.*)
+      - pattern-either:
+        - patterns:
+            - focus-metavariable: $SQLSTR
+            - pattern-either:
+                - pattern: $CONN.execute($SQLSTR, ...)
+                - pattern: $DB.query($SQLSTR, ...)
+                - pattern: $DB.fromRaw($SQLSTR, ...)
+                - pattern: $DB.whereRaw($SQLSTR, ...)
+                - pattern: $DB.raw($SQLSTR, ...)
+            - pattern-not: execute($SQLSTR, ...)
+            - pattern-not: query($SQLSTR, ...)
+            - pattern-not: fromRaw($SQLSTR, ...)
+            - pattern-not: whereRaw($SQLSTR, ...)
+            - pattern-not: raw($SQLSTR, ...)
+            - pattern-either:
+                - pattern-inside: |
+                    $MYSQL = require('$IMPORT')
+                    ...
+                - pattern-inside: |
+                    $MYSQL = require('$IMPORT').$FUNC(...)
+                    ...
+                - pattern-inside: |
+                    import $MYSQL from '$IMPORT'
+                    ...
+                - pattern-inside: |
+                    import { ..., $MYSQL, ... } from '$IMPORT'
+                    ...
+                - pattern-inside: |
+                    import $MYSQL,{ ... } from '$IMPORT'
+                    ...
+                - pattern-inside: |
+                    import * as $MYSQL from '$IMPORT'
+                    ...
+                - pattern-inside: |
+                    import { ..., $IMPORT, ... } from $MYSQL
+                    ...
+            - metavariable-regex:
+                metavariable: $IMPORT
+                regex: ^(.*(?i)mysql.*|mysql2|pg|knex|mssql|.*(?i)postgre.*)
+        - patterns:
+            - focus-metavariable: $SQLSTR
+            - pattern: sequelize.query($SQLSTR, ...)
     pattern-sources:
       - patterns:
           - pattern-either:
@@ -53,22 +57,13 @@ rules:
                   function $FUN(..., $INPUT, ...) {
                     ...
                   }
-              - pattern: ($INPUT)
+              - pattern: $INPUT
             - patterns:
               - pattern-inside: |
                   (..., $INPUT, ...) => {
                     ...
                   }
-              - pattern: ($INPUT)
-      - patterns:
-          - pattern-either:
-              - pattern: $X + $INPUT
-              - pattern: $X += $INPUT
-              - pattern: $X = ...+ $INPUT
-              - pattern: $X =  $INPUT +...
-              - pattern: $X= `...$INPUT...`
-        label: CONCAT
-        requires: INPUT
+              - pattern: $INPUT
     pattern-sanitizers:
       - patterns:
           - pattern: parseInt(...)
@@ -90,8 +85,6 @@ rules:
                   import $PGFORMAT, { ... } from 'pg-format'
                   ...
           - pattern: $PGFORMAT(...)
-
-
     message: Possible SQL injection
     languages:
       - javascript
@@ -100,6 +93,3 @@ rules:
         - "*.ts"
         - "*.tsx"
     severity: ERROR
-    metadata:
-      owasp-web: a1
-      cwe: cwe-89
