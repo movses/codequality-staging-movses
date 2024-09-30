@@ -12,6 +12,10 @@ rules:
       generic_engine: aliengrep
     patterns:
       - pattern: |
-          File file = File(...);
-          ...
-          $VAR.writeAsString($PARAM);
+          $FUNC(... $TYPE $PARAM ...) {
+            ...
+            File file = File(...);
+            ...
+            $VAR.writeAsString($PARAM);
+            ...
+          }
