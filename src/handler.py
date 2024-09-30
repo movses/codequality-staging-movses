@@ -92,7 +92,12 @@ def post_to_core(data, name, args):
         "X-SCAN-ID": args.get("scan_id"),
     }
 
-    params = args | {"source_path": name}
+    params = {
+        "source_path": name,
+        "scan_id": args.get("scan_id"),
+        "repo_id": args.get("repo_id"),
+    }
+
     url = CALLBACK_URL + "?" + urlencode(params)
 
     if name == "aikido-data":
