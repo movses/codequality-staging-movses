@@ -1,0 +1,25 @@
+rules:
+  - id: AIK_dart_write-as-string
+    message: "WriteAsString on File can be dangerous."
+    languages:
+      - generic
+    severity: ERROR
+    paths:
+      include:
+        - "*.dart"
+    options: 
+      generic_comment_style: c
+      generic_engine: aliengrep
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
+    patterns-sinks:
+      - pattern: |
+          var $VAR = new File($FILENAME)
+          …
+          $VAR.writeAsString($PARAM)
+      - focus-metavariable: $PARAM
