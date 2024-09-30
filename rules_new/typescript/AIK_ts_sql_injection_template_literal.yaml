@@ -10,11 +10,6 @@ rules:
               - pattern: $DB.fromRaw($SQLSTR, ...)
               - pattern: $DB.whereRaw($SQLSTR, ...)
               - pattern: $DB.raw($SQLSTR, ...)
-          - pattern-not: execute($SQLSTR, ...)
-          - pattern-not: query($SQLSTR, ...)
-          - pattern-not: fromRaw($SQLSTR, ...)
-          - pattern-not: whereRaw($SQLSTR, ...)
-          - pattern-not: raw($SQLSTR, ...)
           - pattern-either:
               - pattern-inside: |
                   $MYSQL = require('$IMPORT')
