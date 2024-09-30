@@ -39,7 +39,7 @@ rules:
                   ...
           - metavariable-regex:
               metavariable: $IMPORT
-              regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
+              regex: ^(.*(?i)mysql.*|mysql2|pg|knex|mssql|.*(?i)postgre.*)
     pattern-sources:
       - patterns:
           - pattern-either:

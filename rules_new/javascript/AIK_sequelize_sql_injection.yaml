@@ -1,0 +1,53 @@
+rules:
+  - id: AIK_sequelize_sql_injection
+    mode: taint
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $SQLSTR
+          - pattern: sequelize.query($SQLSTR, ...)
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - patterns:
+              - pattern-inside: function ... ($REQ, $RES) {...}
+              - pattern-either:
+                  - pattern: $REQ.$QUERY
+                  - pattern: $REQ.$BODY.$PARAM
+            - patterns:
+              - pattern-inside: |
+                  function $FUN(..., $INPUT, ...) {
+                    ...
+                  }
+              - pattern: $INPUT
+            - patterns:
+              - pattern-inside: |
+                  (..., $INPUT, ...) => {
+                    ...
+                  }
+              - pattern: $INPUT
+    pattern-sanitizers:
+      - patterns:
+          - pattern: parseInt(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $PGFORMAT = require('pg-format')
+                  ...
+              - pattern-inside: |
+                  import $PGFORMAT from 'pg-format'
+                  ...
+              - pattern-inside: |
+                  import { ..., $PGFORMAT, ... } from 'pg-format'
+                  ...
+              - pattern-inside: |
+                  import * as $PGFORMAT from 'pg-format'
+                  ...
+              - pattern-inside: |
+                  import $PGFORMAT, { ... } from 'pg-format'
+                  ...
+          - pattern: $PGFORMAT(...)
+    message: Possible SQL injection
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
