@@ -3,11 +3,11 @@ rules:
     mode: taint
     pattern-sinks:
       - pattern-either:
-        - patterns:
-            - focus-metavariable: $SQLSTR
-            - pattern-either:
-                - pattern: $CONN.execute($SQLSTR, ...)
-                - pattern: $DB.query($SQLSTR, ...)
+          - patterns:
+              - focus-metavariable: $SQLSTR
+              - pattern-either:
+                  - pattern: $CONN.execute($SQLSTR, ...)
+                  - pattern: $DB.query($SQLSTR, ...)
                 - pattern: $DB.fromRaw($SQLSTR, ...)
                 - pattern: $DB.whereRaw($SQLSTR, ...)
                 - pattern: $DB.raw($SQLSTR, ...)
@@ -19,31 +19,33 @@ rules:
             - pattern-either:
                 - pattern-inside: |
                     $MYSQL = require('$IMPORT')
-                    ...
-                - pattern-inside: |
-                    $MYSQL = require('$IMPORT').$FUNC(...)
-                    ...
-                - pattern-inside: |
-                    import $MYSQL from '$IMPORT'
-                    ...
-                - pattern-inside: |
-                    import { ..., $MYSQL, ... } from '$IMPORT'
-                    ...
-                - pattern-inside: |
-                    import $MYSQL,{ ... } from '$IMPORT'
-                    ...
-                - pattern-inside: |
-                    import * as $MYSQL from '$IMPORT'
-                    ...
-                - pattern-inside: |
-                    import { ..., $IMPORT, ... } from $MYSQL
-                    ...
-            - metavariable-regex:
-                metavariable: $IMPORT
-                regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
-        - patterns:
-            - focus-metavariable: $SQLSTR
-            - pattern: sequelize.query($SQLSTR, ...)
+                      ...
+                  - pattern-inside: |
+                      $MYSQL = require('$IMPORT').$FUNC(...)
+                      ...
+                  - pattern-inside: |
+                      import $MYSQL from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $MYSQL, ... } from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import $MYSQL,{ ... } from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import * as $MYSQL from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $IMPORT, ... } from $MYSQL
+                      ...
+              - metavariable-regex:
+                  metavariable: $IMPORT
+                  regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
+          - patterns:
+              - focus-metavariable: $SQLSTR
+              - pattern-either: 
+                - pattern: sequelize.query($SQLSTR, ...)
+                - pattern: $FOOBAR.sequelize.query($SQLSTR, ...)
     pattern-sources:
       - patterns:
           - pattern-either:
