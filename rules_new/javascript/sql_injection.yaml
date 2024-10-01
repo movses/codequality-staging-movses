@@ -3,20 +3,20 @@ rules:
     mode: taint
     pattern-sinks:
       - pattern-either:
-        - patterns:
-            - focus-metavariable: $SQLSTR
-            - pattern-either:
-                - pattern: $CONN.execute($SQLSTR, ...)
-                - pattern: $DB.query($SQLSTR, ...)
-                - pattern: $DB.fromRaw($SQLSTR, ...)
-                - pattern: $DB.whereRaw($SQLSTR, ...)
-                - pattern: $DB.raw($SQLSTR, ...)
-            - pattern-not: execute($SQLSTR, ...)
-            - pattern-not: query($SQLSTR, ...)
-            - pattern-not: fromRaw($SQLSTR, ...)
-            - pattern-not: whereRaw($SQLSTR, ...)
-            - pattern-not: raw($SQLSTR, ...)
-            - pattern-either:
+          - patterns:
+              - focus-metavariable: $SQLSTR
+              - pattern-either:
+                  - pattern: $CONN.execute($SQLSTR, ...)
+                  - pattern: $DB.query($SQLSTR, ...)
+                  - pattern: $DB.fromRaw($SQLSTR, ...)
+                  - pattern: $DB.whereRaw($SQLSTR, ...)
+                  - pattern: $DB.raw($SQLSTR, ...)
+              - pattern-not: execute($SQLSTR, ...)
+              - pattern-not: query($SQLSTR, ...)
+              - pattern-not: fromRaw($SQLSTR, ...)
+              - pattern-not: whereRaw($SQLSTR, ...)
+              - pattern-not: raw($SQLSTR, ...)
+              - pattern-either:
                 - pattern-inside: |
                     $MYSQL = require('$IMPORT')
                     ...
@@ -38,9 +38,9 @@ rules:
                 - pattern-inside: |
                     import { ..., $IMPORT, ... } from $MYSQL
                     ...
-            - metavariable-regex:
-                metavariable: $IMPORT
-                regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
+              - metavariable-regex:
+                  metavariable: $IMPORT
+                  regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
           - patterns:
               - focus-metavariable: $SQLSTR
               - pattern-either: 
