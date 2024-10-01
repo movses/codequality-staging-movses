@@ -14,8 +14,8 @@ rules:
       - pattern: |
           $FUNC(... $TYPE $PARAM ...) {
             ...
-            $FILE = File(...);
+            $FILE = File($PARAM);
             ...
-            $VAR.writeAsString($PARAM);
+            $VAR.writeAsString(...);
             ...
           }
