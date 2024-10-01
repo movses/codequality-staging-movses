@@ -1,3 +1,4 @@
+// Test file with sequelize sinks
 import express from 'express';
 import cors from 'cors';
 import format from 'pg-format';
