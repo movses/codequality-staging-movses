@@ -21,12 +21,6 @@ rules:
         'secure' => env('$NAME', $DEFAULT),
         ...
       ];
-  - pattern-not-inside: |
-      return [
-        ...,
-        'secure' => env('$NAME'),
-        ...
-      ];
   paths:
     include:
     - '*session.php'
