@@ -31,7 +31,8 @@ class BaseController < ActionController::Base
     pipeline(["safe", "bla", request.env[:output]])
     #ruleid: AIK_ruby_BRAKE0014
     exec([request.env[:output]])
-    #ok: AIK_ruby_BRAKE0014 //TODO this should be a hit but somehow Semgrep acts weird
+    #TODO this should be a hit but somehow Semgrep acts weird
+    #ok: AIK_ruby_BRAKE0014
     system("sh", "-c", params[:output])
     #ok: AIK_ruby_BRAKE0014
     exec("safe", "bla", params[:output])
@@ -98,8 +99,31 @@ class BaseController < ActionController::Base
       log_file,
     ]
 
+    command2 = [
+      "makesafe",
+      user_input,
+      "access",
+      "tcp",
+      "--service-token-id",
+      body["service_token_id"],
+      "--service-token-secret",
+      body["service_token_secret"],
+      "--hostname",
+      body["tunnel_hostname"],
+      "--url",
+      "tcp://localhost:#{local_port}",
+      "--destination",
+      destination(body),
+      "--loglevel",
+      "debug",
+      "--logfile",
+      log_file,
+    ]
+
     # ruleid: AIK_ruby_BRAKE0014
     @pid = Process.spawn(*command, out: $stdout, err: $stdout)
+    # ok: AIK_ruby_BRAKE0014
+    @pid = Process.spawn(*command2, out: $stdout, err: $stdout)
 
   end
   

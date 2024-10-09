@@ -103,6 +103,19 @@ rules:
           - pattern-either:
               - patterns:
                   - focus-metavariable: $SOURCE
+                  - pattern-either:
+                      - pattern-inside: |
+                          $VAR = [$ARG1, ..., $SOURCE, ...]
+                          ...
+                          Process.spawn(*$VAR, ...)
+                      - pattern: Process.spawn([$ARG1, ..., $SOURCE, ...])
+                  - pattern-not: Process.spawn([$SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = [$SOURCE, ...]
+                      ...
+                      Process.spawn(*$VAR, ...)
+              - patterns:
+                  - focus-metavariable: $SOURCE
                   - pattern: popen([..., $SOURCE, ...])
                   - pattern-not: popen(["bash", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
@@ -173,9 +186,9 @@ rules:
               - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern-either:
-                        - pattern: $METHOD($A1, $SOURCE)
-                        - pattern: $METHOD($SOURCE, $A2)
-                        - pattern: $METHOD($A1, $A2, ..., $SOURCE, ...)
+                      - pattern: $METHOD($A1, $SOURCE)
+                      - pattern: $METHOD($SOURCE, $A2)
+                      - pattern: $METHOD($A1, $A2, ..., $SOURCE, ...)
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: ^(exec|system)$
