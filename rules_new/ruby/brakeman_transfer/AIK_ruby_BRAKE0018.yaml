@@ -41,18 +41,20 @@ rules:
                   params.slice(...)
                   ...
               - patterns:
-                - pattern: |
-                    $REDIRECT_TO [...]
-                - metavariable-regex:
-                    metavariable: $REDIRECT_TO
-                    regex: ^redirect_(to|back|back_or_to)$
+                  - pattern: |
+                      $REDIRECT_TO [...]
+                  - metavariable-regex:
+                      metavariable: $REDIRECT_TO
+                      regex: ^redirect_(to|back|back_or_to)$
+              - patterns:
+                  - pattern: |
+                      redirect_back ...
+                  - pattern-not: |
+                      redirect_back fallback_location: ...
               - patterns:
                   - pattern: |
                       $MODEL. ... .$M(...)
                       ...
-                  - metavariable-regex:
-                      metavariable: $MODEL
-                      regex: "[A-Z]\\w+"
                   - metavariable-regex:
                       metavariable: $M
                       regex: (all|create|find|find_by|find_by_sql|first|last|new|from|group|having|joins|lock|order|reorder|select|where|take)

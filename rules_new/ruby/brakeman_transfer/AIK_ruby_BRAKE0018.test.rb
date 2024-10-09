@@ -67,6 +67,11 @@ class UsersController < ApplicationController
     redirect_back fallback_location: params[:x]
   end
 
+  def redirect_back_without_fallback
+    # ok: AIK_ruby_BRAKE0018
+    redirect_back params[:x]
+  end
+
   def redirect_back_or_to_with_fallback
     # ruleid: AIK_ruby_BRAKE0018
     redirect_back_or_to params[:x]
