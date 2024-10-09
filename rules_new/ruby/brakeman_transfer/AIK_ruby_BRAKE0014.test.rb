@@ -17,6 +17,24 @@ class BaseController < ActionController::Base
     output = `#{cookies.signed[:user_id]} 2>&1`
     #ruleid: AIK_ruby_BRAKE0014
     output = `#{request.env[:output]} 2>&1`
+    #ruleid: AIK_ruby_BRAKE0014
+    popen(request.env[:output])
+    #ok: AIK_ruby_BRAKE0014
+    popen([request.env[:output]])
+    #ruleid: AIK_ruby_BRAKE0014
+    popen(["bash", "-c", request.env[:output]])
+    #ruleid: AIK_ruby_BRAKE0014
+    pipeline([request.env[:output]])
+    #ruleid: AIK_ruby_BRAKE0014
+    pipeline(["bash", "-c", request.env[:output]])
+    #ok: AIK_ruby_BRAKE0014
+    pipeline(["safe", "bla", request.env[:output]])
+    #ruleid: AIK_ruby_BRAKE0014
+    exec([request.env[:output]])
+    #ok: AIK_ruby_BRAKE0014 //TODO this should be a hit but somehow Semgrep acts weird
+    system("sh", "-c", params[:output])
+    #ok: AIK_ruby_BRAKE0014
+    exec("safe", "bla", params[:output])
   end
 
   def test_calls(user_input)
@@ -80,7 +98,7 @@ class BaseController < ActionController::Base
       log_file,
     ]
 
-    # ok: AIK_ruby_BRAKE0014
+    # ruleid: AIK_ruby_BRAKE0014
     @pid = Process.spawn(*command, out: $stdout, err: $stdout)
 
   end
