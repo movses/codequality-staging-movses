@@ -32,7 +32,7 @@ rules:
                         IO\.popen|
                         Open3\.capture2|Open3\.capture2e|Open3\.capture3|Open3\.pipeline|
                         Open3\.pipeline_r|Open3\.pipeline_rw|Open3\.pipeline_start|Open3\.pipeline_w|
-                        Kernel\.exec|Kernel\.spawn|Kernel\.system|Kernel\.syscall|Kernel\open
+                        Kernel\.exec|Kernel\.spawn|Kernel\.system|Kernel\.syscall|Kernel\.open|
                         POSIX::Spawn::spawn|POSIX::Spawn::system|POSIX::Spawn::popen|POSIX::Spawn\.spawn|
                         POSIX::Spawn\.system|POSIX::Spawn\.popen|
                         Process::spawn|Process::exec|Process\.spawn|Process\.exec)$
