@@ -57,7 +57,8 @@ rules:
                       ...
                   - metavariable-regex:
                       metavariable: $M
-                      regex: (all|create|find|find_by|find_by_sql|first|last|new|from|group|having|joins|lock|order|reorder|select|where|take)
+                      regex: (all|create|find|find_by|find_by_sql|first|last|new|from|group|having|
+                        joins|lock|(re)?order|select|where|take|sole|find_sole_by)
               - patterns:
                   - pattern: |
                       params.$UNSAFE_HASH.merge(...,:only_path => true,...)
