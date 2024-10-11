@@ -107,13 +107,16 @@ rules:
                       - pattern-inside: |
                           $VAR = [$ARG1, ..., $SOURCE, ...]
                           ...
-                          Process.spawn(*$VAR, ...)
-                      - pattern: Process.spawn([$ARG1, ..., $SOURCE, ...])
-                  - pattern-not: Process.spawn([$SOURCE, ...])
+                          $METHOD(*$VAR, ...)
+                      - pattern: $METHOD([$ARG1, ..., $SOURCE, ...])
+                  - pattern-not: $METHOD([$SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = [$SOURCE, ...]
                       ...
-                      Process.spawn(*$VAR, ...)
+                      $METHOD(*$VAR, ...)
+                  - metavariable-regex:
+                      regex: (i?)(Process.spawn|Open3.capture2|Open3.capture2e|Open3.capture3)$
+                      metavariable: $METHOD
               - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern: popen([..., $SOURCE, ...])
