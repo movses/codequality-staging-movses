@@ -119,37 +119,40 @@ rules:
                       metavariable: $METHOD
               - patterns:
                   - focus-metavariable: $SOURCE
-                  - pattern: popen([..., $SOURCE, ...])
-                  - pattern-not: popen(["bash", "-c", ..., $SOURCE, ...])
+                  - pattern: $METHOD([..., $SOURCE, ...])
+                  - pattern-not: $METHOD(["bash", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = ["bash", "-c", ..., $SOURCE, ...]
                       ...
-                      popen(*$VAR, ...)
-                  - pattern-not: popen(["sh", "-c", ..., $SOURCE, ...])
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["sh", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = ["sh", "-c", ..., $SOURCE, ...]
                       ...
-                      popen(*$VAR, ...)
-                  - pattern-not: popen(["ksh", "-c", ..., $SOURCE, ...])
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["ksh", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = ["ksh", "-c", ..., $SOURCE, ...]
                       ...
-                      popen(*$VAR, ...)
-                  - pattern-not: popen(["csh", "-c", ..., $SOURCE, ...])
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["csh", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = ["csh", "-c", ..., $SOURCE, ...]
                       ...
-                      popen(*$VAR, ...)
-                  - pattern-not: popen(["tcsh", "-c", ..., $SOURCE, ...])
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["tcsh", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = ["tcsh", "-c", ..., $SOURCE, ...]
                       ...
-                      popen(*$VAR, ...)
-                  - pattern-not: popen(["zsh", "-c", ..., $SOURCE, ...])
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["zsh", "-c", ..., $SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = ["zsh", "-c", ..., $SOURCE, ...]
                       ...
-                      popen(*$VAR, ...)
+                      $METHOD(*$VAR, ...)
+                  - metavariable-regex:
+                        regex: (i?)(Process.spawn|popen)$
+                        metavariable: $METHOD
               - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern: $PIPELINE([$A1, $A2, ..., $SOURCE, ...])
