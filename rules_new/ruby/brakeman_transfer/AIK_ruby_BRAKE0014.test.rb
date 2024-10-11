@@ -19,6 +19,10 @@ class BaseController < ActionController::Base
     output = `#{request.env[:output]} 2>&1`
     #ruleid: AIK_ruby_BRAKE0014
     popen(request.env[:output])
+    #ruleid: AIK_ruby_BRAKE0014
+    open(request.env[:output])
+    #ruleid: AIK_ruby_BRAKE0014
+    Kernel.open(request.env[:output])
     #ok: AIK_ruby_BRAKE0014
     popen([request.env[:output]])
     #ruleid: AIK_ruby_BRAKE0014
@@ -75,9 +79,23 @@ class BaseController < ActionController::Base
     # ok: AIK_ruby_BRAKE0014
     system("identify -format '%wx%h' #{Shellwords.shelljoin(user_input)}")
 
+    # ok: AIK_ruby_BRAKE0014
+    open("identify -format '%wx%h' #{user_input.shellescape}")
+
+    # ok: AIK_ruby_BRAKE0014
+    open("identify -format '%wx%h' #{user_input.shelljoin}")
+    # ok: AIK_ruby_BRAKE0014
+    open("identify -format '%wx%h' #{Shellwords.escape(user_input)}")
+    # ok: AIK_ruby_BRAKE0014
+    open("identify -format '%wx%h' #{Shellwords.join(user_input)}")
+    # ok: AIK_ruby_BRAKE0014
+    open("identify -format '%wx%h' #{Shellwords.shellescape(user_input)}")
+    # ok: AIK_ruby_BRAKE0014
+    open("identify -format '%wx%h' #{Shellwords.shelljoin(user_input)}")
+
     shellwords_escape = Shellwords.escape(user_input)
     # ok: AIK_ruby_BRAKE0014
-    system("identify -format '%wx%h' #{shellwords_escape}")
+    open("identify -format '%wx%h' #{shellwords_escape}")
 
     command = [
       user_input,
