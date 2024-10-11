@@ -11,5 +11,5 @@ rules:
     patterns:
       - pattern: "uses: $ACTION"
       - metavariable-regex:
-          metavariable: $ACTION
+          metavariable: $ACTION #github actions ignoren en moet hash zijn, geen tag of branch
           regex: ^((?!((\.\/.*)|(.*@.*)|(.*:\/\/.*))).*)|(.*@(main|master|dev|develop|development|staging|.*\/.*))$
