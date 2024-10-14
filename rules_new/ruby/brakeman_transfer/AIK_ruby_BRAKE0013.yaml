@@ -8,7 +8,11 @@ rules:
     pattern-sources:
       - pattern-either:
           - patterns:
+              - focus-metavariable: $SOURCE
               - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
           - pattern-either:
               - pattern: params
               - pattern: request.env
