@@ -18,6 +18,7 @@ rules:
           - pattern-either:
               - pattern: params
               - pattern: request.env
+              - pattern: self
               - pattern: cookies
               - patterns:
                   - pattern: |
