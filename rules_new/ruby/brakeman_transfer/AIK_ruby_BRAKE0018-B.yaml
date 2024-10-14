@@ -4,8 +4,6 @@ rules:
     languages:
       - ruby
     severity: ERROR
-    options:
-      symbolic_propagation: true
     paths:
       include:
         - config/*.rb
