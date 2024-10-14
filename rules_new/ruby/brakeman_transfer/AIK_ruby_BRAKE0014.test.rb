@@ -41,6 +41,16 @@ class BaseController < ActionController::Base
     exec("safe", "bla", params[:output])
   end
 
+  def test_calls2 user_input
+    # ruleid: AIK_ruby_BRAKE0014
+    result = `foo #{user_input} bar`
+  end
+
+  def self.test_calls3 user_input
+    # ruleid: AIK_ruby_BRAKE0014
+    result = `foo #{user_input} bar`
+  end
+
   def test_calls(user_input)
     # ruleid: AIK_ruby_BRAKE0014
     result = `foo #{user_input} bar`
