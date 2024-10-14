@@ -35,8 +35,7 @@ class BaseController < ActionController::Base
     pipeline(["safe", "bla", request.env[:output]])
     #ruleid: AIK_ruby_BRAKE0014
     exec([request.env[:output]])
-    #TODO this should be a hit but somehow Semgrep acts weird
-    #ok: AIK_ruby_BRAKE0014
+    #ruleid: AIK_ruby_BRAKE0014
     system("sh", "-c", params[:output])
     #ok: AIK_ruby_BRAKE0014
     exec("safe", "bla", params[:output])

@@ -98,6 +98,21 @@ rules:
                   - pattern-not-inside: |
                       $VAL = "..."
                       ...
+              - patterns:
+                  - pattern: $SOURCE
+                  - pattern-not: $METHOD($A1, $SOURCE)
+                  - pattern-not: $METHOD($SOURCE, $A2)
+                  - pattern-not: $METHOD($A1, $A2, ..., $SOURCE, ...)
+                  - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(exec|system)$
+                  - pattern-either:
+                      - pattern: $METHOD("bash", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("sh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("ksh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("csh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("tcsh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("zsh", "-c", ..., $SOURCE, ...)
     pattern-sanitizers:
       - patterns:
           - pattern-either:
