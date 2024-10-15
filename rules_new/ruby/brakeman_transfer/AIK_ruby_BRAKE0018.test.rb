@@ -29,6 +29,16 @@ class BaseController < ActionController::Base
     redirect_to(params.bla.merge(:only_path => true, :display => nil))
   end
 
+  def wrong_redirect_only_path_param user_input
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to(user_input)
+  end
+
+  def self.wrong_redirect_only_path_param_self user_input
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to(user_input)
+  end
+
   def redirect_only_path_with_unsafe_hash
     # ok: AIK_ruby_BRAKE0018
     redirect_to(params.to_unsafe_hash.merge(:only_path => true, :display => nil))
