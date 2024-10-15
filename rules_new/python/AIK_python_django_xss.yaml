@@ -1,0 +1,23 @@
+rules:
+  - id: AIK_python_django_xss
+    message: "Potentially unsanitized input flows into Django's HttpResponse(...), leading to cross-site scripting"
+    severity: ERROR
+    languages:
+      - python
+    options:
+      taint_assume_safe_functions: true
+    mode: taint
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+          - pattern: template.render(...) # by default safely rendered in template
+          - pattern: $DJANGO.from_string(...).render(...) # alias for above
+          - pattern: django.utils.html.escape(...)
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: request
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern: return HttpResponse($PARAM)

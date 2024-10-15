@@ -2,39 +2,45 @@ rules:
   - id: AIK_ts_sql_injection_template_literal
     mode: taint
     pattern-sinks:
-      - patterns:
-          - focus-metavariable: $SQLSTR
-          - pattern-either:
-              - pattern: $CONN.execute($SQLSTR, ...)
-              - pattern: $DB.query($SQLSTR, ...)
-              - pattern: $DB.fromRaw($SQLSTR, ...)
-              - pattern: $DB.whereRaw($SQLSTR, ...)
-              - pattern: $DB.raw($SQLSTR, ...)
-          - pattern-either:
-              - pattern-inside: |
-                  $MYSQL = require('$IMPORT')
-                  ...
-              - pattern-inside: |
-                  $MYSQL = require('$IMPORT').$FUNC(...)
-                  ...
-              - pattern-inside: |
-                  import $MYSQL from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import { ..., $MYSQL, ... } from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import $MYSQL,{ ... } from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import * as $MYSQL from '$IMPORT'
-                  ...
-              - pattern-inside: |
-                  import { ..., $IMPORT, ... } from $MYSQL
-                  ...
-          - metavariable-regex:
-              metavariable: $IMPORT
-              regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $SQLSTR
+              - pattern-either:
+                  - pattern: $CONN.execute($SQLSTR, ...)
+                  - pattern: $DB.query($SQLSTR, ...)
+                  - pattern: $DB.fromRaw($SQLSTR, ...)
+                  - pattern: $DB.whereRaw($SQLSTR, ...)
+                  - pattern: $DB.raw($SQLSTR, ...)
+              - pattern-either:
+                  - pattern-inside: |
+                      $MYSQL = require('$IMPORT')
+                      ...
+                  - pattern-inside: |
+                      $MYSQL = require('$IMPORT').$FUNC(...)
+                      ...
+                  - pattern-inside: |
+                      import $MYSQL from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $MYSQL, ... } from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import $MYSQL,{ ... } from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import * as $MYSQL from '$IMPORT'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $IMPORT, ... } from $MYSQL
+                      ...
+              - metavariable-regex:
+                  metavariable: $IMPORT
+                  regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
+          - patterns:
+              - focus-metavariable: $SQLSTR
+              - pattern-either: 
+                - pattern: sequelize.query($SQLSTR, ...)
+                - pattern: $FOOBAR.sequelize.query($SQLSTR, ...)
     pattern-sources:
       - patterns:
           - pattern-either:
@@ -48,22 +54,13 @@ rules:
                   function $FUN(..., $INPUT, ...) {
                     ...
                   }
-              - pattern: ($INPUT)
+              - pattern: $INPUT
             - patterns:
               - pattern-inside: |
                   (..., $INPUT, ...) => {
                     ...
                   }
-              - pattern: ($INPUT)
-      - patterns:
-          - pattern-either:
-              - pattern: $X + $INPUT
-              - pattern: $X += $INPUT
-              - pattern: $X = ...+ $INPUT
-              - pattern: $X =  $INPUT +...
-              - pattern: $X= `...$INPUT...`
-        label: CONCAT
-        requires: INPUT
+              - pattern: $INPUT
     pattern-sanitizers:
       - patterns:
           - pattern: parseInt(...)

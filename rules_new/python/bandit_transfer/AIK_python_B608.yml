@@ -29,9 +29,20 @@ rules:
               - pattern: |
                   with $DB.cursor(...) as $CURSOR:
                       ...
-              - pattern-inside: |
-                  def $FUNC(..., $CURSOR, ...):
-                      ...
+          - pattern: $CURSOR.execute($SOURCE, ...)
+          - pattern-not: $CURSOR.execute(... , { $SOURCE })
+          - pattern-not: $CURSOR.execute(... , ( $SOURCE ,))
+          - pattern-not: $CURSOR.execute(..., [$SOURCE])
+          - pattern-not-regex: .*#\s?nosec\s*
+          - pattern-not-regex: .*#\s?nosec\s* |
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern-inside: |
+              def $FUNC(..., $CURSOR, ...):
+                  ...
+          - metavariable-regex:
+              metavariable: $CURSOR
+              regex: (?i)(.*cursor.*|.*cs.*|.*cr.*|.*client.*|.*clickhouse.*|.*salesforce.*|.*session.*|.*cur.*|.*sql.*|.*crsr.*|.*conn.*|.*db.*|.*engine.*)
           - pattern: $CURSOR.execute($SOURCE, ...)
           - pattern-not: $CURSOR.execute(... , { $SOURCE })
           - pattern-not: $CURSOR.execute(... , ( $SOURCE ,))
