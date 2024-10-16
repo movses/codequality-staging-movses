@@ -19,3 +19,19 @@ class BaseController < ActionController::Base
   end
 
 end
+
+module Accounting::Concerns
+  module Relation
+    def self.included(klass)
+      klass.send :include, InstanceMethods
+
+      # ok: AIK_ruby_BRAKE0013
+      klass.class_eval do
+        scope :active, ->{ where(active: true) }
+        scope :without_omitted_functions, -> { without_function_types(:invoice_receipt, :inventory_for_vat, :refund_cash_register_tax_relief, :car_purchase_from_eu) }
+        scope :without_omitted, -> { no_liquidation_inventory.no_cost_or_asset.without_omitted_functions }
+        scope :with_values, ->{ joins(:values) }
+      end
+    end
+  end
+end
