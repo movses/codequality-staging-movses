@@ -142,17 +142,6 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def run_brakeman(args, working_dir, valid_files):
-    raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
-    print()
-    sarif = prepare_results(
-        raw_results,
-        valid_files,
-        filters=[lambda sarif: fill_snippets(working_dir, sarif)],
-    )
-    post_to_core(sarif, "brakeman", args)
-
-
 def run_semgrep(args, working_dir, valid_files):
     raw_results = run(
         [
@@ -395,7 +384,6 @@ def start_scanns(event):
 
             LOG.info("running default scanners")
 
-            run_brakeman(event, working_dir, valid_files)
             run_checkov(event, working_dir, valid_files)
             run_semgrep_custom(event, working_dir, valid_files)
             # run_njsscan(event, working_dir, valid_files) - deprecrated
