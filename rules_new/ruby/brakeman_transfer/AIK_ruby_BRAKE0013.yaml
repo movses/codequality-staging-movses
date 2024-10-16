@@ -36,9 +36,14 @@ rules:
               - pattern: $SOURCE.$METHOD
               - pattern: $SOURCE.$METHOD.$OTHER(...)
     pattern-sanitizers:
-      - pattern-either:
-          - pattern: $OBJ.$METHOD(..., $SOURCE, ...) do ... end
-          - pattern: $METHOD(..., $SOURCE, ...) do ... end
-          - pattern: $OBJ.$METHOD.$OTHER($SOURCE, ...) do ... end
-          - pattern: $SOURCE.$METHOD do ... end
-          - pattern: $SOURCE.$METHOD.$OTHER(...) do ... end
+      - patterns:
+          - metavariable-regex:
+              regex: (i?)((module_|class_|instance_)?eval)$
+              metavariable: $METHOD
+          - pattern: $SOURCE
+          - pattern-either:
+              - pattern: $OBJ.$METHOD(..., $SOURCE, ...) do ... end
+              - pattern: $METHOD(..., $SOURCE, ...) do ... end
+              - pattern: $OBJ.$METHOD.$OTHER($SOURCE, ...) do ... end
+              - pattern: $SOURCE.$METHOD do ... end
+              - pattern: $SOURCE.$METHOD.$OTHER(...) do ... end
