@@ -8,10 +8,10 @@ rules:
     pattern-sources:
       - pattern-either:
           - patterns:
-              - focus-metavariable: $SOURCE
+              - pattern: $SOURCE
               - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
           - patterns:
-              - focus-metavariable: $SOURCE
+              - pattern: $SOURCE
               - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
           - pattern-either:
               - pattern: params
@@ -37,8 +37,9 @@ rules:
                   params.merge! :only_path => true
                   ...
               - patterns:
+                - pattern: $SOURCE
                 - pattern: |
-                    $REDIRECT_TO params[...],..., allow_other_host: false,...
+                    $REDIRECT_TO $SOURCE,..., allow_other_host: false,...
                     ...
                 - metavariable-regex:
                     metavariable: $REDIRECT_TO
@@ -58,9 +59,7 @@ rules:
                   - pattern-not: |
                       redirect_back fallback_location: ...
               - patterns:
-                  - pattern: |
-                      $MODEL. ... .$M(...)
-                      ...
+                  - pattern: $MODEL. ... .$M(...)
                   - metavariable-regex:
                       metavariable: $M
                       regex: (all|create|find|find_by|find_by_sql|first|last|new|from|group|having|

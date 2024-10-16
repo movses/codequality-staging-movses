@@ -15,5 +15,10 @@ module OpenFarm
       # ok: AIK_ruby_BRAKE0018-B
       redirect_back_or_to params[:x], allow_other_host: false
     end
+
+    def self.wrong_redirect_only_path_param_self user_input
+      # ruleid: AIK_ruby_BRAKE0018-B
+      redirect_to user_input, allow_other_host: true
+    end
   end
 end
