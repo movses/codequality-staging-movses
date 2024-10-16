@@ -43,12 +43,12 @@ jobs:
       contents: write
     steps:
       # ruleid: AIK_yaml_github-workflow-action-commit-hash
-      - uses: actions/checkout@c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241  # v3
+      - uses: author/checkout@c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241  # v3
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       # ok: AIK_yaml_github-workflow-action-commit-hash
-      - uses: actions/checkout@3b07d8230fba4dd4ae88968f21ac8727f9ba16c3  # v3
+      - uses: author/checkout@3b07d8230fba4dd4ae88968f21ac8727f9ba16c3  # v3
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -58,15 +58,15 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       # ruleid: AIK_yaml_github-workflow-action-commit-hash
-      - uses: actions/setup-node
+      - uses: author/setup-node
         with:
           node-version: 18
       # ruleid: AIK_yaml_github-workflow-action-commit-hash
-      - uses: actions/setup-node@main
+      - uses: author/setup-node@main
         with:
           node-version: 18
       # ruleid: AIK_yaml_github-workflow-action-commit-hash
-      - uses: actions/setup-node@feature/test
+      - uses: author/setup-node@feature/test
         with:
           node-version: 18
       # ruleid: AIK_yaml_github-workflow-action-commit-hash
@@ -149,7 +149,7 @@ jobs:
           Move-Item -Path ".\aikido-local-scanner.zip" -Destination ".."
       - name: Upload Release Asset
         # ruleid: AIK_yaml_github-workflow-action-commit-hash
-        uses: actions/upload-release-asset@v1
+        uses: author/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
