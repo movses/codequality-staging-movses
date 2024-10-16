@@ -8,10 +8,10 @@ rules:
     pattern-sources:
         - pattern-either:
           - patterns:
-              - focus-metavariable: $SOURCE
+              - pattern: $SOURCE
               - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
           - patterns:
-              - focus-metavariable: $SOURCE
+              - pattern: $SOURCE
               - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
           - pattern-either:
               - pattern: params
@@ -20,8 +20,9 @@ rules:
               - pattern: url_for(params[...],...,:only_path => false,...)
     pattern-sinks:
       - patterns:
+          - focus-metavariable: $SOURCE
           - pattern: |
-              $REDIRECT_TO params[...],..., allow_other_host: true,...
+              $REDIRECT_TO $SOURCE,..., allow_other_host: true,...
               ...
           - metavariable-regex:
               metavariable: $REDIRECT_TO
