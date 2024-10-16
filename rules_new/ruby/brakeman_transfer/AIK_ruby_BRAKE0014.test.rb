@@ -51,6 +51,14 @@ class BaseController < ActionController::Base
     result = `foo #{user_input} bar`
   end
 
+  def opts(data) = Array(data).join(" ") # process options
+
+  def test_calls4(user_input)
+    opts = [user_input, "-c"] # local var
+    # ruleid: AIK_ruby_BRAKE0014
+    system("ls #{opts opts}")
+  end
+
   def test_calls(user_input)
     # ruleid: AIK_ruby_BRAKE0014
     result = `foo #{user_input} bar`
