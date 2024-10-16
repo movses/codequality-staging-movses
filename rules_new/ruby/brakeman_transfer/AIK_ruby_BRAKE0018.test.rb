@@ -7,8 +7,10 @@ class BaseController < ActionController::Base
 
   def test_redirect2
     params[:action] = :index
-    # #ok: AIK_ruby_BRAKE0018
-    # redirect_to "https://www.google/#{params}"
+    #ok: AIK_ruby_BRAKE0018
+    redirect_to "https://www.google/#{params}"
+    #ok: AIK_ruby_BRAKE0018
+    redirect_to "https://www.google/" + params
     #ruleid: AIK_ruby_BRAKE0018
     redirect_to params[:redirect_uri] || workplace_start_path(success: true, org_install: true)
   end
