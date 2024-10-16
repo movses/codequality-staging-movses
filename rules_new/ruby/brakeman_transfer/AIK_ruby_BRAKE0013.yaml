@@ -8,10 +8,10 @@ rules:
     pattern-sources:
       - pattern-either:
           - patterns:
-              - focus-metavariable: $SOURCE
+              - pattern: $SOURCE
               - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
           - patterns:
-              - focus-metavariable: $SOURCE
+              - pattern: $SOURCE
               - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
           - pattern-either:
               - pattern: params
@@ -28,7 +28,7 @@ rules:
           - metavariable-regex:
               regex: (i?)((module_|class_|instance_)?eval)$
               metavariable: $METHOD
-          - focus-metavariable: $SOURCE
+          - pattern: $SOURCE
           - pattern-either:
               - pattern: $OBJ.$METHOD(..., $SOURCE, ...)
               - pattern: $METHOD(..., $SOURCE, ...)
