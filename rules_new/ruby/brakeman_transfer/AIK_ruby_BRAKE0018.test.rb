@@ -5,6 +5,14 @@ class BaseController < ActionController::Base
     redirect_to params
   end
 
+  def test_redirect2
+    params[:action] = :index
+    # #ok: AIK_ruby_BRAKE0018
+    # redirect_to "https://www.google/#{params}"
+    #ruleid: AIK_ruby_BRAKE0018
+    redirect_to params[:redirect_uri] || workplace_start_path(success: true, org_install: true)
+  end
+
   def redirect_to_strong_params
     # ruleid: AIK_ruby_BRAKE0018
     redirect_to params.permit(:domain) # should warn
