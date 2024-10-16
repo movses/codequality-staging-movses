@@ -25,7 +25,6 @@ from config import (
 )
 from sarif import (
     enlarge_snippets,
-    fill_snippets,
     clean_rules,
     clean_up_rule_id,
     assert_valid_file_names,
