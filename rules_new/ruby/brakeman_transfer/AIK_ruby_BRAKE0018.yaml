@@ -44,6 +44,42 @@ rules:
                 - metavariable-regex:
                     metavariable: $REDIRECT_TO
                     regex: ^redirect_(to|back|back_or_to)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_to "$TEST#{$SOURCE}",...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_to "$TEST" + $SOURCE,...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back "$TEST#{$SOURCE}",...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back "$TEST" + $SOURCE,...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back_or_to "$TEST#{$SOURCE}",...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back_or_to "$TEST" + $SOURCE,...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
               - pattern: |
                   params.slice(...)
                   ...

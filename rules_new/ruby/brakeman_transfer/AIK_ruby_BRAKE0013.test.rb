@@ -19,3 +19,19 @@ class BaseController < ActionController::Base
   end
 
 end
+
+module Blabla::Concerns
+  module Something
+    def self.included(klass)
+      klass.send :include, InstanceMethods
+
+      # ok: AIK_ruby_BRAKE0013
+      klass.class_eval do
+        scope :active, ->{ where(active: true) }
+        scope :without_omitted_functions, -> { without_function_types(:invoice_receipt) }
+        scope :without_omitted, -> { no_liquidation_inventory.omitted_functions }
+        scope :with_values, ->{ joins(:values) }
+      end
+    end
+  end
+end
