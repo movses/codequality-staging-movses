@@ -1,0 +1,19 @@
+module OpenFarm
+  class Application
+
+    def redirect_back_or_to_with_fallback
+      # ok: AIK_ruby_BRAKE0018-B
+      redirect_back_or_to params[:x]
+    end
+
+    def redirect_back_or_to_with_fallback_disallow_host
+      # ruleid: AIK_ruby_BRAKE0018-B
+      redirect_back_or_to params[:x], allow_other_host: true
+    end
+
+    def redirect_back_or_to_with_fallback_disallow_host2
+      # ok: AIK_ruby_BRAKE0018-B
+      redirect_back_or_to params[:x], allow_other_host: false
+    end
+  end
+end
