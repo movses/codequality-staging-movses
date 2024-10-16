@@ -1,0 +1,159 @@
+on: workflow_dispatch
+
+name: Internal - Build Aikido selfscanner binary
+
+jobs:
+  github-release:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: write
+    steps:
+      - name: Create Release
+        id: create_release
+        # ok: AIK_yaml_github-workflow-action-commit-hash
+        uses: ./create-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: int-${{ github.sha }}
+          release_name: Internal release ${{ github.sha }}
+          draft: false
+          prerelease: false
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+      version: v${{ github.sha }}
+  build-release-artifacts:
+    strategy:
+      matrix:
+        include:
+          - os: macos-13-xlarge
+            name: darwin
+            suffix: 'ARM64'
+          - os: ubuntu-latest
+            name: linux
+            suffix: 'X86_64'
+          - os: windows-2019
+            name: windows
+            suffix: 'X86_64'
+    needs: [github-release]
+    if: needs.github-release.outputs.upload_url != ''
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      # ruleid: AIK_yaml_github-workflow-action-commit-hash
+      - uses: author/checkout@c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241c3241  # v3
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: author/checkout@3b07d8230fba4dd4ae88968f21ac8727f9ba16c3  # v3
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: ./actions/checkout  # v3
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ruleid: AIK_yaml_github-workflow-action-commit-hash
+      - uses: author/setup-node
+        with:
+          node-version: 18
+      # ruleid: AIK_yaml_github-workflow-action-commit-hash
+      - uses: author/setup-node@main
+        with:
+          node-version: 18
+      # ruleid: AIK_yaml_github-workflow-action-commit-hash
+      - uses: author/setup-node@feature/test
+        with:
+          node-version: 18
+      # ruleid: AIK_yaml_github-workflow-action-commit-hash
+      - uses: docker://alpine:3.8
+        with:
+          node-version: 18
+      - name: Install node project dependencies
+        run: npm install
+      - name: Install pkg
+        run: npm install -g @aikidosec/pkg
+      - name: Mac - unzip checkov
+        if: matrix.os == 'macos-13-xlarge'
+        run: unzip bin/darwin_arm64/checkov.zip -d bin
+      - name: Mac - unzip syft
+        if: matrix.os == 'macos-13-xlarge'
+        run: unzip bin/darwin_arm64/syft.zip -d bin
+      - name: Mac - unzip semgrep
+        if: matrix.os == 'macos-13-xlarge'
+        run: unzip bin/darwin_arm64/semgrep.zip -d bin
+      - name: Mac - unzip trivy
+        if: matrix.os == 'macos-13-xlarge'
+        run: unzip bin/darwin_arm64/trivy.zip -d bin
+      - name: Mac - unzip gitleaks
+        if: matrix.os == 'macos-13-xlarge'
+        run: unzip bin/darwin_arm64/gitleaks.zip -d bin
+      - name: Linux - unzip checkov
+        if: matrix.os == 'ubuntu-latest'
+        run: unzip bin/linux_x86-64/checkov.zip -d bin
+      - name: Linux - unzip syft
+        if: matrix.os == 'ubuntu-latest'
+        run: unzip bin/linux_x86-64/syft.zip -d bin
+      - name: Linux - unzip semgrep
+        if: matrix.os == 'ubuntu-latest'
+        run: unzip bin/linux_x86-64/semgrep.zip -d bin
+      - name: Linux - unzip trivy
+        if: matrix.os == 'ubuntu-latest'
+        run: unzip bin/linux_x86-64/trivy.zip -d bin
+      - name: Linux - unzip gitleaks
+        if: matrix.os == 'ubuntu-latest'
+        run: unzip bin/linux_x86-64/gitleaks.zip -d bin
+      - name: Windows - unzip syft
+        if: matrix.os == 'windows-2019'
+        run: unzip bin/windows_x86-64/syft.zip -d bin
+      - name: Windows - unzip trivy
+        if: matrix.os == 'windows-2019'
+        run: unzip bin/windows_x86-64/trivy.zip -d bin
+      - name: Windows - unzip gitleaks
+        if: matrix.os == 'windows-2019'
+        run: unzip bin/windows_x86-64/gitleaks.zip -d bin
+      - name: Windows - Cleanup bin folder
+        if: matrix.os == 'windows-2019'
+        run: |
+          rmdir /s /q bin\darwin_arm64
+          rmdir /s /q bin\linux_x86-64
+          rmdir /s /q bin\windows_x86-64
+        shell: cmd
+      - name: Cleanup bin folder
+        if: matrix.os != 'windows-2019'
+        run: |
+          rm -rf bin/darwin_arm64
+          rm -rf bin/linux_x86-64
+          rm -rf bin/windows_x86-64
+      - name: Linux - Build binary from node project
+        if: matrix.os == 'ubuntu-latest'
+        run: pkg -C Gzip -t node18-linux-x64 package.json
+      - name: Mac - Build binary from node project
+        if: matrix.os == 'macos-13-xlarge'
+        run: pkg -C Gzip -t node18-macos-arm64 --debug package.json
+      - name: Windows - Build binary from node project
+        if: matrix.os == 'windows-2019'
+        run: pkg -C Gzip -t node18-win-x64 package.json
+      - name: Zip artifact
+        if: matrix.os != 'windows-2019'
+        run: zip -j aikido-local-scanner.zip dist/aikido-local-scanner
+      - name: Zip artifact for Windows
+        if: matrix.os == 'windows-2019'
+        run: |
+          Set-Location -Path "dist"
+          Compress-Archive "aikido-local-scanner.exe" "aikido-local-scanner.zip"
+          Move-Item -Path ".\aikido-local-scanner.zip" -Destination ".."
+      - name: Upload Release Asset
+        # ruleid: AIK_yaml_github-workflow-action-commit-hash
+        uses: author/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.github-release.outputs.upload_url }}
+          asset_path: aikido-local-scanner.zip
+          asset_name: aikido-local-scanner_internal-release_${{ matrix.name }}_${{ matrix.suffix }}.zip
+          asset_content_type: application/zip
