@@ -12,4 +12,4 @@ rules:
       - pattern: "uses: $ACTION"
       - metavariable-regex:
           metavariable: $ACTION
-          regex: ^(?!\.?((\/?actions)|aws-actions|docker|azure|microsoft|AikidoSec|github\/codeql-action)?\/.*)(?!.*@[0-9a-f]{40}(?![0-9a-f])).*$
+          regex: ^(?!\.?((\/?actions)|aws-actions|docker|azure|microsoft|AikidoSec|github\/codeql-action|.*\/\.github)?\/.*)(?!.*@[0-9a-f]{40}(?![0-9a-f])).*$

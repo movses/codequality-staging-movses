@@ -78,6 +78,11 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: CloudFueled/shared-workflows/.github/workflows/deploy-bicep.yml@main
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
       - uses: docker/build-push-action
         with:
           fetch-depth: 0
