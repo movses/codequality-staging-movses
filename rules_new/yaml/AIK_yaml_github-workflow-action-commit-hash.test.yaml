@@ -57,6 +57,31 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: azure/login
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: microsoft/setup-msbuild
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: AikidoSec/github-actions-workflow
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: docker/build-push-action
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: aws-actions/configure-aws-credentials
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
       # ruleid: AIK_yaml_github-workflow-action-commit-hash
       - uses: author/setup-node
         with:
