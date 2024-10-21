@@ -18,7 +18,7 @@ function handleXmlUpload({ file }, res, next) {
                 res.status(410);
                 next(new Error('B2B customer complaints via file upload have been deprecated for security reasons: ' + utils.trunc(xmlString, 400) + ' (' + file.originalname + ')'));
             }
-            catch (err) { // TODO: Remove any
+            catch (err) {
                 if (utils.contains(err.message, 'Script execution timed out')) {
                     if (challengeUtils.notSolved(datacache_1.challenges.xxeDosChallenge)) {
                         challengeUtils.solve(datacache_1.challenges.xxeDosChallenge);
