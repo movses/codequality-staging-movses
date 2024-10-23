@@ -31,5 +31,5 @@ rules:
         - '*.pug'
     pattern-either:
       - pattern-regex: \w.*(!=)[^=].*
-      - pattern-regex: !{ .*? }
+      - pattern-regex: '!{ .*? }'
     severity: ERROR
