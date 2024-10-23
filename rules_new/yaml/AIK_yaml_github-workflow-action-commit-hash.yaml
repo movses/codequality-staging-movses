@@ -5,9 +5,10 @@ rules:
     message: |
       It is best practice to include the commit hash, when using 3rd party actions in your github workflow
     severity: "WARNING"
-    include:
-      - .github/workflows/*.yaml
-      - .github/workflows/*.yml
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
     patterns:
       - pattern: "uses: $ACTION"
       - metavariable-regex:
