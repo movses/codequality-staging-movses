@@ -90,13 +90,17 @@ CONTAINS_BLACK_LIST = [
     "/lib/pdf.js",
     "jquery.js",
     "jquery-3.5.1.js",
+	"jquery.dataTables.mjs",
+	"fontawesome.js",
     "hogan_3.0.1.js",
     "angular-locale",
     "underscore.js",
     "underscore-1.13.1.js",
     "bootstrap.bundle.js",
+	"bootstrap.esm.js",
     "bootstrap4.bundle.js",
     "bootstrap.js",
+	"knockout.debug.js",
     "bootstrap4.js",
     "bootstrap-colorpicker/serve.js",
     "fullcalendar.js",
@@ -105,6 +109,7 @@ CONTAINS_BLACK_LIST = [
     "moment/locale",
     "MicrosoftAjax.js",
     "/MicrosoftAjax.debug.js",
+	"MicrosoftMvcAjax.debug.js",
     "MicrosoftAjaxSerialization.js",
     ".spec.js",
     ".spec.ts",
@@ -176,6 +181,14 @@ def non_binary_or_big(zip_info):
     """Weed out compiled jquery files."""
     if "jquery." in zip_info.filename and ".js" in zip_info.filename:
         return False
+		
+    """Weed out compiled mootools files."""
+    if "mootools-core-" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+
+    """Weed out compiled mootools files."""
+    if "modernizr-" in zip_info.filename and ".js" in zip_info.filename:
+        return False
 
     """Weed out compiled jquery files."""
     if "jquery_" in zip_info.filename and ".js" in zip_info.filename:
@@ -187,6 +200,14 @@ def non_binary_or_big(zip_info):
 
     """Weed out compiled tinymce files."""
     if "tinymce/" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+		
+	"""Weed out compiled tinymce files."""
+    if "/tiny_mce_" in zip_info.filename and ".js" in zip_info.filename:
+        return False
+		
+	"""Weed out compiled tinymce files."""
+    if "/tinymce_" in zip_info.filename and ".js" in zip_info.filename:
         return False
 
     # Weed out specific migrations files that can number in the 100s
