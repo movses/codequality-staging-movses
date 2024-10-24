@@ -206,7 +206,7 @@ def non_binary_or_big(zip_info):
     if "/tiny_mce_" in zip_info.filename and ".js" in zip_info.filename:
         return False
 		
-	"""Weed out compiled tinymce files."""
+    """Weed out compiled tinymce files."""
     if "/tinymce_" in zip_info.filename and ".js" in zip_info.filename:
         return False
 
