@@ -116,6 +116,9 @@ CONTAINS_BLACK_LIST = [
     "_ide_helper.php", """ huge file just intended for IDE autocomplete """
     "_spec.rb",
     ".test.ts",
+    "gulpfile.js", """ local compilation tasks """
+    "gulpfile.ts", """ local compilation tasks """
+    "gulpfile.mjs", """ local compilation tasks """
     ".test.php",
     "_test.php",
     "/tests/",
