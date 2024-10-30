@@ -576,6 +576,35 @@ public class CustomerViewModel : ViewModelBase
 
 }
 
+
+public class CustomerViewModel : ViewModelBase
+    {
+
+        public Customers[] LoadCustomers(string connStr, String dirty_bit )
+        {
+            var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
+            var customers = new List<Customers>();
+            try
+            {
+                using (var conn = new SqlConnection(connectionstringbuilder.ConnectionString))
+                {
+                    conn.Open();
+                    // ruleid: AIK_csharp_SQLInjection
+                    var cmd = new SqlCommand(
+                        dirty_bit, conn);
+                    // ok: AIK_csharp_SQLInjection
+                    using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
+                    {
+
+                    }
+                }
+            }
+
+            return customers.ToArray();
+        }
+
+}
+
 public class HomeController
 {
     public IActionResult Test5(string inputVal)
