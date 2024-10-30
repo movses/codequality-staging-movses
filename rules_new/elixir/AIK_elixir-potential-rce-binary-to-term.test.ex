@@ -6,14 +6,14 @@ defmodule Paginator.Cursor do
   def decode(encoded_cursor) do
     encoded_cursor
     |> Base.url_decode64!()
-    // id: AIK_elixir-potential-rce-binary-to-term
+    // ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term([:safe])
   end
 
-  def encode(values) when is_map(values) do
+  def decodeFix(values) when is_map(values) do
     values
-    // id: AIK_elixir-potential-rce-binary-to-term
-    |> :erlang.term_to_binary()
+    // ok: AIK_elixir-potential-rce-binary-to-term
+    |> Plug.Crypto.non_executable_binary_to_term([:safe])
     |> Base.url_encode64()
   end
 end
