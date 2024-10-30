@@ -10,8 +10,9 @@ defmodule Paginator.Cursor do
     |> :erlang.binary_to_term([:safe])
   end
 
-  def decodeFixed(values) when is_map(values) do
-    values
+  def decodeFixed(encoded_cursor) do
+    encoded_cursor
+    |> Base.url_decode64!()
     // ok: AIK_elixir-potential-rce-binary-to-term
     |> Plug.Crypto.non_executable_binary_to_term([:safe])
   end
