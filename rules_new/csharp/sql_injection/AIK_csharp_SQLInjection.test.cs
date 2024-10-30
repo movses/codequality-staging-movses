@@ -488,6 +488,38 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return conn.Query<bool>("SELECT Value FROM AppSettings WHERE Name = 'inputVal';").FirstOrDefault();
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var cmd = new SqlCommand(
+            "SELECT [inputVal],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
+            conn);
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var eventIdNotLocked = beContext.Database.SqlQuery<int>(
+            "SELECT TOP 200 id from backend.EVENT WITH (READPAST) WHERE Status = 6 AND type in (" +
+            $"{(int)inputVal}, " +
+            $"{(int)inputVal}" +
+            ")  ORDER BY id ").ToArray();
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        DefaultFunctionNr = clientContext.Database.SqlQuery<int>($@"
+           SELECT [{nameof(inputVal)}] FROM [{nameof(FUNCTIE)}] WHERE LOWER([{nameof(FUNCTIE.OMSCHRIJVING)}]) = 'medewerker'"
+        ).FirstOrDefault();
+    }
+
 }
 
 public class HomeController
