@@ -25,6 +25,7 @@ rules:
     pattern-sinks:
       - pattern-either:
           - patterns:
+              - pattern: $ARG
               - metavariable-regex:
                   metavariable: $FUNC
                   regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSql(?:Raw)?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
