@@ -522,6 +522,60 @@ public class HomeCtrl : Controller
 
 }
 
+public class CustomerViewModel : ViewModelBase
+    {
+
+         private static void CreateStoreTables(SqlConnection conn)
+        {
+            bool tried = false;
+            RETRY:
+            try
+            {
+                // ok: AIK_csharp_SQLInjection
+                using (SqlCommand cmd = new SqlCommand("SELECT 1 FROM [INFORMATION_SCHEMA].[TABLES] WHERE [TABLE_NAME] = 'OIStorageType'", conn))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            throw new ApplicationException("'OIStorageType' table already present in database.  Migration skipped.");
+                        }
+                    }
+                }
+            }
+        }
+
+}
+
+public class CustomerViewModel : ViewModelBase
+    {
+
+        public Customers[] LoadCustomers(string connStr)
+        {
+            var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
+            var customers = new List<Customers>();
+            try
+            {
+                using (var conn = new SqlConnection(connectionstringbuilder.ConnectionString))
+                {
+                    conn.Open();
+                    // ok: AIK_csharp_SQLInjection
+                    var cmd = new SqlCommand(
+                        "SELECT [ID],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
+                        conn);
+                    // ok: AIK_csharp_SQLInjection
+                    using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
+                    {
+
+                    }
+                }
+            }
+
+            return customers.ToArray();
+        }
+
+}
+
 public class HomeController
 {
     public IActionResult Test5(string inputVal)

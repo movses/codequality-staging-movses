@@ -21,6 +21,7 @@ rules:
       - patterns:
           - pattern: $PARAM
           - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - pattern-not-inside: $TYPE $METHOD(SqlConnection $PARAM) { ... }
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -85,4 +86,6 @@ rules:
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
       - patterns:
-          - pattern: nameof(...)
+          - pattern-either:
+              - pattern: nameof(...)
+              - pattern: new SqlConnection(...)
