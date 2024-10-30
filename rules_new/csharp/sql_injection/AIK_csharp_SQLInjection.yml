@@ -90,3 +90,9 @@ rules:
           - pattern-either:
               - pattern: nameof(...)
               - pattern: new SqlConnection(...)
+              - pattern: new MySqlConnection(...)
+              - pattern: new OleDbConnection(...)
+              - pattern: new OdbcConnection(...)
+              - pattern: new NpgsqlConnection(...)
+              - pattern: new SqliteConnection(...)
+              - pattern: new OracleConnection(...)
