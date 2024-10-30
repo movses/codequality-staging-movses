@@ -1,0 +1,30 @@
+rules:
+  - id: AIK_elixir-potential-rce-eval-eex
+    message: "Potential Remote Code Execution (RCE) vulnerability: user input passed to code evaluation methods."
+    severity: INFO
+    languages:
+      - generic
+    metadata:
+      category: security
+    mode: search
+    patterns:
+      - pattern-either:
+        - patterns:
+              - pattern: :$EVALTYPE("...")
+              - pattern-regex: "(<>|{|#)"
+              - metavariable-regex:
+                  metavariable: $EVALTYPE
+                  regex: "(eval_string|eval_file)"
+        - patterns:
+              - pattern: :$EVALTYPE(...)
+              - pattern-not: :$EVALTYPE("...")
+              - pattern-not-regex: "(<>|{|#)" 
+              - metavariable-regex:
+                  metavariable: $EVALTYPE
+                  regex: "(eval_string|eval_file)"          
+    options:
+      generic_comment_style: "shell"
+      generic_engine: aliengrep
+    paths:
+      include:
+        - "*.ex"
