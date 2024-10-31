@@ -244,7 +244,7 @@ def non_binary_or_big(zip_info):
         
     # Excluding default folder for Elixir(HEX) Packages
     if "deps/" in zip_info.filename and ".ex" in zip_info.filename:
-            return False
+        return False
 
     # avoid scanning dependencies in bower_components (bower.io) folder
     if "bower_components/" in zip_info.filename and ".js" in zip_info.filename:
