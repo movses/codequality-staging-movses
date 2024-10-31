@@ -241,6 +241,10 @@ def non_binary_or_big(zip_info):
         # python3.XX should also be present in the path
         if "python" in zip_info.filename:
             return False
+        
+    # Excluding default folder for Elixir(HEX) Packages
+    if "deps/" in zip_info.filename and ".ex" in zip_info.filename:
+            return False
 
     # avoid scanning dependencies in bower_components (bower.io) folder
     if "bower_components/" in zip_info.filename and ".js" in zip_info.filename:
