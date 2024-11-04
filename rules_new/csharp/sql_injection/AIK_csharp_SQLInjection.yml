@@ -84,3 +84,5 @@ rules:
               - pattern: var $X = (double) ...;
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
+      - patterns:
+          - pattern: nameof(...)
