@@ -21,9 +21,11 @@ rules:
       - patterns:
           - pattern: $PARAM
           - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - pattern-not-inside: $TYPE $METHOD(SqlConnection $PARAM) { ... }
     pattern-sinks:
       - pattern-either:
           - patterns:
+              - pattern: $ARG
               - metavariable-regex:
                   metavariable: $FUNC
                   regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSql(?:Raw)?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
@@ -85,4 +87,12 @@ rules:
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
       - patterns:
-          - pattern: nameof(...)
+          - pattern-either:
+              - pattern: nameof(...)
+              - pattern: new SqlConnection(...)
+              - pattern: new MySqlConnection(...)
+              - pattern: new OleDbConnection(...)
+              - pattern: new OdbcConnection(...)
+              - pattern: new NpgsqlConnection(...)
+              - pattern: new SqliteConnection(...)
+              - pattern: new OracleConnection(...)
