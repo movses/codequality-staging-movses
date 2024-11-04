@@ -550,7 +550,7 @@ public class CustomerViewModel : ViewModelBase
 public class CustomerViewModel : ViewModelBase
     {
 
-        public Customers[] LoadCustomers(string connStr)
+        public Customers[] LoadCustomers(string connStr, string dirty_bit)
         {
             var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
             var customers = new List<Customers>();
@@ -563,6 +563,9 @@ public class CustomerViewModel : ViewModelBase
                     var cmd = new SqlCommand(
                         "SELECT [ID],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
                         conn);
+                    // ruleid: AIK_csharp_SQLInjection
+                    var cmd = new OleDbCommand(
+                        string.Format("SELECT * FROM [{0}]", dirty_bit),conn);
                     // ok: AIK_csharp_SQLInjection
                     using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
                     {
