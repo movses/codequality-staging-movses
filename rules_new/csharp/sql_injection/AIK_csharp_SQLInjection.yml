@@ -22,6 +22,12 @@ rules:
           - pattern: $PARAM
           - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
           - pattern-not-inside: $TYPE $METHOD(SqlConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(MySqlConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(OleDbConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(OdbcConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(NpgsqlConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(SqliteConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(OracleConnection $PARAM) { ... }
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -99,3 +105,5 @@ rules:
               - pattern: new SqliteConnection(...)
               - pattern: new OracleConnection(...)
               - pattern: new DateTime(...)
+      - patterns:
+          - pattern-inside: using PromotedListings.DataAccess.DynamoDb; ...
