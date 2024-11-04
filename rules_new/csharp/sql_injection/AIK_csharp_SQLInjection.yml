@@ -106,4 +106,7 @@ rules:
               - pattern: new OracleConnection(...)
               - pattern: new DateTime(...)
       - patterns:
-          - pattern-inside: using PromotedListings.DataAccess.DynamoDb; ...
+          - pattern-inside: using $DYNAMO; ...
+          - metavariable-regex:
+              metavariable: $DYNAMO
+              regex: \b(.*DynamoDb.*)\b
