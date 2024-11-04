@@ -80,12 +80,14 @@ rules:
               - pattern: (double $NUM)
               - pattern: (bool $NUM)
               - pattern: (Guid $NUM)
+              - pattern: (DateTime $NUM)
               - pattern: var $X = (int) ...;
               - pattern: var $X = (long) ...;
               - pattern: var $X = (float) ...;
               - pattern: var $X = (double) ...;
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
+              - pattern: var $X = (DateTime) ...;
       - patterns:
           - pattern-either:
               - pattern: nameof(...)
@@ -96,3 +98,4 @@ rules:
               - pattern: new NpgsqlConnection(...)
               - pattern: new SqliteConnection(...)
               - pattern: new OracleConnection(...)
+              - pattern: new DateTime(...)
