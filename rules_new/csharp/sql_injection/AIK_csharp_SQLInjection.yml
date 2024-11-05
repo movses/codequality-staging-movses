@@ -87,6 +87,8 @@ rules:
               - pattern: (bool $NUM)
               - pattern: (Guid $NUM)
               - pattern: (DateTime $NUM)
+              - pattern: (IEnumerable<$TYPE> $NUM)
+              - pattern: (IEnumerable $NUM)
               - pattern: var $X = (int) ...;
               - pattern: var $X = (long) ...;
               - pattern: var $X = (float) ...;
