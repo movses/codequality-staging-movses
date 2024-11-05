@@ -488,6 +488,14 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public View Test1(DateTime inputVal)
+    {
+        DataContext db = new DataContext();
+        // ok: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal.toString("yyyy-MM-dd")).ToList();
+        return View(users);
+    }
+
     public View TestFalsePositives(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
@@ -1037,4 +1045,3 @@ class Utils
     return View(reader);
   }
 }
-

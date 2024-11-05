@@ -22,6 +22,12 @@ rules:
           - pattern: $PARAM
           - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
           - pattern-not-inside: $TYPE $METHOD(SqlConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(MySqlConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(OleDbConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(OdbcConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(NpgsqlConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(SqliteConnection $PARAM) { ... }
+          - pattern-not-inside: $TYPE $METHOD(OracleConnection $PARAM) { ... }
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -80,12 +86,14 @@ rules:
               - pattern: (double $NUM)
               - pattern: (bool $NUM)
               - pattern: (Guid $NUM)
+              - pattern: (DateTime $NUM)
               - pattern: var $X = (int) ...;
               - pattern: var $X = (long) ...;
               - pattern: var $X = (float) ...;
               - pattern: var $X = (double) ...;
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
+              - pattern: var $X = (DateTime) ...;
       - patterns:
           - pattern-either:
               - pattern: nameof(...)
@@ -96,3 +104,9 @@ rules:
               - pattern: new NpgsqlConnection(...)
               - pattern: new SqliteConnection(...)
               - pattern: new OracleConnection(...)
+              - pattern: new DateTime(...)
+      - patterns:
+          - pattern-inside: using $DYNAMO; ...
+          - metavariable-regex:
+              metavariable: $DYNAMO
+              regex: \b(.*DynamoDb.*)\b
