@@ -488,6 +488,14 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public View Test1(DateTime inputVal)
+    {
+        DataContext db = new DataContext();
+        // ok: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal.toString("yyyy-MM-dd")).ToList();
+        return View(users);
+    }
+
     public View TestFalsePositives(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
@@ -550,7 +558,7 @@ public class CustomerViewModel : ViewModelBase
 public class CustomerViewModel : ViewModelBase
     {
 
-        public Customers[] LoadCustomers(string connStr)
+        public Customers[] LoadCustomers(string connStr, string dirty_bit)
         {
             var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
             var customers = new List<Customers>();
@@ -563,6 +571,9 @@ public class CustomerViewModel : ViewModelBase
                     var cmd = new SqlCommand(
                         "SELECT [ID],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
                         conn);
+                    // ruleid: AIK_csharp_SQLInjection
+                    var cmd = new OleDbCommand(
+                        string.Format("SELECT * FROM [{0}]", dirty_bit),conn);
                     // ok: AIK_csharp_SQLInjection
                     using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
                     {
@@ -1034,4 +1045,3 @@ class Utils
     return View(reader);
   }
 }
-
