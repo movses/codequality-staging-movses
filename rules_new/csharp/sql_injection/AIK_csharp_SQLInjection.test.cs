@@ -496,6 +496,22 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public View Test1(IEnumerable<int> inputVal)
+    {
+        DataContext db = new DataContext();
+        // ok: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(IEnumerable<string> inputVal)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
     public View TestFalsePositives(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
