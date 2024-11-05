@@ -23,6 +23,10 @@
           # ruleid: AIK_elixir-potential-xss-raw
           <div><%= raw review.body %></div>
           <div>Rating - <%= review.score %>/5</div>
+          <script type="text/javascript">
+              # ok: AIK_elixir-potential-xss-raw
+              window.aikidoTags = <%= raw Jason.encode!(@tags) %>;
+          </script>
           <br>
         </div>
       <% end %>

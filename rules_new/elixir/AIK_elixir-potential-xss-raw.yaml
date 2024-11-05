@@ -14,7 +14,8 @@ rules:
     patterns:
       - pattern-either:
         - patterns:
-          - pattern: $RAW $INNER
+          - pattern: $RAW $INNER.$METHOD
+          - pattern-not: $RAW $INNER.encode
         - pattern-either:
           - patterns:
             - pattern: $RAW("...")
