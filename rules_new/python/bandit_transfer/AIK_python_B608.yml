@@ -59,3 +59,6 @@ rules:
           - pattern-either:
               - pattern: request
               - pattern: session
+    pattern-sanitizers:
+      - patterns:
+          -pattern: $SOURCE.__dataclass_fields__
