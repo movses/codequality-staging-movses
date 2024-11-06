@@ -61,4 +61,4 @@ rules:
               - pattern: session
     pattern-sanitizers:
       - patterns:
-          -pattern: $SOURCE.__dataclass_fields__
+          - pattern: $SOURCE.__dataclass_fields__
