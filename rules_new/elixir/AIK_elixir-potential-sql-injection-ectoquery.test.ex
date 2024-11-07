@@ -41,6 +41,11 @@ defmodule Carafe.Potions do
     SQL.query(Repo, sql, [])
   end
 
+  def queryInject(%{"sql" => sql}) do
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    SQL.query(Repo, "SELECT * FROM posts WHERE" <> sql, [])
+  end
+
   def query(%{"sql" => sql}) do
     # ok: AIK_elixir-potential-sql-injection-ectoquery
     Repo.query(String.to_integer(sql))
@@ -69,4 +74,21 @@ defmodule Carafe.Potions do
       ElixirTrustlyctf.Repo, "SELECT name,data from contents WHERE name=\'#{name}\'", []
     )
   end
+
+  def get_name_not_injection(params) do
+    name = params["id"]
+    # ok: AIK_elixir-potential-sql-injection-ectoquery
+    content = Ecto.Adapters.SQL.query!(
+      ElixirTrustlyctf.Repo, "SELECT name,data from contents WHERE id=\'#{String.to_float(id)}\'", []
+    )
+  end
+
+  def get_name_get_injection2(params) do
+    name = params["name"]
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    content = Ecto.Adapters.SQL.query!(
+      ElixirTrustlyctf.Repo, "SELECT name,data from contents WHERE name=" <> name, []
+    )
+  end
+
 end
