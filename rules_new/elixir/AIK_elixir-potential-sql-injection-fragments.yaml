@@ -1,0 +1,64 @@
+rules:
+  - id: AIK_elixir-potential-sql-injection-fragments
+    message: "MESSAGE"
+    severity: INFO
+    languages:
+      - generic
+    metadata:
+      category: security
+      owasp:
+        - A03:2021 - Injection
+      references:
+        - link
+    mode: search
+    patterns:
+      - pattern-inside: |
+          import Ecto.Query
+          ...
+      - pattern-either:
+        - patterns:
+          - pattern-either:
+            - pattern-inside: |
+                def $FUNCTION($INPUT) do
+                ...
+                end
+            - pattern-inside: |
+                def (conn, %{"..." => $INPUT}) do
+                ...
+                end
+            - pattern-inside: |
+                def (%{"..." => $INPUT}) do
+                ...
+                end
+            - pattern-inside: |
+                def $FUNCTION(..., $INPUT) do
+                ...
+                end
+            - pattern-inside: |
+                def $FUNCTION(..., $INPUT, ...) do
+                ...
+                end
+          - pattern-inside: |
+              from(
+                $I in $ITEM,
+                ...
+              )
+          - pattern-inside: |
+              where:
+              ...
+          - pattern-either:
+            - pattern: $I.$ATTR .... $INPUT
+            - pattern: fragment("...#{$INPUT}...")
+            - pattern: |
+                where: $INPUT
+          - pattern-not-regex: "[/^]"
+          - pattern-not: is_nill($INPUT)
+          - pattern-not: $I.$ATTR .... true
+          - pattern-not: $I.$ATTR .... false
+    options:
+      generic_comment_style: "shell"
+      generic_engine: aliengrep
+      generic_caseless: true
+    paths:
+      include:
+        - "*.ex"
