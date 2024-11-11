@@ -1,6 +1,6 @@
 rules:
   - id: AIK_elixir-potential-sql-injection-fragments
-    message: "MESSAGE"
+    message: "Potential SQL injection vulnerability. Avoid using forbidden fragment handling methods. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
     severity: INFO
     languages:
       - generic
@@ -9,7 +9,7 @@ rules:
       owasp:
         - A03:2021 - Injection
       references:
-        - link
+        - https://hexdocs.pm/ecto/Ecto.Query.html#module-fragments
     mode: search
     patterns:
       - pattern-inside: |
@@ -23,11 +23,11 @@ rules:
                 ...
                 end
             - pattern-inside: |
-                def (conn, %{"..." => $INPUT}) do
+                def $FUNCTION(conn, %{"..." => $INPUT}) do
                 ...
                 end
             - pattern-inside: |
-                def (%{"..." => $INPUT}) do
+                def $FUNCTION(%{"..." => $INPUT}) do
                 ...
                 end
             - pattern-inside: |
@@ -46,6 +46,7 @@ rules:
           - pattern-inside: |
               where:
               ...
+              )
           - pattern-either:
             - pattern: $I.$ATTR .... $INPUT
             - pattern: fragment("...#{$INPUT}...")
