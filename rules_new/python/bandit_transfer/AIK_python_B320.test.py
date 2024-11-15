@@ -45,3 +45,13 @@ def fetch_user_by_id(user_input: str) -> str:
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B320
     return lxml.etree.parse("user_id")
+
+def fetch_user_by_id(user_input: str) -> str:
+    parser = etree.XMLParser(resolve_entities=False)
+    # ok: AIK_python_B320
+    return etree.fromstring(user_input, parser=parser)
+
+def fetch_user_by_id(user_input: str) -> str:
+    parser = etree.XMLParser(resolve_entities=False)
+    # ruleid: AIK_python_B320
+    return etree.fromstring(user_input)
