@@ -19,9 +19,12 @@ rules:
         - metavariable-regex:
             metavariable: "$HTTP_ANNO"
             regex: "^(Http)"
+        - metavariable-regex:
+            metavariable: "$FUNC"
+            regex: "^(private|public|protected)$"
         - pattern-inside: |
             [$HTTP_ANNO]
-            $RETURN $METHOD(...,$PARAM,...){...}
+            $FUNC $RETURN $METHOD(...,$PARAM,...){...}
       - pattern-inside: |
           public IActionResult $METHOD(...,$PARAM,...){...}
   pattern-sanitizers:
