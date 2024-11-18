@@ -28,7 +28,7 @@ namespace YourNamespace.Controllers
                 return NotFound("File not found.");
             }
 
-            // ruleid: AIK_csharp/path/rule-PathTraversal
+            // ruleid: AIK_csharp_path_rule_PathTraversal
             var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return "hello"
         }
@@ -44,7 +44,7 @@ namespace YourNamespace.Controllers
                 return NotFound("File not found.");
             }
 
-            // ruleid: AIK_csharp/path/rule-PathTraversal
+            // ruleid: AIK_csharp_path_rule_PathTraversal
             var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
@@ -58,7 +58,7 @@ namespace YourNamespace.Controllers
             }
 
             // This function does not appear to be reachable from an endpoint (directly), so we ignore those for now..
-            // ok: AIK_csharp/path/rule-PathTraversal
+            // ok: AIK_csharp_path_rule_PathTraversal
             var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }

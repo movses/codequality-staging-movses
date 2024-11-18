@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/path/rule-PathTraversal"
+- id: "AIK_csharp_path_rule_PathTraversal"
   languages:
   - "csharp"
   mode: "taint"
