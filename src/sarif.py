@@ -233,27 +233,62 @@ EMPTY_SARIF = json.dumps(
 )
 
 
-def sanitize_virtual_compile_file_paths(sarif):
-    for run in sarif["runs"]:
-        for result in run["results"]:
-            for location in result["locations"]:
-                physical_location = location.get("physicalLocation", {})
-                filepath = physical_location.get("artifactLocation", {}).get("uri")
-                sanitized_filepath = sanitize_vcompile_filepath(filepath)
-                location["physicalLocation"]["artifactLocation"][
-                    "uri"
-                ] = sanitized_filepath
+def sanitize_virtual_compile_file_paths(working_dir):
+    def sanitize(sarif):
+        for run in sarif["runs"]:
+            for result in run["results"]:
+                for location in result["locations"]:
+                    physical_location = location.get("physicalLocation", {})
+                    filepath = physical_location.get("artifactLocation", {}).get("uri")
+                    sanitized_filepath = sanitize_vcompile_filepath(working_dir, filepath)
+                    location["physicalLocation"]["artifactLocation"][
+                        "uri"
+                    ] = sanitized_filepath
 
-    return sarif
+        return sarif
+
+    return sanitize
 
 
-def sanitize_vcompile_filepath(filepath):
-    virtual_compile_folder_pattern = r"tmp/(tmp\w+)/"
-    replacement = "aik-v-compile/"
+def sanitize_vcompile_filepath(working_dir, filepath):
+    if filepath.endswith('.yaml') or filepath.endswith('.yml'):
+        virtual_compile_folder_pattern = r"^(tmp\w+)/"
 
-    if re.search(virtual_compile_folder_pattern, filepath):
-        new_filepath = re.sub(virtual_compile_folder_pattern, replacement, filepath)
-        return new_filepath
-    else:
-        # Return the original filepath if no pattern match is found
+        if re.search(virtual_compile_folder_pattern, filepath):
+            # Probably found a compiled Helm file, find the original
+            filepath = re.sub(virtual_compile_folder_pattern, '', filepath)
+            return find_file(working_dir, filepath)
+
+    return filepath
+
+
+def find_file(working_dir, filepath):
+    if os.path.exists(filepath):
         return filepath
+    else:
+        basedir = find_basedir(working_dir, filepath)
+        remainder = strip_first_dir_after_basedir(filepath, basedir)
+
+        new_filepath = os.path.join(basedir, remainder)
+        if os.path.exists(os.path.join(working_dir, new_filepath)):
+            return new_filepath
+
+        LOG.error("Could not find file %s", filepath)
+        return filepath
+
+
+def find_basedir(working_dir, filepath):
+    basedir = filepath
+
+    while basedir != '':
+        if os.path.exists(os.path.join(working_dir, basedir)):
+            return basedir
+        basedir = os.path.dirname(basedir)
+
+    return ''
+
+
+def strip_first_dir_after_basedir(filepath, basedir):
+    relative_path = filepath.replace(basedir, '').lstrip('/')
+    path_parts = relative_path.split('/')
+    return '/'.join(path_parts[1:])
