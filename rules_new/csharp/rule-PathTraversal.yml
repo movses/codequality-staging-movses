@@ -17,14 +17,25 @@ rules:
     - pattern-either:
       - patterns:
         - metavariable-regex:
-            metavariable: "$FUNC"
-            regex: "^(private|public|protected)$"
+            metavariable: "$HTTP_ANNO"
+            regex: "^(Http)"
+        - pattern-inside: |
+            [$HTTP_ANNO]
+            private $RETURN $METHOD(...,$PARAM,...){...}
+      - patterns:
         - metavariable-regex:
             metavariable: "$HTTP_ANNO"
             regex: "^(Http)"
         - pattern-inside: |
             [$HTTP_ANNO]
-            $FUNC $RETURN $METHOD(...,$PARAM,...){...}
+            public $RETURN $METHOD(...,$PARAM,...){...}
+      - patterns:
+        - metavariable-regex:
+            metavariable: "$HTTP_ANNO"
+            regex: "^(Http)"
+        - pattern-inside: |
+            [$HTTP_ANNO]
+            protected $RETURN $METHOD(...,$PARAM,...){...}
       - pattern-inside: |
           public IActionResult $METHOD(...,$PARAM,...){...}
   pattern-sanitizers:
