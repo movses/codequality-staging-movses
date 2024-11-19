@@ -101,7 +101,7 @@ rules:
           - pattern-not: $LIKE("...")
           - metavariable-regex:
               metavariable: $LIKE
-              regex: "(like|ilike)"
+              regex: "(like|ilike)$"
     options:
       generic_comment_style: "shell"
       generic_engine: aliengrep
