@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_elixir-potential-dos-atom-exhaustion-string-to-atom
+  - id: AIK_elixir-atom-exhaustion-string-to-atom
     message: "MESSAGE"
     severity: INFO
     languages:
