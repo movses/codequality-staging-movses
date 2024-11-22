@@ -1,6 +1,6 @@
 defmodule vulnerable_ListToAtom do
   def module_name(context, model) do
-    # ruleid: AIK_elixir-potential-dos-atom-exhaustion-string-to-atom
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
     String.to_atom("#{@app}.#{context}.#{model}View")
   end
 
