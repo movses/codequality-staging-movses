@@ -1,0 +1,20 @@
+services:
+  sast:
+    container_name: sast
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env.sample
+    ports:
+      - "9000:8080"
+
+  sast_spotbugs:
+    container_name: sast_spotbugs 
+    build:
+      context: .
+      dockerfile: spotbugs.Dockerfile
+    env_file:
+      - .env.sample
+    ports:
+      - "9001:8080"
