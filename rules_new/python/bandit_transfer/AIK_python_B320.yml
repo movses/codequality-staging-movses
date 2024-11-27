@@ -24,3 +24,13 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(parse|fromstring|RestrictedElement|GlobalParserTLS|getDefaultParser|check_docinfo)$
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern-inside: |
+              $PARSER = etree.XMLParser(resolve_entities=False)
+              ...
+              etree.$METHOD($PARAM, ..., parser=$PARSER, ...)
+          - pattern-inside: |
+              $PARSER = lxml.etree.XMLParser(resolve_entities=False)
+              ...
+              lxml.etree.$METHOD($PARAM, ..., parser=$PARSER, ...)
