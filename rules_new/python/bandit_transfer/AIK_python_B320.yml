@@ -34,3 +34,7 @@ rules:
               $PARSER = lxml.etree.XMLParser(resolve_entities=False)
               ...
               lxml.etree.$METHOD($PARAM, ..., parser=$PARSER, ...)
+          - pattern: etree.$METHOD($PARAM, ..., etree.XMLParser(resolve_entities=False), ...)
+          - pattern: lxml.etree.$METHOD($PARAM, ..., lxml.etree.XMLParser(resolve_entities=False), ...)
+          - pattern: etree.$METHOD($PARAM, ..., parser=etree.XMLParser(resolve_entities=False), ...)
+          - pattern: lxml.etree.$METHOD($PARAM, ..., parser=lxml.etree.XMLParser(resolve_entities=False), ...)
