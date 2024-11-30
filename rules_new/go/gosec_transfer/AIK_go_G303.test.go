@@ -66,4 +66,10 @@ func main() {
 	if err != nil {
 		fmt.Println("Error while writing!")
 	}
+
+	// ok: AIK_go_G303
+	err = os.WriteFile( os.CreateTemp() , []byte("This is some data"), 0644)
+	if err != nil {
+		fmt.Println("Error while writing!")
+	}
 }
