@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_go_G111
+    languages:
+      - go
+    message: "The application is potentially exposing the entire filesystem by mounting the root directory `/` to an HTTP handler function"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              import $NET "net/http"
+              ...
+              $NET.Dir("/")
+          - pattern: |
+              import "net/http"
+              ...
+              http.Dir("/")
