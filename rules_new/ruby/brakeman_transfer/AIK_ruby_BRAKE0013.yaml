@@ -1,0 +1,49 @@
+rules:
+  - id: AIK_ruby_BRAKE0013
+    message: Remote Code Execution possible via eval()-type functions
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - pattern: $SOURCE
+              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - patterns:
+              - pattern: $SOURCE
+              - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
+          - pattern-either:
+              - pattern: params
+              - pattern: request.env
+              - pattern: cookies
+              - patterns:
+                  - pattern: |
+                      cookies. ... .$PROPERTY[...]
+                  - metavariable-regex:
+                      metavariable: $PROPERTY
+                      regex: (?!signed|encrypted)
+    pattern-sinks:
+      - patterns:
+          - metavariable-regex:
+              regex: (i?)((module_|class_|instance_)?eval)$
+              metavariable: $METHOD
+          - pattern: $SOURCE
+          - pattern-either:
+              - pattern: $OBJ.$METHOD(..., $SOURCE, ...)
+              - pattern: $METHOD(..., $SOURCE, ...)
+              - pattern: $OBJ.$METHOD.$OTHER($SOURCE, ...)
+              - pattern: $SOURCE.$METHOD
+              - pattern: $SOURCE.$METHOD.$OTHER(...)
+    pattern-sanitizers:
+      - patterns:
+          - metavariable-regex:
+              regex: (i?)((module_|class_|instance_)?eval)$
+              metavariable: $METHOD
+          - pattern: $SOURCE
+          - pattern-either:
+              - pattern: $OBJ.$METHOD(..., $SOURCE, ...) do ... end
+              - pattern: $METHOD(..., $SOURCE, ...) do ... end
+              - pattern: $OBJ.$METHOD.$OTHER($SOURCE, ...) do ... end
+              - pattern: $SOURCE.$METHOD do ... end
+              - pattern: $SOURCE.$METHOD.$OTHER(...) do ... end

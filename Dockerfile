@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/python:3.11.2024.08.09.13
+FROM public.ecr.aws/lambda/python:3.11.2024.10.04.18
 
 # golang 
 RUN yum install -y tar gzip git gcc which
@@ -10,17 +10,10 @@ RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/s
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
-# Ruby
-RUN yum install -y amazon-linux-extras
-RUN PYTHON=python2 amazon-linux-extras install ruby2.6
 
 # semgrep 1.10.0
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
-
-# brakeman 5.4.1
-RUN ruby -v
-RUN gem install brakeman -v 5.4.1
 
 # Custom semgrep rules
 COPY rules/ /var/lib/rules/

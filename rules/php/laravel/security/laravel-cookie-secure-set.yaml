@@ -18,7 +18,7 @@ rules:
   - pattern-not-inside: |
       return [
         ...,
-        'secure' => env('$NAME', $DEFAULT),
+        'secure' => env('$NAME', true),
         ...
       ];
   paths:

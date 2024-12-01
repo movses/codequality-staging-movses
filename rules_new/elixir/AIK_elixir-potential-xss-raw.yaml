@@ -1,0 +1,36 @@
+rules:
+  - id: AIK_elixir-potential-xss-raw
+    message: "Avoid using `raw` with user-generated or unsanitized content. Rendering content with `raw` bypasses HTML escaping, which can lead to Cross-Site Scripting (XSS) if any untrusted data is included. Ensure that the input is sanitized or remove `raw` to let Phoenix escape HTML safely."
+    severity: INFO
+    languages:
+      - generic
+    metadata:
+      category: security
+      owasp:
+        - A03:2021 - Injection
+      references:
+        - OWASP CheatSheet Series: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+    mode: search
+    patterns:
+      - pattern-either:
+        - patterns:
+          - pattern: $RAW $INNER.$METHOD
+          - pattern-not: $RAW $INNER.encode
+        - pattern-either:
+          - patterns:
+            - pattern: $RAW("...")
+            - pattern-regex: "(<>|#{|#|@)"
+          - patterns:
+            - pattern: $RAW(...)
+            - pattern-not: $RAW("...")
+            - pattern-not-regex: "(<>|#{|#|@)"   
+      - metavariable-regex:
+          metavariable: $RAW
+          regex: "(raw|phoenix.html.raw)" 
+    options:
+      generic_comment_style: "shell"
+      generic_engine: aliengrep
+      generic_caseless: true
+    paths:
+      include:
+        - "*.heex"
