@@ -9,9 +9,13 @@ rules:
           - patterns:
               - pattern-either:
                   - pattern: io.WriteFile("$FILE",...)
+                  - pattern: io.WriteFile("$FILE"+...,...)
                   - pattern: ioutil.WriteFile("$FILE",...)
+                  - pattern: ioutil.WriteFile("$FILE"+...,...)
                   - pattern: os.WriteFile("$FILE",...)
+                  - pattern: os.WriteFile("$FILE"+...,...)
                   - pattern: os.Create("$FILE",...)
+                  - pattern: os.Create("$FILE"+..., ...)
               - metavariable-regex:
                   metavariable: $FILE
                   regex: ^(/(usr|var))?/tmp(/.*)?$
