@@ -30,7 +30,6 @@ from sarif import (
     assert_valid_file_names,
     trim_snippets,
     BadFileError,
-    EMPTY_SARIF,
     sanitize_virtual_compile_file_paths
 )
 
@@ -285,16 +284,6 @@ def run_njsscan(args, working_dir, valid_files):
     post_to_core(sarif, "njsscan", args)
 
 
-def run_gosec(args, working_dir, valid_files):
-    raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "-exclude=G114,G404,G104,G301,G103,G601,G307,G602,G401,G306", "./..."], cwd=working_dir)
-    if not raw_results.strip():
-        # empty results
-        sarif = EMPTY_SARIF
-    else:
-        sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "gosec", args)
-
-
 def run_aikido_sast(args, working_dir, valid_files):
     LOG.info("Running aikido sast")
     # only js_dangerous_calls rule for now
@@ -386,7 +375,6 @@ def start_scanns(event):
             run_checkov(event, working_dir, valid_files)
             run_semgrep_custom(event, working_dir, valid_files)
             # run_njsscan(event, working_dir, valid_files) - deprecrated
-            run_gosec(event, working_dir, valid_files)
             # run_semgrep(event, working_dir, valid_files)
 
         if "aikido" in scanners:
