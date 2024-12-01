@@ -21,6 +21,10 @@
 
 ## Local run
 
+### Run both functions
+
+    docker-compose up
+
 ### Lambda like run
 
     docker run --env-file .env.sample -p 9000:8080 $(docker build -q .)

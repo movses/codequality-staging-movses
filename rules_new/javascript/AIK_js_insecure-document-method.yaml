@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_js_insecure-document-method
+    languages:
+      - javascript
+      - typescript
+    message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
+      is an anti-pattern that can lead to XSS vulnerabilities
+    mode: taint
+    severity: ERROR
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: function ... ($REQ, $RES) {...}
+                  - pattern-either:
+                      - pattern: $REQ.$QUERY
+                      - pattern: $REQ.$BODY.$PARAM
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN(..., $INPUT, ...) {
+                        ...
+                      }
+                  - pattern: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - pattern: $INPUT
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $INPUT
+          - pattern-either:
+              - pattern: $EL.innerHTML = $INPUT;
+              - pattern: $EL.outerHTML = $INPUT;
+              - pattern: document.write($INPUT)
+          - pattern-not: $EL.innerHTML = "...";
+          - pattern-not: $EL.outerHTML = "...";
+          - pattern-not: document.write("...")
+    pattern-sanitizers:
+      - patterns:
+          - pattern: parseInt(...)

@@ -34,6 +34,17 @@ public class AdminController : Controller
 }
 
 // ok: AIK_csharp_other_AuthorizationBypass
+[Authorize(Roles = BusUsers.ADMIN_ROLES)]
+public class AdminController : Controller
+{
+    // GET: Admin
+    public ActionResult Index()
+    {
+        return View();
+    }
+}
+
+// ok: AIK_csharp_other_AuthorizationBypass
 [Authorize]
 public class AdminController : Controller
 {

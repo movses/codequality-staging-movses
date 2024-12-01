@@ -1,0 +1,50 @@
+rules:
+  - id: AIK_go_G304
+    message: "Potential file inclusing attack via reading file"
+    severity: ERROR
+    languages:
+      - go
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+      - patterns:
+          - pattern: |
+              $SOURCE := os.Getenv(...)
+              ...
+      - patterns:
+          - pattern: |
+              $IN := bufio.NewReader(os.Stdin)
+              ...
+              $SOURCE, ... := $IN.ReadString(...)
+              ...
+      - patterns:
+          - pattern: |
+              $SOURCE := $R.URL.Query().Get(...)
+              ...
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $LIB.ReadFile($SOURCE,...)
+                  - metavariable-regex:
+                      metavariable: $LIB
+                      regex: ^(os|ioutil)$
+                  - focus-metavariable: $SOURCE
+              - patterns:
+                  - pattern: os.$FUNCTION($SOURCE,...)
+                  - metavariable-regex:
+                      metavariable: $FUNCTION
+                      regex: ^(Open|OpenFile|Create)$
+                  - focus-metavariable: $SOURCE
+    pattern-sanitizers:
+      - patterns:
+          - pattern: filepath.$FUNCTION($INPUT, ...)
+          - metavariable-regex:
+              metavariable: $FUNCTION
+              regex: ^(Clean|Rel|EvalSymlinks)$
+      - patterns:
+          - pattern-either:
+              - pattern-regex: .*#\s?nosec\s*
+              - pattern-regex: .*#\s?nosec\s* |

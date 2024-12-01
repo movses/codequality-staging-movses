@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_go_G106
+    message: "App ignores host keys in SSH connections"
+    severity: ERROR
+    languages:
+      - go
+    patterns:
+      - pattern: ssh.InsecureIgnoreHostKey()
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |

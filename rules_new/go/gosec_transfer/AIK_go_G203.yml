@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_go_G203
+    message: "Rendering unescaped input can lead to XSS attacks"
+    severity: ERROR
+    languages:
+      - go
+    patterns:
+      - pattern: template.$FUNCTION(...)
+      - metavariable-regex:
+          metavariable: $FUNCTION
+          regex: ^(CSS|HTML|HTMLAttr|JS|JSStr|Srcset|URL)$
+      - pattern-not: template.$FUNCTION("...")
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |
