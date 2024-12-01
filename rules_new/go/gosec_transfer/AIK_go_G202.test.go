@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"regexp"
+	"strings"
 )
 
 type Product struct {
@@ -645,4 +647,90 @@ func ok12() {
 		panic(err)
 	}
 	defer rows.Close()
+}
+
+func main() {
+	db, err := sql.Open("mysql", "user:password@/dbname")
+	if err != nil {
+		panic(err.Error())
+	}
+	defer db.Close()
+
+	var userInput string
+	fmt.Println("Enter username:")
+	fmt.Scanln(&userInput)
+
+	var userID string
+	query := fmt.Sprintf("SELECT id FROM users WHERE username = '%s'", userInput) // SQL Injection 취약점
+	// ruleid: AIK_go_G202
+	err = db.QueryRow(query).Scan(&userID)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Println("User ID:", userID)
+}
+
+func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
+	// Regular expression to match @UUID
+	re := regexp.MustCompile(`@([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})`)
+	// Find all matches
+	matches := re.FindAllStringSubmatch(userPrompt, -1)
+	if len(matches) == 0 {
+		// No UUIDs found, return the original prompt and an empty slice of LoraUrls
+		return "children's book illustration, " + userPrompt, []string{}, nil
+	}
+	// Extract UUIDs
+	uuids := make([]string, len(matches))
+	for i, match := range matches {
+		uuids[i] = match[1]
+	}
+	// Prepare the query
+	query := fmt.Sprintf("SELECT CharacterId, TriggerWord, LoraUrl FROM CharactersV2 WHERE CharacterId IN (%s)",
+		strings.Join(strings.Split(strings.Repeat("?", len(uuids)), ""), ","))
+	// Convert []string to []interface{} for db.Query
+	args := make([]interface{}, len(uuids))
+	for i, v := range uuids {
+		args[i] = v
+	}
+	// Execute the query
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return "", nil, fmt.Errorf("database query failed: %v", err)
+	}
+	defer rows.Close()
+	// Map to store UUID to CharacterV2
+	characterMap := make(map[string]structs.CharacterV2)
+	// Map to store unique LoraUrls
+	uniqueLoraUrls := make(map[string]struct{})
+	// Scan the results
+	for rows.Next() {
+		var char structs.CharacterV2
+		if err := rows.Scan(&char.ID, &char.TriggerWord, &char.LoraUrl); err != nil {
+			return "", nil, fmt.Errorf("error scanning row: %v", err)
+		}
+		characterMap[char.ID] = char
+		if char.LoraUrl != "" {
+			uniqueLoraUrls[char.LoraUrl] = struct{}{}
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return "", nil, fmt.Errorf("error iterating rows: %v", err)
+	}
+	// Replace UUIDs with TriggerWords
+	processedPrompt := re.ReplaceAllStringFunc(userPrompt, func(match string) string {
+		uuid := strings.TrimPrefix(match, "@")
+		if char, ok := characterMap[uuid]; ok {
+			return char.TriggerWord
+		}
+		// If UUID not found in database, leave it as is
+		return match
+	})
+	// Convert unique LoraUrls map to slice
+	loraUrls := make([]string, 0, len(uniqueLoraUrls))
+	for url := range uniqueLoraUrls {
+		loraUrls = append(loraUrls, url)
+	}
+	// Prepend the constant part of the prompt
+	finalPrompt := "children's book illustration, " + processedPrompt
+	return finalPrompt, loraUrls, nil
 }

@@ -59,3 +59,8 @@ rules:
       - pattern: $REQ.FormValue(...)
       - pattern: $SOURCE := $REQ.FormValue(...)
       - pattern: $SOURCE = $REQ.FormValue(...)
+      - pattern-inside: |
+          var $SOURCE string
+          ...
+          fmt.Scanln(&$SOURCE)
+          ...
