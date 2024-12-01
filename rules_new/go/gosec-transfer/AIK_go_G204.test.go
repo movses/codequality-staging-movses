@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
+	"log"
+	"os"
 	"os/exec"
 	aa "os/exec"
 	"syscall"
@@ -27,7 +30,7 @@ func sendSlackCommand(message string) {
 
 // NOTE: We might want to flag this in the future, depending on whether you could achieve reliable argument injection this way? 
 func pingIPAddress(ipaddress string) {
-	// ok: AIK_go_G204
+	// ruleid: AIK_go_G204
 	cmd := exec.Command("ping", ipaddress)
 	err := cmd.Run()
 	if err != nil {
@@ -40,8 +43,8 @@ func readFolder(folder string) {
   
 	cmd := &exec.Cmd {
 	  Path: "ls",
-	  // ok: AIK_go_G204
-	  Args: []string{"-la", username}
+	  // ruleid: AIK_go_G204
+	  Args: []string{"-la", folder}
 	}
   }
 
@@ -95,4 +98,125 @@ func healthCheckPingIPAddress(userPath string) {
 func System(ctx context.Context, cmd string) ([]byte, error) {
 	// ruleid: AIK_go_G204
 	return exec.CommandContext(ctx, "sh", "-c", cmd).CombinedOutput()
+}
+
+func main() {
+	// ok: AIK_go_G204
+	err := exec.CommandContext(context.Background(), "git", "rev-parse", "--show-toplevel").Run()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Command finished with error: %v", err)
+}
+
+func main() {
+	// ruleid: AIK_go_G204
+	err := exec.CommandContext(context.Background(), os.Args[0], "5").Run()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Command finished with error: %v", err)
+}
+
+func main() {
+	run := "sleep" + os.Getenv("SOMETHING")
+	// ruleid: AIK_go_G204
+	cmd := exec.Command(run, "5")
+	err := cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Waiting for command to finish...")
+	err = cmd.Wait()
+	log.Printf("Command finished with error: %v", err)
+}
+
+func RunCmd(command string) {
+	// ruleid: AIK_go_G204
+	cmd := exec.Command(command, "5")
+	err := cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Waiting for command to finish...")
+	err = cmd.Wait()
+}
+
+func RunCmd(a string, c string) {
+	// ruleid: AIK_go_G204
+	cmd := exec.Command(c)
+	err := cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Waiting for command to finish...")
+	err = cmd.Wait()
+
+	// ruleid: AIK_go_G204
+	cmd = exec.Command(a)
+	err = cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Waiting for command to finish...")
+	err = cmd.Wait()
+}
+
+func main() {
+	// ok: AIK_go_G204
+	err := syscall.Exec("/bin/cat", []string{"/etc/passwd"}, nil)
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+	}
+}
+
+func RunCmd(command string) {
+	// ruleid: AIK_go_G204
+	_, err := syscall.ForkExec(command, []string{}, nil)
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+	}
+}
+
+func RunCmd(command string) {
+	// ruleid: AIK_go_G204
+	_, _, err := syscall.StartProcess(command, []string{}, nil)
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+	}
+}
+
+func main() {
+	run := "sleep"
+	// ok: AIK_go_G204
+	cmd := exec.Command(run, "5")
+	err := cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Waiting for command to finish...")
+	err = cmd.Wait()
+	log.Printf("Command finished with error: %v", err)
+}
+
+func main() {
+	// ruleid: AIK_go_G204
+	err := exec.CommandContext(context.Background(), os.Args[0], "5").Run()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Command finished with error: %v", err)
+}
+
+func main() {
+	var run = "sleep" + os.Getenv("SOMETHING")
+	// ruleid: AIK_go_G204
+	cmd := exec.Command(run, "5")
+	err := cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Waiting for command to finish...")
+	err = cmd.Wait()
+	log.Printf("Command finished with error: %v", err)
 }
