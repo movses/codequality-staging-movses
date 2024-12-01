@@ -12,7 +12,6 @@ import (
 )
 
 func unzip(archive, target string) error {
-	// ruleid: AIK_go_G305
 	reader, err := zip.OpenReader(archive)
 	if err != nil {
 		return err
@@ -23,6 +22,7 @@ func unzip(archive, target string) error {
 	}
 
 	for _, file := range reader.File {
+		// ruleid: AIK_go_G305
 		path := filepath.Join(target, file.Name)
 		if file.FileInfo().IsDir() {
 			os.MkdirAll(path, file.Mode())
@@ -71,7 +71,6 @@ func unzip_good() {
 }
 
 func unzip2(archive, target string) error {
-	// ruleid: AIK_go_G305
 	reader, err := zip.OpenReader(archive)
 	if err != nil {
 		return err
@@ -82,6 +81,7 @@ func unzip2(archive, target string) error {
 	}
 
 	for _, file := range reader.File {
+		// ruleid: AIK_go_G305
 		archiveFile := file.Name
 		path := filepath.Join(target, archiveFile)
 		if file.FileInfo().IsDir() {
@@ -109,8 +109,8 @@ func unzip2(archive, target string) error {
 	return nil
 }
 
-// ruleid: AIK_go_G305
 func extractFile(f *zip.File, destPath string) error {
+	// ruleid: AIK_go_G305
 	filePath := path.Join(destPath, f.Name)
 	os.MkdirAll(path.Dir(filePath), os.ModePerm)
 
@@ -140,8 +140,8 @@ func extractFile(f *zip.File, destPath string) error {
 	return os.Chmod(filePath, f.FileInfo().Mode())
 }
 
-// ruleid: AIK_go_G305
 func extractFile2(f *tar.Header, tr *tar.Reader, destPath string) error {
+	// ruleid: AIK_go_G305
 	filePath := path.Join(destPath, f.Name)
 	os.MkdirAll(path.Dir(filePath), os.ModePerm)
 
@@ -163,4 +163,85 @@ func extractFile2(f *tar.Header, tr *tar.Reader, destPath string) error {
 		return err
 	}
 	return os.Chmod(filePath, f.FileInfo().Mode())
+}
+
+// untar takes a destination path and a reader; a tar reader loops over the tarfile
+// creating the file structure at 'dst' along the way, and writing any files
+func untar(dst string, r io.Reader) error {
+	tr := tar.NewReader(r)
+	for {
+		header, err := tr.Next()
+		switch {
+		// if no more files are found return
+		case err == io.EOF:
+			return nil
+		// return any other error
+		case err != nil:
+			return err
+		// if the header is nil, just skip it (not sure how this happens)
+		case header == nil:
+			continue
+		}
+		// the target location where the dir/file should be created
+		if err := checkPath(dst, header.Name); err != nil {
+			return err
+		}
+		// ruleid: AIK_go_G305
+		target := filepath.Join(dst, header.Name)
+		// check the file type
+		switch header.Typeflag {
+		// if its a dir and it doesn't exist create it
+		case tar.TypeDir:
+			if !*quiet {
+				fmt.Println(target)
+			}
+			if _, err := os.Stat(target); err != nil {
+				if err := os.MkdirAll(target, 0755); err != nil {
+					return err
+				}
+			}
+		// if it's a file create it
+		case tar.TypeReg, tar.TypeChar, tar.TypeBlock, tar.TypeFifo, tar.TypeGNUSparse:
+			target = path.Clean(target)
+			if !*quiet {
+				fmt.Println(target)
+			}
+			f, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, os.FileMode(header.Mode))
+			if err != nil {
+				if os.IsNotExist(err) {
+					if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+						return err
+					}
+					f, err = os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, os.FileMode(header.Mode))
+				}
+				if err != nil {
+					return err
+				}
+			}
+			// copy over contents
+			if _, err := io.Copy(f, tr); err != nil {
+				return err
+			}
+			f.Close()
+		case tar.TypeSymlink:
+			target = path.Clean(target)
+			if !*quiet {
+				fmt.Println(target)
+			}
+			err := writeNewSymbolicLink(target, header.Linkname)
+			if err != nil {
+				return err
+			}
+		case tar.TypeLink:
+			target = path.Clean(target)
+			if !*quiet {
+				fmt.Println(target)
+			}
+			// ruleid: AIK_go_G305
+			err := writeNewHardLink(target, filepath.Join(dst, header.Linkname))
+			if err != nil {
+				return err
+			}
+		}
+	}
 }
