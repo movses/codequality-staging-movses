@@ -3,6 +3,7 @@ rules:
     languages:
       - go
     message: "The application is potentially exposing the entire filesystem by mounting the root directory `/` to an HTTP handler function"
+    severity: ERROR
     patterns:
       - pattern-either:
           - pattern: |
