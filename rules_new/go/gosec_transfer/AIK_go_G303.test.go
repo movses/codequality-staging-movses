@@ -68,8 +68,11 @@ func main() {
 	}
 
 	// ok: AIK_go_G303
-	err = os.WriteFile( os.CreateTemp() , []byte("This is some data"), 0644)
+	err = os.WriteFile(os.CreateTemp(), []byte("This is some data"), 0644)
 	if err != nil {
 		fmt.Println("Error while writing!")
 	}
+
+	// ruleid: AIK_go_G303
+	Openfile, _ := os.Create("/tmp/" + name + "-" + bson.NewObjectId().Hex())
 }
