@@ -4,84 +4,40 @@ rules:
     languages:
       - go
     severity: ERROR
-    patterns:
-      - pattern-either:
-          - pattern: |
-              $READER, ... := zip.OpenReader($ARCHIVE)
-              ...
-              for _, $FILE := range $READER.File {
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILE.Name)
-                ...
-              }
-          - pattern: |
-              $READER, ... := zip.OpenReader($ARCHIVE)
-              ...
-              for _, $FILE := range $READER.File {
-                ...
-                $FILENAME := $FILE.Name
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILENAME)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE *zip.File, ...)  {
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILE.Name)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE *zip.File, ...)  {
-                ...
-                $FILENAME := $FILE.Name
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILENAME)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE zip.File, ...)  {
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILE.Name)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE zip.File, ...)  {
-                ...
-                $FILENAME := $FILE.Name
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILENAME)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE *tar.Header, ...)  {
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILE.Name)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE *tar.Header, ...)  {
-                ...
-                $FILENAME := $FILE.Name
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILENAME)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE tar.Header, ...)  {
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILE.Name)
-                ...
-              }
-          - pattern: |
-              func $FUNCTION($FILE tar.Header, ...)  {
-                ...
-                $FILENAME := $FILE.Name
-                ...
-                $PATH := $METHOD.Join($TARGET, $FILENAME)
-                ...
-              }
-      - metavariable-regex:
-          metavariable: $METHOD
-          regex: ^((file)?path)$
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |
+    mode: taint
+    pattern-sources:
+        - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+        - pattern-either:
+              - pattern: $SOURCE = os.Args[...]
+              - pattern: $SOURCE := os.Args[...]
+              - pattern: os.Args[...]
+              - pattern: $SOURCE = os.Getenv(...)
+              - pattern: $SOURCE := os.Getenv(...)
+              - pattern: os.Getenv(...)
+    pattern-sinks:
+        - patterns:
+            - pattern-either:
+                - pattern: path.Join($SOURCE, $FILE.Name)
+                - pattern: filepath.Join($SOURCE, $FILE.Name)
+                - pattern: path.Join($SOURCE, $FILE.Linkname)
+                - pattern: filepath.Join($SOURCE, $FILE.Linkname)
+                - pattern-inside: |
+                      $FILENAME := $FILE.Name
+                      ...
+                      path.Join($SOURCE, $FILENAME)
+                - pattern-inside: |
+                      $FILENAME := $FILE.Name
+                      ...
+                      filepath.Join($SOURCE, $FILENAME)
+                - pattern-inside: |
+                      $FILENAME := $FILE.Linkname
+                      ...
+                      path.Join($SOURCE, $FILENAME)
+                - pattern-inside: |
+                      $FILENAME := $FILE.Linkname
+                      ...
+                      filepath.Join($SOURCE, $FILENAME)
+            - pattern-not-regex: .*#\s?nosec\s*
+            - pattern-not-regex: .*#\s?nosec\s* |
