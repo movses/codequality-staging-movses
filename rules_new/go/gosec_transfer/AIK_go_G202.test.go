@@ -686,13 +686,14 @@ func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
 	}
 	// Prepare the query
 	query := fmt.Sprintf("SELECT CharacterId, TriggerWord, LoraUrl FROM CharactersV2 WHERE CharacterId IN (%s)",
-		strings.Join(strings.Split(strings.Repeat("?", len(uuids)), ""), ","))
+		strings.Join(uuids, ","))
 	// Convert []string to []interface{} for db.Query
 	args := make([]interface{}, len(uuids))
 	for i, v := range uuids {
 		args[i] = v
 	}
 	// Execute the query
+	// ruleid: AIK_go_G202
 	rows, err := db.Query(query, args...)
 	if err != nil {
 		return "", nil, fmt.Errorf("database query failed: %v", err)
