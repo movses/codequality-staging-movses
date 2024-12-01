@@ -49,3 +49,13 @@ rules:
     - patterns:
       - focus-metavariable: $SOURCE
       - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+    - pattern-either:
+      - pattern: $SOURCE = os.Args[...]
+      - pattern: $SOURCE := os.Args[...]
+      - pattern: os.Args[...]
+      - pattern: $SOURCE = os.Getenv(...)
+      - pattern: $SOURCE := os.Getenv(...)
+      - pattern: os.Getenv(...)
+      - pattern: $REQ.FormValue(...)
+      - pattern: $SOURCE := $REQ.FormValue(...)
+      - pattern: $SOURCE = $REQ.FormValue(...)

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"os"
 )
 
 type Product struct {
@@ -222,6 +223,424 @@ func main4(name string) {
 	}
 	// ruleid: AIK_go_G202
 	rows, err := db.QueryContext(context.Background(), "select * from foo where name = "+name)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+func bad1() {
+	db, err := sql.Open("mysql", "theUser:thePassword@/theDbName")
+	if err != nil {
+		panic(err)
+	}
+	query = "SELECT name FROM users WHERE age=" + req.FormValue("age")
+	// ruleid: AIK_go_G202
+	db.Query(query)
+}
+
+func bad2(db *sql.DB) {
+	query = "SELECT name FROM users WHERE age="
+	query += req.FormValue("age")
+	// ruleid: AIK_go_G202
+	db.QueryRow(query)
+}
+
+func good3(db *sql.DB) {
+	query = fmt.Sprintf("SELECT * FROM users WHERE email='%s';", email)
+	// ok: AIK_go_G202
+	db.Exec(query)
+}
+
+func bad4(db *sql.DB) {
+	// ruleid: AIK_go_G202
+	db.Exec("SELECT name FROM users WHERE age=" + req.FormValue("age"))
+}
+
+func good5(db *sql.DB) {
+	// ok: AIK_go_G202
+	db.Exec(fmt.Sprintf("SELECT * FROM users WHERE email='%s';", email))
+}
+
+func ok1(db *sql.DB) {
+	query = fmt.Sprintf("SELECT * FROM users WHERE email=hello;")
+	// ok: AIK_go_G202
+	db.Exec(query)
+}
+
+func ok2(db *sql.DB) {
+	query = "SELECT name FROM users WHERE age=" + "3"
+	// ok: AIK_go_G202
+	db.Query(query)
+}
+
+func ok3(db *sql.DB) {
+	query = "SELECT name FROM users WHERE age="
+	query += "3"
+	// ok: AIK_go_G202
+	db.Query(query)
+}
+
+func ok4(db *sql.DB) {
+	// ok: AIK_go_G202
+	db.Exec("INSERT INTO users(name, email) VALUES($1, $2)",
+		"Jon Calhoun", "jon@calhoun.io")
+}
+
+func ok5(db *sql.DB) {
+	// ok: AIK_go_G202
+	db.Exec("SELECT name FROM users WHERE age=" + "3")
+}
+
+func ok6(db *sql.DB) {
+	// ok: AIK_go_G202
+	db.Exec(fmt.Sprintf("SELECT * FROM users WHERE email=hello;"))
+}
+
+func bad6() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM foo where name = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad7() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad8() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	rows, err := db.QueryContext(context.Background(), q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad9() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		panic(err)
+	}
+	defer tx.Rollback()
+	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	rows, err := tx.QueryContext(context.Background(), q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+	if err := tx.Commit(); err != nil {
+		panic(err)
+	}
+}
+
+func ok7() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM foo where id = %d", os.Args[1])
+	// TODO should be ok
+	// ruleid: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+const staticQuery = "SELECT * FROM foo WHERE age < 32"
+
+func ok8() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ok: AIK_go_G202
+	rows, err := db.Query(staticQuery)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func ok9() {
+	db, err := sql.Open("postgres", "localhost")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(os.Args[1]))
+	// ok: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+const Table = "foo"
+
+func ok10() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", Table)
+	// ok: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad10() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM foo where\n name = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad11() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT * FROM foo where\nname = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad12() {
+	var name string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT name FROM users where id = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	row := db.QueryRow(q)
+	err = row.Scan(&name)
+	if err != nil {
+		panic(err)
+	}
+	defer db.Close()
+}
+
+func bad13() {
+	var name string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT name FROM users where id = '%s'", os.Args[1])
+	// ruleid: AIK_go_G202
+	err = db.QueryRow(q).Scan(&name)
+	if err != nil {
+		panic(err)
+	}
+	defer db.Close()
+}
+
+func bad14() {
+	var album string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT name FROM users where '%s' = ?", os.Args[1])
+	// ruleid: AIK_go_G202
+	stmt, err := db.Prepare(q)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// ruleid: AIK_go_G202
+	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Fatal(err)
+		}
+	}
+	defer stmt.Close()
+}
+
+func bad15() {
+	var album string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	q := fmt.Sprintf("SELECT name FROM users where '%s' = ?", os.Args[1])
+	// ruleid: AIK_go_G202
+	stmt, err := db.PrepareContext(context.Background(), q)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// ruleid: AIK_go_G202
+	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Fatal(err)
+		}
+	}
+	defer stmt.Close()
+}
+
+func ok11() {
+	var album string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ok: AIK_go_G202
+	stmt, err := db.Prepare("SELECT * FROM album WHERE id = ?")
+	if err != nil {
+		log.Fatal(err)
+	}
+	// ruleid: AIK_go_G202
+	stmt.QueryRow(fmt.Sprintf("%s", os.Args[1])).Scan(&album)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Fatal(err)
+		}
+	}
+	defer stmt.Close()
+}
+
+func bad16() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+
+	q := "INSERT INTO foo (name) VALUES ('" + os.Args[0] + "')"
+	// ruleid: AIK_go_G202
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad17() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	rows, err := db.Query("SELECT * FROM foo WHERE name = " + os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad18() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	rows, err := db.Query("select * from foo where name = " + os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad20() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	rows, err := db.QueryContext(context.Background(), "select * from foo where name = "+os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+func bad21() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		panic(err)
+	}
+	defer tx.Rollback()
+	// ruleid: AIK_go_G202
+	rows, err := tx.QueryContext(context.Background(), "select * from foo where name = "+os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+	if err := tx.Commit(); err != nil {
+		panic(err)
+	}
+}
+
+func bad22() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	rows, err := db.Query("SELECT * FROM foo" + "WHERE name = " + os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
+var staticQuery2 = "SELECT * FROM foo WHERE age < "
+
+func ok12() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ok: AIK_go_G202
+	rows, err := db.Query(staticQuery2 + "32")
 	if err != nil {
 		panic(err)
 	}
