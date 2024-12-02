@@ -18,9 +18,7 @@ rules:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern-either:
-                  - pattern: xml.dom.minidom.$METHOD($PARAM, ...)
-                  - pattern: minidom.$METHOD($PARAM, ...)
+              - pattern: xml.dom.minidom.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(parse|parseString)$
