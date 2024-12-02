@@ -18,7 +18,9 @@ rules:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern: xml.etree.ElementTree.$METHOD($PARAM, ...)
+              - pattern-either:
+                  - pattern: xml.etree.ElementTree.$METHOD($PARAM, ...)
+                  - pattern: etree.ElementTree.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(parse|fromstring|iterparse|XMLParser)$

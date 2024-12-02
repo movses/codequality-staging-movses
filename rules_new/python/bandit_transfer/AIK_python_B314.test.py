@@ -1,4 +1,4 @@
-import xml.etree as etree
+import xml
 
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B314
