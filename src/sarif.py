@@ -249,6 +249,28 @@ def sanitize_virtual_compile_file_paths(working_dir):
 
     return sanitize
 
+# Checkov compiles Helm files before checking them. When the name in the Helm chart
+# does not match the name of the directory it is in, the filename reported by Checkov
+# will include an extra directory. This extra directory results in a file not found on
+# the findings.
+#
+# For example: say you have a Helm chart with an issue in 'chart/templates/deployment.yaml',
+# if the name of the Helm chart is 'my-chart', the output filename of Checkov will be
+# 'tmp<rand>/chart/my-chart/templates/deployment.yaml'. The sanitization code tries to find the
+# acutal file: 'chart/templates/deployment.yaml' as follows:
+#
+# 'tmp<rand>/chart/my-chart/templates/deployment.yaml'
+#  ^^^^^^^^^                                    ^^^^^
+#  in tmp dir?                                  is yaml?
+#           ^^^^^^
+#           find base dir
+#                  ^^^^^^^^
+#                  strip extra dir
+#           ^^^^^^^        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#           check if this file actually exists before returning
+#
+# OR return the original filename reported by Checkov if the sanitized file is not found
+
 
 def sanitize_vcompile_filepath(working_dir, filepath):
     if filepath.endswith('.yaml') or filepath.endswith('.yml'):
