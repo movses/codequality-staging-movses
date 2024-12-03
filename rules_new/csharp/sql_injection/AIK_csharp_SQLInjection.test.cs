@@ -160,7 +160,7 @@ public class HomeCtrl : Controller
     public IActionResult Test1(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64CharString(inputVal) + "%").ToList();
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64String(inputVal) + "%").ToList();
         return View(users);
     }
 
