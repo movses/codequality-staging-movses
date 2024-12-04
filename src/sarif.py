@@ -249,6 +249,31 @@ def sanitize_virtual_compile_file_paths(working_dir):
 
     return sanitize
 
+
+def sanitize_vcompile_filepath(working_dir, filepath):
+
+    # Checkov replaces some '.' in directory names with 'tmp/tmp<id>/'
+    # but the first '.' is replaced by '/', so we can't reliably reconstruct the original filename
+    # we use 'aik-v-compile' in the broken filename
+    virtual_compile_folder_pattern = r"tmp/(tmp\w+)/"
+    replacement = "aik-v-compile/"
+
+    if re.search(virtual_compile_folder_pattern, filepath):
+        new_filepath = re.sub(virtual_compile_folder_pattern, replacement, filepath)
+        return new_filepath
+
+    # sanitization for second issue where the Helm chart name doesn't match the directory
+    if (filepath.endswith('.yaml') or filepath.endswith('.yml')) and 'templates/' in filepath:
+        virtual_compile_folder_pattern = r"^(tmp\w+)/"
+
+        if re.search(virtual_compile_folder_pattern, filepath):
+            # Probably found a compiled Helm file, find the original
+            filepath = re.sub(virtual_compile_folder_pattern, '', filepath)
+            return find_file(working_dir, filepath)
+
+    return filepath
+
+
 # Checkov compiles Helm files before checking them. When the name in the Helm chart
 # does not match the name of the directory it is in, the filename reported by Checkov
 # will include an extra directory. This extra directory results in a file not found on
@@ -270,20 +295,6 @@ def sanitize_virtual_compile_file_paths(working_dir):
 #           check if this file actually exists before returning
 #
 # OR return the original filename reported by Checkov if the sanitized file is not found
-
-
-def sanitize_vcompile_filepath(working_dir, filepath):
-    if (filepath.endswith('.yaml') or filepath.endswith('.yml')) and 'templates/' in filepath:
-        virtual_compile_folder_pattern = r"^(tmp\w+)/"
-
-        if re.search(virtual_compile_folder_pattern, filepath):
-            # Probably found a compiled Helm file, find the original
-            filepath = re.sub(virtual_compile_folder_pattern, '', filepath)
-            return find_file(working_dir, filepath)
-
-    return filepath
-
-
 def find_file(working_dir, filepath):
     if os.path.exists(filepath):
         return filepath
