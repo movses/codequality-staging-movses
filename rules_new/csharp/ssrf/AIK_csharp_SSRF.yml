@@ -39,6 +39,12 @@ rules:
               - pattern: new HttpRequestMessage($X, $URL, ...)
     pattern-sanitizers:
       - patterns:
+          - focus-metavariable: $URL
+          - pattern: String.Format("$REGEX", ..., $URL, ...)
+          - metavariable-regex:
+              metavariable: $REGEX
+              regex: ^(?i)(https?:\/\/[\w.-]+\/|\w+\/\{.*\}(\/.*)?$)
+      - patterns:
           # prepend host to tainted var
           - pattern: |
               "$HOST" + $URL
@@ -46,7 +52,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)|(.*\/.+\/.*)$
       - patterns:
           # prepend host to tainted var
           - pattern: |
@@ -55,7 +61,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)|(.*\/.+\/.*)$
       - patterns:
           # prepend host to tainted var
           - pattern: |
@@ -64,7 +70,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)|(.*\/.+\/.*)$
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: $"$HOST{$URL}..."
@@ -72,7 +78,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)|(.*\/.+\/.*)$
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: $"$HOST{$URL}...{$URL2}..."
@@ -80,7 +86,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)|(.*\/.+\/.*)$
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: $"$HOST{$URL}...{$URL2}...{$URL3}..."
@@ -88,7 +94,7 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)|(.*\/.+\/.*)$
       - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
@@ -99,7 +105,29 @@ rules:
           - metavariable-regex:
               # We check if text in between starts with slash
               metavariable: $ANY
-              regex: /.*$
+              regex: ^/.*$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: |
+              var $HOST_V = "...";
+              ...
+              $CLIENT.$METHOD($"{$HOST_V}$ANY{$URL}...$URL2}...");
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: ^/.*$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: |
+              var $HOST_V = "...";
+              ...
+              $CLIENT.$METHOD($"{$HOST_V}$ANY{$URL}...$URL2}...$URL3}...");
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: ^/.*$
       - patterns:
           # prepend host to tainted var (string template, set in variable)
           - pattern: |
@@ -111,4 +139,93 @@ rules:
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)$
+      - patterns:
+          # prepend host to tainted var (string template, set in variable)
+          - pattern: |
+              ...
+              var $HOST_V = "$HOST";
+              ...
+              $CLIENT.$METHOD($"{$HOST_V}...{$URL}...{$URL2}...");
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)$
+      - patterns:
+          # prepend host to tainted var (string template, set in variable)
+          - pattern: |
+              ...
+              var $HOST_V = "$HOST";
+              ...
+              $CLIENT.$METHOD($"{$HOST_V}...{$URL}...{$URL2}...{$URL3}...");
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?i)(?!https?:\/\/$|\/\/$).+(\/|=|\?|\&)$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: $CLIENT.$METHOD($"{$HOST_V}$ANY{$URL}...");
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: ^/.*$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: $CLIENT.$METHOD($"{$HOST_V}$ANY{$URL}...{$URL2}...");
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: ^/.*$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: $CLIENT.$METHOD($"{$HOST_V}$ANY{$URL}...{$URL2}...{$URL3}...");
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: ^/.*$
+      - patterns:
+          - pattern: Convert.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse(...)
+              - pattern: $INT.TryParse(...)
+              - pattern: $INT.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
+      - patterns:
+          - pattern-either:
+              - pattern: (int $NUM)
+              - pattern: (long $NUM)
+              - pattern: (float $NUM)
+              - pattern: (double $NUM)
+              - pattern: (bool $NUM)
+              - pattern: (Guid $NUM)
+              - pattern: (DateTime $NUM)
+              - pattern: var $X = (int) ...;
+              - pattern: var $X = (long) ...;
+              - pattern: var $X = (float) ...;
+              - pattern: var $X = (double) ...;
+              - pattern: var $X = (bool) ...;
+              - pattern: var $X = (Guid) ...;
+              - pattern: var $X = (DateTime) ...;
+      - patterns:
+          - pattern-either:
+              - pattern: ($LIST<int> $VAR)
+              - pattern: ($LIST<long> $VAR)
+              - pattern: ($LIST<float> $VAR)
+              - pattern: ($LIST<bool> $VAR)
+              - pattern: ($LIST<Guid> $VAR)
+              - pattern: ($LIST<DateTime> $VAR)
+      - patterns:
+          - pattern-either:
+              - pattern: nameof(...)
+              - pattern: new DateTime(...)
