@@ -1,0 +1,66 @@
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.IO;
+using System.Threading.Tasks;
+
+namespace YourNamespace.Controllers
+{
+    [ApiController]
+    [Route("[controller]")]
+    public class YourController : Controller
+    {
+        private readonly IBlobService _blobService;
+
+        // Inject your blob service through constructor
+        public YourController(IBlobService blobService)
+        {
+            _blobService = blobService;
+        }
+
+        [HttpGet]
+        [Route("testFileController")]
+        [HasPermission(Permissions.PROFILE_SPEEDTEST)]
+        public string DownloadFile(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return "hello"
+        }
+
+        [HttpGet]
+        [Route("testFileController")]
+        [HasPermission(Permissions.PROFILE_SPEEDTEST)]
+        public async Task<FileStreamResult> DownloadFile(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+
+        public async Task<FileStreamResult> DownloadFile(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // This function does not appear to be reachable from an endpoint (directly), so we ignore those for now..
+            // ok: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+    }
+}

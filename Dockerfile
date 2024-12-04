@@ -15,10 +15,6 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# gosec
-RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b /home/go/bin v2.20.0
-
-
 # Custom semgrep rules
 COPY rules/ /var/lib/rules/
 

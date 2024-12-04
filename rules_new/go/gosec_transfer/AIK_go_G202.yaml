@@ -1,5 +1,5 @@
 rules:
-- id: AIK_go_sql_injection
+- id: AIK_go_G202
   message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability. 
   mode: taint
   languages:
@@ -49,3 +49,18 @@ rules:
     - patterns:
       - focus-metavariable: $SOURCE
       - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+    - pattern-either:
+      - pattern: $SOURCE = os.Args[...]
+      - pattern: $SOURCE := os.Args[...]
+      - pattern: os.Args[...]
+      - pattern: $SOURCE = os.Getenv(...)
+      - pattern: $SOURCE := os.Getenv(...)
+      - pattern: os.Getenv(...)
+      - pattern: $REQ.FormValue(...)
+      - pattern: $SOURCE := $REQ.FormValue(...)
+      - pattern: $SOURCE = $REQ.FormValue(...)
+      - pattern-inside: |
+          var $SOURCE string
+          ...
+          fmt.Scanln(&$SOURCE)
+          ...

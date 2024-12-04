@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/path/rule-PathTraversal"
+- id: "AIK_csharp_path_rule_PathTraversal"
   languages:
   - "csharp"
   mode: "taint"
@@ -21,7 +21,21 @@ rules:
             regex: "^(Http)"
         - pattern-inside: |
             [$HTTP_ANNO]
-            public string $METHOD(...,$PARAM,...){...}
+            private $RETURN $METHOD(...,$PARAM,...){...}
+      - patterns:
+        - metavariable-regex:
+            metavariable: "$HTTP_ANNO"
+            regex: "^(Http)"
+        - pattern-inside: |
+            [$HTTP_ANNO]
+            public $RETURN $METHOD(...,$PARAM,...){...}
+      - patterns:
+        - metavariable-regex:
+            metavariable: "$HTTP_ANNO"
+            regex: "^(Http)"
+        - pattern-inside: |
+            [$HTTP_ANNO]
+            protected $RETURN $METHOD(...,$PARAM,...){...}
       - pattern-inside: |
           public IActionResult $METHOD(...,$PARAM,...){...}
   pattern-sanitizers:
@@ -88,6 +102,7 @@ rules:
     - pattern: "(System.IO.Compression.ZipFileExtensions $E).CreateEntryFromFile(...)"
     - pattern: "(System.IO.Compression.ZipFileExtensions $E).ExtractToFile(...)"
     - pattern: "(System.IO.Compression.ZipFileExtensions $E).ExtractToDirectory(...)"
+    - pattern: "new System.IO.FileStream($PARAM, ...)"
     - pattern: "(System.Net.WebClient $E).DownloadFile(...)"
     - pattern: "(System.Net.WebClient $E).DownloadFileAsync(...)"
     - pattern: "(System.Net.WebClient $E).DownloadFileTaskAsync(...)"

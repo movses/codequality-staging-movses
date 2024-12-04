@@ -8,9 +8,11 @@ rules:
     symbolic_propagation: true
   severity: ERROR
   pattern-sanitizers:
-    - patterns:
+    - pattern-either:
       - pattern: Encode.forJavaScript(...)
       - pattern: Encode.forHtml(...)
+      - pattern: $LIB.encodeForHTML(...)
+      - pattern: $LIB.encodeXSS(...)
   pattern-sinks:
     - patterns:
       - pattern-not-inside:
