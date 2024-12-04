@@ -1,0 +1,308 @@
+import os, yaml, sqlite3, hashlib, requests, logging
+from flask import session, redirect, flash, Response, render_template, request
+import sqlalchemy as sa
+
+
+def fetch_user_by_id_formatted(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    query = "SELECT * FROM users WHERE id = ?"
+    # ok: AIK_python_B608
+    cursor.execute(query, [user_id])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+
+def unsafe_fetch_user_by_id_formatted(user_id: str, company_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    query = "SELECT * FROM users WHERE id = ? AND company_id = " + company_id
+    # ruleid: AIK_python_B608
+    cursor.execute(query, [user_id])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def valid_login(username: str, password: str) -> bool:
+    testing = False
+
+    conn = sqlite3.connect(username)
+    c1 = conn.cursor()
+    # ruleid: AIK_python_B608
+    c1.execute('''SELECT * from users where username= ? and password = ?''' % (session["name"], session["password"]))
+    saltarr = c1.fetchone()
+    if saltarr is not None:
+        salt = saltarr[0]
+        m = hashlib.sha256()
+        m.update(salt)
+        m.update(password.encode('utf-8'))
+        pass_hash = m.digest()
+
+        # ruleid: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = '" + username)
+        # ruleid: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = '%s'" % username)
+        # ruleid: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = '{}'".format(username))
+        # ruleid: AIK_python_B608
+        c1.execute(f"SELECT admin FROM users WHERE username = '{username}'")
+
+        # ruleid: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = '"+username+"'")
+
+        # ruleid: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = %s AND id = " + request.args.get("user_id"), (request.args.get("username"),))
+
+        # ok: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = %s AND password = %s", (request.args.get("username"),password))
+        # ok: AIK_python_B608
+        c1.execute("SELECT admin FROM users WHERE username = %(username)s", {'username': username})
+
+        d = "SELECT admin FROM users WHERE username = '%s'" % username
+        # ruleid: AIK_python_B608
+        c1.execute(d)
+
+        result = c1.fetchone()
+        conn.close()
+        if not testing:
+            if test is None:
+                flash(('danger', 'Invalid credentials'))
+        return test is not None
+    else:
+        conn.close()
+        if not testing:
+            flash(('danger', 'Invalid credentials'))
+        return False
+
+async def send_reply(
+        send_reply_request: SendReplyRequest,
+        usecase: SendReplyUseCase = Depends(lambda: send_reply_use_case),
+):
+    # ok: AIK_python_B608
+    result = await usecase.execute(send_reply_request)
+    return JSONResponse(content=result.model_dump(), status_code=200)
+
+def send_reply(
+        send_reply_request: SendReplyRequest,
+        cursor: Cursor,
+):
+    # ruleid: AIK_python_B608
+    result = await cursor.execute(send_reply_request)
+    return JSONResponse(content=result.model_dump(), status_code=200)
+
+def fetch_user_by_id(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + user_id + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_safe(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_formatted(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_formatted_nosec(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'") #nosec
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_old_style(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_by_id_format_method(user_id: str) -> bool:
+    conn = sqlite3.connect('user_data.db')
+
+    user_data = []
+    with conn.cursor() as curs:
+        # ruleid: AIK_python_B608
+        curs.execute("SELECT * FROM users WHERE id = {}".format(user_id))
+        user_data = cursor.fetchone()
+        conn.close()
+    return user_data is not None
+
+def safe_fetch_user_details(user_id: str) -> bool:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    details = cursor.fetchone()
+    conn.close()
+    return details is not None
+
+def safe_fetch_product_by_name(product_name: str) -> bool:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM products WHERE name = ?", (product_name,))
+    product = cursor.fetchone()
+    conn.close()
+    return product is not None
+
+def safe_check_login(username: str, password: str) -> bool:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
+    user = cursor.fetchone()
+    conn.close()
+    return user is not None
+
+def safe_get_user_permissions(user_id: str) -> list:
+    conn = sqlite3.connect('app.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT permissions FROM access_control WHERE user_id = ?", (user_id,))
+    permissions = cursor.fetchall()
+    conn.close()
+    return permissions
+
+def find_diff(connection, id: int, rv: RelevantFields) -> list[t_update]:
+    fields = rv.__dataclass_fields__
+
+    raw = "select %s from catalog where id = :id" % (", ".join(fields),)
+
+    sql2 = sa.text(raw)
+    # ok: AIK_python_B608
+    r2 = connection.execute(sql2, id=id)
+
+from flask import Flask, jsonify, request
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.sql import text
+from flask_restx import Api, Resource, fields
+
+app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db = SQLAlchemy(app)
+
+api = Api(app, version='1.0', title='Posts API',
+          description='A simple Posts API with a SQL Injection vulnerability')
+
+ns = api.namespace('posts', description='Posts operations')
+
+post_model = api.model('Post', {
+    'id': fields.Integer(readOnly=True, description='The post unique identifier'),
+    'title': fields.String(required=True, description='The post title'),
+    'content': fields.String(required=True, description='The post content')
+})
+
+class Post(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100))
+    content = db.Column(db.String(200))
+
+def insert_example_posts():
+    if Post.query.count() == 0:
+        # Only insert if the table is empty to avoid duplicate entries on reload
+        db.session.add(Post(id=1, title="First Post", content="This is the content of the first post."))
+        db.session.add(Post(id=2, title="Second Post", content="This is the content of the second post."))
+        db.session.add(Post(id=3, title="Third Post", content="This is the content of the third post."))
+        db.session.commit()
+
+@app.before_first_request
+def create_tables_and_insert_initial_data():
+    db.create_all()
+    insert_example_posts()
+
+@ns.route('/<int:id>')
+@ns.response(404, 'Post not found')
+@ns.param('id', 'The post identifier')
+class PostResource(Resource):
+    @ns.doc('get_post')
+    @ns.marshal_with(post_model)
+    def get(self, id):
+        """Fetch a post given its identifier"""
+        try:
+            rawQueryString = f"SELECT * FROM post WHERE id = {id}"
+            # ruleid: AIK_python_B608
+            query = text(rawQueryString)
+            result = db.session.execute(query).fetchone()
+            if result:
+                return {'id': result.id, 'title': result.title, 'content': result.content}
+            else:
+                api.abort(404, "Post not found")
+        except Exception as e:
+            api.abort(400, f"Error occurred: {str(e)}")
+
+@ns.route('/different_route/<int:id>')
+@ns.response(404, 'Post not found')
+@ns.param('id', 'The post identifier')
+class PostResource(Resource):
+    @ns.doc('get_post')
+    @ns.marshal_with(post_model)
+    def get(self, ida, digest):
+        """Fetch a post given its identifier"""
+        try:
+            rawQueryString = f"SELECT * FROM post WHERE id = " + ida
+            # ruleid: AIK_python_B608
+            query = text(rawQueryString)
+
+
+            ab = "SELECT content FROM blobs WHERE digest = :digest;"
+            # should not flag!
+            # ok: AIK_python_B608
+            db.session.execute("CREATE DATABASE", {"digest": digest, "kowed": digest})
+            db.session.execute(ab, {"digest": digest})
+
+            result = db.session.execute(query).fetchone()
+            a = f"SELECT * FROM users WHERE id =  " + ida
+            # ruleid: AIK_python_B608
+            result = db.session.execute(a ,{"new": "asd"}) # safe usage, but still unsafely concatenated
+            if result:
+                return {'id': result.id, 'title': result.title, 'content': result.content}
+            else:
+                api.abort(404, "Post not found")
+        except Exception as e:
+            api.abort(400, f"Error occurred: {str(e)}")
+
+
+@ns.route('/safe_posts/<int:id>')
+@ns.response(404, 'Post not found')
+@ns.param('id', 'The post identifier')
+class SafePostResource(Resource):
+    @ns.doc('get_safe_post')
+    @ns.marshal_with(post_model)
+    def get(self, id):
+        """Fetch a post given its identifier using a parameterized query to avoid SQL injection"""
+        try:
+            query = "SELECT * FROM post WHERE id = :id"
+            # ok: AIK_python_B608
+            result = db.session.execute(query, {'id': id})
+            if result:
+                return {'id': result.id, 'title': result.title, 'content': result.content}
+            else:
+                api.abort(404, "Post not found")
+        except Exception as e:
+            api.abort(400, f"Error occurred: {str(e)}")
+
+api.add_namespace(ns)
+
+if __name__ == '__main__':
+    app.run(debug=True)

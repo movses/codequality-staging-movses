@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_go_G108
+    message: "Profiling endpoint automatically exposed on /debug/pprof"
+    severity: ERROR
+    languages:
+      - go
+    patterns:
+      - pattern-either:
+          - pattern: |
+              import( ... 
+              "net/http/pprof" 
+              ...)
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |

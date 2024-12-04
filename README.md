@@ -21,6 +21,10 @@
 
 ## Local run
 
+### Run both functions
+
+    docker-compose up
+
 ### Lambda like run
 
     docker run --env-file .env.sample -p 9000:8080 $(docker build -q .)
@@ -34,21 +38,11 @@
 
     docker build . -f spotbugs.Dockerfile
     docker run --env-file .env.sample -p 9000:8080 \
-         --entrypoint /usr/local/bin/aws-lambda-rie \
-         $(docker build -q . -f spotbugs.Dockerfile) \
-         /usr/bin/python -m awslambdaric handler.handler
+        $(docker build -q . -f spotbugs.Dockerfile)
 
 ### Call spotbugs
-
-Next is required to run lambda localy (add it to sepatare docker)
-
-    # https://stackoverflow.com/questions/71127088/facing-issue-keyerror-aws-lambda-runtime-api
-    # Building the runtime interface emulator into an image
-    RUN curl -Lo /usr/local/bin/aws-lambda-rie \
-    https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/latest/download/aws-lambda-rie \
-    && chmod +x /usr/local/bin/aws-lambda-rie
 
 After you can run:
 
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
-         -d '{"scm_repo_download_url": "https://github.com/find-sec-bugs/find-sec-bugs/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["spotbugs"]}'
+         -d '{"scm_repo_download_url": "https://github.com/find-sec-bugs/find-sec-bugs/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["semgrep-custom-v1"]}'

@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_kotlin_webview-js
+    message: "Enabling JavaScript support for WebViews is security-sensitive."
+    severity: ERROR
+    languages:
+      - kotlin
+    patterns:
+      - pattern-inside: |
+          import android.webkit.WebView
+          ...
+      - pattern-either:
+          - pattern: $WEBVIEW.getSettings().setJavaScriptEnabled(true)
+          - pattern: javaScriptEnabled = true
+          - pattern: $WEBVIEW.javaScriptEnabled = true

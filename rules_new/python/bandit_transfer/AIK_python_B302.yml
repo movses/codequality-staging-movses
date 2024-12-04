@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_python_B302
+    message: "Unlike JSON, it is possible to construct malicious Marshal data which can execute attacker-controller code during loading of data (unpickling)."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+      - focus-metavariable: $PARAM
+      - pattern-either:
+          - pattern: marshal.$METHOD($PARAM)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(loads?)$
+      - pattern-not: marshal.$METHOD("...")
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |

@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_yaml_github-workflow-action-commit-hash
+    languages:
+      - yaml
+    message: |
+      It is best practice to include the commit hash, when using 3rd party actions in your github workflow
+    severity: "WARNING"
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern: "uses: $ACTION"
+      - metavariable-regex:
+          metavariable: $ACTION
+          regex: ^(?!\.?((\/?actions)|dependabot|aws-actions|docker|azure|microsoft|AikidoSec|github\/codeql-action|.*\/\.github)?\/.*)(?!.*@[0-9a-f]{40}(?![0-9a-f])).*$

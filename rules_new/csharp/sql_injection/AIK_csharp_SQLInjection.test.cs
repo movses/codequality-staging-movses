@@ -160,6 +160,13 @@ public class HomeCtrl : Controller
     public IActionResult Test1(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64CharString(inputVal) + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64String(inputVal) + "%").ToList();
         return View(users);
     }
@@ -487,6 +494,156 @@ public class HomeCtrl : Controller
         var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
         return View(users);
     }
+
+    public View Test1(DateTime inputVal)
+    {
+        DataContext db = new DataContext();
+        // ok: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal.toString("yyyy-MM-dd")).ToList();
+        return View(users);
+    }
+
+    public View Test1(IEnumerable<int> inputVal)
+    {
+        DataContext db = new DataContext();
+        // ok: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(List<int> inputVal)
+    {
+        DataContext db = new DataContext();
+        // ok: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View Test1(IEnumerable<string> inputVal)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = MySqlHelper.UpdateDataSetAsync("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
+        return View(users);
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return conn.Query<bool>("SELECT Value FROM AppSettings WHERE Name = 'inputVal';").FirstOrDefault();
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var cmd = new SqlCommand(
+            "SELECT [inputVal],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
+            conn);
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var eventIdNotLocked = beContext.Database.SqlQuery<int>(
+            "SELECT TOP 200 id from backend.EVENT WITH (READPAST) WHERE Status = 6 AND type in (" +
+            $"{(int)inputVal}, " +
+            $"{(int)inputVal}" +
+            ")  ORDER BY id ").ToArray();
+    }
+
+    public View TestFalsePositives(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        DefaultFunctionNr = clientContext.Database.SqlQuery<int>($@"
+           SELECT [{nameof(inputVal)}] FROM [{nameof(FUNCTIE)}] WHERE LOWER([{nameof(FUNCTIE.OMSCHRIJVING)}]) = 'medewerker'"
+        ).FirstOrDefault();
+    }
+
+}
+
+public class CustomerViewModel : ViewModelBase
+    {
+
+         private static void CreateStoreTables(SqlConnection conn)
+        {
+            bool tried = false;
+            RETRY:
+            try
+            {
+                // ok: AIK_csharp_SQLInjection
+                using (SqlCommand cmd = new SqlCommand("SELECT 1 FROM [INFORMATION_SCHEMA].[TABLES] WHERE [TABLE_NAME] = 'OIStorageType'", conn))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            throw new ApplicationException("'OIStorageType' table already present in database.  Migration skipped.");
+                        }
+                    }
+                }
+            }
+        }
+
+}
+
+public class CustomerViewModel : ViewModelBase
+    {
+
+        public Customers[] LoadCustomers(string connStr, string dirty_bit)
+        {
+            var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
+            var customers = new List<Customers>();
+            try
+            {
+                using (var conn = new SqlConnection(connectionstringbuilder.ConnectionString))
+                {
+                    conn.Open();
+                    // ok: AIK_csharp_SQLInjection
+                    var cmd = new SqlCommand(
+                        "SELECT [ID],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
+                        conn);
+                    // ruleid: AIK_csharp_SQLInjection
+                    var cmd = new OleDbCommand(
+                        string.Format("SELECT * FROM [{0}]", dirty_bit),conn);
+                    // ok: AIK_csharp_SQLInjection
+                    using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
+                    {
+
+                    }
+                }
+            }
+
+            return customers.ToArray();
+        }
+
+}
+
+
+public class CustomerViewModel : ViewModelBase
+    {
+
+        public Customers[] LoadCustomers(string connStr, String dirty_bit )
+        {
+            var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
+            var customers = new List<Customers>();
+            try
+            {
+                using (var conn = new SqlConnection(connectionstringbuilder.ConnectionString))
+                {
+                    conn.Open();
+                    // ruleid: AIK_csharp_SQLInjection
+                    var cmd = new SqlCommand(
+                        dirty_bit, conn);
+                    // ok: AIK_csharp_SQLInjection
+                    using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
+                    {
+
+                    }
+                }
+            }
+
+            return customers.ToArray();
+        }
 
 }
 
@@ -919,4 +1076,3 @@ class Utils
     return View(reader);
   }
 }
-

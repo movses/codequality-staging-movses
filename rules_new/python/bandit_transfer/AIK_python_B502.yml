@@ -1,0 +1,13 @@
+rules:
+  - id: AIK_python_B502
+    message: "SSL use with bad version"
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+        - pattern: ssl.$PROTOCOL
+        - metavariable-regex:
+            metavariable: $PROTOCOL
+            regex: ^(PROTOCOL_SSLv2|SSLv2_METHOD|SSLv23_METHOD|PROTOCOL_SSLv3|PROTOCOL_TLSv1|SSLv3_METHOD|TLSv1_METHOD)$
+        - pattern-not-regex: .*#\s?nosec\s*
+        - pattern-not-regex: .*#\s?nosec\s* |
