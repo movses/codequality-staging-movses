@@ -273,7 +273,7 @@ def sanitize_virtual_compile_file_paths(working_dir):
 
 
 def sanitize_vcompile_filepath(working_dir, filepath):
-    if filepath.endswith('.yaml') or filepath.endswith('.yml'):
+    if (filepath.endswith('.yaml') or filepath.endswith('.yml')) and 'templates/' in filepath:
         virtual_compile_folder_pattern = r"^(tmp\w+)/"
 
         if re.search(virtual_compile_folder_pattern, filepath):
