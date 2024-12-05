@@ -1,4 +1,5 @@
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 import base64
 
@@ -7,6 +8,7 @@ from io import BytesIO
 from pathlib import Path
 
 from logger import logger as LOG
+from time import sleep
 
 
 def get_github_repo(url, access_token):
@@ -35,7 +37,23 @@ def get_gitlab_repo(url, access_token):
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
 
-    return urlopen(request)
+    max_retries = 5
+    retry_delay = 5
+
+    for attempt in range(max_retries):
+        try:
+            response = urlopen(request)
+            return response
+        except HTTPError as e:
+            if e.code == 429:
+                if attempt < max_retries - 1:
+                    LOG.info("Rate limit exceeded, retrying in %d seconds", retry_delay)
+                    sleep(retry_delay)
+                    continue
+                else:
+                    raise
+            else:
+                raise
 
 
 def get_azure_repo(url, access_token):
