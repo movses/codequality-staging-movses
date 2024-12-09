@@ -121,6 +121,19 @@ app.get('/photos/:file', function (req, res) {
   })
 })
 
+function serveKeyFiles () {
+  return ({ params }: Request, res: Response, next: NextFunction) => {
+    const file = params.file
+
+    if (!file.includes('/')) {
+    // ruleid: AIK_js-path-traversal-sendFile
+      res.sendFile(path.resolve('encryptionkeys/', file))
+    } else {
+      res.status(403)
+      next(new Error('File names cannot contain forward slashes!'))
+    }
+  }
+}
 app.get('/photos/:file', function (req, res) {
   var file = req.params.file
 
@@ -161,6 +174,7 @@ app.get('/photos/:file', function (req, res) {
     }
   })
 })
+
 
 app.listen(8080);
 
