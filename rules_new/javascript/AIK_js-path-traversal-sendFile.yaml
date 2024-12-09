@@ -71,5 +71,4 @@ rules:
     message: Possible Path Traversal
     languages:
       - javascript
-      - typescript
     severity: ERROR
