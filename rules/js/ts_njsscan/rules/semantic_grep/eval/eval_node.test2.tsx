@@ -111,11 +111,6 @@ function _buildTemplateFunction(messageTemplate) {
   return "(function(data) { " + code + " })";
 }
 
-const onPress = (input: string): void => {
-  // ruleid: AIK_ts_eval_nodejs
-  eval(input);
-};
-
 export function renderMessages(messageTemplate, recipients) {
   // ok: AIK_ts_eval_nodejs
   const templateFunction = eval(_buildTemplateFunction(messageTemplate));
