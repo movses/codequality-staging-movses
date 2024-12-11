@@ -7,7 +7,6 @@ rules:
         - pattern-inside: $X = function $FUNC($REQ, $RES, ...) {...}
         - pattern-inside: var $X = function $FUNC($REQ, $RES, ...) {...};
         - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES, ...) {...})
-        - pattern-inside: $X = function $FUNC(..., $INPUT, ...) {...}
       - pattern-either:
           - pattern: |
               new Function(..., <... $REQ.$QUERY.$VAR ...>, ...)
@@ -17,8 +16,6 @@ rules:
               eval(..., <... $REQ.$QUERY.$VAR ...>, ...)
           - pattern: |
               eval(..., <... $REQ.$QUERY ...>, ...)
-          - pattern: |
-              eval(..., <... $INP ...>, ...)
           - pattern: |
               setTimeout(..., <... $REQ.$QUERY.$VAR ...>, ...)
           - pattern: |
