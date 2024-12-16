@@ -1,0 +1,22 @@
+name: Check PR
+
+on:
+  # ruleid: AIK_yaml_github-workflow-pull-request-target
+  pull_request_target:
+    types: [opened, edited]
+
+  # ruleid: AIK_yaml_github-workflow-pull-request-target
+  workflow_run:
+    workflows: [workflow-a]
+    types: [completed]
+    branches: [main]
+  
+
+jobs:
+  check-branches:
+    name: Check base branch and branch name
+    runs-on: ubuntu-latest
+    steps:
+      - uses: semestry/git-flow-action@v1
+        env:
+          GITHUB_TOKEN:  ${{ secrets.GIT_FLOW_ACTION_PAT }}
