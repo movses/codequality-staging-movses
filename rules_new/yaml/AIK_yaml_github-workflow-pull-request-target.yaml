@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_yaml_github-workflow-pull-request-target
+    languages:
+      - yaml
+    message: "Using pull_request_target or workflow_run is not recommended, as it may allow an attacker to elevate its privileges via the CI/CD pipeline by exfiltrating secrets."
+    severity: "WARNING"
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern-inside: | 
+              on:
+                ...
+      - pattern-either:
+        - pattern: "pull_request_target: ..."
+        - pattern: "workflow_run: ..."
