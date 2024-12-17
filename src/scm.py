@@ -38,7 +38,7 @@ def get_gitlab_repo(url, access_token):
         request.add_header("Authorization", f"Bearer {access_token}")
 
     max_retries = 5
-    retry_delay = 5
+    delay_multiplier = 5
 
     for attempt in range(max_retries):
         try:
@@ -47,6 +47,7 @@ def get_gitlab_repo(url, access_token):
         except HTTPError as e:
             if e.code == 429:
                 if attempt < max_retries - 1:
+                    retry_delay = delay_multiplier * (attempt + 1)
                     LOG.info("Rate limit exceeded, retrying in %d seconds", retry_delay)
                     sleep(retry_delay)
                     continue
