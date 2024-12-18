@@ -8,18 +8,34 @@ rules:
         - pattern-inside: var $X = function $FUNC($REQ, $RES, ...) {...};
         - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES, ...) {...})
       - pattern-either:
-          - pattern: |
-              $X.redirect(..., <... $REQ.$QUERY ...>, ...)
-          - pattern: |
-              $X.redirect(..., <... $REQ.$QUERY.$FOO ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY ...>;
-              ...
-              $X.redirect(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY.$FOO ...>;
-              ...
-              $X.redirect(..., <... $INP ...>, ...)
+          - patterns:
+            - pattern: |
+                $X.redirect(..., <... $REQ.$QUERY ...>, ...)
+            - pattern-not: |
+                $X.redirect(new URL("...", <... $REQ.$QUERY ...>))
+          - patterns:
+            - pattern: |
+                $X.redirect(..., <... $REQ.$QUERY.$FOO ...>, ...)
+            - pattern-not: |
+                $X.redirect(new URL("...", <... $REQ.$QUERY.$FOO ...>))
+          - patterns:
+            - pattern: |
+                $INP = <... $REQ.$QUERY ...>;
+                ...
+                $X.redirect(..., <... $INP ...>, ...)
+            - pattern-not: |
+                $INP = <... $REQ.$QUERY ...>;
+                ...
+                $X.redirect(new URL("...", <... $INP ...>))
+          - patterns:
+            - pattern: |
+                $INP = <... $REQ.$QUERY.$FOO ...>;
+                ...
+                $X.redirect(..., <... $INP ...>, ...)
+            - pattern-not: |
+                $INP = <... $REQ.$QUERY.$FOO ...>;
+                ...
+                $X.redirect(new URL("...", <... $INP ...>))
     message: >-
       Untrusted user input in redirect() can result in Open Redirect
       vulnerability.
