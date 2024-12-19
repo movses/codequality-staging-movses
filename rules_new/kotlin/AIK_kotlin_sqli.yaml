@@ -32,6 +32,9 @@ rules:
               - pattern-inside: |
                   import org.ktorm.database.Database
                   ...
+              - pattern-inside: |
+                  import jakarta.persistence.EntityManager
+                  ...
           - pattern-either:
               - pattern-inside: |
                   fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
@@ -85,6 +88,9 @@ rules:
                       - metavariable-regex:
                           metavariable: $EXEC
                           regex: ^execute
+              - focus-metavariable: $SQL
+          - patterns:
+              - pattern: $ENTITY_MANAGER.createNativeQuery($SQL)
               - focus-metavariable: $SQL
           - patterns:
               - pattern: $CN.prepareStatement($SQL, ...)
