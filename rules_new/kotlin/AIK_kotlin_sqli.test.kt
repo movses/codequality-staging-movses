@@ -253,6 +253,8 @@ class HelloWorldController(val db: JdbcTemplate) {
 		val query = "SELECT id FROM ${publicId.prefix().dbTable} WHERE public_id = '${publicId.id}'"
 		// ruleid: AIK_kotlin_sqli
 		val result = entityManager.createNativeQuery(query)
+		// ruleid: AIK_kotlin_sqli
+		val result = entityManager.createQuery(query)
 		if (result.resultList.isEmpty()) {
 			throw PublicIdNotFoundException(publicId = publicId)
 		}
