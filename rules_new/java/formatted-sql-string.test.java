@@ -111,6 +111,17 @@ public class SQLExample3 {
         ResultSet rs = c.createStatement().execute(sql);
     }
 
+    public String convert(String publicId) {
+        EntityManager entityManager = new EntityManager();
+        String query = "SELECT id FROM ${publicId.prefix().dbTable} WHERE public_id = " + publicId;
+        // ruleid: AIK_java_formatted-sql-string
+        String result = entityManager.createNativeQuery(query);
+        // ruleid: AIK_java_formatted-sql-string
+        result = entityManager.createQuery(query);
+
+        return result
+    }
+
 }
 
 public class SQLStringBuilderBuffer {
