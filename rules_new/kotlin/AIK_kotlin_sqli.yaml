@@ -90,7 +90,9 @@ rules:
                           regex: ^execute
               - focus-metavariable: $SQL
           - patterns:
-              - pattern: $ENTITY_MANAGER.createNativeQuery($SQL,...)
+              - pattern-either:
+                    - pattern: $ENTITY_MANAGER.createNativeQuery($SQL,...)
+                    - pattern: $ENTITY_MANAGER.createQuery($SQL,...)
               - focus-metavariable: $SQL
           - patterns:
               - pattern: $CN.prepareStatement($SQL, ...)
