@@ -249,4 +249,19 @@ class HelloWorldController(val db: JdbcTemplate) {
 		return dataBase.sequenceOf(Message)
 	}
 
+	override fun convert(publicId: PublicId): Int {
+		val query = "SELECT id FROM ${publicId.prefix().dbTable} WHERE public_id = '${publicId.id}'"
+		// ruleid: AIK_kotlin_sqli
+		val result = entityManager.createNativeQuery(query)
+		if (result.resultList.isEmpty()) {
+			throw PublicIdNotFoundException(publicId = publicId)
+		}
+		val singleResult = result.singleResult
+		if (singleResult != null) {
+			return (singleResult as Number).toInt()
+		} else {
+			throw PublicIdNotFoundException(publicId = publicId)
+		}
+	}
+
 }
