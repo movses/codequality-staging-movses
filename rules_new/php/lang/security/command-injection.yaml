@@ -10,6 +10,7 @@ rules:
   pattern-sanitizers:
     - patterns:
       - pattern: escapeshellarg($SOURCE);
+      - pattern: escapeshellcmd($SOURCE);
   pattern-sinks:
   - patterns:  
     - pattern: $SOURCE
