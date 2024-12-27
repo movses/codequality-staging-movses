@@ -1,5 +1,5 @@
 
-ruleid: node_nosqli_injection
+// ruleid: node_nosqli_injection
 return this.configurationCollection.findOne({
     "refs.product": refs.product.toString(),
     "refs.country": refs.country?.toString(),
@@ -7,20 +7,20 @@ return this.configurationCollection.findOne({
 });
 
 
-ruleid: node_nosqli_injection
+// ruleid: node_nosqli_injection
 return this.configurationCollection.findOne({
     "refs.product": refs.product.toString(),
 });
 
 
-ruleid: node_nosqli_injection
+// ruleid: node_nosqli_injection
 const product = await this.configurationCollection.findOne({
 					aaa: refs.partnerId?.toString() || { $exists: false },
 					bbb: evilUserInput.toString(),
 				});
 
 
-ruleid: node_nosqli_injection
+// ruleid: node_nosqli_injection
 const product = await this.configurationCollection.findOne({
     'refs.product': refs.product.toString(),
     'refs.country': refs.country?.toString(),
@@ -28,7 +28,7 @@ const product = await this.configurationCollection.findOne({
     });
 
 
-ruleid: node_nosqli_injection
+// ruleid: node_nosqli_injection
 const product = await this.configurationCollection.findOne({
     "refs.product": refs.product.toString(),
     "refs.country": refs.country?.toString() || null,
