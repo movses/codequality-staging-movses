@@ -5,7 +5,7 @@ const single = async (email: string, hostname: string) => {
 
 
 
-ruleid: AIK_ts_node_nosqli_injection
+// ruleid: AIK_ts_node_nosqli_injection
    email = email.toString();
 
   if (!isValidEmail(email)) {
