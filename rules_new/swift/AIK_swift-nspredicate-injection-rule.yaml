@@ -59,11 +59,11 @@ rules:
       - pattern: |
           NSPredicate(..., argumentArray: [...])
       - pattern: |
-          $STRING.replacingCharacters(in: ..., with: ..., ...)
+          $STRING.replacingCharacters(in: ..., with: "")
       - pattern: |
-          $STRING.removeAll(...)
+          $STRING.removeAll(where: {$TAINTED.contains($REGEX)})
       - pattern: |
-          $STRING.replacing(...)
+          $STRING.replacing("...", with: "")
     mode: taint
     options:
       taint_assume_safe_numbers: true
