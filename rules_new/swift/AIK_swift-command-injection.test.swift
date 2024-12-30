@@ -38,7 +38,7 @@ class UnitTestsCmdInject {
         var task = Process()
         task.launchPath = "/bin/bash"
     // ok: AIK_swift-command-injection
-        task.arguments = ["-c", "echo setting up with \(dev) environment"]
+        task.arguments = ["-c", "echo setting up with \(devId) environment"]
         task.launch()
         }
         return nil
