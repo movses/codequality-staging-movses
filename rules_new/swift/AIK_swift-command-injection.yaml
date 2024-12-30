@@ -46,11 +46,11 @@ rules:
                   - pattern: $INP.$PARAM
     pattern-sanitizers:
       - pattern: |
-          $STRING.replacingCharacters(in: ..., with: ..., ...)
+          $STRING.replacingCharacters(in: ..., with: "")
       - pattern: |
-          $STRING.removeAll(...)
+          $STRING.removeAll(where: {$TAINTED.contains($REGEX)})
       - pattern: |
-          $STRING.replacing(...)
+          $STRING.replacing("...", with: "")
       - pattern: |
           if $WHITELIST.contains($X) {
             ...
