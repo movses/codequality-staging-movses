@@ -16,9 +16,8 @@ rules:
                 $TASK.run([..., $X, ...])
             - pattern: |
                 $TASK.run(..., $X, ...)
-          - focus-metavariable: $X
         - patterns:
-          - pattern: |
+          - pattern-inside: |
               $TASK = Process()
               ...
           - pattern-either:
@@ -26,6 +25,50 @@ rules:
                 $TASK.arguments = [..., $X, ...]
             - pattern: |
                 $TASK.arguments = $X
+            - pattern: |
+                $TASK.currentDirectoryURL = URL(fileURLWithPath: $X)
+            - pattern: |
+                $TASK.executableURL = URL(fileURLWithPath: $X)
+            - pattern: |
+                $TASK.environment = [..., $X, ...]
+            - pattern: |
+                $TASK.environment = $X
+            - pattern: |
+                $TASK.currentDirectoryPath = $X
+            - pattern: |
+                $TASK.launchPath = $X
+            - pattern: |
+                $TASK.standardError = $X
+            - pattern: |
+                $TASK.standardInput = $X
+            - pattern: |
+                $TASK.standardOutput = $X
+          - focus-metavariable: $X
+        - patterns:
+          - pattern-either: 
+              - pattern: |
+                  NSUserScriptTask(url: $X)
+              - pattern: |
+                  NSUserScriptTask(url: URL(fileURLWithPath: $X))
+          - focus-metavariable: $X
+        - patterns: 
+          - pattern-either:
+            - pattern: |
+                NSUserUnixTask(url: $X)
+            - pattern: |
+                NSUserUnixTask(url: $URL(fileURLWithPath: $X))
+            - pattern: |
+                $TASK.execute(withArguments: $X)
+            - pattern: |
+                $TASK.execute(withArguments: [..., $X, ...])
+            - pattern: |
+                $TASK.execute(withArguments: $X) { $ERR in 
+                ...
+                }
+            - pattern: |
+                $TASK.execute(withArguments: [..., $X, ...]) { $ERR in 
+                ...
+                }
           - focus-metavariable: $X
     pattern-sources:
       - patterns:
@@ -37,7 +80,15 @@ rules:
                       ...
                     }
                 - pattern-inside: |
+                    func $FUNC($INP: [String]) {
+                      ...
+                    }
+                - pattern-inside: |
                     func $FUNC($INP: String, $X: $TYPE) {
+                      ...
+                    }
+                - pattern-inside: |
+                    func $FUNC($INP: [String], $X: $TYPE) {
                       ...
                     }
                 - pattern-inside: |
@@ -45,7 +96,15 @@ rules:
                       ...
                     }
                 - pattern-inside: |
+                    func $FUNC($X: $TYPE, $INP: [String]) {
+                      ...
+                    }
+                - pattern-inside: |
                     func $FUNC($X: $TYPE, $INP: String, $Y: $ANY) {
+                      ...
+                    }
+                - pattern-inside: |
+                    func $FUNC($X: $TYPE, $INP: [String], $Y: $ANY) {
                       ...
                     }
                 - pattern-inside: |
@@ -53,7 +112,23 @@ rules:
                       ...
                     }
                 - pattern-inside: |
+                    func $FUNC(_ $INP: [String]) {
+                      ...
+                    }
+                - pattern-inside: |
                     func $FUNC(_ $INP: String, $X: $TYPE) {
+                      ...
+                    }
+                - pattern-inside: |
+                    func $FUNC(_ $INP: [String], $X: $TYPE) {
+                      ...
+                    }
+                - pattern-inside: |
+                    func $FUNC(_ $X: $TYPE, $INP: String) {
+                      ...
+                    }
+                - pattern-inside: |
+                    func $FUNC(_ $X: $TYPE, $INP: [String]) {
                       ...
                     }
               - pattern-either:
@@ -67,7 +142,7 @@ rules:
       - pattern: |
           $STRING.replacing("...", with: "")
       - pattern: |
-          if $WHITELIST.contains($X) {
+          if $WHITELIST.contains($SAFE) {
             ...
           }
     mode: taint
