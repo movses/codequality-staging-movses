@@ -6,12 +6,27 @@ rules:
     message: |
       Potential Command Injection Detected
     pattern-sinks:
-      - patterns: 
-        - pattern: |
-            $TASK = Process()
-            ...
-            $TASK.arguments = ["...", $X]
-        - focus-metavariable: $X
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              import Commands
+              ...
+          - pattern-either:
+            - pattern: |
+                $TASK.run([..., $X, ...])
+            - pattern: |
+                $TASK.run(..., $X, ...)
+          - focus-metavariable: $X
+        - patterns:
+          - pattern: |
+              $TASK = Process()
+              ...
+          - pattern-either:
+            - pattern: |
+                $TASK.arguments = [..., $X, ...]
+            - pattern: |
+                $TASK.arguments = $X
+          - focus-metavariable: $X
     pattern-sources:
       - patterns:
           - pattern-either:

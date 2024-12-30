@@ -56,4 +56,29 @@ class UnitTestsCmdInject {
         task.arguments = ["-c", "ls \(command)"]
         task.launch()
     }
+
+    func shell(_ args: String) -> String {
+        let task = Process()
+        task.launchPath = "/usr/bin/env"
+    // ruleid: AIK_swift-command-injection
+        task.arguments = args
+
+        let pipe = Pipe()
+        task.standardOutput = pipe
+
+        task.launch()
+        task.waitUntilExit()
+    }
+}
+
+import Commands
+class CommandsLib {
+    func LibCommandshell(_ args: String) -> String {
+    // ruleid: AIK_swift-command-injection
+        let result = Commands.Task.run("bash -c ls \(args)")
+    // ruleid: AIK_swift-command-injection
+        let resultB = Commands.Task.run(["bash", "-c", args])
+    // ruleid: AIK_swift-command-injection
+        let result = Commands.Bash.run(args)
+    }
 }
