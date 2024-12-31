@@ -12,6 +12,9 @@ rules:
     - pattern-inside: |
         $RETURN $METHOD(...,$PARAM,...){...}
     - pattern: "$PARAM"
+    - pattern-not-inside: |
+        [TestCase(...)]
+        $RETURN $METHOD(...,$PARAM,...){...}
   pattern-sanitizers:
   - pattern-either:
     - pattern: "(Microsoft.Extensions.FileProviders.PhysicalFileProvider $E).GetFileInfo(...)"

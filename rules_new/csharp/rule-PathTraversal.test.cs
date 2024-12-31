@@ -35,6 +35,23 @@ namespace YourNamespace.Controllers
 
         [HttpGet]
         [Route("testFileController")]
+        [TestCase("hello.xml", TestName = "Hello")]
+        [HasPermission(Permissions.PROFILE_SPEEDTEST)]
+        public string DownloadFile2(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return "hello"
+        }
+
+        [HttpGet]
+        [Route("testFileController")]
         [HasPermission(Permissions.PROFILE_SPEEDTEST)]
         public async Task<FileStreamResult> DownloadFile(string filePath)
         {
