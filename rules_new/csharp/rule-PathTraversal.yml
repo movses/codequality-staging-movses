@@ -10,34 +10,8 @@ rules:
   pattern-sources:
   - patterns:
     - pattern-inside: |
-        public class $CLASS : Controller {
-          ...
-        }
+        $RETURN $METHOD(...,$PARAM,...){...}
     - pattern: "$PARAM"
-    - pattern-either:
-      - patterns:
-        - metavariable-regex:
-            metavariable: "$HTTP_ANNO"
-            regex: "^(Http)"
-        - pattern-inside: |
-            [$HTTP_ANNO]
-            private $RETURN $METHOD(...,$PARAM,...){...}
-      - patterns:
-        - metavariable-regex:
-            metavariable: "$HTTP_ANNO"
-            regex: "^(Http)"
-        - pattern-inside: |
-            [$HTTP_ANNO]
-            public $RETURN $METHOD(...,$PARAM,...){...}
-      - patterns:
-        - metavariable-regex:
-            metavariable: "$HTTP_ANNO"
-            regex: "^(Http)"
-        - pattern-inside: |
-            [$HTTP_ANNO]
-            protected $RETURN $METHOD(...,$PARAM,...){...}
-      - pattern-inside: |
-          public IActionResult $METHOD(...,$PARAM,...){...}
   pattern-sanitizers:
   - pattern-either:
     - pattern: "(Microsoft.Extensions.FileProviders.PhysicalFileProvider $E).GetFileInfo(...)"
