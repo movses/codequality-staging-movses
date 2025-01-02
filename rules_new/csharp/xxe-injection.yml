@@ -7,34 +7,45 @@ rules:
   languages:
   - "csharp"
   mode: "taint"
+  options:
+    symbolic_propagation: true
   pattern-sanitizers:
-  - pattern: |
-      (XmlReaderSettings $SETTINGS).ProhibitDtd = true;
-      ...
-  - pattern: |
-      (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
-      ...
-  - pattern: |
-      (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
-      ...
-  - pattern: |
-      (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
-      ...
-  - pattern: |
-      (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
-      ...
-  - pattern: |
-      (XmlDocument $DOC).XmlResolver = null;
-      ...
-  - pattern: |
-      var $DOC = new XmlDocument { ..., XmlResolver = null, ... };
-      ...
-  - pattern: |
-      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... };
-      ...
-  - pattern: |
-      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... };
-      ...
+  - patterns:
+    - pattern-either:
+        - pattern: |
+            (XmlReaderSettings $SETTINGS).ProhibitDtd = true;
+            ...
+        - pattern: |
+            (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+            ...
+        - pattern: |
+            (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
+            ...
+        - pattern: |
+            (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+            ...
+        - pattern: |
+            (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
+            ...
+        - pattern: |
+            (XmlDocument $DOC).XmlResolver = null;
+            ...
+        - pattern: |
+            var $DOC = new XmlDocument { ..., XmlResolver = null, ... };
+            ...
+        - pattern: |
+            new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... };
+            ...
+        - pattern: |
+            new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... };
+            ...
+  - patterns: # when in using block
+        - pattern-inside: |
+            using ($ASD = $ANY.$AN2Y($ANY, new XmlReaderSettings { ... , DtdProcessing = DtdProcessing.Ignore }))
+            {
+                ...
+            }
+
   pattern-sinks:
   - pattern: "XmlReader.Create(..., $SETTINGS);"
   - pattern: "(XmlDocument $DOC).Load(...);"
