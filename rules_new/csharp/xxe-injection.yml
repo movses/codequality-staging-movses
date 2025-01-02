@@ -15,7 +15,13 @@ rules:
       (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
       ...
   - pattern: |
+      (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
+      ...
+  - pattern: |
       (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+      ...
+  - pattern: |
+      (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
       ...
   - pattern: |
       (XmlDocument $DOC).XmlResolver = null;
@@ -25,6 +31,9 @@ rules:
       ...
   - pattern: |
       new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... , XmlResolver = null, ... };
+      ...
+  - pattern: |
+      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... , XmlResolver = null, ... };
       ...
   pattern-sinks:
   - pattern: "XmlReader.Create(..., $SETTINGS);"
