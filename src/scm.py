@@ -347,12 +347,15 @@ class ZipFolder:
 
     def extract_all_to(self, path, skippable_directories=[]):
         excluded_paths = get_excluded_paths_from_dot_aikido_file(self.zip_file)
-        all_skippable_paths = skippable_directories + excluded_paths
+
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
             file.filename = rename_if_needed(file.filename)
 
-            if is_skippable_directory(file.filename, all_skippable_paths):
+            if is_skippable_directory(file.filename, skippable_directories):
+                continue
+
+            if is_skippable_directory(file.filename, excluded_paths):
                 continue
 
             file_contents = self.zip_file.read(file)
