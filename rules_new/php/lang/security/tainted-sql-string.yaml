@@ -30,6 +30,7 @@ rules:
   pattern-sanitizers:
   - pattern-either:
     - pattern: mysqli_real_escape_string(...)
+    - pattern: mysql_real_escape_string(...)
     - pattern: real_escape_string(...)
     - pattern: intval(...)
     - pattern: date(...)
