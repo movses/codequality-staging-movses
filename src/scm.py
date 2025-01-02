@@ -346,7 +346,7 @@ class ZipFolder:
         return self.zip_file.read(full_path)
 
     def extract_all_to(self, path, skippable_directories=[]):
-        excluded_paths = get_excluded_paths_from_dot_aikido_file(self.zip_file)
+        excluded_paths = get_excluded_paths_from_dot_aikido_file(self)
 
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
