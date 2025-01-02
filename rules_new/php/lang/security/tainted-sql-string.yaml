@@ -37,6 +37,7 @@ rules:
     - pattern: (bool)(...)
     - pattern: $MYSQLI->real_escape_string(...)
     - pattern: $MYSQLI->quote(...)
+    - pattern: $MYSQLI_quote(...)
   pattern-sources:
   - patterns:
     - pattern-either:
