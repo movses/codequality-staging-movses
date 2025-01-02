@@ -86,7 +86,7 @@ rules:
               - pattern: (EntityManager $EM).$SQLFUNC(...)
           - metavariable-regex:
               metavariable: $SQLFUNC
-              regex: execute|executeQuery|createQuery|query|addBatch|nativeSQL|create|prepare
+              regex: execute|executeQuery|createQuery|query|addBatch|nativeSQL|create|prepare|createNativeQuery
         requires: CONCAT
     pattern-sanitizers:
       - patterns:

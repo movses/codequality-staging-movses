@@ -1,0 +1,225 @@
+rules:
+  - id: AIK_ruby_BRAKE0014
+    message: Possible command injection via exec()-type functions
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    options:
+      symbolic_propagation: true
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
+          - pattern-either:
+              - pattern: params
+              - pattern: request.env
+              - pattern: self
+              - pattern: cookies
+              - patterns:
+                  - pattern: |
+                      cookies. ... .$PROPERTY[...]
+                  - metavariable-regex:
+                      metavariable: $PROPERTY
+                      regex: (?!signed|encrypted)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - metavariable-regex:
+                      regex: (i?)(capture2|capture2e|capture3|exec|pipeline|pipeline_r|pipeline_rw|pipeline_start|
+                        pipeline_w|popen|popen2e|popen3|spawn|syscall|system|open|
+                        IO\.popen|
+                        Open3\.capture2|Open3\.capture2e|Open3\.capture3|Open3\.pipeline|
+                        Open3\.pipeline_r|Open3\.pipeline_rw|Open3\.pipeline_start|Open3\.pipeline_w|
+                        Kernel\.exec|Kernel\.spawn|Kernel\.system|Kernel\.syscall|Kernel\.open|
+                        POSIX::Spawn::spawn|POSIX::Spawn::system|POSIX::Spawn::popen|POSIX::Spawn\.spawn|
+                        POSIX::Spawn\.system|POSIX::Spawn\.popen|
+                        Process::spawn|Process::exec|Process\.spawn|Process\.exec)$
+                      metavariable: $METHOD
+                  - focus-metavariable: $SOURCE
+                  - pattern-either:
+                      - pattern: $METHOD($SOURCE, ...)
+                      - pattern: $METHOD "... $SOURCE ..."
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{....shellescape}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{....shelljoin}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{Shellwords.escape(...)}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{Shellwords.join(...)}...")
+                  - pattern-not: |
+                      $OBJ.$METHOD("...#{Shellwords.shellescape(...)}...")
+                  - pattern-not: |
+                      $OBJ. $METHOD("...#{Shellwords.shelljoin(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{....shellescape}...")
+                  - pattern-not: |
+                      $METHOD("...#{....shelljoin}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.escape(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.join(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.shellescape(...)}...")
+                  - pattern-not: |
+                      $METHOD("...#{Shellwords.shelljoin(...)}...")
+                  - pattern-not: |
+                      $METHOD "...#{....shellescape}..."
+                  - pattern-not: |
+                      $METHOD "...#{....shelljoin}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.escape(...)}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.join(...)}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.shellescape(...)}..."
+                  - pattern-not: |
+                      $METHOD "...#{Shellwords.shelljoin(...)}..."
+              - patterns:
+                  - focus-metavariable: $SOURCE
+                  - pattern: |
+                      `...#{$SOURCE}...`
+                  - pattern-not: |
+                      `...#{....shellescape}...`
+                  - pattern-not: |
+                      `...#{....shelljoin}...`
+                  - pattern-not: |
+                      `...#{Shellwords.escape(...)}...`
+                  - pattern-not: |
+                      `...#{Shellwords.join(...)}...`
+                  - pattern-not: |
+                      `...#{Shellwords.shellescape(...)}...`
+                  - pattern-not: |
+                      `...#{Shellwords.shelljoin(...)}...`
+                  - pattern-not: |
+                      `...#{"..."}...`
+                  - pattern-not-inside: |
+                      $VAL = "..."
+                      ...
+              - patterns:
+                  - pattern: $SOURCE
+                  - pattern-not: $METHOD($A1, $SOURCE)
+                  - pattern-not: $METHOD($SOURCE, $A2)
+                  - pattern-not: $METHOD($A1, $A2, ..., $SOURCE, ...)
+                  - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(exec|system)$
+                  - pattern-either:
+                      - pattern: $METHOD("bash", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("sh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("ksh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("csh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("tcsh", "-c", ..., $SOURCE, ...)
+                      - pattern: $METHOD("zsh", "-c", ..., $SOURCE, ...)
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - focus-metavariable: $SOURCE
+                  - pattern-either:
+                      - pattern-inside: |
+                          $VAR = [$ARG1, ..., $SOURCE, ...]
+                          ...
+                          $METHOD(*$VAR, ...)
+                      - pattern: $METHOD([$ARG1, ..., $SOURCE, ...])
+                  - pattern-not: $METHOD([$SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = [$SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - metavariable-regex:
+                      regex: (i?)(Process.spawn|Open3.capture2|Open3.capture2e|Open3.capture3)$
+                      metavariable: $METHOD
+              - patterns:
+                  - focus-metavariable: $SOURCE
+                  - pattern: $METHOD([..., $SOURCE, ...])
+                  - pattern-not: $METHOD(["bash", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["bash", "-c", ..., $SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["sh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["sh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["ksh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["ksh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["csh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["csh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["tcsh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["tcsh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - pattern-not: $METHOD(["zsh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["zsh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $METHOD(*$VAR, ...)
+                  - metavariable-regex:
+                        regex: (i?)(Process.spawn|popen)$
+                        metavariable: $METHOD
+              - patterns:
+                  - focus-metavariable: $SOURCE
+                  - pattern: $PIPELINE([$A1, $A2, ..., $SOURCE, ...])
+                  - metavariable-regex:
+                      metavariable: $PIPELINE
+                      regex: ^(pipeline|pipeline_r|pipeline_rw|pipeline_w|pipeline_start)$
+                  - pattern-not: $PIPELINE(["bash", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["bash", "-c", ..., $SOURCE, ...]
+                      ...
+                      $PIPELINE(*$VAR, ...)
+                  - pattern-not: $PIPELINE(["sh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["sh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $PIPELINE(*$VAR, ...)
+                  - pattern-not: $PIPELINE(["ksh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["ksh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $PIPELINE(*$VAR, ...)
+                  - pattern-not: $PIPELINE(["csh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["csh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $PIPELINE(*$VAR, ...)
+                  - pattern-not: $PIPELINE(["tcsh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["tcsh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $PIPELINE(*$VAR, ...)
+                  - pattern-not: $PIPELINE(["zsh", "-c", ..., $SOURCE, ...])
+                  - pattern-not-inside: |
+                      $VAR = ["zsh", "-c", ..., $SOURCE, ...]
+                      ...
+                      $PIPELINE(*$VAR, ...)
+              - patterns:
+                  - focus-metavariable: $SOURCE
+                  - pattern-either:
+                      - pattern: $METHOD($A1, $SOURCE)
+                      - pattern: $METHOD($SOURCE, $A2)
+                      - pattern: $METHOD($A1, $A2, ..., $SOURCE, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(exec|system)$
+                  - pattern-not: $METHOD("bash", "-c", ..., $SOURCE, ...)
+                  - pattern-not: $METHOD("sh", "-c", ..., $SOURCE, ...)
+                  - pattern-not: $METHOD("ksh", "-c", ..., $SOURCE, ...)
+                  - pattern-not: $METHOD("csh", "-c", ..., $SOURCE, ...)
+                  - pattern-not: $METHOD("tcsh", "-c", ..., $SOURCE, ...)
+                  - pattern-not: $METHOD("zsh", "-c", ..., $SOURCE, ...)

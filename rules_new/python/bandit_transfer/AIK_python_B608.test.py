@@ -1,5 +1,6 @@
 import os, yaml, sqlite3, hashlib, requests, logging
 from flask import session, redirect, flash, Response, render_template, request
+import sqlalchemy as sa
 
 
 def fetch_user_by_id_formatted(user_id: str) -> bool:
@@ -73,6 +74,22 @@ def valid_login(username: str, password: str) -> bool:
         if not testing:
             flash(('danger', 'Invalid credentials'))
         return False
+
+async def send_reply(
+        send_reply_request: SendReplyRequest,
+        usecase: SendReplyUseCase = Depends(lambda: send_reply_use_case),
+):
+    # ok: AIK_python_B608
+    result = await usecase.execute(send_reply_request)
+    return JSONResponse(content=result.model_dump(), status_code=200)
+
+def send_reply(
+        send_reply_request: SendReplyRequest,
+        cursor: Cursor,
+):
+    # ruleid: AIK_python_B608
+    result = await cursor.execute(send_reply_request)
+    return JSONResponse(content=result.model_dump(), status_code=200)
 
 def fetch_user_by_id(user_id: str) -> bool:
     conn = sqlite3.connect('user_data.db')
@@ -165,6 +182,15 @@ def safe_get_user_permissions(user_id: str) -> list:
     permissions = cursor.fetchall()
     conn.close()
     return permissions
+
+def find_diff(connection, id: int, rv: RelevantFields) -> list[t_update]:
+    fields = rv.__dataclass_fields__
+
+    raw = "select %s from catalog where id = :id" % (", ".join(fields),)
+
+    sql2 = sa.text(raw)
+    # ok: AIK_python_B608
+    r2 = connection.execute(sql2, id=id)
 
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy

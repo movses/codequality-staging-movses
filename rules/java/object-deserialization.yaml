@@ -30,4 +30,6 @@ rules:
     severity: WARNING
     languages:
       - java
-    pattern: new ObjectInputStream(...);
+    patterns:
+      - pattern: new ObjectInputStream(...);
+      - pattern-not: new ObjectInputStream("...");

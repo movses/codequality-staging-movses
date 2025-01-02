@@ -1,0 +1,129 @@
+rules:
+  - id: AIK_ruby_BRAKE0018
+    message: Open redirect can be used in social engineering attacks
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - pattern: $SOURCE
+              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - patterns:
+              - pattern: $SOURCE
+              - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
+          - pattern-either:
+              - pattern: params
+              - pattern: cookies
+              - pattern: request.env
+              - pattern: url_for(params[...],...,:only_path => false,...)
+    pattern-sanitizers:
+      - patterns:
+          - pattern: |
+              $F(...)
+          - metavariable-pattern:
+              metavariable: $F
+              patterns:
+                - pattern-not-regex: (params|url_for|cookies|request.env|permit|redirect_to|url_from)
+          - pattern-not-inside: |
+              $REDIRECT_TO $FALLBACK: $X, ...
+          - metavariable-regex:
+              metavariable: $REDIRECT_TO
+              regex: ^redirect_(to|back|back_or_to)$
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  params.merge! :only_path => true
+                  ...
+              - patterns:
+                - pattern: $SOURCE
+                - pattern: |
+                    $REDIRECT_TO $SOURCE,..., allow_other_host: false,...
+                    ...
+                - metavariable-regex:
+                    metavariable: $REDIRECT_TO
+                    regex: ^redirect_(to|back|back_or_to)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_to "$TEST#{$SOURCE}",...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_to "$TEST" + $SOURCE,...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back "$TEST#{$SOURCE}",...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back "$TEST" + $SOURCE,...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back_or_to "$TEST#{$SOURCE}",...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - patterns:
+                    - pattern: $SOURCE
+                    - pattern: redirect_back_or_to "$TEST" + $SOURCE,...
+                    - metavariable-regex:
+                          metavariable: $TEST
+                          regex: ^(https?:\/\/.+\/)$
+              - pattern: |
+                  params.slice(...)
+                  ...
+              - patterns:
+                  - pattern: |
+                      $REDIRECT_TO [...]
+                  - metavariable-regex:
+                      metavariable: $REDIRECT_TO
+                      regex: ^redirect_(to|back|back_or_to)$
+              - patterns:
+                  - pattern: |
+                      redirect_back ...
+                  - pattern-not: |
+                      redirect_back fallback_location: ...
+              - patterns:
+                  - pattern: $MODEL. ... .$M(...)
+                  - metavariable-regex:
+                      metavariable: $M
+                      regex: (all|create|find|find_by|find_by_sql|first|last|new|from|group|having|
+                        joins|lock|(re)?order|select|where|take|sole|find_sole_by)
+              - patterns:
+                  - pattern: |
+                      params.$UNSAFE_HASH.merge(...,:only_path => true,...)
+                      ...
+                  - metavariable-regex:
+                      metavariable: $UNSAFE_HASH
+                      regex: to_unsafe_h(ash)?
+              - patterns:
+                  - pattern: params.permit(...,$X,...)
+                  - metavariable-pattern:
+                      metavariable: $X
+                      patterns:
+                        - pattern-not-regex: (host|port|(sub)?domain)
+              - patterns:
+                  - pattern: params.merge(..., :host => "...", ...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $X
+          - pattern-either:
+              - pattern-inside: |
+                  $REDIRECT_TO $X, ...
+              - pattern-inside: |
+                  $REDIRECT_TO $FALLBACK: $X, ...
+          - metavariable-regex:
+              metavariable: $REDIRECT_TO
+              regex: ^redirect_(to|back|back_or_to)$
+          - pattern-not-regex: params\.\w+(?<!permit|merge)\(.*?\)
