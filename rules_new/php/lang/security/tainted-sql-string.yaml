@@ -38,6 +38,9 @@ rules:
     - pattern: $MYSQLI->real_escape_string(...)
     - pattern: $MYSQLI->quote(...)
     - pattern: sql_quote(...)
+    - pattern: Sql_Quote(...)
+    - pattern: mysql_quote(...)
+    - pattern: Sql_Escape(...)
   pattern-sources:
   - patterns:
     - pattern-either:
