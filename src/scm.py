@@ -8,6 +8,7 @@ from io import BytesIO
 from pathlib import Path
 
 from logger import logger as LOG
+from dotAikido import get_excluded_paths_from_dot_aikido_file
 from time import sleep
 
 
@@ -345,11 +346,16 @@ class ZipFolder:
         return self.zip_file.read(full_path)
 
     def extract_all_to(self, path, skippable_directories=[]):
+        excluded_paths = get_excluded_paths_from_dot_aikido_file(self)
+
         """Extract zip to a specific path."""
         for file in filter(non_binary_or_big, self.zip_file.infolist()):
             file.filename = rename_if_needed(file.filename)
 
             if is_skippable_directory(file.filename, skippable_directories):
+                continue
+
+            if is_skippable_directory(file.filename, excluded_paths):
                 continue
 
             file_contents = self.zip_file.read(file)
