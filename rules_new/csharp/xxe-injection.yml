@@ -30,10 +30,10 @@ rules:
       var $DOC = new XmlDocument { ..., XmlResolver = null, ... };
       ...
   - pattern: |
-      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... , XmlResolver = null, ... };
+      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... };
       ...
   - pattern: |
-      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... , XmlResolver = null, ... };
+      new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... };
       ...
   pattern-sinks:
   - pattern: "XmlReader.Create(..., $SETTINGS);"
