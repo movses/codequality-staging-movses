@@ -38,4 +38,8 @@ def get_excluded_paths_from_dot_aikido_yaml(dot_aikido_yaml):
 
     LOG.info(f"Detected .aikido file with excluded paths: {excluded_paths}")
 
+    if not isinstance(excluded_paths, list):
+        LOG.info(f"Excluded paths from .aikido is not a list: {excluded_paths}")
+        return []
+
     return excluded_paths
