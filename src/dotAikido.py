@@ -17,6 +17,7 @@ def get_excluded_paths_from_dot_aikido_file(zip_file):
         LOG.info(err)
         return []
 
+
 def get_excluded_paths_from_dot_aikido_yaml(dot_aikido_yaml):
     dot_aikido_content = yaml.safe_load(dot_aikido_yaml)
     excluded_paths = dot_aikido_content.get('exclude', {}).get('paths', [])
