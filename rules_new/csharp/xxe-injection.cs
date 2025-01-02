@@ -78,6 +78,66 @@ namespace consoleAppDNF4.CSharp.Injection
             }
         }
 
+
+        private void ReadOutXML2(string[] args)
+        {
+            string xmlString = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><text>yaddayaddayahsdkashdjakhsdjkasdkjhsakjhdkjasd</text>";
+            byte[] fileContent = Encoding.UTF8.GetBytes(xmlString);
+
+            XmlDocument document = new XmlDocument
+            {
+                PreserveWhitespace = true,
+            };
+            XmlReaderSettings settings = new XmlReaderSettings
+            {
+                XmlResolver = null,
+                DtdProcessing = DtdProcessing.Ignore,
+            };
+
+            using (var ms = new MemoryStream(fileContent))
+            {
+                // ok: AIK_csharp_xxe_injection
+                using (var reader = XmlReader.Create(ms, settings))
+                {
+                    // ok: AIK_csharp_xxe_injection
+                    document.Load(reader);
+                }
+            }
+
+            Console.WriteLine("Loaded XML:");
+            Console.WriteLine(document.OuterXml);
+        }   
+
+
+
+        private void ReadOutXML(string[] args)
+        {
+            string xmlString = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><text>yaddayaddayahsdkashdjakhsdjkasdkjhsakjhdkjasd</text>";
+            byte[] fileContent = Encoding.UTF8.GetBytes(xmlString);
+
+            XmlDocument document = new XmlDocument
+            {
+                PreserveWhitespace = true,
+            };
+            XmlReaderSettings settings = new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Ignore,
+            };
+
+            using (var ms = new MemoryStream(fileContent))
+            {
+                // ok: AIK_csharp_xxe_injection
+                using (var reader = XmlReader.Create(ms, settings))
+                {
+                    // ok: AIK_csharp_xxe_injection
+                    document.Load(reader);
+                }
+            }
+
+            Console.WriteLine("Loaded XML:");
+            Console.WriteLine(document.OuterXml);
+        }   
+
           public void TestReaderSettingsSafeWithXmlTextReader(string path)
         {
             try
