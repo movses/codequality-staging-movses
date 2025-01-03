@@ -41,7 +41,7 @@ rules:
         ...
       }
   - pattern: |
-      using (var $ANY = XmlReader.Create(..., new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... }))
+      using (var $ANY = XmlReader.Create(..., new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... }))
       {
         ...
       }
