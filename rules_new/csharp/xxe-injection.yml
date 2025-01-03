@@ -35,6 +35,16 @@ rules:
   - pattern: |
       new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... };
       ...
+  - pattern: |
+      using (var $ANY = XmlReader.Create(..., new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... }))
+      {
+        ...
+      }
+  - pattern: |
+      using (var $ANY = XmlReader.Create(..., new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... }))
+      {
+        ...
+      }
   pattern-sinks:
   - pattern: "XmlReader.Create(..., $SETTINGS);"
   - pattern: "(XmlDocument $DOC).Load(...);"
