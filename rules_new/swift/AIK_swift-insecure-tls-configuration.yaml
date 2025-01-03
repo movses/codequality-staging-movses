@@ -1,0 +1,19 @@
+rules:
+  - id: AIK_swift-insecure-tls-configuration
+    languages:
+      - swift
+    severity: ERROR
+    message: Insecure TLS configuration detected
+    patterns:
+      - pattern-either: 
+          - pattern: |
+              tls_protocol_version_t.$TLS
+          - pattern: |
+              SSLProtocol.$TLS
+      - focus-metavariable: $TLS
+      - metavariable-regex:
+          metavariable: $TLS
+          regex: (TLSv10|TLSv11|tlsProtocol10|tlsProtocol11)
+    paths:
+      include:
+        - "*.swift"
