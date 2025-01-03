@@ -30,6 +30,54 @@ namespace consoleAppDNF4.CSharp.Injection
             }
         }
 
+        // our very own, non-anonymized, case from firewall-dotnet
+        private static async Task ProcessMultipartFormDataAsync(Stream body, string boundary, IDictionary<string, string> result)
+        {
+            var reader = new MultipartReader(boundary, body);
+            MultipartSection section = null;
+            int sectionIndex = 0;
+
+            while ((section = await reader.ReadNextSectionAsync()) != null)
+            {
+                var contentDisposition = section.GetContentDispositionHeader();
+                if (contentDisposition != null)
+                {
+                    if (section.ContentType == "application/json")
+                    {
+                        using (JsonDocument document = await JsonDocument.ParseAsync(section.Body))
+                        {
+                            FlattenJson(result, document.RootElement, $"body.section.{sectionIndex}");
+                        }
+                    }
+                    else if (section.ContentType == "application/xml" || section.ContentType == "text/xml")
+                    {
+                        using (var xmlReader = XmlReader.Create(section.Body, new XmlReaderSettings { Async = true, DtdProcessing = DtdProcessing.Ignore }))
+                        {
+                            var xmlDoc = new XmlDocument();
+                            xmlDoc.Load(xmlReader);
+                            FlattenXml(result, xmlDoc.DocumentElement, $"body.section.{sectionIndex}");
+                        }
+                    }
+                    else if (contentDisposition.IsFileDisposition())
+                    {
+                        var fileName = contentDisposition.FileName.Value;
+                        var fileSize = section.Body.Length / 1024 / 1024;
+                        var fileContent = fileSize < 1 ? await section.ReadAsStringAsync() : $"File size: {fileSize} MB";
+                        result[$"body.section.{sectionIndex}.file.{fileName}"] = fileContent;
+                    }
+                    else if (contentDisposition.IsFormDisposition())
+                    {
+                        var formField = contentDisposition.Name.Value;
+                        using (var formReader = new StreamReader(section.Body))
+                        {
+                            result[$"body.section.{sectionIndex}.{formField}"] = await section.ReadAsStringAsync();
+                        }
+                    }
+                }
+                sectionIndex++;
+            }
+        }
+
         private void TestReaderSettings2(string path)
         {
             try
