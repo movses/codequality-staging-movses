@@ -106,3 +106,19 @@ namespace YourNamespace.Controllers
         }
     }
 }
+
+
+namespace Services.Dataroom.EntityFramework.Migrations.Scripts
+{
+    [ExcludeFromCodeCoverage]
+	public static class CustomScript
+	{
+		public static void Run(string fileName, MigrationBuilder migrationBuilder)
+		{
+			var rootPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+			var scriptPath = Path.Combine(rootPath, "Migrations", "Scripts", fileName);
+			migrationBuilder.Sql(File.ReadAllText(scriptPath));
+		}
+	}
+}
+
