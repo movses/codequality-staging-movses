@@ -150,6 +150,8 @@ CONTAINS_BLACK_LIST = [
     ".Tests/",  """ typical .cs pattern """
     ".test/",  """ typical .cs pattern """
     ".Test/",  """ typical .cs pattern """
+    ".IntegrationTests/",
+    ".IntegrationTest/",
     "Third Party/",
     "database_migrations/",
     "scripts/migration/",
