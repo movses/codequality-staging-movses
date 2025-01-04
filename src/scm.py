@@ -146,10 +146,10 @@ CONTAINS_BLACK_LIST = [
     "__test__",
     "__tests__",
     "/unittests/",
-    ".tests/",  """ typical .cs pattern """
-    ".Tests/",  """ typical .cs pattern """
-    ".test/",  """ typical .cs pattern """
-    ".Test/",  """ typical .cs pattern """
+    ".tests/",   
+    ".Tests/",   
+    ".test/",   
+    ".Test/",  
     ".IntegrationTests/",
     ".IntegrationTest/",
     ".UnitTesting/",
