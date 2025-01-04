@@ -35,6 +35,23 @@ namespace YourNamespace.Controllers
 
         [HttpGet]
         [Route("testFileController")]
+        [TestCase("hello.xml", TestName = "Hello")]
+        [HasPermission(Permissions.PROFILE_SPEEDTEST)]
+        public string DownloadFile2(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ok: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return "hello"
+        }
+
+        [HttpGet]
+        [Route("testFileController")]
         [HasPermission(Permissions.PROFILE_SPEEDTEST)]
         public async Task<FileStreamResult> DownloadFile(string filePath)
         {
@@ -57,10 +74,52 @@ namespace YourNamespace.Controllers
                 return NotFound("File not found.");
             }
 
-            // This function does not appear to be reachable from an endpoint (directly), so we ignore those for now..
-            // ok: AIK_csharp_path_rule_PathTraversal
+            // ruleid: AIK_csharp_path_rule_PathTraversal
             var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
+
+        public async Task<FileStreamResult> DownloadFile2(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ok: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream("/etc/passwd", FileMode.Open, FileAccess.Read, FileShare.Read);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+
+        public async Task<FileStreamResult> DownloadFile3(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            var stream = new FileStream("/etc/" + filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
     }
+}
+
+
+namespace Services.Dataroom.EntityFramework.Migrations.Scripts
+{
+    [ExcludeFromCodeCoverage]
+	public static class CustomScript
+	{
+		public static void Run(string fileName, MigrationBuilder migrationBuilder)
+		{
+			var rootPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+			var scriptPath = Path.Combine(rootPath, "Migrations", "Scripts", fileName);
+			
+			// ruleid: AIK_csharp_path_rule_PathTraversal
+            migrationBuilder.Sql(File.ReadAllText(scriptPath));
+		}
+	}
 }
