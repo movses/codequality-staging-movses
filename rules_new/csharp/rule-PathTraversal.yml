@@ -85,6 +85,9 @@ rules:
           - pattern: (System.Web.HttpServerUtilityBase $E).MapPath(...)
           - pattern: (System.Web.HttpRequest $E).MapPath(...)
     mode: taint
+    paths:
+      exclude:
+        - "*.designer.cs"
     metadata:
       shortDescription: Improper limitation of a pathname to a restricted directory
         ('Path Traversal')
