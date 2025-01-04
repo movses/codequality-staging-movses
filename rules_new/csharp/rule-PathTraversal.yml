@@ -88,6 +88,7 @@ rules:
     paths:
       exclude:
         - "*.designer.cs"
+        - "*.Designer.cs"
     metadata:
       shortDescription: Improper limitation of a pathname to a restricted directory
         ('Path Traversal')
