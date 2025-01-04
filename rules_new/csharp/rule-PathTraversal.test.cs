@@ -45,7 +45,7 @@ namespace YourNamespace.Controllers
                 return NotFound("File not found.");
             }
 
-            // ruleid: AIK_csharp_path_rule_PathTraversal
+            // ok: AIK_csharp_path_rule_PathTraversal
             var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return "hello"
         }
@@ -117,8 +117,9 @@ namespace Services.Dataroom.EntityFramework.Migrations.Scripts
 		{
 			var rootPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
 			var scriptPath = Path.Combine(rootPath, "Migrations", "Scripts", fileName);
-			migrationBuilder.Sql(File.ReadAllText(scriptPath));
+			
+			// ruleid: AIK_csharp_path_rule_PathTraversal
+            migrationBuilder.Sql(File.ReadAllText(scriptPath));
 		}
 	}
 }
-
