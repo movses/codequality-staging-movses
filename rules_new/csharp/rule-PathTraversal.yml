@@ -80,8 +80,7 @@ rules:
           - pattern: (System.Net.WebClient $E).DownloadFileTaskAsync(...)
     pattern-sanitizers:
       - pattern-either:
-          - pattern: (Microsoft.Extensions.FileProviders.PhysicalFileProvider
-              $E).GetFileInfo(...)
+          - pattern: (Microsoft.Extensions.FileProviders.PhysicalFileProvider $E).GetFileInfo(...)
           - pattern: (System.Web.HttpServerUtility $E).MapPath(...)
           - pattern: (System.Web.HttpServerUtilityBase $E).MapPath(...)
           - pattern: (System.Web.HttpRequest $E).MapPath(...)
