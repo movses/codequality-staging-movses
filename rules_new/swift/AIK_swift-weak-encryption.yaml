@@ -1,0 +1,37 @@
+rules:
+  - id: AIK_swift-weak-encryption
+    languages:
+      - swift
+    severity: ERROR
+    message: Weak Encryption Detected
+    patterns:
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+                $X = ECB()
+                ...
+          - pattern-either:
+            - pattern: |
+                $HASH(..., blockMode: $X, ...)
+            - pattern: |
+                $HASH(..., iv: $X, ...)
+          - metavariable-regex:
+              metavariable: $HASH
+              regex: (AES|DES|3DES)
+        - patterns:
+            - pattern: |
+                Blowfish(...)
+        - patterns:
+          - pattern-either:
+            - pattern: CCCrypt(CCOperation(kCCEncrypt), CCAlgorithm($HASH), ...)
+            - pattern: |
+                $OP = UInt32(kCCEncrypt)
+                $X= UInt32($HASH)
+                ...
+                CCCrypt($OP, ..., $X, ...)
+          - metavariable-regex:
+              metavariable: $HASH
+              regex: (kCCAlgorithmDES|kCCAlgorithm3DES|kCCAlgorithmBlowfish|kCCAlgorithmRC4|kCCAlgorithmRC2|kCCHmacAlgSHA1)
+    paths:
+      include:
+        - "*.swift"
