@@ -31,7 +31,7 @@ rules:
                 CCCrypt($OP, ..., $X, ...)
           - metavariable-regex:
               metavariable: $HASH
-              regex: (kCCAlgorithmDES|kCCAlgorithm3DES|kCCAlgorithmAES128|kCCAlgorithmAES|kCCAlgorithmBlowfish|kCCAlgorithmRC4|kCCAlgorithmRC2|kCCHmacAlgSHA1)
+              regex: (kCCAlgorithmDES|kCCAlgorithm3DES|kCCAlgorithmBlowfish|kCCAlgorithmRC4|kCCAlgorithmRC2|kCCHmacAlgSHA1)
     paths:
       include:
         - "*.swift"
