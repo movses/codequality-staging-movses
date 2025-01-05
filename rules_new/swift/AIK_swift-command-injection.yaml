@@ -1,0 +1,67 @@
+rules:
+  - id: AIK_swift-command-injection
+    languages:
+      - swift
+    severity: ERROR
+    message: |
+      Potential Command Injection Detected
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              import Commands
+              ...
+          - pattern-either:
+            - pattern: |
+                $TASK.run([..., $X, ...])
+            - pattern: |
+                $TASK.run(..., $X, ...)
+        - patterns:
+          - pattern-inside: |
+              $TASK = Process()
+              ...
+          - pattern-either:
+            - pattern: |
+                $TASK.launchPath = $X
+          - focus-metavariable: $X
+        - patterns:
+          - pattern-either: 
+              - pattern: |
+                  NSUserScriptTask(url: $X)
+              - pattern: |
+                  NSUserScriptTask(url: URL(fileURLWithPath: $X))
+          - focus-metavariable: $X
+        - patterns: 
+          - pattern-either:
+            - pattern: |
+                NSUserUnixTask(url: $X)
+            - pattern: |
+                NSUserUnixTask(url: $URL(fileURLWithPath: $X))
+          - focus-metavariable: $X
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - patterns:
+              - pattern-either:
+                - pattern-inside: |
+                    func $FUNC(..., _ $INPUT: $TYPE,...) {
+                      ...
+                    }
+              - pattern-either:
+                  - pattern: $INPUT
+    pattern-sanitizers:
+      - pattern: |
+          if $WHITELIST.contains($SAFE) {
+            ...
+          }
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    metadata:
+      category: security
+      subcategory:
+        - vuln
+    paths:
+      include:
+        - "*.swift"
