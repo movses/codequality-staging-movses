@@ -22,27 +22,7 @@ rules:
               ...
           - pattern-either:
             - pattern: |
-                $TASK.arguments = [..., $X, ...]
-            - pattern: |
-                $TASK.arguments = $X
-            - pattern: |
-                $TASK.currentDirectoryURL = URL(fileURLWithPath: $X)
-            - pattern: |
-                $TASK.executableURL = URL(fileURLWithPath: $X)
-            - pattern: |
-                $TASK.environment = [..., $X, ...]
-            - pattern: |
-                $TASK.environment = $X
-            - pattern: |
-                $TASK.currentDirectoryPath = $X
-            - pattern: |
                 $TASK.launchPath = $X
-            - pattern: |
-                $TASK.standardError = $X
-            - pattern: |
-                $TASK.standardInput = $X
-            - pattern: |
-                $TASK.standardOutput = $X
           - focus-metavariable: $X
         - patterns:
           - pattern-either: 
@@ -57,18 +37,6 @@ rules:
                 NSUserUnixTask(url: $X)
             - pattern: |
                 NSUserUnixTask(url: $URL(fileURLWithPath: $X))
-            - pattern: |
-                $TASK.execute(withArguments: $X)
-            - pattern: |
-                $TASK.execute(withArguments: [..., $X, ...])
-            - pattern: |
-                $TASK.execute(withArguments: $X) { $ERR in 
-                ...
-                }
-            - pattern: |
-                $TASK.execute(withArguments: [..., $X, ...]) { $ERR in 
-                ...
-                }
           - focus-metavariable: $X
     pattern-sources:
       - patterns:
@@ -76,71 +44,12 @@ rules:
             - patterns:
               - pattern-either:
                 - pattern-inside: |
-                    func $FUNC($INP: String) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($INP: [String]) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($INP: String, $X: $TYPE) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($INP: [String], $X: $TYPE) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($X: $TYPE, $INP: String) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($X: $TYPE, $INP: [String]) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($X: $TYPE, $INP: String, $Y: $ANY) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC($X: $TYPE, $INP: [String], $Y: $ANY) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC(_ $INP: String) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC(_ $INP: [String]) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC(_ $INP: String, $X: $TYPE) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC(_ $INP: [String], $X: $TYPE) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC(_ $X: $TYPE, $INP: String) {
-                      ...
-                    }
-                - pattern-inside: |
-                    func $FUNC(_ $X: $TYPE, $INP: [String]) {
+                    func $FUNC(..., _ $INPUT: $TYPE,...) {
                       ...
                     }
               - pattern-either:
-                  - pattern: $INP
-                  - pattern: $INP.$PARAM
+                  - pattern: $INPUT
     pattern-sanitizers:
-      - pattern: |
-          $STRING.replacingCharacters(in: ..., with: "")
-      - pattern: |
-          $STRING.removeAll(where: {$TAINTED.contains($REGEX)})
-      - pattern: |
-          $STRING.replacing("...", with: "")
       - pattern: |
           if $WHITELIST.contains($SAFE) {
             ...
