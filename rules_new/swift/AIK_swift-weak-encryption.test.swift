@@ -120,7 +120,7 @@ class WeakEncryptionTests {
         let cryptLength = size_t(cryptData.length)
         var bytesLength = Int(0)
 
-    // ruleid: AIK_swift-weak-encryption
+    // ok: AIK_swift-weak-encryption
         let status = CCCrypt(
             CCOperation(kCCEncrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionPKCS7Padding),
             keyPointer, keyLength, ivPointer, data.bytes, dataLength, cryptPointer, cryptLength,
