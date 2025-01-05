@@ -53,6 +53,9 @@ class WeakEncryptionTests {
     // ruleid: AIK_swift-weak-encryption
     private let aes = try! AES(key: "MySecretKey", iv: "@^ifywbrfvgijokwnvfoiw")  // aes256
 
+    // ok: AIK_swift-weak-encryption
+    private let aes_safe = try! AES(key: my_key, iv: some_var)  // aes256
+
     public func methodToCallEncryption(stringToEncrypt: String) -> String {
         let iVValue: String = "nzug8FrX"
         let keyValue = IAppConfig.key  
