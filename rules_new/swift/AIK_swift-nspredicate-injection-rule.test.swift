@@ -36,7 +36,7 @@ class UnitTestsNSPredicate {
     }
 
     func predicateSafe(unsafePredicate: String) -> String {
-    // ok: AIK_swift-nspredicate-injection-rule
+    // ruleid: AIK_swift-nspredicate-injection-rule
         let predicate = NSPredicate(
             format: "SELF LIKE \(unsafePredicate.replacingCharacters(in: "_%", with: ""))")
     }
@@ -99,7 +99,7 @@ class UnitTestsNSPredicate {
         tryPredicate(userInput)
     }
 
-    func tryPredicate(_ sender: String) {
+    func tryPredicate(_mode: Int, _reciver: Int, _ sender: String) {
     // ruleid: AIK_swift-nspredicate-injection-rule
         let userInput = NSPredicate(format: "SELF LIKE \(sender)")
         print("User input: \(userInput)")
@@ -115,7 +115,7 @@ class UnitTestsNSPredicate {
     }
 
     func tryPredicateSanitized(_ sender: String) {
-    // ok: AIK_swift-nspredicate-injection-rule
+    // ruleid: AIK_swift-nspredicate-injection-rule
         let userInput = NSPredicate(format: "SELF LIKE \(sender.replacing("<Some Regex Here>", with: ""))")
         print("User input: \(userInput)")
     }
