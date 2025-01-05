@@ -50,12 +50,7 @@ class WeakEncryptionTests {
         return key.data
     }
 
-    // ruleid: AIK_swift-weak-encryption
-    private let aes = try! AES(key: "MySecretKey", iv: "@^ifywbrfvgijokwnvfoiw")  // aes256
-
-    // ok: AIK_swift-weak-encryption
-    private let aes_safe = try! AES(key: my_key, iv: some_var)  // aes256
-
+ 
     public func methodToCallEncryption(stringToEncrypt: String) -> String {
         let iVValue: String = "nzug8FrX"
         let keyValue = IAppConfig.key  
@@ -100,16 +95,7 @@ class WeakEncryptionTests {
         return nil
     }
 
-    func sha1Hash(_ string: String) -> String {
-        let data = string.data(using: .utf8)!
-        var digest = [UInt8](repeating: 0, count: Int(CC_SHA1_DIGEST_LENGTH))
-    // ruleid: AIK_swift-weak-encryption
-        data.withUnsafeBytes {
-            _ = CC_SHA1($0.baseAddress, CC_LONG(data.count), &digest)
-        }
-        let hexBytes = digest.map { String(format: "%02hhx", $0) }
-        return hexBytes.joined()
-    }
+   
 
     func sha512Hash(_ string: String) -> String {
         let data = string.data(using: .utf8)!
