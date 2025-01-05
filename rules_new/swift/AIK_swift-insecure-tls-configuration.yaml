@@ -13,7 +13,7 @@ rules:
       - focus-metavariable: $TLS
       - metavariable-regex:
           metavariable: $TLS
-          regex: (TLSv10|TLSv11|tlsProtocol10|tlsProtocol11)
+          regex: (TLSv10|TLSv11|TLSv12|tlsProtocol10|tlsProtocol11|tlsProtocol12)
     paths:
       include:
         - "*.swift"
