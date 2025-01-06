@@ -13,6 +13,8 @@ rules:
   pattern-sinks:
   - pattern: echo ...;
   pattern-sanitizers:
+  - pattern: he(...)
+  - pattern: htmlentities(...)
   - pattern: isset(...)
   - pattern: intval(...)
   - pattern: (int)(...)
