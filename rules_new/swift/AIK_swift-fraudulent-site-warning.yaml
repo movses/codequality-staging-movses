@@ -7,10 +7,6 @@ rules:
     patterns:
       - pattern: |
           $PREF.isFraudulentWebsiteWarningEnabled  = false
-      - pattern-not: |
-          $PREF.isFraudulentWebsiteWarningEnabled  = false
-          ...
-          $PREF.isFraudulentWebsiteWarningEnabled  = true
     paths:
       include:
         - "*.swift"
