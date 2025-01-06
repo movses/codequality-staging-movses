@@ -1,27 +1,23 @@
-class UnitTestsPlaygroundCode {
-    let prefs = WKPreferences()
-    // ok: AIK_swift-fraudulent-site-warning
-    prefs.isFraudulentWebsiteWarningEnabled  = true
-    let config = WKWebViewConfiguration()
-    config.defaultWebpagePreferences = prefs
+let prefes = WKPreferences()
+// ok: AIK_swift-fraudulent-site-warning
+prefes.isFraudulentWebsiteWarningEnabled = true
+let config = WKWebViewConfiguration()
+config.defaultWebpagePreferences = prefes
 
-    WKWebView(frame: .zero, configuration: config)
+WKWebView(frame: .zero, configuration: config)
 
-    let prefs2 = WKPreferences()
-    prefs2.isFraudulentWebsiteWarningEnabled  = true
-    // ruleid: AIK_swift-fraudulent-site-warning
-    prefs2.isFraudulentWebsiteWarningEnabled  = false
-    let config = WKWebViewConfiguration()
-    config.defaultWebpagePreferences = prefs2
+let prefes2 = WKPreferences()
+prefes2.isFraudulentWebsiteWarningEnabled = true
+// ruleid: AIK_swift-fraudulent-site-warning
+prefes2.isFraudulentWebsiteWarningEnabled = false
+let config = WKWebViewConfiguration()
+config.defaultWebpagePreferences = prefes2
 
-    WKWebView(frame: .zero, configuration: config)
+WKWebView(frame: .zero, configuration: config)
 
-
-
-    let prefs3 = WKPreferences()
-    // ok: AIK_swift-fraudulent-site-warning
-    prefs3.isFraudulentWebsiteWarningEnabled  = true
-    let config2 = WKWebViewConfiguration()
-    config2.defaultWebpagePreferences = prefs3
-    WKWebView(frame: .zero, configuration: config2)
-}
+let prefes3 = WKPreferences()
+// ok: AIK_swift-fraudulent-site-warning
+prefes3.isFraudulentWebsiteWarningEnabled = true
+let config2 = WKWebViewConfiguration()
+config2.defaultWebpagePreferences = prefes3
+WKWebView(frame: .zero, configuration: config2)
