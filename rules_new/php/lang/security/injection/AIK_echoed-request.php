@@ -17,6 +17,8 @@ $end            = strtotime("next sunday", $sel_week_start);
 $start_date = date("Y-m-d", $sel_week_start);
 $end_date   = date("Y-m-d", $end);
 
+// ok: AIK_echoed-request
+echo $start_date;
 
 // Header label at center of the page
 
