@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_swift-webview-allowing-js
+    message: Security Misconfiguration detected
+    severity: WARNING
+    metadata:
+      category: security
+      subcategory:
+        - vuln
+    languages:
+      - swift
+    patterns:
+      - pattern-either:
+        - pattern: $X.javaScriptEnabled = true
+        - pattern: $X.allowsContentJavaScript = true
+    paths:
+      include:
+        - "*.swift"
