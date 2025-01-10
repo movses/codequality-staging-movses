@@ -12,6 +12,10 @@ export function waitForElementsInnerHtmlToBe (elementSelector: string, value: st
             // ruleid: AIK_js_insecure-document-method
             document.write(`hello ${value}`);
 
+
+			// ok: AIK_js_insecure-document-method
+            document.write( htmlEscape(`hello ${value}`) );
+
             // ok: AIK_js_insecure-document-method
             element.innerHTML = "value";
             const integer = parseInt(value)

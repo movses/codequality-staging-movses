@@ -38,5 +38,6 @@ rules:
           - pattern-not: $EL.outerHTML = "...";
           - pattern-not: document.write("...")
     pattern-sanitizers:
-      - patterns:
+      - pattern-either:
           - pattern: parseInt(...)
+          - pattern: htmlEscape(...)
