@@ -1,4 +1,4 @@
-export function waitForElementsInnerHtmlToBe (elementSelector: string, value: string) {
+export function waitForElementsInnerHtmlToBe (elementSelector: string, value: string, visit: string) {
     return async () => {
         while (true) {
             const element = document.querySelector(
@@ -27,6 +27,12 @@ export function waitForElementsInnerHtmlToBe (elementSelector: string, value: st
             // ok: AIK_js_insecure-document-method
             document.write(`hello ${test}`);
             await sleep(100)
+
+            // ok: AIK_js_insecure-document-method
+            element.outerHTML = `<div data-visitid="${htmlEscape(visit)}" class="visit-memo pointer">` + `<i class="icon∕icon material-icons">edit</i>` + `</div>`;
+
+            // ruleid: AIK_js_insecure-document-method
+            element.outerHTML = `<div data-visitid="${visit}" class="visit-memo pointer">` + `<i class="icon∕icon material-icons">edit</i>` + `</div>`;
         }
     }
 }
