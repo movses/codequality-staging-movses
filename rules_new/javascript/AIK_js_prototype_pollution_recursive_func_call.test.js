@@ -33,6 +33,7 @@ const PrototypePollution: React.FC<Props> = ({ payload }) => {
           //   break;
           // }
           // END prototype poisoning mitigation
+          // ruleid: AIK_js_prototype_pollution_recursive_func_call
           copied[key] = deepCopy(value);
       }
     }
@@ -42,7 +43,6 @@ const PrototypePollution: React.FC<Props> = ({ payload }) => {
   const crafted = `{"__proto__":{"toJSON":"function(){${payload};return 1;};"},"foo":"bar"}`;
   try {
     const parsed = JSON.parse(crafted);
-    // ruleid: AIK_js_prototype_pollution_recursive_func_call
     const copied = deepCopy(parsed);
     JSON.stringify(copied); // JSON.stringify calls toJSON method under the hood
   } catch (e) {
