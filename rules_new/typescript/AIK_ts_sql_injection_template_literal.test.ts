@@ -92,7 +92,7 @@ function ok2() {
     const query = `SELECT * from ${id}`;
     // ok: AIK_ts_sql_injection_template_literal
     con.execute(query);
-}
+} 
 
 app.post('/login', function (req, res) {
     // ruleid: AIK_ts_sql_injection_template_literal
