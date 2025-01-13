@@ -1,0 +1,34 @@
+rules:
+  - id: AIK_yaml_gh-actions-overly-broad-permissions
+    languages:
+      - yaml
+    message: "Overly broad permissions detected"
+    severity: WARNING
+    metadata:
+      technology:
+        - github-actions
+    patterns:
+      - pattern-either:
+        - patterns:
+          - pattern-not-inside: |
+              jobs:
+                ...
+          - pattern: |
+              permissions:
+                ...
+                $PERMS: write
+                ...
+          - metavariable-regex:
+              metavariable: $PERMS
+              regex: "(actions|attestations|checks|contents|deployments|id-token|issues|discussions|packages|pages|pull-requests|repository-projects|security-events|statuses)"
+          - focus-metavariable: $PERMS
+        - pattern: |
+            permissions: write-all
+        - pattern: |
+            permissions: read-all
+    options:
+      generic_comment_style: "shell"
+    paths:
+      include:
+        - .github/workflows/*.yml
+        - .github/workflows/*.yaml
