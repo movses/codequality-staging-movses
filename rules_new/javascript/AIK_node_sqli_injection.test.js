@@ -1,7 +1,6 @@
 import sprintf from 'sprintf-js';
 import util from 'util';
 import format from 'pg-format';
-import mysql, { Connection } from 'mysql2/promise';
 import sourceMapSupport from 'source-map-support'
 import { query } from 'somelibrary';
 sourceMapSupport.install();
@@ -14,9 +13,24 @@ function get(res, req) {
     ok2();
 }
 
+async function getEnabledTemplates(agencyId, templateTypesList = []) {
+    const templateTypes = await Template.getEnabledTemplatesTypesFromConfig(
+        agencyId,
+        templateTypesList,
+    );
+
+    if (isEmpty(templateTypes)) return [];
+
+
+    // ruleid: AIK_node_sqli_injection
+    const typeQuery = `SELECT id FROM template_type WHERE id IN (${templateTypes.map(
+        tt => `${tt.id}`,
+    )}) ORDER BY id DESC`;
+}
+
 function vuln(id) {
     // ruleid: AIK_node_sqli_injection
-    const query = `SELECT * from ${id}`;
+    const query = ` SELECT * from ${id}`;
     con.execute(query);
 }
 
@@ -48,6 +62,9 @@ function vuln3( id) {
 
     // ruleid: AIK_node_sqli_injection
     con.execute('SELECT * from ' + test + 'MORE STUFF');
+
+    // ok: AIK_node_sqli_injection
+    msg = "ATLAS Error: DELETE " + test;
 }
 
 function vuln3( id) {
