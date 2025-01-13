@@ -38,7 +38,7 @@ rules:
                   regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
           - patterns:
               - focus-metavariable: $SQLSTR
-              - pattern-either:
+              - pattern-either: 
                 - pattern: sequelize.query($SQLSTR, ...)
                 - pattern: $FOOBAR.sequelize.query($SQLSTR, ...)
     pattern-sources:
