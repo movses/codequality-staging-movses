@@ -3,33 +3,6 @@
 
 on: [push]
 
-# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
-permissions: read-all
-
-jobs:
-  excessive-permissions:
-    runs-on: ubuntu-latest
-# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
-    permissions: read-all
-    steps:
-      - run: "echo hello"
-
-on: [pull-request]
-
-# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
-permissions: write-all
-
-jobs:
-  excessive-permissions:
-    runs-on: ubuntu-latest
-# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
-    permissions: write-all
-    steps:
-      - run: "echo hello"
-
-
-on: [push]
-
 permissions:
   # ruleid: AIK_yaml_gh-actions-overly-broad-permissions
   id-token: write
@@ -39,6 +12,20 @@ permissions:
   actions: read
 
 jobs:
+  excessive-permissions:
+    runs-on: ubuntu-latest
+# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
+    permissions: read-all
+    steps:
+      - run: "echo hello"
+
+  excessive-permissions2:
+    runs-on: ubuntu-latest
+# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
+    permissions: write-all
+    steps:
+      - run: "echo hello"
+    
   perms-1:
     runs-on: ubuntu-latest
     steps:
@@ -66,3 +53,6 @@ jobs:
       id-token: read
     steps:
       - run: "echo hello"
+
+
+
