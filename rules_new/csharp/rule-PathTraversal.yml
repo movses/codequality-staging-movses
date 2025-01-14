@@ -78,6 +78,7 @@ rules:
           - pattern: (System.Net.WebClient $E).DownloadFile(...)
           - pattern: (System.Net.WebClient $E).DownloadFileAsync(...)
           - pattern: (System.Net.WebClient $E).DownloadFileTaskAsync(...)
+      - pattern-not: new System.IO.FileInfo(...).Length
     pattern-sanitizers:
       - pattern-either:
           - pattern: (Microsoft.Extensions.FileProviders.PhysicalFileProvider $E).GetFileInfo(...)
