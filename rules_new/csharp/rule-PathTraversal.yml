@@ -78,13 +78,13 @@ rules:
           - pattern: (System.Net.WebClient $E).DownloadFile(...)
           - pattern: (System.Net.WebClient $E).DownloadFileAsync(...)
           - pattern: (System.Net.WebClient $E).DownloadFileTaskAsync(...)
-      - pattern-not: new System.IO.FileInfo(...).Length
     pattern-sanitizers:
       - pattern-either:
           - pattern: (Microsoft.Extensions.FileProviders.PhysicalFileProvider $E).GetFileInfo(...)
           - pattern: (System.Web.HttpServerUtility $E).MapPath(...)
           - pattern: (System.Web.HttpServerUtilityBase $E).MapPath(...)
           - pattern: (System.Web.HttpRequest $E).MapPath(...)
+          - pattern: new System.IO.FileInfo(...).Length
     mode: taint
     paths:
       exclude:

@@ -94,6 +94,8 @@ namespace YourNamespace.Controllers
 
         public async Task<FileStreamResult> DownloadFile3(string filePath)
         {
+            // ok: AIK_csharp_path_rule_PathTraversal
+            var size = new FileInfo(filePath).Length;
             // Check if the file exists
             if (!System.IO.File.Exists(filePath))
             {
