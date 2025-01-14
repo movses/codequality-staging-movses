@@ -6,13 +6,11 @@ rules:
     message: >
       The application dynamically constructs file or path information. If the
       path
-
-
     pattern-sources:
     - patterns:
       - pattern-inside: |
           $RETURN $METHOD(...,$PARAM,...){...}
-      - pattern: "$PARAM"
+      - pattern: $PARAM
       - pattern-not-inside: |
           [TestCase(...)]
           $RETURN $METHOD(...,$PARAM,...){...}
@@ -44,12 +42,24 @@ rules:
           - pattern: System.IO.File.ReadLines(...)
           - pattern: System.IO.File.Replace(...)
           - pattern: System.IO.File.SetAccessControl(...)
-          - pattern: System.IO.File.WriteAllBytes(...)
-          - pattern: System.IO.File.WriteAllBytesAsync(...)
-          - pattern: System.IO.File.WriteAllLines(...)
-          - pattern: System.IO.File.WriteAllLinesAsync(...)
-          - pattern: System.IO.File.WriteAllText(...)
-          - pattern: System.IO.File.WriteAllTextAsync(...)
+          - patterns:
+            - pattern: System.IO.File.WriteAllBytes($PARAM, ...)
+            - focus-metavariable: $PARAM
+          - patterns:
+            - pattern: System.IO.File.WriteAllBytesAsync($PARAM, ...)
+            - focus-metavariable: $PARAM
+          - patterns:
+            - pattern: System.IO.File.WriteAllLines($PARAM, ...)
+            - focus-metavariable: $PARAM
+          - patterns:
+            - pattern: System.IO.File.WriteAllLinesAsync($PARAM, ...)
+            - focus-metavariable: $PARAM
+          - patterns:
+            - pattern: System.IO.File.WriteAllText($PARAM, ...)
+            - focus-metavariable: $PARAM
+          - patterns:
+            - pattern: System.IO.File.WriteAllTextAsync($PARAM, ...)
+            - focus-metavariable: $PARAM
           - pattern: new System.IO.FileInfo(...)
           - pattern: (System.IO.FileInfo $E).CopyTo(...)
           - pattern: (System.IO.FileInfo $E).MoveTo(...)
@@ -74,7 +84,9 @@ rules:
           - pattern: (System.IO.Compression.ZipFileExtensions $E).CreateEntryFromFile(...)
           - pattern: (System.IO.Compression.ZipFileExtensions $E).ExtractToFile(...)
           - pattern: (System.IO.Compression.ZipFileExtensions $E).ExtractToDirectory(...)
-          - pattern: new System.IO.FileStream($PARAM, ...)
+          - patterns:
+            - pattern: new System.IO.FileStream($PARAM, ...)
+            - focus-metavariable: $PARAM
           - pattern: (System.Net.WebClient $E).DownloadFile(...)
           - pattern: (System.Net.WebClient $E).DownloadFileAsync(...)
           - pattern: (System.Net.WebClient $E).DownloadFileTaskAsync(...)

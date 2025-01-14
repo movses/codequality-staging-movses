@@ -96,6 +96,8 @@ namespace YourNamespace.Controllers
         {
             // ok: AIK_csharp_path_rule_PathTraversal
             var size = new FileInfo(filePath).Length;
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+        	File.WriteAllText(filePath, JsonSerializer.Serialize("test"));
             // Check if the file exists
             if (!System.IO.File.Exists(filePath))
             {
@@ -105,6 +107,11 @@ namespace YourNamespace.Controllers
             // ruleid: AIK_csharp_path_rule_PathTraversal
             var stream = new FileStream("/etc/" + filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+
+        private void SaveClientListJson(IEnumerable<Client> aClientList) {
+            // ok: AIK_csharp_path_rule_PathTraversal
+        	File.WriteAllText("ep_clients.json", JsonSerializer.Serialize(aClientList));
         }
     }
 }
