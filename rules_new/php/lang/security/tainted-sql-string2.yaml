@@ -1,5 +1,5 @@
 rules:
-- id: AIK_tainted-sql-string
+- id: AIK_tainted-sql-string2
   languages:
   - php
   severity: ERROR
