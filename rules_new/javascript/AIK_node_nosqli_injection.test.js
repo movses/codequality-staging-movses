@@ -3,8 +3,6 @@ var ems = require('express-mongo-sanitize')
 var mongoSanitize = require('mongo-sanitize')
 var user = require('User').ObjectId
 
-const db = require('../a/mongodb')
-
 module.exports = function trackOrder () {
     return (req: Request, res: Response) => {
         const id = foo.a() ? String(req.params.id) : req.params.id
