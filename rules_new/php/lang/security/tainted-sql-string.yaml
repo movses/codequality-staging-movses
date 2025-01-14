@@ -1,5 +1,5 @@
 rules:
-- id: AIK_tainted-sql-string
+- id: AIK_tainted-sql-string2
   languages:
   - php
   severity: ERROR
@@ -46,9 +46,6 @@ rules:
   - patterns:
     - pattern-either:
       - pattern: $_GET
-      - pattern: $_POST
-      - pattern: $_COOKIE
-      - pattern: $_REQUEST
   pattern-sinks:
   - pattern-either:
     - patterns:
