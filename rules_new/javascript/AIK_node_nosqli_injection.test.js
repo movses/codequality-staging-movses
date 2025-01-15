@@ -72,7 +72,7 @@ module.exports = function trackOrder () {
         Solution.find({ $where: "this.orderId" === user(req.params.id) })
         // ruleid: AIK_node_nosqli_injection
         Solution.findOne({username: req.body.user, password: req.body.pass, isActive: true},function(err, result){})
-        // ok: AIK_node_nosqli_injection
+        // ruleid: AIK_node_nosqli_injection
         collection.deleteOne({username: req.body.user, password: req.body.pass, isActive: true})
     }
 }
