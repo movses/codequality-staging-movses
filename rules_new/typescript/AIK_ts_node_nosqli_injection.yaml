@@ -10,90 +10,142 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
+      - pattern-either:
         - patterns:
+          - patterns:
             - pattern-either:
-                - pattern-inside: |
+              - pattern-inside: |
                     $DB = require('$IMPORT')
                     ...
-                - pattern-inside: |
+              - pattern-inside: |
                     import { ...,$DB,... } from '$IMPORT'
                     ...
-                - pattern-inside: |
+              - pattern-inside: |
                     import * as $DB from '$IMPORT'
                     ...
-                - pattern-inside: |
+              - pattern-inside: |
                     import $DB from '$IMPORT'
                     ...
             - metavariable-regex:
-                metavariable: $IMPORT
-                regex: .*(mongoose|mongodb|mongojs|mongoist|monk|native-mongo)
-        - pattern-not-inside: |
-            $APP.use(mongoSanitize())
-            ...
-        - pattern-inside: $DB. ... .$METHOD($INPUT,...)
-        - metavariable-regex:
-            metavariable: $METHOD
-            regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
-        - focus-metavariable: $INPUT
+                  metavariable: $IMPORT
+                  regex: .*(mongoose|mongodb|mongojs|mongoist|monk|native-mongo)
+          - pattern-not-inside: |
+                $APP.use(mongoSanitize())
+                ...
+          - pattern: $DB. ... .$METHOD($INPUT,...)
+          - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
+          - focus-metavariable: $INPUT
+        - patterns:
+          - pattern-either:
+            - patterns:
+                  - pattern: $MODEL.find($INPUT,...)
+                  - metavariable-regex:
+                        metavariable: $MODEL
+                        regex: ^[A-Z][a-zA-Z0-9]*$
+                  - focus-metavariable: $INPUT
+            - patterns:
+                  - pattern: $MODEL.findById($INPUT,...)
+                  - metavariable-regex:
+                        metavariable: $MODEL
+                        regex: ^[A-Z][a-zA-Z0-9]*$
+                  - focus-metavariable: $INPUT
+            - patterns:
+                  - pattern: $MODEL.findOne($INPUT,...)
+                  - metavariable-regex:
+                        metavariable: $MODEL
+                        regex: ^[A-Z][a-zA-Z0-9]*$
+                  - focus-metavariable: $INPUT
+            - patterns:
+                  - pattern: $MODEL.update($INPUT,...)
+                  - metavariable-regex:
+                        metavariable: $MODEL
+                        regex: ^[A-Z][a-zA-Z0-9]*$
+                  - focus-metavariable: $INPUT
+            - patterns:
+                  - pattern: $MODEL.$METHOD($INPUT,...)
+                  - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+                  - focus-metavariable: $INPUT
+#           Fallback situation. Leaving out find, findById, update, findOne because of too many FPs
+            - patterns:
+                  - pattern: $DB. ... .$METHOD($INPUT,...)
+                  - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+                  - focus-metavariable: $INPUT
+#           Fallback situation for find, findById, update, findOne. Looking for certain words that hint use of DB
+            - patterns:
+                  - patterns:
+                        - pattern-regex: |
+                              ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|collection|entity|database|db|data)[a-zA-Z0-9\(\)\."{}'_\-\s]*\.(find|findById|update|findOne)\([a-zA-Z0-9\(\)\.,"{}'_\-:\s]*\)$
+                  - pattern-either:
+                        - pattern: $DB. ... .find($INPUT,...)
+                        - pattern: $DB. ... .findById($INPUT,...)
+                        - pattern: $DB. ... .update($INPUT,...)
+                        - pattern: $DB. ... .findOne($INPUT,...)
+                  - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
-        - pattern-either:
-            - patterns:
-                - pattern-inside: function ... ($REQ, $RES) {...}
-                - pattern-either:
-                    - pattern: $REQ.$QUERY
-                    - pattern: $REQ.$BODY.$PARAM
-            - patterns:
-                - pattern-inside: |
-                    function $FUN(..., $INPUT, ...) {
-                      ...
-                    }
-                - pattern: $INPUT
-            - patterns:
-                - pattern-inside: |
-                    (..., $INPUT, ...) => {
-                      ...
-                    }
-                - pattern: $INPUT
+      - pattern-either:
+        - patterns:
+          - pattern-inside: function ... ($REQ, $RES) {...}
+          - pattern-either:
+                - pattern: $REQ.$QUERY
+                - pattern: $REQ.$BODY.$PARAM
+        - patterns:
+          - pattern-inside: |
+                function $FUN(..., $INPUT, ...) {
+                  ...
+                }
+          - pattern: $INPUT
+        - patterns:
+          - pattern-inside: |
+                (..., $INPUT, ...) => {
+                  ...
+                }
+          - pattern: $INPUT
   pattern-sanitizers:
     - patterns:
-        - pattern-inside: |
+      - pattern-inside: |
             $EMS = require('express-mongo-sanitize')
             ...
-        - pattern: $EMS.sanitize(...)
+      - pattern: $EMS.sanitize(...)
     - patterns:
-        - pattern-inside: |
+      - pattern-inside: |
             $MS = require('mongo-sanitize')
             ...
-        - pattern: $MS.sanitize(...)
+      - pattern: $MS.sanitize(...)
     - patterns:
-        - pattern-inside: |
+      - pattern-inside: |
             $OBJ = require('...'). ... .ObjectId
             ...
-        - pattern: $OBJ(...)
+      - pattern: $OBJ(...)
     - patterns:
-        - pattern-inside: |
+      - pattern-inside: |
             $OBJ = require('...'). ... .isValid
             ...
-        - pattern: $OBJ(...)
+      - pattern: $OBJ(...)
     - patterns:
-        - pattern-either:
-            - pattern: String(...)
-            - pattern: $VALUE. ... .toString()
-            - pattern: parseInt(...)
-            - pattern: Number.parseInt(...)
-            - pattern: $TYPE. ... .isValid(...)
-            - pattern: $TYPE. ... .ObjectId(...)
-            - pattern: $TYPE. ... .ObjectID(...)
-            - pattern: ObjectID(...)
-            - pattern: ObjectId(...)
-            - pattern: new $TYPE. ... .isValid(...)
-            - pattern: new $TYPE. ... .ObjectId(...)
-            - pattern: new $TYPE. ... .ObjectID(...)
-            - pattern: new ObjectId(...)
-            - pattern: new ObjectID(...)
+      - pattern-either:
+        - pattern: String(...)
+        - pattern: $VALUE. ... .toString()
+        - pattern: parseInt(...)
+        - pattern: Number.parseInt(...)
+        - pattern: $TYPE. ... .isValid(...)
+        - pattern: $TYPE. ... .ObjectId(...)
+        - pattern: $TYPE. ... .ObjectID(...)
+        - pattern: ObjectID(...)
+        - pattern: ObjectId(...)
+        - pattern: new $TYPE. ... .isValid(...)
+        - pattern: new $TYPE. ... .ObjectId(...)
+        - pattern: new $TYPE. ... .ObjectID(...)
+        - pattern: new ObjectId(...)
+        - pattern: new ObjectID(...)
     - patterns:
-        - pattern: $THIS. ... .$HASH(...)
-        - metavariable-regex:
+      - pattern: $THIS. ... .$HASH(...)
+      - metavariable-regex:
             metavariable: $HASH
             regex: (hash|md5|sha1|sha256)
