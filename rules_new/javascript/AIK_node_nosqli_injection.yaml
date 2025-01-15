@@ -33,7 +33,7 @@ rules:
                 - pattern-not-inside: |
                     $APP.use(mongoSanitize())
                     ...
-                - pattern-inside: $DB. ... .$METHOD($INPUT,...)
+                - pattern: $DB. ... .$METHOD($INPUT,...)
                 - metavariable-regex:
                     metavariable: $METHOD
                     regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
@@ -41,35 +41,53 @@ rules:
             - patterns:
                 - pattern-either:
                     - patterns:
-                        - pattern-inside: $MODEL.find($INPUT,...)
+                        - pattern: $MODEL.find($INPUT,...)
                         - metavariable-regex:
                             metavariable: $MODEL
                             regex: ^[A-Z][a-zA-Z0-9]*$
                         - focus-metavariable: $INPUT
                     - patterns:
-                        - pattern-inside: $MODEL.findById($INPUT,...)
+                        - pattern: $MODEL.findById($INPUT,...)
                         - metavariable-regex:
                             metavariable: $MODEL
                             regex: ^[A-Z][a-zA-Z0-9]*$
                         - focus-metavariable: $INPUT
                     - patterns:
-                        - pattern-inside: $MODEL.findOne($INPUT,...)
+                        - pattern: $MODEL.findOne($INPUT,...)
                         - metavariable-regex:
                             metavariable: $MODEL
                             regex: ^[A-Z][a-zA-Z0-9]*$
                         - focus-metavariable: $INPUT
                     - patterns:
-                        - pattern-inside: $MODEL.update($INPUT,...)
+                        - pattern: $MODEL.update($INPUT,...)
                         - metavariable-regex:
                             metavariable: $MODEL
                             regex: ^[A-Z][a-zA-Z0-9]*$
                         - focus-metavariable: $INPUT
                     - patterns:
-                        - pattern-inside: $MODEL.$METHOD($INPUT,...)
+                        - pattern: $MODEL.$METHOD($INPUT,...)
                         - metavariable-regex:
                             metavariable: $METHOD
                             regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
                         - focus-metavariable: $INPUT
+#                   Fallback situation. Leaving out find, findById, update, findOne because of too many FPs
+                    - patterns:
+                        - pattern: $DB. ... .$METHOD($INPUT,...)
+                        - metavariable-regex:
+                            metavariable: $METHOD
+                            regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+                        - focus-metavariable: $INPUT
+#                   Fallback situation for find, findById, update, findOne. Looking for certain words that hint use of DB
+                    - patterns:
+                      - patterns:
+                        - pattern-regex: |
+                              ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|collection|entity|database|db|data)[a-zA-Z0-9\(\)\."{}'_\-\s]*\.(find|findById|update|findOne)\([a-zA-Z0-9\(\)\.,"{}'_\-:\s]*\)$
+                      - pattern-either:
+                        - pattern: $DB. ... .find($INPUT,...)
+                        - pattern: $DB. ... .findById($INPUT,...)
+                        - pattern: $DB. ... .update($INPUT,...)
+                        - pattern: $DB. ... .findOne($INPUT,...)
+                      - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
         - pattern-either:
