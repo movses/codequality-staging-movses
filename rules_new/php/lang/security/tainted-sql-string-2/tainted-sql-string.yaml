@@ -1,3 +1,5 @@
+# rule is moved to different directory because semgrep will only choose 1 rule out of two with same rule id when they
+# are in the same directory. Path + rule id are put into hashset internally and so silently ignored if equal.
 rules:
 - id: AIK_tainted-sql-string
   languages:
