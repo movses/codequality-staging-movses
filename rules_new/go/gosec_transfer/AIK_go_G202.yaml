@@ -14,7 +14,7 @@ rules:
             - pattern: $FMT.Sprintf("$SQLSTR", ..., $EXPR, ...)
             - metavariable-regex:
                 metavariable: $SQLSTR
-                regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
+                regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE|REPLACE)\b.*
         - pattern-either:
             - patterns:
                 - pattern: |
@@ -23,7 +23,7 @@ rules:
                     $BUILDER.WriteString($EXPR)
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
+                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE|REPLACE)\b.*
             - patterns:
                 - pattern: |
                     $BYTE := []byte("$SQL")
@@ -31,19 +31,19 @@ rules:
                     $BYTE = append($BYTE, $EXPR)
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
+                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE|REPLACE)\b.*
             - patterns:
                 - pattern: |
                     "$SQL" + $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
+                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE|REPLACE)\b.*
             - patterns:
                 - pattern: |
                     "$SQL" + ... + $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
+                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE|REPLACE)\b.*
             - patterns:
                 - pattern: |
                     $STRING = "$SQL"
@@ -51,7 +51,7 @@ rules:
                     $STRING += $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
+                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE|REPLACE)\b.*
   pattern-sources:
     - patterns:
       - focus-metavariable: $SOURCE
