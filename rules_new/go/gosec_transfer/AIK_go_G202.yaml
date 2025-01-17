@@ -40,13 +40,7 @@ rules:
                     regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
             - patterns:
                 - pattern: |
-                    "$SQL" + $EXPR + ...
-                - metavariable-regex:
-                    metavariable: $SQL
-                    regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*
-            - patterns:
-                - pattern: |
-                    "$SQL" + ... + $EXPR + ...
+                    "$SQL" + ... + $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|SET|CALL|EXEC(UTE)?|MERGE)\b.*

@@ -24,7 +24,7 @@ type User struct {
 
 func CheckIfUserExists(user User) error {
 	// ruleid: AIK_go_G202
-	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name)
+	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name + " AND password =123")
 	if err != nil {
 		return nil, err
 	}
