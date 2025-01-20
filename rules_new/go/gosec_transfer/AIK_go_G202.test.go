@@ -145,26 +145,6 @@ func SelectUsername(username string) {
 		panic(err)
 	}
 	// ruleid: AIK_go_G202
-	q := fmt.Sprintf("SELECT name FROM users where '%s' = test", username)
-	stmt, err := db.PrepareContext(context.Background(), q)
-	if err != nil {
-		log.Fatal(err)
-	}
-	stmt.QueryRow(fmt.Sprintf("%s", username), username).Scan(&album)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			log.Fatal(err)
-		}
-	}
-	defer stmt.Close()
-}
-
-func SelectUsername(username string) {
-	db, err := sql.Open("sqlite3", ":memory:")
-	if err != nil {
-		panic(err)
-	}
-	// ruleid: AIK_go_G202
 	q := "SELECT name FROM users WHERE username = '" + username + "'"
 	_, err = db.Exec(q, "params")
 	if err != nil {
@@ -244,8 +224,8 @@ func bad1() {
 	if err != nil {
 		panic(err)
 	}
-	// ruleid: AIK_go_G202
 	b := []byte("SELECT name FROM users WHERE age=")
+	// ruleid: AIK_go_G202
 	b = append(b, req.FormValue("age")...)
 	query := string(b)
 
@@ -258,8 +238,8 @@ func bad1() {
 		panic(err)
 	}
 	var builder strings.Builder
-	// ruleid: AIK_go_G202
 	builder.WriteString("SELECT name FROM users WHERE age=")
+	// ruleid: AIK_go_G202
 	builder.WriteString(req.FormValue("age"))
 	query := builder.String()
 
@@ -267,8 +247,8 @@ func bad1() {
 }
 
 func bad2(db *sql.DB) {
-	// ruleid: AIK_go_G202
 	query = "SELECT name FROM users WHERE age="
+	// ruleid: AIK_go_G202
 	query += req.FormValue("age")
 	db.QueryRow(query)
 }
@@ -507,48 +487,6 @@ func bad13() {
 	defer db.Close()
 }
 
-func bad14() {
-	var album string
-	db, err := sql.Open("sqlite3", ":memory:")
-	if err != nil {
-		panic(err)
-	}
-	// ruleid: AIK_go_G202
-	q := fmt.Sprintf("SELECT name FROM users where username = '%s'", os.Args[1])
-	stmt, err := db.Prepare(q)
-	if err != nil {
-		log.Fatal(err)
-	}
-	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			log.Fatal(err)
-		}
-	}
-	defer stmt.Close()
-}
-
-func bad15() {
-	var album string
-	db, err := sql.Open("sqlite3", ":memory:")
-	if err != nil {
-		panic(err)
-	}
-	// ruleid: AIK_go_G202
-	q := fmt.Sprintf("SELECT name FROM users where username = '%s'", os.Args[1])
-	stmt, err := db.PrepareContext(context.Background(), q)
-	if err != nil {
-		log.Fatal(err)
-	}
-	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			log.Fatal(err)
-		}
-	}
-	defer stmt.Close()
-}
-
 func ok11() {
 	var album string
 	db, err := sql.Open("sqlite3", ":memory:")
@@ -708,8 +646,8 @@ func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
 		uuids[i] = match[1]
 	}
 	// Prepare the query
-	// ruleid: AIK_go_G202
 	query := fmt.Sprintf("SELECT CharacterId, TriggerWord, LoraUrl FROM CharactersV2 WHERE CharacterId IN (%s)",
+		// ruleid: AIK_go_G202
 		strings.Join(uuids, ","))
 	// Convert []string to []interface{} for db.Query
 	args := make([]interface{}, len(uuids))
@@ -757,4 +695,58 @@ func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
 	// Prepend the constant part of the prompt
 	finalPrompt := "children's book illustration, " + processedPrompt
 	return finalPrompt, loraUrls, nil
+}
+
+func (db *Database) getAlarmIds(alarm AlarmRow) ([]int64, error) {
+	// ok: AIK_go_G202
+	query := `SELECT id FROM alarms WHERE
+		batteryNo = ? AND stringNo = ? AND containerNo = ? AND
+		logicalAddress = ? AND physicalAddress = ? AND wiring = ? AND
+		measurementType = ? AND element = ?`
+	args := []interface{}{
+		alarm.BatteryNo, alarm.StringNo, alarm.ContainerNo,
+		alarm.LogicalAddress, alarm.PhysicalAddress,
+		int(alarm.Wiring),
+		int(alarm.Measurement),
+		int(alarm.Element),
+	}
+	if !alarm.StartTime.IsZero() {
+		query += ` AND startTime = ?`
+		args = append(args, alarm.StartTime.UTC())
+	}
+	if !alarm.EndTime.IsZero() {
+		query += ` AND endTime = ?`
+		args = append(args, alarm.EndTime.UTC())
+	} else {
+		query += ` AND endTime IS NULL`
+	}
+	rows, err := db.db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err = rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
+func (r *ProxyRegistrar) RegisterSchema(schema dbv1alpha1.Schema) error {
+	if pingErr := r.Ping(); pingErr != nil {
+		return fmt.Errorf("proxysql register usschemaer: could not ping ProxySQL: %w", pingErr)
+	}
+
+	// 1️⃣Register the server with proxysql
+	var serverExists int
+	if serverExistsErr := r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`,
+		// ruleid: AIK_go_G202
+		r.cluster.Status.Resources.Hostname,
+	)).Scan(&serverExists); serverExistsErr != nil {
+		return fmt.Errorf("proxysql register server: could not query for registered servers: %w", serverExistsErr)
+	}
+	return fmt.Errorf("blabla")
 }
