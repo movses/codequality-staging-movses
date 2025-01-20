@@ -90,6 +90,9 @@ rules:
           - pattern: new System.IO.StringReader(...)
           - pattern: new System.IO.TextReader(...)
           - pattern: new System.IO.Stream(...)
+          - pattern: new StringReader(...)
+          - pattern: new TextReader(...)
+          - pattern: new Stream(...)
     mode: taint
     paths:
       exclude:
