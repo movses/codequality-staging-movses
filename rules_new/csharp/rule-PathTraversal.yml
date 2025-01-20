@@ -6,9 +6,6 @@ rules:
     message: >
       The application dynamically constructs file or path information. If the
       path
-
-    options: 
-      symbolic_propagation: true
     pattern-sources:
     - patterns:
       - pattern-inside: |
