@@ -45,7 +45,7 @@ namespace YourNamespace.Controllers
         [HttpPost("parse")]
         public IActionResult ParseXml3(string xmlContent)
         {
-                // Typed metavariables in our version of Semgrep at the moment.
+                // Typed metavariables to catch these cases don't work in our version of semgrep at the moment.
                 // e.g., the following pattern should've catched such cases in taint mode:
                 //
                 // - pattern: XmlReader.Create(System.IO.StringReader $PARAM, ...)
