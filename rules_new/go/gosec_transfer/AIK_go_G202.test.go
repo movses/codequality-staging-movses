@@ -145,6 +145,26 @@ func SelectUsername(username string) {
 		panic(err)
 	}
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where '%s' = test", username)
+	stmt, err := db.PrepareContext(context.Background(), q)
+	if err != nil {
+		log.Fatal(err)
+	}
+	stmt.QueryRow(fmt.Sprintf("%s", username), username).Scan(&album)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Fatal(err)
+		}
+	}
+	defer stmt.Close()
+}
+
+func SelectUsername(username string) {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
 	q := "SELECT name FROM users WHERE username = '" + username + "'"
 	_, err = db.Exec(q, "params")
 	if err != nil {
@@ -485,6 +505,48 @@ func bad13() {
 		panic(err)
 	}
 	defer db.Close()
+}
+
+func bad14() {
+	var album string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where username = '%s'", os.Args[1])
+	stmt, err := db.Prepare(q)
+	if err != nil {
+		log.Fatal(err)
+	}
+	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Fatal(err)
+		}
+	}
+	defer stmt.Close()
+}
+
+func bad15() {
+	var album string
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where username = '%s'", os.Args[1])
+	stmt, err := db.PrepareContext(context.Background(), q)
+	if err != nil {
+		log.Fatal(err)
+	}
+	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Fatal(err)
+		}
+	}
+	defer stmt.Close()
 }
 
 func ok11() {
