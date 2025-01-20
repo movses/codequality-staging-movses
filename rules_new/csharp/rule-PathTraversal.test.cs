@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.IO;
 using System.Threading.Tasks;
-
+using System.Xml;
 namespace YourNamespace.Controllers
 {
     [ApiController]
@@ -17,6 +17,8 @@ namespace YourNamespace.Controllers
             _blobService = blobService;
         }
 
+
+        
         [HttpGet]
         [Route("testFileController")]
         [HasPermission(Permissions.PROFILE_SPEEDTEST)]
@@ -32,6 +34,37 @@ namespace YourNamespace.Controllers
             var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return "hello"
         }
+
+        [HttpPost("parse")]
+        public IActionResult ParseXml3(string xmlContent)
+        {
+                // ok: AIK_csharp_path_rule_PathTraversal
+                XmlReader reader = XmlReader.Create(new StringReader(xmlContent));
+        }
+        
+        [HttpPost("parse")]
+        public IActionResult ParseXml3(string xmlContent)
+        {
+                // Typed metavariables in our version of Semgrep at the moment.
+                // e.g., the following pattern should've catched such cases in taint mode:
+                //
+                // - pattern: XmlReader.Create(System.IO.StringReader $PARAM, ...)
+                // - pattern: $PARAM
+                // 
+                // Even with the following constructor as a sanitizer + symbolic propagation turned on, it doesn't recognize what is passed
+                // to XmlReader.Create(...)
+                StringReader reader = new StringReader(xmlContent);
+                // todook: AIK_csharp_path_rule_PathTraversal
+                XmlReader reader = XmlReader.Create(xmlContent);
+        }
+
+        [HttpPost("parse")]
+        public IActionResult ParseXml2(string xmlContent)
+        {
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                XmlReader reader = XmlReader.Create(xmlContent);
+        }
+
 
         [HttpGet]
         [Route("testFileController")]
@@ -79,6 +112,32 @@ namespace YourNamespace.Controllers
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
 
+        public async Task<FileStreamResult> DownloadFile2(string filePath, string fileContent)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ok: AIK_csharp_path_rule_PathTraversal
+            var stream = System.IO.File.WriteAllText(@"C:\static\partial_read.json", fileContent);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+
+        public async Task<FileStreamResult> DownloadFile2333(string filePath, string fileContent)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            var stream = System.IO.File.WriteAllText(filePath, fileContent);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+
         public async Task<FileStreamResult> DownloadFile2(string filePath)
         {
             // Check if the file exists
@@ -104,8 +163,36 @@ namespace YourNamespace.Controllers
             var stream = new FileStream("/etc/" + filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
+
+         public async Task<FileStreamResult> DownloadFile4(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ok: AIK_csharp_path_rule_PathTraversal
+            XmlReader reader = reader.Create(new StringReader(filePath), settings, context);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
+
+         public async Task<FileStreamResult> DownloadFile5(string filePath)
+        {
+            // Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            XmlReader reader = XmlReader.Create(filePath, settings, context);
+            return File(stream, "application/octet-stream", Path.GetFileName(filePath));
+        }
     }
 }
+
+
 
 
 namespace Services.Dataroom.EntityFramework.Migrations.Scripts
