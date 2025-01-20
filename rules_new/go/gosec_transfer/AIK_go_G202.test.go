@@ -750,3 +750,46 @@ func (r *ProxyRegistrar) RegisterSchema(schema dbv1alpha1.Schema) error {
 	}
 	return fmt.Errorf("blabla")
 }
+
+func (r *ProxyRegistrar) RegisterSchema(schema int8) error {
+	if pingErr := r.Ping(); pingErr != nil {
+		return fmt.Errorf("proxysql register usschemaer: could not ping ProxySQL: %w", pingErr)
+	}
+
+	// 1️⃣Register the server with proxysql
+	var serverExists int
+	if serverExistsErr := r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`,
+		// ok: AIK_go_G202
+		schema,
+	)).Scan(&serverExists); serverExistsErr != nil {
+		return fmt.Errorf("proxysql register server: could not query for registered servers: %w", serverExistsErr)
+	}
+	return fmt.Errorf("blabla")
+}
+
+func RegisterSchema(schema int) error {
+	// ok: AIK_go_G202
+	r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`, schema))
+	return fmt.Errorf("blabla")
+}
+
+func RegisterSchema(schema string) error {
+	var test = strconv.Atoi(schema)
+	// ok: AIK_go_G202
+	r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`, test))
+	return fmt.Errorf("blabla")
+}
+
+func RegisterSchema(schema string) error {
+	var test = int(schema)
+	// ok: AIK_go_G202
+	r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`, test))
+	return fmt.Errorf("blabla")
+}
+
+func RegisterSchema(schema string) error {
+	var test = int32(schema)
+	// ok: AIK_go_G202
+	r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`, test))
+	return fmt.Errorf("blabla")
+}

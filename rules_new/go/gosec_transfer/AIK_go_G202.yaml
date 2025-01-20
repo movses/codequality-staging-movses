@@ -5,11 +5,37 @@ rules:
   languages:
     - go
   severity: ERROR
+  options:
+    taint_assume_safe_booleans: true
+    taint_assume_safe_numbers: true
   pattern-sanitizers:
-    - patterns:
-      - pattern-inside: pq.QuoteIdentifier(...)
+    - pattern-either:
+        - pattern-inside: pq.QuoteIdentifier(...)
+        - patterns:
+            - pattern-inside: $SAFE(...)
+            - metavariable-regex:
+                metavariable: $SAFE
+                regex: ^(u?int(8|16|32|64|ptr)?|byte|rune|bool|float(32|64)|complex(64|128)|strconv.Atoi)$
   pattern-sinks:
     - patterns:
+      - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE int8, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE int16, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE int32, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE int64, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE uint, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE uint8, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE uint16, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE uint32, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE uint64, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE uintptr, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE byte, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE rune, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE bool, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE float32, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE float64, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE complex64, ...) { ... }
+      - pattern-not-inside: func $FUNC(..., $SOURCE complex128, ...) { ... }
       - pattern-either:
           - patterns:
               - pattern: $FMT.Sprintf("$SQLSTR", ..., $EXPR, ...)
