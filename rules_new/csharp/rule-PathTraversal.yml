@@ -18,7 +18,6 @@ rules:
       # Separate patterns block for the sinks where we confirmed that only the first parameter is vulnerable to a path traversal
       - patterns:
         - pattern-either:
-          - pattern: System.IO.File.WriteAllText($PARAM, ...)
           - pattern: System.IO.Directory.Delete($PARAM, ...)
           - pattern: System.IO.Directory.GetFiles($PARAM, ...)
           - pattern: System.IO.File.AppendAllLines($PARAM, ...)
