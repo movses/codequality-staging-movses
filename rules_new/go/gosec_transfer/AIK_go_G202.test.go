@@ -548,6 +548,19 @@ func bad18() {
 	defer rows.Close()
 }
 
+func bad18() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	// ok: AIK_go_G202
+	rows, err := db.Query("select(from foo where name = " + os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+
 func bad20() {
 	db, err := sql.Open("sqlite3", ":memory:")
 	if err != nil {
