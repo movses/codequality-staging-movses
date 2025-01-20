@@ -24,7 +24,7 @@ type User struct {
 
 func CheckIfUserExists(user User) error {
 	// ruleid: AIK_go_G202
-	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name)
+	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name + " AND password =123")
 	if err != nil {
 		return nil, err
 	}
@@ -37,8 +37,8 @@ func SelectUser(user User) {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT name FROM users where name = ?")
 	// ok: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where name = ?")
 	_, err = db.PrepareContext(context.Background(), q, user.name)
 	if err != nil {
 		log.Fatal(err)
@@ -107,8 +107,8 @@ func AddUser(username string) error {
 		log.Fatalln("unexpected sql.Open error:", err)
 	}
 
-	q := fmt.Sprintf("SELECT * FROM foo where name = '%s'", username)
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM foo where name = '%s'", username)
 	_, err = db.Exec(q)
 	if err != nil {
 		return err
@@ -127,8 +127,8 @@ func AddCar(name2 string) {
 		panic(err)
 	}
 	defer tx.Rollback()
-	q := fmt.Sprintf("select * from cars where name = '%s'", name2)
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("select * from cars where name = '%s'", name2)
 	rows, err := tx.QueryContext(context.Background(), q)
 	if err != nil {
 		panic(err)
@@ -139,19 +139,17 @@ func AddCar(name2 string) {
 	}
 }
 
-func SelectUser(username string) {
-	var album string
+func SelectUsername(username string) {
 	db, err := sql.Open("sqlite3", ":memory:")
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT name FROM users where '%s' = ?", username)
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where '%s' = test", username)
 	stmt, err := db.PrepareContext(context.Background(), q)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// ruleid: AIK_go_G202
 	stmt.QueryRow(fmt.Sprintf("%s", username), username).Scan(&album)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -166,14 +164,15 @@ func SelectUsername(username string) {
 	if err != nil {
 		panic(err)
 	}
-	q := "SELECT name FROM users WHERE username = '" + username + "'"
 	// ruleid: AIK_go_G202
+	q := "SELECT name FROM users WHERE username = '" + username + "'"
 	_, err = db.Exec(q, "params")
 	if err != nil {
 		panic(err)
 	}
 }
 
+// ok: AIK_go_G202
 const staticQuery = "SELECT * FROM foo WHERE age < 32"
 
 func main() {
@@ -181,7 +180,6 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	// ok: AIK_go_G202
 	rows, err := db.Query(staticQuery)
 	if err != nil {
 		panic(err)
@@ -195,8 +193,8 @@ func main2(name string) {
 		panic(err)
 	}
 
-	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(name))
 	// ok: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(name))
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -209,8 +207,8 @@ func main3(name string) {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM %s where id = 1", name)
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", name)
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -230,26 +228,54 @@ func main4(name string) {
 	}
 	defer rows.Close()
 }
+
 func bad1() {
 	db, err := sql.Open("mysql", "theUser:thePassword@/theDbName")
 	if err != nil {
 		panic(err)
 	}
-	query = "SELECT name FROM users WHERE age=" + req.FormValue("age")
 	// ruleid: AIK_go_G202
+	query = "SELECT name FROM users WHERE age=" + req.FormValue("age")
+	db.Query(query)
+}
+
+func bad1() {
+	db, err := sql.Open("mysql", "theUser:thePassword@/theDbName")
+	if err != nil {
+		panic(err)
+	}
+	// ruleid: AIK_go_G202
+	b := []byte("SELECT name FROM users WHERE age=")
+	b = append(b, req.FormValue("age")...)
+	query := string(b)
+
+	db.Query(query)
+}
+
+func bad1() {
+	db, err := sql.Open("mysql", "theUser:thePassword@/theDbName")
+	if err != nil {
+		panic(err)
+	}
+	var builder strings.Builder
+	// ruleid: AIK_go_G202
+	builder.WriteString("SELECT name FROM users WHERE age=")
+	builder.WriteString(req.FormValue("age"))
+	query := builder.String()
+
 	db.Query(query)
 }
 
 func bad2(db *sql.DB) {
+	// ruleid: AIK_go_G202
 	query = "SELECT name FROM users WHERE age="
 	query += req.FormValue("age")
-	// ruleid: AIK_go_G202
 	db.QueryRow(query)
 }
 
 func good3(db *sql.DB) {
-	query = fmt.Sprintf("SELECT * FROM users WHERE email='%s';", email)
 	// ok: AIK_go_G202
+	query = fmt.Sprintf("SELECT * FROM users WHERE email='%s';", email)
 	db.Exec(query)
 }
 
@@ -264,21 +290,21 @@ func good5(db *sql.DB) {
 }
 
 func ok1(db *sql.DB) {
-	query = fmt.Sprintf("SELECT * FROM users WHERE email=hello;")
 	// ok: AIK_go_G202
+	query = fmt.Sprintf("SELECT * FROM users WHERE email=hello;")
 	db.Exec(query)
 }
 
 func ok2(db *sql.DB) {
-	query = "SELECT name FROM users WHERE age=" + "3"
 	// ok: AIK_go_G202
+	query = "SELECT name FROM users WHERE age=" + "3"
 	db.Query(query)
 }
 
 func ok3(db *sql.DB) {
+	// ok: AIK_go_G202
 	query = "SELECT name FROM users WHERE age="
 	query += "3"
-	// ok: AIK_go_G202
 	db.Query(query)
 }
 
@@ -303,8 +329,8 @@ func bad6() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM foo where name = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM foo where name = '%s'", os.Args[1])
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -317,8 +343,8 @@ func bad7() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -331,8 +357,8 @@ func bad8() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
 	rows, err := db.QueryContext(context.Background(), q)
 	if err != nil {
 		panic(err)
@@ -350,8 +376,8 @@ func bad9() {
 		panic(err)
 	}
 	defer tx.Rollback()
-	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("select * from foo where name = '%s'", os.Args[1])
 	rows, err := tx.QueryContext(context.Background(), q)
 	if err != nil {
 		panic(err)
@@ -367,9 +393,9 @@ func ok7() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM foo where id = %d", os.Args[1])
 	// TODO should be ok
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM foo where id = %d", os.Args[1])
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -377,6 +403,7 @@ func ok7() {
 	defer rows.Close()
 }
 
+// ok: AIK_go_G202
 const staticQuery = "SELECT * FROM foo WHERE age < 32"
 
 func ok8() {
@@ -384,7 +411,6 @@ func ok8() {
 	if err != nil {
 		panic(err)
 	}
-	// ok: AIK_go_G202
 	rows, err := db.Query(staticQuery)
 	if err != nil {
 		panic(err)
@@ -397,8 +423,8 @@ func ok9() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(os.Args[1]))
 	// ok: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", pq.QuoteIdentifier(os.Args[1]))
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -413,8 +439,8 @@ func ok10() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM %s where id = 1", Table)
 	// ok: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM %s where id = 1", Table)
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -427,8 +453,8 @@ func bad10() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM foo where\n name = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM foo where\n name = '%s'", os.Args[1])
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -441,8 +467,8 @@ func bad11() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT * FROM foo where\nname = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT * FROM foo where\nname = '%s'", os.Args[1])
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -456,8 +482,8 @@ func bad12() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT name FROM users where id = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where id = '%s'", os.Args[1])
 	row := db.QueryRow(q)
 	err = row.Scan(&name)
 	if err != nil {
@@ -472,8 +498,8 @@ func bad13() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT name FROM users where id = '%s'", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where id = '%s'", os.Args[1])
 	err = db.QueryRow(q).Scan(&name)
 	if err != nil {
 		panic(err)
@@ -487,13 +513,12 @@ func bad14() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT name FROM users where '%s' = ?", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where username = '%s'", os.Args[1])
 	stmt, err := db.Prepare(q)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// ruleid: AIK_go_G202
 	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -509,13 +534,12 @@ func bad15() {
 	if err != nil {
 		panic(err)
 	}
-	q := fmt.Sprintf("SELECT name FROM users where '%s' = ?", os.Args[1])
 	// ruleid: AIK_go_G202
+	q := fmt.Sprintf("SELECT name FROM users where username = '%s'", os.Args[1])
 	stmt, err := db.PrepareContext(context.Background(), q)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// ruleid: AIK_go_G202
 	stmt.QueryRow(fmt.Sprintf("%s", os.Args[2])).Scan(&album)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -536,7 +560,6 @@ func ok11() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	// ruleid: AIK_go_G202
 	stmt.QueryRow(fmt.Sprintf("%s", os.Args[1])).Scan(&album)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -552,8 +575,8 @@ func bad16() {
 		panic(err)
 	}
 
-	q := "INSERT INTO foo (name) VALUES ('" + os.Args[0] + "')"
 	// ruleid: AIK_go_G202
+	q := "INSERT INTO foo (name) VALUES ('" + os.Args[0] + "')"
 	rows, err := db.Query(q)
 	if err != nil {
 		panic(err)
@@ -634,6 +657,7 @@ func bad22() {
 	defer rows.Close()
 }
 
+// ok: AIK_go_G202
 var staticQuery2 = "SELECT * FROM foo WHERE age < "
 
 func ok12() {
@@ -641,7 +665,6 @@ func ok12() {
 	if err != nil {
 		panic(err)
 	}
-	// ok: AIK_go_G202
 	rows, err := db.Query(staticQuery2 + "32")
 	if err != nil {
 		panic(err)
@@ -661,8 +684,8 @@ func main() {
 	fmt.Scanln(&userInput)
 
 	var userID string
-	query := fmt.Sprintf("SELECT id FROM users WHERE username = '%s'", userInput) // SQL Injection 취약점
 	// ruleid: AIK_go_G202
+	query := fmt.Sprintf("SELECT id FROM users WHERE username = '%s'", userInput) // SQL Injection 취약점
 	err = db.QueryRow(query).Scan(&userID)
 	if err != nil {
 		panic(err.Error())
@@ -685,6 +708,7 @@ func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
 		uuids[i] = match[1]
 	}
 	// Prepare the query
+	// ruleid: AIK_go_G202
 	query := fmt.Sprintf("SELECT CharacterId, TriggerWord, LoraUrl FROM CharactersV2 WHERE CharacterId IN (%s)",
 		strings.Join(uuids, ","))
 	// Convert []string to []interface{} for db.Query
@@ -693,7 +717,6 @@ func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
 		args[i] = v
 	}
 	// Execute the query
-	// ruleid: AIK_go_G202
 	rows, err := db.Query(query, args...)
 	if err != nil {
 		return "", nil, fmt.Errorf("database query failed: %v", err)
