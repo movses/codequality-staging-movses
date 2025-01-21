@@ -19,6 +19,14 @@ module.exports = function trackOrder () {
         db.a.deleteMany({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
         db.a.deleteOne({ _id: req.body.id })
+        // ok: AIK_node_nosqli_injection
+        db.a.findById({ _id: req.body.id })
+        // ruleid: AIK_node_nosqli_injection
+        db.a.findByIdAndDelete({ _id: req.body.id })
+        // ruleid: AIK_node_nosqli_injection
+        db.a.findByIdAndRemove({ _id: req.body.id })
+        // ruleid: AIK_node_nosqli_injection
+        db.a.findByIdAndUpdate({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
         db.a.findOne({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
