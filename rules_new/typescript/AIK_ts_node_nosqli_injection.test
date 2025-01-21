@@ -10,13 +10,11 @@ module.exports = function trackOrder () {
     const id = foo.a() ? String(req.params.id) : req.params.id
 
     // ruleid: AIK_ts_node_nosqli_injection
-    db.a.find({ $where: `this.orderId === '${id}'` })
+    db.a.findOne({ $where: `this.orderId === '${id}'` })
     // ok: AIK_ts_node_nosqli_injection
-    db.a.find({ $where: `this.orderId === '${a}'` })
+    db.a.findOne({ $where: `this.orderId === '${a}'` })
     // ruleid: AIK_ts_node_nosqli_injection
-    db.a.find({ $where: "this.orderId" === req.params.id })
-    // ruleid: AIK_ts_node_nosqli_injection
-    db.a.update({ _id: req.body.id })
+    db.a.findOne({ $where: "this.orderId" === req.params.id })
     // ruleid: AIK_ts_node_nosqli_injection
     db.a.deleteMany({ _id: req.body.id })
     // ruleid: AIK_ts_node_nosqli_injection

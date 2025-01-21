@@ -36,7 +36,8 @@ rules:
           - pattern: $DB. ... .$METHOD($INPUT,...)
           - metavariable-regex:
                 metavariable: $METHOD
-                regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
+                regex: ^(deleteMany|deleteOne|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+#                regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
           - focus-metavariable: $INPUT
         - patterns:
           - pattern-either:
@@ -78,16 +79,16 @@ rules:
                         regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
                   - focus-metavariable: $INPUT
 #           Fallback situation for find, findById, update, findOne. Looking for certain words that hint use of DB
-            - patterns:
-                - pattern-either:
-                    - pattern: $DB.find($INPUT,...)
-                    - pattern: $DB.findById($INPUT,...)
-                    - pattern: $DB.update($INPUT,...)
-                    - pattern: $DB.findOne($INPUT,...)
-                - metavariable-regex:
-                    metavariable: $DB
-                    regex: ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|entity|database|db|repositor)[a-zA-Z0-9\(\)\."{}'_\-\s]*$
-                - focus-metavariable: $INPUT
+#            - patterns:
+#                - pattern-either:
+#                    - pattern: $DB.find($INPUT,...)
+#                    - pattern: $DB.findById($INPUT,...)
+#                    - pattern: $DB.update($INPUT,...)
+#                    - pattern: $DB.findOne($INPUT,...)
+#                - metavariable-regex:
+#                    metavariable: $DB
+#                    regex: ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|entity|database|db|repositor)[a-zA-Z0-9\(\)\."{}'_\-\s]*$
+#                - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
       - pattern-either:
