@@ -1,4 +1,5 @@
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 from urllib.error import HTTPError
 
 import base64
@@ -10,7 +11,19 @@ from pathlib import Path
 from logger import logger as LOG
 from dotAikido import get_excluded_paths_from_dot_aikido_file
 from time import sleep
+from config import (
+    PROXY_URL
+)
 
+def get_repo_via_clone(git_url: str, commit_sha: str):
+    """Download a git repository via clone."""
+    getvars = {
+        "gitUrlWithSecret": git_url,
+        "commitSha": commit_sha,
+    }
+    url = f"{PROXY_URL}/cloneRepository?{urlencode(getvars)}"
+    request = Request(url)
+    return urlopen(request)
 
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
@@ -381,7 +394,9 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     LOG.info("---- scm_repo_download_url: %s", url)
 
-    if scm_type == "azure_devops":
+    if params.get("git_url") and params.get("commit_sha"):
+        response = get_repo_via_clone(params["git_url"], params["commit_sha"])
+    elif scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
         response = get_github_repo(url, access_token)
