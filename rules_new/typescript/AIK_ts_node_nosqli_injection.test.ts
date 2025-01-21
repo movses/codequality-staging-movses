@@ -257,3 +257,31 @@ const signup = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 // End of bug-collection test cases
+
+import Router from '@koa/router'
+
+module.exports = Router()
+    .get('/apps/:appId',
+        function * () {
+          /* Validate parameters */
+          const appId = this.params.appId
+
+          /* Get app from DB */
+
+          const app = yield model
+              // ruleid: AIK_node_nosqli_injection
+              .findOne({
+                where: {
+                  id: appId
+                },
+                paranoid: false
+              })
+              .catch((err) => {
+                throw new HttpError(
+                    500,
+                    'GetAppById2',
+                    `There was an error reading the app with id "${appId}"`,
+                    err
+                )
+              })
+        })
