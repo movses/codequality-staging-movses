@@ -59,12 +59,6 @@ rules:
 #                        metavariable: $MODEL
 #                        regex: ^[A-Z][a-zA-Z0-9]*$
 #                  - focus-metavariable: $INPUT
-            - patterns:
-                  - pattern: $MODEL.$METHOD($INPUT,...)
-                  - metavariable-regex:
-                        metavariable: $METHOD
-                        regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-                  - focus-metavariable: $INPUT
 #           Fallback situation. Leaving out find, findById, update, findOne because of too many FPs
             - patterns:
                   - pattern: $DB. ... .$METHOD($INPUT,...)
