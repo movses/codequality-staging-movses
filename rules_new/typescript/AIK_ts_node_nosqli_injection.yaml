@@ -41,10 +41,7 @@ rules:
         - patterns:
           - pattern-either:
             - patterns:
-                  - pattern: $MODEL.findOne($INPUT,...)
-                  - metavariable-regex:
-                        metavariable: $MODEL
-                        regex: ^[A-Z][a-zA-Z0-9]*$
+                  - pattern: $DB. ... .findOne($INPUT,...)
                   - focus-metavariable: $INPUT
             - patterns:
                   - pattern: $DB. ... .$METHOD($INPUT,...)
