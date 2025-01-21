@@ -21,14 +21,6 @@ module.exports = function trackOrder () {
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.deleteOne({ _id: req.body.id })
     // ruleid: AIK_ts_node_nosqli_injection
-    Solution.findById({ _id: req.body.id })
-    // ruleid: AIK_ts_node_nosqli_injection
-    Solution.findByIdAndDelete({ _id: req.body.id })
-    // ruleid: AIK_ts_node_nosqli_injection
-    Solution.findByIdAndRemove({ _id: req.body.id })
-    // ruleid: AIK_ts_node_nosqli_injection
-    Solution.findByIdAndUpdate({ _id: req.body.id })
-    // ruleid: AIK_ts_node_nosqli_injection
     Solution.findOne({ _id: req.body.id })
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.updateOne({ _id: req.body.id })
@@ -45,31 +37,31 @@ module.exports = function trackOrder () {
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.updateMany({ _id: req.body.id })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === req.params.id.toString() })
+    Solution.findOne({ $where: "this.orderId" === req.params.id.toString() })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === String(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === String(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === parseInt(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === parseInt(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === Number.parseInt(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === Number.parseInt(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === ObjectID(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === ObjectID(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === ObjectId(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === ObjectId(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === String.isValid(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === String.isValid(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === String.ObjectId(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === String.ObjectId(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === String.ObjectID(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === String.ObjectID(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === this.hash(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === this.hash(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === ems.sanitize(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === ems.sanitize(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === mongoSanitize.sanitize(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === mongoSanitize.sanitize(req.params.id) })
     // ok: AIK_ts_node_nosqli_injection
-    Solution.find({ $where: "this.orderId" === user(req.params.id) })
+    Solution.findOne({ $where: "this.orderId" === user(req.params.id) })
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.findOne({username: req.body.user, password: req.body.pass, isActive: true},function(err, result){})
     // ruleid: AIK_ts_node_nosqli_injection

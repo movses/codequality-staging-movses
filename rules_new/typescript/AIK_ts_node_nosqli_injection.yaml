@@ -36,8 +36,8 @@ rules:
           - pattern: $DB. ... .$METHOD($INPUT,...)
           - metavariable-regex:
                 metavariable: $METHOD
-                regex: ^(deleteMany|deleteOne|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-#                regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
+                regex: ^(deleteMany|deleteOne|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+#                regex: ^(deleteMany|deleteOne|find|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
           - focus-metavariable: $INPUT
         - patterns:
           - pattern-either:
@@ -47,12 +47,12 @@ rules:
 #                        metavariable: $MODEL
 #                        regex: ^[A-Z][a-zA-Z0-9]*$
 #                  - focus-metavariable: $INPUT
-            - patterns:
-                  - pattern: $MODEL.findById($INPUT,...)
-                  - metavariable-regex:
-                        metavariable: $MODEL
-                        regex: ^[A-Z][a-zA-Z0-9]*$
-                  - focus-metavariable: $INPUT
+#            - patterns:
+#                  - pattern: $MODEL.findById($INPUT,...)
+#                  - metavariable-regex:
+#                        metavariable: $MODEL
+#                        regex: ^[A-Z][a-zA-Z0-9]*$
+#                  - focus-metavariable: $INPUT
             - patterns:
                   - pattern: $MODEL.findOne($INPUT,...)
                   - metavariable-regex:
