@@ -5,8 +5,9 @@ rules:
   languages:
     - typescript
   paths:
-    exclude:
-      - "*.js"
+    include:
+      - "*.ts"
+      - "*.tsx"
   severity: ERROR
   pattern-sinks:
     - patterns:
@@ -78,15 +79,15 @@ rules:
                   - focus-metavariable: $INPUT
 #           Fallback situation for find, findById, update, findOne. Looking for certain words that hint use of DB
             - patterns:
-                  - patterns:
-                        - pattern-regex: |
-                              ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|collection|entity|database|db|data)[a-zA-Z0-9\(\)\."{}'_\-\s]*\.(find|findById|update|findOne)\([a-zA-Z0-9\(\)\.,"{}'_\-:\s]*\)$
-                  - pattern-either:
-                        - pattern: $DB. ... .find($INPUT,...)
-                        - pattern: $DB. ... .findById($INPUT,...)
-                        - pattern: $DB. ... .update($INPUT,...)
-                        - pattern: $DB. ... .findOne($INPUT,...)
-                  - focus-metavariable: $INPUT
+                - pattern-either:
+                    - pattern: $DB.find($INPUT,...)
+                    - pattern: $DB.findById($INPUT,...)
+                    - pattern: $DB.update($INPUT,...)
+                    - pattern: $DB.findOne($INPUT,...)
+                - metavariable-regex:
+                    metavariable: $DB
+                    regex: ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|collection|entity|database|db|data|repositor)[a-zA-Z0-9\(\)\."{}'_\-\s]*$
+                - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
       - pattern-either:
@@ -144,6 +145,8 @@ rules:
         - pattern: new $TYPE. ... .ObjectID(...)
         - pattern: new ObjectId(...)
         - pattern: new ObjectID(...)
+        - pattern: toLowerCase(...)
+        - pattern: toUpperCase(...)
     - patterns:
       - pattern: $THIS. ... .$HASH(...)
       - metavariable-regex:
