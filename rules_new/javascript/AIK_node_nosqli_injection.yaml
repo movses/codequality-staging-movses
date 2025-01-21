@@ -86,7 +86,7 @@ rules:
                         - pattern: $DB.findOne($INPUT,...)
                       - metavariable-regex:
                             metavariable: $DB
-                            regex: ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|collection|entity|database|db|data|repositor)[a-zA-Z0-9\(\)\."{}'_\-\s]*$
+                            regex: ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|entity|database|db|repositor)[a-zA-Z0-9\(\)\."{}'_\-\s]*$
                       - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
