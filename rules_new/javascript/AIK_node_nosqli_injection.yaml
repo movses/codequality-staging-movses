@@ -37,45 +37,21 @@ rules:
                 - metavariable-regex:
                     metavariable: $METHOD
                     regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-#                    regex: ^(deleteMany|deleteOne|find|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
                 - focus-metavariable: $INPUT
             - patterns:
                 - pattern-either:
-#                    - patterns:
-#                        - pattern: $MODEL.find($INPUT,...)
-#                        - metavariable-regex:
-#                            metavariable: $MODEL
-#                            regex: ^[A-Z][a-zA-Z0-9]*$
-#                        - focus-metavariable: $INPUT
                     - patterns:
                         - pattern: $MODEL.findOne($INPUT,...)
                         - metavariable-regex:
                             metavariable: $MODEL
                             regex: ^[A-Z][a-zA-Z0-9]*$
                         - focus-metavariable: $INPUT
-#                    - patterns:
-#                        - pattern: $MODEL.update($INPUT,...)
-#                        - metavariable-regex:
-#                            metavariable: $MODEL
-#                            regex: ^[A-Z][a-zA-Z0-9]*$
-#                        - focus-metavariable: $INPUT
-#                   Fallback situation. Leaving out find, findById, update, findOne because of too many FPs
                     - patterns:
                         - pattern: $DB. ... .$METHOD($INPUT,...)
                         - metavariable-regex:
                             metavariable: $METHOD
                             regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
                         - focus-metavariable: $INPUT
-#                   Fallback situation for find, findById, update, findOne. Looking for certain words that hint use of DB
-#                    - patterns:
-#                      - pattern-either:
-#                        - pattern: $DB.find($INPUT,...)
-#                        - pattern: $DB.update($INPUT,...)
-#                        - pattern: $DB.findOne($INPUT,...)
-#                      - metavariable-regex:
-#                            metavariable: $DB
-#                            regex: ^[a-zA-Z0-9\(\)\."{}_\-'\s=]*(?i)(model|entity|database|db|repositor)[a-zA-Z0-9\(\)\."{}'_\-\s]*$
-#                      - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
         - pattern-either:
