@@ -41,12 +41,12 @@ rules:
           - focus-metavariable: $INPUT
         - patterns:
           - pattern-either:
-            - patterns:
-                  - pattern: $MODEL.find($INPUT,...)
-                  - metavariable-regex:
-                        metavariable: $MODEL
-                        regex: ^[A-Z][a-zA-Z0-9]*$
-                  - focus-metavariable: $INPUT
+#            - patterns:
+#                  - pattern: $MODEL.find($INPUT,...)
+#                  - metavariable-regex:
+#                        metavariable: $MODEL
+#                        regex: ^[A-Z][a-zA-Z0-9]*$
+#                  - focus-metavariable: $INPUT
             - patterns:
                   - pattern: $MODEL.findById($INPUT,...)
                   - metavariable-regex:
@@ -59,12 +59,12 @@ rules:
                         metavariable: $MODEL
                         regex: ^[A-Z][a-zA-Z0-9]*$
                   - focus-metavariable: $INPUT
-            - patterns:
-                  - pattern: $MODEL.update($INPUT,...)
-                  - metavariable-regex:
-                        metavariable: $MODEL
-                        regex: ^[A-Z][a-zA-Z0-9]*$
-                  - focus-metavariable: $INPUT
+#            - patterns:
+#                  - pattern: $MODEL.update($INPUT,...)
+#                  - metavariable-regex:
+#                        metavariable: $MODEL
+#                        regex: ^[A-Z][a-zA-Z0-9]*$
+#                  - focus-metavariable: $INPUT
             - patterns:
                   - pattern: $MODEL.$METHOD($INPUT,...)
                   - metavariable-regex:
