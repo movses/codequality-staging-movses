@@ -12,7 +12,7 @@ from logger import logger as LOG
 from dotAikido import get_excluded_paths_from_dot_aikido_file
 from time import sleep
 from config import (
-    PROXY_URL
+    CLONE_PROXY_URL
 )
 
 def get_repo_via_clone(git_url: str, commit_sha: str):
@@ -20,8 +20,9 @@ def get_repo_via_clone(git_url: str, commit_sha: str):
     getvars = {
         "gitUrlWithSecret": git_url,
         "commitSha": commit_sha,
+        "downloadForType": "sast"
     }
-    url = f"{PROXY_URL}/cloneRepository?{urlencode(getvars)}"
+    url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
     request = Request(url)
     return urlopen(request)
 
