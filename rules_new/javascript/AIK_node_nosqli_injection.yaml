@@ -36,8 +36,8 @@ rules:
                 - pattern: $DB. ... .$METHOD($INPUT,...)
                 - metavariable-regex:
                     metavariable: $METHOD
-                    regex: ^(deleteMany|deleteOne|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-#                    regex: ^(deleteMany|deleteOne|find|findById|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
+                    regex: ^(deleteMany|deleteOne|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+#                    regex: ^(deleteMany|deleteOne|find|findOne|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany|update)$
                 - focus-metavariable: $INPUT
             - patterns:
                 - pattern-either:
