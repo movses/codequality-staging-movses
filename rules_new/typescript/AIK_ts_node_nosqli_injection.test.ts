@@ -109,8 +109,8 @@ const apiBio = async (req: NextApiRequest, res: NextApiResponse) => {
       const { _id } = (await verifyToken(token as string)) as unknown as IUser;
       await connectMongo();
 
+      // ruleid: AIK_ts_node_nosqli_injection
       const user = await UserModel.findOne({
-        // ruleid: AIK_ts_node_nosqli_injection
         _id,
       })
         .lean()
@@ -134,8 +134,8 @@ const apiBio = async (req: NextApiRequest, res: NextApiResponse) => {
 
       const { bio } = req.body.bio;
       const updatedUser = await UserModel.findOneAndUpdate(
+         // ruleid: AIK_ts_node_nosqli_injection
         {
-          // ruleid: AIK_ts_node_nosqli_injection
           _id,
         },
         {
@@ -173,8 +173,8 @@ const apiDeleteInventory = async (
 
       await connectMongo();
 
+      // ruleid: AIK_ts_node_nosqli_injection
       const deletedItem = await InventoryItemModel.findOneAndDelete({
-        // ruleid: AIK_ts_node_nosqli_injection
         _id: req.query.id,
         user: _id,
       });
@@ -211,8 +211,8 @@ const signup = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await connectMongo();
 
+      // ruleid: AIK_ts_node_nosqli_injection
       const existingEmail = await UserModel.findOne({
-        // ruleid: AIK_ts_node_nosqli_injection
         email: userData.email,
       }).lean();
 
@@ -257,31 +257,3 @@ const signup = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 // End of bug-collection test cases
-
-import Router from '@koa/router'
-
-module.exports = Router()
-    .get('/apps/:appId',
-        function * () {
-          /* Validate parameters */
-          const appId = this.params.appId
-
-          /* Get app from DB */
-
-          const app = yield model
-              // ruleid: AIK_ts_node_nosqli_injection
-              .findOne({
-                where: {
-                  id: appId
-                },
-                paranoid: false
-              })
-              .catch((err) => {
-                throw new HttpError(
-                    500,
-                    'GetAppById2',
-                    `There was an error reading the app with id "${appId}"`,
-                    err
-                )
-              })
-        })

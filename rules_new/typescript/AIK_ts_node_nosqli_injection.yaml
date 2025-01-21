@@ -72,17 +72,6 @@ rules:
                   ...
                 }
           - pattern: $INPUT
-        - patterns:
-            - pattern-either:
-                - pattern-inside: |
-                    require('koa-router')
-                    ...
-                - pattern-inside: |
-                    import Router from '@koa/router'
-                    ...
-            - pattern-either:
-                - pattern: this.request.$ANY
-                - pattern: this.params.$ANY
   pattern-sanitizers:
     - patterns:
       - pattern-inside: |
