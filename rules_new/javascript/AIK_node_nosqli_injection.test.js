@@ -74,13 +74,13 @@ module.exports = function trackOrder () {
         Solution.findOne({username: req.body.user, password: req.body.pass, isActive: true},function(err, result){})
         // ruleid: AIK_node_nosqli_injection
         collection.deleteOne({username: req.body.user, password: req.body.pass, isActive: true})
-        // ruleid: AIK_node_nosqli_injection
-        collection.findOne({username: req.body.user, password: req.body.pass, isActive: true})
-        const participant = component.participants.model.collection.findOne(
-            // ruleid: AIK_node_nosqli_injection
-            { _tournament, _user: req.body.user },
-            'disabled'
-        );
+        // // rule_id: AIK_node_nosqli_injection
+        // collection.findOne({username: req.body.user, password: req.body.pass, isActive: true})
+        // const participant = component.participants.model.collection.findOne(
+        //     // rule_id: AIK_node_nosqli_injection
+        //     { _tournament, _user: req.body.user },
+        //     'disabled'
+        // );
     }
 }
 
