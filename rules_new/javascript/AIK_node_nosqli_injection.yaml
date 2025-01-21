@@ -44,7 +44,7 @@ rules:
                         - pattern: $MODEL.findOne($INPUT,...)
                         - metavariable-regex:
                             metavariable: $MODEL
-                            regex: ^[A-Z][a-zA-Z0-9]*$
+                            regex: ^([A-Z][a-zA-Z0-9]*)|(?i)(model|db|database|repositor(y|ies)|entity)$
                         - focus-metavariable: $INPUT
                     - patterns:
                         - pattern: $DB. ... .$METHOD($INPUT,...)
@@ -72,6 +72,17 @@ rules:
                       ...
                     }
                 - pattern: $INPUT
+            - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                            require('koa-router')
+                            ...
+                      - pattern-inside: |
+                            import Router from '@koa/router'
+                            ...
+                  - pattern-either:
+                        - pattern: this.request.$ANY
+                        - pattern: this.params.$ANY
   pattern-sanitizers:
     - patterns:
         - pattern-inside: |

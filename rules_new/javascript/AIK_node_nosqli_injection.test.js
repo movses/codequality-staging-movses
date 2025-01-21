@@ -99,3 +99,31 @@ function authenticate(req, res){
         });
     });
 }
+
+const koaRouter = require('koa-router')
+
+module.exports = koaRouter()
+    .get('/apps/:appId',
+        function * () {
+            /* Validate parameters */
+            const appId = this.params.appId
+
+            /* Get app from DB */
+
+            const app = yield model
+                // ruleid: AIK_node_nosqli_injection
+                .findOne({
+                    where: {
+                        id: appId
+                    },
+                    paranoid: false
+                })
+                .catch((err) => {
+                    throw new HttpError(
+                        500,
+                        'GetAppById2',
+                        `There was an error reading the app with id "${appId}"`,
+                        err
+                    )
+                })
+        })
