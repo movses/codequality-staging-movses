@@ -269,7 +269,7 @@ module.exports = Router()
           /* Get app from DB */
 
           const app = yield model
-              // ruleid: AIK_node_nosqli_injection
+              // ruleid: AIK_ts_node_nosqli_injection
               .findOne({
                 where: {
                   id: appId
