@@ -15,6 +15,7 @@ from config import (
     CLONE_PROXY_URL
 )
 
+
 def get_repo_via_clone(git_url: str, commit_sha: str):
     """Download a git repository via clone."""
     getvars = {
@@ -25,6 +26,7 @@ def get_repo_via_clone(git_url: str, commit_sha: str):
     url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
     request = Request(url)
     return urlopen(request)
+
 
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
