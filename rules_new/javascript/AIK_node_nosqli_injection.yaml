@@ -11,47 +11,14 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
-        - pattern-either:
-            - patterns:
-                - patterns:
-                    - pattern-either:
-                        - pattern-inside: |
-                            $DB = require('$IMPORT')
-                            ...
-                        - pattern-inside: |
-                            import { ...,$DB,... } from '$IMPORT'
-                            ...
-                        - pattern-inside: |
-                            import * as $DB from '$IMPORT'
-                            ...
-                        - pattern-inside: |
-                            import $DB from '$IMPORT'
-                            ...
-                    - metavariable-regex:
-                        metavariable: $IMPORT
-                        regex: .*(mongoose|mongodb|mongojs|mongoist|monk|native-mongo)
-                - pattern-not-inside: |
-                    $APP.use(mongoSanitize())
-                    ...
-                - pattern: $DB. ... .$METHOD($INPUT,...)
-                - metavariable-regex:
-                    metavariable: $METHOD
-                    regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-                - focus-metavariable: $INPUT
-            - patterns:
-                - pattern-either:
-                    - patterns:
-                        - pattern: $MODEL.findOne($INPUT,...)
-                        - metavariable-regex:
-                            metavariable: $MODEL
-                            regex: ^([A-Z][a-zA-Z0-9]*)|(?i)(model|db|database|repositor(y|ies)|entity)$
-                        - focus-metavariable: $INPUT
-                    - patterns:
-                        - pattern: $DB. ... .$METHOD($INPUT,...)
-                        - metavariable-regex:
-                            metavariable: $METHOD
-                            regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-                        - focus-metavariable: $INPUT
+        - pattern-not-inside: |
+            $APP.use(mongoSanitize())
+            ...
+        - pattern: $DB. ... .$METHOD($INPUT,...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+        - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:
         - pattern-either:
