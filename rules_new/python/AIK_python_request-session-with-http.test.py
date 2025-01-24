@@ -7,8 +7,8 @@ def test1():
 
 def test2():
     session = requests.Session()
-    # ruleid: AIK_python_request-session-with-http
     url = "http://example.com"
+    # ruleid: AIK_python_request-session-with-http
     session.post(url)
 
 def test3():
