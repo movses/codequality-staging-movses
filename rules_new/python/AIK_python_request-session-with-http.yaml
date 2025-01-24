@@ -3,26 +3,17 @@ rules:
     message: Security Misconfiguration Detected
     languages: [python]
     severity: WARNING
-    patterns:
-      - pattern-inside: |
-          import requests
-          ...
+    mode: taint
+    pattern-sources:
       - patterns:
-          - pattern-inside: |
-              $SESSION = requests.Session()
-              ...
-          - pattern-either:
-              - pattern: $SESSION.get("$URL")
-              - pattern: $SESSION.post("$URL")
-              - pattern: | 
-                  $X = "$URL"
-                  ...
-                  $SESSION.get($X)
-              - pattern: | 
-                  $X = "$URL"
-                  ...
-                  $SESSION.post($X)
-          - metavariable-regex:
-              metavariable: $URL
-              regex: "^http://(?!localhost|127\\.\\d+)"
-          - focus-metavariable: $URL
+        - pattern: $URL
+        - metavariable-pattern:
+            metavariable: $URL
+            patterns:
+                - pattern-regex: http://
+                - pattern-not-regex: "http://(localhost|127\\.\\d+)"
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+          - pattern: $SESSION.get(...)
+          - pattern: $SESSION.post(...)
