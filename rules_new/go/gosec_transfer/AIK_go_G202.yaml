@@ -16,6 +16,15 @@ rules:
             - metavariable-regex:
                 metavariable: $SAFE
                 regex: ^(u?int(8|16|32|64|ptr)?|byte|rune|bool|float(32|64)|complex(64|128)|strconv.Atoi)$
+        - patterns:
+            - pattern-inside: |
+                import (
+                  ...
+                  "github.com/volatiletech/strmangle"
+                  ...
+                )
+                ...
+            - pattern-inside: strmangle.$METHOD(...)
   pattern-sinks:
     - patterns:
       - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
