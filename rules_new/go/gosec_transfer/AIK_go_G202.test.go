@@ -8,6 +8,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"github.com/volatiletech/strmangle"
 )
 
 type Product struct {
@@ -410,6 +411,12 @@ func ok9() {
 		panic(err)
 	}
 	defer rows.Close()
+
+	// ok: AIK_go_G202
+	sql := fmt.Sprintf("UPDATE `action_history` SET %s WHERE %s",
+		strmangle.SetParamNames("`", "`", 0, os.Args[1]),
+		strmangle.WhereClauseRepeated(string(dialect.LQ), string(dialect.RQ), 0, actionHistoryPrimaryKeyColumns, len(o)))
+
 }
 
 const Table = "foo"
