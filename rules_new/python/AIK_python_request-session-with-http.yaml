@@ -6,6 +6,9 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
+        - pattern-inside: |
+            $SESSION = requests.Session()
+            ...
         - pattern: $URL
         - metavariable-pattern:
             metavariable: $URL
