@@ -8,6 +8,8 @@ FETCH_DATA_CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportDataFe
 # trigger results processing
 TRIGGER_PROCESSING_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/triggerProcessing")
 CORE_LAMBDA_AUTH = os.environ.get("CORE_LAMBDA_AUTH", "")
+CLONE_PROXY_URL = os.environ.get("CLONE_PROXY_URL", "http://host.docker.internal:3030")
+CLONE_PROXY_SECRET = os.environ.get("CLONE_PROXY_SECRET", "clone-proxy-secret")
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 

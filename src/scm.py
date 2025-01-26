@@ -1,4 +1,5 @@
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 from urllib.error import HTTPError
 
 import base64
@@ -10,6 +11,27 @@ from pathlib import Path
 from logger import logger as LOG
 from dotAikido import get_excluded_paths_from_dot_aikido_file
 from time import sleep
+from config import (
+    CLONE_PROXY_SECRET,
+    CLONE_PROXY_URL
+)
+
+
+def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id: str):
+    """Download a git repository via clone."""
+    getvars = {
+        "gitUrlWithSecret": git_url,
+        "commitSha": commit_sha,
+        "repoId": repo_id,
+        "sysGroupId": sys_group_id,
+    }
+    url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
+    request = Request(url)
+
+    # add secret
+    request.add_header("X-SECRET", CLONE_PROXY_SECRET)
+
+    return urlopen(request)
 
 
 def get_github_repo(url, access_token):
@@ -380,6 +402,13 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     url = params["scm_repo_download_url"]
 
     LOG.info("---- scm_repo_download_url: %s", url)
+
+    if params.get("git_url") and params.get("commit_sha"):
+        try:
+            response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
+            return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
+        except Exception as e:
+            LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
