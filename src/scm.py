@@ -21,7 +21,6 @@ def get_repo_via_clone(git_url: str, commit_sha: str, scan_id: str):
     getvars = {
         "gitUrlWithSecret": git_url,
         "commitSha": commit_sha,
-        "downloadForType": "sast"
     }
     url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
     request = Request(url)
