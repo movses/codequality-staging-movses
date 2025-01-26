@@ -17,17 +17,19 @@ from config import (
 )
 
 
-def get_repo_via_clone(git_url: str, commit_sha: str, scan_id: str):
+def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id: str):
     """Download a git repository via clone."""
     getvars = {
         "gitUrlWithSecret": git_url,
         "commitSha": commit_sha,
+        "repoId": repo_id,
+        "sysGroupId": sys_group_id,
     }
     url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
     request = Request(url)
 
-    # make sure to use sticky session (with scan_id) so the clone-proxy can cache the result for the different scan types for this scan (extractor, sast, ...)
-    request.add_header("Cookie", f"X-STICKY-SESSION={scan_id}")
+    # make sure to use sticky session (with repo_id) so the clone-proxy can cache the result for the different scan types for this scan (extractor, sast, ...)
+    request.add_header("Cookie", f"X-STICKY-SESSION={repo_id}")
 
     # add secret
     request.add_header("X-SECRET", CLONE_PROXY_SECRET)
@@ -405,7 +407,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if params.get("git_url") and params.get("commit_sha"):
-        response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["scan_id"])
+        response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
     elif scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
