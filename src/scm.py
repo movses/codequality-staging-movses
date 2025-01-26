@@ -19,8 +19,8 @@ from config import (
 
 def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id: str):
     """Download a git repository via clone."""
+    LOG.info("get_repo_via_clone")
     getvars = {
-        "gitUrlWithSecret": git_url,
         "commitSha": commit_sha,
         "repoId": repo_id,
         "sysGroupId": sys_group_id,
@@ -30,6 +30,7 @@ def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id
 
     # add secret
     request.add_header("X-SECRET", CLONE_PROXY_SECRET)
+    request.add_header("X-GIT-URL-WITH-SECRET", git_url)
 
     return urlopen(request)
 
