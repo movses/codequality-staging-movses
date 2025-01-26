@@ -16,7 +16,7 @@ from config import (
 )
 
 
-def get_repo_via_clone(git_url: str, commit_sha: str):
+def get_repo_via_clone(git_url: str, commit_sha: str, scan_id: str):
     """Download a git repository via clone."""
     getvars = {
         "gitUrlWithSecret": git_url,
@@ -25,6 +25,10 @@ def get_repo_via_clone(git_url: str, commit_sha: str):
     }
     url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
     request = Request(url)
+
+    # make sure to use sticky session (with scan_id) so the clone-proxy can cache the result for the different scan types for this scan (extractor, sast, ...)
+    request.add_header("Cookie", f"X-STICKY-SESSION={scan_id}")
+
     return urlopen(request)
 
 
@@ -398,7 +402,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if params.get("git_url") and params.get("commit_sha"):
-        response = get_repo_via_clone(params["git_url"], params["commit_sha"])
+        response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["scan_id"])
     elif scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
