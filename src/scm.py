@@ -12,6 +12,7 @@ from logger import logger as LOG
 from dotAikido import get_excluded_paths_from_dot_aikido_file
 from time import sleep
 from config import (
+    CLONE_PROXY_SECRET,
     CLONE_PROXY_URL
 )
 
@@ -27,6 +28,9 @@ def get_repo_via_clone(git_url: str, commit_sha: str, scan_id: str):
 
     # make sure to use sticky session (with scan_id) so the clone-proxy can cache the result for the different scan types for this scan (extractor, sast, ...)
     request.add_header("Cookie", f"X-STICKY-SESSION={scan_id}")
+
+    # add secret
+    request.add_header("X-SECRET", CLONE_PROXY_SECRET)
 
     return urlopen(request)
 
