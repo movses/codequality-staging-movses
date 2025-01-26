@@ -29,7 +29,7 @@ def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id
     request = Request(url)
 
     # make sure to use sticky session (with repo_id) so the clone-proxy can cache the result for the different scan types for this scan (extractor, sast, ...)
-    request.add_header("Cookie", f"X-STICKY-SESSION={repo_id}")
+    request.add_header("Cookie", f"nodeid={repo_id}")
 
     # add secret
     request.add_header("X-SECRET", CLONE_PROXY_SECRET)
