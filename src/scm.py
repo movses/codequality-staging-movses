@@ -407,8 +407,13 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if params.get("git_url") and params.get("commit_sha"):
-        response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
-    elif scm_type == "azure_devops":
+        try:
+            response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
+            return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
+        except Exception as e:
+            LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
+
+    if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
         response = get_github_repo(url, access_token)
