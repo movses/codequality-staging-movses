@@ -11,7 +11,7 @@ rules:
             metavariable: $URL
             patterns:
                 - pattern-regex: http://.+$
-                - pattern-not-regex: "http://(localhost|127\\.\\d+|0\\.\\d+|10\\.\\d+|192\\.168\\.\\d+|169\\.254\\.\\d+|172\\.\\b(1[6-9]|2[0-9]|3[0-1])\\b\\.\\d+)"
+                - pattern-not-regex: "http://(localhost|metadata\\.google|127\\.\\d+|0\\.\\d+|10\\.\\d+|192\\.168\\.\\d+|169\\.254\\.\\d+|172\\.\\b(1[6-9]|2[0-9]|3[0-1])\\b\\.\\d+)"
     pattern-sinks:
       - patterns:
         - pattern-inside: |
