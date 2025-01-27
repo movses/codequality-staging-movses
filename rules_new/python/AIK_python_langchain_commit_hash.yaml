@@ -15,4 +15,4 @@ rules:
           - pattern: $ANY.pull("$IMPORT")
           - metavariable-regex:
               metavariable: $IMPORT
-              regex: ^(?!.*:[0-9a-f]$).*
+              regex: ^(?!.*:.*)

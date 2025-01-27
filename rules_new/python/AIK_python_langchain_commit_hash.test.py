@@ -12,4 +12,3 @@ def create_database_admin_agent():
     # ok: AIK_python_langchain_commit_hash
     prompt_template = hub.pull("something/else:31156d5f")
     assert len(prompt_template.messages) == 1
-
