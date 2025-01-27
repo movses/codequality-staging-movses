@@ -41,4 +41,5 @@ rules:
       - pattern-either:
           - pattern: parseInt(...)
           - pattern: htmlEscape(...)
+          - pattern: sanitizeHtml(...)
           - pattern: attrEscape(...)
