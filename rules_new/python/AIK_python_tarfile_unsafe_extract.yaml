@@ -36,5 +36,11 @@ rules:
         - metavariable-regex:
             metavariable: $FILTER
             regex: (data|tar)
+      - patterns: 
+        - pattern-either:
+          - pattern: |
+              $TAR.extract(..., path="...", ...)
+          - pattern: |
+              $TAR.extractall(..., path="...", ...)
     metadata:
       cwe: "CWE-22"

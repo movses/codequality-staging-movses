@@ -28,3 +28,9 @@ def safe_tar2():
     for tarObjs in tar:
     # ok: AIK_python_tarfile_unsafe_extract
         tar.extract(tarObjs, filter="tar")
+
+def safe_tar3():
+    tar = tarfile.open(name=tarFile, mode='r')
+    for tarObjs in tar:
+    # ok: AIK_python_tarfile_unsafe_extract
+        tar.extractall(path="./safe_system_path")
