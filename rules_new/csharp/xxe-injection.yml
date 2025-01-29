@@ -48,6 +48,7 @@ rules:
   pattern-sinks:
   - pattern: "XmlReader.Create(..., $SETTINGS);"
   - pattern: "(XmlDocument $DOC).Load(...);"
+  - pattern: "(XmlDocument $DOC).LoadXml(...);"
   pattern-sources:
   - pattern: "var $SETTINGS = new XmlReaderSettings();"
   - pattern: "var $DOC = new XmlDocument(...);"

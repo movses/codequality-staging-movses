@@ -262,6 +262,43 @@ namespace consoleAppDNF4.CSharp.Injection
             // Example output to show the loaded document.
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
+
+        public IActionResult XXE()
+        {
+            string xml = RequestUtils.GetIfDefined(Request, "xml");
+
+            if (xml.Length <= 0)
+            {
+                @ViewData["result"] = "upload your request";
+            }
+            else
+            {
+                var resolver = new XmlUrlResolver();
+                resolver.Credentials = CredentialCache.DefaultCredentials;
+                var xmlDoc = new XmlDocument();
+                xmlDoc.XmlResolver = resolver;
+
+                try
+                {
+                    // ruleid: AIK_csharp_xxe_injection
+                    xmlDoc.LoadXml(xml);
+                    // ruleid: AIK_csharp_xxe_injection
+                    xmlDoc.Load(xml);
+                }
+                catch (Exception)
+                {
+                }
+
+                Show("Results of your request: " + string.Empty);
+
+                foreach (XmlNode xn in xmlDoc)
+                {
+                    if (xn.Name == "user") Show("Results of your request: " + _javaScriptEncoder.Encode(xn.InnerText));
+                }
+            }
+
+            return View();
+        }
     }
 }
