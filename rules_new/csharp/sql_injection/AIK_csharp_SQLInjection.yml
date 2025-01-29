@@ -21,13 +21,12 @@ rules:
       - patterns:
           - pattern: $PARAM
           - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-          - pattern-not-inside: $TYPE $METHOD(SqlConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(MySqlConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(OleDbConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(OdbcConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(NpgsqlConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(SqliteConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(OracleConnection $PARAM) { ... }
+          - pattern-inside: |
+              $PARAM = Console.ReadLine();
+              ...
+          - pattern-inside: |
+              $PARAM = HttpContext.Request.$QUERY;
+              ...
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -36,34 +35,6 @@ rules:
                   metavariable: $FUNC
                   regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSql(?:Raw)?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
               - pattern: $DB.$FUNC($ARG)
-          - patterns:
-              - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: \bExecute(?:Query|Command)\b
-              - pattern-inside: |
-                  using System.Data.Linq;
-                  ...
-              - pattern: (DataContext $CTX).$FUNC($ARG, ...)
-          - patterns:
-              - metavariable-regex:
-                  metavariable: $IMPL
-                  regex: \b(?:SqlCommand|OracleCommand|NpgsqlCommand|MySqlCommand|EntityCommand|OdbcCommand|OleDbCommand|SqliteCommand)\b
-              - pattern-either:
-                  - pattern: new $IMPL($ARG, ...);
-                  - pattern: ($IMPL $CMD).CommandText = <...$ARG...>
-          - patterns:
-              - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: \bExecute(?:DataRow(?:Async)?|Dataset(?:Async)?|NonQuery(?:Async)?|Reader(?:Async)?|Scalar(?:Async)?)\b|\bUpdateDataSet(?:Async)?\b
-              - pattern-inside: |
-                  using MySql.Data.MySqlClient;
-                  ...
-              - pattern: MySqlHelper.$FUNC(..., $ARG, ...)
-          - patterns:
-              - pattern-inside: |
-                  using Cassandra;
-                  ...
-              - pattern: (Session $SESS).Execute($ARG, ...)
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
@@ -105,13 +76,6 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: nameof(...)
-              - pattern: new SqlConnection(...)
-              - pattern: new MySqlConnection(...)
-              - pattern: new OleDbConnection(...)
-              - pattern: new OdbcConnection(...)
-              - pattern: new NpgsqlConnection(...)
-              - pattern: new SqliteConnection(...)
-              - pattern: new OracleConnection(...)
               - pattern: new DateTime(...)
       - patterns:
           - pattern-inside: using $DYNAMO; ...
