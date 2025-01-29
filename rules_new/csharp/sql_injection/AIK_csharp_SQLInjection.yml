@@ -20,21 +20,98 @@ rules:
     pattern-sources:
       - patterns:
           - pattern: $PARAM
-          - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-          - pattern-inside: |
-              $PARAM = Console.ReadLine();
-              ...
-          - pattern-inside: |
-              $PARAM = HttpContext.Request.$QUERY;
-              ...
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: |
+                  $TYPE $PARAM = $INPUT.ReadLine();
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = HttpContext.Request.$QUERY[...];
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = $INPUT.Text;
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = Clipboard.GetText();
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = Environment.GetCommandLineArgs();
+                  ...
     pattern-sinks:
       - pattern-either:
           - patterns:
-              - pattern: $ARG
+              - pattern: |
+                  StringBuilder $BUILDER = new StringBuilder();
+                  ...
+                  $BUILDER.Append("$SQL");
+                  ...
+                  $BUILDER.Append($EXPR);
               - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSql(?:Raw)?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
-              - pattern: $DB.$FUNC($ARG)
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" + $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" + ... + $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string $STRING = "$SQL";
+                  ...
+                  $STRING += $EXPR;
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string.Concat("$SQL", ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string $STRING = "$SQL";
+                  ...
+                  string.Concat($STRING, ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string.Format("$SQL", ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string $STRING = "$SQL";
+                  ...
+                  string.Format($STRING, ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $"$SQL{$EXPR}..."
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - focus-metavariable: $EXPR
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
