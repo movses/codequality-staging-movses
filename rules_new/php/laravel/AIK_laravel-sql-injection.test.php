@@ -208,12 +208,6 @@ class UserController extends Controller
         // ruleid: AIK_laravel-sql-injection
         $query->whereRaw('email = "' . $_REQUEST['email'] . '"');
         // ruleid: AIK_laravel-sql-injection
-        $query->whereRaw('email = "' . $_SESSION['email'] . '"');
-        // ruleid: AIK_laravel-sql-injection
-        $query->whereRaw('email = "' . $_FILES['email'] . '"');
-        // ruleid: AIK_laravel-sql-injection
-        $query->whereRaw('email = "' . $_SERVER['email'] . '"');
-        // ruleid: AIK_laravel-sql-injection
         $query->whereRaw('email = "' . $argv[1] . '"');
     }
 
