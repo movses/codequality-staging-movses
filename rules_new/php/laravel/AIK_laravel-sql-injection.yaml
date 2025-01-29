@@ -48,9 +48,6 @@ rules:
         - pattern: $_POST
         - pattern: $_COOKIE
         - pattern: $_REQUEST
-        - pattern: $_SESSION
-        - pattern: $_FILES
-        - pattern: $_SERVER
         - pattern: $argv
   pattern-sinks:
   # based on
