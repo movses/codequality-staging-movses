@@ -643,5 +643,26 @@ public class ThisIsCtrller
         }
         return View();
     }
+
+    public class SL : Controller
+    {
+
+        [HttpGet]
+        public IActionResult SQLInjection()
+        {
+            string name = RequestUtils.GetIfDefined(Request, "name");
+            string pw = RequestUtils.GetIfDefined(Request, "pw");
+
+            if (name.Length > 0)
+            {
+                // ruleid: AIK_csharp_SQLInjection
+                var command = new SQLiteCommand($"SELECT * FROM users WHERE name = '{name}' and pw = '{pw}'",
+                    DatabaseUtils._con);
+
+            }
+
+            return View();
+        }
+    }
 }
 

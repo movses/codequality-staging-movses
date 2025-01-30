@@ -37,6 +37,9 @@ rules:
               - pattern-inside: |
                   $TYPE $PARAM = Environment.GetCommandLineArgs();
                   ...
+              - patterns:
+                    - pattern-inside: "class $CLASS : Controller {...}"
+                    - pattern: Request
     pattern-sinks:
       - pattern-either:
           - patterns:
