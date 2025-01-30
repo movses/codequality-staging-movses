@@ -12,6 +12,35 @@ function TestComponent2(foo) {
     return React.createElement('div', params);
 }
 
+function TestComponent2(foo) {
+    // ok:AIK_react-dangerouslysetinnerhtml
+    let params = {smth: 'test123', dangerouslySetInnerHTML: {__html: parseInt(foo.bar)},a:b};
+    return React.createElement('div', params);
+}
+
+function TestComponent2(foo) {
+    // ruleid:AIK_react-dangerouslysetinnerhtml
+    let params = {smth: 'test123', dangerouslySetInnerHTML: {__html: sanitaaizeHtml(foo.bar)},a:b};
+    return React.createElement('div', params);
+}
+function TestComponent2(foo) {
+    // ok:AIK_react-dangerouslysetinnerhtml
+    let params = {smth: 'test123', dangerouslySetInnerHTML: {__html: htmlEscape(foo.bar)},a:b};
+    return React.createElement('div', params);
+}
+function TestComponent2(foo) {
+    // ok:AIK_react-dangerouslysetinnerhtml
+    let params = {smth: 'test123', dangerouslySetInnerHTML: {__html: sanitizeHtml(foo.bar)},a:b};
+    return React.createElement('div', params);
+}
+function TestComponent2(foo) {
+    // ok:AIK_react-dangerouslysetinnerhtml
+    let params = {smth: 'test123', dangerouslySetInnerHTML: {__html: attrEscape(foo.bar)},a:b};
+    return React.createElement('div', params);
+}
+
+
+
 // ok:AIK_react-dangerouslysetinnerhtml
 {collaborationSectionData.paragraphs.map((item, i) => (
   <li key={`collaboration-p-${i}`} dangerouslySetInnerHTML={{
