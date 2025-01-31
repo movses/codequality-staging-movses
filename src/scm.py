@@ -61,7 +61,7 @@ def get_gitlab_repo(url, access_token):
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
 
-    max_retries = 5
+    max_retries = 7
     delay_multiplier = 5
 
     for attempt in range(max_retries):
