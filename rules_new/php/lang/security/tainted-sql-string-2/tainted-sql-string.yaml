@@ -3,7 +3,7 @@
 rules:
 - id: AIK_tainted-sql-string
   languages:
-  - php
+    - php
   severity: ERROR
   message: User data flows into this manually-constructed SQL string. User data can be safely inserted
     into SQL strings using prepared statements or an object-relational mapper (ORM). Manually-constructed
@@ -12,64 +12,86 @@ rules:
     label) VALUES (?, ?)");`) or a safe library.
   metadata:
     cwe:
-    - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
     owasp:
-    - A01:2017 - Injection
-    - A03:2021 - Injection
+      - A01:2017 - Injection
+      - A03:2021 - Injection
     references:
-    - https://owasp.org/www-community/attacks/SQL_Injection
+      - https://owasp.org/www-community/attacks/SQL_Injection
     category: security
     technology:
-    - php
+      - php
     cwe2022-top25: true
     cwe2021-top25: true
     subcategory:
-    - vuln
+      - vuln
     likelihood: HIGH
     impact: MEDIUM
     confidence: MEDIUM
   mode: taint
   pattern-sanitizers:
-  - pattern-either:
-    - pattern: mysqli_real_escape_string(...)
-    - pattern: mysql_real_escape_string(...)
-    - pattern: real_escape_string(...)
-    - pattern: intval(...)
-    - pattern: date(...)
-    - pattern: (int)(...)
-    - pattern: (bool)(...)
-    - pattern: $MYSQLI->real_escape_string(...)
-    - pattern: $MYSQLI->quote(...)
-    - pattern: sql_quote(...)
-    - pattern: Sql_Quote(...)
-    - pattern: mysql_quote(...)
-    - pattern: Sql_Escape(...)
-  pattern-sources:
-  - patterns:
     - pattern-either:
-      - pattern: $_POST
-      - pattern: $_COOKIE
-      - pattern: $_REQUEST
+      - pattern: mysqli_real_escape_string(...)
+      - pattern: mysql_real_escape_string(...)
+      - pattern: real_escape_string(...)
+      - pattern: intval(...)
+      - pattern: date(...)
+      - pattern: (int)(...)
+      - pattern: (bool)(...)
+      - pattern: $MYSQLI->real_escape_string(...)
+      - pattern: $MYSQLI->quote(...)
+      - pattern: sql_quote(...)
+      - pattern: Sql_Quote(...)
+      - pattern: mysql_quote(...)
+      - pattern: Sql_Escape(...)
+      - pattern: filter_var(...);
+  pattern-sources:
+    - patterns:
+      - pattern-either:
+        - patterns:
+          - pattern: function $FUNC(..., $ARG, ...) {...}
+          - focus-metavariable: $ARG
+        - pattern: $_POST
+        - pattern: $_COOKIE
+        - pattern: $_REQUEST
+        - pattern: $argv
   pattern-sinks:
-  - pattern-either:
-    - patterns:
-      - pattern: |
-          sprintf($SQLSTR, ...)
-      - metavariable-regex:
-          metavariable: $SQLSTR
-          regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
-    - patterns:
-      - pattern: |
-          "...{$EXPR}..."
-      - pattern-regex: |
-          .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
-    - patterns:
-      - pattern: |
-          "...$EXPR..."
-      - pattern-regex: |
-          .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
-    - patterns:
-      - pattern: |
-          "...".$EXPR
-      - pattern-regex: |
-          .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
+    - pattern-either:
+      - patterns:
+        - pattern: |
+            sprintf("$SQLSTR", ..., $EXPR, ...)
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            "...$EXPR..."
+        - metavariable-regex:
+            metavariable: $EXPR
+            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+      - patterns:
+        - pattern: |
+            "$SQLSTR". $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            $VAR = "$SQLSTR";
+            ...
+            $VAR .= $EXPR;
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            $VAR = "$SQLSTR";
+            ...
+            $VAR = $VAR . $EXPR;
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+        - focus-metavariable: $EXPR
