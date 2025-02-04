@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_ruby_BRAKE0018-C
+  - id: AIK_ruby_BRAKE0018-B
     message: Open redirect can be used in social engineering attacks
     languages:
       - ruby
