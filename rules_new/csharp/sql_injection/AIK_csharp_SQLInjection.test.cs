@@ -813,6 +813,41 @@ public class ApiConroller : ControllerBase
 
     private readonly string _connectionString;
 
+    public IActionResult Test1(string inputVal)
+    {
+        try
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+                // ruleid: AIK_csharp_SQLInjection
+                string sqlQuery = "SELECT * FROM YourTable WHERE id = " + inputVal;
+                using (var cmd = new SqlCommand(sqlQuery, connection))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        var results = new List<YourDataModel>();
+                        while (reader.Read())
+                        {
+                            var data = new YourDataModel
+                            {
+                                Id = Convert.ToInt32(reader["Id"]),
+                                Name = reader["Name"].ToString(),
+                            };
+                            results.Add(data);
+                        }
+
+                        return Ok(results);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"Internal server error: {ex.Message}");
+        }
+    }
+
     public IActionResult Test2([FromBody] CmdBody body)
     {
         try
