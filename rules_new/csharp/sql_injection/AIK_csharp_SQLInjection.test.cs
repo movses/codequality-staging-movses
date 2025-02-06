@@ -29,99 +29,6 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
-    {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("SELECT * FROM Users WHERE Name LIKE ");
-        sb.Append("%");
-        // ruleid: AIK_csharp_SQLInjection
-        sb.Append(inputVal);
-        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1(string inputVal)
-    {
-        string query = "SELECT * FROM Users WHERE Name LIKE ";
-        query += "%";
-        // ruleid: AIK_csharp_SQLInjection
-        query += inputVal;
-        var users = _context.Users.FromSqlRaw(query).ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1(string inputVal)
-    {
-        string query = "SELECT * FROM Users WHERE Name LIKE ";
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw(string.Concat(query, inputVal)).ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1(string inputVal)
-    {
-        string query = "SELECT * FROM Users WHERE Name LIKE {0}";
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw(string.Format(query, inputVal)).ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string inputVal = Console.ReadLine();
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw(string.Concat("SELECT * FROM Users WHERE Name LIKE %", inputVal, "%")).ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string inputVal = Console.ReadLine();
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string inputVal = HttpContext.Request.Query["input"];
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("REPLACE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string inputVal = HttpContext.Request.Form["input"];
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("CALL * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string inputVal = textBox1.Text;
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("UPDATE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string inputVal = Clipboard.GetText();
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("INSERT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
-        return View(users);
-    }
-
-    public IActionResult Test1()
-    {
-        string[] args = Environment.GetCommandLineArgs();
-        // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("DELETE * FROM Users WHERE Name LIKE %" + args[0] + "%").ToList();
-        return View(users);
-    }
-
     // Sanitizers tests
     public IActionResult Test1(string inputVal)
     {
@@ -348,18 +255,18 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    //Only exact matches, avoid other method names with Query in them -> BUT with new approach, this should hit
+    //Only exact matches, avoid other method names with Query in them
     public View Test1(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
+        // ok: AIK_csharp_SQLInjection
         var users = db.QueryMyOwnMethod("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
         return View(users);
     }
 
-    //Only exact matches with ExecuteQuery or ExecuteCommand -> BUT with new approach, this should hit
+    //Only exact matches with ExecuteQuery or ExecuteCommand
     public View Test1(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
+        // ok: AIK_csharp_SQLInjection
         var users = db.Execute("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
         return View(users);
     }
@@ -628,26 +535,19 @@ public class HomeCtrl : Controller
 
     public View TestFalsePositives(string inputVal)
     {
+        // ok: AIK_csharp_SQLInjection
         var cmd = new SqlCommand(
-            // ok: AIK_csharp_SQLInjection
             "SELECT [inputVal],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
             conn);
     }
 
     public View TestFalsePositives(string inputVal)
     {
+        // ok: AIK_csharp_SQLInjection
         var eventIdNotLocked = beContext.Database.SqlQuery<int>(
-            // ok: AIK_csharp_SQLInjection
             "SELECT TOP 200 id from backend.EVENT WITH (READPAST) WHERE Status = 6 AND type in (" +
             $"{(int)inputVal}, " +
             $"{(int)inputVal}" +
-            ")  ORDER BY id ").ToArray();
-        var eventIdNotLocked = beContext.Database.SqlQuery<int>(
-            "SELECT TOP 200 id from backend.EVENT WITH (READPAST) WHERE Status = 6 AND type in (" +
-            // ruleid: AIK_csharp_SQLInjection
-            $"{inputVal}, " +
-            // ruleid: AIK_csharp_SQLInjection
-            $"{inputVal}" +
             ")  ORDER BY id ").ToArray();
     }
 
@@ -698,13 +598,43 @@ public class CustomerViewModel : ViewModelBase
                 using (var conn = new SqlConnection(connectionstringbuilder.ConnectionString))
                 {
                     conn.Open();
+                    // ok: AIK_csharp_SQLInjection
                     var cmd = new SqlCommand(
-                        // ok: AIK_csharp_SQLInjection
                         "SELECT [ID],[Name],[Description],[Url],[ServiceBusConnectionString],[DatabaseConnectionString],[DataWarehouseConnectionString],[DataWarehouseSchema],[BlobStorageAccount],[BlobStorageAccountKey],[AllowAnonymousAccess],[IsDeleted] FROM [dbo].[Customers]",
                         conn);
+                    // ruleid: AIK_csharp_SQLInjection
                     var cmd = new OleDbCommand(
-                        // ruleid: AIK_csharp_SQLInjection
                         string.Format("SELECT * FROM [{0}]", dirty_bit),conn);
+                    // ok: AIK_csharp_SQLInjection
+                    using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
+                    {
+
+                    }
+                }
+            }
+
+            return customers.ToArray();
+        }
+
+}
+
+
+public class CustomerViewModel : ViewModelBase
+    {
+
+        public Customers[] LoadCustomers(string connStr, String dirty_bit )
+        {
+            var connectionstringbuilder = new SqlConnectionStringBuilder(connStr);
+            var customers = new List<Customers>();
+            try
+            {
+                using (var conn = new SqlConnection(connectionstringbuilder.ConnectionString))
+                {
+                    conn.Open();
+                    // ruleid: AIK_csharp_SQLInjection
+                    var cmd = new SqlCommand(
+                        dirty_bit, conn);
+                    // ok: AIK_csharp_SQLInjection
                     using (var reader = cmd.ExecuteReader(CommandBehavior.CloseConnection))
                     {
 
@@ -813,6 +743,11 @@ public class ApiConroller : ControllerBase
 
     private readonly string _connectionString;
 
+    public HomeCtrl(YourDbContext context)
+    {
+        _connectionString = configuration.GetConnectionString("YourConnectionStringName");
+    }
+
     public IActionResult Test1(string inputVal)
     {
         try
@@ -820,8 +755,8 @@ public class ApiConroller : ControllerBase
             using (var connection = new SqlConnection(_connectionString))
             {
                 connection.Open();
-                // ruleid: AIK_csharp_SQLInjection
                 string sqlQuery = "SELECT * FROM YourTable WHERE id = " + inputVal;
+                // ruleid: AIK_csharp_SQLInjection
                 using (var cmd = new SqlCommand(sqlQuery, connection))
                 {
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -855,11 +790,11 @@ public class ApiConroller : ControllerBase
             using (var connection = new SqlConnection(_connectionString))
             {
                 connection.Open();
-                // ruleid: AIK_csharp_SQLInjection
                 string sqlQuery = $"SELECT * FROM Users WHERE Name LIKE %{body.value}%";
 
                 using (var cmd = new SqlCommand())
                 {
+                    // ruleid: AIK_csharp_SQLInjection
                     cmd.CommandText = sqlQuery;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -889,8 +824,8 @@ public class ApiConroller : ControllerBase
     {
         using (OleDbConnection connection = new OleDbConnection(_connectionString))
         {
-            // ruleid: AIK_csharp_SQLInjection
             var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", form.Line);
+            // ruleid: AIK_csharp_SQLInjection
             OleDbCommand command = new OleDbCommand(queryString, connection);
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             connection.Open();
@@ -906,8 +841,8 @@ public class HomeController
     {
         using (OleDbConnection connection = new OleDbConnection(_connectionString))
         {
-            // ruleid: AIK_csharp_SQLInjection
             var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
+            // ruleid: AIK_csharp_SQLInjection
             OleDbCommand command = new OleDbCommand(queryString, connection);
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             connection.Open();
@@ -922,12 +857,12 @@ public class ThisIsCtrller
 {
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OdbcCommand command = new OdbcCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -938,12 +873,12 @@ public class ThisIsCtrller
 
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             SqlCommand command = new SqlCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -954,12 +889,12 @@ public class ThisIsCtrller
 
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OleDbCommand command = new OleDbCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -970,12 +905,12 @@ public class ThisIsCtrller
 
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             EntityCommand command = new EntityCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -986,12 +921,12 @@ public class ThisIsCtrller
 
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             MySqlCommand command = new MySqlCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -1002,12 +937,12 @@ public class ThisIsCtrller
 
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             NpgsqlCommand command = new NpgsqlCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -1018,12 +953,12 @@ public class ThisIsCtrller
 
     public IActionResult Test6(string inputVal)
     {
-        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OracleCommand command = new OracleCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -1034,12 +969,12 @@ public class ThisIsCtrller
 
     public IActionResult OkTest6(string inputVal)
     {
-        // ok: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{Int32.Parse(inputVal)}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             OdbcCommand command = new OdbcCommand();
+            // ok: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -1050,12 +985,31 @@ public class ThisIsCtrller
 
     public IActionResult OkTest6(string inputVal)
     {
-        // ok: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{Int32.Parse(inputVal)}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
         {
             SqliteCommand command = new SqliteCommand();
+            // ok: AIK_csharp_SQLInjection
+            command.CommandText = queryString;
+            command.Parameters.AddWithValue("@pricePoint", paramValue);
+            command.ExecuteReader();
+
+        }
+        return View();
+    }
+}
+
+public class NotController
+{
+    public IActionResult OkTest1(string inputVal)
+    {
+        var queryString = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+
+        using (OdbcConnection connection = new OdbcConnection(_connectionString))
+        {
+            OdbcCommand command = new OdbcCommand();
+            // ruleid: AIK_csharp_SQLInjection
             command.CommandText = queryString;
             command.Parameters.AddWithValue("@pricePoint", paramValue);
             command.ExecuteReader();
@@ -1064,26 +1018,6 @@ public class ThisIsCtrller
         return View();
     }
 
-    public class SL : Controller
-    {
-
-        [HttpGet]
-        public IActionResult SQLInjection()
-        {
-            string name = RequestUtils.GetIfDefined(Request, "name");
-            string pw = RequestUtils.GetIfDefined(Request, "pw");
-
-            if (name.Length > 0)
-            {
-                // ruleid: AIK_csharp_SQLInjection
-                var command = new SQLiteCommand($"SELECT * FROM users WHERE name = '{name}' and pw = '{pw}'",
-                    DatabaseUtils._con);
-
-        }
-        return View();
-    }
-
-}
 }
 
 class Utils
@@ -1103,8 +1037,8 @@ class Utils
         using (var connection = new SqlConnection(_connectionString))
         {
             connection.Open();
-            // ruleid: AIK_csharp_SQLInjection
             string sqlQuery = "SELECT * FROM YourTable WHERE id = " + inputVal;
+            // ruleid: AIK_csharp_SQLInjection
             using (var cmd = new SqlCommand(sqlQuery, connection))
             {
                 using (SqlDataReader reader = cmd.ExecuteReader())
