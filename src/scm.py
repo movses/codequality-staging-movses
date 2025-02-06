@@ -92,7 +92,24 @@ def get_azure_repo(url, access_token):
         )
         request.add_header("Authorization", f"Basic {access_token}")
 
-    return urlopen(request)
+    max_retries = 7
+    delay_multiplier = 5
+
+    for attempt in range(max_retries):
+        try:
+            response = urlopen(request)
+            return response
+        except HTTPError as e:
+            if e.code == 429:
+                if attempt < max_retries - 1:
+                    retry_delay = delay_multiplier * (attempt + 1)
+                    LOG.info("Rate limit exceeded, retrying in %d seconds", retry_delay)
+                    sleep(retry_delay)
+                    continue
+                else:
+                    raise
+            else:
+                raise
 
 
 EXTRACTED_FILE_MAX_SIZE = (
