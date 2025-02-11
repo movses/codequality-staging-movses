@@ -128,6 +128,8 @@ rules:
           - pattern: $SOURCE.__dataclass_fields__
           - pattern-regex: .*#\s?nosec\s*
           - pattern-regex: .*#\s?nosec\s* |
+          - pattern-regex: .*#\s?noqa:\s*
+          - pattern-regex: .*#\s?noqa:\s* |
           - patterns:
               - pattern-inside: |
                   $LOGGER.$METHOD(...)
