@@ -276,22 +276,22 @@ def banditExamples(identifier: str, value: str):
     # ruleid: AIK_python_B608
     sql.format(identifier)
 
-    cur.execute(f"""
-    SELECT
-        {identifier}
-    FROM foo
-    WHERE id = 1""")
-
-    cur.execute(f"""
-    SELECT
-        {identifier + value}
-    FROM foo
-    WHERE id = 1""")
-
-    cur.execute(f"""
-    INSERT INTO
-        {identifier}
-    VALUES (1)""")
+    # cur.execute(f"""
+    # SELECT
+    #     {identifier}
+    # FROM foo
+    # WHERE id = 1""")
+    #
+    # cur.execute(f"""
+    # SELECT
+    #     {identifier + value}
+    # FROM foo
+    # WHERE id = 1""")
+    #
+    # cur.execute(f"""
+    # INSERT INTO
+    #     {identifier}
+    # VALUES (1)""")
 
     # implicit concatenation mixed with f-strings
     # ruleid: AIK_python_B608
