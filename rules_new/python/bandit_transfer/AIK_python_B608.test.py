@@ -139,7 +139,7 @@ def fetch_user_by_id_old_style(user_id: str) -> bool:
 def fetch_user_by_id_old_style(user_id: int) -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
-    # ok: AIK_python_B608
+    # ruleid: AIK_python_B608
     cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
     user_data = cursor.fetchone()
     conn.close()
