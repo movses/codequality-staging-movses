@@ -171,4 +171,4 @@ rules:
           - pattern: $LOG(...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log|print).*$
+              regex: ^.*(log|print|debug|info).*$
