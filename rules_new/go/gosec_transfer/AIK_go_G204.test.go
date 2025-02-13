@@ -220,3 +220,24 @@ func main() {
 	err = cmd.Wait()
 	log.Printf("Command finished with error: %v", err)
 }
+
+func (o *Options) Validate() (bool, error) {
+	// ruleid: AIK_go_G204
+	cmd := exec.Command(o.run, "5")
+	return true, cmd
+}
+
+func test(filePath string) {
+	var function = func(o *Options) (bool, error) {
+		// ruleid: AIK_go_G204
+		cmd := exec.Command(o.run, "5")
+		return true, cmd
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+		// ruleid: AIK_go_G204
+		cmd := exec.Command(o.run, "5")
+	}
+}
