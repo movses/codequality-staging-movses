@@ -126,6 +126,16 @@ public class HomeCtrl : Controller
     public IActionResult Test1()
     {
         string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        string bad = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+        logger.write(bad);
+        _context.Users.FromSqlRaw(bad);
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
         // ok: AIK_csharp_SQLInjection
         info.log("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
         return View(users);
