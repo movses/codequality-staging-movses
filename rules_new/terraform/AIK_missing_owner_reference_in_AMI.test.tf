@@ -1,8 +1,8 @@
-data "aws_ami" "airbyte" {
+data "aws_ami" "test" {
   most_recent = true
   filter {
     name   = "name"
-    values = ["airbyte-configured-*"]
+    values = ["test-*"]
   }
 
   tags = module.meta.tags
