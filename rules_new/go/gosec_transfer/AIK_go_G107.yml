@@ -7,8 +7,14 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - focus-metavariable: $SOURCE
+          - pattern: $SOURCE
           - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+      - patterns:
+          - pattern: $SOURCE
+          - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
+      - patterns:
+          - pattern: $SOURCE
+          - pattern: func (..., $SOURCE $ANY, ...) { ... }
       - patterns:
           - pattern: |
               $SOURCE := os.Getenv(...)
