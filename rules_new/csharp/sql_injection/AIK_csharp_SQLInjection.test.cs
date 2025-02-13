@@ -100,6 +100,23 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("call * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    // avoid to many weird FP
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("Call * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string inputVal = textBox1.Text;
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("UPDATE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
@@ -1133,8 +1150,8 @@ class Utils
 
   private IActionResult OkTest1(int inputVal)
   {
-    var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
     // ok: AIK_csharp_SQLInjection
+    var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
     OleDbCommand command = new OleDbCommand(queryString, connection);
     command.Parameters.AddWithValue("@pricePoint", paramValue);
     connection.Open();
