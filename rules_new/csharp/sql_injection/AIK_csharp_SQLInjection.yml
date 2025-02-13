@@ -162,3 +162,13 @@ rules:
           - metavariable-regex:
               metavariable: $DYNAMO
               regex: \b(.*DynamoDb.*)\b
+      - patterns:
+          - pattern: $LOG.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(log).*$
+      - patterns:
+          - pattern: $LOG(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(log|print).*$
