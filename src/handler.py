@@ -180,6 +180,7 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
     raw_results = run(
         [
             "semgrep",
+            "--dataflow-traces",
             "--sarif",
             "--config",
             "/var/lib/rules_new/",
