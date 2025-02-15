@@ -214,7 +214,6 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         raw_results = run(
             [
                 "semgrep",
-				"--dataflow-traces",
                 "--sarif",
                 "--config",
                 temp_rules_dir,
