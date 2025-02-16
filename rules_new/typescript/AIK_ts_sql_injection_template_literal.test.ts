@@ -317,3 +317,20 @@ export class BaseEventController {
         }
     }
 }
+
+export default async (
+    data: { SerNo: number; bytes: string[] },
+    db: MySql2Database<Record<string, never>>,
+) => {
+    const { bytes, SerNo } = data;
+    // Parse the binary data received from the Python server.
+    const records = parseBinaryData(bytes);
+    // Parse values to correct format
+    const created = new Date().toISOString().slice(0, 19).replace("T", " ");
+    // Convert records array to JSON string
+    const recordsString = JSON.stringify(records);
+    // Add values to the table
+    // ruleid: AIK_ts_sql_injection_template_literal
+    await db.execute(sql`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${device.id}, ${BigInt(SerNo)}, ${recordsString});`);
+}
