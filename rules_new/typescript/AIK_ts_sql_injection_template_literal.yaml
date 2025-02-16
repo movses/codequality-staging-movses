@@ -41,11 +41,17 @@ rules:
                                 metavariable: $SQL
                                 regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
                     - patterns:
-                          - pattern: |
-                                `$SQL${$EXPR}...`
-                          - metavariable-regex:
-                                metavariable: $SQL
-                                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                        - pattern: |
+                            `$SQL${$EXPR}...`
+                        - metavariable-regex:
+                            metavariable: $SQL
+                            regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                    - patterns:
+                        - pattern: |
+                            $FUNC`$SQL${$EXPR}...`
+                        - metavariable-regex:
+                            metavariable: $SQL
+                            regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
                     - patterns:
                           - pattern: |
                                 "$SQL" + $EXPR
