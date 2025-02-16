@@ -51,7 +51,7 @@ rules:
                           import {..., $KNEX, ...} from 'knex';
                           ...
                   - pattern: |
-                      $KNEX_BUILDER.$METHOD(..., $INPUT, ...)
+                      $KNEX_BUILDER.$METHOD($INPUT, ...)
                   - focus-metavariable: $INPUT
                   - metavariable-regex:
                       metavariable: $METHOD
@@ -131,3 +131,8 @@ rules:
                           import $PGFORMAT, { ... } from 'pg-format'
                           ...
               - pattern: $PGFORMAT(...)
+        - patterns:
+            - pattern: $LOG(...)
+            - metavariable-regex:
+                metavariable: $LOG
+                regex: ^.*(log|debug).*$

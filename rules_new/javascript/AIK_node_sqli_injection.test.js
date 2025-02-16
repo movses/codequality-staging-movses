@@ -282,6 +282,12 @@ router.get('/example3/user/:id',  (req,res) => {
     });
 })
 
+router.get('/example3/user/:id',  (req,res) => {
+    let userId = req.params.id;
+    // ok: AIK_node_sqli_injection
+    logger.log("SELECT * FROM users WHERE id=" +userId);
+})
+
 // vuln-code-snippet start loginAdminChallenge loginBenderChallenge loginJimChallenge
 module.exports = function login () {
     function afterLogin (user: { data: User, bid: number }, res: Response, next: NextFunction) {
@@ -334,6 +340,8 @@ function whereBuilder(filterArray: any[]) {
 
             // ruleid: AIK_node_sqli_injection
             builder.whereRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ok: AIK_node_sqli_injection
+            builder.whereRaw(`< ?::date + INTERVAL '1 day'`, [columnName]);
             // ok: AIK_node_sqli_injection
             builder.whereRaw(`test < ?::date + INTERVAL '1 day'`, "sdlf");
             // ruleid: AIK_node_sqli_injection
