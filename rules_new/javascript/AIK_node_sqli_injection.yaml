@@ -55,7 +55,7 @@ rules:
                             import {..., $KNEX, ...} from 'knex';
                             ...
                 - pattern: |
-                      $KNEX_BUILDER.$METHOD(..., $INPUT, ...)
+                      $KNEX_BUILDER.$METHOD($INPUT, ...)
                 - focus-metavariable: $INPUT
                 - metavariable-regex:
                       metavariable: $METHOD
