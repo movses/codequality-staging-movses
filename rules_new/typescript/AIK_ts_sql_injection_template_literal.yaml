@@ -3,9 +3,6 @@ rules:
     message: Possible SQL injection
     languages:
       - typescript
-    paths:
-      exclude:
-        - "*.js"
     severity: ERROR
     mode: taint
     pattern-sinks:
