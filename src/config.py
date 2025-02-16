@@ -14,7 +14,7 @@ CLONE_PROXY_SECRET = os.environ.get("CLONE_PROXY_SECRET", "clone-proxy-secret")
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
-SENTRY_TRACES_SAMPLE_RATE = float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "1.0"))
+SENTRY_TRACES_SAMPLE_RATE = float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.0"))
 
 PUSHER_APP_KEY = os.environ.get("PUSHER_APP_KEY", "edbbb5ffe60726a756b9")
 PUSHER_APP_SECRET = os.environ.get("PUSHER_APP_SECRET", "")
