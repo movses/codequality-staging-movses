@@ -23,7 +23,7 @@ rules:
                   $SPRINTF("$SQLSTR", ...)
               - metavariable-regex:
                   metavariable: $SQLSTR
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
           - patterns:
               - pattern-either:
                   - pattern-inside: |
@@ -36,32 +36,32 @@ rules:
                   $UTIL.format("$SQLSTR", ...)
               - metavariable-regex:
                   metavariable: $SQLSTR
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
           - pattern-either:
               - patterns:
                   - pattern: |
                       "$SQL". ... .replace(..., $EXPR)
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: \s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                      regex: \s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
               - patterns:
                   - pattern: |
                       `$SQL${$EXPR}...`
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
               - patterns:
                   - pattern: |
                       "$SQL" + $EXPR
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
               - patterns:
                   - pattern: |
                       "$SQL" + $EXPR + ...
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
     pattern-sources:
       - patterns:
           - pattern-either:

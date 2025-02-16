@@ -34,6 +34,12 @@ function vuln(id) {
     con.execute(query);
 }
 
+function vuln(tableName, id) {
+    // ruleid: AIK_node_sqli_injection
+    const query = `SELECT * FROM ${tableName} WHERE id = ?`;
+    const [rows] = connection.execute(query, [id]);
+}
+
 function vuln2(id) {
     // ruleid: AIK_node_sqli_injection
     con.execute(`SELECT * from ${id}`);
