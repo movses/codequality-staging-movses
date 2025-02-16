@@ -133,6 +133,14 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = Clipboard.GetText();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("INSERT * FROM Users WHERE id = ? AND Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string[] args = Environment.GetCommandLineArgs();
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("DELETE * FROM Users WHERE Name LIKE %" + args[0] + "%").ToList();
