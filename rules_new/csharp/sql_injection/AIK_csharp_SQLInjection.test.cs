@@ -137,7 +137,13 @@ public class HomeCtrl : Controller
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ok: AIK_csharp_SQLInjection
-        info.log("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        string query = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+
+        info.log(query);
+
+        // ruleid: AIK_csharp_SQLInjection
+        var users = MySqlHelper.ExecuteDataRowAsync(query).ToList();
+        
         return View(users);
     }
 
