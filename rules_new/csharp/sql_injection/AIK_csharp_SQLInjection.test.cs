@@ -139,6 +139,39 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    static void Main()
+    {
+        string connectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=mydatabase.accdb;";
+        using (var connection = new OleDbConnection(connectionString))
+        {
+            connection.Open();
+            // ok: AIK_csharp_SQLInjection
+            string query = "SELECT * FROM Users WHERE username = ? AND age > ?";
+
+            using (var command = new OleDbCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("?", "Alice");  // First ?
+                command.Parameters.AddWithValue("?", 25);       // Second ?
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        Console.WriteLine($"User: {reader["username"]}, Age: {reader["age"]}");
+                    }
+                }
+            }
+        }
+    }
+
+    // Sanitizers tests
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (int) inputVal + "%").ToList();
+        return View(users);
+    }
+
     // Sanitizers tests
     public IActionResult Test1(string inputVal)
     {
