@@ -3,6 +3,7 @@ import util from 'util';
 import format from 'pg-format';
 import sourceMapSupport from 'source-map-support'
 import { query } from 'somelibrary';
+import type { Knex } from 'knex';
 sourceMapSupport.install();
 
 
@@ -333,4 +334,27 @@ export default async (
     // ruleid: AIK_ts_sql_injection_template_literal
     await db.execute(sql`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${device.id}, ${BigInt(SerNo)}, ${recordsString});`);
+}
+
+
+function whereBuilder(filterArray: any[]) {
+    return function (builder: Knex.QueryBuilder) {
+        filterArray.forEach((filter) => {
+            const [field, value] = filter.split(':');
+            const columnName = `view_detailed_address_info.${field}`;
+
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.whereRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ok: AIK_ts_sql_injection_template_literal
+            builder.whereRaw(`test < ?::date + INTERVAL '1 day'`, "sdlf");
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.raw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.havingRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.orderByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.groupByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+        });
+    };
 }
