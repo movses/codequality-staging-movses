@@ -17,26 +17,52 @@ rules:
                       $SPRINTF = require('sprintf-js')
                       ...
                   - pattern-inside: |
-                      import $SPRINTF from 'sprintf-js';
-                      ...
+                        import $SPRINTF from 'sprintf-js';
+                        ...
+                  - pattern-inside: |
+                        import {..., $SPRINTF, ...} from 'sprintf-js';
+                        ...
               - pattern: |
                   $SPRINTF("$SQLSTR", ...)
               - metavariable-regex:
                   metavariable: $SQLSTR
                   regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
           - patterns:
-              - pattern-either:
-                  - pattern-inside: |
-                      $UTIL = require('util')
-                      ...
-                  - pattern-inside: |
-                      import $UTIL from 'util';
-                      ...
-              - pattern: |
-                  $UTIL.format("$SQLSTR", ...)
-              - metavariable-regex:
-                  metavariable: $SQLSTR
-                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                - pattern-either:
+                      - pattern-inside: |
+                            $UTIL = require('util')
+                            ...
+                      - pattern-inside: |
+                            import $UTIL from 'util';
+                            ...
+                      - pattern-inside: |
+                            import {..., $UTIL, ...} from 'util';
+                            ...
+                - pattern: |
+                      $UTIL.format("$SQLSTR", ...)
+                - metavariable-regex:
+                      metavariable: $SQLSTR
+                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+          - patterns:
+                - pattern-either:
+                      - pattern-inside: |
+                            $KNEX = require('knex')
+                            ...
+                      - pattern-inside: |
+                            import $KNEX from 'knex';
+                            ...
+                      - pattern-inside: |
+                            import {..., $KNEX, ...} from 'knex';
+                            ...
+                      - pattern-inside: |
+                            import type {..., $KNEX, ...} from 'knex';
+                            ...
+                - pattern: |
+                      $KNEX_BUILDER.$METHOD(..., $INPUT, ...)
+                - focus-metavariable: $INPUT
+                - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw)$
           - pattern-either:
               - patterns:
                   - pattern: |
