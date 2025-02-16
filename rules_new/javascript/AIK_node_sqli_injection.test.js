@@ -335,6 +335,8 @@ function whereBuilder(filterArray: any[]) {
             // ruleid: AIK_node_sqli_injection
             builder.whereRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
             // ok: AIK_node_sqli_injection
+            builder.whereRaw(`< ?::date + INTERVAL '1 day'`, [columnName]);
+            // ok: AIK_node_sqli_injection
             builder.whereRaw(`test < ?::date + INTERVAL '1 day'`, "sdlf");
             // ruleid: AIK_node_sqli_injection
             builder.raw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
