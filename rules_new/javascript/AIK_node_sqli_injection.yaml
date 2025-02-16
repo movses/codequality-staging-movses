@@ -54,9 +54,6 @@ rules:
                       - pattern-inside: |
                             import {..., $KNEX, ...} from 'knex';
                             ...
-                      - pattern-inside: |
-                            import type {..., $KNEX, ...} from 'knex';
-                            ...
                 - pattern: |
                       $KNEX_BUILDER.$METHOD(..., $INPUT, ...)
                 - focus-metavariable: $INPUT
