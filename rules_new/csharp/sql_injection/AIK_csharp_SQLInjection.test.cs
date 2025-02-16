@@ -117,6 +117,37 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ok: AIK_csharp_SQLInjection
+        logger.write("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        string bad = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+        logger.write(bad);
+        _context.Users.FromSqlRaw(bad);
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        string query = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+
+        info.log(query);
+
+       var users = MySqlHelper.ExecuteDataRowAsync(query).ToList();
+        
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string inputVal = textBox1.Text;
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("UPDATE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
@@ -133,9 +164,50 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = Clipboard.GetText();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("INSERT * FROM Users WHERE id = ? AND Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string[] args = Environment.GetCommandLineArgs();
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("DELETE * FROM Users WHERE Name LIKE %" + args[0] + "%").ToList();
+        return View(users);
+    }
+
+    static void Main()
+    {
+        string connectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=mydatabase.accdb;";
+        using (var connection = new OleDbConnection(connectionString))
+        {
+            connection.Open();
+            // ok: AIK_csharp_SQLInjection
+            string query = "SELECT * FROM Users WHERE username = ? AND age > ?";
+
+            using (var command = new OleDbCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("?", "Alice");  // First ?
+                command.Parameters.AddWithValue("?", 25);       // Second ?
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        Console.WriteLine($"User: {reader["username"]}, Age: {reader["age"]}");
+                    }
+                }
+            }
+        }
+    }
+
+    // Sanitizers tests
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (int) inputVal + "%").ToList();
         return View(users);
     }
 
