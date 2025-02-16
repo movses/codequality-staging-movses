@@ -40,6 +40,15 @@ function vuln(tableName, id) {
     const [rows] = connection.execute(query, [id]);
 }
 
+
+function vuln(tableName, id) {
+	
+	// we don't want to flag stuff that has mixed cases
+    // ok: AIK_node_sqli_injection
+    const query = `Select all the things`;
+    console.log(query);
+}
+
 function vuln2(id) {
     // ruleid: AIK_node_sqli_injection
     con.execute(`SELECT * from ${id}`);
