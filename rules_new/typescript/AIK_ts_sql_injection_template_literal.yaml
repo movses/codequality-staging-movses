@@ -131,3 +131,8 @@ rules:
                           import $PGFORMAT, { ... } from 'pg-format'
                           ...
               - pattern: $PGFORMAT(...)
+        - patterns:
+            - pattern: $LOG(...)
+            - metavariable-regex:
+                metavariable: $LOG
+                regex: ^.*(log|debug|info).*$
