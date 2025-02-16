@@ -55,6 +55,21 @@ function vuln2(id) {
     con.execute(`SELECT * from ${id}`);
 }
 
+
+function vuln2(id) {
+    my_id = parseInt(id);
+    // ok: AIK_node_sqli_injection
+    con.execute(`SELECT * from ${my_id}`);
+}
+
+
+function vuln2(id) {
+    my_id = id;
+    // ruleid: AIK_node_sqli_injection
+    con.execute(`SELECT * from ${my_id}`);
+}
+
+
 function ok1() {
     const id = 1;
     // ok: AIK_node_sqli_injection

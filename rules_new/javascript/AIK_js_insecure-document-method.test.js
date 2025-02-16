@@ -31,6 +31,10 @@ export function waitForElementsInnerHtmlToBe (elementSelector: string, value: st
             // ok: AIK_js_insecure-document-method
             element.outerHTML = `<div data-visitid="${htmlEscape(visit)}" class="visit-memo pointer">` + `<i class="icon∕icon material-icons">edit</i>` + `</div>`;
 
+
+			// ok: AIK_js_insecure-document-method
+            element.outerHTML = `<div data-visitid="${sanitizeHtml(visit)}" class="visit-memo pointer">` + `<i class="icon∕icon material-icons">edit</i>` + `</div>`;
+
             // ruleid: AIK_js_insecure-document-method
             element.outerHTML = `<div data-visitid="${visit}" class="visit-memo pointer">` + `<i class="icon∕icon material-icons">edit</i>` + `</div>`;
         }

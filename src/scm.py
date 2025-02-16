@@ -1,4 +1,5 @@
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 from urllib.error import HTTPError
 
 import base64
@@ -10,6 +11,28 @@ from pathlib import Path
 from logger import logger as LOG
 from dotAikido import get_excluded_paths_from_dot_aikido_file
 from time import sleep
+from config import (
+    CLONE_PROXY_SECRET,
+    CLONE_PROXY_URL
+)
+
+
+def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id: str):
+    """Download a git repository via clone."""
+    LOG.info("get_repo_via_clone")
+    getvars = {
+        "commitSha": commit_sha,
+        "repoId": repo_id,
+        "sysGroupId": sys_group_id,
+    }
+    url = f"{CLONE_PROXY_URL}/cloneRepository?{urlencode(getvars)}"
+    request = Request(url)
+
+    # add secret
+    request.add_header("X-SECRET", CLONE_PROXY_SECRET)
+    request.add_header("X-GIT-URL-WITH-SECRET", git_url)
+
+    return urlopen(request)
 
 
 def get_github_repo(url, access_token):
@@ -38,7 +61,7 @@ def get_gitlab_repo(url, access_token):
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
 
-    max_retries = 5
+    max_retries = 7
     delay_multiplier = 5
 
     for attempt in range(max_retries):
@@ -69,7 +92,25 @@ def get_azure_repo(url, access_token):
         )
         request.add_header("Authorization", f"Basic {access_token}")
 
-    return urlopen(request)
+    max_retries = 7
+    delay_multiplier = 5
+
+    for attempt in range(max_retries):
+        try:
+            response = urlopen(request)
+            return response
+        except HTTPError as e:
+            LOG.info("HTTPError: %s", e.code)
+            if e.code == 429:
+                if attempt < max_retries - 1:
+                    retry_delay = delay_multiplier * (attempt + 1)
+                    LOG.info("Rate limit exceeded, retrying in %d seconds", retry_delay)
+                    sleep(retry_delay)
+                    continue
+                else:
+                    raise
+            else:
+                raise
 
 
 EXTRACTED_FILE_MAX_SIZE = (
@@ -380,6 +421,13 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     url = params["scm_repo_download_url"]
 
     LOG.info("---- scm_repo_download_url: %s", url)
+
+    if params.get("git_url") and params.get("commit_sha"):
+        try:
+            response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
+            return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
+        except Exception as e:
+            LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
