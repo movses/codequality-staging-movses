@@ -26,6 +26,15 @@ def unsafe_fetch_user_by_id_formatted(user_id: str, company_id: str) -> bool:
     conn.close()
     return user_data is not None
 
+def checkRegex(user_id: str, company_id: str):
+    # ok: AIK_python_B608
+    query = "SELECTROM users WHERE id = ? AND company_id = " + company_id
+    query = ("SELECT" +
+             # ruleid: AIK_python_B608
+             "FROM users WHERE id = ? AND company_id = ") + company_id
+    # ok: AIK_python_B608
+    query = "callable users WHERE id = ? AND company_id = " + company_id
+
 def valid_login(username: str, password: str) -> bool:
     testing = False
 
