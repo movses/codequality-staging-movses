@@ -1233,7 +1233,7 @@ class Utils
         {
             sb.Append(" TOP ( ");
     // ok: AIK_csharp_SQLInjection
-            sb.Append(maxCount);
+            sb.Append(maxCount.value);
             sb.Append(") ");
         }
     }
