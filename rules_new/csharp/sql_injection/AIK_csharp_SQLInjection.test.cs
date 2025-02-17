@@ -1220,6 +1220,25 @@ class Utils
     }
   }
 
+  private IEnumerable<DownloadPkg> GetPkg(Guid tenantId, int? maxCount) 
+  {
+    IList<DownloadPkg> pkgs;
+    using (IDbCommand command = connection.CreateCommand())
+    {
+        command.Transaction = transaction;
+        StringBuilder sb = new StringBuilder();
+
+        sb.Append("SELECT ");
+        if (maxCount)
+        {
+            sb.Append(" TOP ( ");
+    // ok: AIK_csharp_SQLInjection
+            sb.Append(maxCount.value);
+            sb.Append(") ");
+        }
+    }
+  }
+
   private IActionResult OkTest1(int inputVal)
   {
     // ok: AIK_csharp_SQLInjection
