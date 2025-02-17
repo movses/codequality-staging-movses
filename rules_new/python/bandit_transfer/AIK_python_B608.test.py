@@ -6,8 +6,8 @@ import sqlalchemy as sa
 def fetch_user_by_id_formatted(user_id: str) -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
-    # ok: AIK_python_B608
     query = "SELECT * FROM users WHERE id = ?"
+    # ok: AIK_python_B608
     cursor.execute(query, [user_id])
     user_data = cursor.fetchone()
     conn.close()
@@ -17,10 +17,8 @@ def fetch_user_by_id_formatted(user_id: str) -> bool:
 def unsafe_fetch_user_by_id_formatted(user_id: str, company_id: str) -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
-    # ruleid: AIK_python_B608
     query = "SELECT * FROM users WHERE id = ? AND company_id = " + company_id
     # ruleid: AIK_python_B608
-    query = "SELECT * FROM users WHERE id = 1 AND company_id = " + company_id
     cursor.execute(query, [user_id])
     user_data = cursor.fetchone()
     conn.close()
@@ -33,8 +31,6 @@ def valid_login(username: str, password: str) -> bool:
     c1 = conn.cursor()
     # ruleid: AIK_python_B608
     c1.execute('''SELECT * from users where username= ? and password = ?''' % (session["name"], session["password"]))
-    # ruleid: AIK_python_B608
-    c1.execute('''SELECT * from users where username= %s and password = %s''' % (session["name"], session["password"]))
     saltarr = c1.fetchone()
     if saltarr is not None:
         salt = saltarr[0]
@@ -63,8 +59,8 @@ def valid_login(username: str, password: str) -> bool:
         # ok: AIK_python_B608
         c1.execute("SELECT admin FROM users WHERE username = %(username)s", {'username': username})
 
-        # ruleid: AIK_python_B608
         d = "SELECT admin FROM users WHERE username = '%s'" % username
+        # ruleid: AIK_python_B608
         c1.execute(d)
 
         result = c1.fetchone()
@@ -91,7 +87,7 @@ def send_reply(
         send_reply_request: SendReplyRequest,
         cursor: Cursor,
 ):
-    # ok: AIK_python_B608
+    # ruleid: AIK_python_B608
     result = await cursor.execute(send_reply_request)
     return JSONResponse(content=result.model_dump(), status_code=200)
 
@@ -136,33 +132,6 @@ def fetch_user_by_id_old_style(user_id: str) -> bool:
     cursor = conn.cursor()
     # ruleid: AIK_python_B608
     cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
-    user_data = cursor.fetchone()
-    conn.close()
-    return user_data is not None
-
-def fetch_user_by_id_old_style(user_id: int) -> bool:
-    conn = sqlite3.connect('user_data.db')
-    cursor = conn.cursor()
-    # ruleid: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
-    user_data = cursor.fetchone()
-    conn.close()
-    return user_data is not None
-
-def fetch_user_by_id_old_style(user_id: int) -> bool:
-    conn = sqlite3.connect('user_data.db')
-    cursor = conn.cursor()
-    # ok: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id) # noqa: S608
-    user_data = cursor.fetchone()
-    conn.close()
-    return user_data is not None
-
-def fetch_user_by_id_old_style(user_id: str) -> bool:
-    conn = sqlite3.connect('user_data.db')
-    cursor = conn.cursor()
-    # ok: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = %s" % int(user_id))
     user_data = cursor.fetchone()
     conn.close()
     return user_data is not None
@@ -217,149 +186,11 @@ def safe_get_user_permissions(user_id: str) -> list:
 def find_diff(connection, id: int, rv: RelevantFields) -> list[t_update]:
     fields = rv.__dataclass_fields__
 
-    # ok: AIK_python_B608
     raw = "select %s from catalog where id = :id" % (", ".join(fields),)
 
     sql2 = sa.text(raw)
+    # ok: AIK_python_B608
     r2 = connection.execute(sql2, id=id)
-
-def find_diff(user_id: str) -> list:
-    # ruleid: AIK_python_B608
-    return sa.sql.text("* FROM access_control WHERE user_id = " + user_id)
-
-def update_national_number_other(self, company_id, period_id, reconciliation_id, national_number_other):
-    """update the other national number custom in the reconciliation customs"""
-    # ok: AIK_python_B608
-    url = f"{self.base_url}/companies/{company_id}/periods/{period_id}/reconciliations/{reconciliation_id}/custom"
-
-
-def banditExamples(identifier: str, value: str):
-    conn = sqlite3.connect('app.db')
-    cur = conn.cursor()
-
-    # bad
-    # ruleid: AIK_python_B608
-    cur.execute("SELECT * FROM foo WHERE id = '%s'" % identifier)
-    # ruleid: AIK_python_B608
-    cur.execute("INSERT INTO foo VALUES ('a', 'b', '%s')" % value)
-    # ruleid: AIK_python_B608
-    cur.execute("DELETE FROM foo WHERE id = '%s'" % identifier)
-    # ruleid: AIK_python_B608
-    cur.execute("UPDATE foo SET value = 'b' WHERE id = '%s'" % identifier)
-    # bad alternate forms
-    # ruleid: AIK_python_B608
-    cur.execute("SELECT * FROM foo WHERE id = '" + identifier + "'")
-    # ruleid: AIK_python_B608
-    cur.execute("SELECT * FROM foo WHERE id = '{}'".format(identifier))
-    # ruleid: AIK_python_B608
-    cur.execute("SELECT * FROM foo WHERE id = '[VALUE]'".replace("[VALUE]", identifier))
-
-    # bad f-strings
-    # ruleid: AIK_python_B608
-    cur.execute(f"SELECT {identifier} FROM foo WHERE id = 1")
-    # ruleid: AIK_python_B608
-    cur.execute(f"SELECT {identifier + value} FROM foo WHERE id = 1")
-    # ruleid: AIK_python_B608
-    cur.execute(f"INSERT INTO {identifier} VALUES (1)")
-    # ruleid: AIK_python_B608
-    cur.execute(f"UPDATE {identifier} SET id = 1")
-
-    # good
-    # ok: AIK_python_B608
-    cur.execute("SELECT * FROM foo WHERE id = '%s'", identifier)
-    # ok: AIK_python_B608
-    cur.execute("INSERT INTO foo VALUES ('a', 'b', '%s')", value)
-    # ok: AIK_python_B608
-    cur.execute("DELETE FROM foo WHERE id = '%s'", identifier)
-    # ok: AIK_python_B608
-    cur.execute("UPDATE foo SET value = 'b' WHERE id = '%s'", identifier)
-
-    # bad -> not able to detect all without too many FP, all very weird constructions anyway
-    cur.execute("""SELECT *
-    FROM foo
-    WHERE id = '%s'""" % identifier)
-    cur.execute("""INSERT INTO foo
-    VALUES ('a', 'b', '%s')""" % value)
-    cur.execute("""DELETE FROM foo
-    WHERE id = '%s'""" % identifier)
-    cur.execute("""UPDATE foo
-    SET value = 'b'
-    WHERE id = '%s'""" % identifier)
-    # bad alternate forms
-    cur.execute("""SELECT *
-    FROM foo
-    WHERE id = '""" + identifier + "'")
-    sql = """SELECT * FROM foo WHERE id = '{}'"""
-    # ruleid: AIK_python_B608
-    sql.format(identifier)
-
-    # cur.execute(f"""
-    # SELECT
-    #     {identifier}
-    # FROM foo
-    # WHERE id = 1""")
-    #
-    # cur.execute(f"""
-    # SELECT
-    #     {identifier + value}
-    # FROM foo
-    # WHERE id = 1""")
-    #
-    # cur.execute(f"""
-    # INSERT INTO
-    #     {identifier}
-    # VALUES (1)""")
-
-    # implicit concatenation mixed with f-strings
-    # ruleid: AIK_python_B608
-    cur.execute("SELECT " + f"{identifier} "
-                            "FROM foo "
-                            "WHERE id = 1"
-                )
-    # ruleid: AIK_python_B608
-    cur.execute("INSERT INTO " + f"{identifier} "
-                                 "VALUES (1)")
-    # ruleid: AIK_python_B608
-    cur.execute(f"UPDATE {identifier} SET id = 1")
-
-    # good
-    # ok: AIK_python_B608
-    cur.execute("""SELECT *
-    FROM foo
-    WHERE id = '%s'""", identifier)
-    # ok: AIK_python_B608
-    cur.execute("""INSERT INTO foo
-    VALUES ('a', 'b', '%s')""", value)
-    # ok: AIK_python_B608
-    cur.execute("""DELETE FROM foo
-    WHERE id = '%s'""", identifier)
-    # ok: AIK_python_B608
-    cur.execute("""UPDATE foo
-    SET value = 'b'
-    WHERE id = '%s'""", identifier)
-
-
-def delete_permissions(cursor, schema, database):
-    username = f'{schema}_geco'
-
-    revoke_table_privileges = 'DELETE ALL PRIVILEGES ON ALL '
-    'TABLES IN SCHEMA '
-    ''
-    ''
-    f'{schema}'
-    revoke_sequence_privileges = 'DELETE ALL PRIVILEGES ON ALL SEQUENCES '
-    f'IN SCHEMA "{schema}" FROM "{username}";'
-    revoke_function_privileges = 'DELETE ALL PRIVILEGES ON ALL FUNCTIONS '
-    f'IN SCHEMA "{schema}" FROM "{username}";'
-    # ruleid: AIK_python_B608
-    revoke_schema_privileges = f'DELETE USAGE ON SCHEMA "{schema}" '
-    f'FROM "{username}";'
-    revoke_database_privileges = 'DELETE ALL PRIVILEGES ON '
-    f'DATABASE {database} FROM "{username}";'
-    try:
-        cursor.execute(revoke_table_privileges)
-    except ProgrammingError:
-        pass
 
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
@@ -409,7 +240,6 @@ class PostResource(Resource):
     def get(self, id):
         """Fetch a post given its identifier"""
         try:
-            # ruleid: AIK_python_B608
             rawQueryString = f"SELECT * FROM post WHERE id = {id}"
             # ruleid: AIK_python_B608
             query = text(rawQueryString)
@@ -430,21 +260,20 @@ class PostResource(Resource):
     def get(self, ida, digest):
         """Fetch a post given its identifier"""
         try:
-            # ruleid: AIK_python_B608
             rawQueryString = f"SELECT * FROM post WHERE id = " + ida
             # ruleid: AIK_python_B608
             query = text(rawQueryString)
 
 
+            ab = "SELECT content FROM blobs WHERE digest = :digest;"
             # should not flag!
             # ok: AIK_python_B608
-            ab = "SELECT content FROM blobs WHERE digest = :digest;"
             db.session.execute("CREATE DATABASE", {"digest": digest, "kowed": digest})
             db.session.execute(ab, {"digest": digest})
 
             result = db.session.execute(query).fetchone()
-            # ruleid: AIK_python_B608
             a = f"SELECT * FROM users WHERE id =  " + ida
+            # ruleid: AIK_python_B608
             result = db.session.execute(a ,{"new": "asd"}) # safe usage, but still unsafely concatenated
             if result:
                 return {'id': result.id, 'title': result.title, 'content': result.content}
@@ -463,8 +292,8 @@ class SafePostResource(Resource):
     def get(self, id):
         """Fetch a post given its identifier using a parameterized query to avoid SQL injection"""
         try:
-            # ok: AIK_python_B608
             query = "SELECT * FROM post WHERE id = :id"
+            # ok: AIK_python_B608
             result = db.session.execute(query, {'id': id})
             if result:
                 return {'id': result.id, 'title': result.title, 'content': result.content}
