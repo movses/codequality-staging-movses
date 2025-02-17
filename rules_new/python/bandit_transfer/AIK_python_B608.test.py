@@ -118,6 +118,18 @@ def get_client_webhooks(client_uuid):
             and webhooks.type_webhook='NOTIFICATIONS'
             and webhooks.status=1"""
 
+    query_search = """
+                select user_id AS identifier_id,
+                    source,
+                    source_client_uuid,
+                    source_access_token,
+                    source_user_id,
+                    source_datetime,
+                    uuid
+                from {} where status_step_one = 0 AND source_datetime <= %s
+     # ruleid: AIK_python_B608
+            """.format(client_uuid)
+
 
 def fetch_user_by_id(user_id: str) -> bool:
     conn = sqlite3.connect('user_data.db')
@@ -298,20 +310,24 @@ def banditExamples(identifier: str, value: str):
     # ok: AIK_python_B608
     cur.execute("UPDATE foo SET value = 'b' WHERE id = '%s'", identifier)
 
-    # bad -> not able to detect all without too many FP, all very weird constructions anyway
     cur.execute("""SELECT *
     FROM foo
+    # ruleid: AIK_python_B608
     WHERE id = '%s'""" % identifier)
     cur.execute("""INSERT INTO foo
+    # ruleid: AIK_python_B608
     VALUES ('a', 'b', '%s')""" % value)
     cur.execute("""DELETE FROM foo
+    # ruleid: AIK_python_B608
     WHERE id = '%s'""" % identifier)
     cur.execute("""UPDATE foo
     SET value = 'b'
+    # ruleid: AIK_python_B608
     WHERE id = '%s'""" % identifier)
     # bad alternate forms
     cur.execute("""SELECT *
     FROM foo
+    # ruleid: AIK_python_B608
     WHERE id = '""" + identifier + "'")
     sql = """SELECT * FROM foo WHERE id = '{}'"""
     # ruleid: AIK_python_B608
