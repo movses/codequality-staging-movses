@@ -213,11 +213,15 @@ def safe_get_user_permissions(user_id: str) -> list:
 def find_diff(connection, id: int, rv: RelevantFields) -> list[t_update]:
     fields = rv.__dataclass_fields__
 
+    # ok: AIK_python_B608
     raw = "select %s from catalog where id = :id" % (", ".join(fields),)
 
     sql2 = sa.text(raw)
-    # ok: AIK_python_B608
     r2 = connection.execute(sql2, id=id)
+
+def find_diff(user_id: str) -> list:
+    # ruleid: AIK_python_B608
+    return sa.sql.text("* FROM access_control WHERE user_id = " + user_id)
 
 def update_national_number_other(self, company_id, period_id, reconciliation_id, national_number_other):
     """update the other national number custom in the reconciliation customs"""
@@ -403,6 +407,7 @@ class PostResource(Resource):
         try:
             # ruleid: AIK_python_B608
             rawQueryString = f"SELECT * FROM post WHERE id = {id}"
+            # ruleid: AIK_python_B608
             query = text(rawQueryString)
             result = db.session.execute(query).fetchone()
             if result:
@@ -423,6 +428,7 @@ class PostResource(Resource):
         try:
             # ruleid: AIK_python_B608
             rawQueryString = f"SELECT * FROM post WHERE id = " + ida
+            # ruleid: AIK_python_B608
             query = text(rawQueryString)
 
 
