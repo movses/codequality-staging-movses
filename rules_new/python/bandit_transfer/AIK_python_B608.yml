@@ -21,9 +21,25 @@ rules:
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
+                  "$SQL".format(..., $NAME=$EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
                   $STR = "$SQL"
                   ...
                   $STR.format(..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STR = "$SQL"
+                  ...
+                  $STR.format(..., $NAME=$EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
                   regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$

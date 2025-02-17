@@ -219,6 +219,11 @@ def fetch_user_by_id_format_method(user_id: str) -> bool:
     with conn.cursor() as curs:
         # ruleid: AIK_python_B608
         curs.execute("SELECT * FROM users WHERE id = {}".format(user_id))
+        # ruleid: AIK_python_B608
+        curs.execute("SELECT * FROM users WHERE id = {columns}".format(columns=user_id))
+        str = "SELECT * FROM users WHERE id = {columns}"
+        # ruleid: AIK_python_B608
+        str.format(columns=user_id)
         user_data = cursor.fetchone()
         conn.close()
     return user_data is not None
