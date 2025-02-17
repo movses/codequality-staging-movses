@@ -18,6 +18,8 @@ def unsafe_fetch_user_by_id_formatted(user_id: str, company_id: str) -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
     # ruleid: AIK_python_B608
+    query = "SELECT * FROM users WHERE id = ? AND company_id = " + company_id
+    # ruleid: AIK_python_B608
     query = "SELECT * FROM users WHERE id = 1 AND company_id = " + company_id
     cursor.execute(query, [user_id])
     user_data = cursor.fetchone()
@@ -29,6 +31,8 @@ def valid_login(username: str, password: str) -> bool:
 
     conn = sqlite3.connect(username)
     c1 = conn.cursor()
+    # ruleid: AIK_python_B608
+    c1.execute('''SELECT * from users where username= ? and password = ?''' % (session["name"], session["password"]))
     # ruleid: AIK_python_B608
     c1.execute('''SELECT * from users where username= %s and password = %s''' % (session["name"], session["password"]))
     saltarr = c1.fetchone()
