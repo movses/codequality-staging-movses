@@ -35,3 +35,29 @@ function searchArticle($userInput) {
     // ruleid: AIK_php_aura_sql_sqli
     $select4->cols(['*'])->from('users')->where("username = " . $userInput);
 }
+
+
+
+function getRecentPaymentsForAccount(
+    AccountId $accountId,
+    int $limit
+) : array {
+    $select = $this->queryFactory->newSelect();
+
+    // ok: AIK_php_aura_sql_sqli
+    $select->cols([
+        'billing_payment.*',
+        'billing_account.payer_type',
+        'billing_account.payer_id',
+    ])
+        ->from('billing_payment')
+        ->join(
+            'INNER',
+            'billing_account',
+            'billing_account.id = billing_payment.account_id'
+        )
+        ->where('account_id = ?', $accountId->toString())
+        ->where('billing_payment.method != "onboarding"')
+        ->limit($limit)
+        ->orderBy(['datetime DESC']);
+}
