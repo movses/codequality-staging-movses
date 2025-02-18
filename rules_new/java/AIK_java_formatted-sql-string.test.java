@@ -1,0 +1,353 @@
+package sql.injection;
+
+import com.biz.org.AccountDTO;
+import com.biz.org.DB;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.List;
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.Persistence;
+import javax.persistence.Query;
+import javax.persistence.criteria.CriteriaBuilder;
+
+public class SqlExample {
+    public void staticQuery() throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM happy_messages");
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery(" select * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("DELETE * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("delete * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("INSERT * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("insert * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery(" UPDATE * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("update * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("CALL * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("call * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("REPLACE INTO * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("Replace INTO * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("callable * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("Call * FROM " + tableName);
+    }
+
+    public void getAllFields(int tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
+    public void getAllFields(boolean tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
+    public void getAllFields(long tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
+    public void getAllFields(float tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
+    public void getAllFields(double tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + (int) tableName);
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + Integer.parseInt(tableName));
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + new Integer(tableName));
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + Integer.valueOf(tableName));
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + Character.getNumericValue(tableName));
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + LocalDate.parse(tableName));
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        Integer x = tableName;
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + x);
+    }
+
+    public void getAllFields() throws SQLException {
+        Connection c = DB.getConnection();
+        String tableName = System.getenv("BAD BAD");
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        String sql = "SELECT * "
+                + "FROM accounts WHERE id = '"
+                // ruleid:AIK_java_formatted-sql-string
+                + id
+                + "'";
+        Connection c = DB.getConnection();
+        ResultSet rs = c.createStatement().executeQuery(sql);
+    }
+
+    public void findAccountsById(String id, String field) throws SQLException {
+        String sql = "SELECT ";
+        // ruleid:AIK_java_formatted-sql-string
+        sql += field;
+        sql += " FROM accounts WHERE id = '";
+        // ruleid:AIK_java_formatted-sql-string
+        sql += id;
+        sql += "'";
+        Connection c = DB.getConnection();
+        ResultSet rs = c.createStatement().executeQuery(sql);
+    }
+
+    public void findAccountsById(String id, String field) throws SQLException {
+        String sql = new String("SELECT ");
+        // ruleid:AIK_java_formatted-sql-string
+        sql += field;
+        sql += " FROM accounts WHERE id = '";
+        // ruleid:AIK_java_formatted-sql-string
+        sql += id;
+        sql += "'";
+        Connection c = DB.getConnection();
+        ResultSet rs = c.createStatement().executeQuery(sql);
+    }
+
+    public void findAccountsById(String id, String field) throws SQLException {
+        String sql = new String("SELECT ");
+        // ruleid:AIK_java_formatted-sql-string
+        sql += field;
+        sql += " FROM accounts WHERE id = '";
+        // ruleid:AIK_java_formatted-sql-string
+        sql += id;
+        sql += "'";
+        Connection c = DB.getConnection();
+        ResultSet rs = c.createStatement().executeQuery(sql);
+    }
+}
+
+public class SqlExample2 {
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().execute("SELECT * FROM " + tableName);
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        String sql = "SELECT * "
+                + "FROM accounts WHERE id = '"
+                // ruleid:AIK_java_formatted-sql-string
+                + id
+                + "'";
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql);
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        String sql = "SELECT * ";
+        sql.concat("FROM accounts WHERE id = '");
+        // ruleid:AIK_java_formatted-sql-string
+        sql.concat(id);
+        sql.concat("'");
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql);
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        String sql = new String("SELECT * ");
+        sql.concat("FROM accounts WHERE id = '");
+        // ruleid:AIK_java_formatted-sql-string
+        sql.concat(id);
+        sql.concat("'");
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql);
+    }
+
+    public List<AccountDTO> findAccountsById(String id) {
+        // ok:AIK_java_formatted-sql-string
+        String jql = "from Account where id = '" + id + "'";
+        EntityManager em = emfactory.createEntityManager();
+        TypedQuery<Account> q = em.createQuery(jql, Account.class);
+        return q.getResultList()
+                .stream()
+                .map(this::toAccountDTO)
+                .collect(Collectors.toList());
+    }
+}
+
+public class SQLExample3 {
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().execute(String.format("SELECT * FROM %s", tableName));
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        String sql = "SELECT * FROM accounts WHERE id = '%s'";
+        // ruleid:AIK_java_formatted-sql-string
+        String sql2 = String.format(sql, id);
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql2);
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        String sql = new String("SELECT * FROM accounts WHERE id = '%s'");
+        // ruleid:AIK_java_formatted-sql-string
+        String sql2 = String.format(sql, id);
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql2);
+    }
+
+    public void findAccountsById(String id) throws SQLException {
+        // ruleid:AIK_java_formatted-sql-string
+        String sql = String.format("SELECT * FROM accounts WHERE id = '%s'", id);
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql);
+    }
+
+    public List<AccountDTO> findAccountsById(String id) {
+        // ok:AIK_java_formatted-sql-string
+        String jql = String.format("from Account where id = '%s'", id);
+        EntityManager em = emfactory.createEntityManager();
+        TypedQuery<Account> q = em.createQuery(jql, Account.class);
+        return q.getResultList()
+                .stream()
+                .map(this::toAccountDTO)
+                .collect(Collectors.toList());
+    }
+
+    public void findAccountsByIdOk() throws SQLException {
+        String id = "const";
+        // ok:AIK_java_formatted-sql-string
+        String sql = String.format("SELECT * FROM accounts WHERE id = '%s'", id);
+        Connection c = db.getConnection();
+        ResultSet rs = c.createStatement().execute(sql);
+    }
+
+    public String convert(String publicId) {
+        EntityManager entityManager = new EntityManager();
+        // ruleid: AIK_java_formatted-sql-string
+        String query = "SELECT id FROM ${publicId.prefix().dbTable} WHERE public_id = " + publicId;
+        String result = entityManager.createNativeQuery(query);
+        result = entityManager.createQuery(query);
+
+        return result
+    }
+
+}
+
+public class SQLStringBuilderBuffer {
+    public void getByBuilder(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuilder sb = new StringBuilder();
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append("SELECT * FROM " + tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void getByBuilder2(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuilder sb = new StringBuilder();
+        sb.append("SELECT * FROM ");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void getByBuilder2(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuilder sb = new StringBuilder("SELECT * FROM ");
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void getByBuffer(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer();
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append("SELECT * FROM " + tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void getByBuffer2(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer();
+        sb.append("SELECT * FROM ");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void getByBuffer2(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM ");
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+
+}
+
+public class tableConcatStatements {
+    public void tableConcat() {
+        // ok:AIK_java_formatted-sql-string
+        stmt.execute("DROP TABLE " + tableName);
+        stmt.execute(String.format("CREATE TABLE %s", tableName));
+    }
+}
