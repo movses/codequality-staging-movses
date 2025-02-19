@@ -212,10 +212,6 @@ rules:
                  regex: ^.*parse.*$
           - pattern: $ANY.valueOf($VAR)
           - pattern: $ANY.getNumericValue($VAR)
-          - pattern: $VAR. ... .toLocalDate()
-          - pattern: DateUtil.$ANY(<...$VAR...>)
-          - pattern: DateUtils.$ANY(<...$VAR...>)
-          - pattern: $ANY.newXMLGregorianCalendar($VAR)
           - pattern: Date $DATE = <...$VAR...>;
           - patterns:
               - pattern: $LOG.$METHOD(<...$VAR...>)
