@@ -119,6 +119,20 @@ public class SqlExample {
 
     public void getAllFields(String tableName) throws SQLException {
         Connection c = DB.getConnection();
+        Date date = DateUtil.getDate(tableName);
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + date);
+    }
+
+    public void getAllFields(Date tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        Date date = DateUtils.addDays(tableName, 2);
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + date);
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
         Integer x = tableName;
         // ok:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + x);
