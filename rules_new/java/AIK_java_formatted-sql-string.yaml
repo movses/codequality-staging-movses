@@ -206,11 +206,12 @@ rules:
           - pattern: new Float($VAR)
           - pattern: new Double($VAR)
           - pattern: new Boolean($VAR)
-          - patterns:
-              - pattern: $ANY.$PARSE($VAR)
-              - metavariable-regex:
-                 metavariable: $PARSE
-                 regex: ^.*parse.*$
+          - pattern: Integer.parseInt($VAR)
+          - pattern: Double.parseInt($VAR)
+          - pattern: Long.parseLong($VAR)
+          - pattern: Float.parseFloat($VAR)
+          - pattern: Boolean.parseBoolean($VAR)
+          - pattern: $ANY.parse($VAR)
           - pattern: $ANY.valueOf($VAR)
           - pattern: $ANY.getNumericValue($VAR)
           - pattern: Date $DATE = <...$VAR...>;
