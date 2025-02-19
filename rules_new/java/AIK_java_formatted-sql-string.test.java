@@ -124,6 +124,14 @@ public class SqlExample {
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + x);
     }
 
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        System.err.println("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        logger.error("SELECT * FROM " + tableName);
+    }
+
     public void findAccountsById(String id) throws SQLException {
         String sql = "SELECT * "
                 + "FROM accounts WHERE id = '"

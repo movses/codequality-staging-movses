@@ -149,3 +149,13 @@ rules:
           - pattern: $ANY.parse($VAR)
           - pattern: $ANY.valueOf($VAR)
           - pattern: $ANY.getNumericValue($VAR)
+          - patterns:
+              - pattern: $LOG.$METHOD(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^.*(log).*$
+          - patterns:
+              - pattern: $LOG(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^.*(log|print|debug).*$
