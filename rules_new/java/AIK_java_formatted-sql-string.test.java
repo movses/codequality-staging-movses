@@ -316,6 +316,15 @@ public class SQLStringBuilderBuffer {
         ResultSet rs = c.createStatement().execute(sb.toString());
     }
 
+    public void getByBuilder2(String tableName, int days) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuilder sb = new StringBuilder("SELECT * FROM " + days);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
     public void getByBuffer(String tableName) throws SQLException {
         Connection c = db.getConnection();
         StringBuffer sb = new StringBuffer();
@@ -342,6 +351,27 @@ public class SQLStringBuilderBuffer {
         ResultSet rs = c.createStatement().execute(sb.toString());
     }
 
+    public void getByBuffer2(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public static String printEventLogg(Connection dbConn, int days, String eventType) {
+        StringBuffer result = new StringBuffer();
+        String style = "tableColorLight";
+        int i = 0;
+        String SQL = " SELECT * FROM eventlogg WHERE regtime > SYSDATE - "+days+" ";
+        if (eventType != null && !"".equals(eventType) && !"0".equals(eventType))
+            // ruleid:AIK_java_formatted-sql-string
+            SQL += " AND eventtype = '"+eventType+"' ";
+        SQL +=" ORDER BY REGTIME DESC";
+        PreparedStatement stmt;
+        Event e = new Event();
+    }
 
 }
 
