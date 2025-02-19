@@ -16,6 +16,7 @@ rules:
         - patterns:
             - focus-metavariable: $SOURCE
             - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
+            - pattern-not: $FUNC(..., Date $SOURCE, ...) { ... }
     pattern-sinks:
       - patterns:
         - pattern-either:
@@ -213,6 +214,7 @@ rules:
           - pattern: $ANY.parse($VAR)
           - pattern: $ANY.valueOf($VAR)
           - pattern: $ANY.getNumericValue($VAR)
+          - pattern: Date $DATE = <...$VAR...>;
           - patterns:
               - pattern: $LOG.$METHOD(<...$VAR...>)
               - metavariable-regex:

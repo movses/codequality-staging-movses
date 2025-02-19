@@ -1,0 +1,38 @@
+rules:
+  - id: AIK_php_aura_sql_sqli
+    message: The application uses AuraSql functions with potentially user input in the query, which could lead to a SQL injection.
+    languages:
+      - php
+    severity: ERROR
+    mode: taint
+    pattern-sinks:
+      - pattern-either:
+          - patterns:
+              - pattern-inside: $SELECT->where(<...$INPUT...>)
+          - patterns:
+              - pattern-inside: $SELECT->orderBy(<...$INPUT...>)
+    pattern-sanitizers:
+      - pattern: |
+          $SELECT = $queryFactory->newSelect();
+          ...
+          $SELECT->bindValues(...);
+      - pattern: $SELECT->bindValues(...);
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              use Aura\SqlQuery\QueryFactory;
+              ...
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: $_GET
+                      - pattern: $_POST
+                      - pattern: $_SERVER
+                      - pattern: $_COOKIE
+                      - pattern: $_REQUEST
+              - patterns:
+                  - focus-metavariable: $INPUT
+                  - pattern-either:
+                      - pattern: private function $FUNC(..., $INPUT, ...) { ... }
+                      - pattern: public function $FUNC(..., $INPUT, ...) { ... }
+                      - pattern: function $FUNC(..., $INPUT, ...) { ... }
