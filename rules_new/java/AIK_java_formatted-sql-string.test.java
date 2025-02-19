@@ -81,6 +81,12 @@ public class SqlExample {
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
     }
 
+    public void getAllFields(Date tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
     public void getAllFields(String tableName) throws SQLException {
         Connection c = DB.getConnection();
         // ok:AIK_java_formatted-sql-string

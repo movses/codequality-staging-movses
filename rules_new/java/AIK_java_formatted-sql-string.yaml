@@ -16,6 +16,7 @@ rules:
         - patterns:
             - focus-metavariable: $SOURCE
             - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
+            - pattern-not: $FUNC(..., Date $SOURCE, ...) { ... }
     pattern-sinks:
       - patterns:
         - pattern-either:
