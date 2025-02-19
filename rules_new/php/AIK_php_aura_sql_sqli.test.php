@@ -5,6 +5,8 @@ $select = $queryFactory->newSelect();
 $userInput = $_GET['bad'];
 // ruleid: AIK_php_aura_sql_sqli
 $select->cols(['*'])->from('users')->where("username = '$userInput'");
+// ok: AIK_php_aura_sql_sqli
+$select->cols(['*'])->from('users')->where("username = ", $userInput);
 
 // ruleid: AIK_php_aura_sql_sqli
 $select->cols(['id', 'name'])->from('users')->orderBy([$userInput]);
