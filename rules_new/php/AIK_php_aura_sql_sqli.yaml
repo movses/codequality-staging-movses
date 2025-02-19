@@ -8,9 +8,11 @@ rules:
     pattern-sinks:
       - pattern-either:
           - patterns:
-              - pattern-inside: $SELECT->where(<...$INPUT...>)
+              - pattern-inside: $SELECT->where($INPUT, ...)
+              - focus-metavariable: $INPUT
           - patterns:
-              - pattern-inside: $SELECT->orderBy(<...$INPUT...>)
+              - pattern-inside: $SELECT->orderBy($INPUT, ...)
+              - focus-metavariable: $INPUT
     pattern-sanitizers:
       - pattern: |
           $SELECT = $queryFactory->newSelect();
