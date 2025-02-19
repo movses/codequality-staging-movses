@@ -16,7 +16,6 @@ rules:
         - patterns:
             - focus-metavariable: $SOURCE
             - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
-        - pattern: System.getenv(...);
     pattern-sinks:
       - patterns:
         - pattern-either:
