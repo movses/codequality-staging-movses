@@ -81,6 +81,12 @@ public class SqlExample {
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
     }
 
+    public void getAllFields(Date tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+    }
+
     public void getAllFields(String tableName) throws SQLException {
         Connection c = DB.getConnection();
         // ok:AIK_java_formatted-sql-string
@@ -115,6 +121,20 @@ public class SqlExample {
         Connection c = DB.getConnection();
         // ok:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + LocalDate.parse(tableName));
+    }
+
+    public void getAllFields(String tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        Date date = DateUtil.getDate(tableName);
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + date);
+    }
+
+    public void getAllFields(Date tableName) throws SQLException {
+        Connection c = DB.getConnection();
+        Date date = DateUtils.addDays(tableName, 2);
+        // ok:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + date);
     }
 
     public void getAllFields(String tableName) throws SQLException {
