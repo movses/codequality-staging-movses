@@ -1,6 +1,6 @@
 rules:
   - id: AIK_php_aura_sql_sqli
-    message: "The application uses Doctrine's database functions with potentially user input in the query, which could lead to a SQL injection."
+    message: The application uses AuraSql functions with potentially user input in the query, which could lead to a SQL injection.
     languages:
       - php
     severity: ERROR
