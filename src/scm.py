@@ -15,7 +15,7 @@ from config import (
     CLONE_PROXY_SECRET,
     CLONE_PROXY_URL
 )
-from downloadViaGit import download_repository_specific_files
+from downloadViaGit import download_repository_specific_files_for_start_and_end_commits
 
 
 def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id: str):
@@ -424,7 +424,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if params.get("changed_files") and len(params["changed_files"]) > 0:
-        response = download_repository_specific_files(params)
+        response = download_repository_specific_files_for_start_and_end_commits(params)
         return ZipFolder(BytesIO(response), scm_type, scm_repo_uid)
 
     if params.get("git_url") and params.get("commit_sha"):

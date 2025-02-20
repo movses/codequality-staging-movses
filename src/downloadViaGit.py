@@ -4,11 +4,30 @@ import time
 import zipfile
 import io
 
+def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
+    start_commit_files = download_repository_specific_files(params, params["start_commit_sha"])
+    end_commit_files = download_repository_specific_files(params, params["commit_sha"])
+    
+    # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
+    # we're just adding 2 subdirectories to detect it's a compare for later on
 
-def download_repository_specific_files(params: dict) -> bytes:
+    merged_zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
+        with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
+            for file in start_commit_zip.filelist:
+                zipf.writestr(f"aikido_compare_startcommit/{file.filename}", start_commit_zip.read(file.filename))
+        with zipfile.ZipFile(io.BytesIO(end_commit_files), "r") as end_commit_zip:
+            for file in end_commit_zip.filelist:
+                zipf.writestr(f"aikido_compare_endcommit/{file.filename}", end_commit_zip.read(file.filename))
+
+    merged_zip_buffer.seek(0)
+    return merged_zip_buffer.read()
+
+
+def download_repository_specific_files(params: dict, commit_sha: str) -> bytes:
     return fetch_multiple_files_zip(
         params["scm_read_token"],
-        params["commit_sha"],
+        commit_sha,
         params["changed_files"],
         params["scm_type"],
         params["scm_repo_uid"],
