@@ -37,7 +37,8 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
     return zip_buffer.read()
 
 
-def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_type: str, scm_repo_uid: str, scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
+def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_type: str, scm_repo_uid: str,
+                       scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
     if scm_type == "github":
         return github_get_repo_contents_for_ref(git_secret, scm_org_name, scm_repo_name, file_path, commit_sha)
     if scm_type in ["gitlab", "gitlab_server"]:
