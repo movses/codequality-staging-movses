@@ -22,7 +22,7 @@ def download_repository_specific_files(params: dict) -> bytes:
 def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_type: str, scm_repo_uid: str,
                              scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
     print("fetchMultipeFilesZip")
-    
+
     zip_buffer = io.BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         for file_path in files:
@@ -32,13 +32,12 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
             ))
             if content:
                 zipf.writestr(file_path, content)
-    
+
     zip_buffer.seek(0)
     return zip_buffer.read()
 
 
-def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_type: str, scm_repo_uid: str,
-                        scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
+def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_type: str, scm_repo_uid: str, scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
     if scm_type == "github":
         return github_get_repo_contents_for_ref(git_secret, scm_org_name, scm_repo_name, file_path, commit_sha)
     if scm_type in ["gitlab", "gitlab_server"]:
@@ -57,7 +56,7 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
         "Authorization": f"Bearer {access_token}"
     }
     url = f"https://api.github.com/repos/{scm_org_name}/{scm_repo_name}/contents/{file_path}"
-    
+
     try:
         response = requests.get(url, headers=headers, params={"ref": ref})
         response.raise_for_status()
@@ -72,7 +71,7 @@ def gitlab_get_repo_contents_for_ref(access_token: str, gitlab_base_url: str, sc
         "Authorization": f"Bearer {access_token}"
     }
     url = f"{gitlab_base_url}/api/v4/projects/{scm_repo_uid}/repository/files/{file_path}"
-    
+
     try:
         response = requests.get(url, headers=headers, params={"ref": ref})
         response.raise_for_status()
@@ -87,7 +86,7 @@ def bitbucket_get_repo_contents_for_ref(access_token: str, scm_org_id: str, scm_
         "Authorization": f"Bearer {access_token}"
     }
     url = f"https://api.bitbucket.org/2.0/repositories/{scm_org_id}/{scm_repo_uid}/src/{ref}/{file_path}"
-    
+
     try:
         response = requests.get(url, headers=headers)
         response.raise_for_status()
@@ -110,7 +109,7 @@ def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: st
         "versionDescriptor.versionType": "commit"
     }
     url = f"{devops_base_url}/_apis/git/repositories/{scm_repo_uid}/items"
-    
+
     try:
         response = requests.get(url, headers=headers, params=params)
         response.raise_for_status()

@@ -423,7 +423,6 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     LOG.info("---- scm_repo_download_url: %s", url)
 
-
     if params.get("changed_files") and len(params["changed_files"]) > 0:
         response = download_repository_specific_files(params)
         return ZipFolder(BytesIO(response), scm_type, scm_repo_uid)
