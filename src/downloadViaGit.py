@@ -29,7 +29,7 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
             content = with_retry_on_error(lambda: fetch_file_content(
                 git_secret, commit_sha, file_path, scm_type, scm_repo_uid,
                 scm_org_id, scm_org_name, scm_repo_name, api_base_url
-            ))
+            ), ignore_http_404=True)
             if content:
                 zipf.writestr(file_path, content)
 
@@ -119,12 +119,14 @@ def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: st
         return None
 
 
-def with_retry_on_error(func, max_attempts: int = 3, backoff_ms: int = 2000):
+def with_retry_on_error(func, max_attempts: int = 3, backoff_ms: int = 2000, ignore_http_404: bool = False):
     attempts = 0
     while attempts < max_attempts:
         try:
             return func()
-        except Exception:
+        except requests.HTTPError as e:
+            if ignore_http_404 and e.response.status_code == 404:
+                return None  # Don't retry on 404, just return None
             attempts += 1
             if attempts == max_attempts:
                 raise
