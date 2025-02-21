@@ -4,10 +4,11 @@ import time
 import zipfile
 import io
 
+
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
     start_commit_files = download_repository_specific_files(params, params["start_commit_sha"])
     end_commit_files = download_repository_specific_files(params, params["commit_sha"])
-    
+
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
 
