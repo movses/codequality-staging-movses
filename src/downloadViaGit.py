@@ -3,6 +3,7 @@ import base64
 import time
 import zipfile
 import io
+import urllib.parse
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -26,6 +27,8 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
 
 
 def download_repository_specific_files(params: dict, commit_sha: str) -> bytes:
+    # log which commit we're downloading
+    print(f"Downloading files for commit {commit_sha}")
     return fetch_multiple_files_zip(
         params["scm_read_token"],
         commit_sha,
@@ -76,14 +79,16 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
         "User-Agent": "AikidoApp",
         "Authorization": f"Bearer {access_token}"
     }
-    url = f"https://api.github.com/repos/{scm_org_name}/{scm_repo_name}/contents/{file_path}"
 
-    try:
-        response = requests.get(url, headers=headers, params={"ref": ref})
-        response.raise_for_status()
-        return base64.b64decode(response.json().get("content", ""))
-    except requests.RequestException:
-        return None
+    sanitized_org_name = urllib.parse.quote(scm_org_name, safe='')
+    sanitized_repo_name = urllib.parse.quote(scm_repo_name, safe='')
+    sanitized_file_path = urllib.parse.quote(file_path, safe='')
+
+    url = f"https://api.github.com/repos/{sanitized_org_name}/{sanitized_repo_name}/contents/{sanitized_file_path}"
+
+    response = requests.get(url, headers=headers, params={"ref": ref})
+    response.raise_for_status()
+    return base64.b64decode(response.json().get("content", ""))
 
 
 def gitlab_get_repo_contents_for_ref(access_token: str, gitlab_base_url: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
@@ -91,14 +96,15 @@ def gitlab_get_repo_contents_for_ref(access_token: str, gitlab_base_url: str, sc
         "Accept": "application/json",
         "Authorization": f"Bearer {access_token}"
     }
-    url = f"{gitlab_base_url}/api/v4/projects/{scm_repo_uid}/repository/files/{file_path}"
 
-    try:
-        response = requests.get(url, headers=headers, params={"ref": ref})
-        response.raise_for_status()
-        return base64.b64decode(response.json().get("content", ""))
-    except requests.RequestException:
-        return None
+    sanitized_project_id = urllib.parse.quote(scm_repo_uid, safe='')
+    sanitized_file_path = urllib.parse.quote(file_path, safe='')
+
+    url = f"{gitlab_base_url}/api/v4/projects/{sanitized_project_id}/repository/files/{sanitized_file_path}"
+
+    response = requests.get(url, headers=headers, params={"ref": ref})
+    response.raise_for_status()
+    return base64.b64decode(response.json().get("content", ""))
 
 
 def bitbucket_get_repo_contents_for_ref(access_token: str, scm_org_id: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
@@ -106,14 +112,15 @@ def bitbucket_get_repo_contents_for_ref(access_token: str, scm_org_id: str, scm_
         "Accept": "application/json",
         "Authorization": f"Bearer {access_token}"
     }
-    url = f"https://api.bitbucket.org/2.0/repositories/{scm_org_id}/{scm_repo_uid}/src/{ref}/{file_path}"
 
-    try:
-        response = requests.get(url, headers=headers)
-        response.raise_for_status()
-        return response.content
-    except requests.RequestException:
-        return None
+    sanitized_org_id = urllib.parse.quote(scm_org_id, safe='')
+    sanitized_repo_uid = urllib.parse.quote(scm_repo_uid, safe='')
+
+    url = f"https://api.bitbucket.org/2.0/repositories/{sanitized_org_id}/{sanitized_repo_uid}/src/{ref}/{file_path}"
+
+    response = requests.get(url, headers=headers)
+    response.raise_for_status()
+    return response.content
 
 
 def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
@@ -129,14 +136,14 @@ def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: st
         "versionDescriptor.version": ref,
         "versionDescriptor.versionType": "commit"
     }
-    url = f"{devops_base_url}/_apis/git/repositories/{scm_repo_uid}/items"
 
-    try:
-        response = requests.get(url, headers=headers, params=params)
-        response.raise_for_status()
-        return response.content
-    except requests.RequestException:
-        return None
+    sanitized_repo_id = urllib.parse.quote(scm_repo_uid, safe='')
+
+    url = f"{devops_base_url}/_apis/git/repositories/{sanitized_repo_id}/items"
+
+    response = requests.get(url, headers=headers, params=params)
+    response.raise_for_status()
+    return response.content
 
 
 def with_retry_on_error(func, max_attempts: int = 3, backoff_ms: int = 2000, ignore_http_404: bool = False):
@@ -145,6 +152,7 @@ def with_retry_on_error(func, max_attempts: int = 3, backoff_ms: int = 2000, ign
         try:
             return func()
         except requests.HTTPError as e:
+            print(f"HTTP error: {e}")
             if ignore_http_404 and e.response.status_code == 404:
                 return None  # Don't retry on 404, just return None
             attempts += 1
