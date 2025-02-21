@@ -1,0 +1,508 @@
+rules:
+  - id: AIK_csharp_SSRF
+    message: Untrusted input might be used to build an HTTP request, which can lead
+      to a Server-side request forgery (SSRF) vulnerability. SSRF allows an
+      attacker to send crafted requests from the server side to other internal
+      or external systems. SSRF can lead to unauthorized access to sensitive
+      data and, in some cases, allow the attacker to control applications or
+      systems that trust the vulnerable service. To prevent this vulnerability,
+      avoid allowing user input to craft the base request. Instead, treat it as
+      part of the path or query parameter and encode it appropriately. When user
+      input is necessary to prepare the HTTP request, perform strict input
+      validation. Additionally, whenever possible, use allowlists to only
+      interact with expected, trusted domains.
+    severity: ERROR
+    languages:
+      - csharp
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: |
+                  $TYPE $PARAM = $INPUT.ReadLine();
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = HttpContext.Request.$QUERY[...];
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = $INPUT.Text;
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = Clipboard.GetText();
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = Environment.GetCommandLineArgs();
+                  ...
+              - patterns:
+                  - pattern-inside: "class $CLASS : Controller {...}"
+                  - pattern: Request
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $URL
+          - pattern-inside: |
+              using System.Net.Http;
+              ...
+          - pattern-either:
+              - pattern-either:
+                  - patterns:
+                      - pattern: (HttpClient $C).$FUNC($STRING.Format("$REGEX", $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          (HttpClient $C).$FUNC($STRING.Format($BAD, $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $FORMAT = $STRING.Format("$REGEX", $URL, ...);
+                          ...
+                          (HttpClient $C).$FUNC($FORMAT, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder();
+                          ...
+                          $BUILDER.Append("$REGEX");
+                          ...
+                          (HttpClient $C).$FUNC($STRING.Format($BUILDER.toString(), $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX");
+                          ...
+                          (HttpClient $C).$FUNC($STRING.Format($BUILDER.toString(), $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: (HttpClient $C).$FUNC($STRING.Concat("$REGEX", $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          (HttpClient $C).$FUNC($STRING.Concat($BAD, $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $CONCAT = $STRING.Concat("$REGEX", $URL, ...);
+                          ...
+                          (HttpClient $C).$FUNC($CONCAT, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: (HttpClient $C).$FUNC("$REGEX" + $URL, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: (HttpClient $C).$FUNC("$REGEX" + $URL + ..., ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          (HttpClient $C).$FUNC($BAD + $URL, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          (HttpClient $C).$FUNC($BAD + $URL + ..., ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX" + $URL;
+                          ...
+                          (HttpClient $C).$FUNC($BAD, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX" + $URL + ...;
+                          ...
+                          (HttpClient $C).$FUNC($BAD, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder();
+                          ...
+                          $BUILDER.Append("$REGEX");
+                          $BUILDER.Append($URL);
+                          ...
+                          (HttpClient $C).$FUNC($BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX" + $URL);
+                          ...
+                          (HttpClient $C).$FUNC($BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX");
+                          $BUILDER.Append($URL);
+                          ...
+                          (HttpClient $C).$FUNC($BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          (HttpClient $C).$FUNC($"$REGEX{$URL}...", ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = $"$REGEX{$URL}...";
+                          ...
+                          (HttpClient $C).$FUNC($BAD, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync)$
+                  - patterns:
+                      - pattern: new Uri($STRING.Format("$REGEX", $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new Uri($STRING.Format($BAD, $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          $TYPE $FORMAT = $STRING.Format("$REGEX", $URL, ...);
+                          ...
+                          new Uri($FORMAT, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder();
+                          ...
+                          $BUILDER.Append("$REGEX");
+                          ...
+                          new Uri($STRING.Format($BUILDER.toString(), $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX");
+                          ...
+                          new Uri($STRING.Format($BUILDER.toString(), $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: new Uri($STRING.Concat("$REGEX", $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new Uri($STRING.Concat($BAD, $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $CONCAT = $STRING.Concat("$REGEX", $URL, ...);
+                          ...
+                          new Uri($CONCAT, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: new Uri("$REGEX" + $URL, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: new Uri("$REGEX" + $URL + ..., ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new Uri($BAD + $URL, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new Uri($BAD + $URL + ..., ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder();
+                          ...
+                          $BUILDER.Append("$REGEX");
+                          $BUILDER.Append($URL);
+                          ...
+                          new Uri($BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX" + $URL);
+                          ...
+                          new Uri($BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX");
+                          $BUILDER.Append($URL);
+                          ...
+                          new Uri($BUILDER.toString(), ...);
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          new Uri($"$REGEX{$URL}...", ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = $"$REGEX{$URL}...";
+                          ...
+                          new Uri($BAD, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: new HttpRequestMessage($X, $STRING.Format("$REGEX", $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new HttpRequestMessage($X, $STRING.Format($BAD, $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          $TYPE $FORMAT = $STRING.Format("$REGEX", $URL, ...);
+                          ...
+                          new HttpRequestMessage($X, $FORMAT, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder();
+                          ...
+                          $BUILDER.Append("$REGEX");
+                          ...
+                          new HttpRequestMessage($X, $STRING.Format($BUILDER.toString(), $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX");
+                          ...
+                          new HttpRequestMessage($X, $STRING.Format($BUILDER.toString(), $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?\{.*
+                  - patterns:
+                      - pattern: new HttpRequestMessage($X, $STRING.Concat("$REGEX", $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new HttpRequestMessage($X, $STRING.Concat($BAD, $URL, ...), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $CONCAT = $STRING.Concat("$REGEX", $URL, ...);
+                          ...
+                          new HttpRequestMessage($X, $CONCAT, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: new HttpRequestMessage($X, "$REGEX" + $URL, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: new HttpRequestMessage($X, "$REGEX" + $URL + ..., ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new HttpRequestMessage($X, $BAD + $URL, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = "$REGEX";
+                          ...
+                          new HttpRequestMessage($X, $BAD + $URL + ..., ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder();
+                          ...
+                          $BUILDER.Append("$REGEX");
+                          $BUILDER.Append($URL);
+                          ...
+                          new HttpRequestMessage($X, $BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX" + $URL);
+                          ...
+                          new HttpRequestMessage($X, $BUILDER.toString(), ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          StringBuilder $BUILDER = new StringBuilder("$REGEX");
+                          $BUILDER.Append($URL);
+                          ...
+                          new HttpRequestMessage($X, $BUILDER.toString(), ...);
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          new HttpRequestMessage($X, $"$REGEX{$URL}...", ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+                  - patterns:
+                      - pattern: |
+                          $TYPE $BAD = $"$REGEX{$URL}...";
+                          ...
+                          new HttpRequestMessage($X, $BAD, ...)
+                      - metavariable-regex:
+                          metavariable: $REGEX
+                          regex: ^(http://|https://|//)?$
+
+
+
