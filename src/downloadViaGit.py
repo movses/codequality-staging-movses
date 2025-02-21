@@ -21,6 +21,8 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         with zipfile.ZipFile(io.BytesIO(end_commit_files), "r") as end_commit_zip:
             for file in end_commit_zip.filelist:
                 zipf.writestr(f"aikido_compare_endcommit/{file.filename}", end_commit_zip.read(file.filename))
+                if(file.filename == ".aikido"):
+                    zipf.writestr(".aikido", end_commit_zip.read(file.filename))
 
     merged_zip_buffer.seek(0)
     return merged_zip_buffer.read()
@@ -29,10 +31,16 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
 def download_repository_specific_files(params: dict, commit_sha: str) -> bytes:
     # log which commit we're downloading
     print(f"Downloading files for commit {commit_sha}")
+
+    changed_files = params["changed_files"]
+    # always add .aikido file to the list of files to download
+    if ".aikido" not in changed_files:
+        changed_files.append(".aikido")
+
     return fetch_multiple_files_zip(
         params["scm_read_token"],
         commit_sha,
-        params["changed_files"],
+        changed_files,
         params["scm_type"],
         params["scm_repo_uid"],
         params["scm_org_id"],
