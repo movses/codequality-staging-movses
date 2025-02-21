@@ -21,7 +21,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         with zipfile.ZipFile(io.BytesIO(end_commit_files), "r") as end_commit_zip:
             for file in end_commit_zip.filelist:
                 zipf.writestr(f"aikido_compare_endcommit/{file.filename}", end_commit_zip.read(file.filename))
-                if(file.filename == ".aikido"):
+                if file.filename == ".aikido":
                     zipf.writestr(".aikido", end_commit_zip.read(file.filename))
 
     merged_zip_buffer.seek(0)
