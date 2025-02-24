@@ -154,7 +154,7 @@ def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: st
     return response.content
 
 
-def with_retry_on_error(func, max_attempts: int = 3, backoff_ms: int = 2000, ignore_http_404: bool = False):
+def with_retry_on_error(func, max_attempts: int = 10, backoff_ms: int = 2000, ignore_http_404: bool = False):
     attempts = 0
     while attempts < max_attempts:
         try:
