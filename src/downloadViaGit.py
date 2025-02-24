@@ -4,6 +4,7 @@ import time
 import zipfile
 import io
 import urllib.parse
+from urllib3.exceptions import MaxRetryError
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -154,16 +155,22 @@ def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: st
     return response.content
 
 
-def with_retry_on_error(func, max_attempts: int = 7, backoff_ms: int = 2000, ignore_http_404: bool = False):
+def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ignore_http_404: bool = False):
     attempts = 0
     while attempts < max_attempts:
         try:
+            print(f"Attempt {attempts + 1}")
             return func()
-        except requests.HTTPError as e:
+        except (requests.HTTPError, MaxRetryError) as e:
             print(f"HTTP error: {e}")
             if ignore_http_404 and e.response.status_code == 404:
                 return None  # Don't retry on 404, just return None
             attempts += 1
             if attempts == max_attempts:
                 raise
-            time.sleep(backoff_ms / 1000)
+
+            # sleep exponentially longer between attempts
+            sleep_time_ms = backoff_ms * (2 * (attempts-1))  # 2000, 4000, 6000, 8000, ...
+            sleep_time_seconds = sleep_time_ms / 1000
+            print(f"Sleeping for {sleep_time_seconds} s")
+            time.sleep(sleep_time_ms / 1000)
