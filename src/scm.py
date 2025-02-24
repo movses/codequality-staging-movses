@@ -378,6 +378,11 @@ class ZipFolder:
         for file_name in self.zip_file.namelist():
             all_roots.add(Path(file_name).parts[0])
 
+        if len(all_roots) == 2:
+            if 'aikido_compare_endcommit' in all_roots[0] or 'aikido_compare_startcommit' in all_roots[0]:
+                # for aikido_compare_endcommit or aikido_compare_startcommit, this is not relevant
+                return ""
+
         if len(all_roots) == 1:
             # one top level folder return it
             return all_roots.pop()
