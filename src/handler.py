@@ -361,7 +361,8 @@ def start_scanns(event):
             event.get("scm_type"), event.get("scm_repo_uid")
         )
         if single_root_folder:
-            working_dir = os.path.join(working_dir, single_root_folder)
+            if "aikido_compare_endcommit" not in single_root_folder and "aikido_compare_startcommit" not in single_root_folder:
+                working_dir = os.path.join(working_dir, single_root_folder)
 
         LOG.info("Working dir for scans %s", working_dir)
 
