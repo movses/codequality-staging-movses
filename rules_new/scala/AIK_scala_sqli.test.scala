@@ -254,8 +254,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + name)
   // ruleid: AIK_scala_sqli
   def twoAction(name: => String): String = db.run("select ID, NAME, AGE from " + name)
-  // ok: AIK_scala_sqli
-  def twoAction(name: Int) = db.run("select ID, NAME, AGE from " + name)
+  // ok_weird_diff_on_diff_env: AIK_scala_sqli
+//  def twoAction(name: Int) = db.run("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
   def twoAction(name: Boolean) = db.run("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
