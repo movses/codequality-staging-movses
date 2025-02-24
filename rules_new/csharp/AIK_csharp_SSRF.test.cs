@@ -5,7 +5,7 @@ using System.Net.Http;
 
 namespace GrpcGreeter.Services
 {
-    public class GreeterService : Greeter.GreeterBase
+    public class GreeterService : Controller
     {
       private readonly ILogger<GreeterService> _logger;
       private readonly HttpClient _httpClient;
@@ -173,7 +173,7 @@ namespace GrpcGreeter.Services
            }
          }
 
-     class Utils
+     class Utils:Controller
      {
 
        private readonly HttpClient _httpClient;
@@ -262,7 +262,7 @@ namespace GrpcGreeter.Services
                }
 }
 
-class Utils
+class Utils: Controller
 {
 
   private readonly HttpClient _httpClient;
@@ -393,6 +393,7 @@ public class HomeCtrl : Controller
          }
 }
 
+[Controller]
 public class ApiConroller : ControllerBase
 {
     public IActionResult Test2([FromBody] CmdBody body)

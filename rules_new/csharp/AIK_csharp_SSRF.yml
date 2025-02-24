@@ -16,29 +16,29 @@ rules:
       - csharp
     mode: taint
     pattern-sources:
-      - patterns:
-          - focus-metavariable: $PARAM
+        - patterns:
           - pattern-either:
-              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-              - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
               - pattern-inside: |
-                  $TYPE $PARAM = $INPUT.ReadLine();
-                  ...
+                  [Controller]
+                  class $CLASS {
+                    ...
+                  }
               - pattern-inside: |
-                  $TYPE $PARAM = HttpContext.Request.$QUERY[...];
-                  ...
-              - pattern-inside: |
-                  $TYPE $PARAM = $INPUT.Text;
-                  ...
-              - pattern-inside: |
-                  $TYPE $PARAM = Clipboard.GetText();
-                  ...
-              - pattern-inside: |
-                  $TYPE $PARAM = Environment.GetCommandLineArgs();
-                  ...
+                  class $CLASS : Controller {
+                    ...
+                  }
+          - pattern-either:
               - patterns:
-                  - pattern-inside: "class $CLASS : Controller {...}"
+                  - focus-metavariable: $PARAM
+                  - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - patterns:
+                  - focus-metavariable: $PARAM
+                  - pattern: $TYPE $PARAM = HttpContext.Request.$QUERY[...];
+              - patterns:
                   - pattern: Request
+              - patterns:
+                  - focus-metavariable: $PARAM
+                  - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
     pattern-sinks:
       - patterns:
           - focus-metavariable: $URL
