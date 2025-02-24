@@ -155,7 +155,7 @@ def azuredevops_get_repo_contents_for_ref(access_token: str, devops_base_url: st
     return response.content
 
 
-def with_retry_on_error(func, max_attempts: int = 7, backoff_ms: int = 2000, ignore_http_404: bool = False):
+def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ignore_http_404: bool = False):
     attempts = 0
     while attempts < max_attempts:
         try:
@@ -170,7 +170,7 @@ def with_retry_on_error(func, max_attempts: int = 7, backoff_ms: int = 2000, ign
                 raise
 
             # sleep exponentially longer between attempts
-            sleep_time_ms = backoff_ms * (2 ** (attempts-1))  # 2000, 4000, 8000, 16000, ...
+            sleep_time_ms = backoff_ms * (2 * (attempts-1))  # 2000, 4000, 6000, 8000, ...
             sleep_time_seconds = sleep_time_ms / 1000
             print(f"Sleeping for {sleep_time_seconds} s")
             time.sleep(sleep_time_ms / 1000)
