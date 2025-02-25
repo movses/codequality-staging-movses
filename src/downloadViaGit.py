@@ -4,7 +4,7 @@ import time
 import zipfile
 import io
 import urllib.parse
-
+from scm import is_blacklisted_file
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
     start_commit_files = download_repository_specific_files(params, params["start_commit_sha"])
@@ -57,6 +57,10 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
     zip_buffer = io.BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         for file_path in files:
+            if is_blacklisted_file(file_path):
+                # not relevant for results, so don't download
+                continue
+
             content = with_retry_on_error(lambda: fetch_file_content(
                 git_secret, commit_sha, file_path, scm_type, scm_repo_uid,
                 scm_org_id, scm_org_name, scm_repo_name, api_base_url

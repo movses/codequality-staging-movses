@@ -208,6 +208,19 @@ CONTAINS_BLACK_LIST = [
 ]
 
 
+def is_blacklisted_file(file_path):
+    """Check if file is blacklisted."""
+    extension = Path(file_path).suffix[1:]
+    if extension in EXTENSIONS_BLACK_LIST:
+        return True
+
+    for black_list in CONTAINS_BLACK_LIST:
+        if black_list in file_path:
+            return True
+
+    return False
+
+
 def non_binary_or_big(zip_info):
     """Check if file is zip_entry is binary of big file."""
     if zip_info.is_dir():
