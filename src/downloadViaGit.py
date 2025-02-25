@@ -4,7 +4,6 @@ import time
 import zipfile
 import io
 import urllib.parse
-from urllib3.exceptions import MaxRetryError, NewConnectionError
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -161,7 +160,7 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
         try:
             print(f"Attempt {attempts + 1}")
             return func()
-        except (requests.HTTPError, MaxRetryError, NewConnectionError) as e:
+        except Exception as e:
             print(f"HTTP error: {e}")
             if ignore_http_404 and isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code == 404:
                 return None  # Don't retry on 404, just return None
