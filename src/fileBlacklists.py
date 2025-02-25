@@ -1,5 +1,6 @@
 from pathlib import Path
 
+
 EXTENSIONS_BLACK_LIST = [
     "dll",
     "so",
@@ -85,6 +86,7 @@ CONTAINS_BLACK_LIST = [
     "_test.py",
     "/tests.py",
 ]
+
 
 def is_blacklisted_file(file_path):
     """Check if file is blacklisted."""
