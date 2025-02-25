@@ -4,7 +4,6 @@ import time
 import zipfile
 import io
 import urllib.parse
-from urllib3.exceptions import MaxRetryError, NewConnectionError
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
