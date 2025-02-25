@@ -60,6 +60,7 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
         for file_path in files:
             if is_blacklisted_file(file_path):
                 # not relevant for results, so don't download
+                print(f"Skipping blacklisted file {file_path}")
                 continue
 
             content = with_retry_on_error(lambda: fetch_file_content(
