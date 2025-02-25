@@ -6,6 +6,7 @@ import io
 import urllib.parse
 from scm import is_blacklisted_file
 
+
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
     start_commit_files = download_repository_specific_files(params, params["start_commit_sha"])
     end_commit_files = download_repository_specific_files(params, params["commit_sha"])
