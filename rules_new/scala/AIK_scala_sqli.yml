@@ -236,12 +236,12 @@ rules:
           - pattern: $LOG.$METHOD(<...$VAR...>)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log).*$
+              regex: ^.*(?i)(log).*$
         - patterns:
           - pattern: $LOG(<...$VAR...>)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log|print|debug).*$
+              regex: ^.*(?i)(log|print|debug|exception).*$
     - patterns:
       - pattern-either:
         - patterns:
@@ -251,7 +251,7 @@ rules:
             - pattern: $LOG.$METHOD(...,sql"...",...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log).*$
+              regex: ^.*(?i)(log).*$
         - patterns:
           - pattern-either:
             - pattern: $LOG(...,s"...",...)
