@@ -216,6 +216,10 @@ rules:
         - pattern: $VAR.toLong
         - pattern: $VAR.toDouble
         - pattern: $VAR.toFloat
+        - pattern: "$VAR: Int"
+        - pattern: "$VAR: Long"
+        - pattern: "$VAR: Double"
+        - pattern: "$VAR: Float"
         - pattern: $VAR.toIntOption
         - pattern: $VAR.toLongOption
         - pattern: $VAR.toDoubleOption

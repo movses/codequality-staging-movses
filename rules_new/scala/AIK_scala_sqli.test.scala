@@ -24,21 +24,18 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   }
 
   def twoAction(name: String) = Action {
-    val people = TableQuery[People]
-
     // ruleid: AIK_scala_sqli
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name")
-
-    Ok("ok")
   }
 
   def threeAction(name: String) = Action.async(parse.json) {
-    val people = TableQuery[People]
-
     // ruleid: AIK_scala_sqli
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name")
+  }
 
-    Ok("ok")
+  def threeAction(name: String) = Action.async(parse.json) {
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"""SELECT id, name, age FROM Person WHERE $name""")
   }
 
   def helloWorldPage() = Action { implicit request: Request[AnyContent] =>
@@ -254,8 +251,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + name)
   // ruleid: AIK_scala_sqli
   def twoAction(name: => String): String = db.run("select ID, NAME, AGE from " + name)
-  // ok_weird_diff_on_diff_env: AIK_scala_sqli
-//  def twoAction(name: Int) = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: Int) = db.run("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
   def twoAction(name: Boolean) = db.run("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
