@@ -16,6 +16,7 @@ from config import (
     CLONE_PROXY_URL
 )
 from downloadViaGit import download_repository_specific_files_for_start_and_end_commits
+from fileBlacklists import EXTENSIONS_BLACK_LIST, CONTAINS_BLACK_LIST
 
 
 def get_repo_via_clone(git_url: str, commit_sha: str, repo_id: str, sys_group_id: str):
@@ -119,93 +120,6 @@ EXTRACTED_FILE_MAX_SIZE = (
 )  # 750 Kb, seems a reasonable size (~30k lines of code)
 
 JS_FILE_MAX_SIZE = 200 * 1_024  # (~7k lines of code)
-
-
-EXTENSIONS_BLACK_LIST = [
-    "dll",
-    "so",
-    "zip",
-    "eslintrc",
-    "gitkeep",
-    "xls",
-    "xlsx",
-    "feature",
-    "eot",
-    "inv",
-    "svg",
-    "css",
-    "md",
-    "png",
-    "scss",
-    "sh",
-    "woff",
-    "ttf",
-    "woff2",
-    "eot",
-    "csv",
-    "snap",
-]
-CONTAINS_BLACK_LIST = [
-    ".min.js",
-    ".test.js",
-    "/pdfjs/",
-    "/lib/pdf.js",
-    "jquery.js",
-    "jquery-3.5.1.js",
-    "jquery.dataTables.mjs",
-    "fontawesome.js",
-    "hogan_3.0.1.js",
-    "angular-locale",
-    "underscore.js",
-    "underscore-1.13.1.js",
-    "bootstrap.bundle.js",
-    "bootstrap.esm.js",
-    "bootstrap4.bundle.js",
-    "bootstrap.js",
-    "knockout.debug.js",
-    "bootstrap4.js",
-    "bootstrap-colorpicker/serve.js",
-    "fullcalendar.js",
-    "moment-with-locales.js",
-    "moment.js",
-    "moment/locale",
-    "MicrosoftAjax.js",
-    "/MicrosoftAjax.debug.js",
-    "MicrosoftMvcAjax.debug.js",
-    "MicrosoftAjaxSerialization.js",
-    ".spec.js",
-    ".spec.ts",
-    "_ide_helper.php", """ huge file just intended for IDE autocomplete """
-    "_spec.rb",
-    ".test.ts",
-    "gulpfile.js", """ local compilation tasks """
-    "gulpfile.ts", """ local compilation tasks """
-    "gulpfile.mjs", """ local compilation tasks """
-    ".test.php",
-    "_test.php",
-    "/tests/",
-    "/Tests/",
-    "__test__",
-    "__tests__",
-    "/unittests/",
-    ".tests/",
-    ".Tests/",
-    ".test/",
-    ".Test/",
-    ".IntegrationTests/",
-    ".IntegrationTest/",
-    ".UnitTesting/",
-    ".UnitTest/",
-    "Third Party/",
-    "database_migrations/",
-    "scripts/migration/",
-    "Migrations.Python/",
-    "/fixtures/",
-    "/UnitTests/",
-    "index.rst.txt",
-    "_test.py",
-    "/tests.py",
-]
 
 
 def non_binary_or_big(zip_info):
