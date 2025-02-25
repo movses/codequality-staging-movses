@@ -161,6 +161,10 @@ function vuln4_concat( id) {
     con.execute('SELECT * from ' + test3);
     // ruleid: AIK_ts_sql_injection_template_literal
     con.execute('SELECT * from ' + test4);
+
+    // FP fix
+    // ok: AIK_ts_sql_injection_template_literal
+    throw this.handleError(`DELETE certificate ${this.namespace}/${test4}`, e);
 }
 
 function vuln_good( id) {
