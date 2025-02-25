@@ -26,9 +26,6 @@ rules:
     - patterns:
         - pattern-either:
             - patterns:
-                - pattern: SQL("...{...}...")
-                - pattern-not: SQL(...).on(...)
-            - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
                     "$SQL" + $EXPR
