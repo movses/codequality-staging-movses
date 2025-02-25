@@ -38,6 +38,11 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"""SELECT id, name, age FROM Person WHERE $name""")
   }
 
+  def threeAction(name: String) = Action.async(parse.json) {
+    // ok: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"blabla id, name, age FROM Person WHERE $name")
+  }
+
   def helloWorldPage() = Action { implicit request: Request[AnyContent] =>
     // ok: AIK_scala_sqli
     Ok(views.html.helloWorld())
@@ -260,6 +265,10 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   // ok: AIK_scala_sqli
   def twoAction(name: String) = console.debug("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
+  def twoAction(name: String) = debug("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = debug(s"select ID, NAME, AGE from $name")
+  // ok: AIK_scala_sqli
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + name.toInt)
   // ok: AIK_scala_sqli
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + Integer.parseInt(name))
@@ -272,6 +281,120 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
       case e: Exception =>
         // ok: AIK_scala_sqli
         logger.error(s"create or update exam group workforces failed for tenant=$tenant, planId=$planId, workforce personal ids: ${examGroupWorkforces.map(_.workforcePersonalId)}", e)
+    }
+  }
+
+  def fillFactor(tableName: String, fieldName: String, fillValue: Double)
+              (implicit stmt: Statement): Unit = {
+    logger.info(s"DS: Filling $fieldName with a value of $fillValue")
+    val (_, queryCountContent) = crudOps.getResults(
+      // TODO TP
+      // ok: AIK_scala_sqli
+      s"""SELECT COUNT(*)
+         |FROM $tableName;""".stripMargin)
+    val numberOfRows = queryCountContent.head.head.toInt
+  }
+
+  def applyFactorWeight(
+  tableName: String,
+  factorColumnName: String,
+  weightColumnName: String)
+  (implicit stmt: Statement): Unit = {
+
+    val weightedColumn = factorColumnName + weightedSuffix
+
+    stmt.execute(
+      // ok: AIK_scala_sqli
+      s"""ALTER TABLE $tableName
+      |ADD $weightedColumn DOUBLE;
+      |""".stripMargin)
+
+    stmt.execute(
+      s"""
+      // ruleid: AIK_scala_sqli
+      |UPDATE $tableName
+      |SET $weightedColumn = (${weightColumnName} * ${factorColumnName})
+      |""".stripMargin
+    )
+  }
+
+  def normaliseFactor(
+  tableName: String,
+  fieldName: String,
+  useUnitConfigId: Boolean = false,
+  toMaximise: Boolean = true)
+  (implicit stmt: Statement): Unit = {
+    logger.info(s"DS: Normalising $fieldName...")
+
+    val fField = fieldName + fSuffix
+    val zField = fieldName + zSuffix
+    val pField = fieldName + pSuffix
+
+    stmt.execute(
+      s"""ALTER TABLE $tableName
+      ADD $zField DOUBLE;
+      """.stripMargin)
+    stmt.execute(
+      s"""ALTER TABLE $tableName
+      ADD $pField DOUBLE;
+      """.stripMargin)
+
+    if (useUnitConfigId) {
+      // Prb score
+      stmt.execute(
+        s"""
+        // ruleid: AIK_scala_sqli
+        UPDATE $tableName
+        // ruleid: AIK_scala_sqli
+        SET $zField = (SELECT ZSCORE FROM (WITH STATS AS
+        // ruleid: AIK_scala_sqli
+        (SELECT AVG($fieldName) AS avg_field,
+        STDDEV_POP($fieldName) AS std_field
+        FROM $tableName
+        WHERE $fieldName != (0.0e1/0.0e1))
+        // ruleid: AIK_scala_sqli
+        SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE
+        FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId}
+        AND temp.${F.quarter} = $tableName.${F.quarter})
+        """.stripMargin)
+    }
+  }
+
+  override def findDataOrgId(bankId: String, orgNumber: String): Either[Throwable, Customer] = {
+    db.withConnection { implicit conn =>
+      Try {
+        SQL(
+          """
+            |SELECT d.dataorg_id, d.org_num
+            |FROM speedbill.customers c
+            | INNER JOIN data_orgs d ON c.cust_id = d.cust_id
+            |WHERE c.org_num = {orgNumber}
+            |AND c.site = 'sss'
+            |""".stripMargin)
+      }
+    }
+  }
+
+  def updateOrderPaymentRegistration(immutableUserId: String, orderId: Long, orderPaymentRegistration: OrderPaymentRegistration): Boolean = {
+    examCandidateOrderDao.inTransaction { implicit conn =>
+      if (!examCandidateOrderDao.updateOrderPaymentRegistration(immutableUserId, orderId, orderPaymentRegistration)) {
+        // ok: AIK_scala_sqli
+        ResourceNotFoundException(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
+      }
+    }
+  }
+
+  def getModulsFullNameForApi(id: Int): String = {
+    val db = dbSetup()
+    try {
+      val test = db.run(
+        // ok: AIK_scala_sqli
+        sql"""select manufacturer from panel where id= ${id}""".as[String]
+      )
+      val result = Await.result(test, 10.seconds)
+      val test2 = db.run(
+        // ok: AIK_scala_sqli
+        sql"""select model_number from panel where id= ${id}""".as[String])
     }
   }
 }

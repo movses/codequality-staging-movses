@@ -26,6 +26,9 @@ rules:
     - patterns:
         - pattern-either:
             - patterns:
+                - pattern: SQL("...{...}...")
+                - pattern-not: SQL(...).on(...)
+            - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
                     "$SQL" + $EXPR
@@ -74,8 +77,8 @@ rules:
                     - pattern: s"..."
                     - pattern: f"..."
                     - pattern: sql"..."
-                - pattern-regex: >
-                    .*\b(?i)((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\b.*
+                - pattern-regex: |
+                    .*\b((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\b.*
             - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
@@ -256,4 +259,4 @@ rules:
             - pattern: $LOG(...,sql"...",...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log|print|debug).*$
+              regex: ^.*(?i)(log|print|debug|exception).*$
