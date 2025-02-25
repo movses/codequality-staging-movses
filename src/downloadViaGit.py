@@ -4,7 +4,7 @@ import time
 import zipfile
 import io
 import urllib.parse
-from scm import is_blacklisted_file
+from fileBlacklists import is_blacklisted_file
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
