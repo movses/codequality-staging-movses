@@ -97,5 +97,8 @@ def is_blacklisted_file(file_path):
     for black_list in CONTAINS_BLACK_LIST:
         if black_list in file_path:
             return True
+        # also check file_path with starting slash (e.g. tests/ -> /tests/)
+        if black_list in f"/{file_path}":
+            return True
 
     return False
