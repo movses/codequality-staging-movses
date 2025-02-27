@@ -220,6 +220,7 @@ rules:
         - pattern: "$VAR: Long"
         - pattern: "$VAR: Double"
         - pattern: "$VAR: Float"
+        - pattern: "$VAR: DateTime"
         - pattern: $VAR.toIntOption
         - pattern: $VAR.toLongOption
         - pattern: $VAR.toDoubleOption
@@ -239,6 +240,11 @@ rules:
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log|print|debug|exception).*$
+        - patterns:
+          - pattern: new $EXCEPTION(<...$VAR...>)
+          - metavariable-regex:
+              metavariable: $EXCEPTION
+              regex: ^.*(?i)(exception).*$
     - patterns:
       - pattern-either:
         - patterns:
