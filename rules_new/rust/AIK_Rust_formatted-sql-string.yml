@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_rust_formatted-sql-string
+  - id: AIK_Rust_formatted-sql-string
     message: Detected SQL statement that is tainted by user input. This could
       lead to SQL injection if variables in the SQL statement are not properly
       sanitized. Use parameterized SQL queries or properly sanitize user input
