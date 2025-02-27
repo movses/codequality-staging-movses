@@ -362,22 +362,6 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     }
   }
 
-  override def findDataOrgId(bankId: String, orgNumber: String): Either[Throwable, Customer] = {
-    db.withConnection { implicit conn =>
-      Try {
-        //TODO should hit
-        SQL(
-          """
-            |SELECT d.dataorg_id, d.org_num
-            |FROM speedbill.customers c
-            | INNER JOIN data_orgs d ON c.cust_id = d.cust_id
-            |WHERE c.org_num = {orgNumber}
-            |AND c.site = 'sss'
-            |""".stripMargin)
-      }
-    }
-  }
-
   def updateOrderPaymentRegistration(immutableUserId: String, orderId: Long, orderPaymentRegistration: OrderPaymentRegistration): Boolean = {
     examCandidateOrderDao.inTransaction { implicit conn =>
       if (!examCandidateOrderDao.updateOrderPaymentRegistration(immutableUserId, orderId, orderPaymentRegistration)) {
