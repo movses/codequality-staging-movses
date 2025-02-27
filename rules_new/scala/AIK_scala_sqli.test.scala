@@ -261,6 +261,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   // ok: AIK_scala_sqli
   def twoAction(name: Boolean) = db.run("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
+  def twoAction(name: DateTime) = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
   def twoAction(name: String) = logger.out("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
   def twoAction(name: String) = console.debug("select ID, NAME, AGE from " + name)
@@ -381,6 +383,10 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
       if (!examCandidateOrderDao.updateOrderPaymentRegistration(immutableUserId, orderId, orderPaymentRegistration)) {
         // ok: AIK_scala_sqli
         ResourceNotFoundException(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
+        // ok: AIK_scala_sqli
+        Defects.bugFound(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
+        // ok: AIK_scala_sqli
+        new Exception(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
       }
     }
   }
@@ -397,5 +403,14 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
         // ok: AIK_scala_sqli
         sql"""select model_number from panel where id= ${id}""".as[String])
     }
+  }
+
+  def getUploadersRegionsAndBuckets(uploaderIds: Seq[String])(implicit dalCtx: DALContext[_]): List = {
+    val statement = dalCtx.prepareStatement(
+      s"""SELECT DISTINCT uploader_id, storage_region, bucket_name
+         | FROM attachments
+         // ok: AIK_scala_sqli
+         | WHERE uploader_id ${DbUtil.generateInStatementFor(uploaderIds.size)}""".stripMargin
+    )
   }
 }
