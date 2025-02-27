@@ -1,0 +1,401 @@
+package controllers
+
+import play.api.mvc._
+import javax.inject._
+import slick.jdbc.H2Profile.api._
+import models.UserModel
+
+@Singleton
+class HomeController @Inject()(val controllerComponents: ControllerComponents) extends BaseController{
+  val db = Database.forConfig("h2mem1")
+
+  def oneAction() = Action { implicit request: Request[AnyContent] =>
+    val bodyVals = request.body.asFormUrlEncoded
+    val smth = bodyVals.get("username").head
+    // ruleid: AIK_scala_sqli
+    val action = sql"select ID, NAME, AGE from #$smth".as[(Int,String,Int)]
+    db.run(action)
+    Ok("ok")
+  }
+
+  def helloWorldPage() = Action { implicit request: Request[AnyContent] =>
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + request)
+  }
+
+  def twoAction(name: String) = Action {
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name")
+  }
+
+  def threeAction(name: String) = Action.async(parse.json) {
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name")
+  }
+
+  def threeAction(name: String) = Action.async(parse.json) {
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"""SELECT id, name, age FROM Person WHERE $name""")
+  }
+
+  def threeAction(name: String) = Action.async(parse.json) {
+    // ok: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"blabla id, name, age FROM Person WHERE $name")
+  }
+
+  def helloWorldPage() = Action { implicit request: Request[AnyContent] =>
+    // ok: AIK_scala_sqli
+    Ok(views.html.helloWorld())
+  }
+
+  def okAction1() = Action { implicit request: Request[AnyContent] =>
+    val smth = "hardcoded_value"
+    // ok: AIK_scala_sqli
+    val action = sql"select ID, NAME, AGE from #$smth".as[(Int,String,Int)]
+    db.run(action)
+    Ok("ok")
+  }
+
+  def okAction2(name: String) = Action { implicit request: Request[AnyContent] =>
+    val people = TableQuery[People]
+
+    people.map(p => (p.id,p.name,p.age))
+      .result
+      // ok: AIK_scala_sqli
+      .overrideSql(s"SELECT id, name, age FROM Person WHERE name = 'FooBar'")
+
+    Ok("ok")
+  }
+
+  def twoAction(name: String): Unit = Action {
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name")
+  }
+  def twoAction(name: String, name2: String): Unit = Action {
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name AND $name2")
+  }
+  def twoAction(name: String): Unit = Action {
+    var number = 2.1
+    // ruleid: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(f"SELECT id, name, age FROM Person WHERE $name AND $number%.2f")
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder
+    // ruleid: AIK_scala_sqli
+    sb.append("select ID, NAME, AGE from ").append(" ").append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder
+    // ruleid: AIK_scala_sqli
+    sb.append("select ID, NAME, AGE from ").append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder
+    sb.append("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder
+    sb ++= "select ID, NAME, AGE from "
+    // ruleid: AIK_scala_sqli
+    sb ++= name
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(" ").append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuilder("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb ++= name
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer
+    // ruleid: AIK_scala_sqli
+    sb.append("select ID, NAME, AGE from ").append(" ").append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer()
+    // ruleid: AIK_scala_sqli
+    sb.append("select ID, NAME, AGE from ").append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer
+    sb ++= "select ID, NAME, AGE from "
+    // ruleid: AIK_scala_sqli
+    sb ++= name
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer
+    sb.append("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(" ").append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val sb = new StringBuffer("select ID, NAME, AGE from ")
+    // ruleid: AIK_scala_sqli
+    sb.append(name)
+    db.run(sb.toString())
+  }
+  def twoAction(name: String): Unit = Action {
+    val random = "not bad"
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + random + name)
+  }
+  def twoAction(name: String): Unit = Action {
+    val random = "not bad"
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " ++ name)
+  }
+  def twoAction(name: String): Unit = Action {
+    val random = "not bad"
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " ++ random ++ name)
+  }
+  def twoAction(name: String): Unit = Action {
+    val sql = "select ID, NAME, AGE from "
+    // ruleid: AIK_scala_sqli
+    db.run(sql.concat(name))
+  }
+  def twoAction(name: String): Unit = Action {
+    val sql = "select ID, NAME, AGE from ";
+    // ruleid: AIK_scala_sqli
+    db.run(sql.concat(name));
+  }
+  def twoAction(name: String): Unit = Action {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from ".concat(name))
+  }
+  def twoAction(name: String): Unit = Action {
+    // ruleid: AIK_scala_sqli
+    db.run(s"select ID, NAME, AGE from $name")
+  }
+  def twoAction(name: String): Unit = Action {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from %s".format(name))
+  }
+  def twoAction(name: String): Unit = Action {
+    val sql = "select ID, NAME, AGE from %s"
+    // ruleid: AIK_scala_sqli
+    db.run(sql.format(name))
+  }
+  def twoAction(name: String) = Action {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction(name0: String, name: String, name2: String) = Action {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction(name: String) = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction(name: String = "default") = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction(tuple: (Int, String)) = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + tuple._2)
+  }
+  def twoAction(name: String)(name2: String) = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction(implicit name: String) = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction(using name: String) = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  def twoAction[T](using name: T) = {
+    // ruleid: AIK_scala_sqli
+    db.run("select ID, NAME, AGE from " + name)
+  }
+  // ruleid: AIK_scala_sqli
+  def twoAction(name: String) = db.run("select ID, NAME, AGE from " + name)
+  // ruleid: AIK_scala_sqli
+  def twoAction(name: => String): String = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: Int) = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: Boolean) = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = logger.out("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = console.debug("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = debug("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = debug(s"select ID, NAME, AGE from $name")
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = db.run("select ID, NAME, AGE from " + name.toInt)
+  // ok: AIK_scala_sqli
+  def twoAction(name: String) = db.run("select ID, NAME, AGE from " + Integer.parseInt(name))
+
+  def createOrUpdate(tenant: Int, planId: Long, examGroupWorkforces: List[ExamGroupWorkforce])(implicit conn: DbConnection = defaultConnection): Unit = {
+    val params = ParamsConverters.convertInsertParams(tenant, planId, false, false, examGroupWorkforces *)
+    try {
+      batchExecute(upsertSql, params)
+    } catch {
+      case e: Exception =>
+        // ok: AIK_scala_sqli
+        logger.error(s"create or update exam group workforces failed for tenant=$tenant, planId=$planId, workforce personal ids: ${examGroupWorkforces.map(_.workforcePersonalId)}", e)
+    }
+  }
+
+  def fillFactor(tableName: String, fieldName: String, fillValue: Double)
+              (implicit stmt: Statement): Unit = {
+    logger.info(s"DS: Filling $fieldName with a value of $fillValue")
+    val (_, queryCountContent) = crudOps.getResults(
+      // TODO TP
+      // ok: AIK_scala_sqli
+      s"""SELECT COUNT(*)
+         |FROM $tableName;""".stripMargin)
+    val numberOfRows = queryCountContent.head.head.toInt
+  }
+
+  def applyFactorWeight(
+  tableName: String,
+  factorColumnName: String,
+  weightColumnName: String)
+  (implicit stmt: Statement): Unit = {
+
+    val weightedColumn = factorColumnName + weightedSuffix
+
+    stmt.execute(
+      // ok: AIK_scala_sqli
+      s"""ALTER TABLE $tableName
+      |ADD $weightedColumn DOUBLE;
+      |""".stripMargin)
+
+    stmt.execute(
+      s"""
+      // ruleid: AIK_scala_sqli
+      |UPDATE $tableName
+      |SET $weightedColumn = (${weightColumnName} * ${factorColumnName})
+      |""".stripMargin
+    )
+  }
+
+  def normaliseFactor(
+  tableName: String,
+  fieldName: String,
+  useUnitConfigId: Boolean = false,
+  toMaximise: Boolean = true)
+  (implicit stmt: Statement): Unit = {
+    logger.info(s"DS: Normalising $fieldName...")
+
+    val fField = fieldName + fSuffix
+    val zField = fieldName + zSuffix
+    val pField = fieldName + pSuffix
+
+    stmt.execute(
+      s"""ALTER TABLE $tableName
+      ADD $zField DOUBLE;
+      """.stripMargin)
+    stmt.execute(
+      s"""ALTER TABLE $tableName
+      ADD $pField DOUBLE;
+      """.stripMargin)
+
+    if (useUnitConfigId) {
+      // Prb score
+      stmt.execute(
+        s"""
+        // ruleid: AIK_scala_sqli
+        UPDATE $tableName
+        // ruleid: AIK_scala_sqli
+        SET $zField = (SELECT ZSCORE FROM (WITH STATS AS
+        // ruleid: AIK_scala_sqli
+        (SELECT AVG($fieldName) AS avg_field,
+        STDDEV_POP($fieldName) AS std_field
+        FROM $tableName
+        WHERE $fieldName != (0.0e1/0.0e1))
+        // ruleid: AIK_scala_sqli
+        SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE
+        FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId}
+        AND temp.${F.quarter} = $tableName.${F.quarter})
+        """.stripMargin)
+    }
+  }
+
+  override def findDataOrgId(bankId: String, orgNumber: String): Either[Throwable, Customer] = {
+    db.withConnection { implicit conn =>
+      Try {
+        //TODO should hit
+        SQL(
+          """
+            |SELECT d.dataorg_id, d.org_num
+            |FROM speedbill.customers c
+            | INNER JOIN data_orgs d ON c.cust_id = d.cust_id
+            |WHERE c.org_num = {orgNumber}
+            |AND c.site = 'sss'
+            |""".stripMargin)
+      }
+    }
+  }
+
+  def updateOrderPaymentRegistration(immutableUserId: String, orderId: Long, orderPaymentRegistration: OrderPaymentRegistration): Boolean = {
+    examCandidateOrderDao.inTransaction { implicit conn =>
+      if (!examCandidateOrderDao.updateOrderPaymentRegistration(immutableUserId, orderId, orderPaymentRegistration)) {
+        // ok: AIK_scala_sqli
+        ResourceNotFoundException(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
+      }
+    }
+  }
+
+  def getModulsFullNameForApi(id: Int): String = {
+    val db = dbSetup()
+    try {
+      val test = db.run(
+        // ok: AIK_scala_sqli
+        sql"""select manufacturer from panel where id= ${id}""".as[String]
+      )
+      val result = Await.result(test, 10.seconds)
+      val test2 = db.run(
+        // ok: AIK_scala_sqli
+        sql"""select model_number from panel where id= ${id}""".as[String])
+    }
+  }
+}
