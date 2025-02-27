@@ -404,4 +404,13 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
         sql"""select model_number from panel where id= ${id}""".as[String])
     }
   }
+
+  def getUploadersRegionsAndBuckets(uploaderIds: Seq[String])(implicit dalCtx: DALContext[_]): List = {
+    val statement = dalCtx.prepareStatement(
+      s"""SELECT DISTINCT uploader_id, storage_region, bucket_name
+         | FROM attachments
+         // ok: AIK_scala_sqli
+         | WHERE uploader_id ${DbUtil.generateInStatementFor(uploaderIds.size)}""".stripMargin
+    )
+  }
 }
