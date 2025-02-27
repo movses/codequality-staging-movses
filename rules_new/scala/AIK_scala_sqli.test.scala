@@ -413,4 +413,9 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
          | WHERE uploader_id ${DbUtil.generateInStatementFor(uploaderIds.size)}""".stripMargin
     )
   }
+
+  def getUsersCallableOnStream(userIds: Seq[UserId])(implicit dalCtx: DALContext[_]): Map[UserId, Boolean] = {
+    // ok: AIK_scala_sqli
+    val statement = dalCtx.prepareStatement(s"SELECT id, callable_on_stream FROM users WHERE id ${DbUtil.generateInStatementFor(userIds.length)}")
+  }
 }
