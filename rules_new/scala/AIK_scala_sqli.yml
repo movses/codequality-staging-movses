@@ -239,7 +239,7 @@ rules:
           - pattern: $LOG(<...$VAR...>)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(?i)(log|print|debug|exception).*$
+              regex: ^.*(?i)(log|print|debug|exception|bugFound).*$
         - patterns:
           - pattern: new $EXCEPTION(<...$VAR...>)
           - metavariable-regex:

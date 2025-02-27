@@ -384,6 +384,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
         // ok: AIK_scala_sqli
         ResourceNotFoundException(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
         // ok: AIK_scala_sqli
+        Defects.bugFound(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
+        // ok: AIK_scala_sqli
         new Exception(s"Could not update Exam Candidate with immutable user id $immutableUserId or order with $orderId or right status")
       }
     }
