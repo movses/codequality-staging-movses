@@ -217,6 +217,7 @@ rules:
         - pattern: $VAR.toDouble
         - pattern: $VAR.toFloat
         - pattern: $VAR.size
+        - pattern: $VAR.length
         - pattern: "$VAR: Int"
         - pattern: "$VAR: Long"
         - pattern: "$VAR: Double"
