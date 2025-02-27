@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_Rust_formatted-sql-string
+  - id: AIK_rust_formatted-sql-string
     message: Detected SQL statement that is tainted by user input. This could
       lead to SQL injection if variables in the SQL statement are not properly
       sanitized. Use parameterized SQL queries or properly sanitize user input
@@ -21,6 +21,8 @@ rules:
                 fn $FUNC(..., $SOURCE: i32, ...){...}
             - pattern-not: |
                 fn $FUNC(..., $SOURCE: i64, ...){...}
+        - pattern: |
+            fn $FUNC(..., &mut self, ...){...}           
     pattern-sinks:
       - patterns:
         - pattern-either:
@@ -87,34 +89,40 @@ rules:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
-                - pattern: |
+                - pattern-inside: |
                     let mut $X = String::from("$SQL");
                     ...
-                    $X.push_str($EXPR)
+                - pattern: $X.push_str($EXPR)
+                - pattern-not: $X.push_str("...")
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
-                - pattern: |
+                - pattern-inside: |
                     $X.push_str("$SQL");
                     ...
-                    $X.push_str($EXPR)
+                - pattern: $X.push_str($EXPR)
+                - pattern-not: $X.push_str("...")
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
-                - pattern: |
+                - pattern-inside: |
                     $X.insert_str(..., "$SQL", ...);
                     ...
-                    $X.push_str($EXPR)
+                - pattern: $X.push_str($EXPR)
+                - pattern-not: $X.push_str("...")
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
-        - focus-metavariable: $EXPR
+        - pattern: $EXPR
     pattern-sanitizers:
       - patterns:
-        - focus-metavariable: $VAR
         - pattern-either:
+          - pattern: $X.parse::<$INT>
+          - pattern: $X. ... .parse()
+          - pattern: |
+                "...".parse()
           - patterns:
               - pattern: $LOG::$METHOD!(...)
               - metavariable-regex:
