@@ -28,14 +28,87 @@ async fn test_1(
 }
 
 fn add_repo_statement_int(repo: i32){
-    // shouldn't be flagged if type metavar works
-    // ruleid: AIK_Rust_formatted-sql-string
+    // ok: AIK_Rust_formatted-sql-string
     let query = "SELECT * FROM testing.users WHERE username = ".to_string() + &repo.to_string()
 }
 
 fn add_format_int(repo: i64) -> String {
-    // shouldn't be flagged if type metavar works
-    // ruleid: AIK_Rust_formatted-sql-string
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: i8) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: i16) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: i128) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: isize) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_repo_statement_int(repo: u32){
+    // ok: AIK_Rust_formatted-sql-string
+    let query = "SELECT * FROM testing.users WHERE username = ".to_string() + &repo.to_string()
+}
+
+fn add_format_int(repo: u64) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: u8) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: u16) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: u128) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: usize) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_repo_statement_int(repo: f32){
+    // ok: AIK_Rust_formatted-sql-string
+    let query = "SELECT * FROM testing.users WHERE username = ".to_string() + &repo.to_string()
+}
+
+fn add_format_int(repo: f64) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: bool) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: chrono::Date<chrono::Local>) -> String {
+    // ok: AIK_Rust_formatted-sql-string
+    format!("SELECT * FROM testing.users WHERE username = {}", repo)
+}
+
+fn add_format_int(repo: time::Date) -> String {
+    // ok: AIK_Rust_formatted-sql-string
     format!("SELECT * FROM testing.users WHERE username = {}", repo)
 }
 

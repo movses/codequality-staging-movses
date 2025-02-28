@@ -16,11 +16,10 @@ rules:
         - patterns:
             - focus-metavariable: $SOURCE
             - pattern: |
-                fn $FUNC(..., $SOURCE, ...){...}
-            - pattern-not: |
-                fn $FUNC(..., $SOURCE: i32, ...){...}
-            - pattern-not: |
-                fn $FUNC(..., $SOURCE: i64, ...){...}
+                fn $FUNC(..., $SOURCE: $TYPE, ...){...}
+            - metavariable-regex:
+                metavariable: $TYPE
+                regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
     pattern-sinks:
       - patterns:
         - pattern-either:
@@ -113,7 +112,6 @@ rules:
         - focus-metavariable: $EXPR
     pattern-sanitizers:
       - patterns:
-        - focus-metavariable: $VAR
         - pattern-either:
           - patterns:
               - pattern: $LOG::$METHOD!(...)
