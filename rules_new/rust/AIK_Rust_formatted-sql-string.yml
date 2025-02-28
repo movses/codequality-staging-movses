@@ -20,6 +20,8 @@ rules:
             - metavariable-regex:
                 metavariable: $TYPE
                 regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
+        - pattern: |
+            fn $FUNC(..., &mut self, ...){...}
     pattern-sinks:
       - patterns:
         - pattern-either:
@@ -86,33 +88,40 @@ rules:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
-                - pattern: |
+                - pattern-inside: |
                     let mut $X = String::from("$SQL");
                     ...
-                    $X.push_str($EXPR)
+                - pattern: $X.push_str($EXPR)
+                - pattern-not: $X.push_str("...")
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
-                - pattern: |
+                - pattern-inside: |
                     $X.push_str("$SQL");
                     ...
-                    $X.push_str($EXPR)
+                - pattern: $X.push_str($EXPR)
+                - pattern-not: $X.push_str("...")
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
-                - pattern: |
+                - pattern-inside: |
                     $X.insert_str(..., "$SQL", ...);
                     ...
-                    $X.push_str($EXPR)
+                - pattern: $X.push_str($EXPR)
+                - pattern-not: $X.push_str("...")
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
-        - focus-metavariable: $EXPR
+        - pattern: $EXPR
     pattern-sanitizers:
       - patterns:
         - pattern-either:
+          - pattern: $X.parse::<$INT>
+          - pattern: $X. ... .parse()
+          - pattern: |
+                "...".parse()
           - patterns:
               - pattern: $LOG::$METHOD!(...)
               - metavariable-regex:
