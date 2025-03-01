@@ -1,6 +1,6 @@
 FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
 
-RUN yum install -y tar gzip gcc which
+RUN yum install -y tar gzip git gcc which
 
 # helm
 RUN yum install -y openssl
