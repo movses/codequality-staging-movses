@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/python:3.11.2024.10.04.18
+FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
 
 # golang 
 RUN yum install -y tar gzip git gcc which
