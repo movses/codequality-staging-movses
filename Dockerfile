@@ -1,5 +1,7 @@
 FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
 
+RUN yum install -y tar gzip gcc which
+
 # helm
 RUN yum install -y openssl
 RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
