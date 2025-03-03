@@ -26,6 +26,7 @@ EXTENSIONS_BLACK_LIST = [
     "eot",
     "csv",
     "snap",
+    "json",
 ]
 CONTAINS_BLACK_LIST = [
     ".min.js",
