@@ -15,6 +15,7 @@ EXTENSIONS_BLACK_LIST = [
     "svg",
     "css",
     "md",
+    "bru",
     "png",
     "scss",
     "sh",
