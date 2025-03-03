@@ -15,6 +15,7 @@ EXTENSIONS_BLACK_LIST = [
     "svg",
     "css",
     "md",
+    "bru",
     "png",
     "scss",
     "sh",
@@ -63,6 +64,7 @@ CONTAINS_BLACK_LIST = [
     "gulpfile.mjs", """ local compilation tasks """
     ".test.php",
     "_test.php",
+    "/test/",
     "/tests/",
     "/Tests/",
     "__test__",
@@ -77,6 +79,7 @@ CONTAINS_BLACK_LIST = [
     ".UnitTesting/",
     ".UnitTest/",
     "Third Party/",
+    "/migrations/",
     "database_migrations/",
     "scripts/migration/",
     "Migrations.Python/",
