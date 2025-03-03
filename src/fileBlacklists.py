@@ -7,6 +7,7 @@ EXTENSIONS_BLACK_LIST = [
     "zip",
     "eslintrc",
     "gitkeep",
+    "gitignore",
     "xls",
     "xlsx",
     "feature",
@@ -64,6 +65,7 @@ CONTAINS_BLACK_LIST = [
     "gulpfile.mjs", """ local compilation tasks """
     ".test.php",
     "_test.php",
+    "/mock/",
     "/test/",
     "/tests/",
     "/Tests/",
