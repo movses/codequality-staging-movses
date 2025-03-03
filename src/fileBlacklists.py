@@ -7,6 +7,7 @@ EXTENSIONS_BLACK_LIST = [
     "zip",
     "eslintrc",
     "gitkeep",
+    "gitignore",
     "xls",
     "xlsx",
     "feature",
