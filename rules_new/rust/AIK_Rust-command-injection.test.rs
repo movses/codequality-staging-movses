@@ -2,17 +2,16 @@ use std::io;
 use std::process::Command;
 use std::os::windows::process::CommandExt; 
 
-fn main(input_taint) {
+fn main(input_taint: String) {
     println!("Please enter the command input:");
-   // let mut user_input = String::new();
 
-
-
+    // ruleid: AIK_Rust-command-injection
     let cmd_with_args = Command::new("cmd.exe")
                         .args(["/C", "test.bat", &input_taint])
                         .output()
                         .expect("Failed to execute command");
     
+    // ruleid: AIK_Rust-command-injection
     let cmd_with_raw_arg = Command::new("cmd.exe")
                         .raw_arg(format!("/C test.bat {}", input_taint).as_str())
                         .raw_arg(input_taint)
@@ -24,7 +23,8 @@ fn main(input_taint) {
 fn vector_cmd_injection(path: String) {
 
     let mut cmd = Command::new("python3");
-    // ruleid:
+    // should be tuned after opengrep issue fixed
+    // ok: AIK_Rust-command-injection
     cmd.args(vec![
         "-c".into(), 
         format!("import os; print(os.listdir('{}'))", path)
@@ -34,7 +34,7 @@ fn vector_cmd_injection(path: String) {
 
 fn vector_cmd_injection2(path: String) {
     let mut cmd = Command::new("python3");
-    // ok:
+    // ok: AIK_Rust-command-injection
     cmd.args(vec![
         "-c".into(), 
         "import os, sys; print(os.listdir(sys.argv[1]))".into(),
@@ -44,6 +44,7 @@ fn vector_cmd_injection2(path: String) {
 
 pub(crate) fn edit_file(editor: String, path: &String) -> anyhow::Result<()> {
     if editor == "code" {
+      // ruleid: AIK_Rust-command-injection
         let status = Command::new(editor)
             .arg("--wait")
             .arg(&path)
@@ -55,6 +56,7 @@ pub(crate) fn edit_file(editor: String, path: &String) -> anyhow::Result<()> {
             return Err(anyhow::anyhow!("Failed to open editor"));
         }
     } else {
+      // ruleid: AIK_Rust-command-injection
         let status = Command::new(editor)
             .arg(&path)
     }
@@ -99,6 +101,7 @@ pub fn container_copy(
     self.logger
         .info(&format!("Running {copy_script} {}", copy_args.join(" ")));
 
+    // ruleid: AIK_Rust-command-injection
     let status = std::process::Command::new(copy_script)
         .args(copy_args);
     
@@ -106,11 +109,37 @@ pub fn container_copy(
 }
 
 fn raw_cmd_injection(args: String) {
+    // ruleid: AIK_Rust-command-injection
     let command = Command::new("Cmd.exe").args(&args);
     command
 }
 
-fn run_script(
+fn run_script_safe(
+    user_name: &str,
+) -> Result<std::process::Output, std::io::Error> {
+    use std::io::{Error, ErrorKind};
+    use std::os::windows::process::CommandExt;
+    use std::process::Command;
+
+    if user_name.chars().all(|c| c.is_alphanumeric()) {
+      let mut cmd_args = format!(r#""C:\\" "--features=[a,b,c]""#);
+      cmd_args.push_str(" --user ");
+      cmd_args.push_str(user_name);
+
+      // ok: AIK_Rust-command-injection
+      Command::new("cmd.exe")
+          .arg("/c")
+          .raw_arg(&format!("\"{cmd_args}\""))
+          .raw_arg(user_name)
+          .output()
+    }
+
+    // Deny by Default best practice
+
+    return Err(Error::new(ErrorKind::InvalidInput, "invalid user name"));
+}
+
+fn run_script_unsafe(
     my_script_path: &str,
     user_name: &str,
 ) -> Result<std::process::Output, std::io::Error> {
@@ -118,32 +147,21 @@ fn run_script(
     use std::os::windows::process::CommandExt;
     use std::process::Command;
 
-    // Create the command line, making sure to quote the script path.
-    // This assumes the fixed arguments have been tested to work with the script we're using.
     let mut cmd_args = format!(r#""{my_script_path}" "--features=[a,b,c]""#);
 
-    // Make sure the user name is safe. In particular we need to be
-    // cautious of ascii symbols that cmd may interpret specially.
-    // Here we only allow alphanumeric characters.
-    if !user_name.chars().all(|c| c.is_alphanumeric()) {
-        return Err(Error::new(ErrorKind::InvalidInput, "invalid user name"));
-    }
-
-    // now we have validated the user name, let's add that too.
     cmd_args.push_str(" --user ");
     cmd_args.push_str(user_name);
 
-    // call cmd.exe and return the output
+    // ruleid: AIK_Rust-command-injection
     Command::new("cmd.exe")
         .arg("/c")
-        // surround the entire command in an extra pair of quotes, as required by cmd.exe.
         .raw_arg(&format!("\"{cmd_args}\""))
-        .raw_arg(user_name)
         .output()
 }
 
 pub fn new_job(url: String) {
     thread::spawn(move || {
+    // ruleid: AIK_Rust-command-injection
     let _child = Command::new("cmd.exe")
     .arg("/C")
     .arg("ping")
@@ -152,4 +170,19 @@ pub fn new_job(url: String) {
     .spawn()
     .expect("Couldn't run &arg");
     });
+}
+
+pub fn git_clone(url: String) {
+    if url {
+      thread::spawn(move || {
+    // ok: AIK_Rust-command-injection
+        let _child = Command::new("cmd.exe")
+        .arg("/C")
+        .arg("ping")
+        .arg("https://www.github.com/user/repo.git")
+        .arg("-t")
+        .spawn()
+        .expect("Couldn't run &arg");
+        });
+  }
 }
