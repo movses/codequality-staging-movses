@@ -55,20 +55,20 @@ rules:
             sprintf("$SQLSTR", ..., $EXPR, ...)
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
             "...$EXPR..."
         - metavariable-regex:
             metavariable: $EXPR
-            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
       - patterns:
         - pattern: |
             "$SQLSTR". $EXPR
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
@@ -77,7 +77,7 @@ rules:
             $VAR .= $EXPR;
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
@@ -86,5 +86,5 @@ rules:
             $VAR = $VAR . $EXPR;
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: ^(?!.*(\?|:))\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
         - focus-metavariable: $EXPR

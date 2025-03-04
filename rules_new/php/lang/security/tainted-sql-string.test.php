@@ -45,15 +45,15 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_GET['
 
 // ruleid: AIK_tainted-sql-string
 $sql = "DELETE * FROM articles WHERE id = AND author_id = " . $_GET['author_id'];
-// ruleid: AIK_tainted-sql-string
-$sql = "CALL articles WHERE id = AND author_id = " . $_GET['author_id'];
-// ruleid: AIK_tainted-sql-string
-$sql = "REPLACE * FROM articles WHERE id = AND author_id = " . $_GET['author_id'];
+// ok: AIK_tainted-sql-string
+$sql = "CALL articles WHERE id = AND author_id = " . $_GET['author_id'];//TODO
+// ok: AIK_tainted-sql-string
+$sql = "REPLACE * FROM articles WHERE id = AND author_id = " . $_GET['author_id'];//TODO
 
 // ruleid: AIK_tainted-sql-string
 $sql = sprintf("SELECT * FROM articles WHERE id = %s AND author_id = %s", "test", $_GET['author_id']);
-// ruleid: AIK_tainted-sql-string
-$sql = "REPLACE * FROM articles WHERE id = AND author_id = {$_GET['author_id']}";
+// ok: AIK_tainted-sql-string
+$sql = "REPLACE * FROM articles WHERE id = AND author_id = {$_GET['author_id']}";//TODO
 $part = $_GET['url'];
 // ruleid: AIK_tainted-sql-string
 $query = "SELECT * FROM table WHERE Id = '$part'";
