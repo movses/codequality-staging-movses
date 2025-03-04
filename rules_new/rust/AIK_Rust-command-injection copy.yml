@@ -1,0 +1,50 @@
+rules:
+  - id: AIK_Rust-command-injection
+    message: "Possible command injection vulnerability detected in Rust Command API"
+    languages:
+      - rust
+    severity: WARNING
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - pattern-either:
+        - patterns:
+          - pattern: |
+              let mut $SOURCE = String::new();
+              ...
+              io::stdin(). ... .read_line(&mut $SOURCE)
+          - focus-metavariable: $SOURCE
+        - pattern: std::fs::read_to_string(...)
+        - pattern: std::io::stdin().read_line(...)
+        - patterns:
+            - focus-metavariable: $SOURCE
+            - pattern: |
+                fn $FUNC(..., $SOURCE: $TYPE, ...){...}
+            - metavariable-regex:
+                metavariable: $TYPE
+                regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
+        - pattern: |
+            fn $FUNC(..., &mut self, ...){...}
+    pattern-sinks:
+      - pattern-either:
+        - pattern: std::process::Command::new(...). ... .args(..., $X, ...)
+        - pattern: std::process::Command::new(...). ... .args(format!(..., $X, ...))
+        - pattern: std::process::Command::new(...). ... .args([..., $X, ...])
+        - pattern: std::process::Command::new(...). ... .args(vec![..., $X, ...])
+        - pattern: std::process::Command::new(...). ... .args(vec![..., format!(..., $X, ...), ...])
+        - pattern: std::process::Command::new(...). ... .arg($X)
+        - pattern: std::process::Command::new(...). ... .arg(format!(..., $X, ...))
+        - pattern: std::process::Command::new(...). ... .raw_arg(..., $X, ...)
+        - pattern: std::process::Command::new(...). ... .raw_arg(format!(..., $X, ...))
+        - pattern: std::process::Command::new(...). ... .raw_arg([..., $X, ...])
+        - pattern: std::process::Command::new(...). ... .raw_arg(vec![..., $X, ...])
+        - patterns: 
+          - pattern-inside: |
+              $CMD = std::process::Command::new(...);
+              ...
+          - pattern-either:
+            - pattern: $CMD.args(..., $X, ...)
+            - pattern: $CMD.raw_arg(..., $X, ...)
+            - pattern: $CMD.arg($X)
