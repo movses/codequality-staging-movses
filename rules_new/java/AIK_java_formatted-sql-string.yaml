@@ -1,0 +1,227 @@
+rules:
+  - id: AIK_java_formatted-sql-string
+    message: Detected SQL statement that is tainted by user input. This could
+      lead to SQL injection if variables in the SQL statement are not properly
+      sanitized. Use parameterized SQL queries or properly sanitize user input
+      instead.
+    languages:
+      - java
+    severity: WARNING
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - pattern-either:
+        - patterns:
+            - focus-metavariable: $SOURCE
+            - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
+            - pattern-not: $FUNC(..., Date $SOURCE, ...) { ... }
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+            - patterns:
+                - pattern: |
+                    "$SQL" + $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    "$SQL" + ... + $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = "$SQL";
+                    ...
+                    $STR.concat(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = "$SQL" + ...;
+                    ...
+                    $STR.concat(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = new String("$SQL");
+                    ...
+                    $STR.concat(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = new String("$SQL" + ...);
+                    ...
+                    $STR.concat(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = "$SQL";
+                    ...
+                    $STR += <...$EXPR...>;
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = "$SQL" + ...;
+                    ...
+                    $STR += <...$EXPR...>;
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = new String("$SQL");
+                    ...
+                    $STR += <...$EXPR...>;
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = new String("$SQL" + ...);
+                    ...
+                    $STR += <...$EXPR...>;
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    StringBuilder $STR = new StringBuilder();
+                    ...
+                    $STR.append("$SQL");
+                    ...
+                    $STR.append(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    StringBuilder $STR = new StringBuilder("$SQL");
+                    ...
+                    $STR.append(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    StringBuilder $STR = new StringBuilder("$SQL" + ...);
+                    ...
+                    $STR.append(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    StringBuffer $STR = new StringBuffer();
+                    ...
+                    $STR.append("$SQL");
+                    ...
+                    $STR.append(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    StringBuffer $STR = new StringBuffer("$SQL");
+                    ...
+                    $STR.append(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    StringBuffer $STR = new StringBuffer("$SQL" + ...);
+                    ...
+                    $STR.append(<...$EXPR...>);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String.format("$SQL", ..., $EXPR, ...);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = "$SQL";
+                    ...
+                    String.format($STR, ..., $EXPR, ...);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = "$SQL" + ...;
+                    ...
+                    String.format($STR, ..., $EXPR, ...);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = new String("$SQL");
+                    ...
+                    String.format($STR, ..., $EXPR, ...);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String $STR = new String("$SQL" + ...);
+                    ...
+                    String.format($STR, ..., $EXPR, ...);
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - focus-metavariable: $EXPR
+    pattern-sanitizers:
+      - patterns:
+        - focus-metavariable: $VAR
+        - pattern-either:
+          - pattern: (int) $VAR
+          - pattern: (long) $VAR
+          - pattern: (float) $VAR
+          - pattern: (double) $VAR
+          - pattern: (boolean) $VAR
+          - pattern: Integer $X = $VAR;
+          - pattern: Long $X = $VAR;
+          - pattern: Float $X = $VAR;
+          - pattern: Double $X = $VAR;
+          - pattern: Boolean $X = $VAR;
+          - pattern: new Integer($VAR)
+          - pattern: new Long($VAR)
+          - pattern: new Float($VAR)
+          - pattern: new Double($VAR)
+          - pattern: new Boolean($VAR)
+          - pattern: Integer.parseInt($VAR)
+          - pattern: Double.parseInt($VAR)
+          - pattern: Long.parseLong($VAR)
+          - pattern: Float.parseFloat($VAR)
+          - pattern: Boolean.parseBoolean($VAR)
+          - pattern: $ANY.parse($VAR)
+          - pattern: $ANY.valueOf($VAR)
+          - pattern: $ANY.getNumericValue($VAR)
+          - pattern: Date $DATE = <...$VAR...>;
+          - patterns:
+              - pattern: $LOG.$METHOD(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^.*(log).*$
+          - patterns:
+              - pattern: $LOG(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^.*(log|print|debug).*$
