@@ -10,24 +10,6 @@ rules:
     SQL strings is a possible indicator of SQL injection, which could let an attacker steal or manipulate
     data from the database. Instead, use prepared statements (`$mysqli->prepare("INSERT INTO test(id,
     label) VALUES (?, ?)");`) or a safe library.
-  metadata:
-    cwe:
-      - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
-    owasp:
-      - A01:2017 - Injection
-      - A03:2021 - Injection
-    references:
-      - https://owasp.org/www-community/attacks/SQL_Injection
-    category: security
-    technology:
-      - php
-    cwe2022-top25: true
-    cwe2021-top25: true
-    subcategory:
-      - vuln
-    likelihood: HIGH
-    impact: MEDIUM
-    confidence: MEDIUM
   mode: taint
   pattern-sanitizers:
     - pattern-either:
@@ -47,7 +29,13 @@ rules:
       - pattern: filter_var(...);
   pattern-sources:
     - patterns:
-      - pattern: $_GET
+      - pattern: function $FUNC(..., $ARG, ...) {...}
+      - focus-metavariable: $ARG
+    - pattern: $_POST
+    - pattern: $_COOKIE
+    - pattern: $_REQUEST
+    - pattern: $argv
+    - pattern: $_GET
   pattern-sinks:
     - pattern-either:
       - patterns:
@@ -55,20 +43,20 @@ rules:
             sprintf("$SQLSTR", ..., $EXPR, ...)
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
+            regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
             "...$EXPR..."
         - metavariable-regex:
             metavariable: $EXPR
-            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
+            regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
       - patterns:
         - pattern: |
             "$SQLSTR". $EXPR
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
+            regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
@@ -77,7 +65,7 @@ rules:
             $VAR .= $EXPR;
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
+            regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
@@ -86,5 +74,5 @@ rules:
             $VAR = $VAR . $EXPR;
         - metavariable-regex:
             metavariable: $SQLSTR
-            regex: .*\b(SELECT|DELETE|INSERT|CREATE|UPDATE|ALTER|DROP)\b.*
+            regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
         - focus-metavariable: $EXPR
