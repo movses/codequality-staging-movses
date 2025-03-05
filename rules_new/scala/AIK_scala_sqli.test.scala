@@ -375,26 +375,6 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     }
   }
 
-    // Define the HTTP routes
-  val service = HttpRoutes.of[IO] {
-    case GET -> Root / "add-user" :? NameQueryParamMatcher(name) =>
-      val insertedId: Long = DB localTx { implicit session =>
-        // ok: AIK_scala_sqli
-        sql"""INSERT INTO users (name) VALUES (${name})"""
-          .updateAndReturnGeneratedKey()
-      }
-      Ok(s"User '$name' added with ID: $insertedId")
-  }.orNotFound
-
-  val service = HttpRoutes.of[IO] {
-    case GET -> Root / "add-user" :? NameQueryParamMatcher(name) =>
-      val insertedId: Long = DB localTx { implicit session =>
-        // ruleid: AIK_scala_sqli
-        SQL("INSERT INTO users (name) VALUES (\""+name+"\")")
-          .updateAndReturnGeneratedKey()
-      }
-      Ok(s"User '$name' added with ID: $insertedId")
-  }.orNotFound
 
   def getModulsFullNameForApi(id: Int): String = {
     val db = dbSetup()
