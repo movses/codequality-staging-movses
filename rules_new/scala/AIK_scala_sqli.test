@@ -23,6 +23,7 @@ object Main extends IOApp {
   val service = HttpRoutes.of[IO] {
     case GET -> Root / "add-user" :? NameQueryParamMatcher(name) =>
       val insertedId: Long = DB localTx { implicit session =>
+        // ok: AIK_scala_sqli
         sql"""INSERT INTO users (name) VALUES (${name})"""
           .updateAndReturnGeneratedKey()
       }
