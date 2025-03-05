@@ -20,25 +20,20 @@ object Main extends IOApp {
     """.execute() 
   }
 
-  val service = HttpRoutes.of[IO] {
-    case GET -> Root / "add-user" :? NameQueryParamMatcher(name) =>
-      val insertedId: Long = DB localTx { implicit session =>
-        // ok: AIK_scala_sqli
-        sql"""INSERT INTO users (name) VALUES (${name})"""
-          .updateAndReturnGeneratedKey()
-      }
-      Ok(s"User '$name' added with ID: $insertedId")
-  }.orNotFound
+  def twoAction(implicit name: String) = {
+    // ok: AIK_scala_sqli
+    sql"""INSERT INTO users (name) VALUES (${name})"""
+  }
 
-  val service2 = HttpRoutes.of[IO] {
-    case GET -> Root / "add-user" :? NameQueryParamMatcher(name) =>
-      val insertedId: Long = DB localTx { implicit session =>
-        // ruleid: AIK_scala_sqli
-        SQL("INSERT INTO users (name) VALUES (\""+name+"\")")
-          .updateAndReturnGeneratedKey()
-      }
-      Ok(s"User '$name' added with ID: $insertedId")
-  }.orNotFound
+  def twoAction(implicit name: String) = {
+    // ok: AIK_scala_sqli
+    sql"""INSERT INTO users (name) VALUES ($name)"""
+  }
+
+  def twoAction(implicit name: String) = {
+    // ruleid: AIK_scala_sqli
+    SQL("INSERT INTO users (name) VALUES (\""+name+"\")")
+  }
 
   
 
