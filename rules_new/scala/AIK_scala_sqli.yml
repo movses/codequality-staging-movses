@@ -22,9 +22,6 @@ rules:
           - pattern-inside: |
               $REQ: Request[$T] => 
                   ...
-        - patterns:
-          - focus-metavariable: $PARAM
-          - pattern: NameQueryParamMatcher($PARAM)
   pattern-sinks:
     - patterns:
         - pattern-either:
