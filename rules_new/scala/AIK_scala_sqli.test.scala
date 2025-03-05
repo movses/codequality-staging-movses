@@ -375,7 +375,6 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     }
   }
 
-
   def getModulsFullNameForApi(id: Int): String = {
     val db = dbSetup()
     try {
