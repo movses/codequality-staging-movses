@@ -3,7 +3,7 @@ FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
 RUN yum install -y tar gzip git gcc which
 
 # helm
-RUN yum install -y openssl
+RUN yum install -y openssl-1:1.0.2k-24.amzn2.0.14 
 RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
