@@ -11,7 +11,42 @@ rules:
     severity: ERROR
     pattern-sources:
       - patterns:
-        - pattern: window.location
+        - pattern-either:
+          - pattern: location.hash
+          - pattern: location.search
+          - pattern: location.href
+          - pattern: location.pathname
+          - pattern: document.URL
+          - pattern: document.documentURI
+          - pattern: document.location.hash
+          - pattern: document.location.search
+          - pattern: document.location.href
+          - pattern: document.location.pathname
+          - pattern: document.location
+  
+      - patterns:
+        - pattern-either:
+          - pattern: $GLOBAL.location.hash
+          - pattern: $GLOBAL.location.search
+          - pattern: $GLOBAL.location.href
+          - pattern: $GLOBAL.location.pathname
+          - pattern: $GLOBAL.location
+        - metavariable-regex:
+            metavariable: $GLOBAL
+            regex: ^(document|window|self|parent)$
+
+      - patterns:
+        - pattern-either:
+          - pattern: $GLOBAL.document.documentURI
+          - pattern: $GLOBAL.document.location.hash
+          - pattern: $GLOBAL.document.location.search
+          - pattern: $GLOBAL.document.location.href
+          - pattern: $GLOBAL.document.location.pathname
+          - pattern: $GLOBAL.document.location
+        - metavariable-regex:
+            metavariable: $GLOBAL
+            regex: ^(window|self|parent)$
+
       - patterns:
           - pattern-either:
               - patterns:
@@ -42,12 +77,22 @@ rules:
           - pattern-not: $EL.outerHTML = "...";
           - pattern-not: document.write("...")
     pattern-sanitizers:
-      - pattern-either:
-          - pattern: parseInt(...)
-          - pattern: htmlEscape(...)
-          - pattern: sanitizeHtml(...)
-          - pattern: attrEscape(...)
-          - pattern: window.location.hostname
-          - pattern: window.location.origin
-          - pattern: window.location.port
-          - pattern: window.location.protocol
+      - patterns:
+        - pattern-either:
+            - pattern: parseInt(...)
+            - pattern: htmlEscape(...)
+            - pattern: sanitizeHtml(...)
+            - pattern: attrEscape(...)
+            - pattern: location.hostname
+            - pattern: location.origin
+            - pattern: location.port
+            - pattern: location.protocol
+      - patterns:
+          - pattern-either:
+            - pattern: $GLOBAL.location.hostname
+            - pattern: $GLOBAL.location.origin
+            - pattern: $GLOBAL.location.port
+            - pattern: $GLOBAL.location.protocol
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self)$

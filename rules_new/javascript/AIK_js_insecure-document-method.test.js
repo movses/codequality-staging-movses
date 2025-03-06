@@ -1,7 +1,46 @@
 import React, { useEffect, useRef } from 'react';
 
+export const PasswordPage4444 = () => {
+    const params = new URLSearchParams(document.URL.split('?')[1]);
+    const divRef = React.useRef(null);
+    const name = params.get('name');
+  
+    useEffect(() => {
+      if (divRef.current && name) {
+        // ruleid: AIK_js_insecure-document-method
+        divRef.current.innerHTML = name;
+      }
+    }, [name]);
+  
+    return (
+      <div className="App">
+        <div ref={divRef}></div>
+      </div>
+    );
+  };
+
+
+  export const PasswordPage234 = () => {
+    const params = new URLSearchParams(window.location.search);
+    const divRef = React.useRef(null);
+    const name = params.get('name');
+  
+    useEffect(() => {
+      if (divRef.current && name) {
+        // ruleid: AIK_js_insecure-document-method
+        divRef.current.innerHTML = name;
+      }
+    }, [name]);
+  
+    return (
+      <div className="App">
+        <div ref={divRef}></div>
+      </div>
+    );
+  };
+
 export const PasswordPage = () => {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(location.search);
   const divRef = React.useRef(null);
   const name = params.get('name');
 
