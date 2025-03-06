@@ -6,8 +6,12 @@ rules:
     message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
       is an anti-pattern that can lead to XSS vulnerabilities
     mode: taint
+    options:
+      symbolic_propagation: true
     severity: ERROR
     pattern-sources:
+      - patterns:
+        - pattern: window.location
       - patterns:
           - pattern-either:
               - patterns:
@@ -43,3 +47,7 @@ rules:
           - pattern: htmlEscape(...)
           - pattern: sanitizeHtml(...)
           - pattern: attrEscape(...)
+          - pattern: window.location.hostname
+          - pattern: window.location.origin
+          - pattern: window.location.port
+          - pattern: window.location.protocol
