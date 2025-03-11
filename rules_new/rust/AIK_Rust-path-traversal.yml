@@ -12,7 +12,7 @@ rules:
         patterns:
           - pattern-either:
             - patterns:
-              - pattern: $SOURCE
+              - focus-metavariable: $SOURCE
               - pattern-not-inside: |
                   fn $NAME(..., $SOURCE: actix_web::HttpRequest, ...) {
                     ...
@@ -157,7 +157,7 @@ rules:
             - patterns: 
               - pattern-either:
                 - patterns:
-                    - pattern: $PARAM
+                    - focus-metavariable: $PARAM
                     - pattern-either:
                         - pattern-inside: |
                             #[$METHOD($...ROUTE)]
@@ -303,7 +303,7 @@ rules:
                         metavariable: $METHOD
                         regex: ^(get|put|post|delete|head|patch|options)$
                 - patterns:
-                    - pattern: $PARAM
+                    - focus-metavariable: $PARAM
                     - pattern-either:
                         - pattern-inside: |
                             #[$METHOD($...ROUTE)]
@@ -433,7 +433,7 @@ rules:
                         regex: ^(get|put|post|delete|head|patch|options)$
       - label: REQUEST
         patterns:
-          - pattern: $REQ
+          - focus-metavariable: $REQ
           - pattern-either:
               - pattern-inside: |
                   fn $FUNC(..., $REQ : &'r rocket::Request<'_>, ...) {
