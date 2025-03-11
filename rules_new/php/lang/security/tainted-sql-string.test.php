@@ -42,6 +42,29 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_quote($_GET[
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . Sql_Escape($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+syslog("SELECT * FROM articles WHERE id = AND author_id = " . $_GET['author_id']);
+// ok: AIK_tainted-sql-string
+error_log("SELECT * FROM articles WHERE id = AND author_id = " . $_GET['author_id']);
+$log = new Logger('app');
+// ok: AIK_tainted-sql-string
+$log->warning("SELECT * FROM articles WHERE id = AND author_id = " . $_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$log->error("SELECT * FROM articles WHERE id = AND author_id = " . $_GET['author_id']);
+Logger::configure('config.xml');
+$log2 = Logger::getLogger("main");
+// ok: AIK_tainted-sql-string
+$log2->info("SELECT * FROM articles WHERE id = AND author_id = " . $_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . new DateTime($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . DateTime::createFromFormat("YYYY", $_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . date_create($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . floatval($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (double)$_GET['author_id'];
 
 // ruleid: AIK_tainted-sql-string
 $sql = "DELETE * FROM articles WHERE id = AND author_id = " . $_GET['author_id'];

@@ -11,12 +11,16 @@ rules:
   mode: taint
   pattern-sanitizers:
     - pattern-either:
-      - pattern: mysqli_real_escape_string(...)
-      - pattern: mysql_real_escape_string(...)
-      - pattern: real_escape_string(...)
+      - patterns:
+        - pattern: $ESCAPE(...)
+        - metavariable-regex:
+            metavariable: $ESCAPE
+            regex: ^.*real.*_escape_string$
       - pattern: intval(...)
-      - pattern: date(...)
+      - pattern: floatval(...)
       - pattern: (int)(...)
+      - pattern: (float)(...)
+      - pattern: (double)(...)
       - pattern: (bool)(...)
       - pattern: $MYSQLI->real_escape_string(...)
       - pattern: $MYSQLI->quote(...)
@@ -24,7 +28,18 @@ rules:
       - pattern: Sql_Quote(...)
       - pattern: mysql_quote(...)
       - pattern: Sql_Escape(...)
-      - pattern: filter_var(...);
+      - pattern: filter_var(...)
+      - pattern: DateTime::createFromFormat(...)
+      - pattern: date(...)
+      - pattern: date_create(...)
+      - pattern: new DateTime(...)
+      - pattern: error_log(...)
+      - pattern: syslog(...)
+      - patterns:
+        - pattern: $LOGGER->$LOG(...)
+        - metavariable-regex:
+            metavariable: $LOG
+            regex: ^(info|log|error|warning)$
   pattern-sources:
     - patterns:
       - pattern: function $FUNC(..., $ARG, ...) {...}
