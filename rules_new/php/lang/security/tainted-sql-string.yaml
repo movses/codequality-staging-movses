@@ -60,9 +60,15 @@ rules:
         - focus-metavariable: $EXPR
       - patterns:
         - pattern: |
-            "...$EXPR..."
+            "$SQLSTR...$EXPR..."
         - metavariable-regex:
-            metavariable: $EXPR
+            metavariable: $SQLSTR
+            regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+      - patterns:
+        - pattern: |
+            "$SQLSTR...{$EXPR}..."
+        - metavariable-regex:
+            metavariable: $SQLSTR
             regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
       - patterns:
         - pattern: |

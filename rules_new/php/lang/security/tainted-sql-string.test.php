@@ -21,6 +21,12 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_real_escape_
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . real_escape_string($_GET['author_id']);
 // ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysqli_real_escape_string($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_real_escape_string($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . db_real_null_escape_string($_GET['author_id']);
+// ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . date($_GET['author_id']);
