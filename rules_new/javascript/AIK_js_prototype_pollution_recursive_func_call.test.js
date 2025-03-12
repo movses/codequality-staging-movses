@@ -85,6 +85,7 @@ function extend(target, ...sources) {
 
       if (isPlainObject(copy)) {
         const clone = isPlainObject(src) ? src : {};
+        // ruleid: AIK_js_prototype_pollution_recursive_func_call
         target[key] = extend(clone, source[key]);
       } else {
         target[key] = copy;
