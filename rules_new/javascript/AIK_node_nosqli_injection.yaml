@@ -87,6 +87,8 @@ rules:
             - pattern: new $TYPE. ... .ObjectID(...)
             - pattern: new ObjectId(...)
             - pattern: new ObjectID(...)
+            - pattern: toObjectId(...)
+            - pattern: toObjectID(...)
             - pattern: toLowerCase(...)
             - pattern: toUpperCase(...)
     - patterns:
