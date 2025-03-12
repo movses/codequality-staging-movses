@@ -98,6 +98,26 @@ $sql = $sql . $_GET['author_id'];
 
 class Photo extends AppModel
 {
+    function insecureQuery(int $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
+    function insecureQuery(float $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
+    function insecureQuery(double $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
+    function insecureQuery(bool $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
+    function insecureQuery(DateTime $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
 
     function insecureQuery($userInput) {
         // ruleid: AIK_tainted-sql-string

@@ -44,6 +44,11 @@ rules:
     - patterns:
       - pattern: function $FUNC(..., $ARG, ...) {...}
       - focus-metavariable: $ARG
+      - pattern-not: function $FUNC(..., int $ARG, ...) {...}
+      - pattern-not: function $FUNC(..., float $ARG, ...) {...}
+      - pattern-not: function $FUNC(..., double $ARG, ...) {...}
+      - pattern-not: function $FUNC(..., bool $ARG, ...) {...}
+      - pattern-not: function $FUNC(..., DateTime $ARG, ...) {...}
     - pattern: $_POST
     - pattern: $_COOKIE
     - pattern: $_REQUEST
