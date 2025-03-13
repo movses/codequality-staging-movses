@@ -7,4 +7,4 @@ rules:
       - pattern: libc::$DANGEROUS(...)
       - metavariable-regex:
           metavariable: $DANGEROUS
-          regex: (alloc_bytes|clone_bytes|alloc_thing|pfree|malloc|pfreeany|strcmp|strncmp|strcasecmp|strncasecmp|memcmp|strcpy|strncpy|gets|fgets|sprintf|strcat|strlen)$
+          regex: ^(alloc_bytes|clone_bytes|alloc_thing|pfree|malloc|pfreeany|strcmp|strncmp|strcasecmp|strncasecmp|memcmp|strcpy|strncpy|gets|fgets|sprintf|strcat|strlen)$
