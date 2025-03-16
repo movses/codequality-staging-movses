@@ -27,7 +27,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout Repository
-        # ok: AIK_yaml_tj_actions_compromised_action
+        # ruleid: AIK_yaml_tj_actions_compromised_action
         uses: tj-actions/changed-files@v1.0
 
       - name: Set Up Node.js
