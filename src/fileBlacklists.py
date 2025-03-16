@@ -47,7 +47,6 @@ EXTENSIONS_BLACK_LIST = [
     "unity",
     "tgz",
     "asmdef",
-    
 ]
 CONTAINS_BLACK_LIST = [
     ".min.js",
