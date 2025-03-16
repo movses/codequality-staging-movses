@@ -73,7 +73,13 @@ rules:
                 - pattern-either:
                     - pattern: s"..."
                     - pattern: f"..."
-                    - pattern: sql"..."
+                - pattern-regex: |
+                    .*\b((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\b.*
+            - patterns:
+                - pattern: sql"..."
+                - pattern-not-inside: |
+                    import scalikejdbc
+                    ...
                 - pattern-regex: |
                     .*\b((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\b.*
             - patterns:
