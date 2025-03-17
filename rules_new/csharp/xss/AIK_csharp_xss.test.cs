@@ -1,0 +1,63 @@
+using System.Web;
+
+namespace MyApplication.Controllers
+{
+    public class MyController : Controller
+    {
+        [HttpGet]
+        public String GetUserName(string name)
+        {
+            // ruleid: AIK_csharp_xss
+            HttpResponse.Write(name);
+            // ruleid: AIK_csharp_xss
+            return name;
+        }
+
+        [HttpPost]
+        public void SubmitForm(string formData)
+        {
+            // ruleid: AIK_csharp_xss
+            HttpContext.Response.Write($"Received form data: {formData}");
+        }
+
+        [HttpPut]
+        public void UpdateUser(int userId, string newName)
+        {
+            // ruleid: AIK_csharp_xss
+            HttpContext.Response.Write($"User with ID {userId} has been renamed to {newName}");
+        }
+
+        [HttpDelete]
+        public void DeleteUser(int userId)
+        {
+            // ok: AIK_csharp_xss
+            HttpContext.Response.Write($"User with ID {userId} has been deleted.");
+        }
+
+        [HttpPost]
+        public ActionResult Update(string operation, string request)
+        {
+            var service = new AjaxStructuralPolicyManipulationService(new ServiceContext());
+            var response = service.GetResponse(operation, request);
+
+            var structuralRequest = JsonSerializer.Deserialize<StructuralRequestBase>(request);
+            var item = ((StructuralPolicyContext)ApiContext.Current.GetService<IStructuralPolicyContext>()).GetStructuralPolicyItem(structuralRequest.PolicyUid);
+
+            var model = new ProductCalculationModel
+                {
+                    StructuralResponse = response,
+                    CalculationMessages = item.CalculationMessages
+                };
+
+            // ruleid: AIK_csharp_xss
+            return this.Content(JsonSerializer.Serialize(model), JsonSerializer.GetContentType());
+        }
+
+        [HttpPost]
+        public ActionResult Update(string operation, string request)
+        {
+            // ok: AIK_csharp_xss
+            return this.Content(JsonSerializer.Serialize(operation), "application/json");
+        }
+    }
+}

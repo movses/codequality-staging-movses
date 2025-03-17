@@ -1,0 +1,68 @@
+rules:
+- id: AIK_csharp_xss
+  languages:
+  - csharp
+  message: Cross Site Scripting (XSS) is an attack which exploits a web application or system to treat user input as markup or script code.
+  severity: WARNING
+  mode: taint
+  options:
+    symbolic_propagation: true
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+  - patterns:
+    - pattern: $PARAM
+    - pattern-inside: |
+        public class $CLASS : Controller {
+          ...
+        }
+    - pattern-inside: |
+        [$HTTP_ANNO]
+        public $TYPE $METHOD(...,$PARAM,...){...}
+    - metavariable-regex:
+        metavariable: $HTTP_ANNO
+        regex: ^(Http).*$
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $INPUT
+    - pattern-either:
+      - pattern: $OBJ.Raw(..., $INPUT, ...)
+      - pattern: $OBJ.AddHeader(..., $INPUT, ...)
+      - pattern: $OBJ.AppendHtml(..., $INPUT, ...)
+      - pattern: $OBJ.Redirect(..., $INPUT, ...)
+      - pattern: $OBJ.AppendHeader(..., $INPUT, ...)
+      - pattern: $OBJ.Write(..., $INPUT, ...)
+      - pattern: $OBJ.WriteAsync(..., $INPUT, ...)
+      - pattern: $OBJ.WriteTo(..., $INPUT, ...)
+      - pattern: $OBJ.BinaryWrite(..., $INPUT, ...)
+      - pattern: $OBJ.TransmitFile(..., $INPUT, ...)
+      - pattern: $OBJ.WriteFile(..., $INPUT, ...)
+      - pattern: $OBJ.AddAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.AddStyleAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.RenderBeginTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.WriteBeginTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteEndTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteFullBeginTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteStyleAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.RegisterStartupScript(..., $INPUT, ...)
+      - pattern: $OBJ.RegisterClientScriptBlock(..., $INPUT, ...)
+      - pattern: new LiteralControl(..., $INPUT, ...)
+      - pattern: new HtmlString(..., $INPUT, ...)
+      - pattern: return <...$INPUT...>;
+      - pattern: $DIV.InnerHtml = <...$INPUT...>;
+      - pattern: JsonSerializer.Serialize(<...$INPUT...>)
+  pattern-sanitizers:
+  - pattern-either:
+    - patterns:
+      - focus-metavariable: $INPUT
+      - pattern: Content(JsonSerializer.Serialize(<...$INPUT...>), "$TYPE")
+      - metavariable-regex:
+          metavariable: $TYPE
+          regex: ^application\/(json.*|problem+json)$
+    - patterns:
+      - focus-metavariable: $INPUT
+      - pattern: $OBJ.$FUNC(..., $INPUT, ...)
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode)$
