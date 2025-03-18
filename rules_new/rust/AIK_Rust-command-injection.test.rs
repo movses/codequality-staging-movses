@@ -114,6 +114,13 @@ fn raw_cmd_injection(args: String) {
     command
 }
 
+#[test]
+fn raw_cmd_injection(args: String) {
+    // ok: AIK_Rust-command-injection
+    let command = Command::new("Cmd.exe").args(&args);
+    command
+}
+
 fn run_script_safe(
     user_name: &str,
 ) -> Result<std::process::Output, std::io::Error> {

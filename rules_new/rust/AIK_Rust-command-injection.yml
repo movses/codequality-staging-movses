@@ -9,15 +9,31 @@ rules:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
     pattern-sources:
-      - pattern-either:
-        - patterns:
-            - pattern: |
-                fn $FUNC(..., $SOURCE: $TYPE, ...){...}
-            - metavariable-regex:
-                metavariable: $TYPE
-                regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
-        - pattern: |
-            fn $FUNC(..., &mut self, ...){...}
+      - patterns:
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-either:
+          - patterns:
+              - pattern: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...){...}
+              - metavariable-regex:
+                  metavariable: $TYPE
+                  regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
+          - pattern: |
+              fn $FUNC(..., &mut self, ...){...}
     pattern-sinks:
       - patterns:
         - pattern-not: std::process::Command::new(...). ... .arg("...")
