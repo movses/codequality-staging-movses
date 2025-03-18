@@ -64,6 +64,20 @@ fn vulnerable_example() {
     println!("Output: {:?}", output);
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+fn vulnerable_example_test() {
+    let exe_path = env::current_exe().expect("Failed to get current executable path");
+    println!("Stored executable path: {:?}", exe_path);
+
+    // ok: AIK_Rust-dangerous-binary-execution
+    let output = Command::new(exe_path)
+        .arg("--some-arg")
+        .output()
+        .expect("Failed to execute process");
+
+    println!("Output: {:?}", output);
+}
+
 fn vulnerable_example2() {
     let exe_path = env::current_exe().expect("Failed to get current executable path");
     println!("Stored executable path: {:?}", exe_path);

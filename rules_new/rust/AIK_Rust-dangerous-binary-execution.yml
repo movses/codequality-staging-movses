@@ -4,6 +4,21 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
         - pattern-either:
           - pattern: std::env::current_exe()
           - patterns: 
