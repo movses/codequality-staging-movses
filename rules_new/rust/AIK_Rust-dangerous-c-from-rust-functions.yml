@@ -4,6 +4,21 @@ rules:
     severity: WARNING
     languages: [rust]
     patterns:
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
       - pattern: libc::$DANGEROUS(...)
       - metavariable-regex:
           metavariable: $DANGEROUS
