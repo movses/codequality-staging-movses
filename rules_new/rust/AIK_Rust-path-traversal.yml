@@ -10,6 +10,21 @@ rules:
     pattern-sources:
       - label: INPUT
         patterns:
+          - pattern-not-inside: |
+              #[test]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[$CRATE::test]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[$CRATE::test(...)]
+              fn $FUNC(...) {
+              ...
+              }
           - pattern-either:
             - patterns:
               - focus-metavariable: $SOURCE

@@ -258,6 +258,27 @@ pub fn write_json_to_file(mut target_path: PathBuf, filename: &str, data: AllDat
 	Ok(true)
 }
 
+#[actix_web::test]
+pub fn write_json_to_file_test(mut target_path: PathBuf, filename: &str, data: AllData) -> Result<bool> {
+	let _json_serialized: String = serde_json::to_string(&data).unwrap();
+    // ok: AIK_Rust-path-traversal
+	target_path.push(filename);
+	debug!(
+		"==> export data read to file: {:?}",
+		&target_path.as_os_str()
+	);
+	let mut f = OpenOptions::new()
+		.create(true) // Optionally create the file if it doesn't already exist
+		.append(false)
+		.write(true)
+		.truncate(true)
+		.open(target_path)?;
+	//.expect("Unable to open file");
+	f.write_all(_json_serialized.as_bytes())
+		.expect("Unable to write data");
+	Ok(true)
+}
+
 fn get_filename_without_extension(path: &PathBuf) -> Option<&str> {
     // ok: AIK_Rust-path-traversal
     path.file_stem()?.to_str()
