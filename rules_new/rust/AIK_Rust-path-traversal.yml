@@ -11,6 +11,21 @@ rules:
       - label: INPUT
         patterns:
           - pattern-not-inside: |
+              #[cfg(test)]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[cfg(test)]
+              mod tests {
+              ...
+              }
+          - pattern-not-inside: |
+              #[cfg(any(test, feature = "testing"))]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
               #[test]
               fn $FUNC(...) {
               ...
