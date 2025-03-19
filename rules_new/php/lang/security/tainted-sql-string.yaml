@@ -30,11 +30,15 @@ rules:
       - pattern: Sql_Escape(...)
       - pattern: filter_var(...)
       - pattern: DateTime::createFromFormat(...)
+      - pattern: SqlUtil::escape(...)
       - pattern: date(...)
       - pattern: date_create(...)
       - pattern: new DateTime(...)
       - pattern: error_log(...)
       - pattern: syslog(...)
+      - pattern: count(...)
+      - pattern: md5(...)
+      - pattern: $X->count()
       - patterns:
         - pattern: $LOGGER->$LOG(...)
         - metavariable-regex:

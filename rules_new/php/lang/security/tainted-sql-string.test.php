@@ -146,6 +146,14 @@ class Photo extends AppModel
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $argv["Sid"];
 
         // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . count($argv["Sid"]);
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $argv["Sid"]->count();
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . SqlUtil::escape($argv["Sid"]);
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . md5($argv["Sid"]);
+        // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysqli_real_escape_string($_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_real_escape_string($_POST['author_id']);
