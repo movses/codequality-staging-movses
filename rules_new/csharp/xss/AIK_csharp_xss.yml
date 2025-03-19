@@ -6,7 +6,6 @@ rules:
   severity: WARNING
   mode: taint
   options:
-    symbolic_propagation: true
     taint_assume_safe_numbers: true
     taint_assume_safe_booleans: true
   pattern-sources:
@@ -49,20 +48,35 @@ rules:
       - pattern: $OBJ.RegisterClientScriptBlock(..., $INPUT, ...)
       - pattern: new LiteralControl(..., $INPUT, ...)
       - pattern: new HtmlString(..., $INPUT, ...)
-      - pattern: return <...$INPUT...>;
-      - pattern: $DIV.InnerHtml = <...$INPUT...>;
+      - pattern: return <...$INPUT...>
+      - pattern: $DIV.InnerHtml = <...$INPUT...>
       - pattern: JsonSerializer.Serialize(<...$INPUT...>)
   pattern-sanitizers:
   - pattern-either:
+    - pattern: return null
     - patterns:
       - focus-metavariable: $INPUT
-      - pattern: Content(JsonSerializer.Serialize(<...$INPUT...>), "$TYPE")
+      - pattern: return this.Content(<...$INPUT...>, "$TYPE")
       - metavariable-regex:
           metavariable: $TYPE
           regex: ^application\/(json.*|problem+json)$
     - patterns:
       - focus-metavariable: $INPUT
-      - pattern: $OBJ.$FUNC(..., $INPUT, ...)
+      - pattern: return Content(<...$INPUT...>, "$TYPE")
+      - metavariable-regex:
+          metavariable: $TYPE
+          regex: ^application\/(json.*|problem+json)$
+    - patterns:
+      - focus-metavariable: $INPUT
+      - pattern: Content(<...$INPUT...>, "$TYPE")
+      - metavariable-regex:
+          metavariable: $TYPE
+          regex: ^application\/(json.*|problem+json)$
+    - patterns:
+      - focus-metavariable: $INPUT
+      - pattern-either:
+        - pattern: $OBJ.$FUNC(..., $INPUT, ...)
+        - pattern: return $OBJ.$FUNC(..., $INPUT, ...)
       - metavariable-regex:
           metavariable: $FUNC
           regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode)$
