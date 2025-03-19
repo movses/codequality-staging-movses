@@ -1,6 +1,27 @@
 use std::io;
 use std::process::Command;
 use std::os::windows::process::CommandExt; 
+use std::collections::HashMap;
+use std::net::SocketAddr;
+
+use ::config::Config;
+use deadpool_postgres::{Pool, Client};
+use dotenv::dotenv;
+
+use bytes::{Buf, Bytes};
+use http_body_util::{BodyExt, Full};
+use hyper::server::conn::http1;
+use hyper::service::service_fn;
+use hyper::{body::Incoming, header, Method, Request, Response, StatusCode};
+use tokio::net::{TcpListener, TcpStream};
+use tokio_postgres::NoTls;
+
+use std::process::Command;
+use url::form_urlencoded;
+
+type GenericError = Box<dyn std::error::Error + Send + Sync>;
+type Result<T> = std::result::Result<T, GenericError>;
+type BoxBody = http_body_util::combinators::BoxBody<Bytes, hyper::Error>;
 
 fn main(input_taint: String) {
     println!("Please enter the command input:");
@@ -21,20 +42,17 @@ fn main(input_taint: String) {
 }
 
 fn vector_cmd_injection(path: String) {
-
     let mut cmd = Command::new("python3");
-    // should be tuned after opengrep issue fixed
-    // ok: AIK_Rust-command-injection
+    // todoruleid: AIK_Rust-command-injection
     cmd.args(vec![
         "-c".into(), 
         format!("import os; print(os.listdir('{}'))", path)
     ])
-
 }
 
 fn vector_cmd_injection2(path: String) {
     let mut cmd = Command::new("python3");
-    // ok: AIK_Rust-command-injection
+    // todoruleid: AIK_Rust-command-injection
     cmd.args(vec![
         "-c".into(), 
         "import os, sys; print(os.listdir(sys.argv[1]))".into(),
@@ -192,4 +210,220 @@ pub fn git_clone(url: String) {
         .expect("Couldn't run &arg");
         });
   }
+}
+
+#[get("/hack")]
+async fn hackz(
+    req: HttpRequest,
+) -> Result<impl Responder, Error> {
+    let params = web::Query::<IndexQuery>::from_query(req.query_string()).unwrap();
+
+    // ruleid: AIK_Rust-command-injection
+    let cmd = Command::new(&params);
+
+    let command: String = format!("{}", &params); 
+
+    // ruleid: AIK_Rust-command-injection
+    let cmd2 = Command::new(&command);
+
+    // ruleid: AIK_Rust-command-injection
+    let cmd3 = Command::new("/bin/zsh")
+        // .arg("-v")
+        .args(["-c", arg, &params]);
+
+    // ruleid: AIK_Rust-command-injection
+    let cmd4 = Command::new("sh")
+        .arg("-c")
+        .arg(&params);
+
+    let output = cmd
+        .output()
+        .expect(format!("Failed to execute `sh -c {params}`").as_str());
+
+    let stdout: String = String::from_utf8(output.stdout).unwrap();
+    let stderr: String = String::from_utf8(output.stderr).unwrap();
+
+    format!("stdout: `{}`\n\nstderr: `{}`", &stdout.trim(), stderr.trim())
+
+    let body = reqwest::get(format!("https://{}", params.hello))
+        .await
+        .unwrap()
+        .text()
+        .await.unwrap();
+
+    println!("body = {:?}", body);
+
+    Ok(HttpResponse::Ok().body("Hello world!!!"))
+}
+
+async fn command_injection1(req: Request<Incoming>) -> Result<Response<BoxBody>> {
+    // ruleid: AIK_Rust-command-injection
+    let cmd = Command::new(req.uri().query());
+
+    let urlQuery = if let Some(q) = req.uri().query() {
+        q
+    } else {
+        ""
+    };
+
+    let params = form_urlencoded::parse(urlQuery.as_bytes())
+        .into_owned()
+        .collect::<HashMap<String,String>>();
+
+    let name = if let Some(p) = params.get("name") {
+        p
+    } else {
+        "foobar"
+    };
+
+    // ruleid: AIK_Rust-command-injection
+    let cmd = Command::new(name);
+
+    Ok("ok!")
+}
+
+async fn command_injection2(req: Request<Incoming>) -> Result<Response<BoxBody>> {
+   let whole_body = req.collect().await?.aggregate();
+    let mut data: serde_json::Value = serde_json::from_reader(whole_body.reader())?;
+
+    let command: String = format!("{}", data["name"]); 
+    // ruleid: AIK_Rust-command-injection
+    let cmd2 = Command::new(&command);
+
+    Ok("ok!")
+}
+
+async fn command_injection3(req: Request<Incoming>) -> Result<Response<BoxBody>> {
+    let whole_body = req.collect().await?.aggregate();
+    let mut data: serde_json::Value = serde_json::from_reader(whole_body.reader())?;
+
+    let command = "get_id_" + String::from(data["name"]) + "";
+
+    // todoruleid: AIK_Rust-command-injection
+    let mut cmd = Command::new("sh");
+    cmd.arg("-c")
+        .arg(&command); 
+    
+    // todoruleid: AIK_Rust-command-injection
+    let mut cmdVector = Command::new("sh");
+    cmd.args(["-c", &command]);
+
+    Ok("ok!")
+}
+
+async fn command_injection4(req: Request<Incoming>) -> Result<Response<BoxBody>> {
+    let whole_body = req.collect().await?.aggregate();
+    let mut data: serde_json::Value = serde_json::from_reader(whole_body.reader())?;
+
+    let query = String::from("SELECT * FROM testing.users WHERE username = '");
+    query.push_str(data["name"]);
+
+    // ruleid: AIK_Rust-command-injection
+    let mut cmd = Command::new("sh").arg("-c").cmd4.arg(&query);
+
+    // ruleid: AIK_Rust-command-injection
+    let mut cmd2 = Command::new("sh").cmd2.args(["-c", &query]);
+
+  // ruleid: AIK_Rust-command-injection
+    let cmd3 = Command::new("/bin/bash")
+        .arg("-c")
+        .arg(&query);
+
+// ruleid: AIK_Rust-command-injection
+    let cmd61 = Command::new("/bin/foobash")
+        .arg("-c")
+        .arg(&query);
+
+// ruleid: AIK_Rust-command-injection
+    let cmd62 = Command::new("foobash")
+        .arg("-c")
+        .arg(&query);
+
+    Ok("ok!")
+}
+
+async fn ok_api1(req: Request<Incoming>) -> Result<Response<BoxBody>> {
+    let whole_body = req.collect().await?.aggregate();
+    let mut data: serde_json::Value = serde_json::from_reader(whole_body.reader())?;
+
+// ruleid: AIK_Rust-command-injection
+    let mut cmd7 = Command::new("cat")
+        .arg(data);
+
+// ruleid: AIK_Rust-command-injection
+    let mut cmd8 = Command::new("bash")
+        .arg(data);
+
+    do_smth(results);
+    Ok("ok!")
+}
+
+use std::process::Command;
+
+#[macro_use]
+extern crate rocket;
+
+#[get("/")]
+fn index() -> &'static str {
+    "Hello, world!"
+}
+
+#[get("/user/<id>")]
+fn get_user(id: String) -> String {
+    // ruleid: AIK_Rust-command-injection
+    let output = Command::new("cat")
+        .arg(&id)
+        .output()
+        .expect(format!("Failed to execute `cat {id}`").as_str());
+    println!("{:?}", output);
+
+    let stdout: String = String::from_utf8(output.stdout).unwrap();
+    let stderr: String = String::from_utf8(output.stderr).unwrap();
+
+    format!(
+        "stdout: `{}`\n\nstderr: `{}`",
+        &stdout.trim(),
+        stderr.trim()
+    )
+}
+
+#[get("/item/<id>")]
+fn get_item(id: String) -> String {
+    // ruleid: AIK_Rust-command-injection
+    let cmd = Command::new(&id);
+
+    let command: String = format!("{}", &id); 
+    // ruleid: AIK_Rust-command-injection
+    let cmd2 = Command::new(&command);
+
+    // ruleid: AIK_Rust-command-injection
+    let cmd3 = Command::new("sh")
+        .arg("-v")
+        .args(["-c", arg, &id]);
+    
+    // ruleid: AIK_Rust-command-injection
+    let cmd4 = Command::new("sh")
+        .arg("-c")
+        .arg(&id);
+
+    let output = cmd
+        .output()
+        .expect(format!("Failed to execute `sh -c {id}`").as_str());
+
+    let stdout: String = String::from_utf8(output.stdout).unwrap();
+    let stderr: String = String::from_utf8(output.stderr).unwrap();
+
+    format!(
+        "stdout: `{}`\n\nstderr: `{}`",
+        &stdout.trim(),
+        stderr.trim()
+    )
+}
+
+#[launch]
+fn rocket() -> _ {
+    rocket::build()
+        .mount("/hello", routes![index])
+        .mount("/", routes![get_user])
+        .mount("/", routes![get_item])
 }

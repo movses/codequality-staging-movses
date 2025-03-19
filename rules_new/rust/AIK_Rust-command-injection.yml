@@ -42,6 +42,26 @@ rules:
             }
         - pattern-either:
           - patterns:
+            - pattern: |
+                let mut $SOURCE = String::new();
+                ...
+                io::stdin(). ... .read_line(&mut $SOURCE)
+            - focus-metavariable: $SOURCE
+            - pattern: std::fs::read_to_string(...)
+            - pattern: std::io::stdin().read_line(...)
+          - patterns:
+            - pattern-either:
+              - pattern: $REQ.body()
+              - pattern: $REQ.body_mut()
+              - pattern: $REQ.into_body()
+              - pattern: $REQ.headers
+              - pattern: $REQ.headers_mut()
+              - pattern: $REQ.query()
+              - pattern: $REQ.query_string()
+              - pattern: $REQ.path()
+              - pattern: $REQ.path_and_query()
+              - pattern: $REQ.collect()
+          - patterns:
               - pattern: |
                   fn $FUNC(..., $SOURCE: $TYPE, ...){...}
               - metavariable-regex:
@@ -54,6 +74,9 @@ rules:
         - pattern-not: std::process::Command::new(...). ... .arg("...")
         - pattern-not: std::process::Command::new(...). ... .raw_arg("...")
         - pattern-either:
+          - patterns:
+            - pattern-not: std::process::Command::new("...")
+            - pattern: std::process::Command::new($X)
           - pattern: std::process::Command::new(...). ... .args(..., $X, ...)
           - pattern: std::process::Command::new(...). ... .args(format!(..., $X, ...))
           - pattern: std::process::Command::new(...). ... .args([..., $X, ...])
@@ -79,6 +102,7 @@ rules:
               - pattern: $CMD.raw_arg(format!(..., $X, ...))
               - pattern: $CMD.raw_arg([..., $X, ...])
               - pattern: $CMD.raw_arg(vec![..., $X, ...])
+              - pattern: $CMD.arg("-c"). ... .arg(&$X)
               - pattern: $CMD.arg($X)
     pattern-sanitizers:
       - pattern-either:
