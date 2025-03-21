@@ -31,9 +31,17 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_GET['auth
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . date($_GET['author_id']);
 // ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . hash($_GET['author_id']);
+// ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (int)($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (bool)($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (DateTime)($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (DateTimeInterface)($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (DateTimeImmutable)($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . MYSQL->real_escape_string($_GET['author_id']);
 // ok: AIK_tainted-sql-string
@@ -118,6 +126,14 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
+    function insecureQuery(DateTimeImmutable $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
+    function insecureQuery(DateTimeInterface $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
 
     function insecureQuery($userInput) {
         // ruleid: AIK_tainted-sql-string
@@ -132,6 +148,8 @@ class Photo extends AppModel
                 createApplicantLogin($Scgrow);
             }
         }
+        // ok: AIK_tainted-sql-string
+        $sql = sprintf("DELETE FROM worksheet_employees where worksheet_id = '%s' and id ='%s '; ", $worksheet->id, db_real_escape_string($_POST['planning_id']));
 
         // ok: AIK_tainted-sql-string
         $a = $connection->executeCacheQuery("SELECT * FROM users WHERE id = " . Sql_Quote($_REQUEST['user_id']), [], [], $a)->fetchAllAssociative();
@@ -150,6 +168,8 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $argv["Sid"]->count();
         // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $argv["Sid"]->timestamp;
+        // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . SqlUtil::escape($argv["Sid"]);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . md5($argv["Sid"]);
@@ -159,6 +179,10 @@ class Photo extends AppModel
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_real_escape_string($_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . real_escape_string($_POST['author_id']);
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . db_escape_array($_POST['author_id']);
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . array_map('woa_real_escape_string', $_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_POST['author_id']);
         // ok: AIK_tainted-sql-string
@@ -179,6 +203,8 @@ class Photo extends AppModel
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_quote($_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . Sql_Escape($_POST['author_id']);
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $this->sqlDelegator->Sql_Escape($_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_POST['author_id']);
 

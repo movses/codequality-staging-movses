@@ -15,23 +15,35 @@ rules:
         - pattern: $ESCAPE(...)
         - metavariable-regex:
             metavariable: $ESCAPE
-            regex: ^.*real.*_escape_string$
+            regex: ^(.*real.*_escape_string)|(db_escape_.*)$
+      - patterns:
+        - pattern: array_map('$ESCAPE', ...)
+        - metavariable-regex:
+            metavariable: $ESCAPE
+            regex: ^(.*real.*_escape_string)|(db_escape_.*)$
       - pattern: intval(...)
       - pattern: floatval(...)
       - pattern: (int)(...)
       - pattern: (float)(...)
       - pattern: (double)(...)
       - pattern: (bool)(...)
+      - pattern: (DateTime)(...)
+      - pattern: (DateTimeInterface)(...)
+      - pattern: (DateTimeImmutable)(...)
       - pattern: $MYSQLI->real_escape_string(...)
       - pattern: $MYSQLI->quote(...)
       - pattern: sql_quote(...)
       - pattern: Sql_Quote(...)
+      - pattern: $CLASS->sql_quote(...)
+      - pattern: $CLASS->Sql_Quote(...)
       - pattern: mysql_quote(...)
       - pattern: Sql_Escape(...)
+      - pattern: $CLASS->Sql_Escape(...)
       - pattern: filter_var(...)
       - pattern: DateTime::createFromFormat(...)
       - pattern: SqlUtil::escape(...)
       - pattern: date(...)
+      - pattern: hash(...)
       - pattern: tep_db_input(...)
       - pattern: $MYSQLI->escape_value(...)
       - pattern: date_create(...)
@@ -41,6 +53,7 @@ rules:
       - pattern: count(...)
       - pattern: md5(...)
       - pattern: $X->count()
+      - pattern: $X->timestamp
       - patterns:
         - pattern: $LOGGER->$LOG(...)
         - metavariable-regex:
@@ -55,6 +68,8 @@ rules:
       - pattern-not: function $FUNC(..., double $ARG, ...) {...}
       - pattern-not: function $FUNC(..., bool $ARG, ...) {...}
       - pattern-not: function $FUNC(..., DateTime $ARG, ...) {...}
+      - pattern-not: function $FUNC(..., DateTimeInterface $ARG, ...) {...}
+      - pattern-not: function $FUNC(..., DateTimeImmutable $ARG, ...) {...}
     - pattern: $_POST
     - pattern: $_COOKIE
     - pattern: $_REQUEST
