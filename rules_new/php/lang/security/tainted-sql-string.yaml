@@ -33,6 +33,7 @@ rules:
       - pattern: SqlUtil::escape(...)
       - pattern: date(...)
       - pattern: tep_db_input(...)
+      - pattern: $MYSQLI->escape_value(...)
       - pattern: date_create(...)
       - pattern: new DateTime(...)
       - pattern: error_log(...)
