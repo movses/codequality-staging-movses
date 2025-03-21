@@ -31,6 +31,8 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_GET['auth
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . date($_GET['author_id']);
 // ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . hash($_GET['author_id']);
+// ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (int)($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (bool)($_GET['author_id']);
