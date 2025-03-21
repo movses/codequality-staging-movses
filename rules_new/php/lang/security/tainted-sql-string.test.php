@@ -118,6 +118,14 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
+    function insecureQuery(DateTimeImmutable $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
+    function insecureQuery(DateTimeInterface $userInput) {
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM photos WHERE user_id = $userInput";
+    }
 
     function insecureQuery($userInput) {
         // ruleid: AIK_tainted-sql-string
@@ -149,6 +157,8 @@ class Photo extends AppModel
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . count($argv["Sid"]);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $argv["Sid"]->count();
+        // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $argv["Sid"]->timestamp;
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . SqlUtil::escape($argv["Sid"]);
         // ok: AIK_tainted-sql-string
