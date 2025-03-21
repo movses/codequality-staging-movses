@@ -96,6 +96,7 @@ CONTAINS_BLACK_LIST = [
     "__test__",
     "__tests__",
     "/unittests/",
+    "_testing/",
     ".tests/",
     ".Tests/",
     ".test/",
