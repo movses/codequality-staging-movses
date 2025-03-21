@@ -115,7 +115,7 @@ public class HomeCtrl : Controller
     {
         string inputVal = HttpContext.Request.Query["input"];
         // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("REPLACE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        var users = _context.Users.FromSqlRaw("REPLACE INTO * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
         return View(users);
     }
 
@@ -1051,6 +1051,26 @@ public class ThisIsCtrller
             command.ExecuteReader();
 
         }
+        return View();
+    }
+
+    public IActionResult Test6(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var queryString = $"""WITH MyPermissions AS( SELECT * FROM Users WHERE Name LIKE %{inputVal}%
+            )
+            SELECT * FROM MyPermissions
+        """;
+        return View();
+    }
+
+    public IActionResult Test6(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var queryString = $"""WITH [MyPermissions] AS( SELECT * FROM Users WHERE Name LIKE %@{inputVal}%
+            )
+            SELECT * FROM MyPermissions
+        """;
         return View();
     }
 
