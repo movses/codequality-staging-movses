@@ -16,6 +16,11 @@ rules:
         - metavariable-regex:
             metavariable: $ESCAPE
             regex: ^(.*real.*_escape_string)|(db_escape_.*)$
+      - patterns:
+        - pattern: array_map('$ESCAPE', ...)
+        - metavariable-regex:
+            metavariable: $ESCAPE
+            regex: ^(.*real.*_escape_string)|(db_escape_.*)$
       - pattern: intval(...)
       - pattern: floatval(...)
       - pattern: (int)(...)
