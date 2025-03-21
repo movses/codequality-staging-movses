@@ -6,6 +6,7 @@ EXTENSIONS_BLACK_LIST = [
     "so",
     "zip",
     "sql",
+    "map",
     "eslintrc",
     "gitkeep",
     "gitignore",
