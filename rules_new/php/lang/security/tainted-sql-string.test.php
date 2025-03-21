@@ -170,6 +170,8 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . real_escape_string($_POST['author_id']);
         // ok: AIK_tainted-sql-string
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . db_escape_array($_POST['author_id']);
+        // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . date($_POST['author_id']);
