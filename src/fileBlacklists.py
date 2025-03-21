@@ -5,6 +5,8 @@ EXTENSIONS_BLACK_LIST = [
     "dll",
     "so",
     "zip",
+    "sql",
+    "map",
     "eslintrc",
     "gitkeep",
     "gitignore",
