@@ -32,6 +32,7 @@ rules:
       - pattern: DateTime::createFromFormat(...)
       - pattern: SqlUtil::escape(...)
       - pattern: date(...)
+      - pattern: tep_db_input(...)
       - pattern: date_create(...)
       - pattern: new DateTime(...)
       - pattern: error_log(...)
