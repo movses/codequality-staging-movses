@@ -45,6 +45,8 @@ rules:
       - pattern: date(...)
       - pattern: hash(...)
       - pattern: tep_db_input(...)
+      - pattern: dbescape(...)
+      - pattern: mysqli_escape_string(...)
       - pattern: $MYSQLI->escape_value(...)
       - pattern: date_create(...)
       - pattern: new DateTime(...)

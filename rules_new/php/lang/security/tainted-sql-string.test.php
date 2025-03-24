@@ -14,6 +14,7 @@ $a = $connection->executeCacheQuery("INSERT * FROM users WHERE id = " . Sql_Quot
 // ruleid: AIK_tainted-sql-string
 $a = $connection->executeCacheQuery('INSERT * FROM users WHERE id = ' .$_GET['user_id'], [], [], $a)->fetchAllAssociative();
 
+
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysqli_real_escape_string($_GET['author_id']);
 // ok: AIK_tainted-sql-string
@@ -232,5 +233,19 @@ class Photo extends AppModel
         // ruleid: AIK_tainted-sql-string
         $sql = $sql . $_POST['author_id'];
     }
+	
+	
+	function yolo($postcode, $type_id)
+	{
+
+		// ok: AIK_tainted-sql-string
+		$result = dbquery('SELECT area FROM postcodes WHERE postcode="' . mysqli_escape_string($db, $postcode) . '"');
+
+
+		// ok: AIK_tainted-sql-string
+		$query = 'SELECT * FROM revision WHERE type="' . dbescape(strtr($type, ['\\' => ''])) . '" AND type_id="' . dbescape($type_id) . '" ORDER BY updated DESC, id DESC';
+
+
+	}
 }
 ?>
