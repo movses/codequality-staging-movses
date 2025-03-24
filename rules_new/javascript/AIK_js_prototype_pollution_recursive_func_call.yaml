@@ -11,11 +11,11 @@ rules:
       - patterns:
           - pattern-either:
               - pattern-inside: |
-                  function $FUNC( ... ) {
+                  function $FUNC($SRC, $DEST) {
                     ...
                   }
               - pattern-inside: |
-                  const $FUNC = ($ANY) => {
+                  const $FUNC = ($SRC, $DEST) => {
                     ...
                   }
           - pattern: $FUNC
