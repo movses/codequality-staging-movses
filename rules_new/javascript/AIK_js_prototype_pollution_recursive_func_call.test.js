@@ -111,6 +111,18 @@ function mergeTry(a, b) {
   return a;
 }
 
+function mergeConst(dst, src) {
+  for (const [key, value] of Object.entries(src)) {
+      if (isObject(dst[key])) {
+          // ruleid: AIK_js_prototype_pollution_object_entries
+          merge(dst[key], value);
+      } else {
+          dst[key] = value;
+      }
+  }
+}
+
+
 function deepMixIn (dest, source) {
   if (source) {
     for (var key in source) {
