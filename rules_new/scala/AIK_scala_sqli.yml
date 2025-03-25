@@ -74,7 +74,7 @@ rules:
                     - pattern: s"..."
                     - pattern: f"..."
                 - pattern-regex: |
-                    .*\b((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\b.*
+                    ^.*(s|f)"("")?(\s+\|?)?((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))[\t ]+.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*(\s+\|?)?.*
             - patterns:
                 - pattern: sql"..."
                 - pattern-not-inside: |
