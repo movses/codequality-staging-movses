@@ -34,6 +34,8 @@ const PrototypePollution: React.FC<Props> = ({ payload }) => {
           // }
           // END prototype poisoning mitigation
           // ok: AIK_js_prototype_pollution_recursive_func_call
+          // This assigment would not cause the global prototype to be altered.
+          // User input iterates via key and value here. User input would only realize the following in this assignment: copied["__proto__"] = "bar", which would have no effect on the global prototype chain
           copied[key] = deepCopy(value);
       }
     }
@@ -66,6 +68,7 @@ function _cloneObject(object) {
     for (var key in object) {
 
         // ok: AIK_js_prototype_pollution_recursive_func_call
+        // See line 37-39. Same as above: this assigment would not cause the global prototype to be altered.
         temp[key] = _cloneObject(object[key]);
       
     }
@@ -109,6 +112,64 @@ function mergeTry(a, b) {
       }
   }
   return a;
+}
+
+function mergeRecursively<T1, T2>(
+  origin: T1,
+  newComer: T2,
+  compareFn?: (prop1: T1[keyof T1], prop2: T2[keyof T2], propName: keyof T1) => any,
+): (T1 & T2) | T2 {
+  // always return newComer if its not an object
+  if (!isPlainObject(newComer)) return newComer
+  // define newObject to merge all values upon
+  let newObject = {} as (T1 & T2) | T2
+  if (isPlainObject(origin)) {
+    const props = Object.getOwnPropertyNames(origin)
+    const symbols = Object.getOwnPropertySymbols(origin)
+    newObject = [...props, ...symbols].reduce(
+      (carry, key) => {
+        // Skip __proto__ properties to prevent prototype poisoning
+        if (key === '__proto__') return carry
+        const targetVal = origin[key as string]
+        if (
+          (!isSymbol(key) && !Object.getOwnPropertyNames(newComer).includes(key)) ||
+          (isSymbol(key) && !Object.getOwnPropertySymbols(newComer).includes(key))
+        ) {
+          assignProp(
+            carry as Record<string | number | symbol, unknown>,
+            key as string,
+            targetVal,
+            origin,
+          )
+        }
+        return carry
+      },
+      {} as (T1 & T2) | T2,
+    )
+  }
+  // newObject has all properties that newComer hasn't
+  const props = Object.getOwnPropertyNames(newComer)
+  const symbols = Object.getOwnPropertySymbols(newComer)
+  const result = [...props, ...symbols].reduce((carry, key) => {
+    // Skip __proto__ properties to prevent prototype poisoning
+    if (key === '__proto__') return carry
+    // re-define the origin and newComer as targetVal and newVal
+    let newVal = newComer[key as string]
+    const targetVal = isPlainObject(origin) ? origin[key as string] : undefined
+    // When newVal is an object do the merge recursively
+    if (targetVal !== undefined && isPlainObject(newVal)) {
+      newVal = mergeRecursively(targetVal as any, newVal as any, compareFn)
+    }
+    const propToAssign = compareFn ? compareFn(targetVal as any, newVal as any, key as any) : newVal
+    assignProp(
+      carry as Record<string | number | symbol, unknown>,
+      key as string,
+      propToAssign,
+      newComer,
+    )
+    return carry
+  }, newObject)
+  return result
 }
 
 function mergeConstVariation(dst, src) {
