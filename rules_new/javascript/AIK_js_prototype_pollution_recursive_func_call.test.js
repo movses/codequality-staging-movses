@@ -114,7 +114,7 @@ function mergeTry(a, b) {
 function mergeConst(dst, src) {
   for (const [key, value] of Object.entries(src)) {
       if (isObject(dst[key])) {
-          // ruleid: AIK_js_prototype_pollution_object_entries
+          // ruleid: AIK_js_prototype_pollution_recursive_func_call
           merge(dst[key], value);
       } else {
           dst[key] = value;
