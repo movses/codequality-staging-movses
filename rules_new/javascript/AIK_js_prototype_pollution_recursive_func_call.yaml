@@ -31,8 +31,8 @@ rules:
                     for ($PARAM in $OBJECT) {
                        ...
                      }
-      # ellipsis operator is atm needed since we can not define custom propagators.
-      # We can not define the for loop as a pattern-sources, as we then lost the ability to use $FUNC in sinks
+          # ellipsis operator is atm needed since we can not define custom propagators.
+          # We can not define the for loop as a pattern-sources, as we then lost the ability to use $FUNC in sinks
           - pattern: $ANYOBJ[$PARAM] = $FUNC(...);
       - patterns:
           - pattern-inside: |
