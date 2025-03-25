@@ -22,6 +22,12 @@ rules:
     pattern-sinks:
       - patterns:
           - pattern-inside: |
+                    for (const [$KEY, $VALUE] of $OBJECT) {
+                      ...
+                    }
+          - pattern: $FUNC($OBJ1[$KEY], $VALUE);
+      - patterns:
+          - pattern-inside: |
                     for (const [$PARAM] of $OBJECT) {
                       ...
                     }

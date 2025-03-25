@@ -111,11 +111,11 @@ function mergeTry(a, b) {
   return a;
 }
 
-function mergeConst(dst, src) {
+function mergeConstVariation(dst, src) {
   for (const [key, value] of Object.entries(src)) {
       if (isObject(dst[key])) {
           // ruleid: AIK_js_prototype_pollution_recursive_func_call
-          merge(dst[key], value);
+          mergeConstVariation(dst[key], value);
       } else {
           dst[key] = value;
       }
