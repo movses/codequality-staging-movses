@@ -9,6 +9,15 @@ import models.UserModel
 class HomeController @Inject()(val controllerComponents: ControllerComponents) extends BaseController{
   val db = Database.forConfig("h2mem1")
 
+  def removeUsersFrom(experimentId: String, userIds: Set[String]): Task[Unit] =
+    // ok: AIK_scala_sqli
+    ZIO.attemptBlocking(userIds.foreach(userId => kvStore.delete(s"$experimentId/$userId")))
+
+  def threeAction(name: String) = Action.async(parse.json) {
+    // ok: AIK_scala_sqli
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"blabla id, name, age FROM Person WHERE $name")
+  }
+
   def oneAction() = Action { implicit request: Request[AnyContent] =>
     val bodyVals = request.body.asFormUrlEncoded
     val smth = bodyVals.get("username").head
@@ -39,8 +48,18 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   }
 
   def threeAction(name: String) = Action.async(parse.json) {
-    // ok: AIK_scala_sqli
-    people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"blabla id, name, age FROM Person WHERE $name")
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(
+    // ruleid: AIK_scala_sqli
+      s"""
+         |SELECT id, name, age FROM Person WHERE $name""".stripMargin)
+  }
+
+  def threeAction(name: String) = Action.async(parse.json) {
+    people.map(p => (p.id,p.name,p.age)).result.overrideSql(
+    // ruleid: AIK_scala_sqli
+      s"""
+         |SELECT id,
+         |name, age FROM Person WHERE $name""".stripMargin)
   }
 
   def helloWorldPage() = Action { implicit request: Request[AnyContent] =>
@@ -290,8 +309,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
               (implicit stmt: Statement): Unit = {
     logger.info(s"DS: Filling $fieldName with a value of $fillValue")
     val (_, queryCountContent) = crudOps.getResults(
-      // TODO TP
-      // ok: AIK_scala_sqli
+      // ruleid: AIK_scala_sqli
       s"""SELECT COUNT(*)
          |FROM $tableName;""".stripMargin)
     val numberOfRows = queryCountContent.head.head.toInt
@@ -312,9 +330,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
       |""".stripMargin)
 
     stmt.execute(
-      s"""
       // ruleid: AIK_scala_sqli
-      |UPDATE $tableName
+      s"""UPDATE $tableName
       |SET $weightedColumn = (${weightColumnName} * ${factorColumnName})
       |""".stripMargin
     )
@@ -344,17 +361,14 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     if (useUnitConfigId) {
       // Prb score
       stmt.execute(
+        // ruleid: AIK_scala_sqli
         s"""
-        // ruleid: AIK_scala_sqli
         UPDATE $tableName
-        // ruleid: AIK_scala_sqli
         SET $zField = (SELECT ZSCORE FROM (WITH STATS AS
-        // ruleid: AIK_scala_sqli
         (SELECT AVG($fieldName) AS avg_field,
         STDDEV_POP($fieldName) AS std_field
         FROM $tableName
         WHERE $fieldName != (0.0e1/0.0e1))
-        // ruleid: AIK_scala_sqli
         SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE
         FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId}
         AND temp.${F.quarter} = $tableName.${F.quarter})
