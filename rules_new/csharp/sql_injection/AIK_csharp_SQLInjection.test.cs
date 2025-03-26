@@ -1249,7 +1249,7 @@ class Utils
     OleDbDataReader reader = command.ExecuteReader();
 
     // ok: AIK_csharp_SQLInjection
-    throw new SectorHubNotFoundException($"Update experience operation failed. Mapping with id {Experience.Id} not found.");
+    throw new SectorHubNotFoundException($"Update experience operation failed. Mapping with id {inputVal} not found.");
 
     return View(reader);
   }
