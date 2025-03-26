@@ -173,9 +173,14 @@ rules:
           - pattern: $LOG.$METHOD(...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log).*$
+              regex: ^.*(log(ger)?).*$
       - patterns:
           - pattern: $LOG(...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log|print|debug|exception).*$
+              regex: ^.*(?i)(log|print|debug|exception).*$
+      - patterns:
+          - pattern: throw new $EXC(...)
+          - metavariable-regex:
+              metavariable: $EXC
+              regex: ^.*Exception$
