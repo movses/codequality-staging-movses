@@ -12,6 +12,22 @@ namespace MyApplication.Controllers
             // ruleid: AIK_csharp_xss
             return name;
         }
+        [HttpGet]
+        public String GetUserName(int name)
+        {
+            // ok: AIK_csharp_xss
+            HttpResponse.Write(name);
+            // ok: AIK_csharp_xss
+            return name;
+        }
+        [HttpGet]
+        public String GetUserName(string name)
+        {
+            // ok: AIK_csharp_xss
+            HttpResponse.Write((int)name);
+            // ok: AIK_csharp_xss
+            return double name;
+        }
 
         [HttpPost]
         public void SubmitForm(string formData)
