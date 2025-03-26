@@ -42,7 +42,28 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1(string inputVal)
     {
+        StringBuilder sb = new StringBuilder();
+        sb.Append(@"SELECT * FROM Users WHERE Name LIKE ");
+        sb.Append("%");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append(inputVal);
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1(string inputVal)
+    {
         string query = "SELECT * FROM Users WHERE Name LIKE ";
+        query += "%";
+        // ruleid: AIK_csharp_SQLInjection
+        query += inputVal;
+        var users = _context.Users.FromSqlRaw(query).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1(string inputVal)
+    {
+        string query = @"SELECT * FROM Users WHERE Name LIKE ";
         query += "%";
         // ruleid: AIK_csharp_SQLInjection
         query += inputVal;
@@ -84,9 +105,17 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = Console.ReadLine();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw(@"SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string inputVal = HttpContext.Request.Query["input"];
         // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("REPLACE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        var users = _context.Users.FromSqlRaw("REPLACE INTO * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
         return View(users);
     }
 
@@ -1022,6 +1051,26 @@ public class ThisIsCtrller
             command.ExecuteReader();
 
         }
+        return View();
+    }
+
+    public IActionResult Test6(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var queryString = $"""WITH MyPermissions AS( SELECT * FROM Users WHERE Name LIKE %{inputVal}%
+            )
+            SELECT * FROM MyPermissions
+        """;
+        return View();
+    }
+
+    public IActionResult Test6(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var queryString = $"""WITH [MyPermissions] AS( SELECT * FROM Users WHERE Name LIKE %@{inputVal}%
+            )
+            SELECT * FROM MyPermissions
+        """;
         return View();
     }
 
