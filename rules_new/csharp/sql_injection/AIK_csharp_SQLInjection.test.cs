@@ -1250,6 +1250,8 @@ class Utils
 
     // ok: AIK_csharp_SQLInjection
     throw new SectorHubNotFoundException($"Update experience operation failed. Mapping with id {inputVal2} not found.");
+    // ok: AIK_csharp_SQLInjection
+    logger.doSomething($"Update experience operation failed. Mapping with id {inputVal2} not found.");
 
     return View(reader);
   }
