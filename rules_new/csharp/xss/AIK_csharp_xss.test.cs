@@ -26,7 +26,7 @@ namespace MyApplication.Controllers
             // ok: AIK_csharp_xss
             HttpResponse.Write((int)name);
             // ok: AIK_csharp_xss
-            return double name;
+            return (double) name;
         }
 
         [HttpPost]
