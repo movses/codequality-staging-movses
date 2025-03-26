@@ -273,7 +273,7 @@ spec:
       hostNetwork: true
       containers:
         - name: nginx-ingress-controller
-          # ok: AIK_yaml_cve_2025_1974_check
+          # ruleid: AIK_yaml_cve_2025_1974_check
           image: quay.io/kubernetes-ingress-controller/nginx-ingress-controller:1.11.4@hash
           args:
             - /nginx-ingress-controller
