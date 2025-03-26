@@ -433,4 +433,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
       .getOrElse(transfer)
   }
 
+  def confirmStepRoute(digitalWelcomeCallId: UUID): String =
+    // ok: AIK_scala_sqli
+    s"/v1/digital-welcome-call/$digitalWelcomeCallId/confirm-step"
+
 }
