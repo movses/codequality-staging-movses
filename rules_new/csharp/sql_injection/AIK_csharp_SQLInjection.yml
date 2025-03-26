@@ -178,4 +178,4 @@ rules:
           - pattern: $LOG(...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log|print|debug).*$
+              regex: ^.*(log|print|debug|exception).*$
