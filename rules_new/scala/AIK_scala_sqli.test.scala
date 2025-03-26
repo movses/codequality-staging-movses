@@ -416,4 +416,25 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     // ok: AIK_scala_sqli
     val statement = dalCtx.prepareStatement(s"SELECT id, callable_on_stream FROM users WHERE id ${DbUtil.generateInStatementFor(userIds.length)}")
   }
+
+  def handlePotentialDuplicates(transfer: CheckTransferEntity): CheckTransferEntity = {
+    Try {
+      val potentialDuplicates = checkTransferRepository.findByCheckInfo(routingNumber = transfer.routingNumber.get
+      ).filter(_.dateProcessed.isAfter(DateTime.now.minusDays(10)))
+      if(potentialDuplicates.nonEmpty) {
+        transfer.copy(statusId = RecordStatus.ERROR.getValue)
+      } else transfer
+    }
+      .onFailure(logger.error(s"Unexpected error thrown when trying to handle potential duplicates for " +
+        // ok: AIK_scala_sqli
+        s"check transfer for loan ${transfer.firstInvoiceNumber.getOrElse("UNKNOWN")} with " +
+        // ok: AIK_scala_sqli
+        s"amount ${transfer.remittanceAmount}.", _))
+      .getOrElse(transfer)
+  }
+
+  def confirmStepRoute(digitalWelcomeCallId: UUID): String =
+    // ok: AIK_scala_sqli
+    s"/v1/digital-welcome-call/$digitalWelcomeCallId/confirm-step"
+
 }

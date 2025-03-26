@@ -239,17 +239,17 @@ rules:
         - pattern: Float.parseFloat($VAR)
         - pattern: Boolean.parseBoolean($VAR)
         - patterns:
-          - pattern: $LOG.$METHOD(<...$VAR...>)
+          - pattern: $LOG.$METHOD(..., $VAR, ...)
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log).*$
         - patterns:
-          - pattern: $LOG(<...$VAR...>)
+          - pattern: $LOG(..., $VAR, ...)
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log|print|debug|exception|bugFound).*$
         - patterns:
-          - pattern: new $EXCEPTION(<...$VAR...>)
+          - pattern: new $EXCEPTION(..., $VAR, ...)
           - metavariable-regex:
               metavariable: $EXCEPTION
               regex: ^.*(?i)(exception).*$
@@ -262,7 +262,7 @@ rules:
             - pattern: $LOG.$METHOD(...,sql"...",...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(?i)(log).*$
+              regex: ^.*(?i)(log(ger)?).*$
         - patterns:
           - pattern-either:
             - pattern: $LOG(...,s"...",...)
@@ -270,4 +270,4 @@ rules:
             - pattern: $LOG(...,sql"...",...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(?i)(log|print|debug|exception).*$
+              regex: ^.*(?i)(log|print|debug|exception|error).*$
