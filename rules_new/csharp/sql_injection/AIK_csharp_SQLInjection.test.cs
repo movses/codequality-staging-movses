@@ -1239,7 +1239,7 @@ class Utils
     }
   }
 
-  private IActionResult OkTest1(int inputVal)
+  private IActionResult OkTest1(int inputVal, string inputVal2)
   {
     // ok: AIK_csharp_SQLInjection
     var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
@@ -1249,7 +1249,7 @@ class Utils
     OleDbDataReader reader = command.ExecuteReader();
 
     // ok: AIK_csharp_SQLInjection
-    throw new SectorHubNotFoundException($"Update experience operation failed. Mapping with id {inputVal} not found.");
+    throw new SectorHubNotFoundException($"Update experience operation failed. Mapping with id {inputVal2} not found.");
 
     return View(reader);
   }
