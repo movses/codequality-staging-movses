@@ -4,6 +4,8 @@ from pathlib import Path
 EXTENSIONS_BLACK_LIST = [
     "dll",
     "so",
+    "dylib",
+    "qm",
     "zip",
     "sql",
     "map",
