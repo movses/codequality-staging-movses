@@ -65,6 +65,12 @@ rules:
   pattern-sanitizers:
   - patterns:
     - pattern-either:
+      - pattern: parseInt(...)
+      - pattern: htmlEscape(...)
+      - pattern: sanitizeHtml(...)
+      - pattern: attrEscape(...)
+  - patterns:
+    - pattern-either:
       - pattern-inside: |
           import $S from "underscore.string"
           ...

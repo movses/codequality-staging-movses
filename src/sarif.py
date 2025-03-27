@@ -306,7 +306,6 @@ def find_file(working_dir, filepath):
         if os.path.exists(os.path.join(working_dir, new_filepath)):
             return new_filepath
 
-        LOG.error("Could not find file %s", filepath)
         return filepath
 
 

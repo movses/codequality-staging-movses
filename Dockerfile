@@ -1,11 +1,9 @@
-FROM public.ecr.aws/lambda/python:3.11.2024.10.04.18
+FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
 
-# golang 
 RUN yum install -y tar gzip git gcc which
-RUN yum install -y go
 
 # helm
-RUN yum install -y openssl
+RUN yum install -y openssl-1.0.2k-24.amzn2.0.14
 RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh

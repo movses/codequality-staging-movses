@@ -1,0 +1,8 @@
+rules:
+  - id: AIK_Rust-insecure-tls-handle
+    message: Accepting invalid TLS information can be risky
+    severity: WARNING
+    languages: [rust]
+    pattern-either:
+      - pattern: $CONNECTOR::builder(). ... .danger_accept_invalid_hostnames(true)
+      - pattern: $CONNECTOR::builder(). ... .danger_accept_invalid_certs(true)
