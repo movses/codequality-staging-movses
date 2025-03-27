@@ -9,6 +9,7 @@ rules:
       symbolic_propagation: true
       taint_assume_safe_booleans: true
       taint_assume_safe_numbers: true
+      taint_assume_safe_functions: true
     pattern-sources:
       - patterns:
         - pattern-not-inside: |
@@ -371,3 +372,5 @@ rules:
     pattern-sanitizers:
       - pattern: uri!(...)
       - pattern: web::scope(...). ... .service(...)
+      - pattern: Err(...)
+      - pattern: err(...)

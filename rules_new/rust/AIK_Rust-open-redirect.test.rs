@@ -140,3 +140,25 @@ pub fn redirect_safe(
         Redirect::to("/error")
     }
 } 
+
+#[post("/", data = "<data>")]
+fn post_admin_login(
+    data: Form<LoginForm>,
+    cookies: &CookieJar<'_>,
+    ip: ClientIp,
+    referer: Referer,
+) -> Result<Redirect, Flash<Redirect>> {
+    let data = data.into_inner();
+
+    if crate::ratelimit::check_limit_admin(&ip.ip).is_err() {
+        // ok: AIK_Rust-open-redirect
+        return Err(Flash::error(Redirect::to(admin_url(referer)), "Too many requests, try again later."));
+    }
+
+    // If the token is invalid, redirect to login page
+    if !_validate_token(&data.token) {
+        error!("Invalid admin token. IP: {}", ip.ip);
+        // ok: AIK_Rust-open-redirect
+        Err(Flash::error(Redirect::to(admin_url(referer)), "Invalid admin token, please try again."))
+    }
+}
