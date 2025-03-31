@@ -51,6 +51,7 @@ rules:
               return $X != $VULN;
           - pattern: |
               return $VULN != $X;
+      - pattern-not-inside: $ANY.filter(...)
       - metavariable-regex: # regexp to exclude next strings
           metavariable: $X
           regex: (?!.*(null|undefined|(.*(?i)(confirm|repeat|duplicate).*)))(?!.*('.?.?'|".?.?"))

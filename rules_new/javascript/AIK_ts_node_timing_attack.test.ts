@@ -318,3 +318,5 @@ if (api_key !== "bbb") {
 if (api_key !== null) {
     correct = 2;
 }
+// ok:AIK_ts_node_timing_attack
+const ticketsUsingPasswords = passwordProtectedTickets?.filter(ticket => ticket.password !== currentPassword)
