@@ -56,12 +56,12 @@ rules:
           regex: (?!.*null)(?!.*undefined)(?!.*'')(?!.*"")
       - metavariable-regex:
           metavariable: $VULN
-          regex: ^(?i)(new|current|computed|next|old|previous|confirm|generated)?_?(pass(word)?|api|secret|api_?(secret|key)|secret_?key|hash|token|(auth|access)_?token)_?(new|current|computed|next|old|previous|confirm|generated)?$
+          regex: ^(?i)((new|current|computed|next|old|previous|generated)?_?(pass(word)?|api|secret|api_?(secret|key)|secret_?key|token|(auth|access)_?token)_?(new|current|computed|next|old|previous|generated)?$)|hash$
     message: >-
       String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks.
       More info: https://snyk.io/blog/node-js-timing-attack-ccc-ctf/
     languages:
-      - typescript
+      - javascript
     severity: WARNING
     metadata:
       owasp-web: a9
