@@ -61,7 +61,7 @@ rules:
       String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks.
       More info: https://snyk.io/blog/node-js-timing-attack-ccc-ctf/
     languages:
-      - typescript
+      - javascript
     severity: WARNING
     metadata:
       owasp-web: a9
