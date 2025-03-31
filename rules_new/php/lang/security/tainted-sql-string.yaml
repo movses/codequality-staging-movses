@@ -35,6 +35,7 @@ rules:
       - pattern: sql_quote(...)
       - pattern: Sql_Quote(...)
       - pattern: quoteIdentifier(...)
+      - pattern: $CLASS->quoteIdentifier(...)
       - pattern: sanitise_db_input(...)
       - pattern: $CLASS->sql_quote(...)
       - pattern: $CLASS->Sql_Quote(...)
