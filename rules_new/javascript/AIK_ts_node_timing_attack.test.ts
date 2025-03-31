@@ -174,22 +174,6 @@ if (passprevious == 'mypass') {
     correct = 1;
 }
 // ruleid:AIK_ts_node_timing_attack
-if (confirmpass == 'mypass') {
-    correct = 1;
-}
-// ruleid:AIK_ts_node_timing_attack
-if (confirm_pass == 'mypass') {
-    correct = 1;
-}
-// ruleid:AIK_ts_node_timing_attack
-if (pass_confirm == 'mypass') {
-    correct = 1;
-}
-// ruleid:AIK_ts_node_timing_attack
-if (passconfirm == 'mypass') {
-    correct = 1;
-}
-// ruleid:AIK_ts_node_timing_attack
 if (generatedpass == 'mypass') {
     correct = 1;
 }
@@ -203,6 +187,43 @@ if (pass_generated == 'mypass') {
 }
 // ruleid:AIK_ts_node_timing_attack
 if (passgenerated == 'mypass') {
+    correct = 1;
+}
+
+// ok:AIK_ts_node_timing_attack
+if (repeatpass == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (repeat_pass == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (pass_repeat == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (passrepeat == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (confirmpass == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (confirm_pass == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (pass_confirm == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (passconfirm == 'mypass') {
+    correct = 1;
+}
+// ok:AIK_ts_node_timing_attack
+if (old_hash == 'mypass') {
     correct = 1;
 }
 
