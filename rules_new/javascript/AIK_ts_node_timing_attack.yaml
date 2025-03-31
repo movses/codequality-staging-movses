@@ -53,7 +53,7 @@ rules:
               return $VULN != $X;
       - metavariable-regex: # regexp to exclude next strings
           metavariable: $X
-          regex: (?!.*null)(?!.*undefined)(?!.*'')(?!.*"")
+          regex: (?!.*(null|undefined|(.*(confirm|repeat).*)))(?!.*(''|""))
       - metavariable-regex:
           metavariable: $VULN
           regex: ^(?i)((new|current|computed|next|old|previous|generated)?_?(pass(word)?|api|secret|api_?(secret|key)|secret_?key|token|(auth|access)_?token)_?(new|current|computed|next|old|previous|generated)?$)|hash$

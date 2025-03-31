@@ -266,12 +266,22 @@ function verify(password) {
 }
 
 // ok:AIK_ts_node_timing_attack
+if (newPassword !== confirmPassword) {
+  { newPassword: "Passwords don't match" };
+}
+
+// ok:AIK_ts_node_timing_attack
 if (password !== undefined) {
     correct = 2;
 }
 
 // ok:AIK_ts_node_timing_attack
 if (api_key !== '') {
+    correct = 2;
+}
+
+// ok:AIK_ts_node_timing_attack
+if (api_key !== "") {
     correct = 2;
 }
 
