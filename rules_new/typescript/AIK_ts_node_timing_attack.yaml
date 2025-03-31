@@ -1,0 +1,68 @@
+# Rule inspired from: https://github.com/nodesecurity/eslint-plugin-security/blob/master/rules/detect-possible-timing-attacks.js
+rules:
+  - id: AIK_ts_node_timing_attack
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if ($VULN == $X) {
+                  ...
+              }
+          - pattern: |
+              if ($X == $VULN) {
+                  ...
+              }
+          - pattern: |
+              if ($VULN === $X) {
+                  ...
+              }
+          - pattern: |
+              if ($X === $VULN) {
+                  ...
+              }
+          - pattern: |
+              if ($VULN != $X) {
+                  ...
+              }
+          - pattern: |
+              if ($X != $VULN) {
+                  ...
+              }
+          - pattern: |
+              if ($VULN !== $X) {
+                  ...
+              }
+          - pattern: |
+              if ($X !== $VULN) {
+                  ...
+              }
+          - pattern: |
+              return $X === $VULN;
+          - pattern: |
+              return $VULN === $X;
+          - pattern: |
+              return $X == $VULN;
+          - pattern: |
+              return $VULN == $X;
+          - pattern: |
+              return $X !== $VULN;
+          - pattern: |
+              return $VULN !== $X;
+          - pattern: |
+              return $X != $VULN;
+          - pattern: |
+              return $VULN != $X;
+      - metavariable-regex: # regexp to exclude next strings
+          metavariable: $X
+          regex: (?!.*null)(?!.*undefined)(?!.*'')(?!.*"")
+      - metavariable-regex:
+          metavariable: $VULN
+          regex: ^(?i)(new|current|computed|next|old|previous|confirm|generated)?_?(pass(word)?|api|secret|api_?(secret|key)|secret_?key|hash|token|(auth|access)_?token)_?(new|current|computed|next|old|previous|confirm|generated)?$
+    message: >-
+      String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks.
+      More info: https://snyk.io/blog/node-js-timing-attack-ccc-ctf/
+    languages:
+      - typescript
+    severity: WARNING
+    metadata:
+      owasp-web: a9
+      cwe: cwe-208
