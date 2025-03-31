@@ -267,24 +267,53 @@ function verify(password) {
 
 // ok:AIK_ts_node_timing_attack
 if (newPassword !== confirmPassword) {
-  { newPassword: "Passwords don't match" };
+  newPassword= "Passwords don't match"
+}
+// ok:AIK_ts_node_timing_attack
+if (newPassword !== repeatPassword) {
+  newPassword= "Passwords don't match"
+}
+// ok:AIK_ts_node_timing_attack
+if (newPassword !== duplicatePassword) {
+  newPassword= "Passwords don't match"
 }
 
 // ok:AIK_ts_node_timing_attack
 if (password !== undefined) {
     correct = 2;
 }
-
 // ok:AIK_ts_node_timing_attack
 if (api_key !== '') {
     correct = 2;
 }
-
 // ok:AIK_ts_node_timing_attack
 if (api_key !== "") {
     correct = 2;
 }
-
+// ok:AIK_ts_node_timing_attack
+if (api_key !== 'a') {
+    correct = 2;
+}
+// ok:AIK_ts_node_timing_attack
+if (api_key !== "b") {
+    correct = 2;
+}
+// ok:AIK_ts_node_timing_attack
+if (api_key !== 'aa') {
+    correct = 2;
+}
+// ok:AIK_ts_node_timing_attack
+if (api_key !== "ba") {
+    correct = 2;
+}
+// ruleid:AIK_ts_node_timing_attack
+if (api_key !== 'aaa') {
+    correct = 2;
+}
+// ruleid:AIK_ts_node_timing_attack
+if (api_key !== "bbb") {
+    correct = 2;
+}
 // ok:AIK_ts_node_timing_attack
 if (api_key !== null) {
     correct = 2;
