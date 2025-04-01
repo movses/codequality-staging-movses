@@ -50,13 +50,13 @@ rules:
           # prepend host to tainted var
           - pattern-either:
             - pattern: |
-                "$SLASH" + $URL + "..." + $URL2 + "..." + $URL3
+                "$SLASH" + $URL + "..." + $_ + "..." + $URL3
             - pattern: |
-                "$SLASH" + $URL + "..." + $URL2 + "..." + $URL3 + "..."
+                "$SLASH" + $URL + "..." + $_ + "..." + $URL3 + "..."
             - pattern: |
-                '$SLASH' + $URL + '...' + $URL2 + '...' + $URL3
+                '$SLASH' + $URL + '...' + $_ + '...' + $URL3
             - pattern: |
-                '$SLASH' + $URL + '...' + $URL2 + '...' + $URL3 + '...'
+                '$SLASH' + $URL + '...' + $_ + '...' + $URL3 + '...'
           - focus-metavariable: $URL3
           - metavariable-regex:
               # We check if host starts with slash, only
@@ -98,7 +98,7 @@ rules:
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: |
-              `$HOST${$URL}...${$URL2}...${$URL3}...`
+              `$HOST${$URL}...${$_}...${$URL3}...`
           - focus-metavariable: $URL3
           - metavariable-regex:
               # We check if host ends with slash
