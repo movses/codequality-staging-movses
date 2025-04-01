@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_ruby_check-sql
+  - id: AIK_ruby_sqli
     message: SQL injection
     languages:
       - ruby
