@@ -8,10 +8,15 @@ rules:
     pattern-sources:
       - patterns:
           # both anonymous and named function params
-          - pattern-inside: |
-              function ... (..., $PARAM, ...) {
-                ...
-              }
+          - pattern-either:
+            - pattern-inside: |
+                function $_ (..., $PARAM, ...) {
+                  ...
+                }
+            - pattern-inside: |
+                function (..., $PARAM, ...) {
+                  ...
+                }
           - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
