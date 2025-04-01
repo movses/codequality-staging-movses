@@ -3,7 +3,7 @@ rules:
     languages:
       - js
     severity: ERROR
-    message: Tained var $URL in $LIB call SSRF
+    message: Tainted var $URL in $LIB call SSRF
     mode: taint
     pattern-sources:
       - patterns:
