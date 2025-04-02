@@ -71,16 +71,16 @@ rules:
                 '$HOST' + $URL
             - pattern: |
                 `$HOST${$URL}...`
-            - pattern: |
-                ...
-                $HOST_V = "$HOST"
-                ...
-                `${$HOST_V}...${$URL}...`
-            - pattern: |
-                ...
-                $HOST_V = '$HOST'
-                ...
-                `${$HOST_V}...${$URL}...`
+            # - pattern: |
+            #     ...
+            #     $HOST_V = "$HOST"
+            #     ...
+            #     `${$HOST_V}...${$URL}...`
+            # - pattern: |
+            #     ...
+            #     $HOST_V = '$HOST'
+            #     ...
+            #     `${$HOST_V}...${$URL}...`
           - focus-metavariable: $URL
           - metavariable-regex:
               # We check if host ends with slash
