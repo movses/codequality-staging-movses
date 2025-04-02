@@ -71,11 +71,11 @@ rules:
                 '$HOST' + $URL
             - pattern: |
                 `$HOST${$URL}...`
-            # - pattern: |
-            #     ...
-            #     $HOST_V = "$HOST"
-            #     ...
-            #     `${$HOST_V}...${$URL}...`
+            - pattern: |
+                ...
+                $HOST_V = "$HOST"
+                ...
+                `${$HOST_V}...${$URL}...`
             # - pattern: |
             #     ...
             #     $HOST_V = '$HOST'
