@@ -521,14 +521,6 @@ class SQLStringBuilderBuffer {
         sb.append("SELECT * FROM " + tableName)
         val rs: ResultSet = c.createStatement().execute(sb.toString())
     }
-    
-    fun getByBuffer2(tableName: String?) {
-
-        // TODO
-        val dateString = "2024-04-02T14:30:00Z"
-        val formatter = DateTimeFormatter.ISO_INSTANT
-        val instant = Instant.from(formatter.parse(dateString))
-    }
 }
 
 class tableConcatStatements {
