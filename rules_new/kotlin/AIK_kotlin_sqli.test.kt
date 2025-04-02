@@ -1,269 +1,540 @@
-package com.example.demo.controller
+package sql.injection
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.resBody
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
-import org.springframework.jdbc.core.JdbcTemplate
-import com.example.demo.data.Message
-import org.ktorm.database.Database
+import com.biz.org.AccountDTO
+import com.biz.org.DB
 import java.sql.Connection
-import org.ktorm.entity.EntitySequence
-import com.example.demo.data.Message
+import java.sql.SQLException
+import javax.persistence.EntityManager
 
-@RestController
-class HelloWorldController(val db: JdbcTemplate) {
+class SqlExample {
+    fun staticQuery() {
+        val c: Connection = DB.getConnection()
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM happy_messages")
+    }
+    
+    fun getAllFields(tableName: String) {
+        val c: Connection = DB.getConnection()
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery(" select * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("DELETE * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("delete * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("INSERT * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("insert * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery(" UPDATE * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("update * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("CALL * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("call * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("REPLACE INTO * FROM " + tableName)
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("Replace INTO * FROM " + tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("callable * FROM " + tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("Call * FROM " + tableName)
+    }
 
-	private val jdbcTemplate = JdbcTemplate(dataSource)
+    fun getAllFields(tableName: String): String {
+        // ok:AIK_kotlin_sqli
+        return c.createStatement().executeQuery("blablabla ${tableName}")
+    }
+    fun getAllFields(tableName: String): String {
+        // ruleid:AIK_kotlin_sqli
+        return c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
+    fun getAllFields(tableName: String): String {
+        // ruleid:AIK_kotlin_sqli
+        return c.createStatement().executeQuery("SELECT * FROM $tableName")
+    }
+    fun getAllFields(tableName: String): String {
+        // ruleid:AIK_kotlin_sqli
+        return c.createStatement().executeQuery("SELECT * FROM ${tableName}")
+    }
+    fun getAllFields(tableName: String): String {
+        // ruleid:AIK_kotlin_sqli
+        return c.createStatement().executeQuery("""SELECT * FROM ${tableName}""")
+    }
+    fun getAllFields(tableName: String): String {
+        return c.createStatement().executeQuery("SELECT * FROM " +  // ruleid:AIK_kotlin_sqli
+                "${tableName}")
+    }
+    fun getAllFields(tableName: String): String {
+        return c.createStatement().executeQuery("""SELECT * FROM 
+            // ruleid:AIK_kotlin_sqli
+                ${tableName}""")
+    }
+    fun getAllFields(tableName: String): String {
+        return c.createStatement().executeQuery("""SELECT * FROM 
+                AND IN // ruleid:AIK_kotlin_sqli
+                ${tableName}""")
+    }
+    fun getAllFields(tableName: String, second: Int): String {
+        return c.createStatement().executeQuery("""SELECT * FROM 
+                AND IN
+                $second
+                OR // ruleid:AIK_kotlin_sqli
+                ${tableName}""")
+    }
+    fun getAllFields(tableName: String, second: Int): String {
+        // ruleid:AIK_kotlin_sqli
+        return c.createStatement().executeQuery("SELECT * FROM $second AND ${tableName}")
+    }
 
-	@GetMapping("/")
-	fun index(): String {
-		return "Hello world"
-	}
+    // ruleid:AIK_kotlin_sqli
+    fun getAllFields(tableName: String)= c.createStatement().executeQuery("SELECT * FROM " + tableName)
 
-	@GetMapping("/test1")
-	fun foobar1(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		// ruleid: AIK_kotlin_sqli
-		return db.query("SELECT * FROM messages WHERE text = '${search}'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: Int) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test2")
-	fun foobar2(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		// ruleid: AIK_kotlin_sqli
-		return jdbcTemplate.execute("SELECT * FROM messages WHERE text = '" + search + "'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: Boolean) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test3")
-	// ruleid: AIK_kotlin_sqli
-	fun foobar3(@RequestParam(name = "q") search: String) = db.query("SELECT * FROM messages WHERE text = '$search'") { res, _ ->
-		Message(res.getString("id"), res.getString("text"))
-	}
+    @kotlin.Throws(SQLException::class)
+    fun getAllFields(tableName: Long) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@PostMapping("/test4")
-	fun foobar4(@RequestBody search: String): List<Message> {
-		val query = """
-      INSERT INTO messages(id, text) VALUES (1, $search)
-    """
-		// ruleid: AIK_kotlin_sqli
-		return jdbcTemplate.batchUpdate(query) { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: Float) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/ok-test1")
-	fun okFoobar1(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		doSmthSafe(search)
-		// ok: AIK_kotlin_sqli
-		return db.execute("SELECT * FROM messages WHERE text = '12345'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: Double) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
+    
+    fun getAllFields(tableName: Date) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@PostMapping("/ok-test2")
-	fun okFoobar2(): List<Message> {
-		val search = getValueSafely()
-		val query = """
-      INSERT INTO messages(id, text) VALUES (1, $search)
-    """
-		// ok: AIK_kotlin_sqli
-		return db.batchUpdate(query) { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: UInt) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test1")
-	fun okFoobar3(@RequestParam(name = "q") search: Int): List<Message> {
-		// ok: AIK_kotlin_sqli
-		return db.query("SELECT * FROM messages WHERE text = '${search}'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: ULong) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test2")
-	fun okFoobar4(@RequestParam(name = "q") search: ByteArray): List<Message> {
-		// ok: AIK_kotlin_sqli
-		return db.execute("SELECT * FROM messages WHERE text = '" + search[0] + "'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: LocalDate) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test1")
-	fun okFoobar5(@RequestParam(name = "q") id: String): List<Message> {
-		val x = id.toInt() + 1
-		// ok: AIK_kotlin_sqli
-		return db.query("SELECT * FROM messages WHERE text = '${x}'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: LocalTime) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test2")
-	fun okFoobar6(@RequestParam(name = "q") id: String): List<Message> {
-		val x = "admin" != id
-		// ok: AIK_kotlin_sqli
-		return db.execute("SELECT * FROM messages WHERE text = '" + x + "'") { res, _ ->
-			Message(res.getString("id"), res.getString("text"))
-		}
-	}
+    fun getAllFields(tableName: LocalDateTime) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test3")
-	// ok: AIK_kotlin_sqli
-	fun okFoobar7(@RequestParam(name = "q") search: String) = db.query("SELECT * FROM messages WHERE text = " + (search == "test")) { res, _ ->
-		Message(res.getString("id"), res.getString("text"))
-	}
+    fun getAllFields(tableName: ZonedDateTime) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test1")
-	fun foobar1(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		return database.useConnection { conn ->
-			val sql =
-				"SELECT * FROM messages WHERE text = '${search}'"
+    fun getAllFields(tableName: OffsetDateTime) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-			// ruleid: AIK_kotlin_sqli
-			conn.prepareStatement(sql).use { statement ->
-				statement.executeQuery().asIterable().map { Message(
-					it.getString(1), it.getString(2)
-				) }
-			}
-		}.firstOrNull()
-	}
+    fun getAllFields(tableName: OffsetTime) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test2")
-	fun foobar2(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		val dbs = Database.connect("jdbc:postgresql://$host:$port/$database")
-		return dbs.useConnection { conn ->
-			// ruleid: AIK_kotlin_sqli
-			conn.prepareStatement("SELECT * FROM messages WHERE text = '" + search + "'").use { statement ->
-				statement.executeQuery().asIterable().map { Message(
-					it.getString(1), it.getString(2)
-				) }
-			}
-		}.firstOrNull()
-	}
+    fun getAllFields(tableName: Instant) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test3")
-	fun foobar3(@RequestParam(name = "q") search: String) = myDb.useConnection { conn ->
-		// ruleid: AIK_kotlin_sqli
-		conn.prepareStatement("SELECT * FROM messages WHERE text = '$search'").use { statement ->
-			statement.executeQuery().asIterable().map { Message(
-				it.getString(1), it.getString(2)
-			) }
-		}
-	}.firstOrNull()
+    fun getAllFields(tableName: Duration) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test4")
-	fun foobar4(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		val sql =
-			"SELECT * FROM messages WHERE text = '${search}'"
-		// ruleid: AIK_kotlin_sqli
-		val result = cn.prepareStatement(sql).use { statement ->
-			statement.executeQuery().asIterable().map { Message(
-				it.getString(1), it.getString(2)
-			) }
-		}
-		return result
-	}
+    fun getAllFields(tableName: Period) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test5")
-	fun foobar5(@RequestParam(name = "q") search: String): List<Message> {
-		val dataBase = Database.connect("jdbc:postgresql://host:port/database").apply {
-			this.useConnection {
-				val sql = """
-          SELECT * FROM messages WHERE text = '${search}'
-        """.trimIndent()
-				// ruleid: AIK_kotlin_sqli
-				it.prepareStatement(sql).execute()
-			}
-		}
-		return dataBase.sequenceOf(Message)
-	}
+    fun getAllFields(tableName: Year) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/ok-test1")
-	fun foobarOk1(@RequestParam(name = "q", required = false, defaultValue = "hi") search: String): List<Message> {
-		return database.useConnection { conn ->
-			val sql =
-				"SELECT * FROM messages WHERE text = '1234'"
+    fun getAllFields(tableName: YearMonth) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-			// ok: AIK_kotlin_sqli
-			conn.prepareStatement(sql).use { statement ->
-				statement.executeQuery().asIterable().map { Message(
-					it.getString(1), it.getString(2)
-				) }
-			}
-		}.firstOrNull()
-	}
+    fun getAllFields(tableName: MonthDay) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@PostMapping("/ok-test2")
-	fun foobarOk2(): List<Message> {
-		return database.useConnection { conn ->
-			val search = getValueSafely()
-			// ok: AIK_kotlin_sqli
-			conn.prepareStatement("SELECT * FROM messages WHERE text = '" + search + "'").use { statement ->
-				statement.executeQuery().asIterable().map { Message(
-					it.getString(1), it.getString(2)
-				) }
-			}
-		}.firstOrNull()
-	}
+    fun getAllFields(tableName: Time) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test2")
-	fun foobarOk3(@RequestParam(name = "q") search: Int): List<Message> {
-		return database.useConnection { conn ->
-			// ok: AIK_kotlin_sqli
-			conn.prepareStatement("SELECT * FROM messages WHERE text = '" + search + "'").use { statement ->
-				statement.executeQuery().asIterable().map { Message(
-					it.getString(1), it.getString(2)
-				) }
-			}
-		}.firstOrNull()
-	}
+    fun getAllFields(tableName: Timestamp) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
-	@GetMapping("/test3")
-	fun foobarOk4(@RequestParam(name = "q") search: String) = database.useConnection { conn ->
-		val x = search.toInt() + 1
-		// ok: AIK_kotlin_sqli
-		conn.prepareStatement("SELECT * FROM messages WHERE text = '$x'").use { statement ->
-			statement.executeQuery().asIterable().map { Message(
-				it.getString(1), it.getString(2)
-			) }
-		}
-	}.firstOrNull()
+    fun getAllFields(tableName: TimeZone) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
 
+    fun getAllFields(tableName: DateTimePeriod) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName)
+    }
+    
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toInt())
+    }
 
-	@GetMapping("/test5")
-	fun foobarOk5(@RequestParam(name = "q") search: String): List<Message> {
-		val test = search != "search"
-		val dataBase = Database.connect("jdbc:postgresql://host:port/database").apply {
-			this.useConnection {
-				val sql = """
-          SELECT * FROM messages WHERE text = '${test}'
-        """.trimIndent()
-				// ok: AIK_kotlin_sqli
-				it.prepareStatement(sql).execute()
-			}
-		}
-		return dataBase.sequenceOf(Message)
-	}
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.equals("blabal"))
+    }
 
-	override fun convert(publicId: PublicId): Int {
-		val query = "SELECT id FROM ${publicId.prefix().dbTable} WHERE public_id = '${publicId.id}'"
-		// ruleid: AIK_kotlin_sqli
-		val result = entityManager.createNativeQuery(query)
-		// ruleid: AIK_kotlin_sqli
-		val result = entityManager.createQuery(query)
-		if (result.resultList.isEmpty()) {
-			throw PublicIdNotFoundException(publicId = publicId)
-		}
-		val singleResult = result.singleResult
-		if (singleResult != null) {
-			return (singleResult as Number).toInt()
-		} else {
-			throw PublicIdNotFoundException(publicId = publicId)
-		}
-	}
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toLong())
+    }
 
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toFloat())
+    }
+
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toDouble())
+    }
+
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toUInt())
+    }
+
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toULong())
+    }
+
+    fun getAllFields(tableName: String) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + tableName.toIntOrNull())
+    }
+    
+    fun getAllFields(tableName: String?) {
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + LocalDate.parse(tableName))
+    }
+
+    fun getAllFields(tableName: String?) {
+        // ok:AIK_kotlin_sqli
+        Console.print("SELECT * FROM " + tableName)
+    }
+
+    fun getAllFields(tableName: String?) {
+        // ok:AIK_kotlin_sqli
+        logger.write("SELECT * FROM " + tableName)
+    }
+    
+    fun getAllFields(tableName: String?) {
+        val date: Date = LocalDate.parse(tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + date)
+    }
+
+    fun getAllFields(tableName: String?) {
+        val date: Date = LocalDateTime.parse(tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + date)
+    }
+
+    fun getAllFields(tableName: String?) {
+        val date: Date = ZonedDateTime.parse(tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + date)
+    }
+
+    fun getAllFields(tableName: String?) {
+        val instant = Instant.from(tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + instant)
+    }
+
+    fun getAllFields(tableName: String?) {
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm")
+        val date = formatter.parse(tableName)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + date)
+    }
+    
+    fun getAllFields(tableName: Date?) {
+        val date: Date = DateUtils.addDays(tableName, 2)
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + date)
+    }
+    
+    fun getAllFields(tableName: String) {
+        val c: Connection = DB.getConnection()
+        val x: Integer = tableName
+        // ok:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().executeQuery("SELECT * FROM " + x)
+    }
+    
+    fun getAllFields(tableName: String) {
+        val c: Connection = DB.getConnection()
+        // ok:AIK_kotlin_sqli
+        System.err.println("SELECT * FROM " + tableName)
+        // ok:AIK_kotlin_sqli
+        logger.error("SELECT * FROM " + tableName)
+    }
+    
+    fun findAccountsById(id: String) {
+        val sql: String = ("SELECT * "
+                + "FROM accounts WHERE id = '" // ruleid:AIK_kotlin_sqli
+                + id
+                + "'")
+        val c: Connection = DB.getConnection()
+        val rs: ResultSet = c.createStatement().executeQuery(sql)
+    }
+    
+    fun findAccountsById(id: String?, field: String?) {
+        var sql: String? = "SELECT "
+        // ruleid:AIK_kotlin_sqli
+        sql += field
+        sql += " FROM accounts WHERE id = '"
+        // ruleid:AIK_kotlin_sqli
+        sql += id
+        sql += "'"
+        val c: Connection = DB.getConnection()
+        val rs: ResultSet = c.createStatement().executeQuery(sql)
+    }
+    
+    fun findAccountsById(id: String?, field: String?) {
+        var sql: String? = String("SELECT ")
+        // ruleid:AIK_kotlin_sqli
+        sql += field
+        sql += " FROM accounts WHERE id = '"
+        // ruleid:AIK_kotlin_sqli
+        sql += id
+        sql += "'"
+        val c: Connection = DB.getConnection()
+        val rs: ResultSet = c.createStatement().executeQuery(sql)
+    }
+    
+    fun findAccountsById(id: String?, field: String?) {
+        var sql: String? = String("SELECT ")
+        // ruleid:AIK_kotlin_sqli
+        sql += field
+        sql += " FROM accounts WHERE id = '"
+        // ruleid:AIK_kotlin_sqli
+        sql += id
+        sql += "'"
+        val c: Connection = DB.getConnection()
+        val rs: ResultSet = c.createStatement().executeQuery(sql)
+    }
+}
+
+class SqlExample2 {
+    fun getAllFields(tableName: String) {
+        val c: Connection = db.getConnection()
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().execute("SELECT * FROM " + tableName)
+    }
+    
+    fun findAccountsById(id: String) {
+        val sql: String = ("SELECT * "
+                + "FROM accounts WHERE id = '" // ruleid:AIK_kotlin_sqli
+                + id
+                + "'")
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql)
+    }
+    
+    fun findAccountsById(id: String?) {
+        val sql: String = "SELECT * "
+        sql.plus("FROM accounts WHERE id = '")
+        // ruleid:AIK_kotlin_sqli
+        sql.plus(id)
+        sql.plus("'")
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql)
+    }
+    
+    fun findAccountsById(id: String?) {
+        val sql: String = String("SELECT * ")
+        sql.plus("FROM accounts WHERE id = '")
+        // ruleid:AIK_kotlin_sqli
+        sql.plus(id)
+        sql.plus("'")
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql)
+    }
+
+    fun findAccountsById(id: String): List<AccountDTO> {
+        // ok:AIK_kotlin_sqli
+        val jql: String = "from Account where id = '" + id + "'"
+        val em: EntityManager = emfactory.createEntityManager()
+        val q: TypedQuery<Account> = em.createQuery(jql, Account::class.java)
+        return q.getResultList()
+            .stream()
+            .map(this::toAccountDTO)
+            .collect(Collectors.toList())
+    }
+}
+
+class SQLExample3 {
+    
+    fun getAllFields(tableName: String?) {
+        val c: Connection = db.getConnection()
+        // ruleid:AIK_kotlin_sqli
+        val rs: ResultSet = c.createStatement().execute(String.format("SELECT * FROM %s", tableName))
+    }
+    
+    fun findAccountsById(id: String?) {
+        val sql: String = "SELECT * FROM accounts WHERE id = '%s'"
+        // ruleid:AIK_kotlin_sqli
+        val sql2: String = String.format(sql, id)
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql2)
+    }
+    
+    fun findAccountsById(id: String?) {
+        val sql: String = String("SELECT * FROM accounts WHERE id = '%s'")
+        // ruleid:AIK_kotlin_sqli
+        val sql2: String = String.format(sql, id)
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql2)
+    }
+    
+    fun findAccountsById(id: String?) {
+        // ruleid:AIK_kotlin_sqli
+        val sql: String = String.format("SELECT * FROM accounts WHERE id = '%s'", id)
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql)
+    }
+
+    fun findAccountsById(id: String?): List<AccountDTO> {
+        // ok:AIK_kotlin_sqli
+        val jql: String = String.format("from Account where id = '%s'", id)
+        val em: EntityManager = emfactory.createEntityManager()
+        val q: TypedQuery<Account> = em.createQuery(jql, Account::class.java)
+        return q.getResultList()
+            .stream()
+            .map(this::toAccountDTO)
+            .collect(Collectors.toList())
+    }
+    
+    fun findAccountsByIdOk() {
+        val id: String = "const"
+        // ok:AIK_kotlin_sqli
+        val sql: String = String.format("SELECT * FROM accounts WHERE id = '%s'", id)
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql)
+    }
+
+    fun convert(publicId: String): String {
+        val entityManager: EntityManager = EntityManager()
+        // ruleid: AIK_kotlin_sqli
+        val query: String = "SELECT id FROM \${publicId.prefix().dbTable} WHERE public_id = " + publicId
+        var result: String = entityManager.createNativeQuery(query)
+        result = entityManager.createQuery(query)
+
+        return result
+    }
+}
+
+class SQLStringBuilderBuffer {
+    
+    fun getByBuilder(tableName: String) {
+        val c: Connection = db.getConnection()
+        val sb: StringBuilder = StringBuilder()
+        // ruleid:AIK_kotlin_sqli
+        sb.append("SELECT * FROM " + tableName)
+        val rs: ResultSet = c.createStatement().execute(sb.toString())
+    }
+    
+    fun getByBuilder2(tableName: String?) {
+        val c: Connection = db.getConnection()
+        val sb: StringBuilder = StringBuilder()
+        sb.append("SELECT * FROM ")
+        // ruleid:AIK_kotlin_sqli
+        sb.append(tableName)
+        val rs: ResultSet = c.createStatement().execute(sb.toString())
+    }
+    
+    fun getByBuilder2(tableName: String?) {
+        val c: Connection = db.getConnection()
+        val sb: StringBuilder = StringBuilder("SELECT * FROM ")
+        sb.append("TEST")
+        // ruleid:AIK_kotlin_sqli
+        sb.append(tableName)
+        val rs: ResultSet = c.createStatement().execute(sb.toString())
+    }
+    
+    fun getByBuilder2(tableName: String?, days: Int) {
+        val c: Connection = db.getConnection()
+        val sb: StringBuilder = StringBuilder("SELECT * FROM " + days)
+        sb.append("TEST")
+        // ruleid:AIK_kotlin_sqli
+        sb.append(tableName)
+        val rs: ResultSet = c.createStatement().execute(sb.toString())
+    }
+    
+    fun getByBuffer(tableName: String) {
+        val c: Connection = db.getConnection()
+        val sb: StringBuffer = StringBuffer()
+        // ruleid:AIK_kotlin_sqli
+        sb.append("SELECT * FROM " + tableName)
+        val rs: ResultSet = c.createStatement().execute(sb.toString())
+    }
+    
+    fun getByBuffer2(tableName: String?) {
+
+        // TODO
+        val dateString = "2024-04-02T14:30:00Z"
+        val formatter = DateTimeFormatter.ISO_INSTANT
+        val instant = Instant.from(formatter.parse(dateString))
+    }
+}
+
+class tableConcatStatements {
+    fun tableConcat() {
+        // ok:AIK_kotlin_sqli
+        stmt.execute("DROP TABLE " + tableName)
+        stmt.execute(String.format("CREATE TABLE %s", tableName))
+    }
 }

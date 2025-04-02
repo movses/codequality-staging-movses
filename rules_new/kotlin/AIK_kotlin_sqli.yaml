@@ -12,96 +12,211 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - focus-metavariable: $PARAM
-          - pattern-either:
-              - pattern-inside: |
-                  import $LIB.JdbcTemplate 
+        - focus-metavariable: $PARAM
+        - pattern-either:
+          - pattern-inside: |
+              fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
                   ...
-              - pattern-inside: |
-                  import java.sql
+              }
+          - pattern-inside: |
+              fun $METHOD(..., $PARAM: $TYPE, ...) {
                   ...
-              - pattern-inside: |
-                  import java.sql.Connection
-                  ...
-              - pattern-inside: |
-                  import org.ktorm.*
-                  ...
-              - pattern-inside: |
-                  import org.ktorm.database.*
-                  ...
-              - pattern-inside: |
-                  import org.ktorm.database.Database
-                  ...
-              - pattern-inside: |
-                  import jakarta.persistence.EntityManager
-                  ...
-          - pattern-either:
-              - pattern-inside: |
-                  fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
-                      ...
-                  }
-              - pattern-inside: |
-                  fun $METHOD(..., $PARAM: $TYPE, ...) {
-                      ...
-                  }
-              - pattern-inside: |
-                  fun $METHOD(..., $PARAM: $TYPE, ...) = ...
-          - metavariable-regex:
-              metavariable: $TYPE
-              regex: ^(?!(Int|Long|Float|Double|Short|Byte|Char|UByte|UInt|ULong|UShort|Boolean))
+              }
+          - pattern-inside: |
+              fun $METHOD(..., $PARAM: $TYPE, ...) = ...
+        - metavariable-regex:
+            metavariable: $TYPE
+            regex: ^(?!(Int|Long|Float|Double|UInt|ULong|Boolean|Date|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|OffsetDateTime|OffsetTime|Instant|Duration|Period|Year|YearMonth|MonthDay|Time|Timestamp|TimeZone|DateTimePeriod))
     pattern-sinks:
-      - pattern-either:
-          - patterns:
-              - pattern-either:
-                  - pattern: |
-                      ($DB: JdbcTemplate).$METHOD($SQL,...)
-                  - patterns:
-                      - pattern-either:
-                          - pattern-inside: |
-                              $DB = JdbcTemplate(...)
-                              ...
-                          - pattern-inside: |
-                              class $CL(...) {
-                                  ...
-                                  val $DB = JdbcTemplate(...)
-                                  ...
-                              }
-                      - pattern: $DB.$METHOD($SQL, ...)
-              - metavariable-regex:
-                  metavariable: $METHOD
-                  regex: (?i)^(batchUpdate|execute|query|queryForList|queryForMap|queryForObject|queryForRowSet|queryForStream|update)$
-              - focus-metavariable: $SQL
-          - patterns:
-              - pattern-either:
-                  - pattern: >
-                      ($CN: sql.Connection).prepareStatement($SQL,
-                      ...)
-                  - patterns:
-                      - pattern-either:
-                          - patterns:
-                              - pattern-inside: |
-                                  $STMT = $DB.createStatement(...)
-                                  ...
-                              - pattern: $STMT.$EXEC($SQL, ...)
-                          - pattern: |
-                              ($STMT: Statement).$EXEC($SQL, ...)
-                      - metavariable-regex:
-                          metavariable: $EXEC
-                          regex: ^execute
-              - focus-metavariable: $SQL
-          - patterns:
-              - pattern-either:
-                    - pattern: $ENTITY_MANAGER.createNativeQuery($SQL,...)
-                    - pattern: $ENTITY_MANAGER.createQuery($SQL,...)
-              - focus-metavariable: $SQL
-          - patterns:
-              - pattern: $CN.prepareStatement($SQL, ...)
-              - focus-metavariable: $SQL
+      - patterns:
+        - pattern-either:
+            - patterns:
+                - pattern-either:
+                    - pattern: |
+                        "...${$EXPR}..."
+                    - pattern: |
+                        """...${$EXPR}..."""
+                - pattern-regex: |
+                    ^.*"("")?\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))[\t ]+.*(\s+)?.*(\s+)?.*(\s+)?.*(\s+)?.*(\s+)?.*(\s+)?.*(\s+)?.*(\s+)?.*(\s+)?.*
+            - patterns:
+                - pattern: |
+                    "$SQL" + $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    "$SQL" + ... + $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = "$SQL";
+                    ...
+                    $STR. ... .plus(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = "$SQL" + ...
+                    ...
+                    $STR. ... .plus(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = String("$SQL")
+                    ...
+                    $STR. ... .plus(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = String("$SQL" + ...)
+                    ...
+                    $STR. ... .plus(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = "$SQL"
+                    ...
+                    $STR += <...$EXPR...>
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = "$SQL" + ...
+                    ...
+                    $STR += <...$EXPR...>
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = String("$SQL")
+                    ...
+                    $STR += <...$EXPR...>
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = String("$SQL" + ...)
+                    ...
+                    $STR += <...$EXPR...>
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = StringBuilder()
+                    ...
+                    $STR.append("$SQL")
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = StringBuilder("$SQL")
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = StringBuilder("$SQL" + ...)
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    String.format("$SQL", ..., $EXPR, ...)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = "$SQL"
+                    ...
+                    String.format($STR, ..., $EXPR, ...)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = "$SQL" + ...
+                    ...
+                    String.format($STR, ..., $EXPR, ...)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = String("$SQL")
+                    ...
+                    String.format($STR, ..., $EXPR, ...)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    $STR = String("$SQL" + ...)
+                    ...
+                    String.format($STR, ..., $EXPR, ...)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - pattern: |
+                    buildString {
+                        append("$SQL")
+                        ...
+                        append(<...$EXPR...>)
+                        ...
+                    }
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - focus-metavariable: $EXPR
     pattern-sanitizers:
       - patterns:
-          - pattern: $X.$METHOD(...)
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: (equals|toInt|toLong|toFloat|toDouble|toShort|toByte|toUByte|toUInt|toULong|toUShort)
-      - pattern: |
-          ($X: boolean)
+        - focus-metavariable: $VAR
+        - pattern-either:
+          - pattern: Instant.from(<...$VAR...>)
+          - patterns:
+              - pattern: $LOG.$METHOD(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^.*(log).*$
+          - patterns:
+              - pattern: $LOG(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^.*(log|print|debug).*$
+          - patterns:
+              - pattern: $VAR.$METHOD(...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (equals|toInt|toLong|toFloat|toDouble|toUInt|toULong)(OrNull)?
+          - patterns:
+              - pattern: $DATE.parse(<...$VAR...>)
+              - metavariable-regex:
+                  metavariable: $DATE
+                  regex: (LocalDate|LocalDateTime|ZonedDateTime|DateTimeFormatter)
+          - patterns:
+              - pattern: |
+                  $FORMATTER = SimpleDateFormat(...)
+                  ...
+                  $FORMATTER.parse(<...$VAR...>)
