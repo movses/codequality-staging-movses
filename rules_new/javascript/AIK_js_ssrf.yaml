@@ -117,11 +117,16 @@ rules:
           - pattern-either:
             - pattern: |
                   `${$HOST}...${$URL}...`
-            - pattern: |
-                  ...
-                  $HOST_V = $HOST
-                  ...
-                  `${$HOST_V}...${$URL}...`
+            # Fast if excluded:
+            # Specifically, the file
+            #   internal-vulnerable-demo-app/bad_sast_stuff/Home.tsx
+            # takes 33s on an MBP M3 when the pattern below is active,
+            # but only 5s without it.
+            # - pattern: |
+            #       ...
+            #       $HOST_V = $HOST
+            #       ...
+            #       `${$HOST_V}...${$URL}...`
             - pattern: |
                   $HOST + $URL
           - focus-metavariable: $URL
