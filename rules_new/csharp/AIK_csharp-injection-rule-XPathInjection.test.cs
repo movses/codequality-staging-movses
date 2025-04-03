@@ -73,8 +73,7 @@ using System.Xml.XPath;
         XsltArgumentList varList = new XsltArgumentList();
         varList.AddParam("userName", string.Empty, userName);
 
-        CustomContext context = new CustomContext(new NameTable(), varList)
-      xpath.SetContext(context);
+        CustomContext context = new CustomContext(new NameTable(), varList);
     }
 
 public List<Knowledge> Search(string input)
