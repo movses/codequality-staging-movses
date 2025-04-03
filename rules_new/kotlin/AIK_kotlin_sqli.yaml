@@ -60,14 +60,6 @@ rules:
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
                 - pattern: |
-                    $STR = "$SQL" + ...
-                    ...
-                    $STR. ... .plus(<...$EXPR...>)
-                - metavariable-regex:
-                    metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
-            - patterns:
-                - pattern: |
                     $STR = String("$SQL")
                     ...
                     $STR. ... .plus(<...$EXPR...>)
@@ -85,14 +77,6 @@ rules:
             - patterns:
                 - pattern: |
                     $STR = "$SQL"
-                    ...
-                    $STR += <...$EXPR...>
-                - metavariable-regex:
-                    metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
-            - patterns:
-                - pattern: |
-                    $STR = "$SQL" + ...
                     ...
                     $STR += <...$EXPR...>
                 - metavariable-regex:
@@ -149,14 +133,6 @@ rules:
             - patterns:
                 - pattern: |
                     $STR = "$SQL"
-                    ...
-                    String.format($STR, ..., $EXPR, ...)
-                - metavariable-regex:
-                    metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
-            - patterns:
-                - pattern: |
-                    $STR = "$SQL" + ...
                     ...
                     String.format($STR, ..., $EXPR, ...)
                 - metavariable-regex:

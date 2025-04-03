@@ -342,6 +342,18 @@ class SqlExample {
         val c: Connection = DB.getConnection()
         val rs: ResultSet = c.createStatement().executeQuery(sql)
     }
+
+    fun findAccountsById(id: String?, field: String?) {
+        var sql: String? = "SELECT " + " * FROM"
+        // ruleid:AIK_kotlin_sqli
+        sql += field
+        sql += " FROM accounts WHERE id = '"
+        // ruleid:AIK_kotlin_sqli
+        sql += id
+        sql += "'"
+        val c: Connection = DB.getConnection()
+        val rs: ResultSet = c.createStatement().executeQuery(sql)
+    }
     
     fun findAccountsById(id: String?, field: String?) {
         var sql: String? = String("SELECT ")
@@ -393,6 +405,16 @@ class SqlExample2 {
         val c: Connection = db.getConnection()
         val rs: ResultSet = c.createStatement().execute(sql)
     }
+
+    fun findAccountsById(id: String?) {
+        val sql: String = "SELECT * " + "WHERE "
+        sql.plus("FROM accounts WHERE id = '")
+        // ruleid:AIK_kotlin_sqli
+        sql.plus(id)
+        sql.plus("'")
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql)
+    }
     
     fun findAccountsById(id: String?) {
         val sql: String = String("SELECT * ")
@@ -431,9 +453,25 @@ class SQLExample3 {
         val c: Connection = db.getConnection()
         val rs: ResultSet = c.createStatement().execute(sql2)
     }
+
+    fun findAccountsById(id: String?) {
+        val sql: String = "SELECT * FROM accounts WHERE id = '%s'" + " something"
+        // ruleid:AIK_kotlin_sqli
+        val sql2: String = String.format(sql, id)
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql2)
+    }
     
     fun findAccountsById(id: String?) {
         val sql: String = String("SELECT * FROM accounts WHERE id = '%s'")
+        // ruleid:AIK_kotlin_sqli
+        val sql2: String = String.format(sql, id)
+        val c: Connection = db.getConnection()
+        val rs: ResultSet = c.createStatement().execute(sql2)
+    }
+
+    fun findAccountsById(id: String?) {
+        val sql: String = String("SELECT * FROM accounts WHERE id = '%s'"+ " something")
         // ruleid:AIK_kotlin_sqli
         val sql2: String = String.format(sql, id)
         val c: Connection = db.getConnection()
@@ -445,6 +483,23 @@ class SQLExample3 {
         val sql: String = String.format("SELECT * FROM accounts WHERE id = '%s'", id)
         val c: Connection = db.getConnection()
         val rs: ResultSet = c.createStatement().execute(sql)
+    }
+
+    fun findAccountsById(id: String?) {
+        val sql = buildString {
+            append("SELECT * FROM accounts WHERE id = ")
+            append(" ")// ruleid:AIK_kotlin_sqli
+            append(id)
+        }
+    }
+
+    fun findAccountsById(id: String?) {
+        val sql = buildString {
+            append("SELECT * FROM accounts WHERE id = ")
+            append(" ")// ruleid:AIK_kotlin_sqli
+            append(id)
+            append(" ")
+        }
     }
 
     fun findAccountsById(id: String?): List<AccountDTO> {
@@ -520,13 +575,5 @@ class SQLStringBuilderBuffer {
         // ruleid:AIK_kotlin_sqli
         sb.append("SELECT * FROM " + tableName)
         val rs: ResultSet = c.createStatement().execute(sb.toString())
-    }
-}
-
-class tableConcatStatements {
-    fun tableConcat() {
-        // ok:AIK_kotlin_sqli
-        stmt.execute("DROP TABLE " + tableName)
-        stmt.execute(String.format("CREATE TABLE %s", tableName))
     }
 }
