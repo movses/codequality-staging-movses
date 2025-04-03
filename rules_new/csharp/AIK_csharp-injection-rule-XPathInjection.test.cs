@@ -8,8 +8,8 @@ private int? ParseIntegerField(XmlNode node, string name, int? defaultValue = 0)
   if (node.SelectNodes(name).Count > 0)
   {
     // ok: AIK_csharp-injection-rule-XPathInjection
-    parsedValue = int.TryParse(node.SelectSingleNode(name).InnerText, out var parsedValue)
-      return parsedValue;
+    var parsedValue = int.TryParse(node.SelectSingleNode(name).InnerText, out var parsedValue);
+    return parsedValue;
   }
 
   return defaultValue;
