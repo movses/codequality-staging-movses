@@ -35,7 +35,7 @@ rules:
               regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
           - metavariable-regex:
               metavariable: $STRING_STREAM
-              regex: (?!(std::cout))
+              regex: (?!((std::cout)|(V?LOG\(.*\))))
         - patterns:
           - pattern: |
               $STRING_STREAM << "$SQL" << ... << $EXPR
@@ -44,7 +44,7 @@ rules:
               regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
           - metavariable-regex:
               metavariable: $STRING_STREAM
-              regex: (?!(std::cout))
+              regex: (?!((std::cout)|(V?LOG\(.*\))))
         - patterns:
           - pattern: |
               "$SQL" + $EXPR

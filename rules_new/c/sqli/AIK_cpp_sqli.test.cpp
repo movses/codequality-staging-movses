@@ -38,12 +38,16 @@ void safeLogin(const std::string& username, const std::string& password) {
 
 void vulnerableLogin(const std::string& username, const std::string& password) {
     std::stringstream ss;
+    // ok: AIK_cpp_sqli
+    ss << "call to miopenCreateFusionPlan failed: " << username;
     // ruleid: AIK_cpp_sqli
     ss << "SELECT * FROM users WHERE username = '" << username<< "AND password";
     // ruleid: AIK_cpp_sqli
     ss << "SELECT * FROM users WHERE username = '" << somethingElse << username<< "AND password";
     // ok: AIK_cpp_sqli
     std::cout << "SELECT * FROM users WHERE username = '" << username<< "AND password";
+    // ok: AIK_cpp_sqli
+    LOG(FATAL) << "SELECT * FROM users WHERE username = '" << username<< "AND password";
     std::string query = "SELECT * FROM users WHERE username = '";
     // ruleid: AIK_cpp_sqli
     query += password;
@@ -136,6 +140,4 @@ void vulnerableLogin(const std::string& username) {
     std::string query = "SELECT * FROM users WHERE username = '" + username == "something";
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + "something" == username;
-    // ok: AIK_cpp_sqli
-    LOG(FATAL) << "call to miopenCreateFusionPlan failed: " << username;
 }
