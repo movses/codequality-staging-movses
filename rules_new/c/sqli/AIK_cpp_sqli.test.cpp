@@ -136,4 +136,6 @@ void vulnerableLogin(const std::string& username) {
     std::string query = "SELECT * FROM users WHERE username = '" + username == "something";
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + "something" == username;
+    // ok: AIK_cpp_sqli
+    LOG(FATAL) << "call to miopenCreateFusionPlan failed: " << username;
 }
