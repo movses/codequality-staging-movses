@@ -32,7 +32,7 @@ rules:
               $STRING_STREAM << "$SQL" << $EXPR
           - metavariable-regex:
               metavariable: $SQL
-              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((((CALL|call)\s\b\w{3,}\b))\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
           - metavariable-regex:
               metavariable: $STRING_STREAM
               regex: (?!(std::cout))
