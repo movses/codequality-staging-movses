@@ -22,7 +22,7 @@ rules:
               }
           - metavariable-regex:
               metavariable: $TYPE
-              regex: (?!((unsigned )?(long( long)?|float|(long )?double|int)))
+              regex: (?!((unsigned )?(long( long)?|float|(long )?double|int|short)))
   pattern-sinks:
     - patterns:
       - focus-metavariable: $EXPR
