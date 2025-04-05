@@ -109,8 +109,9 @@ rules:
                   regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
               - focus-metavariable: $EXPR
           - patterns:
-              - pattern: |
-                  $"$SQL{$EXPR}..."
+              - pattern-either:
+                  - pattern: $"$SQL{$EXPR}..."
+                  - pattern: $"$SQL{...}...{$EXPR}..."
               - metavariable-regex:
                   metavariable: $SQL
                   regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
@@ -145,6 +146,8 @@ rules:
               - pattern: (Guid? $NUM)
               - pattern: (DateTime $NUM)
               - pattern: (DateTime? $NUM)
+              - pattern: (DateTimeOffset $NUM)
+              - pattern: (DateTimeOffset? $NUM)
               - pattern: var $X = (int) ...;
               - pattern: var $X = (long) ...;
               - pattern: var $X = (float) ...;
@@ -152,6 +155,7 @@ rules:
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
               - pattern: var $X = (DateTime) ...;
+              - pattern: var $X = (DateTimeOffset) ...;
       - patterns:
           - pattern-either:
               - pattern: ($LIST<int> $VAR)
@@ -160,6 +164,7 @@ rules:
               - pattern: ($LIST<bool> $VAR)
               - pattern: ($LIST<Guid> $VAR)
               - pattern: ($LIST<DateTime> $VAR)
+              - pattern: ($LIST<DateTimeOffset> $VAR)
       - patterns:
           - pattern-either:
               - pattern: nameof(...)
