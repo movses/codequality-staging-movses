@@ -1304,4 +1304,38 @@ class Utils
 
     return View(reader);
   }
+
+  public ISet<int> GetUserIdsWithMorePermissions(string myUsername, int? agencyId, string fake = null)
+  {
+        var sql = $"""
+            SELECT
+                    [aaa].[UserId],
+                    [aaa].[AgencyId],
+                    [aaa].[ModuleId],
+                    [aaa].[AccessLevelId]
+                FROM
+                    [OneLogin].[Account] [a]
+                WHERE
+                    [a].[Username] = @{nameof(myUsername)}
+                // ruleid: AIK_csharp_SQLInjection
+                    {fake}
+            """;
+        return SqlQuery.ExecuteQuery<int>(sql, new { agencyId, myUsername }).ToHashSet();
+  }
+
+  void foo(int a, string param)
+  {
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {a} {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {param} {a}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {a} {a} {a} {param} {a}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {param} {a} {param}");
+  }
 }
