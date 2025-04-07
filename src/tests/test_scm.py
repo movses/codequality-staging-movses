@@ -36,6 +36,9 @@ def test_non_binary_or_big():
     # some usual file
     assert non_binary_or_big(ZipInfo(filename="code.js")) is True
 
+    # Tests.cs contains blacklist, should be case sensitivity:
+    assert non_binary_or_big(ZipInfo(filename="AuctionRepositoryTests.cs")) is False
+    assert non_binary_or_big(ZipInfo(filename="contests.cs")) is True
 
 def test_non_binary_or_big_edge():
     # big php is ok
