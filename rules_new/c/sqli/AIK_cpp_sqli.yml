@@ -207,3 +207,4 @@ rules:
         - pattern: std::stold($X)
         - pattern: $X == ...
         - pattern: ... == $X
+        - pattern: TimeSpan.FromTicks($X)
