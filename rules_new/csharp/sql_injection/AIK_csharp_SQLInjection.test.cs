@@ -445,6 +445,13 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" +  TimeSpan.FromTicks(inputVal) + "%").ToList();
+        return View(users);
+    }
+
     public IActionResult Test2([FromBody] CmdBody body)
     {
         // ruleid: AIK_csharp_SQLInjection
