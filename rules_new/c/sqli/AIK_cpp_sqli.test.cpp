@@ -139,6 +139,8 @@ void vulnerableLogin(const std::string& username) {
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + std::stold(username);
     // ok: AIK_cpp_sqli
+    std::string query = "SELECT * FROM users WHERE username = '" + TimeSpan.FromTicks(username);
+    // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + username == "something";
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + "something" == username;
