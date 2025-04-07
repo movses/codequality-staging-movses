@@ -40,6 +40,7 @@ def test_non_binary_or_big():
     assert non_binary_or_big(ZipInfo(filename="AuctionRepositoryTests.cs")) is False
     assert non_binary_or_big(ZipInfo(filename="contests.cs")) is True
 
+
 def test_non_binary_or_big_edge():
     # big php is ok
     zip_info = ZipInfo(filename="big.php")
