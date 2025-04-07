@@ -229,6 +229,15 @@ rules:
         - pattern: "$VAR: Double"
         - pattern: "$VAR: Float"
         - pattern: "$VAR: DateTime"
+        - pattern: "$VAR: LocalDate"
+        - pattern: "$VAR: UUID"
+        - pattern: "$VAR: Option[Int]"
+        - pattern: "$VAR: Option[Long]"
+        - pattern: "$VAR: Option[Double]"
+        - pattern: "$VAR: Option[Float]"
+        - pattern: "$VAR: Option[DateTime]"
+        - pattern: "$VAR: Option[LocalDate]"
+        - pattern: "$VAR: Option[UUID]"
         - pattern: $VAR.toIntOption
         - pattern: $VAR.toLongOption
         - pattern: $VAR.toDoubleOption
@@ -271,3 +280,11 @@ rules:
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log|print|debug|exception|error).*$
+    - patterns:
+      - focus-metavariable: $VAR
+      - pattern: |
+          $CTX.prepareStatement(
+            ...
+          )
+          ...
+          $STATEMENT.setString($L, $VAR)

@@ -102,7 +102,7 @@ void vulnerableLogin(const std::string& username, const std::string& password) {
     snprintf(buffer, sizeof(buffer), "SELECT * FROM users WHERE username =  %s %s", username, somethingElse, " ", password);
 }
 
-void vulnerableLogin(int one, long two, bool three, long long four, double five, long double six, float seven, unsigned int eight, unsigned float nine) {
+void vulnerableLogin(int one, long two, bool three, long long four, double five, long double six, float seven, unsigned int eight, unsigned float nine, short ten) {
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + one;
     // ok: AIK_cpp_sqli
@@ -121,6 +121,8 @@ void vulnerableLogin(int one, long two, bool three, long long four, double five,
     std::string query = "SELECT * FROM users WHERE username = '" + eight;
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + nine;
+    // ok: AIK_cpp_sqli
+    std::string query = "SELECT * FROM users WHERE username = '" + ten;
 }
 
 void vulnerableLogin(const std::string& username) {
