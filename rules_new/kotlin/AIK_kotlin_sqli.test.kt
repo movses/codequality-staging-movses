@@ -87,6 +87,27 @@ class SqlExample {
                 ${tableName}""")
     }
     fun getAllFields(tableName: String, second: Int): String {
+        return c.createStatement().executeQuery("""SELECT * FROM 
+                AND IN
+                $second
+                AND IN
+                $second
+                AND IN
+                $second
+                AND IN
+                $second
+                AND IN
+                $second
+                AND IN
+                $second
+                AND IN
+                $second
+                AND IN
+                $second
+                OR // ruleid:AIK_kotlin_sqli
+                ${tableName}""")
+    }
+    fun getAllFields(tableName: String, second: Int): String {
         // ruleid:AIK_kotlin_sqli
         return c.createStatement().executeQuery("SELECT * FROM $second AND ${tableName}")
     }
