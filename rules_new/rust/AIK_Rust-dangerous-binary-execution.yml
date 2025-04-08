@@ -48,7 +48,6 @@ rules:
             - pattern: std::fs::File::open($X)
             - pattern: std::fs::File::$METHOD(...). ... .open($X)
             - pattern: tokio::fs::File::open($X)
-            - pattern: std::process::Command::new("$X")
             - pattern: std::process::Command::new($X)
             - pattern: $TASK::Command::new(..., $X, ...)
             - pattern: $TASK::ExecutableCommand::new(..., $X, ...)
