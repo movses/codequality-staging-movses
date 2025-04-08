@@ -115,7 +115,7 @@ rules:
                     fn $FUNC(..., $SOURCE : $RETTYPE, ...) {
                       ...
                     }
-                - pattern-inside: >
+                - pattern-inside: |
                     #[$METHOD($...ROUTE)]
                     fn $FUNC(..., $SOURCE : &$RETTYPE<'$T>, ...) {
                       ...
