@@ -5,9 +5,6 @@ rules:
       - rust
     severity: WARNING
     mode: taint
-    options:
-      taint_assume_safe_numbers: true
-      taint_assume_safe_booleans: true
     pattern-sources:
       - patterns:
         - pattern-not-inside: |
@@ -105,7 +102,7 @@ rules:
               - pattern: $CMD.arg("-c"). ... .arg(&$X)
               - pattern: $CMD.arg($X)
     pattern-sanitizers:
-      - pattern-either:
+      - patterns:
         - pattern-inside: |
             if $SOURCE.chars().all(|$CHAR| $CHAR.is_alphanumeric()) {
               ...
