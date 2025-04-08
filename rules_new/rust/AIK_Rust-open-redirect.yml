@@ -9,7 +9,6 @@ rules:
       symbolic_propagation: true
       taint_assume_safe_booleans: true
       taint_assume_safe_numbers: true
-      taint_assume_safe_functions: true
     pattern-sources:
       - patterns:
         - pattern-not-inside: |
@@ -30,6 +29,9 @@ rules:
         - pattern-either:
           - patterns:
             - focus-metavariable: $SOURCE
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(actix_web::Either|actix_web::Result|actix_web::web::Path|actix_web::Responder|actix_web::HttpResponse|actix_web::CustomizeResponder|web_lab::Redirect|Redirect|HttpResponse|Responder)$
             - pattern-not-inside: |
                 fn $FUNC(..., $SOURCE: PathBuf, ...) {
                   ...
@@ -44,19 +46,11 @@ rules:
                 }
             - pattern-either:
               - pattern-inside: |
-                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> web_lab::Redirect {
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE {
                     ...
                   }
               - pattern-inside: |
-                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> Redirect {
-                    ...
-                  }
-              - pattern-inside: |
-                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> HttpResponse {
-                    ...
-                  }
-              - pattern-inside: |
-                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> impl Responder {
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> impl $RETTYPE {
                     ...
                   }
               - pattern-inside: |
@@ -68,250 +62,125 @@ rules:
                   fn $FUNC(..., $SOURCE: $TYPE, ...) {
                     ...
                   }
-              - pattern-inside: >
-                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> actix_web::Either<$L,$R>
-                  {
-                    ...
-                  }
-              - pattern-inside: >
-                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> actix_web::Result<$RES>
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE<$L,$R>
                   {
                     ...
                   }
               - pattern-inside: |
-                  fn $FUNC(..., $SOURCE: actix_web::web::Path<$T>, ...) {
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE<$RES>
+                  {
                     ...
                   }
-              - pattern-either:
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) -> actix_web::Responder
-                      {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      (actix_web::Responder, $S) {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      Option<actix_web::Responder> {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      Result<actix_web::Responder, $ERR> {
-                        ...
-                      }
-              - pattern-either:
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      actix_web::HttpResponse {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      (actix_web::HttpResponse, $S) {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      Option<actix_web::HttpResponse> {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      Result<actix_web::HttpResponse, $ERR> {
-                        ...
-                      }
-              - pattern-either:
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      actix_web::CustomizeResponder<$T> {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      (actix_web::CustomizeResponder<$T>, $S) {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      Option<actix_web::CustomizeResponder<$T>> {
-                        ...
-                      }
-                  - pattern-inside: >
-                      fn $FUNC(..., $SOURCE: $TYPE, ...) ->
-                      Result<actix_web::CustomizeResponder<$T>, $ERR> {
-                        ...
-                      }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $RETTYPE<$T>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  ($RETTYPE, $S) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Option<$RETTYPE> {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Result<$RETTYPE, $ERR> {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Option<$RETTYPE<$T>> {
+                    ...
+                  }
           - patterns: 
             - focus-metavariable: $SOURCE
-            - pattern-either:
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : rocket::request::Form<$T>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : rocket::http::Cookies, ...) {
-                      ...
-                    }
-                - pattern-inside: >
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : &rocket::http::CookieJar<'$T>, ...) {
-                      ...
-                    }
-                - pattern-inside: >
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : rocket::serde::json::Json<$T>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : String, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : &str, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : &RawStr, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : &OsStr, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : OsString, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Vec<String>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Vec<&str>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Vec<&RawStr>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Vec<&OsStr>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Vec<OsString>, ...) {
-                      ...
-                    }
-                - pattern-inside: >
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<rocket::request::Form<$T>>, ...) {
-                      ...
-                    }
-                - pattern-inside: >
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<rocket::http::Cookies>, ...) {
-                      ...
-                    }
-                - pattern-inside: >
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<&rocket::http::CookieJar<'$T>>, ...) {
-                      ...
-                    }
-                - pattern-inside: >
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<rocket::serde::json::Json<$T>>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<String>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<&str>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<&RawStr>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<&OsStr>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<OsString>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<Vec<String>>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<Vec<&str>>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<Vec<&RawStr>>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<Vec<&OsStr>>, ...) {
-                      ...
-                    }
-                - pattern-inside: |
-                    #[$METHOD($...ROUTE)]
-                    fn $FUNC(..., $SOURCE : Option<Vec<OsString>>, ...) {
-                      ...
-                    }
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(rocket::request::Form|rocket::http::Cookies|rocket::http::CookieJar|rocket::serde::json::Json|String|str|RawStr|OsStr|OsString)$
             - metavariable-regex:
                 metavariable: $METHOD
                 regex: ^(get|put|post|delete|head|patch|options)$
-          - patterns:
-            - focus-metavariable: $REQ
             - pattern-either:
                 - pattern-inside: |
-                    fn $FUNC(..., $REQ : &'r rocket::Request<'_>, ...) {
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : $RETTYPE<$T>, ...) {
                       ...
                     }
                 - pattern-inside: |
-                    fn $FUNC(..., $REQ : &'r rocket::request::Request<'_>, ...) {
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : $RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: >
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : &$RETTYPE<'$T>, ...) {
                       ...
                     }
                 - pattern-inside: |
-                    fn $FUNC(..., $REQ : &rocket::Request, ...) {
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : &$RETTYPE, ...) {
                       ...
                     }
                 - pattern-inside: |
-                    fn $FUNC(..., $REQ : &rocket::request::Request, ...) {
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Vec<$RETTYPE>, ...) {
                       ...
                     }
                 - pattern-inside: |
-                    fn $FUNC(..., $REQ: actix_web::HttpRequest, ...) {
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Vec<&$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<$RETTYPE<$T>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<&$RETTYPE<'$T>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<&$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<Vec<$RETTYPE>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<Vec<&$RETTYPE>>, ...) {
+                      ...
+                    }
+          - patterns:
+            - focus-metavariable: $REQ
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(rocket::Request|rocket::request::Request|actix_web::HttpRequest)$
+            - pattern-either:
+                - pattern-inside: |
+                    fn $FUNC(..., $REQ : &'r $RETTYPE<'_>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    fn $FUNC(..., $REQ : &$RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    fn $FUNC(..., $REQ: $RETTYPE, ...) {
                       ...
                     }
           - patterns:
