@@ -86,12 +86,6 @@ rules:
           - patterns:
             - pattern-either:
               - pattern-inside: |
-                  let $QUERY = "..." + $X;
-                  ...
-              - pattern-inside: |
-                  let $QUERY = $X + "...";
-                  ...
-              - pattern-inside: |
                   let $QUERY = String::from(...);
                   ...
                   $QUERY.push_str($X);
