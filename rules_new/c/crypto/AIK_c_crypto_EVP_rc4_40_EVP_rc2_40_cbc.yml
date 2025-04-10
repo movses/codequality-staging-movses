@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_c/crypto/rule-EVP_rc4_40_EVP_rc2_40_cbc"
+- id: "AIK_c_crypto_EVP_rc4_40_EVP_rc2_40_cbc"
   languages:
   - "c"
   - "cpp"

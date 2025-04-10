@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c/sec/insecure-use-printf-fn
+  - id: AIK_c_sec_use-printf-fn
     message: Avoid using user-controlled format strings passed into 'sprintf',
       'printf' and 'vsprintf'. These functions put you at risk of buffer
       overflow vulnerabilities through the use of format string exploits.

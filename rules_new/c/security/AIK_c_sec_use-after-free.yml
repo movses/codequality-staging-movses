@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c/sec/use-after-free
+  - id: AIK_c_sec_use-after-free
     patterns:
       - pattern-either:
           - pattern: $VAR->$ACCESSOR

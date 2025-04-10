@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_c/misc/rule-getlogin"
+- id: "AIK_c_misc_getlogin"
   languages:
   - "c"
   - "cpp"

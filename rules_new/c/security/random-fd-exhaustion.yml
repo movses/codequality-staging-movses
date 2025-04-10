@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c/sec/random-fd-exhaustion
+  - id: AIK_c_sec_random-fd-exhaustion
     pattern-either:
       - patterns:
           - pattern: |
