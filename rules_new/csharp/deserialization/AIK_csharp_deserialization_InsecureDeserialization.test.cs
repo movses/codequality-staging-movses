@@ -11,7 +11,7 @@ namespace InsecureDeserialization
                 BinaryFormatter binaryFormatter = new BinaryFormatter();
 
                 MemoryStream memoryStream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-                // ruleid: AIK_csharp/deserialization/rule-InsecureDeserialization
+                // ruleid: AIK_csharp_deserialization_InsecureDeserialization
                 binaryFormatter.Deserialize(memoryStream);
                 memoryStream.Close();
             }
