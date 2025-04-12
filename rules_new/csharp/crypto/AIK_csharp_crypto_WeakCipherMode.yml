@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/crypto/rule-WeakCipherMode"
+- id: AIK_csharp_crypto_WeakCipherMode
   languages:
   - "csharp"
   patterns:
