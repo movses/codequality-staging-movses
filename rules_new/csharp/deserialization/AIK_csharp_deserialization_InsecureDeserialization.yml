@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/deserialization/rule-InsecureDeserialization"
+- id: AIK_csharp_deserialization_InsecureDeserialization
   patterns:
   - pattern-not-inside: |
       namespace IO.Swagger.Api{
