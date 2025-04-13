@@ -172,3 +172,15 @@ protected override void Copy(OrganizationAddon source, Configuration target)
 
     }
 }
+
+
+private static void CheckPnrForErrors(IXPathNavigable xmlResponse)
+{
+	if (xmlResponse == null)
+		throw new xyzInvalidPnrException("No data returned from RetrievePNR.");
+
+	var nav = xmlResponse.CreateNavigator();
+	// ok: AIK_csharp_injection_XPathInjection
+	var node = nav.SelectSingleNode("//PNRBFRetrieve/ErrText/Text");
+
+}
