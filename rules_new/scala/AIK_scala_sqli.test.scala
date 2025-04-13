@@ -282,6 +282,10 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   // ok: AIK_scala_sqli
   def twoAction(name: DateTime) = db.run("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
+  def twoAction(name: LocalDate) = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
+  def twoAction(name: UUID) = db.run("select ID, NAME, AGE from " + name)
+  // ok: AIK_scala_sqli
   def twoAction(name: String) = logger.out("select ID, NAME, AGE from " + name)
   // ok: AIK_scala_sqli
   def twoAction(name: String) = console.debug("select ID, NAME, AGE from " + name)
@@ -293,6 +297,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + name.toInt)
   // ok: AIK_scala_sqli
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + Integer.parseInt(name))
+  // ok: AIK_scala_sqli
+  def twoAction(options: Option[Int]) = db.run("select ID, NAME, AGE from " + options.get)
 
   def createOrUpdate(tenant: Int, planId: Long, examGroupWorkforces: List[ExamGroupWorkforce])(implicit conn: DbConnection = defaultConnection): Unit = {
     val params = ParamsConverters.convertInsertParams(tenant, planId, false, false, examGroupWorkforces *)
@@ -303,6 +309,20 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
         // ok: AIK_scala_sqli
         logger.error(s"create or update exam group workforces failed for tenant=$tenant, planId=$planId, workforce personal ids: ${examGroupWorkforces.map(_.workforcePersonalId)}", e)
     }
+  }
+
+  def searchOrganisationDeletedConversations(query: String)(implicit
+      dalCtx: DALContext[_]
+  ): (List[DeletedConversation], Boolean) = {
+    val statement = dalCtx.prepareStatement(
+      s"""SELECT id, subject, created_at, updated_at, deleted_at
+         | FROM conversations c
+         | WHERE organisation_id = ? AND subject LIKE ?
+         | ORDER BY deleted_at DESC
+         | LIMIT ? OFFSET ?""".stripMargin
+    )
+    statement.setString(1, organisationId) // ok: AIK_scala_sqli
+    statement.setString(2, s"%$query%")
   }
 
   def fillFactor(tableName: String, fieldName: String, fillValue: Double)

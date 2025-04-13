@@ -7,7 +7,6 @@ namespace InsecureDeserialization
         public void XmlSerializerDeserialization(XmlReader xmlReader)
         {
             BinaryFormatter binaryFormatter = new BinaryFormatter();
-            // AIK_csharp/deserialization/rule-InsecureDeserialization
             return JsonSerializer.Deserialize(xmlReader) ;
         }
     }

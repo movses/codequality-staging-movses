@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_csharp/injection/rule-XPathInjection"
+- id: AIK_csharp_injection_XPathInjection
   languages:
   - "csharp"
   patterns:

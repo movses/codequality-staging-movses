@@ -445,6 +445,13 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" +  TimeSpan.FromTicks(inputVal) + "%").ToList();
+        return View(users);
+    }
+
     public IActionResult Test2([FromBody] CmdBody body)
     {
         // ruleid: AIK_csharp_SQLInjection
@@ -1303,5 +1310,39 @@ class Utils
     logger.doSomething($"Update experience operation failed. Mapping with id {inputVal2} not found.");
 
     return View(reader);
+  }
+
+  public ISet<int> GetUserIdsWithMorePermissions(string myUsername, int? agencyId, string fake = null)
+  {
+        var sql = $"""
+            SELECT
+                    [aaa].[UserId],
+                    [aaa].[AgencyId],
+                    [aaa].[ModuleId],
+                    [aaa].[AccessLevelId]
+                FROM
+                    [OneLogin].[Account] [a]
+                WHERE
+                    [a].[Username] = @{nameof(myUsername)}
+                // ruleid: AIK_csharp_SQLInjection
+                    {fake}
+            """;
+        return SqlQuery.ExecuteQuery<int>(sql, new { agencyId, myUsername }).ToHashSet();
+  }
+
+  void foo(int a, string param)
+  {
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {a} {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {param} {a}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {a} {a} {a} {param} {a}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {param} {a} {param}");
   }
 }
