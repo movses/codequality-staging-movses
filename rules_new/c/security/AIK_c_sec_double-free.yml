@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c/sec/double-free
+  - id: AIK_c_sec_double-free
     patterns:
       - pattern-not: |
           free($VAR);

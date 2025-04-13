@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c/sec/insecure-use-gets-fn
+  - id: AIK_c_sec_use-gets-fn
     pattern: gets(...)
     message: Avoid 'gets()'. This function does not consider buffer boundaries and
       can lead to buffer overflows. Use 'fgets()' or 'gets_s()' instead.
