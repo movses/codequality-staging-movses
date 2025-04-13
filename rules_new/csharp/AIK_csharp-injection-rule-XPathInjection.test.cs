@@ -194,3 +194,13 @@ internal static string GetPnrLocator(IXPathNavigable xmlResponse)
 	var nav = navigator.Select(xpathToPnrLocator);
 
 }
+
+
+internal static List<String> GetPnrListFromXml(IXPathNavigable xmlResponse)
+{
+	const string search = "/QueueProcessing_10/QueuePNRList/PNRList/RecLocAry/RecLoc";
+	var pnrs = new List<String>();
+	var navigator = xmlResponse.CreateNavigator();
+	 // ok: AIK_csharp_injection_XPathInjection
+	var iterator = navigator.Select(search);
+}
