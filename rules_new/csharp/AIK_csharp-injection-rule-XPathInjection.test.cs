@@ -153,3 +153,22 @@ public IActionResult OkTest6(int inputVal)
   var exp = XPathExpression.Compile(exprString);
   return View(exp);
 }
+
+
+protected override void Copy(OrganizationAddon source, Configuration target)
+{
+    // copies all simple members of Configuration from OrganizationAddon to Configuration
+    source.CopySettingsTo(target);
+
+    // read LanguageMappings from Settings
+    target.LanguageMappings = new List<LanguageMapping>();
+
+    var doc = source.GetSettingsXmlDocument();
+    if (doc is not null)
+    {
+        var root = doc.DocumentElement;
+        // ok: AIK_csharp_injection_XPathInjection
+        var mappingsNode = root.SelectSingleNode("LanguageMappings");
+
+    }
+}
