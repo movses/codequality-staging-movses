@@ -5,14 +5,14 @@ using System.Xml.XPath;
 
 private int? ParseIntegerField(XmlNode node, string name, int? defaultValue = 0)
 {
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   var x = node.SelectNodes(name).Count;
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   var y = node.SelectNodes(name);
-  // todoruleid: AIK_csharp-injection-rule-XPathInjection
+  // todoruleid: AIK_csharp_injection_XPathInjection
   if (node.SelectNodes(name).Count > 0)
   {
-    // ok: AIK_csharp-injection-rule-XPathInjection
+    // ok: AIK_csharp_injection_XPathInjection
     var parsedValue = int.TryParse(node.SelectSingleNode(name).InnerText, out var parsedValue);
     return parsedValue;
   }
@@ -22,7 +22,7 @@ private int? ParseIntegerField(XmlNode node, string name, int? defaultValue = 0)
 
 private bool ParseBooleanField(XmlNode node, string name, bool defaultValue = false)
 {
-  // todoruleid: AIK_csharp-injection-rule-XPathInjection
+  // todoruleid: AIK_csharp_injection_XPathInjection
   if (node.SelectNodes(name).Count > 0)
   {
     return true;
@@ -35,7 +35,7 @@ private double? ParseDoubleField(XmlNode node, string name, double? defaultValue
 {
   if (node.SelectNodes(name).Count > 0)
   {
-    // ok: AIK_csharp-injection-rule-XPathInjection
+    // ok: AIK_csharp_injection_XPathInjection
     return double.Parse(node.SelectSingleNode(name).InnerText, CultureInfo.InvariantCulture);
   }
 
@@ -44,7 +44,7 @@ private double? ParseDoubleField(XmlNode node, string name, double? defaultValue
 
 private void ParseCollectionsCache(XPathNavigator navigator)
 {
-  // ok: AIK_csharp-injection-rule-XPathInjection
+  // ok: AIK_csharp_injection_XPathInjection
   XPathNodeIterator xpni = navigator.Select(CfgXmlHelper.SessionFactoryCollectionsCacheExpression);
   while (xpni.MoveNext())
   {
@@ -68,10 +68,10 @@ public void ProcessRequest(HttpContext ctx)
 
 
   string badXPathExpr = "//users/user[login/text()='" + userName + "']/home_dir/text()";
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   XPathExpression.Compile(badXPathExpr);
 
-  // ok: AIK_csharp-injection-rule-XPathInjection
+  // ok: AIK_csharp_injection_XPathInjection
   string xpathExpression = "//users/user[login/text()=$username]/home_dir/text()";
   XPathExpression xpath = XPathExpression.Compile(xpathExpression);
 
@@ -91,7 +91,7 @@ public List<Knowledge> Search(string input)
   XmlDoc.Load(file);
 
   XPathNavigator nav = XmlDoc.CreateNavigator();
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   XPathExpression expr = nav.Compile(@"//knowledge[tags[contains(text(),'" + input + "')] and sensitivity/text() ='Public']");
 }
 
@@ -106,7 +106,7 @@ public List<Knowledge> Search(string input)
   XmlDoc.Load(file);
 
   XPathNavigator nav = XmlDoc.CreateNavigator();
-  // ok: AIK_csharp-injection-rule-XPathInjection
+  // ok: AIK_csharp_injection_XPathInjection
   XPathExpression expr = nav.Compile(@"//knowledge[tags[contains(text(),'keyword')] and sensitivity/text() ='Public']");
 
   var matchedNodes = nav.Select(expr);
@@ -121,7 +121,7 @@ public IActionResult Test5(string inputVal)
   XmlNamespaceManager nsmgr = new XmlNamespaceManager(doc.NameTable);
   nsmgr.AddNamespace("bk", "urn:newbooks-schema");
 
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   XmlNodeList nodeList = root.SelectNodes(string.Format("descendant::bk:book[bk:price>{0}]", inputVal), nsmgr);
   return View(nodeList);
 }
@@ -131,7 +131,7 @@ public IActionResult Test55(string inputVal)
   var select = "//salesperson[state='" + inputVal + "']";
   XPathDocument xpathDoc = new XPathDocument("bookstore.xml");
   var navigator = xpathDoc.CreateNavigator();
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   XmlNodeList nodeList = navigator.Select(select);
   return View(nodeList);
 }
@@ -141,7 +141,7 @@ public IActionResult Test6(string inputVal)
   string xml = readXmlFile();
   XmlDocument doc = new XmlDocument();
   doc.LoadXml(xml);
-  // ruleid: AIK_csharp-injection-rule-XPathInjection
+  // ruleid: AIK_csharp_injection_XPathInjection
   var list = doc.SelectNodes($"//salesperson[state='{inputVal}']");
   return View(list);
 }
@@ -149,7 +149,7 @@ public IActionResult Test6(string inputVal)
 public IActionResult OkTest6(int inputVal)
 {
   var exprString = "descendant::bk:book[bk:author/bk:last-name='" + inputVal + "']";
-  // ok: AIK_csharp-injection-rule-XPathInjection
+  // ok: AIK_csharp_injection_XPathInjection
   var exp = XPathExpression.Compile(exprString);
   return View(exp);
 }
