@@ -25,6 +25,7 @@ rules:
           - pattern: $X
           - pattern-either:
               - pattern-inside: $TYPE $FUNC(..., $X, ...) { ... }
+              - pattern-inside: (..., $X, ...) => { ... }
               - patterns:
                 - metavariable-regex:
                     metavariable: $ATTR
