@@ -94,6 +94,7 @@ rules:
                   $X = $DOC.DocumentElement;
                   ...
             - pattern: $X.$METHOD($SOURCE,...)
+            - focus-metavariable: $SOURCE
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
