@@ -184,3 +184,13 @@ private static void CheckPnrForErrors(IXPathNavigable xmlResponse)
 	var node = nav.SelectSingleNode("//PNRBFRetrieve/ErrText/Text");
 
 }
+
+
+internal static string GetPnrLocator(IXPathNavigable xmlResponse)
+{
+	var navigator = xmlResponse.CreateNavigator();
+	const string xpathToPnrLocator = "//PNRBFRetrieve/GenPNRInfo/RecLoc";
+	// ok: AIK_csharp_injection_XPathInjection
+	var nav = navigator.Select(xpathToPnrLocator);
+
+}
