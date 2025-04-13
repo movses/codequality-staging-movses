@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_c/format/rule-syslog"
+- id: "AIK_c_format_syslog"
   languages:
   - "c"
   - "cpp"

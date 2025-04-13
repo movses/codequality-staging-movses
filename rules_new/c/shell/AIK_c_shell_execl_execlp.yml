@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_c/shell/rule-system"
+- id: "AIK_c_shell_execl_execlp"
   languages:
   - "c"
   - "cpp"
@@ -18,14 +18,19 @@ rules:
     and arguments to be used, or at the very least restricting which arguments can be passed
     to the command execution function.
 
-    For more information please see:
+    Please see the compliant solutions in the following page:
     https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177
   metadata:
     shortDescription: "Potential for OS command injection"
     cwe: "CWE-78"
     owasp: "A1:2017-Injection"
-  patterns:
-    - pattern: system(...)
-    - pattern-not: system("...")
-    - pattern-not: system()
+  pattern-either:
+  - pattern: "execl(...)"
+  - pattern: "execlp(...)"
+  - pattern: "execle(...)"
+  - pattern: "execv(...)"
+  - pattern: "execvp(...)"
+  - pattern: "popen(...)"
+  - pattern: "WinExec(...)"
+  - pattern: "ShellExecute(...)"
   severity: "ERROR"

@@ -5,7 +5,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_c/integer/rule-atoi_atol"
+- id: "AIK_c_integer_atoi_atol"
   languages:
   - "c"
   - "cpp"

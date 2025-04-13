@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c/sec/function-use-after-free
+  - id: AIK_c_sec_use-after-free_function
     patterns:
       - pattern-either:
           - pattern: $FUNC(..., <... $VAR ...>, ...)

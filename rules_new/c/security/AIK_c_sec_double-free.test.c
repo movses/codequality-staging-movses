@@ -3,7 +3,7 @@
 int bad_code1() {
     char *var = malloc(sizeof(char) * 10);
     free(var);
-    // ruleid: AIK_c/sec/double-free
+    // ruleid: AIK_c_sec_double-free
     free(var);
     return 0;
 }
@@ -12,7 +12,7 @@ int okay_code1() {
     char *var = malloc(sizeof(char) * 10);
     free(var);
     var = NULL;
-    // ok: AIK_c/sec/double-free
+    // ok: AIK_c_sec_double-free
     free(var);
     return 0;
 }
@@ -21,7 +21,7 @@ int okay_code2() {
     char *var = malloc(sizeof(char) * 10);
     free(var);
     var = malloc(sizeof(char) * 10);
-    // ok: AIK_c/sec/double-free
+    // ok: AIK_c_sec_double-free
     free(var);
     return 0;
 }
@@ -34,7 +34,7 @@ int okay_code3() {
     free(var);
     return 0;
 fail:
-    // ok: AIK_c/sec/double-free
+    // ok: AIK_c_sec_double-free
     free(var);
     return 1;
 }
