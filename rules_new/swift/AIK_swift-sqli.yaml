@@ -1,0 +1,66 @@
+rules:
+- id: AIK_swift-sqli
+  languages:
+  - swift
+  message: |
+    The input values included in SQL queries need to be passed in safely. Bind
+    variables in prepared statements can be used to easily mitigate the risk of
+    SQL injection.
+  severity: ERROR
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $PARAM
+      - pattern-inside: "func $METHOD(..., $OUT_PARAM $PARAM: $TYPE, ...) {...}"
+  pattern-sinks:
+    - patterns:
+        - pattern-either:
+            - patterns:
+                - focus-metavariable: $EXPR
+                - pattern: |
+                    "$SQL" + $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - focus-metavariable: $EXPR
+                - pattern: |
+                    "$SQL" + ... + $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - focus-metavariable: $EXPR
+                - pattern: |
+                    "$SQL\($EXPR)..."
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - focus-metavariable: $EXPR
+                - pattern: |
+                    $STR = "$SQL"
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - focus-metavariable: $EXPR
+                - pattern: |
+                    $STR = "$SQL"
+                    ...
+                    $STR += $EXPR
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - patterns:
+                - focus-metavariable: $EXPR
+                - pattern: |
+                    String(format: "$SQL", ..., $EXPR, ...)
+                - metavariable-regex:
+                    metavariable: $SQL
+                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
