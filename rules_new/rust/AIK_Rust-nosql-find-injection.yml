@@ -8,20 +8,35 @@ rules:
     pattern-sources:
       - patterns:
         - pattern-not-inside: |
-              #[test]
-              fn $FUNC(...) {
-              ...
-              }
+            #[cfg(test)]
+            fn $FUNC(...) {
+            ...
+            }
         - pattern-not-inside: |
-              #[$CRATE::test]
-              fn $FUNC(...) {
-              ...
-              }
+            #[cfg(test)]
+            mod tests {
+            ...
+            }
         - pattern-not-inside: |
-              #[$CRATE::test(...)]
-              fn $FUNC(...) {
-              ...
-              }
+            #[cfg(any(test, feature = "testing"))]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
         - pattern-either:
           - patterns:
             - focus-metavariable: $SOURCE
