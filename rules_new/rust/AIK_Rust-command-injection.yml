@@ -39,14 +39,6 @@ rules:
             }
         - pattern-either:
           - patterns:
-            - pattern: |
-                let mut $SOURCE = String::new();
-                ...
-                io::stdin(). ... .read_line(&mut $SOURCE)
-            - focus-metavariable: $SOURCE
-            - pattern: std::fs::read_to_string(...)
-            - pattern: std::io::stdin().read_line(...)
-          - patterns:
             - pattern-either:
               - pattern: $REQ.body()
               - pattern: $REQ.body_mut()
@@ -64,33 +56,18 @@ rules:
               - metavariable-regex:
                   metavariable: $TYPE
                   regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
-          - pattern: |
-              fn $FUNC(..., &mut self, ...){...}
+              - pattern: $SOURCE
+          - patterns: 
+            - pattern: |
+                  fn $FUNC(..., &mut $SELF, ...){...}
+            - pattern: $SELF
     pattern-sinks:
       - patterns:
-        - pattern-not: std::process::Command::new(...). ... .arg("...")
-        - pattern-not: std::process::Command::new(...). ... .raw_arg("...")
-        - pattern-either:
-          - patterns:
-            - pattern-not: std::process::Command::new("...")
-            - pattern: std::process::Command::new($X)
-          - pattern: std::process::Command::new(...). ... .args(..., $X, ...)
-          - pattern: std::process::Command::new(...). ... .args(format!(..., $X, ...))
-          - pattern: std::process::Command::new(...). ... .args([..., $X, ...])
-          - pattern: std::process::Command::new(...). ... .args(vec![..., format!(..., $X, ...), ...])
-          - pattern: std::process::Command::new(...). ... .arg($X)
-          - pattern: std::process::Command::new(...). ... .arg(format!(..., $X, ...))
-          - pattern: std::process::Command::new(...). ... .raw_arg(..., $X, ...)
-          - pattern: std::process::Command::new(...). ... .raw_arg(format!(..., $X, ...))
-          - pattern: std::process::Command::new(...). ... .raw_arg([..., $X, ...])
-          - pattern: std::process::Command::new(...). ... .raw_arg(vec![..., $X, ...])
-          - patterns: 
-            - pattern-inside: |
-                $CMD = std::process::Command::new(...);
-                ...
-            - pattern-not: $CMD.arg("...")
-            - pattern-not: $CMD.raw_arg("...")
-            - pattern-either:
+          - pattern: $X 
+          - pattern-inside: |
+              let $CMD = std::process::Command::new(...);
+              ...
+          - pattern-either:
               - pattern: $CMD.args(..., $X, ...)
               - pattern: $CMD.args(format!(..., $X, ...))
               - pattern: $CMD.args([..., $X, ...])
@@ -101,6 +78,20 @@ rules:
               - pattern: $CMD.raw_arg(vec![..., $X, ...])
               - pattern: $CMD.arg("-c"). ... .arg(&$X)
               - pattern: $CMD.arg($X)
+      - patterns:
+        - pattern: $X
+        - pattern-either:
+          - pattern: std::process::Command::new($X)
+          - pattern: std::process::Command::new($ANY). ... .args(..., $X, ...)
+          - pattern: std::process::Command::new($ANY). ... .args(format!(..., $X, ...))
+          - pattern: std::process::Command::new($ANY). ... .args([..., $X, ...])
+          - pattern: std::process::Command::new($ANY). ... .args(vec![..., format!(..., $X, ...), ...])
+          - pattern: std::process::Command::new($ANY). ... .arg($X)
+          - pattern: std::process::Command::new($ANY). ... .arg(format!(..., $X, ...))
+          - pattern: std::process::Command::new($ANY). ... .raw_arg(..., $X, ...)
+          - pattern: std::process::Command::new($ANY). ... .raw_arg(format!(..., $X, ...))
+          - pattern: std::process::Command::new($ANY). ... .raw_arg([..., $X, ...])
+          - pattern: std::process::Command::new($ANY). ... .raw_arg(vec![..., $X, ...])
     pattern-sanitizers:
       - patterns:
         - pattern-inside: |
