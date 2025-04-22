@@ -50,6 +50,8 @@ rules:
               - pattern: $REQ.path()
               - pattern: $REQ.path_and_query()
               - pattern: $REQ.collect()
+              - pattern: form_urlencoded::parse(...)
+              - pattern: serde_json::from_reader(...)
           - patterns:
               - pattern: |
                   fn $FUNC(..., $SOURCE: $TYPE, ...){...}
@@ -57,41 +59,73 @@ rules:
                   metavariable: $TYPE
                   regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
               - pattern: $SOURCE
-          - patterns: 
-            - pattern: |
-                  fn $FUNC(..., &mut $SELF, ...){...}
-            - pattern: $SELF
+          - pattern: |
+                fn $FUNC(..., &mut self, ...){...}
     pattern-sinks:
       - patterns:
-          - pattern: $X 
-          - pattern-inside: |
-              let $CMD = std::process::Command::new(...);
-              ...
-          - pattern-either:
-              - pattern: $CMD.args(..., $X, ...)
-              - pattern: $CMD.args(format!(..., $X, ...))
-              - pattern: $CMD.args([..., $X, ...])
-              - pattern: $CMD.args(vec![..., format!(..., $X, ...), ...])
-              - pattern: $CMD.raw_arg(..., $X, ...)
-              - pattern: $CMD.raw_arg(format!(..., $X, ...))
-              - pattern: $CMD.raw_arg([..., $X, ...])
-              - pattern: $CMD.raw_arg(vec![..., $X, ...])
-              - pattern: $CMD.arg("-c"). ... .arg(&$X)
-              - pattern: $CMD.arg($X)
-      - patterns:
-        - pattern: $X
         - pattern-either:
-          - pattern: std::process::Command::new($X)
-          - pattern: std::process::Command::new($ANY). ... .args(..., $X, ...)
-          - pattern: std::process::Command::new($ANY). ... .args(format!(..., $X, ...))
-          - pattern: std::process::Command::new($ANY). ... .args([..., $X, ...])
-          - pattern: std::process::Command::new($ANY). ... .args(vec![..., format!(..., $X, ...), ...])
-          - pattern: std::process::Command::new($ANY). ... .arg($X)
-          - pattern: std::process::Command::new($ANY). ... .arg(format!(..., $X, ...))
-          - pattern: std::process::Command::new($ANY). ... .raw_arg(..., $X, ...)
-          - pattern: std::process::Command::new($ANY). ... .raw_arg(format!(..., $X, ...))
-          - pattern: std::process::Command::new($ANY). ... .raw_arg([..., $X, ...])
-          - pattern: std::process::Command::new($ANY). ... .raw_arg(vec![..., $X, ...])
+          - patterns:
+            - focus-metavariable: $X
+            - pattern: std::process::Command::new($X)
+          - patterns:
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $FLAG
+                regex: ^(?i)(/c|-c|/k|-k)$
+            - metavariable-regex:
+                metavariable: $SHELL
+                regex: ^(?i)(bash|sh|cmd|cmd.exe|cmdexe|bat|pwsh|powershell.exe)$
+            - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    let $CMD = std::process::Command::new("$SHELL");
+                    ...
+                - pattern-either:
+                    - pattern: $CMD.args("$FLAG", ..., &$X, ...)
+                    - pattern: $CMD.args("$FLAG", ..., $X, ...)
+                    - pattern: $CMD.args(format!("$FLAG", ...,  $X, ...))
+                    - pattern: $CMD.args(["$FLAG", ..., $X, ...])
+                    - pattern: $CMD.args(vec!["$FLAG", ..., format!(..., $X, ...), ...])
+                    - pattern: $CMD.arg("$FLAG"). ... .arg(&$X)
+                    - pattern: $CMD.arg("$FLAG"). ... .arg($X)
+                    - pattern: $CMD.arg("$FLAG"). ... .args(..., $X, ...)
+                    - pattern: $CMD.arg("$FLAG"). ... .args([..., $X, ...])
+                    - pattern: $CMD.arg("$FLAG"). ... .args(vec![..., format!(..., $X, ...), ...])
+              - patterns:
+                - pattern-either:
+                  - pattern: std::process::Command::new("$SHELL"). ... .args("$FLAG", ..., $X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .args("$FLAG", ..., &$X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .args(format!("$FLAG", ..., $X, ...))
+                  - pattern: std::process::Command::new("$SHELL"). ... .args(["$FLAG", ..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .args(vec!["$FLAG", format!(..., $X, ...), ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .arg(&$X)
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .arg($X)
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .args(..., $X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .args([..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .args(vec![..., format!(..., $X, ...), ...])
+          - patterns:
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SHELL
+                regex: ^(?i)(bash|sh|cmd|cmd.exe|cmdexe|bat|pwsh|powershell.exe)$
+            - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    let $CMD = std::process::Command::new("$SHELL");
+                    ...
+                - pattern-either:
+                    - pattern: $CMD.raw_arg(..., $X, ...)
+                    - pattern: $CMD.raw_arg(format!(..., $X, ...))
+                    - pattern: $CMD.raw_arg([..., $X, ...])
+                    - pattern: $CMD.raw_arg(vec![..., $X, ...])
+                    - pattern: $CMD.raw_arg(vec![..., format!(..., $X,...), ...])
+              - patterns:
+                - pattern-either:
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(..., $X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(format!(..., $X, ...))
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg([..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(vec![..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(vec![..., format!(..., $X,...), ...])
     pattern-sanitizers:
       - patterns:
         - pattern-inside: |
