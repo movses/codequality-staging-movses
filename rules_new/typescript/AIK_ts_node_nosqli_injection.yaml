@@ -118,5 +118,8 @@ rules:
     - patterns:
       - patterns:
         - pattern-inside: |
-              { ..., $PROP: { $eq: $INPUT, ... }, ... }
+              { ..., $PROP: { $OPERATOR: $INPUT, ... }, ... }
+        - metavariable-regex:
+              metavariable: $OPERATOR
+              regex: (\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)
         - pattern: $INPUT
