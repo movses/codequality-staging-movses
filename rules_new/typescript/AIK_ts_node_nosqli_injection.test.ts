@@ -48,6 +48,8 @@ module.exports = function trackOrder () {
     Solution.findOne({ _id: { $eq: req.body.id } })
     // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ _id: { $ne: req.body.id } })
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $neq: req.body.id } }) // $ne is prefix of $neq; but $neq shouldn't match.
     // ok: AIK_ts_node_nosqli_injection
     Solution.updateOne({ orderId: { $eq: req.body.id } });
     // ok: AIK_ts_node_nosqli_injection

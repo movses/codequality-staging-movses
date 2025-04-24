@@ -121,5 +121,5 @@ rules:
               { ..., $PROP: { $OPERATOR: $INPUT, ... }, ... }
         - metavariable-regex:
               metavariable: $OPERATOR
-              regex: (\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)
+              regex: ^(\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)$
         - pattern: $INPUT
