@@ -48,6 +48,10 @@ module.exports = function trackOrder () {
     Solution.updateOne({ orderId: { $eq: req.body.id } });
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.updateOne({ orderId: { $eq: req.body.id }, name: req.body.name }); // name prop is vulnerable
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ address: req.body.address, orderId: { $eq: req.body.id }, name: String(req.body.name) });
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id }, name: String(req.body.name) });
     // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ _id: { $eq: req.body.id } })
     // ok: AIK_ts_node_nosqli_injection
