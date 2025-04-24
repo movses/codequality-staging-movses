@@ -21,4 +21,30 @@ namespace InsecureDeserialization
             }
         }
     }
+
+    public static class InsecureJsonSerialize
+    {
+        public void Deserialize(string json)
+        {
+            var settings = new JsonSerializerSettings {
+                TypeNameHandling = TypeNameHandling.Auto   // Dangerous
+                // No SerializationBinder  ⇒  attacker can pick any type
+            };
+            JsonSerializer serializer = JsonSerializer.Create(insecureSettings);
+
+            JToken token = JToken.Parse(json);
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            object o = token.ToObject<object>(serializer);
+        }
+    }
+
+    public static class EnumUtilities
+    {
+        // Return an enum value with all values of a flags enum
+        public static TEnum AllFlags<TEnum>() where TEnum : Enum
+        {
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            return (TEnum)Enum.ToObject(typeof(TEnum), ~0L);
+        }
+    }
 }
