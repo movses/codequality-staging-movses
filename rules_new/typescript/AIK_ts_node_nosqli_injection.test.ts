@@ -45,6 +45,10 @@ module.exports = function trackOrder () {
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.updateMany({ _id: req.body.id })
     // ok: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $eq: req.body.id } })
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id } });
+    // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ $where: "this.orderId" === req.params.id.toString() })
     // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ $where: "this.orderId" === String(req.params.id) })
