@@ -11,6 +11,9 @@ import javax.persistence.EntityManagerFactory;
 import javax.persistence.Persistence;
 import javax.persistence.Query;
 import javax.persistence.criteria.CriteriaBuilder;
+import java.net.Socket;
+import java.net.InetAddress;
+import javax.ws.rs.client.Client;
 
 public class SqlExample {
 
@@ -25,8 +28,8 @@ public class SqlExample {
     public void getAllFields(@RequestParam String bad) {
         Connection c = DB.getConnection();
         HttpClient client = new HttpClient();
-        // TODO:AIK_java_tainted-ssrf-spring-add
-        HttpGet httpGet = new HttpGet("${bad}");
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet("bad");
         client.execute(httpGet);
     }
 
@@ -46,20 +49,291 @@ public class SqlExample {
         client.execute(httpGet);
     }
 
+    public void getAllFields(@RequestHeader String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet("https://" + bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@RequestHeader String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet("http://" + bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@RequestHeader String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet("//" + bad);
+        client.execute(httpGet);
+    }
+
     public void getAllFields(@CookieValue String bad) {
         Connection c = DB.getConnection();
         HttpClient client = new HttpClient();
-        // TODO:AIK_java_tainted-ssrf-spring-add
+        // ruleid:AIK_java_tainted-ssrf-spring-add
         HttpGet httpGet = new HttpGet(String.format("%s", bad));
         client.execute(httpGet);
     }
 
-    public void getAllFields(@ModelAttribute String bad) {
+    public void getAllFields(@CookieValue String bad) {
         Connection c = DB.getConnection();
         HttpClient client = new HttpClient();
         // ruleid:AIK_java_tainted-ssrf-spring-add
-        HttpGet httpGet = new HttpGet(bad);
+        HttpGet httpGet = new HttpGet(String.format("%s/params", bad));
         client.execute(httpGet);
+    }
+
+    public void getAllFields(@CookieValue String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(String.format("%s", bad));
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@CookieValue String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(String.format("//%s", bad));
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@CookieValue String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(String.format("http://%s", bad));
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@CookieValue String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(String.format("https://%s", bad));
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@CookieValue String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(String.format("goto%s", bad));
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        String str = "goto";
+        str += bad;
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(str);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        String str = "https://";
+        str += bad;
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(str);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        String str = new String("https://");
+        str += bad;
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(str);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        String str = new String("blabla");
+        str += bad;
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(str);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        GetMethod httpGet = new GetMethod(bad);
+        client.executeMethod(httpGet);
+    }
+
+    public void getAllFields(String bad) {
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+            .uri(URI.create(bad))
+            .build();
+        client.send(request, BodyHandlers.ofString());
+    }
+
+    public void getAllFields(String bad) {
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+            .newBuilder(URI.create(bad))
+            .build();
+        client.send(request, BodyHandlers.ofString());
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        URL url = new URL(bad);
+        InputStream in = url.openConnection();
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        URL url = new URL(bad).openConnection();
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        URI uri = new URI(bad);
+        InputStream in = uri.toUrl().openStream().connect();
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        URI uri = new URI(bad).toUrl().openStream().connect();
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Socket socket = new Socket(bad, port);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        InetAddress addr = InetAddress.getByName(bad);
+    }
+
+    public void getAllFields(String bad) {
+        Client client = ClientBuilder.newClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String response = client.target(bad).request().get(String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        WebClient.uri(bad).retrieve();
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        WebClient.baseUrl(bad).retrieve();
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        WebClient.create(bad).retrieve();
+    }
+
+    public void getAllFields(String bad) {
+        RestTemplate restTemplate = new RestTemplate();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = restTemplate.exchange(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().doExecute(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().execute(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().exchange(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().getForEntity(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().getForObject(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().patchForObject(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().postForEntity(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().postForLocation(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().postForObject(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        String result = new RestTemplate().put(bad, String.class);
+    }
+
+    public void getAllFields(String bad) {
+        OkHttpClient client = new OkHttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Request request = new Request.Builder().url(bad).build();
+        Response response = client.newCall(request).execute();
+    }
+
+    public void getAllFields(String bad) {
+        OkHttpClient client = new OkHttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Request request = new Request.Builder().url(bad).build();
+        Call call = client.newCall(request);
+        Response response = call.execute();
+    }
+
+    public void getAllFields(String bad) {
+        OkHttpClient client = new OkHttpClient();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Request request = new Request.Builder().url(bad).build();
+        Call call = client.newCall(request);
+        Response response = call.execute();
+    }
+
+    public void getAllFields(@ModelAttribute String bad) {
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Jsoup.connect(bad).execute();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Jsoup.connect(bad).get();
+        // ruleid:AIK_java_tainted-ssrf-spring-add
+        Jsoup.connect(bad).post();
     }
 
     public void getAllFields(@PathVariable("bad") String bad) {
@@ -119,6 +393,14 @@ public class SqlExample {
     }
 
     public void getAllFields(@PathVariable Boolean bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet(bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@PathVariable Date bad) {
         Connection c = DB.getConnection();
         HttpClient client = new HttpClient();
         // ok:AIK_java_tainted-ssrf-spring-add
