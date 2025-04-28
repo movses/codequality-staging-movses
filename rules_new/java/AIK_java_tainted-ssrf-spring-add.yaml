@@ -5,6 +5,9 @@ rules:
     languages:
       - java
     mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
     pattern-sources:
       - patterns:
           - pattern-either:
@@ -18,7 +21,7 @@ rules:
                   }
           - metavariable-regex:
               metavariable: $TYPE
-              regex: ^(?!(Integer|Long|Float|Double|Char|Boolean|int|long|float|double|char|boolean|Date))
+              regex: ^(?!(Double|Char|char|Date))
           - focus-metavariable: $SOURCE
     pattern-sinks:
       - patterns:
@@ -140,21 +143,6 @@ rules:
           - pattern: (float) $VAR
           - pattern: (double) $VAR
           - pattern: (boolean) $VAR
-          - pattern: int $VAR
-          - pattern: long $VAR
-          - pattern: float $VAR
-          - pattern: double $VAR
-          - pattern: boolean $VAR
-          - pattern: int $X = $VAR;
-          - pattern: long $X = $VAR;
-          - pattern: float $X = $VAR;
-          - pattern: double $X = $VAR;
-          - pattern: boolean $X = $VAR;
-          - pattern: Integer $X = $VAR;
-          - pattern: Long $X = $VAR;
-          - pattern: Float $X = $VAR;
-          - pattern: Double $X = $VAR;
-          - pattern: Boolean $X = $VAR;
           - pattern: new Integer($VAR)
           - pattern: new Long($VAR)
           - pattern: new Float($VAR)

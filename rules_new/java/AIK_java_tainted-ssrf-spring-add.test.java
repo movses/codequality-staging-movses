@@ -448,6 +448,46 @@ public class SqlExample {
         client.execute(httpGet);
     }
 
+    public void getAllFields(@PathVariable String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet((int) bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@PathVariable String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet((long) bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@PathVariable String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet((float) bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@PathVariable String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet((double) bad);
+        client.execute(httpGet);
+    }
+
+    public void getAllFields(@PathVariable String bad) {
+        Connection c = DB.getConnection();
+        HttpClient client = new HttpClient();
+        // ok:AIK_java_tainted-ssrf-spring-add
+        HttpGet httpGet = new HttpGet((boolean) bad);
+        client.execute(httpGet);
+    }
+
     private String tainted;
     private String not_tainted;
     private int taintedint;
