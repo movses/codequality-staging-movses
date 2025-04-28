@@ -307,7 +307,7 @@ async fn test4(request: &'r Request<'_>, mut db: Connection<Db>) -> Option<Json<
 #[get("/ok-test1")]
 async fn ok_test1(mut db: Connection<Db>, id: String) -> Option<Json<Post>> {
     let client = reqwest::Client::new();
-    // todook: AIK_Rust-tainted-ssrf
+    // ok: AIK_Rust-tainted-ssrf
     let resp = client.get(format!("https://www.example.com/{}", id))
         .send()
         .await?;
