@@ -258,12 +258,8 @@ rules:
                 "$REGEX" + $X
         - patterns:
           - pattern-either:
-              - pattern: format!("$REGEX", ..., $X, ...)
-              - pattern: format!("$REGEX", $X)
-              - pattern: format!("$REGEX", $PARAM, $X)
-              - pattern: std::fmt::format("$REGEX", ..., $X ,...)
-              - pattern: std::fmt::format("$REGEX", $X)
-              - pattern: std::fmt::format("$REGEX", $PARAM, $X)
+              - pattern: format!("$REGEX", ...)
+              - pattern: std::fmt::format("$REGEX", ...)
           - metavariable-regex:
               metavariable: $REGEX
               regex: (?!^(http://{}|https://{}|//{})$).*$
