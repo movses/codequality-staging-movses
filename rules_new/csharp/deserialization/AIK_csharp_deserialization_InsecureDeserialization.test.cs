@@ -46,5 +46,12 @@ namespace InsecureDeserialization
             // ok: AIK_csharp_deserialization_InsecureDeserialization
             return (TEnum)Enum.ToObject(typeof(TEnum), ~0L);
         }
+
+        public static Enum FieldToEnum(FieldValue fieldValue)
+        {
+            Type enumType = FieldValue.GetEnumType();
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            return System.Enum.ToObject(enumType, fieldValue);
+        }
     }
 }
