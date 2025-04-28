@@ -186,14 +186,14 @@ rules:
                     ...
                   }
             - pattern-either:
-              - pattern: $R.path()
-              - pattern: $R.query()
-              - pattern: $R.map_path()
-              - pattern: $R.clear_query()
-              - pattern: $R.cookies()
-              - pattern: $R.headers()
-              - pattern: $R.uri()
-              - pattern: $R.query_value
+              - pattern: $REQ.path()
+              - pattern: $REQ.query()
+              - pattern: $REQ.map_path()
+              - pattern: $REQ.clear_query()
+              - pattern: $REQ.cookies()
+              - pattern: $REQ.headers()
+              - pattern: $REQ.uri()
+              - pattern: $REQ.query_value
     pattern-sinks:
       - patterns:
           - focus-metavariable: $X
