@@ -415,6 +415,10 @@ def delete_permissions(cursor, schema, database):
     except ProgrammingError:
         pass
 
+    def update_role(self, project: str, role: Role):
+        # ok: AIK_python_B608
+        print(f"UPDATE ROLE {role}..")
+
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.sql import text
