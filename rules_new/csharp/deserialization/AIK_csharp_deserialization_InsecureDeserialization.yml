@@ -43,6 +43,7 @@ rules:
   - pattern-not: "(System.Messaging.XmlMessageFormatter $E).Read(\"...\")"
   - pattern-not: "(System.Messaging.BinaryMessageFormatter $E).Read(\"...\")"
   - pattern-not: Enum.ToObject(...)
+  - pattern-not: System.Enum.ToObject(...)
   - pattern-either:
     - pattern: "$OBJ.Deserialize(...)"
     - pattern: "$OBJ.UnsafeDeserialize(...)"
