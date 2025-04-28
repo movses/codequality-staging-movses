@@ -79,7 +79,7 @@ async fn ok_test_1(
   col: web::Data<Collection<User>>,
 ) -> Result<String> {
   let client = reqwest::Client::new();
-  // todook: AIK_Rust-tainted-ssrf
+  // ok: AIK_Rust-tainted-ssrf
   let resp = client.delete(format!("http://www.example.com/{}", info.hello))
     .send()
     .await?;
@@ -95,7 +95,7 @@ async fn ok_test_2(
   col: web::Data<Collection<User>>,
 ) -> Result<String> {
   let client = reqwest::Client::new();
-  // todook: AIK_Rust-tainted-ssrf
+  // ok: AIK_Rust-tainted-ssrf
   let resp = client.delete(format!("http://www.example.com/{}/123/{}", "name", info.hello))
     .send()
     .await?;
@@ -197,7 +197,7 @@ async fn ok_api1(req: Request<Incoming>) -> Result<Response<BoxBody>> {
     let whole_body = req.collect().await?.aggregate();
     let mut data: serde_json::Value = serde_json::from_reader(whole_body.reader())?;
     let client = reqwest::Client::new();
-    // todook: AIK_Rust-tainted-ssrf
+    // ok: AIK_Rust-tainted-ssrf
     let resp = client.get(format!("https://www.example.com/{}", data.hello))
         .send()
         .await?;
