@@ -189,6 +189,14 @@ namespace YourNamespace.Controllers
             XmlReader reader = XmlReader.Create(filePath, settings, context);
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
+        public static string GetNameTest(string file)
+        {
+            // ruleid: AIK_csharp_path_rule_PathTraversal
+            var stream = System.IO.File.WriteAllText(file, fileContent);
+            // ok: AIK_csharp_path_rule_PathTraversal
+            var stream2 = System.IO.File.WriteAllText(Path.GetFileName(file), fileContent);
+            return "Added new sanitizer";
+        }
     }
 }
 

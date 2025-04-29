@@ -93,6 +93,7 @@ rules:
           - pattern: new StringReader(...)
           - pattern: new TextReader(...)
           - pattern: new Stream(...)
+          - pattern: System.IO.Path.GetFileName(...)
     mode: taint
     paths:
       exclude:
