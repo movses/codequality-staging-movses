@@ -92,10 +92,7 @@ rules:
                       regex: ^(openConnection|openStream)$
               - pattern: new java.net.Socket($URL, ...);
               - pattern: java.net.InetAddress.getByName($URL);
-              - pattern: |
-                  Client client = ClientBuilder.newClient();
-                  ...
-                  client.target($URL).request().get(...);
+              - pattern: (Client $CLIENT).target($URL).request().get(...);
           - focus-metavariable: $URL
     pattern-sanitizers:
       - patterns:
