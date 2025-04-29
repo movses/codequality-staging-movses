@@ -61,17 +61,15 @@ rules:
                           ...
                           (Call $OKHTTPCALL).execute(...);
               - patterns:
-                  - pattern-either:
-                      - pattern: |
-                          (RestTemplate $REST).$RESTFUNC($URL, ...)
+                  - pattern: |
+                      (RestTemplate $REST).$RESTFUNC($URL, ...)
                   - metavariable-regex:
                       metavariable: $RESTFUNC
                       regex: ^(exchange|doExecute|execute|getForEntity|getForObject|patchForObject|postForEntity|postForLocation|postForObject|put)$
               - patterns:
-                  - pattern-either:
-                      - pattern: >
-                          (WebClient $CLIENT). ... .$URIFUNC($URL). ...
-                          .retrieve(...)
+                  - pattern: >
+                      (WebClient $CLIENT). ... .$URIFUNC($URL). ...
+                      .retrieve(...)
                   - metavariable-regex:
                       metavariable: $URIFUNC
                       regex: ^(uri|baseUrl|create)$
@@ -124,10 +122,6 @@ rules:
                     metavariable: $REPLACE
                     regex: ^(?!((https?:)?\/\/)?%s).*$
           - focus-metavariable: $X
-      - patterns:
-          - pattern: |
-              $URLBUILDER. ... .addQueryParameter(..., $PARAM). ...
-          - focus-metavariable: $PARAM
       - patterns:
         - focus-metavariable: $VAR
         - pattern-either:
