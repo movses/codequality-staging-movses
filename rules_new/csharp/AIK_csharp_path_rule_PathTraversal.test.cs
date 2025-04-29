@@ -198,9 +198,9 @@ namespace YourNamespace.Controllers
             return "Added new sanitizer";
         }
 
- 	public static string GetNameTest(string file)
+ 	public static string GetNameTest2(string file)
         {
-	    var resolvedFile = Path.GetFileName(file)
+	    var resolvedFile = Path.GetFileName(file);
             // ok: AIK_csharp_path_rule_PathTraversal
             var stream = System.IO.File.WriteAllText(resolvedFile, fileContent);
             // ruleid: AIK_csharp_path_rule_PathTraversal
