@@ -419,6 +419,12 @@ def delete_permissions(cursor, schema, database):
         # ok: AIK_python_B608
         print(f"UPDATE ROLE {role}..")
 
+    def fetch_user_by_id_formatted(user_id: str) -> str:
+        # ruleid: AIK_python_B608
+        query = "SELECT * FROM users WHERE id = " + user_id
+        print(query)
+        return query
+
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.sql import text
