@@ -55,27 +55,20 @@ rules:
                           .build();
                           ...
                           (OkHttpClient $CLIENT).newCall($R).execute(...);
-                      - patterns:
-                          - pattern-inside: >
-                              $R = new Request.Builder(). ... .url($URL). ...
-                              .build();
-                              ...
-                              $CALL = (OkHttpClient $CLIENT).newCall($R);
-                              ...
-                              $RES = $CALL.execute();
+                      - pattern-inside: >
+                          $R = new Request.Builder(). ... .url($URL). ...
+                          .build();
+                          ...
+                          (Call $OKHTTPCALL).execute(...);
               - patterns:
                   - pattern-either:
                       - pattern: |
                           (RestTemplate $REST).$RESTFUNC($URL, ...)
-                      - pattern: |
-                          new RestTemplate(...).$RESTFUNC($URL, ...)
                   - metavariable-regex:
                       metavariable: $RESTFUNC
                       regex: ^(exchange|doExecute|execute|getForEntity|getForObject|patchForObject|postForEntity|postForLocation|postForObject|put)$
               - patterns:
                   - pattern-either:
-                      - pattern: |
-                          WebClient. ... .$URIFUNC($URL). ... .retrieve(...)
                       - pattern: >
                           (WebClient $CLIENT). ... .$URIFUNC($URL). ...
                           .retrieve(...)
