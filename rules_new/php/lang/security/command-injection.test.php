@@ -1,4 +1,8 @@
 <?php
+
+$file_get_contents_body = file_get_contents("php://input");
+shell_exec("ls " + $file_get_contents_body["hello"]);
+
 $unsafe_source1 = $_GET['user'];
 // ruleid: AIK_exec-use
 shell_exec($unsafe_source1);
