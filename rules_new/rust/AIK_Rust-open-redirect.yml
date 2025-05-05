@@ -212,46 +212,47 @@ rules:
           - focus-metavariable: $X
           - pattern-either:
             - patterns:
-              - metavariable-regex:
-                  metavariable: $PATH
-                  regex: ^(/)$
+              - pattern-not: web_lab::redirect($X, "...")
               - pattern-either:
-                - pattern: web_lab::redirect("$PATH", format!(..., $X, ...)) 
-                - pattern: web_lab::redirect("$PATH".into(), $X)
-                - pattern: web_lab::redirect("$PATH", $X)
+                - patterns:
+                  - metavariable-regex:
+                      metavariable: $PATH
+                      regex: ^(/)$
+                  - pattern-either:
+                    - pattern: web_lab::redirect("$PATH", format!(..., $X, ...)) 
+                    - pattern: web_lab::redirect("$PATH".into(), $X)
+                    - pattern: web_lab::redirect("$PATH", $X)
                 - pattern: web_lab::redirect(format!(..., $X, ...))
-                - pattern: web_lab::redirect($X)
+                - pattern: web_lab::redirect($X, ...)
             - patterns:
-              - metavariable-regex:
-                  metavariable: $PATH
-                  regex: ^(/)$
+              - pattern-not: web::redirect($X, "...")
               - pattern-either:
-                - pattern: web::redirect("$PATH", format!(..., $X, ...)) 
-                - pattern: web::redirect("$PATH".into(), $X)
-                - pattern: web::redirect("$PATH", $X)
+                - patterns:
+                  - metavariable-regex:
+                      metavariable: $PATH
+                      regex: ^(/)$
+                  - pattern-either:
+                    - pattern: web::redirect("$PATH", format!(..., $X, ...)) 
+                    - pattern: web::redirect("$PATH".into(), $X)
+                    - pattern: web::redirect("$PATH", $X)
                 - pattern: web::redirect(format!(..., $X, ...))
-                - pattern: web::redirect($X)
+                - pattern: web::redirect($X, ...)
             - patterns:
-              - metavariable-regex:
-                  metavariable: $PATH
-                  regex: ^(/)$
+              - pattern-not: Redirect::new($X, "...")
               - pattern-either: 
-                - pattern: Redirect::new("$PATH", format!(..., $X, ...))
-                - pattern: Redirect::new("$PATH".into, $X)
-                - pattern: Redirect::new("$PATH", $X)
+                - patterns:
+                  - metavariable-regex:
+                      metavariable: $PATH
+                      regex: ^(/)$
+                  - pattern-either:
+                    - pattern: Redirect::new("$PATH", format!(..., $X, ...)) 
+                    - pattern: Redirect::new("$PATH".into(), $X)
+                    - pattern: Redirect::new("$PATH", $X)
                 - pattern: Redirect::new(format!(..., $X, ...))
-                - pattern: Redirect::new($X)
+                - pattern: Redirect::new($X, ...)
             - pattern: Redirect::to($X)
             - pattern: Redirect::to(format!(..., $X, ...))
             - pattern: HttpResponse::$METHOD(). ... .insert_header((http::header::LOCATION, $X))
-        - patterns:
-          - pattern-not: web_lab::redirect("...", $X)
-          - pattern-not: web::redirect("...", $X)
-          - pattern-not: Redirect::new("...", $X)
-          - pattern-either: 
-            - pattern: web_lab::redirect($Y, $X)
-            - pattern: web::redirect($Y, $X)
-            - pattern: Redirect::new($Y, $X)
     pattern-sanitizers:
       - pattern: uri!(...)
       - pattern: web::scope(...). ... .service(...)
