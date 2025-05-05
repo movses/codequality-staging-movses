@@ -5,7 +5,6 @@ import zipfile
 import io
 import urllib.parse
 from fileBlacklists import is_blacklisted_file
-from logger import logger as LOG
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -103,17 +102,7 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
 
     response = requests.get(url, headers=headers, params={"ref": ref})
     response.raise_for_status()
-    content = base64.b64decode(response.json().get("content", ""))
-    # TMP LOG
-    if (
-        scm_org_name == "cardlytics"
-        and scm_repo_name == "provisioning-aws"
-        and file_path
-        == "terraform/modules/accounts/prod/us-aws-mas/upwind_account_service_roles/main.tf"
-    ):
-        LOG.info(content.decode("utf-8"))
-
-    return content
+    return base64.b64decode(response.json().get("content", ""))
 
 
 def gitlab_get_repo_contents_for_ref(access_token: str, gitlab_base_url: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
