@@ -129,6 +129,15 @@ pub fn redirect(
     web::redirect(from, to)
 }
 
+pub fn redirect_to_error(
+    from: String,
+    to: String,
+) -> Redirect {
+    // ok: AIK_Rust-open-redirect
+    web::redirect(from, "/error")
+}
+
+
 pub fn redirect_safe(
     to: String,
 ) -> Redirect {
