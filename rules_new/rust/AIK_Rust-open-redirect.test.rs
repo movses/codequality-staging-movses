@@ -96,7 +96,7 @@ fn hi(name: String, age: u8) -> Redirect {
 
 #[get("/hi/<name>")]
 fn hi(name: String) -> Redirect {
-    // ruleid: AIK_Rust-open-redirect
+    // ok: AIK_Rust-open-redirect
     Redirect::to(format!("https://google.com/{}", name))
 }
 

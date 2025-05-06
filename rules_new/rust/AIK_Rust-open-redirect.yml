@@ -250,8 +250,14 @@ rules:
                     - pattern: Redirect::new("$PATH", $X)
                 - pattern: Redirect::new(format!(..., $X, ...))
                 - pattern: Redirect::new($X, ...)
-            - pattern: Redirect::to($X)
-            - pattern: Redirect::to(format!(..., $X, ...))
+            - patterns:
+              - pattern: Redirect::to($X)
+              - pattern-not: Redirect::to(format!(...))
+            - patterns:
+              - pattern: Redirect::to(format!("$PATH", $X))
+              - metavariable-regex:
+                  metavariable: $PATH
+                  regex: ^(/).*
             - pattern: HttpResponse::$METHOD(). ... .insert_header((http::header::LOCATION, $X))
     pattern-sanitizers:
       - pattern: uri!(...)
