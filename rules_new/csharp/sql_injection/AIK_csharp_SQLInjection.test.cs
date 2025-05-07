@@ -160,7 +160,7 @@ public class HomeCtrl : Controller
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("exec * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        var users = _context.Users.FromSqlRaw("exec * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList(); // note that this is specific to MSSQL, which can do dynamic sql via EXEC!
         return View(users);
     }
 
