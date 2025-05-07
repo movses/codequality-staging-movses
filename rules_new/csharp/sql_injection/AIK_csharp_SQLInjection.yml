@@ -51,21 +51,21 @@ rules:
                   $BUILDER.Append($EXPR);
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   "$SQL" + $EXPR
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   "$SQL" + ... + $EXPR
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
@@ -74,14 +74,14 @@ rules:
                   $STRING += $EXPR;
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   string.Concat("$SQL", ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
@@ -90,14 +90,14 @@ rules:
                   string.Concat($STRING, ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   string.Format("$SQL", ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
@@ -106,7 +106,7 @@ rules:
                   string.Format($STRING, ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern-either:
@@ -114,7 +114,7 @@ rules:
                   - pattern: $"$SQL{...}...{$EXPR}..."
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO))\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
     pattern-sanitizers:
       - pattern: TimeSpan.FromTicks(...)
