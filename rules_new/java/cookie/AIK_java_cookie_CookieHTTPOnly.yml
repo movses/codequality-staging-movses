@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_java/cookie/rule-CookieHTTPOnly"
+- id: "AIK_java_cookie_CookieHTTPOnly"
   languages:
   - "java"
   pattern-either:
