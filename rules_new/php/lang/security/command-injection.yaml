@@ -29,6 +29,7 @@ rules:
   - patterns:
     - pattern-either:
       - pattern: $_GET
+      - pattern: $this
       - pattern: file_get_contents("php://input")
       - pattern: $_POST
       - pattern: $_COOKIE
