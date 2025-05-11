@@ -62,4 +62,9 @@ class Test {
         // ruleid: AIK_exec-use
         exec("convert " + $filename);
     }
+
+      public function convertToPng2($filename) {
+        // ruleid: AIK_exec-use
+        exec("convert " + $this->request->query("hello"));
+    }
 }
