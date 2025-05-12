@@ -58,7 +58,7 @@ class Test {
         exec("convert " + $filename);
     }
 
-    public function convertToPng($filename) {
+    public function convertToPng1($filename) {
         // ruleid: AIK_exec-use
         exec("convert " + $filename);
     }
@@ -68,3 +68,18 @@ class Test {
         exec("convert " + $this->request->query("hello"));
     }
 }
+
+class yo{
+    private function getChangedFiles(): string
+    {
+        $command = $this->option('branch')
+            ? sprintf('git diff ', escapeshellarg($this->option('branch')))
+            : 'git log';
+
+        $command .= ' | grep "^testing\|^blabla"';
+
+        return shell_exec($command)
+            ?? throw new RuntimeException('Failed to get changed files');
+    }
+
+    }
