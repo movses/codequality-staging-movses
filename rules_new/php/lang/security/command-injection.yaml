@@ -10,21 +10,21 @@ rules:
   pattern-sanitizers:
     - patterns:
       - pattern-either:
-        - pattern: escapeshellarg($SOURCE);
-        - pattern: escapeshellcmd($SOURCE);
-        - pattern: array_map('escapeshellarg', $SOURCE);
-        - pattern: array_map('escapeshellcmd', $SOURCE);
+        - pattern: escapeshellarg($SOURCE)
+        - pattern: escapeshellcmd($SOURCE)
+        - pattern: array_map('escapeshellarg', $SOURCE)
+        - pattern: array_map('escapeshellcmd', $SOURCE)
   pattern-sinks:
   - patterns:  
     - pattern: $SOURCE
     - pattern-either:
-      - pattern-inside: shell_exec($SOURCE);
-      - pattern-inside: exec($SOURCE, ...);
-      - pattern-inside: passthru($SOURCE, ...);
-      - pattern-inside: system($SOURCE, ...);
-      - pattern-inside: popen($SOURCE, ...);
-      - pattern-inside: proc_open($SOURCE, ...);
-      - pattern-inside: pcntl_exec($SOURCE, ...);
+      - pattern-inside: shell_exec($SOURCE)
+      - pattern-inside: exec($SOURCE, ...)
+      - pattern-inside: passthru($SOURCE, ...)
+      - pattern-inside: system($SOURCE, ...)
+      - pattern-inside: popen($SOURCE, ...)
+      - pattern-inside: proc_open($SOURCE, ...)
+      - pattern-inside: pcntl_exec($SOURCE, ...)
   pattern-sources:
   - patterns:
     - pattern-either:
