@@ -42,6 +42,8 @@ rules:
   - pattern-not: "new System.Resources.ResourceReader(\"...\")"
   - pattern-not: "(System.Messaging.XmlMessageFormatter $E).Read(\"...\")"
   - pattern-not: "(System.Messaging.BinaryMessageFormatter $E).Read(\"...\")"
+  - pattern-not: Enum.ToObject(...)
+  - pattern-not: System.Enum.ToObject(...)
   - pattern-either:
     - pattern: "$OBJ.Deserialize(...)"
     - pattern: "$OBJ.UnsafeDeserialize(...)"
@@ -52,6 +54,7 @@ rules:
     - pattern: "$OBJ.DeserializeFromStream(...)"
     - pattern: "$OBJ.DeserializeRequest(...)"
     - pattern: "$OBJ.ToObject(...)"
+    - pattern: "$OBJ.ToObject<$TYPE>(...)"
     - pattern: "$OBJ.DeserializeResponse(...)"
     - pattern: "new System.Runtime.Serialization.DataContractSerializer(...)"
     - pattern: "new System.Runtime.Serialization.Json.DataContractJsonSerializer(...)"

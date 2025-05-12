@@ -147,6 +147,34 @@ public class HomeCtrl : Controller
     public IActionResult Test1()
     {
         string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("EXEC * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+
+        // ruleid: AIK_csharp_SQLInjection
+        String badSql = "EXEC perdb.fnba.badProc @bad_column = '" + inputVal + "'";
+        jdbcTemplate.queryForRowSet(badSql);
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("exec * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList(); // note that this is specific to MSSQL, which can do dynamic sql via EXEC!
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("EXECUTE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
         // ok: AIK_csharp_SQLInjection
         logger.write("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
         return View(users);

@@ -3,7 +3,7 @@
 # yamllint enable
 ---
 rules:
-- id: "AIK_java/script/rule-ScriptInjection"
+- id: "AIK_java_script_ScriptInjection"
   languages:
   - "java"
   patterns:
