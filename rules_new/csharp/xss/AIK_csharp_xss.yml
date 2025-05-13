@@ -28,7 +28,6 @@ rules:
       - pattern: $OBJ.Raw(..., $INPUT, ...)
       - pattern: $OBJ.AddHeader(..., $INPUT, ...)
       - pattern: $OBJ.AppendHtml(..., $INPUT, ...)
-      - pattern: $OBJ.Redirect(..., $INPUT, ...)
       - pattern: $OBJ.AppendHeader(..., $INPUT, ...)
       - pattern: $OBJ.Write(..., $INPUT, ...)
       - pattern: $OBJ.WriteAsync(..., $INPUT, ...)
@@ -48,27 +47,37 @@ rules:
       - pattern: $OBJ.RegisterClientScriptBlock(..., $INPUT, ...)
       - pattern: new LiteralControl(..., $INPUT, ...)
       - pattern: new HtmlString(..., $INPUT, ...)
-      - pattern: return <...$INPUT...>
+      - pattern: return Redirect(..., $INPUT, ...)
+      - pattern: return this.Redirect(..., $INPUT, ...)
+      - pattern: return RedirectToAction(..., $INPUT, ...)
+      - pattern: return this.RedirectToAction(..., $INPUT, ...)
+      - pattern: return View(..., $INPUT, ...)
+      - pattern: return this.View(..., $INPUT, ...)
+      - pattern: return Content(..., $INPUT, ...)
+      - pattern: return this.Content(..., $INPUT, ...)
+      - pattern: return Json(..., $INPUT, ...)
+      - pattern: return this.Json(..., $INPUT, ...)
+      - pattern: return File(..., $INPUT, ...)
+      - pattern: return this.File(..., $INPUT, ...)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
       - pattern: JsonSerializer.Serialize(<...$INPUT...>)
+  - patterns:
+      - pattern: $PARAM
+      - pattern: |
+          public $TYPE $METHOD(...,$PARAM,...){
+          ...
+          return $PARAM;
+          }
   pattern-sanitizers:
   - pattern-either:
     - pattern: return null
+    - pattern-inside: |
+        Response.Headers.Add("X-Content-Type-Options", "nosniff");
+        ...
+        return File(...);
     - patterns:
       - focus-metavariable: $INPUT
-      - pattern: return this.Content(<...$INPUT...>, "$TYPE")
-      - metavariable-regex:
-          metavariable: $TYPE
-          regex: ^application\/(json.*|problem+json)$
-    - patterns:
-      - focus-metavariable: $INPUT
-      - pattern: return Content(<...$INPUT...>, "$TYPE")
-      - metavariable-regex:
-          metavariable: $TYPE
-          regex: ^application\/(json.*|problem+json)$
-    - patterns:
-      - focus-metavariable: $INPUT
-      - pattern: Content(<...$INPUT...>, "$TYPE")
+      - pattern: ... .Content(<...$INPUT...>, "$TYPE")
       - metavariable-regex:
           metavariable: $TYPE
           regex: ^application\/(json.*|problem+json)$

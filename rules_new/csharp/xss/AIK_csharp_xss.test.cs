@@ -12,6 +12,13 @@ namespace MyApplication.Controllers
             // ruleid: AIK_csharp_xss
             return name;
         }
+        public String GetUserName(string name)
+        {
+            // ok: AIK_csharp_xss
+            HttpResponse.Write(name);
+            // ok: AIK_csharp_xss
+            return name;
+        }
         [HttpGet]
         public String GetUserName(int name)
         {
@@ -74,6 +81,30 @@ namespace MyApplication.Controllers
         {
             // ok: AIK_csharp_xss
             return this.Content(JsonSerializer.Serialize(operation), "application/json");
+        }
+
+        [HttpPost]
+        public AccumulatorDto Post(AccumulatorDto dto)
+        {
+            IPayrollIdentity payrollIdentity = User.Identity.AsPayrollIdentity();
+            payrollIdentity.RequireUpdateAccess(dto.ActiveOdpOrgId);
+
+            // ok: AIK_csharp_xss
+            return _accumulatorService.Create(dto);
+        }
+
+        [HttpGet]
+        public virtual IActionResult LoginRequired(string returnPath)
+        {
+            // ruleid: AIK_csharp_xss
+            return View(new OpenShopHeaderViewModel() { ReturnUrl = returnPath });
+        }
+
+        [HttpGet]
+        public virtual IActionResult LoginRequired(string returnPath)
+        {
+            // ruleid: AIK_csharp_xss
+            return this.View(new OpenShopHeaderViewModel() { ReturnUrl = returnPath });
         }
     }
 }
