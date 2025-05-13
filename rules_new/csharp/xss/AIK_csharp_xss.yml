@@ -53,10 +53,8 @@ rules:
       - pattern: return this.RedirectToAction(..., $INPUT, ...)
       - pattern: return View(..., $INPUT, ...)
       - pattern: return this.View(..., $INPUT, ...)
-      - pattern: return Content(..., $INPUT, ...)
-      - pattern: return this.Content(..., $INPUT, ...)
-      - pattern: return Json(..., $INPUT, ...)
-      - pattern: return this.Json(..., $INPUT, ...)
+      - pattern: return Content(..., $INPUT, ..., "text/html", ...)
+      - pattern: return this.Content(..., $INPUT, ..., "text/html", ...)
       - pattern: return File(..., $INPUT, ...)
       - pattern: return this.File(..., $INPUT, ...)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
@@ -75,6 +73,10 @@ rules:
         Response.Headers.Add("X-Content-Type-Options", "nosniff");
         ...
         return File(...);
+    - pattern-inside: |
+        Response.AddHeader("Content-Disposition", ...);
+        ...
+        return ...;
     - patterns:
       - focus-metavariable: $INPUT
       - pattern: ... .Content(<...$INPUT...>, "$TYPE")
