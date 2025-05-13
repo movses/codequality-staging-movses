@@ -9,7 +9,7 @@ EXTENSIONS_BLACK_LIST = [
     "zip",
     "sql",
     "map",
-    "eslintrc",
+    "eslintrc"
     "csproj",
     "gitkeep",
     "gitignore",
