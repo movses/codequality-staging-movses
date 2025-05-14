@@ -10,7 +10,6 @@ EXTENSIONS_BLACK_LIST = [
     "sql",
     "map",
     "eslintrc",
-    "csproj",
     "gitkeep",
     "gitignore",
     "xls",
