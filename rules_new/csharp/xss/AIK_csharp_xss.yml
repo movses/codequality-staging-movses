@@ -49,8 +49,6 @@ rules:
       - pattern: new HtmlString(..., $INPUT, ...)
       - pattern: return Redirect(..., $INPUT, ...)
       - pattern: return this.Redirect(..., $INPUT, ...)
-      - pattern: return RedirectToAction(..., $INPUT, ...)
-      - pattern: return this.RedirectToAction(..., $INPUT, ...)
       - pattern: return View(..., $INPUT, ...)
       - pattern: return this.View(..., $INPUT, ...)
       - pattern: return Content(..., $INPUT, ..., "text/html", ...)
