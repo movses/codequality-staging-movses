@@ -1,0 +1,168 @@
+use std::slice;
+use std::mem::{ self, MaybeUninit };
+
+extern crate libc;
+
+fn unsafe_mutable() {
+    // ok: AIK_Rust-unsafe
+    let x: i32 = 42;
+
+    // ruleid: AIK_Rust-unsafe-functions
+    let ptr_x = unsafe {
+        *x.get_unchecked_mut((*line_num - 1) as usize);
+    }
+
+    // ruleid: AIK_Rust-unsafe-functions
+    let x_vec = unsafe { &*x.as_mut_ptr() };
+
+    *self.slice = unsafe {
+        let ptr = &value as *const [T; N] as *const [MaybeUninit<T>; N];
+        // ok: AIK_Rust-unsafe
+        let read_value = core::ptr::read(ptr);
+    };
+    let ptr: *const i32 = &*x;
+}
+
+fn safe_string_handling() {
+    // ok: AIK_Rust-unsafe
+    let mutable_reference = String::from("Hello From");
+    mutable_reference.push_str(" Safe Rust");
+}
+
+fn evaluate_user_ratio(score: u8) -> u8 {
+    // ok: AIK_Rust-unsafe
+    unsafe {
+        change_static_mutable_var_to_overflow(score)
+    }
+}
+
+struct Other<T>(T);
+
+union Data<T> {
+    bool_value: bool,
+    int_value: i64,
+    ptr_value: *const T,
+}
+
+trait Access<T> {
+    type Output;
+
+    unsafe fn access(&self) -> &Self::Output;
+}
+
+impl<T> Access<Other<T>> for Data<T> {
+    type Output = T;
+
+    unsafe fn access(&self) -> &Self::Output {
+        &*self.ptr_value
+    }
+}
+
+impl<T> Access<bool> for Data<T> {
+    type Output = bool;
+
+    unsafe fn access(&self) -> &Self::Output {
+        &self.bool_value
+    }
+}
+
+impl<T> Access<i64> for Data<T> {
+    type Output = i64;
+
+    unsafe fn access(&self) -> &Self::Output {
+        &self.int_value
+    }
+}
+
+fn unsafe_access() {
+    let value = 123_f64;
+    let data: Data<f64> = Data { ptr_value: &value };
+
+    // This is safe because we just created this with
+    // a `f64` and nothing happened in-between.
+    // ok: AIK_Rust-unsafe
+    unsafe {
+        println!("{}", Access::<Other<f64>>::access(&data));
+    }
+}
+
+fn unsafe_arbitrary_memory_access(alloc: isize) {
+    let address = 0x01234usize;
+    let r = address as *mut i32;
+
+    // ruleid: AIK_Rust-unsafe-functions
+    let values: &[i32] = unsafe { slice::from_raw_parts_mut(r, alloc) };
+}
+
+pub fn nstr(wstring: *const u16) -> String {
+    let mut string = String::new();
+
+    let mut i = 0;
+    loop {
+        // ruleid: AIK_Rust-unsafe-functions
+        let w = unsafe { *wstring.offset(i) };
+        i += 1;
+        if w == 0 {
+            break;
+        }
+        // ruleid: AIK_Rust-unsafe-functions
+        let c = unsafe { char::from_u32_unchecked(w as u32) };
+        string.push(c);
+    }
+}
+
+// Rust compiler will auto wrap and we should not expect undefined behavior from ths function
+pub unsafe fn nstr_2(wstring: *const u16) -> String {
+    let mut string = String::new();
+    let mut i = 0;
+    loop {
+        // ok: AIK_Rust-unsafe
+        let w = *wstring.offset(i);
+        i += 1;
+        if w == 0 {
+            break;
+        }
+        // ok: AIK_Rust-unsafe
+        let c = char::from_u32_unchecked(w as u32);
+        string.push(c);
+    }
+}
+
+pub fn c_chars_to_str<const N: usize>(chars: &[c_char; N]) -> Result<&str> {
+    // ruleid: AIK_Rust-unsafe-functions
+    let cstr = unsafe { CStr::from_ptr(chars.as_ptr()) };
+}
+
+pub fn test_unchecked(chars: &[c_char; N]) -> Result<&str> {
+    // ruleid: AIK_Rust-unsafe-functions
+    let get_val = unsafe { chars.get_unchecked_mut(1) };
+}
+
+pub fn foo(x: *const u8) {
+    // ruleid: AIK_Rust-unsafe-functions
+    unsafe { *x }
+    // ok: AIK_Rust-unsafe
+    unsafe { std::slice::from_raw_parts(NonNull::dangling().as_ptr(), 0); }
+}
+
+fn int_to_opcode(op: u8) -> Option<Opcode> {
+    // ok: AIK_Rust-unsafe
+    (op < 4).then(|| unsafe { std::mem::transmute(op) })
+}
+
+fn f(reader: &mut dyn std::io::Read) {
+    // ruleid: AIK_Rust-unsafe-functions
+    let x = unsafe { (&() as *const ()).offset(1); } 
+}
+
+
+fn unsound_transmute<T>(val: &mut T) -> &mut MaybeUninit<T> {
+    let a = [1_i32, 2, 3, 4];
+    let old_ptr = &a as *const [i32];
+
+    let new_ptr = core::ptr::slice_from_raw_parts(old_ptr as *const u8, 16);
+    // ok: AIK_Rust-unsafe
+    unsafe {
+        println!("{:?}", &*new_ptr);
+    }
+}
