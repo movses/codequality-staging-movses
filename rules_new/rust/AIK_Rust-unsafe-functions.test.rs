@@ -4,7 +4,7 @@ use std::mem::{ self, MaybeUninit };
 extern crate libc;
 
 fn unsafe_mutable() {
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     let x: i32 = 42;
 
     // ruleid: AIK_Rust-unsafe-functions
@@ -17,20 +17,20 @@ fn unsafe_mutable() {
 
     *self.slice = unsafe {
         let ptr = &value as *const [T; N] as *const [MaybeUninit<T>; N];
-        // ok: AIK_Rust-unsafe
+        // ok: AIK_Rust-unsafe-functions
         let read_value = core::ptr::read(ptr);
     };
     let ptr: *const i32 = &*x;
 }
 
 fn safe_string_handling() {
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     let mutable_reference = String::from("Hello From");
     mutable_reference.push_str(" Safe Rust");
 }
 
 fn evaluate_user_ratio(score: u8) -> u8 {
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     unsafe {
         change_static_mutable_var_to_overflow(score)
     }
@@ -80,7 +80,7 @@ fn unsafe_access() {
 
     // This is safe because we just created this with
     // a `f64` and nothing happened in-between.
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     unsafe {
         println!("{}", Access::<Other<f64>>::access(&data));
     }
@@ -116,13 +116,13 @@ pub unsafe fn nstr_2(wstring: *const u16) -> String {
     let mut string = String::new();
     let mut i = 0;
     loop {
-        // ok: AIK_Rust-unsafe
+        // ok: AIK_Rust-unsafe-functions
         let w = *wstring.offset(i);
         i += 1;
         if w == 0 {
             break;
         }
-        // ok: AIK_Rust-unsafe
+        // ok: AIK_Rust-unsafe-functions
         let c = char::from_u32_unchecked(w as u32);
         string.push(c);
     }
@@ -141,12 +141,12 @@ pub fn test_unchecked(chars: &[c_char; N]) -> Result<&str> {
 pub fn foo(x: *const u8) {
     // ruleid: AIK_Rust-unsafe-functions
     unsafe { *x }
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     unsafe { std::slice::from_raw_parts(NonNull::dangling().as_ptr(), 0); }
 }
 
 fn int_to_opcode(op: u8) -> Option<Opcode> {
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     (op < 4).then(|| unsafe { std::mem::transmute(op) })
 }
 
@@ -161,7 +161,7 @@ fn unsound_transmute<T>(val: &mut T) -> &mut MaybeUninit<T> {
     let old_ptr = &a as *const [i32];
 
     let new_ptr = core::ptr::slice_from_raw_parts(old_ptr as *const u8, 16);
-    // ok: AIK_Rust-unsafe
+    // ok: AIK_Rust-unsafe-functions
     unsafe {
         println!("{:?}", &*new_ptr);
     }
