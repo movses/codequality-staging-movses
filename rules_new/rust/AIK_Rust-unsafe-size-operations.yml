@@ -1,0 +1,71 @@
+rules:
+  - id: AIK_Rust-unsafe-size-operations
+    message: Rust unsafe operations that should be avoided
+    severity: WARNING
+    languages: [rust]
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              let mut $VEC: Vec<$X> = $ANY;
+              ...
+          - pattern-inside:  unsafe { ... }
+          - pattern: $VEC.set_len(...)
+        - patterns:
+          - pattern-inside: unsafe { ... }
+          - pattern-either:
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(assume_init_ref|assume_init|assume_init_drop|assume_init_read|assume_init_mut)$
+              - pattern-either:
+                - pattern: MaybeUninit::zeroed().$METHOD()
+                - pattern: MaybeUninit::uninit().$METHOD()
+                - pattern: $VAR.$METHOD()
+# adding safeguard for Array and Traits
+              - pattern-not: |
+                  let $X: [MaybeUninit<bool>; $Y] = unsafe { ... };
+              - pattern-not: |
+                  MaybeUninit::<&$T>::uninit(). ...
+              - pattern-not: |
+                  MaybeUninit::<&$T>::zeroed(). ...
+            - pattern: mem::uninitialized()
+            - pattern: mem::zeroed()
+        - patterns:
+          - pattern-inside: unsafe { ... }
+          - pattern-either:
+            - pattern: std::mem::transmute($X)
+            - pattern: std::mem::transmute::<_, $VEC<$V>>($X)
+            - pattern: std::mem::transmute(0 as *const $X)
+          - pattern-not-inside: |
+              (...).then(|| unsafe { ... })
