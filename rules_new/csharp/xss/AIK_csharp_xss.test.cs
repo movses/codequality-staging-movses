@@ -113,18 +113,6 @@ namespace MyApplication.Controllers
             return File(name, "text/html");
         }
         [HttpGet]
-        public String GetUserName(string name, object data)
-        {
-            // ruleid: AIK_csharp_xss
-            return File(data, "application/json", name);
-        }
-        [HttpGet]
-        public String GetUserName(string name, object data)
-        {
-            // ruleid: AIK_csharp_xss
-            return this.File(data, "application/json", name);
-        }
-        [HttpGet]
         public String GetUserName(string name)
         {
             // ruleid: AIK_csharp_xss

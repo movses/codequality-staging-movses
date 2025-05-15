@@ -53,8 +53,6 @@ rules:
       - pattern: return this.Content(..., $INPUT, ..., "text/html", ...)
       - pattern: return File(..., $INPUT, ..., "text/html", ...)
       - pattern: return this.File(..., $INPUT, ..., "text/html", ...)
-      - pattern: return File($DATA, $CONTENT_TYPE, $INPUT)
-      - pattern: return this.File($DATA, $CONTENT_TYPE, $INPUT)
       - pattern: return File($DATA, $INPUT)
       - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
