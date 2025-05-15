@@ -58,7 +58,6 @@ rules:
       - pattern: return File($DATA, $INPUT)
       - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
-      - pattern: JsonSerializer.Serialize(<...$INPUT...>)
   - patterns:
       - pattern: $PARAM
       - pattern: |
