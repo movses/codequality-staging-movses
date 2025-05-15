@@ -132,7 +132,8 @@ pub fn foo(x: *const u8) {
 
 #[allow(deprecated, invalid_value)]
 fn myfunc(v: &mut Vec<i32>) {
-    // ruleid: AIK_Rust-unsafe-size-operations
+    //  leaving it as todook due to duplicate with other Rust rules
+    // todook: AIK_Rust-unsafe-size-operations
     let taken_v = unsafe { mem::replace(v, mem::uninitialized()) };
     let new_v = may_panic(taken_v); 
     mem::forget(mem::replace(v, new_v));
@@ -148,8 +149,9 @@ fn int_to_opcode(op: u8) -> Option<Opcode> {
     (op < 4).then_some(unsafe { std::mem::transmute(op) })
 }
 
-fn f(reader: &mut dyn std::io::Read) { 
-    // ruleid: AIK_Rust-unsafe-size-operations
+fn f(reader: &mut dyn std::io::Read) {
+    //  leaving it as todook due to duplicate with other Rust rules
+    // todook: AIK_Rust-unsafe-size-operations
     let null_fn: fn() = unsafe { std::mem::transmute(std::ptr::null::<()>()) }; 
     let mut vec: Vec<u8> = Vec::with_capacity(1000);
     // ruleid: AIK_Rust-unsafe-size-operations

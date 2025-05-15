@@ -34,6 +34,10 @@ rules:
           fn $FUNC(...) {
           ...
           }
+# To avoid duplicate with AIK_Rust-unsafe-bounds
+      - pattern-not-inside: mem::replace(...)
+      - pattern-not-inside: core::mem::transmute(...)
+      - pattern-not-inside: core::mem::drop(...)
       - pattern-either:
         - patterns:
           - pattern-inside: |
@@ -64,7 +68,10 @@ rules:
         - patterns:
           - pattern-inside: unsafe { ... }
           - pattern-either:
-            - pattern: std::mem::transmute($X)
+# To avoid duplicate with AIK_Rust-unsafe-bounds
+            - patterns:
+              - pattern: std::mem::transmute($X)
+              - pattern-not: std::mem::transmute(..., std::ptr::null::<()>(), ...)
             - pattern: std::mem::transmute::<_, $VEC<$V>>($X)
             - pattern: std::mem::transmute(0 as *const $X)
           - pattern-not-inside: |
