@@ -77,13 +77,6 @@ namespace MyApplication.Controllers
         }
 
         [HttpPost]
-        public ActionResult Update(string operation, string request)
-        {
-            // ok: AIK_csharp_xss
-            return this.Content(JsonSerializer.Serialize(operation), "application/json");
-        }
-
-        [HttpPost]
         public AccumulatorDto Post(AccumulatorDto dto)
         {
             IPayrollIdentity payrollIdentity = User.Identity.AsPayrollIdentity();

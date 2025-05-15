@@ -51,8 +51,12 @@ rules:
       - pattern: return this.View(..., $INPUT, ...)
       - pattern: return Content(..., $INPUT, ..., "text/html", ...)
       - pattern: return this.Content(..., $INPUT, ..., "text/html", ...)
-      - pattern: return File(..., $INPUT, ...)
-      - pattern: return this.File(..., $INPUT, ...)
+      - pattern: return File(..., $INPUT, ..., "text/html", ...)
+      - pattern: return this.File(..., $INPUT, ..., "text/html", ...)
+      - pattern: return File($DATA, $CONTENT_TYPE, $INPUT)
+      - pattern: return this.File($DATA, $CONTENT_TYPE, $INPUT)
+      - pattern: return File($DATA, $INPUT)
+      - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
       - pattern: JsonSerializer.Serialize(<...$INPUT...>)
   - patterns:
@@ -70,15 +74,13 @@ rules:
         ...
         return File(...);
     - pattern-inside: |
+        Response.Headers.Add("X-Content-Type-Options", "nosniff");
+        ...
+        return this.File(...);
+    - pattern-inside: |
         Response.AddHeader("Content-Disposition", ...);
         ...
         return ...;
-    - patterns:
-      - focus-metavariable: $INPUT
-      - pattern: ... .Content(<...$INPUT...>, "$TYPE")
-      - metavariable-regex:
-          metavariable: $TYPE
-          regex: ^application\/(json.*|problem+json)$
     - patterns:
       - focus-metavariable: $INPUT
       - pattern-either:
