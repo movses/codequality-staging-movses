@@ -22,6 +22,10 @@ public class SqlExample {
     public void getAllFields(String tableName) throws SQLException {
         Connection c = DB.getConnection();
         // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("EXEC " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("exec " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
         // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery(" select * FROM " + tableName);
