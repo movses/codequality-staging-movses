@@ -49,10 +49,15 @@ rules:
       - pattern: new HtmlString(..., $INPUT, ...)
       - pattern: return View(..., $INPUT, ...)
       - pattern: return this.View(..., $INPUT, ...)
-      - pattern: return Content(..., $INPUT, ..., "text/html", ...)
-      - pattern: return this.Content(..., $INPUT, ..., "text/html", ...)
-      - pattern: return File(..., $INPUT, ..., "text/html", ...)
-      - pattern: return this.File(..., $INPUT, ..., "text/html", ...)
+      - patterns:
+          - pattern-either:
+            - pattern: return Content(..., $INPUT, ..., "$MIME", ...)
+            - pattern: return this.Content(..., $INPUT, ..., "$MIME", ...)
+            - pattern: return File(..., $INPUT, ..., "$MIME", ...)
+            - pattern: return this.File(..., $INPUT, ..., "$MIME", ...)
+          - metavariable-regex:
+              metavariable: $MIME
+              regex: ^(text\/html)|(application\/xhtml\+xml)|(application\/xml)|(text\/xml)|()$
       - pattern: return File($DATA, $INPUT)
       - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>

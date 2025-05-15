@@ -127,6 +127,36 @@ namespace MyApplication.Controllers
         [HttpGet]
         public String GetUserName(string name)
         {
+            // ruleid: AIK_csharp_xss
+            return File(name, "");
+        }
+        [HttpGet]
+        public String GetUserName(string name)
+        {
+            // ruleid: AIK_csharp_xss
+            return File(name, "application/xhtml+xml");
+        }
+        [HttpGet]
+        public String GetUserName(string name)
+        {
+            // ruleid: AIK_csharp_xss
+            return File(name, "application/xml");
+        }
+        [HttpGet]
+        public String GetUserName(string name)
+        {
+            // ruleid: AIK_csharp_xss
+            return File(name, "text/xml");
+        }
+        [HttpGet]
+        public String GetUserName(string name)
+        {
+            // ruleid: AIK_csharp_xss
+            return File(name, "");
+        }
+        [HttpGet]
+        public String GetUserName(string name)
+        {
             Response.Headers.Add("X-Content-Type-Options", "nosniff");
             // ok: AIK_csharp_xss
             return this.File(data, name);
