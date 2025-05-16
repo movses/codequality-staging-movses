@@ -26,6 +26,22 @@ namespace DifferentNamespace.Controllers
         public ActionResult UnsafeRedirect(string returnUrl)
         {
             // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return (url.IsLocalUrl(returnUrl)) ? Nothing(returnUrl) : Redirect(returnUrl);
+        }
+
+
+        [HttpGet]
+        public ActionResult UnsafeRedirect(string returnUrl)
+        {
+            // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return (url.IsLocalUrl(returnUrl)) ? Redirect(returnUrl) : RedirectToAction("home");
+        }
+
+
+        [HttpGet]
+        public ActionResult UnsafeRedirect(string returnUrl)
+        {
+            // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
             return Redirect(returnUrl);
         }
 
