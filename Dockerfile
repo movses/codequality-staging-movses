@@ -8,7 +8,7 @@ RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/s
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
-# semgrep 1.10.0
+# pip installations
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
