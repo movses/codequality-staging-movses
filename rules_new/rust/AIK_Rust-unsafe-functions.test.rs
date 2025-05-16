@@ -166,3 +166,63 @@ fn unsound_transmute<T>(val: &mut T) -> &mut MaybeUninit<T> {
         println!("{:?}", &*new_ptr);
     }
 }
+
+// RUSTSEC-2024-0435
+// https://github.com/FyroxEngine/Fyrox/issues/630
+fn visit(&mut self, name: &str, visitor: &mut Visitor) -> VisitResult {
+    if visitor.reading {
+        if let Some(field) = visitor.find_field(name) {
+            match &field.kind {
+                FieldKind::BinaryBlob(data) => {
+                    let mut bytes = std::mem::ManuallyDrop::new(data.clone());
+                    // SAFETY: This is kinda safe, but may cause portability issues because of various byte order.
+                    // However it seems to be fine, since big-endian is pretty much dead and unused nowadays.
+                    // ruleid: AIK_Rust-unsafe-functions
+                    *self.vec = unsafe {
+                        Vec::from_raw_parts(
+                            bytes.as_mut_ptr() as *mut T,
+                            bytes.len() / std::mem::size_of::<T>(),
+                            bytes.capacity() / std::mem::size_of::<T>(),
+                        )
+                    };
+                    Ok(())
+                }
+                _ => Err(VisitError::FieldTypeDoesNotMatch),
+            }
+        } else {
+            Err(VisitError::FieldDoesNotExist(name.to_owned()))
+        }
+    } else if visitor.find_field(name).is_some() {
+        Err(VisitError::FieldAlreadyExists(name.to_owned()))
+    } else {
+        let node = visitor.current_node();
+        let len_bytes = self.vec.len() * std::mem::size_of::<T>();
+        let mut bytes = Vec::<u8>::with_capacity(len_bytes);
+        bytes.extend_from_slice(unsafe {
+            std::slice::from_raw_parts(self.vec.as_ptr() as *const u8, len_bytes)
+        });
+        node.fields
+            .push(Field::new(name, FieldKind::BinaryBlob(bytes)));
+        Ok(())
+    }
+}
+
+// RUSTSEC-2024-0408
+// https://github.com/tikv/pprof-rs/issues/232
+fn next(&mut self) -> Option<Self::Item> {
+    if self.index < self.buffer.len() {
+        self.index += 1;
+        Some(&self.buffer[self.index - 1])
+    } else {
+        let length = self.file_vec.len() / std::mem::size_of::<T>();
+// ruleid: AIK_Rust-unsafe-functions
+        let ts =
+            unsafe { std::slice::from_raw_parts(self.file_vec.as_ptr() as *const T, length) };
+        if self.index - self.buffer.len() < ts.len() {
+            self.index += 1;
+            Some(&ts[self.index - self.buffer.len() - 1])
+        } else {
+            None
+        }
+    }
+}
