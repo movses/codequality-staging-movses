@@ -199,3 +199,14 @@ fn get_context() -> &'static mut Context {
     unsafe { CONTEXT.as_mut().unwrap_or_else(|| panic!()) }
 // static mut being handled inside unsafe with unwrap leads to unsound in multiple methods that will use mut Context
 }
+
+// RUSTSEC-2019-0018 (CVSS 9.8)
+// https://rustsec.org/advisories/RUSTSEC-2019-0018.html
+fn trigger_multi_frame_capture(&self, num_frames: u32) {
+// self should be mutable
+// tho the patch only change self to become mut self, unwrap inside unsafe leads to unsound
+    unsafe {
+// ruleid: AIK_Rust-unsafe-bounds
+        (self.entry_v110().TriggerMultiFrameCapture.unwrap())(num_frames);
+    }
+}
