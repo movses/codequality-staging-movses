@@ -1,5 +1,6 @@
 use std::slice;
-use std::mem::{ self, MaybeUninit };
+use std::mem::{ self, MaybeUninit, transmute };
+use std::mem;
 
 extern crate libc;
 
@@ -199,4 +200,22 @@ unsafe fn resolve_aligned_patched_code<T: Archive + ?Sized>(
     self.write(slice::from_raw_parts(data, len))?;
 
     Ok(pos)
+}
+
+// RUSTSEC-2023-0087
+fn adapted_from_simd_rustsec_2023_0087(
+    attrs: StructAttrs,
+    ident: Ident,
+    generics: Generics,
+    fields: Punctuated<Field, Comma>,
+) -> proc_macro::TokenStream {
+// ruleid: AIK_Rust-unsafe-size-operations
+    let mut __res: Self = unsafe{::std::mem::MaybeUninit::uninit().assume_init()};
+}
+
+// RUSTSEC-2022-0034
+pub fn get_ck_ulong(&self) -> Result<CK_ULONG, Error> {
+    self.available_value()?;
+    // ruleid: AIK_Rust-unsafe-size-operations
+    Ok(unsafe { mem::transmute_copy(&*self.pValue) })
 }
