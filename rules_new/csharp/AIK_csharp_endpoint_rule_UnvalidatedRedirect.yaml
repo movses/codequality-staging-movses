@@ -45,6 +45,8 @@ rules:
             Redirect(...);
             ...
         }
+    - pattern-not-inside: | 
+        $URL.IsLocalUrl(...) ? Redirect(...) : ...
     - pattern-either:
       - pattern: "Redirect(...)"
       - pattern: "RedirectPermanent(...)"
