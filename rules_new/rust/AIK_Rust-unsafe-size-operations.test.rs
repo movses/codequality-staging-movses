@@ -161,3 +161,42 @@ fn f(reader: &mut dyn std::io::Read) {
     // ruleid: AIK_Rust-unsafe-size-operations
     let new_vec = unsafe { std::mem::transmute::<_, Vec<u32>>(vec); }
 }
+
+// RUSTSEC-2021-0054 (CVSS 7.5) Vulnerable Function
+unsafe fn resolve_aligned<T: Archive + ?Sized>(
+    &mut self,
+    value: &T,
+    resolver: T::Resolver,
+) -> Result<usize, Self::Error> {
+    let pos = self.pos();
+    debug_assert!(pos & (mem::align_of::<T::Archived>() - 1) == 0);
+// ruleid: AIK_Rust-unsafe-size-operations
+    let mut resolved = mem::MaybeUninit::zeroed();
+    value.resolve(pos, resolver, &mut resolved);
+
+    let data = resolved.as_ptr().cast::<u8>();
+    let len = mem::size_of::<T::Archived>();
+    self.write(slice::from_raw_parts(data, len))?;
+
+    Ok(pos)
+}
+
+// RUSTSEC-2021-0054 (CVSS 7.5) Patched Function
+unsafe fn resolve_aligned_patched_code<T: Archive + ?Sized>(
+    &mut self,
+    value: &T,
+    resolver: T::Resolver,
+) -> Result<usize, Self::Error> {
+    let pos = self.pos();
+    debug_assert!(pos & (mem::align_of::<T::Archived>() - 1) == 0);
+// ok: AIK_Rust-unsafe-size-operations
+    let mut resolved = mem::MaybeUninit::<T::Archived>::uninit();
+    resolved.as_mut_ptr().write_bytes(0, 1);
+    value.resolve(pos, resolver, &mut resolved);
+
+    let data = resolved.as_ptr().cast::<u8>();
+    let len = mem::size_of::<T::Archived>();
+    self.write(slice::from_raw_parts(data, len))?;
+
+    Ok(pos)
+}

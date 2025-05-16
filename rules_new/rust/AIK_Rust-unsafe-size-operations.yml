@@ -46,7 +46,9 @@ rules:
           - pattern-inside:  unsafe { ... }
           - pattern: $VEC.set_len(...)
         - patterns:
-          - pattern-inside: unsafe { ... }
+          - pattern-either:
+            - pattern-inside: unsafe { ... }
+            - pattern-inside: unsafe fn $FUNC(...) { ... }
           - pattern-either:
             - patterns:
               - metavariable-regex:
@@ -54,7 +56,9 @@ rules:
                   regex: ^(assume_init_ref|assume_init|assume_init_drop|assume_init_read|assume_init_mut)$
               - pattern-either:
                 - pattern: MaybeUninit::zeroed().$METHOD()
+                - pattern: mem::MaybeUninit::zeroed().$METHOD()
                 - pattern: MaybeUninit::uninit().$METHOD()
+                - pattern: mem::MaybeUninit::uninit().$METHOD()
                 - pattern: $VAR.$METHOD()
 # adding safeguard for Array and Traits
               - pattern-not: |
@@ -64,7 +68,9 @@ rules:
               - pattern-not: |
                   MaybeUninit::<&$T>::zeroed(). ...
             - pattern: mem::uninitialized()
+            - pattern: mem::MaybeUninit::uninitialized()
             - pattern: mem::zeroed()
+            - pattern: mem::MaybeUninit::zeroed()
         - patterns:
           - pattern-inside: unsafe { ... }
           - pattern-either:
