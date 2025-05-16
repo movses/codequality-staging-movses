@@ -192,3 +192,10 @@ fn unsound_transmute<T>(val: &mut T) -> &mut MaybeUninit<T> {
         println!("{:?}", &*new_ptr);
     }
 }
+
+// RUSTSEC-2025-0035
+fn get_context() -> &'static mut Context {
+// ruleid: AIK_Rust-unsafe-bounds
+    unsafe { CONTEXT.as_mut().unwrap_or_else(|| panic!()) }
+// static mut being handled inside unsafe with unwrap leads to unsound in multiple methods that will use mut Context
+}
