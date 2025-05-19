@@ -45,6 +45,22 @@ module.exports = function trackOrder () {
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.updateMany({ _id: req.body.id })
     // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id } });
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id }, name: req.body.name }); // name prop is vulnerable
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ address: req.body.address, orderId: { $eq: req.body.id }, name: String(req.body.name) });
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id }, name: String(req.body.name) });
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $eq: req.body.id } })
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $ne: req.body.id } })
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $neq: req.body.id } }) // $ne is prefix of $neq; but $neq shouldn't match.
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id } });
+    // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ $where: "this.orderId" === req.params.id.toString() })
     // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ $where: "this.orderId" === String(req.params.id) })

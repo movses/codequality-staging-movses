@@ -24,6 +24,16 @@ module.exports = function trackOrder () {
         Solution.findById({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
         Solution.findByIdAndDelete({ _id: req.body.id })
+
+        // ruleid: AIK_node_nosqli_injection
+        Solution.findByIdAndRemove({ _id: { $eq: req.body.id } , username: req.body.user, password: req.body.pass, isActive: true})
+
+        // ok: AIK_node_nosqli_injection
+        Solution.findByIdAndRemove({ _id: { $eq: req.body.id } });
+
+        // ok: AIK_node_nosqli_injection
+        Solution.findByIdAndUpdate({ _id: { $eq: req.body.id } , username: String(req.body.user), isActive: true})
+
         // ruleid: AIK_node_nosqli_injection
         Solution.findByIdAndRemove({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
