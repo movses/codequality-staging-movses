@@ -121,7 +121,9 @@ rules:
         - pattern-inside: |
             using Microsoft.EntityFrameworkCore;
             ...
-        - pattern: $DTO.FromSql(...)
+        - pattern-either:
+            - pattern: $CTX.$AMODEL.FromSql(...)
+            - pattern: this.$CTX.$AMODEL.FromSql(...)
       - pattern: TimeSpan.FromTicks(...)
       - patterns:
           - pattern: Convert.$METHOD(...)
