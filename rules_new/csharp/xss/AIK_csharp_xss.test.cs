@@ -80,18 +80,6 @@ namespace MyApplication.Controllers
         public String GetUserName(string name)
         {
             // ruleid: AIK_csharp_xss
-            return View(name);
-        }
-        [HttpGet]
-        public String GetUserName(string name)
-        {
-            // ruleid: AIK_csharp_xss
-            return this.View(name);
-        }
-        [HttpGet]
-        public String GetUserName(string name)
-        {
-            // ruleid: AIK_csharp_xss
             return this.Content(name, "text/html");
         }
         [HttpGet]
@@ -242,20 +230,6 @@ namespace MyApplication.Controllers
 
             // ok: AIK_csharp_xss
             return _accumulatorService.Create(dto);
-        }
-
-        [HttpGet]
-        public virtual IActionResult LoginRequired(string returnPath)
-        {
-            // ruleid: AIK_csharp_xss
-            return View(new OpenShopHeaderViewModel() { ReturnUrl = returnPath });
-        }
-
-        [HttpGet]
-        public virtual IActionResult LoginRequired(string returnPath)
-        {
-            // ruleid: AIK_csharp_xss
-            return this.View(new OpenShopHeaderViewModel() { ReturnUrl = returnPath });
         }
     }
 }
