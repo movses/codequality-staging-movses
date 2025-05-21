@@ -124,6 +124,7 @@ rules:
         - pattern-either:
             - pattern: $CTX.$AMODEL.FromSql(...)
             - pattern: this.$CTX.$AMODEL.FromSql(...)
+        - pattern-not: this.$CTX.FromSql(...)
       - pattern: TimeSpan.FromTicks(...)
       - patterns:
           - pattern: Convert.$METHOD(...)
