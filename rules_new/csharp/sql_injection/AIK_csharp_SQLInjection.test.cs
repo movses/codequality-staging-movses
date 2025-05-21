@@ -175,6 +175,27 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public View Test1(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = this.db.FromSql(query).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal, string inputUnsafe)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = this._context.Users.FromSql(query).ToList();
+
+        var query2 = $"SELECT * FROM Users WHERE Name LIKE {inputUnsafe}";
+        var users2 = db.FromSql(query2).ToList();
+        return View(users);
+    }
+
+
     public View Test2(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection

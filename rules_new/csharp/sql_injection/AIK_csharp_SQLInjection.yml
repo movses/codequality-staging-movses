@@ -121,10 +121,17 @@ rules:
         - pattern-inside: |
             using Microsoft.EntityFrameworkCore;
             ...
-        - pattern-either:
-            - pattern: $CTX.$AMODEL.FromSql(...)
-            - pattern: this.$CTX.$AMODEL.FromSql(...)
-        - pattern-not: this.$CTX.FromSql(...)
+        - pattern-inside: |
+            $TYPE $METHOD(..., $PARAM, ...) {
+                ... 
+            }
+        - pattern: |
+                ...
+                $CTX.$MODEL.FromSql($STRING);
+        - metavariable-regex:
+            # negative lookup that $CTX isn't "this"
+            metavariable: $CTX
+            regex: ^(?!this$).*
       - pattern: TimeSpan.FromTicks(...)
       - patterns:
           - pattern: Convert.$METHOD(...)
