@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
+FROM public.ecr.aws/lambda/python:3.12.2025.04.23.12@sha256:6aad16d701307b860660dfebbec53ff82aa074d04e10b473d98a33bf01f3bcee
 
 RUN yum install -y tar gzip git gcc which
 
