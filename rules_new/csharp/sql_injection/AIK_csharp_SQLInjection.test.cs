@@ -9,6 +9,7 @@ using System.Data.Odbc;
 using System.Data.Linq;
 using MySql.Data.MySqlClient;
 using Cassandra;
+using Microsoft.EntityFrameworkCore;
 
 namespace MvcMovie.Controllers;
 
@@ -102,6 +103,15 @@ public class HomeCtrl : Controller
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
         return View(users);
     }
+
+    public IActionResult Test1()
+    {
+        string inputVal = Console.ReadLine();
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList();
+        return View(users);
+    }
+
 
     public IActionResult Test1()
     {
