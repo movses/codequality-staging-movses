@@ -166,6 +166,15 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public View Test1(string inputVal)
+    {
+        DataContext db = new DataContext();
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        // ruleid: AIK_csharp_SQLInjection
+        var users = db.FromSql(query).ToList();
+        return View(users);
+    }
+    
     public IActionResult Test1()
     {
         string inputVal = HttpContext.Request.Form["input"];
