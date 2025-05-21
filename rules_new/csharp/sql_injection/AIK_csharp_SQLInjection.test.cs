@@ -101,8 +101,36 @@ public class HomeCtrl : Controller
         string inputVal = Console.ReadLine();
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = Console.ReadLine();
+        // ok: AIK_csharp_SQLInjection
+        var users = this.db.Users.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList(
+        );
         return View(users);
     }
+
+    public IActionResult Test1()
+    {
+        string inputVal = Console.ReadLine();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = this.db.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList(
+        );
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {  
+         DataContext db = new DataContext();
+        string inputVal = Console.ReadLine();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = db.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList(
+        );
+        return View(users);
+    }
+
 
     public IActionResult Test1()
     {
@@ -186,10 +214,11 @@ public class HomeCtrl : Controller
     public View Test1(string inputVal, string inputUnsafe)
     {
         DataContext db = new DataContext();
-        // ruleid: AIK_csharp_SQLInjection
+        // ok: AIK_csharp_SQLInjection
         var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
         var users = this._context.Users.FromSql(query).ToList();
 
+        // ruleid: AIK_csharp_SQLInjection
         var query2 = $"SELECT * FROM Users WHERE Name LIKE {inputUnsafe}";
         var users2 = db.FromSql(query2).ToList();
         return View(users);

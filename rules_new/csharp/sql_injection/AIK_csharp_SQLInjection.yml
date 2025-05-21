@@ -122,12 +122,16 @@ rules:
             using Microsoft.EntityFrameworkCore;
             ...
         - pattern-inside: |
-            $TYPE $METHOD(..., $PARAM, ...) {
+            $TYPE $METHOD(...) {
                 ... 
             }
-        - pattern: |
+        - pattern-either: 
+            - pattern: |
                 ...
-                $CTX.$MODEL.FromSql($STRING);
+                $CTX.$MODEL.FromSql(...);
+            - pattern: |
+                ...
+                this.$CTX.$MODEL.FromSql(...);
         - metavariable-regex:
             # negative lookup that $CTX isn't "this"
             metavariable: $CTX
