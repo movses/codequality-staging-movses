@@ -40,6 +40,9 @@ def test_non_binary_or_big():
     assert non_binary_or_big(ZipInfo(filename="AuctionRepositoryTests.cs")) is False
     assert non_binary_or_big(ZipInfo(filename="contests.cs")) is True
 
+    assert non_binary_or_big(ZipInfo(filename="proxy_test.go")) is False
+    assert non_binary_or_big(ZipInfo(filename="attest.go")) is True
+
 
 def test_non_binary_or_big_edge():
     # big php is ok
