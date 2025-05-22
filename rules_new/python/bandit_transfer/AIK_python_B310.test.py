@@ -1,4 +1,5 @@
 import urllib
+import requests
 
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B310
@@ -98,6 +99,50 @@ def fetch_user_by_id(user_id: str) -> str:
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B310
+    return urllib2.Request(url=int(user_id), data=params, headers=headers)
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ok: AIK_python_B310
+    return urllib2.Request(url=bool(user_id), data=params, headers=headers)
+
+def fetch_user_by_id(user_id: str) -> str:
+    # ok: AIK_python_B310
     return urllib2.Request( # nosec
         url=user_id, data=params, headers=headers
     )
+
+def put(self, **kwargs):
+    # ok: AIK_python_B310
+    return requests.put(f'{self.API_BASE_URL}eewola')
+
+def index(self, my_input):
+    current_context = "https://test.be"
+
+    # ok: AIK_python_B310
+    req = requests.delete(f"{current_context}/schedule/{my_input}")
+
+def index(self, my_input):
+    # ok: AIK_python_B310
+    timeline_response = requests.get('https://dev.azure.com/ansible/ansible/_apis/build/builds/%s/timeline?api-version=6.0' % my_input)
+
+def index(self, my_input):
+    # ok: AIK_python_B310
+    timeline_response = requests.get('https://dev.azure.com/ansible/ansible/_apis/build/builds/{}/timeline?api-version=6.0'.format(my_input))
+
+def index(self, my_input):
+    # ruleid: AIK_python_B310
+    timeline_response = requests.get('{}/timeline?api-version=6.0'.format(my_input))
+    # ruleid: AIK_python_B310
+    timeline_response = requests.put('{}/timeline?api-version=6.0'.format(my_input))
+    # ruleid: AIK_python_B310
+    timeline_response = requests.head('{}/timeline?api-version=6.0'.format(my_input))
+    # ruleid: AIK_python_B310
+    timeline_response = requests.post('{}/timeline?api-version=6.0'.format(my_input))
+    # ruleid: AIK_python_B310
+    timeline_response = requests.patch('{}/timeline?api-version=6.0'.format(my_input))
+    # ruleid: AIK_python_B310
+    timeline_response = requests.delete(url='{}/timeline?api-version=6.0'.format(my_input), method='GET')
+    # ruleid: AIK_python_B310
+    timeline_response = requests.request(url='{}/timeline?api-version=6.0'.format(my_input), method='GET')
+    # ruleid: AIK_python_B310
+    timeline_response = requests.request('GET', '{}/timeline?api-version=6.0'.format(my_input))

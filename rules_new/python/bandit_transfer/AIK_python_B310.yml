@@ -47,12 +47,19 @@ rules:
                         import requests
                         ...
                 - pattern-either:
-                      - pattern: requests.$FUNC($METHOD, $PARAM, ...)
                       - pattern: requests.$FUNC($PARAM, ...)
                       - pattern: requests.$FUNC(..., url=$PARAM, ...)
                 - metavariable-regex:
                       metavariable: $FUNC
-                      regex: ^(head|get|post|put|patch|delete|request)
+                      regex: ^(head|get|post|put|patch|delete)
+                - focus-metavariable: $PARAM
+          - patterns:
+                - pattern-inside: |
+                        import requests
+                        ...
+                - pattern-either:
+                      - pattern: requests.request($METHOD, $PARAM, ...)
+                      - pattern: requests.request(..., url=$PARAM, ...)
                 - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
@@ -134,7 +141,6 @@ rules:
                   - pattern: complex(...)
                   - pattern: oct(...)
                   - pattern: hex(...)
-                  - pattern: bin(...)
                   - pattern: round(...)
                   - pattern: id(...)
                   - pattern: hash(...)
@@ -148,12 +154,5 @@ rules:
                   - pattern: urllib.urlencode(...)
                   - pattern: urllib.quote(...)
                   - pattern: urllib.quote_plus(...)
-                  - pattern: django.urls.reverse(...)
-                  - pattern: django.shortcuts.reverse(...)
-                  - pattern: django.urls.base.reverse(...)
                   - pattern: $REQ.META.get("HTTP_REFERER")
                   - pattern: $REQ.META.HTTP_REFERER
-                  - pattern: django.urls.reverse_lazy(...)
-                  - pattern: django.urls.base.reverse_lazy(...)
-                  - pattern: django.core.urlresolvers.reverse(...)
-                  - pattern: django.urls.resolvers.reverse(...)
