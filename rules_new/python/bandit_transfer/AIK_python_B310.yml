@@ -51,7 +51,7 @@ rules:
                       - pattern: requests.$FUNC(..., url=$PARAM, ...)
                 - metavariable-regex:
                       metavariable: $FUNC
-                      regex: ^(head|get|post|put|patch|delete)
+                      regex: ^(head|get|post|put|patch|delete)$
                 - focus-metavariable: $PARAM
           - patterns:
                 - pattern-inside: |
@@ -71,12 +71,6 @@ rules:
       - patterns:
             - pattern: |
                   "$HOST" + $URL + ...
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  "$HOST" + ... + $URL + ...
             - metavariable-regex:
                   metavariable: $HOST
                   regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
@@ -133,26 +127,3 @@ rules:
             - metavariable-regex:
                   metavariable: $HOST
                   regex: ^((?!https?://$|//$|{.*}.*$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern-either:
-                  - pattern: int(...)
-                  - pattern: bool(...)
-                  - pattern: float(...)
-                  - pattern: complex(...)
-                  - pattern: oct(...)
-                  - pattern: hex(...)
-                  - pattern: round(...)
-                  - pattern: id(...)
-                  - pattern: hash(...)
-                  - pattern: len(...)
-                  - pattern: type(...)
-                  - pattern: django.shortcuts.get_object_or_404(...)
-                  - pattern: django.shortcuts.get_list_or_404(...)
-                  - pattern: urllib.parse.urlencode(...)
-                  - pattern: urllib.parse.quote(...)
-                  - pattern: urllib.parse.quote_plus(...)
-                  - pattern: urllib.urlencode(...)
-                  - pattern: urllib.quote(...)
-                  - pattern: urllib.quote_plus(...)
-                  - pattern: $REQ.META.get("HTTP_REFERER")
-                  - pattern: $REQ.META.HTTP_REFERER

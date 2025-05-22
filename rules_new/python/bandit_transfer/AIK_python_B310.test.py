@@ -99,14 +99,6 @@ def fetch_user_by_id(user_id: str) -> str:
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B310
-    return urllib2.Request(url=int(user_id), data=params, headers=headers)
-
-def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
-    return urllib2.Request(url=bool(user_id), data=params, headers=headers)
-
-def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
     return urllib2.Request( # nosec
         url=user_id, data=params, headers=headers
     )
