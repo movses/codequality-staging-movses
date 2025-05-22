@@ -42,46 +42,118 @@ rules:
                   regex: ^(urlopen|Request)$
               - pattern-not-regex: .*#\s?nosec\s*
               - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+                - pattern-inside: |
+                        import requests
+                        ...
+                - pattern-either:
+                      - pattern: requests.$FUNC($METHOD, $PARAM, ...)
+                      - pattern: requests.$FUNC($PARAM, ...)
+                      - pattern: requests.$FUNC(..., url=$PARAM, ...)
+                - metavariable-regex:
+                      metavariable: $FUNC
+                      regex: ^(head|get|post|put|patch|delete|request)
+                - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
-          - pattern: |
-              "$HOST" + $URL
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  "$HOST" + $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              f"$HOST{$URL}..."
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  "$HOST" + $URL + ...
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              $STR.join("$HOST", $URL)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  "$HOST" + ... + $URL + ...
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              $STR % ("$HOST", $URL)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  f"$HOST{$URL}..."
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              $STR.format("$HOST", $URL)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                    f"{$HOST}$ANY{$URL}..."
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                    metavariable: $ANY
+                    regex: ^(\/.+\/)$
       - patterns:
-          - pattern: |
-              "$HOST".format($URL, ...)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  $STR.join("$HOST", ..., $URL, ...)
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  $STR % ("$HOST", ..., $URL, ...)
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$STR" % $URL
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $STR
+                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$STR" % (..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $STR
+                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  $STR.format("$HOST", ..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$HOST".format(..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$|{.*}.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern-either:
+                  - pattern: int(...)
+                  - pattern: bool(...)
+                  - pattern: float(...)
+                  - pattern: complex(...)
+                  - pattern: oct(...)
+                  - pattern: hex(...)
+                  - pattern: bin(...)
+                  - pattern: round(...)
+                  - pattern: id(...)
+                  - pattern: hash(...)
+                  - pattern: len(...)
+                  - pattern: type(...)
+                  - pattern: django.shortcuts.get_object_or_404(...)
+                  - pattern: django.shortcuts.get_list_or_404(...)
+                  - pattern: urllib.parse.urlencode(...)
+                  - pattern: urllib.parse.quote(...)
+                  - pattern: urllib.parse.quote_plus(...)
+                  - pattern: urllib.urlencode(...)
+                  - pattern: urllib.quote(...)
+                  - pattern: urllib.quote_plus(...)
+                  - pattern: django.urls.reverse(...)
+                  - pattern: django.shortcuts.reverse(...)
+                  - pattern: django.urls.base.reverse(...)
+                  - pattern: $REQ.META.get("HTTP_REFERER")
+                  - pattern: $REQ.META.HTTP_REFERER
+                  - pattern: django.urls.reverse_lazy(...)
+                  - pattern: django.urls.base.reverse_lazy(...)
+                  - pattern: django.core.urlresolvers.reverse(...)
+                  - pattern: django.urls.resolvers.reverse(...)
