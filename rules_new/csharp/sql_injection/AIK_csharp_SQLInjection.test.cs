@@ -235,7 +235,7 @@ public class HomeCtrl : Controller
 
     public View Test2(string inputVal)
     {
-        // ok: AIK_csharp_SQLInjection
+        // ruleid: AIK_csharp_SQLInjection
         var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
         var users = this._dbContext.Users.FromSql(query).ToList();
         return View(users);
