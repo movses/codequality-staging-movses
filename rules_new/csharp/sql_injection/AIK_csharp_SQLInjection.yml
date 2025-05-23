@@ -117,25 +117,13 @@ rules:
                   regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
     pattern-sanitizers:
+      - pattern: this.$CTX.$MODEL.FromSql(...);
       - patterns:
-        - pattern-inside: |
-            using Microsoft.EntityFrameworkCore;
-            ...
-        - pattern-inside: |
-            $TYPE $METHOD(...) {
-                ... 
-            }
-        - pattern-either: 
-            - pattern: |
-                ...
-                $CTX.$MODEL.FromSql(...);
-            - pattern: |
-                ...
-                this.$CTX.$MODEL.FromSql(...);
+        - pattern: $CTX.$MODEL.FromSql(...);
         - metavariable-regex:
-            # negative lookup that $CTX isn't "this"
             metavariable: $CTX
             regex: ^(?!this$).*
+      - pattern: SqlParameter(...)
       - pattern: TimeSpan.FromTicks(...)
       - patterns:
           - pattern: Convert.$METHOD(...)

@@ -214,7 +214,7 @@ public class HomeCtrl : Controller
     public View Test1(string inputVal, string inputUnsafe)
     {
         DataContext db = new DataContext();
-        // ok: AIK_csharp_SQLInjection
+        // ruleid: AIK_csharp_SQLInjection
         var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
         var users = this._context.Users.FromSql(query).ToList();
 
