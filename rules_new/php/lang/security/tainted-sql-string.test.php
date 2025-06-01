@@ -13,6 +13,10 @@ $a = $connection->executeCacheQuery("INSERT * FROM users WHERE id = " . Sql_Quot
 
 // ruleid: AIK_tainted-sql-string
 $a = $connection->executeCacheQuery('INSERT * FROM users WHERE id = ' .$_GET['user_id'], [], [], $a)->fetchAllAssociative();
+// ruleid: AIK_tainted-sql-string
+$a = $connection->executeCacheQuery('WITH INSERT * FROM users WHERE id = ' .$_GET['user_id'], [], [], $a)->fetchAllAssociative();
+// ok: AIK_tainted-sql-string
+$a = $connection->executeCacheQuery('with balbalbla ' .$_GET['user_id'], [], [], $a)->fetchAllAssociative();
 
 
 // ok: AIK_tainted-sql-string
