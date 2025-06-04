@@ -7,6 +7,14 @@ echo "yyy provider=", htmlentities($_POST["provider"]), ";senderaddr= " .htmlent
 
 // ruleid: AIK_echoed-request
 echo "yyy provider=", ($_POST["provider"]), ";senderaddr= " .($senderaddr) . "<br/>";
+class checker {
+
+    function xss(){
+        $username = $_GET['username'];
+        // ruleid: AIK_echoed-request
+        echo "<div class='d-flex justify-content-center'>Welcome, $username</div>";
+    }
+}
 
 
 $sel_month      = isset($_REQUEST['sel_month']) ? date("Y-m", $_REQUEST['sel_month']) : date("Y-m");
