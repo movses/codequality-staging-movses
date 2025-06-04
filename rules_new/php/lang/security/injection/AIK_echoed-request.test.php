@@ -10,7 +10,7 @@ echo "yyy provider=", ($_POST["provider"]), ";senderaddr= " .($senderaddr) . "<b
 class checker {
 
     function xss(){
-        $username = $_GET['username'];
+        $username = $_SESSION['username'];
         // ruleid: AIK_echoed-request
         echo "<div class='d-flex justify-content-center'>Welcome, $username</div>";
     }
