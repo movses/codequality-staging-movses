@@ -1,128 +1,85 @@
 rules:
   - id: AIK_ts_generic_path_traversal
-    patterns:
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - patterns:
+              - pattern-inside: function ... ($REQ, $RES, ...) {...}
+              - pattern-either:
+                  - pattern: $REQ.$QUERY
+                  - pattern: $REQ.$BODY.$PARAM
+            - patterns:
+              - pattern-inside: |
+                  function $FUN(..., $INPUT, ...) {
+                    ...
+                  }
+              - pattern: $INPUT
+            - patterns:
+              - pattern-inside: |
+                  (..., $INPUT, ...) => {
+                    ...
+                  }
+              - pattern: $INPUT
+            - patterns:
+              - pattern-inside: |
+                  function $FUN() {
+                  ({..., $INPUT, ...}: Request, ...) => {
+                    ...
+                    }
+                    ...
+                  }
+              - pattern-either:
+                  - pattern: $INPUT
+                  - pattern: $INPUT.$QUERY
+                  - pattern: $INPUT.$BODY.$PARAM
+    pattern-sinks:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $LIB
+            regex: ^(path|join|resolve|normalize|fs|node:fs|fs/promises|node:fs/promises|open|access|createReadStream|readFile|readFileAsync|readFileSync)$
+        - pattern-either:
+            - pattern-inside: |
+                $NPM = require('$LIB')
+                ...
+            - pattern-inside: |
+                $NPM = require('$LIB').$FUNC(...)
+                ...
+            - pattern-inside: |
+                import $NPM from '$LIB'
+                ...
+            - pattern-inside: |
+                import { ..., $NPM, ... } from '$LIB'
+                ...
+            - pattern-inside: |
+                import $NPM,{ ... } from '$LIB'
+                ...
+            - pattern-inside: |
+                import * as $NPM from '$LIB'
+                ...
+            - pattern-inside: |
+                import { ..., $LIB, ... } from $NPM
+                ...
+        - patterns:
+          - focus-metavariable: $INPUT
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(join|resolve|normalize|open|access|createReadStream|readFile|readFileAsync|readFileSync)$
+          - pattern: $X.$METHOD(..., $INPUT, ...)
+    pattern-sanitizers:
       - pattern-either:
-        - pattern-inside: |
-            require('http')
-            ...
-        - pattern-inside: |
-            require('express')
-            ...
-        - pattern-inside: |
-            require('koa')
-            ...
-        - pattern-inside: |
-            require('electron')
-            ...
-      - pattern-either:
-        - pattern-inside: function ($REQ, $RES, ...) {...}
-        - pattern-inside: function $FUNC($REQ, $RES, ...) {...}
-        - pattern-inside: $X = function $FUNC($REQ, $RES, ...) {...}
-        - pattern-inside: var $X = function $FUNC($REQ, $RES, ...) {...};
-        - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES, ...) {...})
-      - pattern-either:
-          - pattern: |
-              $X.createReadStream(..., <... $REQ.$QUERY.$VAR ...>, ...)
-          - pattern: |
-              $X.createReadStream(..., <... $REQ.$QUERY ...>, ...)
-          - pattern: |
-              $X.readFile(..., <... $REQ.$QUERY.$VAR ...>, ...)
-          - pattern: |
-              $X.readFile(..., <... $REQ.$QUERY ...>, ...)
-          - pattern: |
-              $X.readFileSync(..., <... $REQ.$QUERY.$VAR ...>, ...)
-          - pattern: |
-              $X.readFileSync(..., <... $REQ.$QUERY ...>, ...)
-          - pattern: |
-              $X.readFileAsync(..., <... $REQ.$QUERY.$VAR ...>, ...)
-          - pattern: |
-              $X.readFileAsync(..., <... $REQ.$QUERY ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY.$VAR ...>;
-              ...
-              $X.createReadStream(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY ...>;
-              ...
-              $X.createReadStream(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY.$VAR ...>;
-              ...
-              $X.readFile(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY ...>;
-              ...
-              $X.readFile(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY.$VAR ...>;
-              ...
-              $X.readFileSync(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY ...>;
-              ...
-              $X.readFileSync(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY.$VAR ...>;
-              ...
-              $X.readFileAsync(..., <... $INP ...>, ...)
-          - pattern: |
-              $INP = <... $REQ.$QUERY ...>;
-              ...
-              $X.readFileAsync(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY.$VAR;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.createReadStream(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.createReadStream(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY.$VAR;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.readFile(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.readFile(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY.$VAR;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.readFileSync(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.readFileSync(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY.$VAR;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.readFileAsync(..., <... $INP ...>, ...)
-          - pattern: |
-              $Y = $REQ.$QUERY;
-              ...
-              $INP = <... $Y ...>;
-              ...
-              $X.readFileAsync(..., <... $INP ...>, ...)
+          - pattern: $PATH.replace(...)
+          - pattern: $PATH.basename(...)
+          - pattern: basename(...)
     message: >-
-      Untrusted user input in readFile()/readFileSync() can endup in Directory
+      Untrusted user input in file handling can endup in Directory
       Traversal Attacks.
     languages:
       - javascript
     severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
     metadata:
       owasp-web: a5
       cwe: cwe-23
