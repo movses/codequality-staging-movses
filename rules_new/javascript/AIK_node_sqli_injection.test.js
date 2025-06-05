@@ -286,11 +286,14 @@ router.get('/example2/user/:id',  (req,res) => {
     // ok: AIK_node_sqli_injection
     db.execute(this.dbConnection.prodInstance`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
-    // ruleid: AIK_node_sqli_injection
-    db.execute(this.dbConnection.$queryRaw`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+    // ok: AIK_node_sqli_injection
+    db.execute(Prisma.$queryRaw`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(Prisma.Sql`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
     // ruleid: AIK_node_sqli_injection
-    db.execute(this.dbConnection.$queryRaw`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+    db.execute(Prisma.$queryRawUnsafe`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
 
     // ruleid: AIK_node_sqli_injection
