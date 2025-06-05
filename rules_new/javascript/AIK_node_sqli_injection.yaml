@@ -136,6 +136,18 @@ rules:
                   ...
           - pattern: $PGFORMAT(...)
       - patterns:
+          - pattern-inside: |
+              $FUNC`...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.unsafe(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.raw(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.identifier(...)}...`
+          - metavariable-regex:
+              metavariable: $FUNC
+              regex: ^(?i)(sql|.*\.[^$]*)$
+      - patterns:
           - pattern: $LOG(...)
           - metavariable-regex:
               metavariable: $LOG

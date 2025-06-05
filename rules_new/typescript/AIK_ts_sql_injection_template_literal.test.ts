@@ -246,6 +246,40 @@ router.get('/example2/user/:id',  (req,res) => {
     connection.query("SELECT * FROM users WHERE id=" + userId,(err, result) => {
         res.json(result);
     });
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(sql`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(sql`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(sql`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.prodInstance`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.prodInstance`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.prodInstance`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.$queryRaw`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.$queryRaw`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
 })
 
 router.get('/example3/user/:id',  (req,res) => {
