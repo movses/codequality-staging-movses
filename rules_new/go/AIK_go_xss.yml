@@ -10,7 +10,7 @@ rules:
           - pattern-either:
             - pattern-inside: func $FUNC(..., $SOURCE *http.Request, ...) { ... }
             - pattern-inside: http.HandleFunc(... ,  func( ... , $SOURCE *http.Request) { ... }, ...)
-          - pattern: $SOURCE
+          - pattern: $SOURCE.URL
     pattern-sinks:
       - patterns:
           - pattern: $WRITER.Write($SOURCE)
