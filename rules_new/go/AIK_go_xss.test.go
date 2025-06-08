@@ -1,12 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"compress/gzip"
 	"crypto/des"
 	"crypto/md5"
 	"crypto/rc4"
 	"crypto/tls"
 	"database/sql"
+	"encoding/csv"
 	"fmt"
 	"io"
 	"log"
@@ -53,6 +55,24 @@ func main() {
 		}
 		// ok: AIK_go_xss
 		w.Write(data)
+	})
+
+	http.HandleFunc("/blabla", func(w http.ResponseWriter, r *http.Request) {
+		filePath := r.URL.Query().Get("path")
+		data, err := os.ReadFile(filePath)
+
+		if err != nil {
+			http.Error(w, "Error reading file", http.StatusInternalServerError)
+			return
+		}
+
+		var buf bufio.ReadWriter
+		// csv writer
+		writer := csv.NewWriter(&buf)
+		writer.Write([]string{"data", "value"})
+
+		// ok: AIK_go_xss
+		writer.Write(filePath)
 	})
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
