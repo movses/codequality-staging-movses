@@ -2,11 +2,11 @@ rules:
   - id: AIK_go_xss
     message: "Potential XSS in Go"
     severity: ERROR
+    options:
+      symbolic_propagation: true
     languages:
       - go
     mode: taint
-    options:
-      symbolic_propagation: true
     pattern-sources:
       - patterns:
           - pattern-either:
