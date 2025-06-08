@@ -147,7 +147,7 @@ def run_semgrep(args, working_dir, valid_files):
             sys.executable, "-m", "semgrep",
             "--sarif",
             "--config", "auto",
-            "--metrics=off",
+            "--metrics", "off",
             "."
         ],
         cwd=working_dir,
@@ -165,7 +165,8 @@ def run_semgrep_custom(args, working_dir, valid_files):
             "--sarif",
             "--config",
             "/var/lib/rules/",
-            "--metrics=off",
+            "--metrics",
+            "off",
             ".",
         ],
         cwd=working_dir,
