@@ -5,6 +5,8 @@ rules:
     languages:
       - go
     mode: taint
+    options:
+      symbolic_propagation: true
     pattern-sources:
       - patterns:
           - pattern-either:
