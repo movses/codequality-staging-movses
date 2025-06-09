@@ -291,6 +291,15 @@ router.get('/example2/user/:id',  (req,res) => {
     // ruleid: AIK_ts_sql_injection_template_literal
     db.execute(`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute( `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute("blabla" + `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const test = `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`;
 
     // typeorm EntityManager is not safe if not parametrized.
     // ruleid: AIK_ts_sql_injection_template_literal
@@ -299,6 +308,14 @@ router.get('/example2/user/:id',  (req,res) => {
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});
     `);
 })
+
+function __getEntityById(entityId) {
+    this.setClientInstance();
+    // ok: AIK_ts_sql_injection_template_literal
+    const entity = await this
+        .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
+    return entity[0] || undefined;
+  }
 
 router.get('/example3/user/:id',  (req,res) => {
     let userId = req.params.id;
