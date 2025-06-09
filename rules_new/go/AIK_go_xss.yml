@@ -21,7 +21,11 @@ rules:
               type: http.ResponseWriter
     pattern-sanitizers:
       - patterns:
-        - pattern: $SOURCE.toJson(...)
+        - pattern: $SOURCE.$JSONMETHOD(...)
+        # custom sanitizers
+        - metavariable-regex:
+            metavariable: $JSONMETHOD
+            regex: (?i).*tojson$
       - patterns:
           - pattern: |
               $ASD.Header().$METHOD("Content-Type", $CONTENT_TYPE)
