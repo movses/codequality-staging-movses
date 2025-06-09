@@ -76,7 +76,7 @@ def test_clean_up_rule_id_njsscan():
                     "results": [
                         {
                             "message": {"text": "Found something."},
-                            "ruleId": "rules.js.njsscan.grpc_insecure_connection",
+                            "ruleId": "var.lib.rules.javascript.grpc_insecure_connection",
                         },
                     ],
                 }
