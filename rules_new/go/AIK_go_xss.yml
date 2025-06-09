@@ -21,6 +21,8 @@ rules:
               type: http.ResponseWriter
     pattern-sanitizers:
       - patterns:
+        - pattern: $SOURCE.toJson(...)
+      - patterns:
           - pattern: |
               $ASD.Header().$METHOD("Content-Type", $CONTENT_TYPE)
               ...

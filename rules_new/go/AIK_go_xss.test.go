@@ -57,6 +57,18 @@ func main() {
 		w.Write(data)
 	})
 
+	http.HandleFunc("/habo", func(w http.ResponseWriter, r *http.Request) {
+		filePath := r.URL.Query().Get("path")
+		data, err := os.ReadFile(filePath)
+
+		if err != nil {
+			http.Error(w, "Error reading file", http.StatusInternalServerError)
+			return
+		}
+		// ok: AIK_go_xss
+		w.Write(data.toJson())
+	})
+
 	http.HandleFunc("/blabla", func(w http.ResponseWriter, r *http.Request) {
 		filePath := r.URL.Query().Get("path")
 		data, err := os.ReadFile(filePath)
