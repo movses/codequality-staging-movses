@@ -21,6 +21,8 @@ rules:
               type: http.ResponseWriter
     pattern-sanitizers:
       - patterns:
+        - pattern: json.Marshal($SOURCE)
+      - patterns:
         - pattern: $SOURCE.$JSONMETHOD(...)
         # custom sanitizers
         - metavariable-regex:
