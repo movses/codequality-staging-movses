@@ -9,6 +9,7 @@ import (
 	"crypto/tls"
 	"database/sql"
 	"encoding/csv"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -67,6 +68,24 @@ func main() {
 		}
 		// ok: AIK_go_xss
 		w.Write(data.customToJson())
+	})
+
+	http.HandleFunc("/test12345", func(w http.ResponseWriter, r *http.Request) {
+		filePath := r.URL.Query().Get("path")
+		data, err := os.ReadFile(filePath)
+
+		if err != nil {
+			http.Error(w, "Error reading file", http.StatusInternalServerError)
+			return
+		}
+
+		data2, err := json.Marshal(data)
+		if err != nil {
+			print("bye")
+		}
+
+		// ok: AIK_go_xss
+		w.Write(data2)
 	})
 
 	http.HandleFunc("/habo", func(w http.ResponseWriter, r *http.Request) {
