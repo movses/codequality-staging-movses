@@ -275,6 +275,15 @@ router.get('/example2/user/:id',  (req,res) => {
     // ruleid: AIK_ts_sql_injection_template_literal
     db.execute(Prisma.$queryRawUnsafe`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(prismaObject`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this._prismaService.$queryRaw<CmlRow[]>`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this._prismaService.$queryRaw10`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
 
     // ruleid: AIK_ts_sql_injection_template_literal
     db.execute(`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
