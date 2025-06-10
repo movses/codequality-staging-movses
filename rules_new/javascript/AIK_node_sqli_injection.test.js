@@ -337,6 +337,14 @@ function __getEntityById(entityId) {
     return entity[0] || undefined;
   }
 
+function __getEntityById(entityId) {
+    this.setClientInstance();
+    // ok: AIK_ts_sql_injection_template_literal
+    const entity = await this //some comments
+        .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
+    return entity[0] || undefined;
+  }
+
 router.get('/example3/user/:id',  (req,res) => {
     let userId = req.params.id;
     connection.query({

@@ -146,7 +146,7 @@ rules:
               $FUNC`...${sql.identifier(...)}...`
           - metavariable-regex:
               metavariable: $FUNC
-              regex: ^(?!.*Unsafe)[a-zA-Z0-9\$\.<>\[\]_\s]+$
+              regex: ^(?!.*Unsafe)[a-zA-Z0-9\$\.<>\[\]_\s\/]+$
       - patterns:
           - pattern: $LOG(...)
           - metavariable-regex:
