@@ -7,10 +7,35 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern: |
-                def $FUNC(..., $PARAM, ...):
-                    ...
+          - pattern-either:
+              - patterns:
+                  - pattern: $PARAM
+                  - pattern: |
+                      def $FUNC(..., $PARAM, ...):
+                          ...
+              - patterns:
+                  - pattern: $PARAM
+                  - pattern: |
+                      @$APP.$ROUTE("...", ...)
+                      def $FUNC(..., $PARAM, ...):
+                        ...
+                  - metavariable-regex:
+                      metavariable: $ROUTE
+                      regex: ^(websocket|get|put|post|delete|options|head|patch|trace)$
+              - patterns:
+                  - pattern: flask.request.$PROPERTY
+                  - metavariable-regex:
+                      metavariable: $PROPERTY
+                      regex: ^(args|cookies|data|files|form|full_path|headers|input_stream|json|path|stream|values|view_args|from_values|get_data|get_json)$
+              - patterns:
+                  - pattern-inside: |
+                      import cherrypy
+                      ...
+                  - patterns:
+                      - pattern: cherrypy.request.$PROPERTY
+                      - metavariable-regex:
+                          metavariable: $PROPERTY
+                          regex: ^(body|cookie|header_list|headers|login|params|query_string|request_line|path_info)$
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -43,19 +68,58 @@ rules:
               - pattern-not-regex: .*#\s?nosec\s*
               - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
+              - pattern-inside: |
+                  import pycurl
+                    ...
+              - pattern: $CURL.setopt($URL, $PARAM, ...)
+              - focus-metavariable: $PARAM
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib3.request($METHOD, $PARAM, ...)
+                  - pattern: urllib3.request(..., url=$PARAM, ...)
+                  - pattern: urllib3.PoolManager(..., $PARAM, ...)
+                  - pattern: urllib3.poolmanager.PoolManager(..., $PARAM, ...)
+                  - pattern: urllib3.ProxyManager(..., $PARAM, ...)
+                  - pattern: urllib3.poolmanager.ProxyManager(..., $PARAM, ...)
+                  - pattern: urllib3.proxy_from_url(..., $PARAM, ...)
+                  - pattern: urllib3.poolmanager.proxy_from_url(..., $PARAM, ...)
+                  - pattern: urllib3.HTTPConnectionPool(..., $PARAM, ...)
+                  - pattern: urllib3.HTTPSConnectionPool(..., $PARAM, ...)
+                  - pattern: urllib3.connectionpool.HTTPConnectionPool(..., $PARAM, ...)
+                  - pattern: urllib3.connectionpool.HTTPSConnectionPool(..., $PARAM, ...)
+                  - pattern: urllib3.connection.HTTPConnection(..., $PARAM, ...)
+                  - pattern: urllib3.connection.HTTPSConnection(..., $PARAM, ...)
+                  - pattern: urllib3.connectionpool.connection_from_url(..., $PARAM, ...)
+                  - pattern: urllib3.connection_from_url(..., $PARAM, ...)
+                  - pattern: urllib3.contrib.socks.SOCKSHTTPConnectionPool(..., $PARAM, ...)
+                  - pattern: urllib3.contrib.socks.SOCKSHTTPSConnectionPool(..., $PARAM, ...)
+                  - pattern: urllib3.contrib.socks.SOCKSProxyManager(..., $PARAM, ...)
+          - patterns:
                 - pattern-inside: |
                         import aiohttp
                         ...
-                - pattern: session.$FUNC(..., $PARAM, ...)
+                - pattern-either:
+                  - pattern: session.$FUNC(..., $PARAM, ...)
+                  - pattern: session.$FUNC(..., url=$PARAM,...)
                 - metavariable-regex:
                       metavariable: $FUNC
-                      regex: ^(head|get|post|put|patch|delete|options)$
+                      regex: ^(head|get|post|put|patch|delete|options|request)$
                 - focus-metavariable: $PARAM
           - patterns:
                 - pattern-inside: |
                         import httpx
                         ...
-                - pattern: $CLIENT.$FUNC(..., $PARAM, ...)
+                - pattern-either:
+                  - pattern: httpx.$FUNC(..., $PARAM, ...)
+                  - pattern-inside: |
+                      $CLIENT = httpx.Client()
+                      ...
+                      $CLIENT.$FUNC(..., $PARAM, ...)
+                  - pattern-inside: |
+                      $CLIENT = httpx.AsyncClient()
+                      ...
+                      $CLIENT.$FUNC(..., $PARAM, ...)
                 - metavariable-regex:
                       metavariable: $FUNC
                       regex: ^(head|get|post|put|patch|delete|stream|request|Request|options|build_request)$
@@ -167,3 +231,34 @@ rules:
             - metavariable-regex:
                   metavariable: $HOST
                   regex: ^[^{}]*\?.*$
+      - patterns:
+          - pattern-either:
+              - pattern: int(...)
+              - pattern: bool(...)
+              - pattern: float(...)
+              - pattern: complex(...)
+              - pattern: oct(...)
+              - pattern: hex(...)
+              - pattern: bin(...)
+              - pattern: round(...)
+              - pattern: id(...)
+              - pattern: hash(...)
+              - pattern: len(...)
+              - pattern: type(...)
+              - pattern: django.shortcuts.get_object_or_404(...)
+              - pattern: django.shortcuts.get_list_or_404(...)
+              - pattern: urllib.parse.urlencode(...)
+              - pattern: urllib.parse.quote(...)
+              - pattern: urllib.parse.quote_plus(...)
+              - pattern: urllib.urlencode(...)
+              - pattern: urllib.quote(...)
+              - pattern: urllib.quote_plus(...)
+              - pattern: django.urls.reverse(...)
+              - pattern: django.shortcuts.reverse(...)
+              - pattern: django.urls.base.reverse(...)
+              - pattern: $REQ.META.get("HTTP_REFERER")
+              - pattern: $REQ.META.HTTP_REFERER
+              - pattern: django.urls.reverse_lazy(...)
+              - pattern: django.urls.base.reverse_lazy(...)
+              - pattern: django.core.urlresolvers.reverse(...)
+              - pattern: django.urls.resolvers.reverse(...)
