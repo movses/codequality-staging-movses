@@ -64,20 +64,20 @@ rules:
             - patterns:
               - focus-metavariable: $INPUT
               - metavariable-regex:
-                  metavariable: $METHOD
+                  metavariable: $PATH
                   regex: ^(join|resolve|normalize)$
               - pattern-either:
-                - pattern: $X.$METHOD(..., $INPUT, ...)
-                - pattern: $METHOD(..., $INPUT, ...)
+                - pattern: $X.$PATH(..., $INPUT, ...)
+                - pattern: $PATH(..., $INPUT, ...)
         # For matches related to fs and fs-promises, where usually the first argument receives the target relative/absolute path (see the docs: https://nodejs.org/api/fs.html#fsreadfilesyncpath-options)
             - patterns:
               - focus-metavariable: $INPUT
               - metavariable-regex:
-                  metavariable: $METHOD
+                  metavariable: $FS
                   regex: ^(open|access|openSync|createReadStream|readFile|readFileAsync|readFileSync)$
               - pattern-either:
-                - pattern: $X.$METHOD($INPUT, ...)
-                - pattern: $METHOD($INPUT, ...)
+                - pattern: $X.$FS($INPUT, ...)
+                - pattern: $FS($INPUT, ...)
     pattern-sanitizers:
       - pattern-either:
           - pattern: $PATH.replace(...)
