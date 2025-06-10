@@ -537,6 +537,7 @@ def test_strip_first_dir_after_basedir():
     stripped = strip_first_dir_after_basedir('mychart/templates/deployment.yaml', '')
     assert stripped == 'templates/deployment.yaml'
 
+
 def test_find_file_with_duplicate_dir_name():
     with patch('os.path.exists', mock_exists('deployment', 'deployment/templates/deployment.yaml')):
         assert find_file('', 'deployment/my-chart/templates/deployment.yaml') == 'deployment/templates/deployment.yaml'
