@@ -32,6 +32,10 @@ app.get(
   })
 );
 
+// ok: AIK_ts_generic_path_traversal
+const data = fs.readFileSync('./input.txt', { encoding: 'utf8', flag: 'r' });
+
+
 app.get("/vuln", (req, res) => {
   let filePath = req.query.file;
 

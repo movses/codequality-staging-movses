@@ -36,7 +36,7 @@ rules:
       - patterns:
         - metavariable-regex:
             metavariable: $LIB
-            regex: ^(path|join|resolve|normalize|fs|node:fs|fs/promises|node:fs/promises|open|access|createReadStream|readFile|readFileAsync|readFileSync)$
+            regex: ^(path|join|resolve|normalize|fs|node:fs|fs/promises|node:fs/promises|open|access|createReadStream|readFile|readFileAsync|readFileSync|openSync)$
         - pattern-either:
             - pattern-inside: |
                 $NPM = require('$LIB')
@@ -59,15 +59,29 @@ rules:
             - pattern-inside: |
                 import { ..., $LIB, ... } from $NPM
                 ...
-        - patterns:
-          - focus-metavariable: $INPUT
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(join|resolve|normalize|open|access|createReadStream|readFile|readFileAsync|readFileSync)$
-          - pattern: $X.$METHOD(..., $INPUT, ...)
+        - pattern-either:
+        # For matches related to path
+            - patterns:
+              - focus-metavariable: $INPUT
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(join|resolve|normalize)$
+              - pattern-either:
+                - pattern: $X.$METHOD(..., $INPUT, ...)
+                - pattern: $METHOD(..., $INPUT, ...)
+        # For matches related to fs and fs-promises, where usually the first argument receives the target relative/absolute path (see the docs: https://nodejs.org/api/fs.html#fsreadfilesyncpath-options)
+            - patterns:
+              - focus-metavariable: $INPUT
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(open|access|openSync|createReadStream|readFile|readFileAsync|readFileSync)$
+              - pattern-either:
+                - pattern: $X.$METHOD($INPUT, ...)
+                - pattern: $METHOD($INPUT, ...)
     pattern-sanitizers:
       - pattern-either:
           - pattern: $PATH.replace(...)
+          - pattern: replace(...)
           - pattern: $PATH.basename(...)
           - pattern: basename(...)
     message: >-
