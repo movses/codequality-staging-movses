@@ -339,7 +339,7 @@ function __getEntityById(entityId) {
 
 function __getEntityById(entityId) {
     this.setClientInstance();
-    // ok: AIK_ts_sql_injection_template_literal
+    // ok: AIK_node_sqli_injection
     const entity = await this //some comments
         .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
     return entity[0] || undefined;
