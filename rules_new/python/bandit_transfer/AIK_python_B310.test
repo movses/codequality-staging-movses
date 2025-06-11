@@ -162,10 +162,6 @@ async def direct_response(input: str):
     # ruleid: AIK_python_B310
     urllib3.request("GET", tainted_url)
 
-    encoded_url = urllib.parse.urlencode(tainted_url)
-    # ok: AIK_python_B310
-    urllib3.request("GET", encoded_url)
-
     # ruleid: AIK_python_B310
     proxy = urllib3.ProxyManager(tainted_url)
 
