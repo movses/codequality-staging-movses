@@ -35,6 +35,13 @@ function vuln(id) {
     con.execute(query);
 }
 
+function vuln(date) {
+    const start = new Date(date);
+    // ok: AIK_ts_sql_injection_template_literal
+    const query = ` SELECT * from ${start}`;
+    con.execute(query);
+}
+
 function vuln(tableName, id) {
     // ruleid: AIK_ts_sql_injection_template_literal
     const query = `SELECT * FROM ${tableName} WHERE id = ?`;
@@ -246,7 +253,84 @@ router.get('/example2/user/:id',  (req,res) => {
     connection.query("SELECT * FROM users WHERE id=" + userId,(err, result) => {
         res.json(result);
     });
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(sql`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(sql`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(sql`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.prodInstance`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.prodInstance`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this.dbConnection.prodInstance`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(Prisma.$queryRaw`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(Prisma.Sql`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(Prisma.$queryRawUnsafe`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(prismaObject`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this._prismaService.$queryRaw<CmlRow[]>`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute(this._prismaService.$queryRaw10`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute(`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute( `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute("blabla" + `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const test = `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`;
+
+    // typeorm EntityManager is not safe if not parametrized.
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const eventsFromPlan = await entityManager.query(`
+      INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});
+    `);
 })
+
+function __getEntityById(entityId) {
+    this.setClientInstance();
+    // ok: AIK_ts_sql_injection_template_literal
+    const entity = await this
+        .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
+    return entity[0] || undefined;
+  }
+
+function __getEntityById(entityId) {
+    this.setClientInstance();
+    // ok: AIK_ts_sql_injection_template_literal
+    const entity = await this //some comments
+        .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
+    return entity[0] || undefined;
+  }
 
 router.get('/example3/user/:id',  (req,res) => {
     let userId = req.params.id;

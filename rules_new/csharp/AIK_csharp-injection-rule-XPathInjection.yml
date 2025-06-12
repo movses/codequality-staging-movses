@@ -1,0 +1,205 @@
+rules:
+  - id: AIK_csharp_injection_XPathInjection
+    languages:
+    - "csharp"
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              using System.Xml;
+              ...
+          - pattern-inside: |
+              using System.Xml.XPath;
+              ...
+          - pattern-inside: |
+              using System.Xml.Linq;
+              ...
+          - pattern-inside: |
+              using System.Xml.Schema;
+              ...
+        - patterns:
+          - pattern: $X
+          - pattern-either:
+              - pattern-inside: $TYPE $FUNC(..., $X, ...) { ... }
+              - pattern-inside: (..., $X, ...) => { ... }
+              - patterns:
+                - metavariable-regex:
+                    metavariable: $ATTR
+                    regex: (?i)^(Query|QueryString|Headers|RouteValues|Body|BodyReader|Form)$
+                - pattern-either:
+                  - pattern: |
+                      HttpContext.Request.$ATTR
+                  - pattern: |
+                      HttpContext.Request.$ATTR[...]
+                  - pattern: |
+                      CTX.HttpContext.Request.$ATTR
+                  - pattern: |
+                      CTX.HttpContext.Request.$ATTR[...]
+                  - pattern: |
+                      (HttpContext $CTX).Request.$ATTR
+                  - pattern: |
+                      (HttpContext $CTX).Request.$ATTR[...]
+                  - pattern: |
+                      (HttpRequest $CTX).$ATTR
+                  - pattern: |
+                      (HttpRequest $CTX).$ATTR[...]
+              - patterns:
+                - pattern-inside: "class $CLASS : Controller {...}"
+                - pattern: Request
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - focus-metavariable: $SOURCE
+            - pattern-either:
+              - pattern: $X.XPath = <...$SOURCE...>;
+              - pattern: new XmlSchemaXPath { XPath = <...$SOURCE...> };
+              - patterns:
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: ^(SelectNodes|SelectSingleNode|Compile|Evaluate|Matches|Select|SelectAncestors|SelectChildren|SelectDescendants|XPathEvaluate|XPathSelectElement|XPathSelectElements)$
+                - metavariable-regex:
+                    metavariable: $TYPE
+                    regex: (?i)^(XPathNavigator|XmlDocument|XmlNode|XmlDocumentXPathExtensions|XPathExpression|XPathNodeIterator|xml|xpath)$
+                - pattern: ($TYPE $X).$METHOD(<...$SOURCE...>, ...)
+          - patterns:
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(SelectNodes|SelectSingleNode|Compile|Evaluate|Matches|Select|SelectAncestors|SelectChildren|SelectDescendants|XPathEvaluate|XPathSelectElement|XPathSelectElements)$
+            - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    var $X = new $XML(...);
+                    ...
+                - pattern-inside: |
+                    $X = new $XML(...);
+                    ...
+                - metavariable-regex:
+                    metavariable: $XML
+                    regex: (?i)^(xml|xpath)
+              - pattern-inside: |
+                  var $X = $DOC.CreateNavigator(...);
+                  ...
+              - pattern-inside: |
+                  $X = $DOC.CreateNavigator(...);
+                  ...
+              - pattern-inside: |
+                  var $X = $DOC.DocumentElement;
+                  ...
+              - pattern-inside: |
+                  $X = $DOC.DocumentElement;
+                  ...
+            - pattern: $X.$METHOD($SOURCE,...)
+            - focus-metavariable: $SOURCE
+    pattern-sanitizers:
+      - patterns:
+          - pattern: Convert.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse(...)
+              - pattern: $INT.TryParse(...)
+              - pattern: $INT.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: \b(?:Int(?:32|128|16|64|Ptr)|(?i)(Int|Boolean|Decimal|Double|Guid|DateTime|Single|SByte)|UInt(?:128|16|32|64|Ptr))\b
+      - patterns:
+          - pattern-either:
+              - pattern: (int $NUM)
+              - pattern: (int? $NUM)
+              - pattern: (long $NUM)
+              - pattern: (long? $NUM)
+              - pattern: (float $NUM)
+              - pattern: (float? $NUM)
+              - pattern: (double $NUM)
+              - pattern: (double? $NUM)
+              - pattern: (bool $NUM)
+              - pattern: (bool? $NUM)
+              - pattern: (Guid $NUM)
+              - pattern: (Guid? $NUM)
+              - pattern: (DateTime $NUM)
+              - pattern: (DateTime? $NUM)
+              - pattern: var $X = (int) ...;
+              - pattern: var $X = (long) ...;
+              - pattern: var $X = (float) ...;
+              - pattern: var $X = (double) ...;
+              - pattern: var $X = (bool) ...;
+              - pattern: var $X = (Guid) ...;
+              - pattern: var $X = (DateTime) ...;
+      - patterns:
+          - pattern-either:
+              - pattern: ($LIST<int> $VAR)
+              - pattern: ($LIST<long> $VAR)
+              - pattern: ($LIST<float> $VAR)
+              - pattern: ($LIST<bool> $VAR)
+              - pattern: ($LIST<Guid> $VAR)
+              - pattern: ($LIST<DateTime> $VAR)
+      - patterns:
+          - pattern-either:
+              - pattern: nameof(...)
+              - pattern: new DateTime(...)
+      - patterns:
+          - pattern: $LOG.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(log(ger)?).*$
+      - patterns:
+          - pattern: $LOG(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log|print|debug|exception).*$
+      - patterns:
+          - pattern: throw new $EXC(...)
+          - metavariable-regex:
+              metavariable: $EXC
+              regex: ^.*Exception$
+    message: |
+      XPath injection is a vulnerability that can allow an adversary to inject or modify how an XML
+      query
+      is structured. Depending on the logic of the original query, this could lead to adversaries
+      extracting unauthorized information or in rare cases bypassing authorization checks.
+
+      It is recommended that LINQ to XML is used instead of XPath for querying XML documents. Care
+      must be taken to **not** call these LINQ functions with user input as they can still lead to
+      XPath
+      injection:
+
+      - `XPathEvaluate`
+      - `XPathSelectElement`
+      - `XPathSelectElements`
+
+      Example using LINQ to XML to safely extract the first user from a list of users:
+      ```
+      // XDocument is safe from XXE attacks as the resolver is disabled by default
+      XDocument doc = XDocument.Load("users.xml");
+      XNamespace ns = "urn:users-schema";
+
+      string userInput = "LastName";
+
+      // Get all the users.
+      var user = doc.Descendants(ns + "user")
+                     .Select(u => new {
+                        FirstName = (string)u.Element(ns + "first-name"),
+                        LastName = (string)u.Element(ns + "last-name")
+                     }).Where(u => u.LastName == userInput).FirstOrDefault();
+
+      Console.WriteLine(user.FirstName + " " + user.LastName);
+      ```
+
+      For more information on LINQ to XML security see:
+      https://learn.microsoft.com/en-us/dotnet/standard/linq/linq-xml-security
+
+      For more information on XML security see OWASP's guide:
+      https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html#net
+    severity: "INFO"
+    metadata:
+      shortDescription: "Improper neutralization of data within XPath expressions ('XPath
+        Injection')"
+      category: "security"
+      cwe: "CWE-643"

@@ -108,6 +108,7 @@ rules:
                                 }
                           - pattern: $INPUT
     pattern-sanitizers:
+        - pattern: new Date(...)
         - patterns:
               - pattern: $SANITIZER(...)
               - metavariable-regex:
@@ -131,6 +132,18 @@ rules:
                           import $PGFORMAT, { ... } from 'pg-format'
                           ...
               - pattern: $PGFORMAT(...)
+        - patterns:
+          - pattern-inside: |
+              $FUNC`...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.unsafe(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.raw(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.identifier(...)}...`
+          - metavariable-regex:
+              metavariable: $FUNC
+              regex: ^(?!.*Unsafe)[a-zA-Z0-9\$\.<>\[\]_\s\/]+$
         - patterns:
             - pattern: $LOG(...)
             - metavariable-regex:
