@@ -104,8 +104,8 @@ def fetch_user_by_id(user_id: str) -> str:
     return urllib2.Request(url=user_id, data=params, headers=headers)#nosec
 
 def fetch_user_by_id(user_id: str) -> str:
+    # ok: AIK_python_B310
     return urllib2.Request( # nosec
-        # ok: AIK_python_B310
         url=user_id, data=params, headers=headers
     )
 

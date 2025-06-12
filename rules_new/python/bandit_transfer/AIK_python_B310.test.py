@@ -129,6 +129,14 @@ def fetch_user_by_id(user_id: str) -> str:
         url=user_id, data=params, headers=headers
     )
 
+def login(authentication_url, oauth_data):
+    """
+    Login into the service
+    """
+    def __login():
+        # ruleid: AIK_python_B310
+        response = requests.post(authentication_url, data=oauth_data, json=None)
+
 def put(self, **kwargs):
     # ok: AIK_python_B310
     return requests.put(f'{self.API_BASE_URL}eewola')

@@ -1,6 +1,6 @@
 rules:
   - id: AIK_python_B310
-    message: SSRF vulnerability
+    message: Potential user input in HTTP request may allow SSRF attack
     severity: ERROR
     languages:
       - python
@@ -9,7 +9,7 @@ rules:
       - patterns:
           - pattern-either:
               - patterns:
-                  - focus-metavariable: $PARAM
+                  - pattern: $PARAM
                   - pattern: |
                       def $FUNC(..., $PARAM, ...):
                           ...
@@ -35,8 +35,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|urlretrieve|URLopener|FancyURLopener)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-either:
@@ -45,8 +43,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - pattern-inside: |
                   import pycurl
@@ -58,23 +54,11 @@ rules:
               - pattern-either:
                   - pattern: urllib3.request($METHOD, $PARAM, ...)
                   - pattern: urllib3.request(..., url=$PARAM, ...)
-                  - pattern: urllib3.PoolManager(..., $PARAM, ...)
-                  - pattern: urllib3.poolmanager.PoolManager(..., $PARAM, ...)
-                  - pattern: urllib3.ProxyManager(..., $PARAM, ...)
-                  - pattern: urllib3.poolmanager.ProxyManager(..., $PARAM, ...)
-                  - pattern: urllib3.proxy_from_url(..., $PARAM, ...)
-                  - pattern: urllib3.poolmanager.proxy_from_url(..., $PARAM, ...)
-                  - pattern: urllib3.HTTPConnectionPool(..., $PARAM, ...)
-                  - pattern: urllib3.HTTPSConnectionPool(..., $PARAM, ...)
-                  - pattern: urllib3.connectionpool.HTTPConnectionPool(..., $PARAM, ...)
-                  - pattern: urllib3.connectionpool.HTTPSConnectionPool(..., $PARAM, ...)
-                  - pattern: urllib3.connection.HTTPConnection(..., $PARAM, ...)
-                  - pattern: urllib3.connection.HTTPSConnection(..., $PARAM, ...)
-                  - pattern: urllib3.connectionpool.connection_from_url(..., $PARAM, ...)
-                  - pattern: urllib3.connection_from_url(..., $PARAM, ...)
-                  - pattern: urllib3.contrib.socks.SOCKSHTTPConnectionPool(..., $PARAM, ...)
-                  - pattern: urllib3.contrib.socks.SOCKSHTTPSConnectionPool(..., $PARAM, ...)
-                  - pattern: urllib3.contrib.socks.SOCKSProxyManager(..., $PARAM, ...)
+                  - patterns:
+                      - pattern: urllib3. ... .$FUNC(..., $PARAM, ...)
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(PoolManager|ProxyManager|proxy_from_url|HTTPS?Connection(Pool)?|connection_from_url|SOCKSHTTPS?ConnectionPool|SOCKSProxyManager)$
           - patterns:
               - pattern-inside: |
                   import aiohttp
@@ -146,21 +130,18 @@ rules:
       - patterns:
           - pattern: |
               "$HOST" + $URL
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
               regex: ^.*\?.*$
       - patterns:
           - pattern: |
               "$HOST" + $URL + ...
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
               regex: ^.*\?.*$
       - patterns:
           - pattern: |
               f"$HOST{$URL}..."
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
               regex: ^.*\?.*$
@@ -172,42 +153,37 @@ rules:
                   $STR.join((..., "$PART", ..., $URL, ...))
               - pattern: |
                   $STR.join({..., "$PART", ..., $URL, ...})
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $PART
               regex: ^.*\?.*$
       - patterns:
           - pattern: |
               $STR % ("$HOST", ..., $URL, ...)
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
               regex: ^.*\?.*$
       - patterns:
           - pattern: |
               "$STR" % $URL
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $STR
               regex: ^[^%]*\?.*$
       - patterns:
           - pattern: |
               "$STR" % (..., $URL, ...)
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $STR
               regex: ^[^%]*\?.*$
       - patterns:
           - pattern: |
               $STR.format("$HOST", ..., $URL, ...)
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
               regex: ^.*\?.*$
       - patterns:
           - pattern: |
               "$HOST".format(..., $URL, ...)
-          - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST
               regex: ^[^{}]*\?.*$
+      - pattern-regex: .*#\s?nosec\s*\n*.*
