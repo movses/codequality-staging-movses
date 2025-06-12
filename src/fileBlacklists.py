@@ -122,6 +122,8 @@ CONTAINS_BLACK_LIST = [
     "_test.py",
     "/tests.py",
     "/lib/Doctrine/",
+    "Tests.cs",
+    "_test.go",
 ]
 
 

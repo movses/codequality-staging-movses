@@ -160,9 +160,8 @@ def run_semgrep_custom(args, working_dir, valid_files):
     # run semgrep custom rules
     raw_results = run(
         [
-            sys.executable,
-            "-m",
-            "semgrep",
+            "opengrep",
+            "--dataflow-traces",
             "--sarif",
             "--config",
             "/var/lib/rules/",

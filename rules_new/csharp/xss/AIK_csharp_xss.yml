@@ -47,8 +47,6 @@ rules:
       - pattern: $OBJ.RegisterClientScriptBlock(..., $INPUT, ...)
       - pattern: new LiteralControl(..., $INPUT, ...)
       - pattern: new HtmlString(..., $INPUT, ...)
-      - pattern: return View(..., $INPUT, ...)
-      - pattern: return this.View(..., $INPUT, ...)
       - patterns:
           - pattern-either:
             - pattern: return Content(..., $INPUT, ..., "$MIME", ...)

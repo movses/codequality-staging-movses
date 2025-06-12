@@ -1,15 +1,14 @@
-FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
+FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
 
-RUN yum install -y tar gzip git gcc which
+RUN dnf install -y tar gzip git gcc which
 
 # helm
-RUN yum install -y openssl-1.0.2k-24.amzn2.0.14
+RUN dnf install -y openssl
 RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
-
-# semgrep 1.10.0
+# pip installations
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
@@ -18,11 +17,15 @@ COPY rules/ /var/lib/rules/
 
 # Node v16x
 # Latest thet supported by Amazon linux
-RUN yum install https://rpm.nodesource.com/pub_16.x/nodistro/repo/nodesource-release-nodistro-1.noarch.rpm -y
-RUN yum install nodejs -y --setopt=nodesource-nodejs.module_hotfixes=1
+RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
+RUN dnf install -y nodejs
+
+# Opengrep
+RUN curl -fsSL -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.2.2/opengrep_manylinux_x86 && \
+    chmod +x /usr/local/bin/opengrep
 
 # make and gcc-c++ for building gyp
-RUN yum install -y gcc-c++ make
+RUN dnf install -y gcc-c++ make
 
 # Prepare the SAST deps
 COPY aikido-sast/package* /app/sast/
