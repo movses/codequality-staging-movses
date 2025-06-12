@@ -35,6 +35,13 @@ function vuln(id) {
     con.execute(query);
 }
 
+function vuln(date) {
+    const start = new Date(date);
+    // ok: AIK_ts_sql_injection_template_literal
+    const query = ` SELECT * from ${start}`;
+    con.execute(query);
+}
+
 function vuln(tableName, id) {
     // ruleid: AIK_ts_sql_injection_template_literal
     const query = `SELECT * FROM ${tableName} WHERE id = ?`;
