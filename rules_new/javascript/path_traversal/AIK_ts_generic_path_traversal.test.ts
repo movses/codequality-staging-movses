@@ -83,7 +83,10 @@ function prepareDestinationDirectory(value) {
       (filename) => {
         fs.copyFileSync(
           // ruleid: AIK_ts_generic_path_traversal
-          path.join("./node_modules/esqlate-server/example_definition", filename),
+          path.join(
+            "./node_modules/esqlate-server/example_definition",
+            filename
+          ),
           // ok: AIK_ts_generic_path_traversal
           path.basename(path.join(normalized, filename))
         );
@@ -175,3 +178,64 @@ const chokidarDev = () => {
       }
     });
 };
+
+function handleZipFileUpload(
+  { file }: Request,
+  res: Response,
+  next: NextFunction
+) {
+  if (utils.endsWith(file?.originalname.toLowerCase(), ".zip")) {
+    if (
+      file?.buffer != null &&
+      utils.isChallengeEnabled(challenges.fileWriteChallenge)
+    ) {
+      const buffer = file.buffer;
+      const filename = file.originalname.toLowerCase();
+      // ruleid: AIK_ts_generic_path_traversal
+      const tempFile = path.join(os.tmpdir(), filename);
+      // ruleid: AIK_ts_generic_path_traversal
+      fs.open(tempFile, "w", function (err, fd) {
+        if (err != null) {
+          next(err);
+        }
+        fs.write(fd, buffer, 0, buffer.length, null, function (err) {
+          if (err != null) {
+            next(err);
+          }
+          fs.close(fd, function () {
+            // ruleid: AIK_ts_generic_path_traversal
+            fs.createReadStream(tempFile)
+              .pipe(unzipper.Parse())
+              .on("entry", function (entry: any) {
+                const fileName = entry.path;
+                // ruleid: AIK_ts_generic_path_traversal
+                const absolutePath = path.resolve(
+                  "uploads/complaints/" + fileName
+                );
+                challengeUtils.solveIf(challenges.fileWriteChallenge, () => {
+                  return absolutePath === path.resolve("ftp/legal.md");
+                });
+                if (absolutePath.includes(path.resolve("."))) {
+                  entry.pipe(
+                    fs
+                      .createWriteStream("uploads/complaints/" + fileName)
+                      .on("error", function (err) {
+                        next(err);
+                      })
+                  );
+                } else {
+                  entry.autodrain();
+                }
+              })
+              .on("error", function (err: unknown) {
+                next(err);
+              });
+          });
+        });
+      });
+    }
+    res.status(204).end();
+  } else {
+    next();
+  }
+}

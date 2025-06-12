@@ -31,6 +31,15 @@ rules:
                 - pattern: $INPUT
                 - pattern: $INPUT.$QUERY
                 - pattern: $INPUT.$BODY.$PARAM
+          - patterns:
+            - pattern-inside: |
+                function $FUN({..., $INPUT, ...}: Request, ...){
+                ...
+                }
+            - pattern-either:
+                - pattern: $INPUT
+                - pattern: $INPUT.$QUERY
+                - pattern: $INPUT.$BODY.$PARAM
     pattern-sinks:
       - patterns:
         - metavariable-regex:
