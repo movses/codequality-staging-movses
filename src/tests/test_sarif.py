@@ -536,3 +536,21 @@ def test_strip_first_dir_after_basedir():
 
     stripped = strip_first_dir_after_basedir('mychart/templates/deployment.yaml', '')
     assert stripped == 'templates/deployment.yaml'
+
+
+def test_find_file_with_duplicate_dir_name():
+    # Test sanitization when a directory name is repeated in the filepath.
+    with patch('os.path.exists', mock_exists('deployment', 'deployment/templates/deployment.yaml')):
+        assert find_file('', 'deployment/my-chart/templates/deployment.yaml') == 'deployment/templates/deployment.yaml'
+
+
+def test_find_file_no_basedir_sanitizes_correctly():
+    # Test sanitization works correctly when no base directory is found.
+    with patch('os.path.exists', mock_exists('templates/deployment.yaml')):
+        assert find_file('', 'mychart/templates/deployment.yaml') == 'templates/deployment.yaml'
+
+
+def test_find_file_no_basedir_returns_original_on_fallback():
+    # Test that the original path is returned when sanitization fails to find a file.
+    with patch('os.path.exists', mock_exists()):  # Nothing exists
+        assert find_file('', 'mychart/templates/deployment.yaml') == 'mychart/templates/deployment.yaml'
