@@ -70,11 +70,11 @@ class SqlExample {
         // ruleid:AIK_kotlin_sqli
                 "${tableName}")
     }
-// This works, it hits correctly but can't make the test work potioning the ruleid
-//    fun getAllFields(tableName: String): String {
-//        return c.createStatement().executeQuery("""SELECT * FROM
-//                ${tableName}""")
-//    }
+    fun getAllFields(tableName: String): String {
+        return c.createStatement().executeQuery("""SELECT * FROM
+                // ruleid:AIK_kotlin_sqli
+                ${tableName}""")
+    }
     fun getAllFields(tableName: String): String {
         return c.createStatement().executeQuery("""SELECT * FROM 
                 AND IN 
@@ -85,7 +85,8 @@ class SqlExample {
         return c.createStatement().executeQuery("""SELECT * FROM 
                 AND IN
                 $second
-                OR // ruleid:AIK_kotlin_sqli
+                OR
+                // ruleid:AIK_kotlin_sqli
                 ${tableName}""")
     }
     fun getAllFields(tableName: String, second: Int): String {
@@ -106,7 +107,8 @@ class SqlExample {
                 $second
                 AND IN
                 $second
-                OR // ruleid:AIK_kotlin_sqli
+                OR
+                // ruleid:AIK_kotlin_sqli
                 ${tableName}""")
     }
     fun getAllFields(tableName: String, second: Int): String {
