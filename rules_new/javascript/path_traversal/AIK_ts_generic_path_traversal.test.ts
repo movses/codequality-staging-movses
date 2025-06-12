@@ -209,9 +209,7 @@ function handleZipFileUpload(
               .on("entry", function (entry: any) {
                 const fileName = entry.path;
                 // ruleid: AIK_ts_generic_path_traversal
-                const absolutePath = path.resolve(
-                  "uploads/complaints/" + fileName
-                );
+                const absolutePath = path.resolve("uploads/complaints/" + fileName);
                 challengeUtils.solveIf(challenges.fileWriteChallenge, () => {
                   return absolutePath === path.resolve("ftp/legal.md");
                 });
