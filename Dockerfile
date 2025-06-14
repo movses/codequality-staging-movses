@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/python:3.11.2025.05.04.05@sha256:4223a6a75c41f1e32393b4d0a2ff0cbf5073a8a15e9463eca07e536c9523ce3f
+FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
 
 RUN dnf install -y tar gzip git gcc which
 
