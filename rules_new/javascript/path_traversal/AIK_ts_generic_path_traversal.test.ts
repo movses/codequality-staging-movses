@@ -83,7 +83,10 @@ function prepareDestinationDirectory(value) {
       (filename) => {
         fs.copyFileSync(
           // ruleid: AIK_ts_generic_path_traversal
-          path.join("./node_modules/esqlate-server/example_definition", filename),
+          path.join(
+            "./node_modules/esqlate-server/example_definition",
+            filename
+          ),
           // ok: AIK_ts_generic_path_traversal
           path.basename(path.join(normalized, filename))
         );
@@ -206,7 +209,9 @@ function handleZipFileUpload(
               .on("entry", function (entry: any) {
                 const fileName = entry.path;
                 // ruleid: AIK_ts_generic_path_traversal
-                const absolutePath = path.resolve("uploads/complaints/" + fileName);
+                const absolutePath = path.resolve(
+                  "uploads/complaints/" + fileName
+                );
                 challengeUtils.solveIf(challenges.fileWriteChallenge, () => {
                   return absolutePath === path.resolve("ftp/legal.md");
                 });
@@ -233,4 +238,23 @@ function handleZipFileUpload(
   } else {
     next();
   }
+}
+
+// Samples from: https://github.com/aikido-internal-tests/autofix-sast/blob/main/js-path-traversal/sample-1/y.js
+
+function function1(userId) {
+  // ruleid: AIK_ts_generic_path_traversal
+  const filePath = path.join(__dirname, userId);
+  return safeRead(filePath);
+}
+
+/**
+ * Reads a file using path.resolve with current directory
+ * @param {string} userId - The user ID to construct the path
+ * @returns {string} The file contents
+ */
+function function2(userId) {
+  // ruleid: AIK_ts_generic_path_traversal
+  const filePath = path.resolve(__dirname, userId);
+  return safeRead(filePath);
 }
