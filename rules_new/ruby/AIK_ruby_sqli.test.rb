@@ -95,6 +95,10 @@
     query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.strftime("%Y-%m-%d")
     # ok: AIK_ruby_sqli
     query = "SELECT * FROM articles WHERE id = AND author_id = " + conn.quote(user_input)
+    # ok: AIK_ruby_sqli
+    Rollbar.error("SELECT * FROM articles WHERE id = AND author_id = " + user_input)
+    # ok: AIK_ruby_sqli
+    Rails.logger.error("SELECT * FROM articles WHERE id = AND author_id = " + user_input)
   end
 
   def self.find_latest_measurement(patient_id, code, code_type)
@@ -102,4 +106,10 @@
                      "FROM `measurements` " +
                     # ok: AIK_ruby_sqli
                      "WHERE `patient_id` = #{conn.quote(patient_id)} AND ")
+  end
+
+  def load_one_table filename_prefix, props
+      group_files = get_and_check_files(filename_prefix)
+      run_sql "DELETE FROM " + props[:table]
+      connection.execute("select count(*) from #{filename_prefix}")
   end
