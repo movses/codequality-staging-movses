@@ -27,19 +27,13 @@ rules:
                   }
                   ...
                 }
-            - pattern-either:
-                - pattern: $INPUT
-                - pattern: $INPUT.$QUERY
-                - pattern: $INPUT.$BODY.$PARAM
+            - pattern: $INPUT
           - patterns:
             - pattern-inside: |
                 function $FUN({..., $INPUT, ...}: Request, ...){
                 ...
                 }
-            - pattern-either:
-                - pattern: $INPUT
-                - pattern: $INPUT.$QUERY
-                - pattern: $INPUT.$BODY.$PARAM
+            - pattern: $INPUT
     pattern-sinks:
       - patterns:
         - metavariable-regex:
@@ -93,7 +87,7 @@ rules:
           - pattern: $PATH.basename(...)
           - pattern: basename(...)
     message: >-
-      Untrusted user input in file handling can endup in Directory
+      Untrusted user input in file handling methods can endup in Directory
       Traversal Attacks.
     languages:
       - javascript
