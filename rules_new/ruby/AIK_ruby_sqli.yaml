@@ -120,6 +120,8 @@ rules:
           - pattern: $X.map(&:to_h)
           - pattern: $X.map(&:to_h)
           - pattern: $X.map(&:to_c)
+          - pattern: print $X
+          - pattern: raise ..., $X
           - patterns:
             - pattern-either:
               - pattern: $METHOD($X)

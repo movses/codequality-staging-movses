@@ -110,6 +110,28 @@
 
   def load_one_table filename_prefix, props
       group_files = get_and_check_files(filename_prefix)
+      # ruleid: AIK_ruby_sqli
       run_sql "DELETE FROM " + props[:table]
+      # ruleid: AIK_ruby_sqli
       connection.execute("select count(*) from #{filename_prefix}")
+  end
+
+  def search
+    term = params[:term]
+    #@products = Product.where("title LIKE ?", "%#{term}%")
+    # ruleid: AIK_ruby_sqli
+    @products = Product.find_by_sql("SELECT * FROM products WHERE title LIKE '%#{term}%'")
+
+    render :search_results
+  end
+
+  def delete(path)
+    # ok: AIK_ruby_sqli
+    print "DELETE #{url_for(path)} ... "
+  end
+
+  def revenues_ordered_by_pnl(company_id)
+
+    # ok: AIK_ruby_sqli
+    raise RuntimeError, "call to token helper failed: #{company_id}" unless $?.success?
   end
