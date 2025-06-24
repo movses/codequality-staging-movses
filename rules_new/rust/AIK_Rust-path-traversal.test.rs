@@ -186,12 +186,14 @@ fn message<'r>(jar: &'r CookieJar<'_>) -> Option<&'r str> {
     let f1 = NamedFile::open(Path::new(&path)).ok();
 }
 
+// PathBuf in combination with rocket is immune to path traversal, cfr. https://rocket.rs/guide/master/requests/#multiple-segments
 #[get("/path-secure/<file..>")]
 fn path2(file: PathBuf) -> Option<NamedFile> {
     // ok: AIK_Rust-path-traversal
     NamedFile::open(Path::new("static/").join(file)).ok()
 }
 
+// PathBuf in combination with rocket is immune to path traversal, cfr. https://rocket.rs/guide/master/requests/#multiple-segments
 #[get("/path-also-secure?<file>")]
 fn path3(file: PathBuf) -> Option<NamedFile> {
     // ok: AIK_Rust-path-traversal
