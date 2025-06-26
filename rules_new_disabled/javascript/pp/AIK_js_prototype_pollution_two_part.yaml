@@ -28,22 +28,43 @@ rules:
     pattern-sinks:
       - patterns:
           # Same as simple case, but with two assigments
-          # Next pattern covers assigment inside loops
-          - pattern: |
-              ...
-              {
-                ...
+          - pattern-either:
+            - pattern-inside: |
                 $ITEM = $OBJ[$KEY];
                 ...
-              }
-              ...
+            # Next pattern covers assigment inside loops
+            - pattern-inside: |
+                {
+                  ...
+                  $ITEM = $OBJ[$KEY];
+                  ...
+                }
+          - pattern: |
               $ITEM[$SUBKEY] = $VALUE
-          - focus-metavariable: [$KEY]
+          - focus-metavariable: [$VALUE, $KEY]
+          # Exclude math
+          - pattern-not: $X += $Y
+          - pattern-not: $X /= $Y
+          - pattern-not: $X *= $Y
+          - pattern-not: |
+              $X = (...) / (...)
+          - pattern-not: |
+              $X = (...) ? (...) : (...)
+          # Exclude empty assigments
+          - pattern-not: $X = []
+          - pattern-not: $X = {}
+          - metavariable-regex:
+              metavariable: $KEY
+              # first char - not digit or quote, last letter not A-Z
+              # no / * or - operators
+              regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
           - metavariable-regex:
               metavariable: $SUBKEY
-              # first char - not digit, quote or A-Z, last letter not A-Z
-              regex: ([^\d"''A-Z].*[^A-Z])
+              # first char - not digit or quote, last letter not A-Z
+              # no / * or - operators
+              regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
           - metavariable-regex:
               metavariable: $VALUE
               # first char - not digit or quote, last letter not A-Z
-              regex: ([^\d"''A-Z].*[^A-Z])
+              # no / * or - operators
+              regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
