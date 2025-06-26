@@ -1,0 +1,26 @@
+rules:
+  - id: AIK_python_requests-with-http
+    message: Security Misconfiguration Detected
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - pattern: $URL
+        - metavariable-pattern:
+            metavariable: $URL
+            patterns:
+                - pattern-regex: http://.+$
+                - pattern-not-regex: "http://(localhost|metadata\\.google|127\\.\\d+|0\\.\\d+|10\\.\\d+|192\\.168\\.\\d+|169\\.254\\.\\d+|172\\.\\b(1[6-9]|2[0-9]|3[0-1])\\b\\.\\d+)"
+    pattern-sinks:
+      - patterns:
+        - pattern-inside: |
+            import requests
+            ...
+        - pattern-either:
+          - pattern: $REQUESTS.$METHOD($URL, ...)
+          - pattern: $REQUESTS.request($METHOD, $URL, ...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: (head|get|post|put|patch|delete)$
+        - focus-metavariable: $URL

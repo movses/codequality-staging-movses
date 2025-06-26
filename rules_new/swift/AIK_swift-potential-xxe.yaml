@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_swift-potential-xxe
+    message: Potential XXE detected
+    severity: ERROR
+    metadata:
+      category: security
+      subcategory:
+        - vuln
+    languages:
+      - swift
+    patterns:
+      - pattern: |
+          $XML.shouldResolveExternalEntities = true
+    paths:
+      include:
+        - "*.swift"

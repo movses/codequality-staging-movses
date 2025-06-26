@@ -1,0 +1,53 @@
+rules:
+  - id: AIK_python_B301
+    message: "Unlike JSON, it is possible to construct malicious Pickle data which can execute attacker-controller code during loading of data (unpickling)."
+    severity: ERROR
+    languages:
+      - python
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern: |
+                  def $FUNC(..., $PARAM, ...):
+                      ...
+    pattern-sinks:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: $LIB.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $LIB
+                  regex: ^(pickle|dill)$
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(loads?|Unpickler)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern: shelve.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(open|DbfilenameShelf)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern: jsonpickle.unpickler.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(decode|Unpickler)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern: jsonpickle.decode($PARAM, ...)
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern: pandas.read_pickle($PARAM, ...)
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |

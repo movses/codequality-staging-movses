@@ -28,4 +28,7 @@ rules:
     - pattern-not: |
         [Authorize($FIELD = ...), $ANY]
         class $CLASS : Controller{ ... }
+    - pattern-not: |
+        [Authorize($FIELD = ...)]
+        class $CLASS : Controller{ ... }
   severity: "WARNING"

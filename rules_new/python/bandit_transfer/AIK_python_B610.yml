@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_python_B610
+    message: "This is an older API, use it only as a last resort. Using this API puts the developer in charge of escaping user input so that it cannot lead to SQL injection flaws."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+      - pattern-inside: |
+          import django.db.models
+          ...
+      - pattern: $QUERYSET.extra(...)
+      - pattern-not: $QUERYSET.extra($ANY=['...'])
+      - pattern-not: $QUERYSET.extra($ANY={'...'})
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |

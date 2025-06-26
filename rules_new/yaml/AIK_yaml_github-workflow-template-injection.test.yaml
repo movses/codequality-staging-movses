@@ -1,0 +1,50 @@
+# ACME Website Deployment Workflow
+name: acme-website-deploy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+    inputs:
+      custom_message:
+        description: 'A custom message to include in the deployment logs'
+        required: false
+        type: string
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build website
+        run: npm run build
+
+      - name: Run tests
+        run: npm run test
+      - name: Deploy Website
+        # ok: AIK_yaml_github-workflow-template-injection
+        run: |
+          deploy_cmd="deploy --site acme-website --version ${{ github.sha }}"
+          echo "Executing deployment: $deploy_cmd"
+          $deploy_cmd
+
+      - name: Report Issue Information
+        # ruleid: AIK_yaml_github-workflow-template-injection
+        run: |
+          echo "Issue title: ${{ github.event.issue.title }}"
+          echo "Issue body: ${{ github.event.issue.body }}"
+
+      - name: Secure Deployment with Secrets
+        # ok: AIK_yaml_github-workflow-template-injection
+        run: |
+          echo "Deploying using secret token: ${{ secrets.DEPLOY_TOKEN }}"
+          deploy --token "${{ secrets.DEPLOY_TOKEN }}" --site acme-website

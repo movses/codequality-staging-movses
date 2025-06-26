@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-from scm import ZipFolder, non_binary_or_big, is_minified
+from scm import ZipFolder, non_binary_or_big, is_minified, is_skippable_directory
 from zipfile import ZipInfo
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -36,6 +36,13 @@ def test_non_binary_or_big():
     # some usual file
     assert non_binary_or_big(ZipInfo(filename="code.js")) is True
 
+    # Tests.cs contains blacklist, should be case sensitivity:
+    assert non_binary_or_big(ZipInfo(filename="AuctionRepositoryTests.cs")) is False
+    assert non_binary_or_big(ZipInfo(filename="contests.cs")) is True
+
+    assert non_binary_or_big(ZipInfo(filename="proxy_test.go")) is False
+    assert non_binary_or_big(ZipInfo(filename="attest.go")) is True
+
 
 def test_non_binary_or_big_edge():
     # big php is ok
@@ -58,7 +65,7 @@ def test_rename_on_extract():
     assert str(pathes[1]) == "src/main.plist"
 
     temp_folder = tempfile.mkdtemp()
-    zip_folder.extract_all_to(temp_folder)
+    zip_folder.extract_all_to(temp_folder, [])
 
     # check if plist file is renamed to plist.xml
     assert not os.path.isfile(temp_folder + "/src/main.plist")
@@ -102,3 +109,12 @@ def test_is_minified_false():
         ususal = True
     """
     assert is_minified(sample_code) is False
+
+
+def test_is_skippable_directory_true():
+    assert is_skippable_directory("blib/node_modules/blob", ["node_modules"]) is True
+    assert is_skippable_directory("node_modules", ["node_modules", "vendor"]) is True
+    assert is_skippable_directory("/vendor/sflkdsdf/", ["node_modules", "vendor"]) is True
+    assert is_skippable_directory("jlsdfjvendorsdlkfjlsd", ["vendor"]) is True
+    assert is_skippable_directory("vendor", []) is False
+    assert is_skippable_directory("vendor", ["node_modules"]) is False

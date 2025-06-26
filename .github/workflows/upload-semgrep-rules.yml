@@ -49,7 +49,7 @@ jobs:
         replace: "/"
         replaceFor: "_._"
     - name: Replace slashes in rules yamls by valid chars
-      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v1
+      uses: AikidoSec/gh-action-yaml-find-and-replace@releases/v2
       with:
         directory: 'rules_new'
         attribute: "id"

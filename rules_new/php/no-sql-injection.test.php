@@ -23,7 +23,7 @@ class Test
         $document = $collection->find(['_id' => '94301']);
 
         // ruleid: AIK_php_no-sql-injection
-        $document = $collection->find(['_id' => $source);
+        $document = $collection->find(['_id' => $source]);
 
         return $document;
     }
@@ -74,7 +74,7 @@ class Test
         $document = $collection->insertMany(['_id' => '94301']);
 
         // ruleid: AIK_php_no-sql-injection
-        $document = $collection->insertMany(['_id' => $source);
+        $document = $collection->insertMany(['_id' => $source]);
 
         return $document;
     }
@@ -144,3 +144,4 @@ class Test
 
         return $document;
     }
+}

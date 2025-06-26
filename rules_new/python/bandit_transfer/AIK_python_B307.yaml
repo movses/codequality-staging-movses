@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_python_B307
+    mode: search
+    languages:
+      -  python
+    severity: ERROR
+    message: Detected use of eval. This may allow remote code execution if the source comes from untrusted user input.
+    patterns:
+        - focus-metavariable: $INPUT
+        - pattern: eval($INPUT, ...)
+        - pattern-not: eval("...", ...)
+        - pattern-not-regex: .*#\s?nosec\s* |
+        - pattern-not-regex: .*#\s?nosec\s*
+        - pattern-not-regex: .*#\s?noqa\s* |
+        - pattern-not-regex: .*#\s?noqa\s*

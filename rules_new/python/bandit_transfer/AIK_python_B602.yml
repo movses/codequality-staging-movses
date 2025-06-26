@@ -1,0 +1,20 @@
+rules:
+  - id: AIK_python_B602
+    message: "Using subprocess.Popen with expressions based on user input can execute arbitrary code. This is especially true when shell=true, because it adds the extra danger of shell injection attacks."
+    severity: ERROR
+    languages:
+      - python
+    mode: search
+    patterns:
+      - pattern-inside: | 
+                    import subprocess
+                    ...
+      - focus-metavariable: $PARAM
+      - pattern: subprocess.$METHOD($PARAM, ..., shell=$ANY, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(Popen|call|run|check_call|check_output)$
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |
+      - pattern-not: subprocess.$METHOD("...", ...)
+      - pattern-not: subprocess.$METHOD($PARAM, ..., shell=False, ...)

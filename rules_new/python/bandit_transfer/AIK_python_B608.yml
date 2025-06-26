@@ -1,0 +1,167 @@
+rules:
+  - id: AIK_python_B608
+    message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability.
+    mode: taint
+    options:
+      symbolic_propagation: true
+    languages:
+      - python
+    severity: ERROR
+    pattern-sinks:
+      - pattern-either:
+          - patterns:
+              - pattern: sqlalchemy.sql.text($EXPR)
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL".format(..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL".format(..., $NAME=$EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STR = "$SQL"
+                  ...
+                  $STR.format(..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STR = "$SQL"
+                  ...
+                  $STR.format(..., $NAME=$EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL".replace(..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STR = "$SQL"
+                  ...
+                  $STR.replace(..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" % $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STRING = "$SQL"
+                  ...
+                  $STRING % $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" % (..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" + $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" + ... + $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STRING = "$SQL"
+                  ...
+                  $STRING += $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  f"$SQL{$EXPR}..."
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $STRING ='$SQL'
+                  ...
+                  $STRING + f'...{$EXPR}...'
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  $METHOD('$SQL'
+                  '...'
+                  f'...{$EXPR}...'
+                  '...')
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - focus-metavariable: $EXPR
+    pattern-sources:
+      - patterns:
+          - pattern: $SOURCE
+          - pattern-inside: |
+              def $FUNC(..., $SOURCE, ...):
+                  ...
+      - patterns:
+          - pattern-either:
+              - pattern: request
+              - pattern: session
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: int(...)
+          - pattern: float(...)
+          - pattern: print(...)
+          - pattern: $SOURCE.__dataclass_fields__
+          - pattern-regex: .*#\s?nosec\s*
+          - pattern-regex: .*#\s?nosec\s* |
+          - pattern-regex: .*#\s?noqa:\s*
+          - pattern-regex: .*#\s?noqa:\s* |
+          - patterns:
+              - pattern-inside: |
+                  $LOGGER.$METHOD(...)
+              - metavariable-regex:
+                  metavariable: $LOGGER
+                  regex: ^.*(?i)(log).*$
+          - patterns:
+              - pattern-inside: |
+                  $LOGGER.$METHOD(...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^.*(?i)(log|print).*$
+

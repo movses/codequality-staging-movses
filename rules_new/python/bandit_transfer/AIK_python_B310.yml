@@ -1,0 +1,129 @@
+rules:
+  - id: AIK_python_B310
+    message: "Using urllib_urlopen to open remote URLs is dangerous if the input URL is not checked. This function allows urls in the form of file: which could result in opening local files instead of remote files. Other custom schemes are possible as well."
+    severity: ERROR
+    languages:
+      - python
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern: |
+                def $FUNC(..., $PARAM, ...):
+                    ...
+    pattern-sinks:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib.request.$METHOD($PARAM, ...)
+                  - pattern: urllib.$METHOD($PARAM, ...)
+                  - pattern: six.moves.urllib.request.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(urlopen|urlretrieve|URLopener|FancyURLopener)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib2.$METHOD($PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(urlopen|Request)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib2.$METHOD(url=$PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(urlopen|Request)$
+              - pattern-not-regex: .*#\s?nosec\s*
+              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+                - pattern-inside: |
+                        import requests
+                        ...
+                - pattern-either:
+                      - pattern: requests.$FUNC($PARAM, ...)
+                      - pattern: requests.$FUNC(..., url=$PARAM, ...)
+                - metavariable-regex:
+                      metavariable: $FUNC
+                      regex: ^(head|get|post|put|patch|delete)$
+                - focus-metavariable: $PARAM
+          - patterns:
+                - pattern-inside: |
+                        import requests
+                        ...
+                - pattern-either:
+                      - pattern: requests.request($METHOD, $PARAM, ...)
+                      - pattern: requests.request(..., url=$PARAM, ...)
+                - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - patterns:
+            - pattern: |
+                  "$HOST" + $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$HOST" + $URL + ...
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  f"$HOST{$URL}..."
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                    f"{$HOST}$ANY{$URL}..."
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                    metavariable: $ANY
+                    regex: ^(\/.+\/)$
+      - patterns:
+            - pattern: |
+                  $STR.join("$HOST", ..., $URL, ...)
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  $STR % ("$HOST", ..., $URL, ...)
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$STR" % $URL
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $STR
+                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$STR" % (..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $STR
+                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  $STR.format("$HOST", ..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$HOST".format(..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$|{.*}.*$).+(/|=))|(^/[^/]*.*)$
