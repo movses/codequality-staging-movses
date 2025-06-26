@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_swift-fraudulent-site-warning
+    message: Security Misconfiguration detected
+    severity: WARNING
+    languages:
+      - swift
+    patterns:
+      - pattern: |
+          $PREF.isFraudulentWebsiteWarningEnabled  = false
+    paths:
+      include:
+        - "*.swift"

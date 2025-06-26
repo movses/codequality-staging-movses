@@ -25,15 +25,14 @@ from config import (
 )
 from sarif import (
     enlarge_snippets,
-    fill_snippets,
     clean_rules,
     clean_up_rule_id,
     assert_valid_file_names,
     trim_snippets,
     BadFileError,
-    EMPTY_SARIF,
     sanitize_virtual_compile_file_paths
 )
+from downloadViaGit import with_retry_on_error
 
 from progress import ProgressTracker
 
@@ -92,7 +91,12 @@ def post_to_core(data, name, args):
         "X-SCAN-ID": args.get("scan_id"),
     }
 
-    params = args | {"source_path": name}
+    params = {
+        "source_path": name,
+        "scan_id": args.get("scan_id"),
+        "repo_id": args.get("repo_id"),
+    }
+
     url = CALLBACK_URL + "?" + urlencode(params)
 
     if name == "aikido-data":
@@ -102,7 +106,7 @@ def post_to_core(data, name, args):
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
-        response = urlopen(request).read()
+        response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
         LOG.info("Core response %s", response)
 
         # only trigger processing when we did not just report aikido-data
@@ -137,17 +141,6 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def run_brakeman(args, working_dir, valid_files):
-    raw_results = run(["brakeman", "-f", "sarif", "--force-scan"], cwd=working_dir)
-    print()
-    sarif = prepare_results(
-        raw_results,
-        valid_files,
-        filters=[lambda sarif: fill_snippets(working_dir, sarif)],
-    )
-    post_to_core(sarif, "brakeman", args)
-
-
 def run_semgrep(args, working_dir, valid_files):
     raw_results = run(
         [
@@ -167,9 +160,8 @@ def run_semgrep_custom(args, working_dir, valid_files):
     # run semgrep custom rules
     raw_results = run(
         [
-            sys.executable,
-            "-m",
-            "semgrep",
+            "opengrep",
+            "--dataflow-traces",
             "--sarif",
             "--config",
             "/var/lib/rules/",
@@ -188,6 +180,7 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
     raw_results = run(
         [
             "semgrep",
+            "--dataflow-traces",
             "--sarif",
             "--config",
             "/var/lib/rules_new/",
@@ -277,7 +270,7 @@ def run_checkov(args, working_dir, valid_files):
 
     sarif = prepare_results(raw_results, valid_files, filters=[
         trim_snippets,
-        sanitize_virtual_compile_file_paths
+        sanitize_virtual_compile_file_paths(working_dir)
     ])
     post_to_core(sarif, "checkov", args)
 
@@ -290,16 +283,6 @@ def run_njsscan(args, working_dir, valid_files):
     )
     sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
     post_to_core(sarif, "njsscan", args)
-
-
-def run_gosec(args, working_dir, valid_files):
-    raw_results = run(["/home/go/bin/gosec", "-fmt=sarif", "-exclude=G114,G404,G104,G301,G103,G601,G307,G602,G401,G306", "./..."], cwd=working_dir)
-    if not raw_results.strip():
-        # empty results
-        sarif = EMPTY_SARIF
-    else:
-        sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "gosec", args)
 
 
 def run_aikido_sast(args, working_dir, valid_files):
@@ -390,11 +373,9 @@ def start_scanns(event):
 
             LOG.info("running default scanners")
 
-            run_brakeman(event, working_dir, valid_files)
             run_checkov(event, working_dir, valid_files)
             run_semgrep_custom(event, working_dir, valid_files)
             # run_njsscan(event, working_dir, valid_files) - deprecrated
-            run_gosec(event, working_dir, valid_files)
             # run_semgrep(event, working_dir, valid_files)
 
         if "aikido" in scanners:
