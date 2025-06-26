@@ -1,0 +1,22 @@
+rules:
+  - id: AIK_js_insecure_transport_websockets
+    options:
+      generic_comment_style: cpp
+    patterns:
+      - pattern-regex: \bws:\/\/
+      # Apparently generic_comment_style cpp doesn't work on regex patterns
+      - pattern-not-regex: //.*ws:\/\/
+      # Apparently generic_comment_style cpp doesn't work on regex patterns
+      - pattern-not-regex: \*.*ws:\/\/
+      - pattern-not-regex: \bws:\/\/localhost.*
+      - pattern-not-regex: \bws:\/\/127.0.0.1.*
+    paths:
+      include:
+        - "*.js"
+        - "*.html"
+        - "*.jsx"
+        - "*.ts"
+        - "*.tsx"
+    message: Insecure WebSocket connection detected
+    languages: [generic]
+    severity: WARNING

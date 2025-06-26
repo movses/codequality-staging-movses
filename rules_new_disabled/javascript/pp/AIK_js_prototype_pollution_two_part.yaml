@@ -1,0 +1,70 @@
+rules:
+  - id: AIK_js_prototype_pollution_two_part
+    message: Prototype pollutions. Same as AIK_js_prototype_pollution_simple
+        But assigment consist of two parts.
+    severity: ERROR
+    languages:
+      - javascript
+      - typescript
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              function ... (..., $PARAM, ...) {
+                ...
+              }
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - pattern: |
+          if (<...'__proto__' ...>) {
+            ...
+          }
+      # key = `${request.day}-${request.week}`
+      - pattern: |
+          `...`
+      # key = request.keys.findIndex(...)
+      - pattern: |
+          (...).findIndex(...)
+    pattern-sinks:
+      - patterns:
+          # Same as simple case, but with two assigments
+          - pattern-either:
+            - pattern-inside: |
+                $ITEM = $OBJ[$KEY];
+                ...
+            # Next pattern covers assigment inside loops
+            - pattern-inside: |
+                {
+                  ...
+                  $ITEM = $OBJ[$KEY];
+                  ...
+                }
+          - pattern: |
+              $ITEM[$SUBKEY] = $VALUE
+          - focus-metavariable: [$VALUE, $KEY]
+          # Exclude math
+          - pattern-not: $X += $Y
+          - pattern-not: $X /= $Y
+          - pattern-not: $X *= $Y
+          - pattern-not: |
+              $X = (...) / (...)
+          - pattern-not: |
+              $X = (...) ? (...) : (...)
+          # Exclude empty assigments
+          - pattern-not: $X = []
+          - pattern-not: $X = {}
+          - metavariable-regex:
+              metavariable: $KEY
+              # first char - not digit or quote, last letter not A-Z
+              # no / * or - operators
+              regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
+          - metavariable-regex:
+              metavariable: $SUBKEY
+              # first char - not digit or quote, last letter not A-Z
+              # no / * or - operators
+              regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z
+          - metavariable-regex:
+              metavariable: $VALUE
+              # first char - not digit or quote, last letter not A-Z
+              # no / * or - operators
+              regex: \A([^\d"''A-Z][^/*-]*[^A-Z])\Z

@@ -1,0 +1,65 @@
+rules:
+  - id: AIK_go_G303
+    message: "Predictable temp file creation could lead to data exposure"
+    severity: ERROR
+    languages:
+      - go
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile("$FILE",...)
+                  - pattern: io.WriteFile("$FILE"+...,...)
+                  - pattern: ioutil.WriteFile("$FILE",...)
+                  - pattern: ioutil.WriteFile("$FILE"+...,...)
+                  - pattern: os.WriteFile("$FILE",...)
+                  - pattern: os.WriteFile("$FILE"+...,...)
+                  - pattern: os.Create("$FILE",...)
+                  - pattern: os.Create("$FILE"+..., ...)
+              - metavariable-regex:
+                  metavariable: $FILE
+                  regex: ^(/(usr|var))?/tmp(/.*)?$
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile(os.TempDir() + ...,...)
+                  - pattern: ioutil.WriteFile(os.TempDir() + ...,...)
+                  - pattern: os.WriteFile(os.TempDir() + ...,...)
+                  - pattern: os.Create(os.TempDir() + ...,...)
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile(os.TempDir(),...)
+                  - pattern: ioutil.WriteFile(os.TempDir(),...)
+                  - pattern: os.WriteFile(os.TempDir(),...)
+                  - pattern: os.Create(os.TempDir(),...)
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile(path.Join("$FILE", ...),...)
+                  - pattern: ioutil.WriteFile(path.Join("$FILE", ...),...)
+                  - pattern: os.WriteFile(path.Join("$FILE", ...),...)
+                  - pattern: os.Create(path.Join("$FILE", ...),...)
+              - metavariable-regex:
+                  metavariable: $FILE
+                  regex: ^(/(usr|var))?/tmp(/.*)?$
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile(filepath.Join("$FILE", ...),...)
+                  - pattern: ioutil.WriteFile(filepath.Join("$FILE", ...),...)
+                  - pattern: os.WriteFile(filepath.Join("$FILE", ...),...)
+                  - pattern: os.Create(filepath.Join("$FILE", ...),...)
+              - metavariable-regex:
+                  metavariable: $FILE
+                  regex: ^(/(usr|var))?/tmp(/.*)?$
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile(path.Join(os.TempDir(), ...),...)
+                  - pattern: ioutil.WriteFile(path.Join(os.TempDir(), ...),...)
+                  - pattern: os.WriteFile(path.Join(os.TempDir(), ...),...)
+                  - pattern: os.Create(path.Join(os.TempDir(), ...),...)
+          - patterns:
+              - pattern-either:
+                  - pattern: io.WriteFile(filepath.Join(os.TempDir(), ...),...)
+                  - pattern: ioutil.WriteFile(filepath.Join(os.TempDir(), ...),...)
+                  - pattern: os.WriteFile(filepath.Join(os.TempDir(), ...),...)
+                  - pattern: os.Create(filepath.Join(os.TempDir(), ...),...)
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |

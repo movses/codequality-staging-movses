@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_python_B101
+    message: "When running Python in production in optimized mode, assert calls are not executed. This mode is enabled by setting the PYTHONOPTIMIZE command line flag. Optimized mode is usually ON in production. Any safety check done using assert will not be executed."
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+      - pattern: assert ...
+      - pattern-not-regex: .*#\s?nosec\s* |
+      - pattern-not-regex: .*#\s?nosec\s*

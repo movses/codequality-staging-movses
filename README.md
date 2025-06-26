@@ -21,6 +21,14 @@
 
 ## Local run
 
+### Run both functions
+
+    docker compose up
+
+on linux, run as follows:
+
+    docker compose -f docker-compose.yml -f docker-compose.linux.yml up
+
 ### Lambda like run
 
     docker run --env-file .env.sample -p 9000:8080 $(docker build -q .)
