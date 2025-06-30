@@ -1,0 +1,67 @@
+rules:
+  - id: AIK_Rust-unsafe-bounds
+    message: Rust unsafe code that may lead to out-of-bounds read/write and overflows
+    severity: WARNING
+    languages: [rust]
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+      - patterns:
+          - pattern-inside: unsafe { ... }
+          - pattern-either:
+            - pattern: return *$X
+            - pattern: |
+                *$PTR = None
+            - pattern: |
+                (*$PTR).clone()
+            - pattern: $X += $Y
+            - pattern: $X + $Y.$METHOD()
+            - pattern: $X -= $Y
+            - pattern: $X * $Y
+            - pattern: $X.push_str(...)
+            - pattern: $X. ... .unwrap()
+            - pattern: $X. ... .unwrap_or_else(...)
+            - pattern: $NUMBER::MAX
+            - pattern: $NUMBER::MIN
+            - pattern: std::mem::size_of::<$X>()
+            - pattern: std::mem::size_of_val::<$X>()
+            - pattern: mem::forget()
+            - pattern: mem::replace(...)
+            - pattern: core::mem::transmute(...)
+            - pattern: core::mem::drop(...)
+            - pattern: ptr::null()
+            - pattern: std::ptr::null::<()>()
+            - patterns:
+              - metavariable-regex:
+                    metavariable: $PARAM
+                    regex: .*(mut|unchecked|borrow|from|to|ptr).*
+              - pattern-not: self. ... .0. ...
+              - pattern: self. ... .$PARAM(...)

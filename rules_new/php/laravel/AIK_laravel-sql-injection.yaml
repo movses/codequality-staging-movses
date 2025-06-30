@@ -43,6 +43,12 @@ rules:
       - pattern: |
           function $FUNC(..., Illuminate\Http\Request $REQUEST, ...) {...}
       - focus-metavariable: $REQUEST
+    - pattern-either:
+        - pattern: $_GET
+        - pattern: $_POST
+        - pattern: $_COOKIE
+        - pattern: $_REQUEST
+        - pattern: $argv
   pattern-sinks:
   # based on
   # https://github.com/semgrep/semgrep-rules/blob/develop/php/laravel/security/laravel-sql-injection.yaml

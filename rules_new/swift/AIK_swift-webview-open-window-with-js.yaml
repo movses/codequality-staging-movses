@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_swift-webview-open-window-with-js
+    message: Security Misconfiguration detected
+    severity: WARNING
+    languages:
+      - swift
+    patterns:
+      - pattern-either:
+        - pattern: $X.JavaScriptCanOpenWindowsAutomatically = true
+    paths:
+      include:
+        - "*.swift"

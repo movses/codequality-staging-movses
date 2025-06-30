@@ -1,0 +1,91 @@
+rules:
+- id: AIK_go_G204
+  message: The web server executes commands on potential user input, which leads to a command injection.
+  mode: taint
+  languages:
+    - go
+  severity: ERROR
+  pattern-sinks:
+    - patterns:
+      - pattern: |
+                ...
+                import $EXEC "os/exec"
+                ... 
+      - pattern: $SOURCE
+      - pattern: $EXEC.LookPath($SOURCE)
+    - patterns:
+        - pattern: |
+            ...
+            import "syscall"
+            ...
+        - pattern: $SOURCE
+        - pattern-either:
+            - pattern: syscall.ForkExec($SOURCE, ...)
+            - pattern: syscall.StartProcess($SOURCE, ...)
+    - patterns:
+        - pattern: |
+            ...
+            import $SYSCALL "syscall"
+            ...
+        - pattern: $SOURCE
+        - pattern-either:
+            - pattern: $SYSCALL.ForkExec($SOURCE, ...)
+            - pattern: $SYSCALL.StartProcess($SOURCE, ...)
+    - patterns:
+      - pattern: |
+                ...
+                import "os/exec"
+                ... 
+      - pattern: $SOURCE
+      - pattern: exec.LookPath($SOURCE)
+    - patterns:
+      - pattern: $SOURCE
+      - pattern: |
+                ...
+                import $EXEC "os/exec"
+                ... 
+      - pattern-either:
+        - pattern: $EXEC.Command($SOURCE, ...)
+        - pattern: $EXEC.CommandContext($SOURCE, ...)
+        - pattern: $EXEC.Command($SHELL, ..., $SOURCE, ...)
+        - pattern: $EXEC.CommandContext(..., $SHELL, ..., $SOURCE, ...)
+        - pattern: "$EXEC.Cmd{ ..., Path: $SHELL, ... , Args: $SOURCE }"
+        - pattern-inside: | 
+                    ...
+                    $CMD = $EXEC.Command($SHELL)
+                    ...
+                    $CMDWRITER, $ERR := $CMD.StdinPipe() 
+                    ...
+                    $CMDWRITER.Write($SOURCE)
+                    ...
+    - patterns:
+      - pattern: $SOURCE
+      - pattern: |
+                ...
+                import "os/exec"
+                ...
+      - pattern-either:
+        - pattern: exec.Command($SHELL, ..., $SOURCE, ...)
+        - pattern: exec.CommandContext(..., $SHELL, ..., $SOURCE, ...)
+        - pattern: $EXEC.Command($SOURCE, ...)
+        - pattern: $EXEC.CommandContext($SOURCE, ...)
+        - pattern: "exec.Cmd{ ..., Path: $SHELL, ... , Args: $SOURCE }"
+        - pattern-inside: | 
+                    ...
+                    $CMD = exec.Command($SHELL)
+                    ...
+                    $CMDWRITER, $ERR := $CMD.StdinPipe() 
+                    ...
+                    $CMDWRITER.Write($SOURCE)
+                    ...
+  pattern-sources:
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+    - pattern-either:
+        - pattern: $SOURCE = os.Args[...]
+        - pattern: $SOURCE := os.Args[...]
+        - pattern: os.Args[...]
+        - pattern: $SOURCE = os.Getenv(...)
+        - pattern: $SOURCE := os.Getenv(...)
+        - pattern: os.Getenv(...)

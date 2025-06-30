@@ -1,0 +1,61 @@
+rules:
+  - id: AIK_Rust-insecure-file-permissions
+    message: Insecure file permissions detected
+    languages:
+      - rust
+    severity: WARNING
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-either: 
+        - patterns:
+          - pattern-inside: |
+              let mut $BUILDER = DirBuilder::new();
+              ...
+          - metavariable-regex:
+              metavariable: $CHMOD
+              regex: (0o)(777|776|766|767|756|757)
+          - pattern: $BUILDER.mode($CHMOD);
+        - patterns:
+          - pattern-either:
+            - pattern-inside: |
+                let $FILE = std::fs::File::$HANDLE(...).unwrap();
+                ...
+            - pattern-inside: |
+                let $FILE = std::fs::File::$HANDLE(...);
+                ...
+          - pattern-either:
+            - pattern: $PERMS.set_readonly(false)
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $CHMOD
+                  regex: (0o)(777|776|766|767|756|757)
+              - pattern: $PERMS.set_mode($CHMOD)
