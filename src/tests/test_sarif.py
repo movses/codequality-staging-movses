@@ -1,6 +1,8 @@
 import os
 import pytest
 
+from unittest.mock import patch
+
 from sarif import (
     extract_snippet,
     extract_lines,
@@ -11,6 +13,9 @@ from sarif import (
     assert_valid_file_names,
     BadFileError,
     enlarge_snippets,
+    find_file,
+    find_basedir,
+    strip_first_dir_after_basedir,
     sanitize_virtual_compile_file_paths,
 )
 
@@ -71,7 +76,7 @@ def test_clean_up_rule_id_njsscan():
                     "results": [
                         {
                             "message": {"text": "Found something."},
-                            "ruleId": "rules.js.njsscan.grpc_insecure_connection",
+                            "ruleId": "var.lib.rules.javascript.grpc_insecure_connection",
                         },
                     ],
                 }
@@ -353,7 +358,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/tmp/tmpr47uo2jc/0/coredns/templates/service.yaml"  # noqa: E501
+                                    "uri": "tmpr47uo2jc/helm/chart/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -367,7 +372,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/tmp/tmpub867yhy/0/coredns/templates/service.yaml"  # noqa: E501
+                                    "uri": "tmpr47uo2jc/helm/chart/mychart/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -381,7 +386,21 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/0/coredns/templates/service.yaml"  # noqa: E501
+                                    "uri": "helm/chart/templates/service.yaml"  # noqa: E501
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpr47uo2jc/another/kind/service.json"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -410,7 +429,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpr47uo2jc/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"  # noqa: E501
+                                    "uri": "helm/chart/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -424,7 +443,7 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/aik-v-compile/0/coredns/templates/service.yaml"  # noqa: E501
+                                    "uri": "helm/chart/templates/service.yaml"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -438,7 +457,21 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
                         {
                             "physicalLocation": {
                                 "artifactLocation": {
-                                    "uri": "tmpub867yhy/k8s/dns/charts/coredns-v1/29/0/coredns/templates/service.yaml"  # noqa: E501
+                                    "uri": "helm/chart/templates/service.yaml"  # noqa: E501
+                                },
+                                "region": {"startLine": 8},
+                            }
+                        }
+                    ],
+                    "message": {"text": "Found something."},
+                    "ruleId": "var.lib.rules.AIK_node_error_send",
+                },
+                {
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tmpr47uo2jc/another/kind/service.json"  # noqa: E501
                                 },
                                 "region": {"startLine": 8},
                             }
@@ -459,6 +492,65 @@ SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT = {
 }
 
 
+def mock_exists(*existing_paths):
+    def mock(path):
+        return path in existing_paths
+    return mock
+
+
 def test_sanitize_virtual_compile_file_paths():
-    output = sanitize_virtual_compile_file_paths(SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE)
-    assert (output) == SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT
+    with patch("os.path.exists", side_effect=mock_exists('/tmp/repo-checkout/helm/chart', '/tmp/repo-checkout/helm/chart/templates/service.yaml')):
+        sanitize = sanitize_virtual_compile_file_paths('/tmp/repo-checkout')
+        output = sanitize(SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE)
+        assert (output) == SARIF_VIRTUAL_COMPILE_FILEPATHS_SAMPLE_OUTPUT
+
+
+def test_find_file():
+    with patch("os.path.exists", side_effect=mock_exists('/tmp/repo-checkout/helm/chart/templates/deployment.yaml')):
+        assert find_file('/tmp/repo-checkout', 'helm/chart/templates/deployment.yaml') == 'helm/chart/templates/deployment.yaml'
+
+    with patch("os.path.exists", side_effect=mock_exists('/tmp/repo-checkout/helm/chart', '/tmp/repo-checkout/helm/chart/templates/deployment.yaml')):
+        assert find_file('/tmp/repo-checkout', 'helm/chart/mychart/templates/deployment.yaml') == 'helm/chart/templates/deployment.yaml'
+
+
+def test_find_basedir():
+    with patch("os.path.exists", side_effect=mock_exists('/tmp/helm/chart')):
+        assert find_basedir('/tmp', 'helm/chart/mychart/templates/deployment.yaml') == 'helm/chart'
+
+    with patch("os.path.exists", side_effect=mock_exists('/tmp/helm/infra/chart')):
+        assert find_basedir('/tmp', 'helm/infra/chart/mychart/subdir/templates/deployment.yaml') == 'helm/infra/chart'
+
+    with patch("os.path.exists", side_effect=mock_exists('/tmp')):
+        assert find_basedir('/tmp', 'mychart/deployment.yaml') == ''
+
+    with patch("os.path.exists", side_effect=mock_exists('/tmp/')):
+        assert find_basedir('/tmp', 'deployment.yaml') == ''
+
+
+def test_strip_first_dir_after_basedir():
+    stripped = strip_first_dir_after_basedir('helm/chart/mychart/templates/deployment.yaml', 'helm/chart')
+    assert stripped == 'templates/deployment.yaml'
+
+    stripped = strip_first_dir_after_basedir('helm/chart/mychart/deployment.yaml', 'helm/chart')
+    assert stripped == 'deployment.yaml'
+
+    stripped = strip_first_dir_after_basedir('mychart/templates/deployment.yaml', '')
+    assert stripped == 'templates/deployment.yaml'
+
+
+def test_find_file_with_duplicate_dir_name():
+    # Test sanitization when a directory name is repeated in the filepath.
+    with patch('os.path.exists', mock_exists('deployment', 'deployment/templates/deployment.yaml')):
+        assert find_file('', 'deployment/my-chart/templates/deployment.yaml') == 'deployment/templates/deployment.yaml'
+
+
+def test_find_file_no_basedir_sanitizes_correctly():
+    # Test sanitization works correctly when no base directory is found.
+    with patch('os.path.exists', mock_exists('templates/deployment.yaml')):
+        assert find_file('', 'mychart/templates/deployment.yaml') == 'templates/deployment.yaml'
+
+
+def test_find_file_no_basedir_returns_original_on_fallback():
+    # Test that the original path is returned when sanitization fails to find a file.
+    with patch('os.path.exists', mock_exists()):  # Nothing exists
+        assert find_file('', 'mychart/templates/deployment.yaml') == 'mychart/templates/deployment.yaml'

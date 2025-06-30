@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_tf_k8s_cve_2025_1974_check
+    languages: [terraform]
+    message: "This version of ingress-nginx is vulnerable: version 4.12.0 or any version below 4.11.5."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          resource $ANY $ANY2 {
+            repository       = "https://kubernetes.github.io/ingress-nginx"
+            ...
+            version = "$VERSION"
+            ...
+          }
+      - focus-metavariable: $VERSION
+      - metavariable-regex:
+          regex: "^(?:4\\.(?:[0-9]|10)(?:\\.[0-9]+)?|4\\.11(?:\\.(?:[0-4]))?|4\\.12(?:\\.0)?)$"
+          metavariable: $VERSION

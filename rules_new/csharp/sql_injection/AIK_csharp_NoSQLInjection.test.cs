@@ -147,6 +147,30 @@ public class ApiConroller : ControllerBase
         return soSmth(books);
     }
 
+    private string somethingElse(string val)
+    {
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        // ok: AIK_csharp_NoSQLInjection
+        var books = booksCol.Find("{Price: {$gt: " + Convert.ToBase64String(val) + "}}").ToList();
+        return soSmth(books);
+    }
+
+    private string somethingElse(string val)
+    {
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        // ok: AIK_csharp_NoSQLInjection
+        var books = booksCol.Find("{Price: {$gt: " + Convert.ToBase64CharString(val) + "}}").ToList();
+        return soSmth(books);
+    }
+
+    private string somethingElse(string val)
+    {
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        // ok: AIK_csharp_NoSQLInjection
+        var books = booksCol.Find("{Price: {$gt: " + Convert.ToBase64CharArray(val) + "}}").ToList();
+        return soSmth(books);
+    }
+
     private Task<bool> okTest9(AppContext ctx)
     {
         var name = ctx.HttpContext.Request.Query["name"].ToString();

@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_swift-forbidden-api
+    message: Forbidden API usage detected
+    severity: WARNING
+    metadata:
+      category: security
+      subcategory:
+        - vuln
+    languages:
+      - swift
+    patterns:
+      - pattern-either:
+        - pattern: ptrace(...)
+        - pattern: dlsym(..., "ptrace", ...)
+    paths:
+      include:
+        - "*.swift"
