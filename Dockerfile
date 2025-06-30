@@ -23,6 +23,7 @@ RUN dnf install -y nodejs
 # Opengrep
 COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN chmod +x /usr/local/bin/opengrep
+RUN opengrep --version
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make
