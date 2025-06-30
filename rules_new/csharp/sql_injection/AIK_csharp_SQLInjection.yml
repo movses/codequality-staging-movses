@@ -20,56 +20,109 @@ rules:
     pattern-sources:
       - patterns:
           - pattern: $PARAM
-          - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-          - pattern-not-inside: $TYPE $METHOD(SqlConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(MySqlConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(OleDbConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(OdbcConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(NpgsqlConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(SqliteConnection $PARAM) { ... }
-          - pattern-not-inside: $TYPE $METHOD(OracleConnection $PARAM) { ... }
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: |
+                  $TYPE $PARAM = $INPUT.ReadLine();
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = HttpContext.Request.$QUERY[...];
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = $INPUT.Text;
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = Clipboard.GetText();
+                  ...
+              - pattern-inside: |
+                  $TYPE $PARAM = Environment.GetCommandLineArgs();
+                  ...
+              - patterns:
+                    - pattern-inside: "class $CLASS : Controller {...}"
+                    - pattern: Request
     pattern-sinks:
       - pattern-either:
           - patterns:
-              - pattern: $ARG
-              - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: \b(?:SqlQuery|ExecuteSqlCommand(?:Async)?|ExecuteSqlRaw(?:Async)?|FromSql(?:Raw)?|GetSqlStringCommand|Execute(?:DataSet|Reader|NonQuery|Scalar)|CreateSQLQuery|Query)\b
-              - pattern: $DB.$FUNC($ARG)
-          - patterns:
-              - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: \bExecute(?:Query|Command)\b
-              - pattern-inside: |
-                  using System.Data.Linq;
+              - pattern: |
+                  StringBuilder $BUILDER = new StringBuilder();
                   ...
-              - pattern: (DataContext $CTX).$FUNC($ARG, ...)
-          - patterns:
+                  $BUILDER.Append("$SQL");
+                  ...
+                  $BUILDER.Append($EXPR);
               - metavariable-regex:
-                  metavariable: $IMPL
-                  regex: \b(?:SqlCommand|OracleCommand|NpgsqlCommand|MySqlCommand|EntityCommand|OdbcCommand|OleDbCommand|SqliteCommand)\b
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" + $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  "$SQL" + ... + $EXPR
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string $STRING = "$SQL";
+                  ...
+                  $STRING += $EXPR;
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string.Concat("$SQL", ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string $STRING = "$SQL";
+                  ...
+                  string.Concat($STRING, ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string.Format("$SQL", ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
+              - pattern: |
+                  string $STRING = "$SQL";
+                  ...
+                  string.Format($STRING, ..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
+          - patterns:
               - pattern-either:
-                  - pattern: new $IMPL($ARG, ...);
-                  - pattern: ($IMPL $CMD).CommandText = <...$ARG...>
-          - patterns:
+                  - pattern: $"$SQL{$EXPR}..."
+                  - pattern: $"$SQL{...}...{$EXPR}..."
               - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: \bExecute(?:DataRow(?:Async)?|Dataset(?:Async)?|NonQuery(?:Async)?|Reader(?:Async)?|Scalar(?:Async)?)\b|\bUpdateDataSet(?:Async)?\b
-              - pattern-inside: |
-                  using MySql.Data.MySqlClient;
-                  ...
-              - pattern: MySqlHelper.$FUNC(..., $ARG, ...)
-          - patterns:
-              - pattern-inside: |
-                  using Cassandra;
-                  ...
-              - pattern: (Session $SESS).Execute($ARG, ...)
+                  metavariable: $SQL
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+              - focus-metavariable: $EXPR
     pattern-sanitizers:
+      - pattern: TimeSpan.FromTicks(...)
       - patterns:
           - pattern: Convert.$METHOD(...)
           - metavariable-regex:
               metavariable: $METHOD
-              regex: \bTo(?:Base64(?:CharArray|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+              regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
       - patterns:
           - pattern-either:
               - pattern: $INT.Parse(...)
@@ -81,12 +134,21 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: (int $NUM)
+              - pattern: (int? $NUM)
               - pattern: (long $NUM)
+              - pattern: (long? $NUM)
               - pattern: (float $NUM)
+              - pattern: (float? $NUM)
               - pattern: (double $NUM)
+              - pattern: (double? $NUM)
               - pattern: (bool $NUM)
+              - pattern: (bool? $NUM)
               - pattern: (Guid $NUM)
+              - pattern: (Guid? $NUM)
               - pattern: (DateTime $NUM)
+              - pattern: (DateTime? $NUM)
+              - pattern: (DateTimeOffset $NUM)
+              - pattern: (DateTimeOffset? $NUM)
               - pattern: var $X = (int) ...;
               - pattern: var $X = (long) ...;
               - pattern: var $X = (float) ...;
@@ -94,6 +156,7 @@ rules:
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
               - pattern: var $X = (DateTime) ...;
+              - pattern: var $X = (DateTimeOffset) ...;
       - patterns:
           - pattern-either:
               - pattern: ($LIST<int> $VAR)
@@ -102,19 +165,28 @@ rules:
               - pattern: ($LIST<bool> $VAR)
               - pattern: ($LIST<Guid> $VAR)
               - pattern: ($LIST<DateTime> $VAR)
+              - pattern: ($LIST<DateTimeOffset> $VAR)
       - patterns:
           - pattern-either:
               - pattern: nameof(...)
-              - pattern: new SqlConnection(...)
-              - pattern: new MySqlConnection(...)
-              - pattern: new OleDbConnection(...)
-              - pattern: new OdbcConnection(...)
-              - pattern: new NpgsqlConnection(...)
-              - pattern: new SqliteConnection(...)
-              - pattern: new OracleConnection(...)
               - pattern: new DateTime(...)
       - patterns:
           - pattern-inside: using $DYNAMO; ...
           - metavariable-regex:
               metavariable: $DYNAMO
               regex: \b(.*DynamoDb.*)\b
+      - patterns:
+          - pattern: $LOG.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(log(ger)?).*$
+      - patterns:
+          - pattern: $LOG(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log|print|debug|exception).*$
+      - patterns:
+          - pattern: throw new $EXC(...)
+          - metavariable-regex:
+              metavariable: $EXC
+              regex: ^.*Exception$

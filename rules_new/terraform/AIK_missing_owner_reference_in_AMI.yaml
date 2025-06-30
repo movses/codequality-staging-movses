@@ -1,0 +1,46 @@
+rules:
+  - id: AIK_missing_owner_reference_in_AMI
+    languages:
+      - terraform
+    severity: ERROR
+    message: >
+      If "most_recent" is set to "true" without restricting results by owner or image ID, there is a risk that an unintended image from an untrusted source could be selected. To prevent this, ensure that the query includes an "owners" field or appropriate filters to control the selection criteria.
+    patterns:
+      - pattern: |
+          data "aws_ami" $RESOURCE {
+            ...
+          }
+      - pattern: |
+          data "aws_ami" $RESOURCE {
+            ...
+            most_recent = true
+          }
+      - pattern-not: |
+          data "aws_ami" $RESOURCE {
+            ...
+            owners = $OWNER_LIST
+          }
+      - pattern-not: |
+          data "aws_ami" $RESOURCE {
+            ...
+            filter {
+              name   = "owner-alias"
+              values = $OWNER_VALUES
+            }
+          }
+      - pattern-not: |
+          data "aws_ami" $RESOURCE {
+            ...
+            filter {
+              name   = "owner-id"
+              values = $OWNER_VALUES
+            }
+          }
+      - pattern-not: |
+          data "aws_ami" $RESOURCE {
+            ...
+            filter {
+              name   = "image-id"
+              values = $IMAGE_IDS
+            }
+          }

@@ -1,0 +1,30 @@
+rules:
+  - id: AIK_swift-exposed-when-backgrounding
+    message: Should hide on-screen data when backgrounding
+    severity: ERROR
+    metadata:
+      category: security
+      subcategory:
+        - vuln
+    languages:
+      - swift
+    patterns:
+      - pattern: |
+          func applicationDidEnterBackground(_ $APP: UIApplication) {
+          ...
+          }
+      - pattern-not: |
+          func applicationDidEnterBackground(_ $APP: UIApplication) {
+          ...
+          $WINDOW.addSubview($X)
+          ...
+          }
+      - pattern-not: |
+          func applicationDidEnterBackground(_ $APP: UIApplication) {
+          ...
+          $WINDOW.isHidden = true
+          ...
+          }
+    paths:
+      include:
+        - "*.swift"

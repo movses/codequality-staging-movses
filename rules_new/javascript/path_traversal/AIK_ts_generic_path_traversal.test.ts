@@ -1,0 +1,255 @@
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const app = express();
+
+app.get(
+  "/download-report",
+  asyncHandler(async (req, res) => {
+    const filename = req.query.filename as string;
+
+    if (!filename) {
+      res.status(400).json({ message: "Filename query parameter is required" });
+      return;
+    }
+    // ruleid: AIK_ts_generic_path_traversal
+    const filePath = path.join(__dirname, filename);
+    console.log(`Downloading file from ${filePath}`);
+    // ruleid: AIK_ts_generic_path_traversal
+    fs.access(filename, fs.constants.F_OK, (err) => {
+      if (err) {
+        res.status(404).json({ message: "File not found" });
+        return;
+      }
+
+      res.download(filePath, (err) => {
+        if (err) {
+          console.error("Error downloading file:", err);
+          res.status(500).json({ message: "Error downloading file" });
+        }
+      });
+    });
+  })
+);
+
+// ok: AIK_ts_generic_path_traversal
+const data = fs.readFileSync("./input.txt", { encoding: "utf8", flag: "r" });
+
+app.get("/vuln", (req, res) => {
+  let filePath = req.query.file;
+
+  if (!filename) {
+    res.status(400).send("You need a parameter called file.");
+    return;
+  }
+  if (filePath.includes("../")) {
+    res.send("Hacker caught!");
+    return;
+  }
+  // ruleid: AIK_ts_generic_path_traversal
+  filePath = path.resolve(__dirname, filePath);
+  // ruleid: AIK_ts_generic_path_traversal
+  fs.readFile(filePath, "utf8", (err, data) => {
+    if (err) {
+      res.send("Error reading file.");
+    } else {
+      res.send(data);
+    }
+  });
+});
+app.get("/", (req, res) => {
+  res.send("Hi to 2nd Lab Path Traversal, the /vuln endpoint is what you want");
+});
+app.listen(3000, () => {
+  console.log("Server is running on port 3000");
+});
+
+function getFilenameFromUrl(url) {
+  // ruleid: AIK_ts_generic_path_traversal
+  return path.resolve("/src", url);
+}
+
+function getFilenameFromUrlRegex(url) {
+  // ok: AIK_ts_generic_path_traversal
+  return path.resolve("/src", url.replace("..", ""));
+}
+
+function prepareDestinationDirectory(value) {
+  // ok: AIK_ts_generic_path_traversal
+  const normalized = path.resolve(path.normalize(value).replace("..", ""));
+  if (!fs.existsSync(normalized)) {
+    fs.mkdirSync(normalized);
+    fs.readdirSync("./node_modules/esqlate-server/example_definition").forEach(
+      (filename) => {
+        fs.copyFileSync(
+          // ruleid: AIK_ts_generic_path_traversal
+          path.join("./node_modules/esqlate-server/example_definition", filename),
+          // ok: AIK_ts_generic_path_traversal
+          path.basename(path.join(normalized, filename))
+        );
+      }
+    );
+  }
+
+  if (fs.existsSync(normalized) && fs.statSync(normalized).isDirectory()) {
+    return normalized;
+  }
+
+  throw new Error(
+    "The definition directory (-f) either does not exist or is not a directory"
+  );
+}
+
+app.on("ready", () => {
+  startServer();
+
+  protocol.registerFileProtocol("images", (req, cb) => {
+    const url = req.url.substr(9);
+
+    cb({
+      // ruleid: AIK_ts_generic_path_traversal
+      path: path.normalize(`${__dirname}/client/dist/${url}`),
+    });
+  });
+  protocol.registerFileProtocol("icon", (req, cb) => {
+    const url = req.url.substr(7);
+
+    cb({
+      // ruleid: AIK_ts_generic_path_traversal
+      path: path.normalize(`${__dirname}/client/dist/${url}`),
+    });
+  });
+
+  globalShortcut.register("CmdOrCtrl+R", () => {});
+
+  createWindow();
+});
+
+function write_file(filename, data) {
+  // ruleid: AIK_ts_generic_path_traversal
+  let stream = FS.open("/" + filename, "w+");
+  FS.write(stream, data, 0, data.length, 0);
+  FS.close(stream);
+}
+
+const chokidarDev = () => {
+  // ok: AIK_ts_generic_path_traversal
+  fs.open(".hmr_pid.txt", "w", (err, fd) => {
+    if (!err) {
+      fs.close(fd, (err) => {
+        if (err) {
+          throw console.error(err);
+        }
+      });
+    } else {
+      throw console.error(err);
+    }
+  });
+
+  console.log("HMR is active");
+
+  chokidar
+    .watch(chokidarPaths, { ignored: chokidarPathsIgnore })
+    .on("all", (event, path) => {
+      if (event === "change" && path !== null && path !== undefined) {
+        console.log("File changed: " + path);
+
+        console.log("Rebuilding files...");
+
+        try {
+          exec("npm run build").on("exit", () => {
+            fs.readFile(".hmr_pid.txt", { encoding: "utf-8" }, (err, data) => {
+              if (!err) {
+                process.kill(data);
+              } else {
+                throw console.error(err);
+              }
+            });
+
+            console.log("Restarting Electron process...");
+            exec("npm run electron");
+          });
+        } catch (e) {
+          throw console.error(e);
+        }
+      }
+    });
+};
+
+function handleZipFileUpload(
+  { file }: Request,
+  res: Response,
+  next: NextFunction
+) {
+  if (utils.endsWith(file?.originalname.toLowerCase(), ".zip")) {
+    if (
+      file?.buffer != null &&
+      utils.isChallengeEnabled(challenges.fileWriteChallenge)
+    ) {
+      const buffer = file.buffer;
+      const filename = file.originalname.toLowerCase();
+      // ruleid: AIK_ts_generic_path_traversal
+      const tempFile = path.join(os.tmpdir(), filename);
+      // ruleid: AIK_ts_generic_path_traversal
+      fs.open(tempFile, "w", function (err, fd) {
+        if (err != null) {
+          next(err);
+        }
+        fs.write(fd, buffer, 0, buffer.length, null, function (err) {
+          if (err != null) {
+            next(err);
+          }
+          fs.close(fd, function () {
+            // ruleid: AIK_ts_generic_path_traversal
+            fs.createReadStream(tempFile)
+              .pipe(unzipper.Parse())
+              .on("entry", function (entry: any) {
+                const fileName = entry.path;
+                // ruleid: AIK_ts_generic_path_traversal
+                const absolutePath = path.resolve("uploads/complaints/" + fileName);
+                challengeUtils.solveIf(challenges.fileWriteChallenge, () => {
+                  return absolutePath === path.resolve("ftp/legal.md");
+                });
+                if (absolutePath.includes(path.resolve("."))) {
+                  entry.pipe(
+                    fs
+                      .createWriteStream("uploads/complaints/" + fileName)
+                      .on("error", function (err) {
+                        next(err);
+                      })
+                  );
+                } else {
+                  entry.autodrain();
+                }
+              })
+              .on("error", function (err: unknown) {
+                next(err);
+              });
+          });
+        });
+      });
+    }
+    res.status(204).end();
+  } else {
+    next();
+  }
+}
+
+// Samples from: https://github.com/aikido-internal-tests/autofix-sast/blob/main/js-path-traversal/sample-1/y.js
+
+function function1(userId) {
+  // ruleid: AIK_ts_generic_path_traversal
+  const filePath = path.join(__dirname, userId);
+  return safeRead(filePath);
+}
+
+/**
+ * Reads a file using path.resolve with current directory
+ * @param {string} userId - The user ID to construct the path
+ * @returns {string} The file contents
+ */
+function function2(userId) {
+  // ruleid: AIK_ts_generic_path_traversal
+  const filePath = path.resolve(__dirname, userId);
+  return safeRead(filePath);
+}

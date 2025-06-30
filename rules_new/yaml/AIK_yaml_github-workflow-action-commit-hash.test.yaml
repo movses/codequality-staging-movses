@@ -53,6 +53,11 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: author/checkout@sha256:7617f05bd698cd2f1c3aedc05bc733ccec92cca0738f3e8722c32c5b42c70ae6
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
       - uses: ./actions/checkout  # v3
         with:
           fetch-depth: 0
