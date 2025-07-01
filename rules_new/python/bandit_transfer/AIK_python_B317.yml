@@ -8,10 +8,9 @@ rules:
     pattern-sources:
       - patterns:
           - pattern: $PARAM
-          - pattern-either:
-              - pattern-inside: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
           - pattern-not-regex: .*#\s?nosec\s* |
           - pattern-not-regex: .*#\s?nosec\s*
     pattern-sinks:
