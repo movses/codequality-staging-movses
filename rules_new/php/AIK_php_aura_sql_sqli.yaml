@@ -25,16 +25,23 @@ rules:
               use Aura\SqlQuery\QueryFactory;
               ...
           - pattern-either:
-              - patterns:
-                  - pattern-either:
-                      - pattern: $_GET
-                      - pattern: $_POST
-                      - pattern: $_SERVER
-                      - pattern: $_COOKIE
-                      - pattern: $_REQUEST
-              - patterns:
-                  - focus-metavariable: $INPUT
-                  - pattern-either:
-                      - pattern: private function $FUNC(..., $INPUT, ...) { ... }
-                      - pattern: public function $FUNC(..., $INPUT, ...) { ... }
-                      - pattern: function $FUNC(..., $INPUT, ...) { ... }
+            - patterns:
+              - pattern: function $FUNC(..., $ARG, ...) {...}
+              - focus-metavariable: $ARG
+              - pattern-not: function $FUNC(..., int $ARG, ...) {...}
+              - pattern-not: function $FUNC(..., float $ARG, ...) {...}
+              - pattern-not: function $FUNC(..., double $ARG, ...) {...}
+              - pattern-not: function $FUNC(..., bool $ARG, ...) {...}
+              - pattern-not: function $FUNC(..., DateTime $ARG, ...) {...}
+              - pattern-not: function $FUNC(..., DateTimeInterface $ARG, ...) {...}
+              - pattern-not: function $FUNC(..., DateTimeImmutable $ARG, ...) {...}
+            - pattern: $_POST
+            - pattern: $_COOKIE
+            - pattern: $_REQUEST
+            - pattern: $argv
+            - pattern: $_GET
+            - patterns:
+              - pattern: $_SERVER['$MEMBER']
+              - metavariable-regex:
+                  metavariable: $MEMBER
+                  regex: ^(HTTP_ACCEPT|HTTP_ACCEPT_CHARSET|HTTP_ACCEPT_ENCODING|HTTP_ACCEPT_LANGUAGE|HTTP_CONNECTION|HTTP_HOST|HTTP_REFERER|HTTP_USER_AGENT|PHP_AUTH_DIGEST|PHP_AUTH_USER|PHP_AUTH_PW|PATH_INFO|ORIG_PATH_INFO|QUERY_STRING|REQUEST_METHOD)$
