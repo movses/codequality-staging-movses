@@ -55,7 +55,7 @@ class BaseController < ActionController::Base
 
   def test_calls4(user_input)
     opts = [user_input, "-c"] # local var
-    # ruleid: AIK_ruby_BRAKE0014
+    # TODOruleid: AIK_ruby_BRAKE0014 BUG in opengrep
     system("ls #{opts}")
   end
 
