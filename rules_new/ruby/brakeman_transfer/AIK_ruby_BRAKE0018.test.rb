@@ -149,4 +149,10 @@ class UsersController < ApplicationController
     # ruleid: AIK_ruby_BRAKE0018
     return redirect_to settings_tags_path(query)
   end
+
+  def redirect_to_sso_subdomain
+    sso_subdomain = cookies[:sso_subdomain]
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to [request.protocol, sso_subdomain, ".", request.domain, request.port_string, request.fullpath].join, allow_other_host: true
+  end
 end
