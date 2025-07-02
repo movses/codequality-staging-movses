@@ -18,19 +18,18 @@ rules:
               patterns:
                 - pattern-not-regex: (int|long|float|double|bool|Guid)
     pattern-sinks:
-      - pattern-either:
-          - pattern: Process.Start($VAR)
-          - pattern: (Process $PROC).Start()
-          - pattern: (Process $PROC).StartInfo.FileName = $VAR;
-          - pattern: (Process $PROC).StartInfo.Arguments = $VAR;
-          - patterns:
-              - pattern: |
-                  ProcessStartInfo $PI = new ProcessStartInfo(...);
-                  ...
-                  Process.Start($PI)
-              - pattern-either:
-                  - pattern: $PI.Arguments = $VAR;
-                  - pattern: $PI.FileName = $VAR;
+      - patterns:
+        - focus-metavariable: $VAR
+        - pattern-either:
+            - pattern: Process.Start($VAR)
+            - pattern-inside: |
+                (Process $PROC).StartInfo.FileName = $VAR;
+                ...
+                (Process $PROC).Start()
+            - pattern-inside: |
+                (Process $PROC).StartInfo.Arguments = $VAR;
+                ...
+                (Process $PROC).Start()
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)

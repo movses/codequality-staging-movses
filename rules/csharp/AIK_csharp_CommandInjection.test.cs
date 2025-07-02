@@ -12,8 +12,8 @@ public class Home
     public void Test7(string inputVal)
     {
         ProcessStartInfo pi = new ProcessStartInfo();
-        // ruleid: AIK_csharp_CommandInjection
         pi.FileName = inputVal;
+        // ruleid: AIK_csharp_CommandInjection
         Process.Start(pi);
     }
 
@@ -53,8 +53,8 @@ public class Home
     public void Test8(string inputVal)
     {
         ProcessStartInfo pi = new ProcessStartInfo();
-        // ruleid: AIK_csharp_CommandInjection
         pi.Arguments = "dssgd" + inputVal;
+        // ruleid: AIK_csharp_CommandInjection
         Process.Start(pi);
     }
 
@@ -98,6 +98,25 @@ public class Home
         process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
         process.Start();
         process.WaitForExit();
+    }
+
+    public static bool CallProcess(string what, string args)
+    {
+        var processStartInfo = new ProcessStartInfo
+        {
+            FileName = what,
+            Arguments = args,
+            RedirectStandardOutput = true,
+            CreateNoWindow = true,
+            UseShellExecute = false,
+        };
+
+        var process = new Process()
+        {
+            StartInfo = processStartInfo
+        };
+        // ruleid: AIK_csharp_CommandInjection
+        process.Start();
     }
 }
 
