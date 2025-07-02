@@ -83,9 +83,9 @@ public class Home
     public void Test5(string body)
     {
         Process process = new Process();
+        // ok: AIK_csharp_CommandInjection
         process.StartInfo.FileName = "body";
         process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
-        // ok: AIK_csharp_CommandInjection
         process.Start();
         process.WaitForExit();
     }
@@ -133,6 +133,101 @@ public class Home
         using (var process = new Process { StartInfo = startInfo })
         {
             process.Start();
+        }
+    }
+
+    public static bool CallProcess(string what, string args)
+    {
+        ProcessStartInfo processStartInfo = new ProcessStartInfo
+        {
+            FileName = what,
+            Arguments = args,
+            RedirectStandardOutput = true,
+            CreateNoWindow = true,
+            UseShellExecute = false,
+        };
+
+        Process process = new Process()
+        {
+            // ruleid: AIK_csharp_CommandInjection
+            StartInfo = processStartInfo
+        };
+        process.Start();
+    }
+
+    private async Task test(string connectionName, string phonebookPath)
+    {
+        string rasdialCommand = $"rasdial \"{connectionName}\" /phonebook:\"{phonebookPath}\"";
+
+        ProcessStartInfo startInfo = new ProcessStartInfo
+        {
+            FileName = "cmd.exe",
+            Arguments = $"/c {rasdialCommand}",
+        };
+
+        // ruleid: AIK_csharp_CommandInjection
+        using (Process process = new Process { StartInfo = startInfo })
+        {
+            process.Start();
+        }
+    }
+
+    private int Execute(
+        Executable exe,
+        string arguments
+    )
+    {
+        Process process = null;
+        try
+        {
+            process = new Process {
+                EnableRaisingEvents = true,
+                // ruleid: AIK_csharp_CommandInjection
+                StartInfo = new ProcessStartInfo {
+                    FileName                = exe.ToString(),
+                    Arguments               = arguments,
+                }
+            };
+            // start the transcoding process
+            process.Start();
+        } catch (Exception e) {
+        }
+    }
+
+    public static Task test(string fileName, string arguments = null)
+    {
+        try
+        {
+            var process = new Process
+            {
+                // ruleid: AIK_csharp_CommandInjection
+                StartInfo = { FileName = fileName, Arguments = arguments },
+                EnableRaisingEvents = true
+            };
+
+            process.Start();
+        } catch (Exception e) {
+        }
+    }
+
+    public static bool Update(bool CheckOnly, string UpdaterPath, string UpdaterName, string ApplicationName, bool showUpdateDialog, string subFolder, string appPath)
+    {
+        subFolder = subFolder.Trim();
+        try
+        {
+            Process UpdateProcess = new Process();
+            // ok: AIK_csharp_CommandInjection
+            UpdateProcess.StartInfo.FileName = Path.Combine(UpdaterPath, UpdaterName);
+            UpdateProcess.StartInfo.WindowStyle = ProcessWindowStyle.Normal;
+
+            if (CheckOnly)
+            {
+                // ruleid: AIK_csharp_CommandInjection
+                UpdateProcess.StartInfo.Arguments = "CheckOnly Silent" + (subFolder.Length > 0 ? " /folder:" + subFolder : "") + (appPath.Length > 0 ? " /appPath:\"" + appPath + "\"" : "");
+            }
+
+            UpdateProcess.Start();
+        } catch (Exception e) {
         }
     }
 }
