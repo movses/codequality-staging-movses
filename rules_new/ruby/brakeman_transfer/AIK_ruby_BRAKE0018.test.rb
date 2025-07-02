@@ -155,4 +155,18 @@ class UsersController < ApplicationController
     # ruleid: AIK_ruby_BRAKE0018
     redirect_to [request.protocol, sso_subdomain, ".", request.domain, request.port_string, request.fullpath].join, allow_other_host: true
   end
+
+  page_action :create, :method => :post do
+    user_email = params[:email]
+    combo_app_id = params[:app_id].to_i
+
+    url = File.join(AppConfig.core_url, "reset_password_url")
+    body_hash = { email: user_email, app_id: combo_app_id }
+    @response = HTTParty.post(url, headers: {'Accept' => 'application/json', 'Content-Type' => 'application/json'}, body: body_hash.to_json)
+
+    parsed_body = JSON.parse(@response.body)
+    url = parsed_body.has_key?('url') ? parsed_body['url'] : ''
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to(url)
+  end
 end
