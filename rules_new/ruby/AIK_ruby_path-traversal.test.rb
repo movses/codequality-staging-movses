@@ -290,3 +290,16 @@ render(action => my_action, {})
 
 #ok: AIK_ruby_path-traversal
 render(my_json)
+
+class DeliveryImageUploader < CarrierWave::Uploader::Base
+  include CarrierWave::MiniMagick
+  process :validate_dimensions
+  process :validate_image_mime_type
+
+  def store_path(for_file = filename)
+    style = version_name || :original
+    #ruleid: AIK_ruby_path-traversal
+    File.join(*[store_dir, style.to_s, for_file].compact)
+  end
+
+end
