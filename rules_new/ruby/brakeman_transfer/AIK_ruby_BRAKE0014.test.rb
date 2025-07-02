@@ -53,11 +53,11 @@ class BaseController < ActionController::Base
 
   def opts(data) = Array(data).join(" ") # process options
 
-  # def test_calls4(user_input)
-  #   opts = [user_input, "-c"] # local var
-  #   # TODOruleid: AIK_ruby_BRAKE0014 BUG in opengrep
-  #   system("ls #{opts}")
-  # end
+  def test_calls4(user_input)
+    opts = [user_input, "-c"] # local var
+    # ruleid: AIK_ruby_BRAKE0014
+    system("ls #{opts}")
+  end
 
   def test_calls(user_input)
     # ruleid: AIK_ruby_BRAKE0014
