@@ -88,3 +88,15 @@ function OkComponent6() {
     let params = {smth: "test123", style: {color: 'red'}};
     return React.createElement('div', params);
 }
+export const ErrorDetails = ({
+  error,
+  path,
+}: {
+  error: TestError;
+  path: string;
+}) => (
+  <Container
+    dangerouslySetInnerHTML={{
+    // ruleid:AIK_react-dangerouslysetinnerhtml
+        __html: formatDiffMessage(error, path)
+    }} ></Container>)
