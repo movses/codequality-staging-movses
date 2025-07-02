@@ -113,9 +113,9 @@ public class Home
 
         var process = new Process()
         {
+            // ruleid: AIK_csharp_CommandInjection
             StartInfo = processStartInfo
         };
-        // ruleid: AIK_csharp_CommandInjection
         process.Start();
     }
 
@@ -129,9 +129,9 @@ public class Home
             Arguments = $"/c {rasdialCommand}",
         };
 
+        // ruleid: AIK_csharp_CommandInjection
         using (var process = new Process { StartInfo = startInfo })
         {
-            // ruleid: AIK_csharp_CommandInjection
             process.Start();
         }
     }

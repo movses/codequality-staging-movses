@@ -30,6 +30,26 @@ rules:
                 (Process $PROC).StartInfo.Arguments = $VAR;
                 ...
                 (Process $PROC).Start()
+            - pattern-inside: |
+                var $PROC = new Process()
+                {
+                    ...,
+                    StartInfo = $VAR,
+                    ...
+                };
+                ...
+                $PROC.Start()
+            - pattern-inside: |
+                using(var $PROC = new Process()
+                {
+                    ...,
+                    StartInfo = $VAR,
+                    ...
+                }){
+                  ...
+                  $PROC.Start();
+                  ...
+                }
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
