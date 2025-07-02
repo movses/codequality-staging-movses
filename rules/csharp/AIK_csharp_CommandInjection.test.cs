@@ -118,5 +118,22 @@ public class Home
         // ruleid: AIK_csharp_CommandInjection
         process.Start();
     }
+
+    private async Task ConnectToVpnUsingRasdial(string connectionName, string phonebookPath)
+    {
+        string rasdialCommand = $"rasdial \"{connectionName}\" /phonebook:\"{phonebookPath}\"";
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "cmd.exe",
+            Arguments = $"/c {rasdialCommand}",
+        };
+
+        using (var process = new Process { StartInfo = startInfo })
+        {
+            // ruleid: AIK_csharp_CommandInjection
+            process.Start();
+        }
+    }
 }
 
