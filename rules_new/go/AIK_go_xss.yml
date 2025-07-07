@@ -1,0 +1,48 @@
+rules:
+  - id: AIK_go_xss
+    message: "Potential XSS in Go"
+    severity: ERROR
+    options:
+      symbolic_propagation: true
+    languages:
+      - go
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - pattern-inside: func $FUNC(..., $SOURCE *http.Request, ...) { ... }
+            - pattern-inside: http.HandleFunc(... ,  func( ... , $SOURCE *http.Request) { ... }, ...)
+          - pattern: $SOURCE.URL
+    pattern-sinks:
+      - patterns:
+          - pattern: $WRITER.Write($SOURCE)
+          - metavariable-type:
+              metavariable: $WRITER
+              type: http.ResponseWriter
+    pattern-sanitizers:
+      - patterns:
+        - pattern: json.Marshal($SOURCE)
+      - patterns:
+        - pattern: $SOURCE.$JSONMETHOD(...)
+        # custom sanitizers
+        - metavariable-regex:
+            metavariable: $JSONMETHOD
+            regex: (?i).*tojson$
+      - patterns:
+          - pattern: |
+              $ASD.Header().$METHOD("Content-Type", $CONTENT_TYPE)
+              ...
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(Set|Add)$
+          - metavariable-regex:
+              metavariable: $CONTENT_TYPE
+              regex: ^"application\/(pdf|json|yaml|CSV)"$
+      - patterns:
+          - pattern: | 
+                $ASD.Header().Set(headers.NameContentType, headers.ValueTextPlain)
+                ...
+      - patterns:
+          - pattern-either:
+              - pattern-regex: .*#\s?nosec\s*
+              - pattern-regex: .*#\s?nosec\s* |

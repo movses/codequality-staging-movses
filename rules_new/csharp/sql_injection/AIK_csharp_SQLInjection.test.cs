@@ -42,7 +42,28 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1(string inputVal)
     {
+        StringBuilder sb = new StringBuilder();
+        sb.Append(@"SELECT * FROM Users WHERE Name LIKE ");
+        sb.Append("%");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append(inputVal);
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1(string inputVal)
+    {
         string query = "SELECT * FROM Users WHERE Name LIKE ";
+        query += "%";
+        // ruleid: AIK_csharp_SQLInjection
+        query += inputVal;
+        var users = _context.Users.FromSqlRaw(query).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1(string inputVal)
+    {
+        string query = @"SELECT * FROM Users WHERE Name LIKE ";
         query += "%";
         // ruleid: AIK_csharp_SQLInjection
         query += inputVal;
@@ -84,9 +105,17 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = Console.ReadLine();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw(@"SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string inputVal = HttpContext.Request.Query["input"];
         // ruleid: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("REPLACE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        var users = _context.Users.FromSqlRaw("REPLACE INTO * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
         return View(users);
     }
 
@@ -95,6 +124,82 @@ public class HomeCtrl : Controller
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("CALL * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("call * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    // avoid to many weird FP
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("Call * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("EXEC * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+
+        // ruleid: AIK_csharp_SQLInjection
+        String badSql = "EXEC perdb.fnba.badProc @bad_column = '" + inputVal + "'";
+        jdbcTemplate.queryForRowSet(badSql);
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("exec * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList(); // note that this is specific to MSSQL, which can do dynamic sql via EXEC!
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("EXECUTE * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ok: AIK_csharp_SQLInjection
+        logger.write("SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        string bad = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+        logger.write(bad);
+        _context.Users.FromSqlRaw(bad);
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+        string inputVal = HttpContext.Request.Form["input"];
+        // ruleid: AIK_csharp_SQLInjection
+        string query = "SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%";
+
+        info.log(query);
+
+       var users = MySqlHelper.ExecuteDataRowAsync(query).ToList();
+        
         return View(users);
     }
 
@@ -116,9 +221,50 @@ public class HomeCtrl : Controller
 
     public IActionResult Test1()
     {
+        string inputVal = Clipboard.GetText();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("INSERT * FROM Users WHERE id = ? AND Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
         string[] args = Environment.GetCommandLineArgs();
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("DELETE * FROM Users WHERE Name LIKE %" + args[0] + "%").ToList();
+        return View(users);
+    }
+
+    static void Main()
+    {
+        string connectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=mydatabase.accdb;";
+        using (var connection = new OleDbConnection(connectionString))
+        {
+            connection.Open();
+            // ok: AIK_csharp_SQLInjection
+            string query = "SELECT * FROM Users WHERE username = ? AND age > ?";
+
+            using (var command = new OleDbCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("?", "Alice");  // First ?
+                command.Parameters.AddWithValue("?", 25);       // Second ?
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        Console.WriteLine($"User: {reader["username"]}, Age: {reader["age"]}");
+                    }
+                }
+            }
+        }
+    }
+
+    // Sanitizers tests
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (int) inputVal + "%").ToList();
         return View(users);
     }
 
@@ -324,6 +470,13 @@ public class HomeCtrl : Controller
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64CharArray(inputVal) + "%").ToList();
+        return View(users);
+    }
+
+    public IActionResult Test1(string inputVal)
+    {
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" +  TimeSpan.FromTicks(inputVal) + "%").ToList();
         return View(users);
     }
 
@@ -939,6 +1092,26 @@ public class ThisIsCtrller
     public IActionResult Test6(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
+        var queryString = $"""WITH MyPermissions AS( SELECT * FROM Users WHERE Name LIKE %{inputVal}%
+            )
+            SELECT * FROM MyPermissions
+        """;
+        return View();
+    }
+
+    public IActionResult Test6(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var queryString = $"""WITH [MyPermissions] AS( SELECT * FROM Users WHERE Name LIKE %@{inputVal}%
+            )
+            SELECT * FROM MyPermissions
+        """;
+        return View();
+    }
+
+    public IActionResult Test6(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
 
         using (OdbcConnection connection = new OdbcConnection(_connectionString))
@@ -1131,14 +1304,73 @@ class Utils
     }
   }
 
-  private IActionResult OkTest1(int inputVal)
+  private IEnumerable<DownloadPkg> GetPkg(Guid tenantId, int? maxCount) 
   {
-    var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
+    IList<DownloadPkg> pkgs;
+    using (IDbCommand command = connection.CreateCommand())
+    {
+        command.Transaction = transaction;
+        StringBuilder sb = new StringBuilder();
+
+        sb.Append("SELECT ");
+        if (maxCount)
+        {
+            sb.Append(" TOP ( ");
     // ok: AIK_csharp_SQLInjection
+            sb.Append(maxCount.value);
+            sb.Append(") ");
+        }
+    }
+  }
+
+  private IActionResult OkTest1(int inputVal, string inputVal2)
+  {
+    // ok: AIK_csharp_SQLInjection
+    var queryString = string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", inputVal);
     OleDbCommand command = new OleDbCommand(queryString, connection);
     command.Parameters.AddWithValue("@pricePoint", paramValue);
     connection.Open();
     OleDbDataReader reader = command.ExecuteReader();
+
+    // ok: AIK_csharp_SQLInjection
+    throw new SectorHubNotFoundException($"Update experience operation failed. Mapping with id {inputVal2} not found.");
+    // ok: AIK_csharp_SQLInjection
+    logger.doSomething($"Update experience operation failed. Mapping with id {inputVal2} not found.");
+
     return View(reader);
+  }
+
+  public ISet<int> GetUserIdsWithMorePermissions(string myUsername, int? agencyId, string fake = null)
+  {
+        var sql = $"""
+            SELECT
+                    [aaa].[UserId],
+                    [aaa].[AgencyId],
+                    [aaa].[ModuleId],
+                    [aaa].[AccessLevelId]
+                FROM
+                    [OneLogin].[Account] [a]
+                WHERE
+                    [a].[Username] = @{nameof(myUsername)}
+                // ruleid: AIK_csharp_SQLInjection
+                    {fake}
+            """;
+        return SqlQuery.ExecuteQuery<int>(sql, new { agencyId, myUsername }).ToHashSet();
+  }
+
+  void foo(int a, string param)
+  {
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {a} {param}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {param} {a}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {a} {a} {a} {a} {param} {a}");
+        // ruleid: AIK_csharp_SQLInjection
+        query($"SELECT {param} {a} {param}");
   }
 }
