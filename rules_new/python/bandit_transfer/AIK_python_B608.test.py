@@ -430,6 +430,22 @@ def delete_permissions(cursor, schema, database):
         # ruleid: AIK_python_B608
         query_string_select += "DISTINCT " if query_part["distinct"] else ""
 
+    def _related_file_contents_generator(self, hours_between_reports=HOURS_BETWEEN_RELATED_REPORTS):
+        try:
+            with self.message_logs_db.snapshot() as snapshot:
+                srs = snapshot.execute_sql(
+                    f"""
+                    SELECT
+                        file_path
+                    FROM
+                        message_logs
+                    WHERE
+                        # ruleid: AIK_python_B608
+                        extract_datetime_utc >= TIMESTAMP_SUB(@extract_datetime_utc, INTERVAL {hours_between_reports} HOUR)
+                    """).fetchall()
+        finally:
+            self.message_logs_db.close()
+
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.sql import text
