@@ -67,6 +67,7 @@ rules:
           - patterns:
             - focus-metavariable: $X
             - pattern: std::process::Command::new($X)
+            - pattern-not: std::process::Command::new("...")
           - patterns:
             - focus-metavariable: $X
             - metavariable-regex:
