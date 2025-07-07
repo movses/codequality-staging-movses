@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"os"
-	"os/exec"
 	aa "os/exec"
 	"syscall"
 )
@@ -31,7 +29,7 @@ func sendSlackCommand(message string) {
 // NOTE: We might want to flag this in the future, depending on whether you could achieve reliable argument injection this way? 
 func pingIPAddress(ipaddress string) {
 	// ruleid: AIK_go_G204
-	cmd := exec.Command("ping", ipaddress)
+	cmd := aa.Command("ping", ipaddress)
 	err := cmd.Run()
 	if err != nil {
 		panic(err)
