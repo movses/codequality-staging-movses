@@ -198,7 +198,7 @@ def clean_rules(sarif):
 
 AIKIDO_PREFIX = "AIK_"
 USER_RULES_PREFIX = "CUSTOM-RULE-"
-NJSSCAN_PREFIX = "rules.js.njsscan."
+NJSSCAN_PREFIX = "var.lib.rules.javascript."
 
 
 def clean_up_rule_id(sarif):
@@ -321,6 +321,14 @@ def find_basedir(working_dir, filepath):
 
 
 def strip_first_dir_after_basedir(filepath, basedir):
-    relative_path = filepath.replace(basedir, '').lstrip('/')
-    path_parts = relative_path.split('/')
-    return '/'.join(path_parts[1:])
+    if basedir:
+        relative_path = os.path.relpath(filepath, basedir)
+    else:
+        relative_path = filepath
+
+    if relative_path == ".":
+        return ""
+
+    path_parts = relative_path.split("/")
+
+    return "/".join(path_parts[1:])

@@ -1,0 +1,13 @@
+using System.Xml.Serialization;
+
+namespace InsecureDeserialization
+{
+    public class InsecureBinaryFormatterDeserialization
+    {
+        public void XmlSerializerDeserialization(XmlReader xmlReader)
+        {
+            var serializer = new XmlSerializer(typeof(T));
+            return serializer.CanDeserialize(xmlReader) ? (T) serializer.Deserialize(xmlReader) : default;
+        }
+    }
+}

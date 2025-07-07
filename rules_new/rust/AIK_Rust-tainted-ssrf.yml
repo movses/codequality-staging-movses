@@ -1,0 +1,266 @@
+rules:
+  - id: AIK_Rust-tainted-ssrf
+    message: Possible Server-side Request Forgery Vulnerability Detected
+    severity: ERROR
+    languages:
+      - rust
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - pattern-not-inside: |
+            #[cfg(test)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(test)]
+            mod tests {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(any(test, feature = "testing"))]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-either:
+          - patterns:
+            - focus-metavariable: $SOURCE
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(actix_web::Either|actix_web::Result|actix_web::web::Path|actix_web::Responder|actix_web::HttpResponse|actix_web::CustomizeResponder|web_lab::Redirect|Redirect|HttpResponse|Responder|Form|Json|web::Data|web::Path|Result|Option)$
+            - pattern-either:
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> impl $RETTYPE {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> Self::$OPTS {
+                    ...
+                  }
+              - pattern-inside: |
+                  #[actix_web::$METHOD($X)]
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE<$L,$R>
+                  {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE<$RES>
+                  {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $RETTYPE<$T>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  ($RETTYPE, $S) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Option<$RETTYPE> {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Result<$RETTYPE, $ERR> {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Option<$RETTYPE<$T>> {
+                    ...
+                  }
+          - patterns: 
+            - focus-metavariable: $SOURCE
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(rocket::request::Form|rocket::http::Cookies|rocket::http::CookieJar|rocket::serde::json::Json|String|str|RawStr|OsStr|OsString|Form|Json|web::data|web::Path|Result|Option)$
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(get|put|post|delete|head|patch|options)$
+            - pattern-either:
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : $RETTYPE<$T>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : $RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : &$RETTYPE<'$T>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : &$RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Vec<$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Vec<&$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<$RETTYPE<$T>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<&$RETTYPE<'$T>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<&$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<Vec<$RETTYPE>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<Vec<&$RETTYPE>>, ...) {
+                      ...
+                    }
+          - patterns:
+            - metavariable-regex:
+                metavariable: $CRATE
+                regex: (?i)^(rocket::Request|rocket::request::Request|actix_web::HttpRequest|hyper::Body|hyper::body::Body|hyper::body::Incoming>)$
+            - pattern-either:
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ : &'r $CRATE<'_>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ : &$CRATE, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ: hyper::Request<$CRATE>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ: $CRATE, ...) {
+                    ...
+                  }
+            - pattern-either:
+              - pattern: $REQ.path()
+              - pattern: $REQ.query()
+              - pattern: $REQ.map_path()
+              - pattern: $REQ.clear_query()
+              - pattern: $REQ.cookies()
+              - pattern: $REQ.headers()
+              - pattern: $REQ.uri()
+              - pattern: $REQ.query_value
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $X
+          - pattern-either:
+              - pattern: reqwest::get($X,...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CLIENT.delete($X,...)
+                      - pattern: $CLIENT.get($X,...)
+                      - pattern: $CLIENT.post($X,...)
+                      - pattern: $CLIENT.head($X,...)
+                      - pattern: $CLIENT.patch($X,...)
+                      - pattern: $CLIENT.put($X,...)
+                      - pattern: $CLIENT.request($M,$X,...)
+                  - pattern-inside: |
+                      let $CLIENT = reqwest::Client::new(...);
+                      ...
+              - pattern: |
+                  ($CLIENT: reqwest::Client).delete($X,...)
+              - pattern: |
+                  ($CLIENT: reqwest::Client).get($X,...)
+              - pattern: |
+                  ($CLIENT: reqwest::Client).post($X,...)
+              - pattern: |
+                  ($CLIENT: reqwest::Client).head($X,...)
+              - pattern: |
+                  ($CLIENT: reqwest::Client).patch($X,...)
+              - pattern: |
+                  ($CLIENT: reqwest::Client).put($X,...)
+              - pattern: |
+                  ($CLIENT: reqwest::Client).request($M,$X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).delete($X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).get($X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).post($X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).head($X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).patch($X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).put($X,...)
+              - pattern: |
+                  ($CLIENT:
+                  actix_web::web::Data<reqwest::Client>).request($M,$X,...)
+    pattern-sanitizers:
+      - pattern-either:
+        - patterns:
+          - focus-metavariable: $X
+          - metavariable-regex:
+              metavariable: $REGEX
+              regex: (?!^(http://|https://|//)$).*$
+          - pattern-either:
+            - pattern: |
+                "$REGEX" + $X
+        - patterns:
+          - pattern-either:
+              - pattern: format!("$REGEX", ...)
+              - pattern: std::fmt::format("$REGEX", ...)
+          - metavariable-regex:
+              metavariable: $REGEX
+              regex: (?!^(http://{}|https://{}|//{})$).*$
+        - pattern: $X.real_ip()

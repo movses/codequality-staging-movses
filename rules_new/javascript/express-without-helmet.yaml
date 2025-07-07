@@ -1,0 +1,34 @@
+rules:
+  - id: AIK_express-without-helmet
+    pattern-either:
+      - patterns:
+          - pattern: |
+              express(...)
+          - pattern-not-inside: |
+              express(...)
+              ...
+              helmet(...)
+          - pattern-not-inside: |
+              $HELMET = require('helmet')
+              ...
+          - pattern-not-inside: |
+              $HELMET = require('helmet').$FUNC(...)
+              ...
+          - pattern-not-inside: |
+              import $HELMET from 'helmet'
+              ...
+          - pattern-not-inside: |
+              import { ..., $HELMET, ... } from 'helmet'
+              ...
+          - pattern-not-inside: |
+              import $HELMET,{ ... } from 'helmet'
+              ...
+          - pattern-not-inside: |
+              import * as $HELMET from 'helmet'
+              ...
+          - pattern-not-inside: |
+              import { ..., helmet, ... } from $HELMET
+              ...
+    message: Semgrep found a match
+    languages: [typescript, javascript]
+    severity: WARNING

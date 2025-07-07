@@ -1,0 +1,9 @@
+services:
+  sast:
+    extra_hosts:
+      # https://stackoverflow.com/questions/70725881/what-is-the-equivalent-of-add-host-host-docker-internalhost-gateway-in-a-comp/70725882#70725882
+      - "host.docker.internal:host-gateway"
+  sast_spotbugs:
+    extra_hosts:
+      # https://stackoverflow.com/questions/70725881/what-is-the-equivalent-of-add-host-host-docker-internalhost-gateway-in-a-comp/70725882#70725882
+      - "host.docker.internal:host-gateway"

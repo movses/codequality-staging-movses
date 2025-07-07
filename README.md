@@ -23,7 +23,11 @@
 
 ### Run both functions
 
-    docker-compose up
+    docker compose up
+
+on linux, run as follows:
+
+    docker compose -f docker-compose.yml -f docker-compose.linux.yml up
 
 ### Lambda like run
 
