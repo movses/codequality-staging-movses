@@ -221,23 +221,42 @@ func main() {
 	log.Printf("Command finished with error: %v", err)
 }
 
-func (o *Options) Validate() (bool, error) {
-	// ruleid: AIK_go_G204
-	cmd := exec.Command(o.run, "5")
-	return true, cmd
-}
+func main() {
+	engine := html.New("./views", ".html")
+	app := fiber.New(fiber.Config{
+		Views: engine,
+	})
 
-func test(filePath string) {
-	var function = func(o *Options) (bool, error) {
-		// ruleid: AIK_go_G204
-		cmd := exec.Command(o.run, "5")
-		return true, cmd
-	}
-}
+	app.Use(recover.New())
 
-func test(filePath string) {
-	var function = func(o *Options) {
-		// ruleid: AIK_go_G204
-		cmd := exec.Command(o.run, "5")
-	}
+	app.Get("/", func(c *fiber.Ctx) error {
+		//Rendering the templates
+		return c.Render("index", fiber.Map{
+			"Title": "Ping Your Servers",
+		})
+	})
+
+	app.Post("/", func(c *fiber.Ctx) error {
+		endpoint := c.FormValue("endpoint")
+// ruleid: AIK_go_G204
+		cmd := exec.Command("sh", "-c", "ping -c 2 "+endpoint)
+
+		type error interface {
+			Error() string
+		}
+		var finalOutput string
+		//run the command
+		if output, err := cmd.Output(); err != nil {
+			finalOutput = err.Error()
+		} else {
+			finalOutput = string(output)
+		}
+
+		return c.Render("index", fiber.Map{
+			"Title":  "Ping Your Servers",
+			"Output": finalOutput,
+		})
+	})
+
+	app.Listen("0.0.0.0:80")
 }
