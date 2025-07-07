@@ -13,27 +13,16 @@ rules:
             ...
         - pattern: $SOURCE
         - pattern-either:
-            - pattern: syscall.ForkExec($SOURCE, ...)
-            - pattern: syscall.StartProcess($SOURCE, ...)
-    - patterns:
-        - pattern: |
-            ...
-            import $SYSCALL "syscall"
-            ...
-        - pattern: $SOURCE
-        - pattern-either:
             - pattern: $SYSCALL.ForkExec($SOURCE, ...)
             - pattern: $SYSCALL.StartProcess($SOURCE, ...)
     - patterns:
       - pattern: $SOURCE
       - pattern: |
                 ...
-                import $EXEC "os/exec"
+                import "os/exec"
                 ... 
       - pattern-either:
-        - patterns:       
-          - pattern: $SOURCE
-          - pattern: $EXEC.LookPath($SOURCE)
+        - pattern: $EXEC.LookPath($SOURCE)
         - pattern: $EXEC.Command($SOURCE, ...)
         - pattern: $EXEC.CommandContext($SOURCE, ...)
         - pattern: $EXEC.Command($SHELL, ..., $SOURCE, ...)
@@ -44,27 +33,6 @@ rules:
                     $CMDWRITER, $ERR := $CMD.StdinPipe() 
                     ...
                     $CMDWRITER.Write($SOURCE)
-    - patterns:
-      - pattern: $SOURCE
-      - pattern: |
-                ...
-                import "os/exec"
-                ...
-      - pattern-either:
-        - patterns:       
-          - pattern: $SOURCE
-          - pattern: exec.LookPath($SOURCE)
-        - pattern: exec.Command($SHELL, ..., $SOURCE, ...)
-        - pattern: exec.CommandContext(..., $SHELL, ..., $SOURCE, ...)
-        - pattern: $EXEC.Command($SOURCE, ...)
-        - pattern: $EXEC.CommandContext($SOURCE, ...)
-        - pattern: "exec.Cmd{ ..., Path: $SHELL, ... , Args: $SOURCE }"
-        - pattern-inside: | 
-                    ...
-                    $CMDWRITER, $ERR := $CMD.StdinPipe() 
-                    ...
-                    $CMDWRITER.Write($SOURCE)
-                    ...
   pattern-sources:
     - patterns:
         - pattern: $SOURCE
