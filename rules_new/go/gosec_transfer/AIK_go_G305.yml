@@ -16,12 +16,8 @@ rules:
           - pattern: $SOURCE
           - pattern: func (..., $SOURCE $ANY, ...) { ... }
       - pattern-either:
-            - pattern: $SOURCE = os.Args[...]
-            - pattern: $SOURCE := os.Args[...]
-            - pattern: os.Args[...]
-            - pattern: $SOURCE = os.Getenv(...)
-            - pattern: $SOURCE := os.Getenv(...)
-            - pattern: os.Getenv(...)
+          - pattern: os.Args[...]
+          - pattern: os.Getenv(...)
     pattern-sinks:
         - patterns:
             - pattern-either:
