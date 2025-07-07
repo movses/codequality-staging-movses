@@ -73,4 +73,4 @@ rules:
         - pattern: os.Args[...]
         - pattern: os.Getenv(...)
 # https://go.dev/src/net/http/request.go?h=FormValue
-        - pattern: $SOURCE.FormValue(...)
+        - pattern: $SOURCE.FormValue($TAINTED)
