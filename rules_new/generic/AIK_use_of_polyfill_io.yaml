@@ -41,3 +41,5 @@ rules:
     paths:
       exclude:
         - "*.yaml"
+        - "*.json"
+        - "*.xml"

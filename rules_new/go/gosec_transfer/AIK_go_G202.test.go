@@ -813,3 +813,25 @@ func RegisterSchema(schema string) error {
 	r.conn.QueryRowContext(r.ctx, fmt.Sprintf(`SELECT count(*) FROM mysql_servers WHERE hostname = '%s'`, test))
 	return fmt.Errorf("blabla")
 }
+
+func main() {
+	http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
+		username := r.Form["username"]
+		pass := r.Form["password"]
+		// ruleid: AIK_go_G202
+		query := fmt.Sprintf("SELECT * FROM users WHERE username='%s' AND password='%s'", username, pass)
+		db, _ := sql.Open("mysql", "user:password@/dbname")
+		db.Exec(query)
+	})
+}
+
+func main() {
+	http.HandleFunc("/login", func(r *http.Request) {
+		username := r.Form["username"]
+		pass := r.Form["password"]
+		// ruleid: AIK_go_G202
+		query := fmt.Sprintf("SELECT * FROM users WHERE username='%s' AND password='%s'", username, pass)
+		db, _ := sql.Open("mysql", "user:password@/dbname")
+		db.Exec(query)
+	})
+}

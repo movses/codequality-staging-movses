@@ -51,21 +51,21 @@ rules:
                   $BUILDER.Append($EXPR);
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   "$SQL" + $EXPR
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   "$SQL" + ... + $EXPR
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
@@ -74,14 +74,14 @@ rules:
                   $STRING += $EXPR;
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   string.Concat("$SQL", ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
@@ -90,14 +90,14 @@ rules:
                   string.Concat($STRING, ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
                   string.Format("$SQL", ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
@@ -106,16 +106,18 @@ rules:
                   string.Format($STRING, ..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
           - patterns:
-              - pattern: |
-                  $"$SQL{$EXPR}..."
+              - pattern-either:
+                  - pattern: $"$SQL{$EXPR}..."
+                  - pattern: $"$SQL{...}...{$EXPR}..."
               - metavariable-regex:
                   metavariable: $SQL
-                  regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                  regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
               - focus-metavariable: $EXPR
     pattern-sanitizers:
+      - pattern: TimeSpan.FromTicks(...)
       - patterns:
           - pattern: Convert.$METHOD(...)
           - metavariable-regex:
@@ -132,12 +134,21 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: (int $NUM)
+              - pattern: (int? $NUM)
               - pattern: (long $NUM)
+              - pattern: (long? $NUM)
               - pattern: (float $NUM)
+              - pattern: (float? $NUM)
               - pattern: (double $NUM)
+              - pattern: (double? $NUM)
               - pattern: (bool $NUM)
+              - pattern: (bool? $NUM)
               - pattern: (Guid $NUM)
+              - pattern: (Guid? $NUM)
               - pattern: (DateTime $NUM)
+              - pattern: (DateTime? $NUM)
+              - pattern: (DateTimeOffset $NUM)
+              - pattern: (DateTimeOffset? $NUM)
               - pattern: var $X = (int) ...;
               - pattern: var $X = (long) ...;
               - pattern: var $X = (float) ...;
@@ -145,6 +156,7 @@ rules:
               - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
               - pattern: var $X = (DateTime) ...;
+              - pattern: var $X = (DateTimeOffset) ...;
       - patterns:
           - pattern-either:
               - pattern: ($LIST<int> $VAR)
@@ -153,6 +165,7 @@ rules:
               - pattern: ($LIST<bool> $VAR)
               - pattern: ($LIST<Guid> $VAR)
               - pattern: ($LIST<DateTime> $VAR)
+              - pattern: ($LIST<DateTimeOffset> $VAR)
       - patterns:
           - pattern-either:
               - pattern: nameof(...)
@@ -162,3 +175,18 @@ rules:
           - metavariable-regex:
               metavariable: $DYNAMO
               regex: \b(.*DynamoDb.*)\b
+      - patterns:
+          - pattern: $LOG.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(log(ger)?).*$
+      - patterns:
+          - pattern: $LOG(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log|print|debug|exception).*$
+      - patterns:
+          - pattern: throw new $EXC(...)
+          - metavariable-regex:
+              metavariable: $EXC
+              regex: ^.*Exception$

@@ -2,7 +2,6 @@ rules:
   - id: AIK_js_noent-libxml
     languages:
       - javascript
-      - typescript
     message: Detected use of parseXml() function with the `noent` field set to `true`.
       This can lead to an XML External Entities (XXE) attack if untrusted data is passed
       into it.
