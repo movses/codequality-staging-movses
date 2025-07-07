@@ -153,3 +153,24 @@ func createFile(file string) *os.File {
 	}
 	return f
 }
+
+func (o *Options) Validate() (bool, error) {
+	// ruleid: AIK_go_G304
+	f, err := os.Create(o.file)
+	return true, err
+}
+
+func test(filePath string) {
+	var function = func(o *Options) (bool, error) {
+		// ruleid: AIK_go_G304
+		f, err := os.Create(o.file)
+		return true, err
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+		// ruleid: AIK_go_G304
+		f, err := os.Create(o.file)
+	}
+}
