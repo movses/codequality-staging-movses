@@ -67,10 +67,14 @@ rules:
                     ...
   pattern-sources:
     - patterns:
-      - focus-metavariable: $SOURCE
-      - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+        - pattern: $SOURCE
+        - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+    - patterns:
+        - pattern: $SOURCE
+        - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
+    - patterns:
+        - pattern: $SOURCE
+        - pattern: func (..., $SOURCE $ANY, ...) { ... }
     - pattern-either:
         - pattern: os.Args[...]
         - pattern: os.Getenv(...)
-# https://go.dev/src/net/http/request.go?h=FormValue
-        - pattern: $SOURCE.FormValue($TAINTED)
