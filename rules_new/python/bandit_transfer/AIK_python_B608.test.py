@@ -425,6 +425,11 @@ def delete_permissions(cursor, schema, database):
         print(query)
         return query
 
+    def query_select(query_part):
+        query_string_select = "SELECT "
+        # ruleid: AIK_python_B608
+        query_string_select += "DISTINCT " if query_part["distinct"] else ""
+
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.sql import text
