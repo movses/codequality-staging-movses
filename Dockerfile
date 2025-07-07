@@ -21,8 +21,9 @@ RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
 
 # Opengrep
-RUN curl -fsSL -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.4.1/opengrep_manylinux_x86 && \
+RUN curl -fsSL -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.5.0/opengrep_manylinux_x86 && \
     chmod +x /usr/local/bin/opengrep
+RUN opengrep --version
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make
