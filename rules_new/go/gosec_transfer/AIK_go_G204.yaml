@@ -89,3 +89,5 @@ rules:
         - pattern: $SOURCE = os.Getenv(...)
         - pattern: $SOURCE := os.Getenv(...)
         - pattern: os.Getenv(...)
+# https://go.dev/src/net/http/request.go?h=FormValue
+        - pattern: $SOURCE.FormValue(...)
