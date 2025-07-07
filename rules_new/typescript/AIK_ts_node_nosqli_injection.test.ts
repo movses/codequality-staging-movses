@@ -45,6 +45,22 @@ module.exports = function trackOrder () {
     // ruleid: AIK_ts_node_nosqli_injection
     Solution.updateMany({ _id: req.body.id })
     // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id } });
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id }, name: req.body.name }); // name prop is vulnerable
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ address: req.body.address, orderId: { $eq: req.body.id }, name: String(req.body.name) });
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id }, name: String(req.body.name) });
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $eq: req.body.id } })
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $ne: req.body.id } })
+    // ruleid: AIK_ts_node_nosqli_injection
+    Solution.findOne({ _id: { $neq: req.body.id } }) // $ne is prefix of $neq; but $neq shouldn't match.
+    // ok: AIK_ts_node_nosqli_injection
+    Solution.updateOne({ orderId: { $eq: req.body.id } });
+    // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ $where: "this.orderId" === req.params.id.toString() })
     // ok: AIK_ts_node_nosqli_injection
     Solution.findOne({ $where: "this.orderId" === String(req.params.id) })
@@ -192,6 +208,38 @@ const apiDeleteInventory = async (
     return res.status(403).json({ message: "Something went wrong." });
   }
 };
+
+async function authenticate2(req, res){
+    const query = {
+        // ruleid: AIK_ts_node_nosqli_injection
+        $where: `this.username.match(/${req.params.id}/)`
+    };
+    const query2 = {
+        // ok: AIK_ts_node_nosqli_injection
+        $eq: `this.username.match(/${req.params.id}/)`
+    };
+
+    try {
+        let users = await User.find(query);
+        users = await User.find({
+                $and: [
+                    { orderDate: { $gte: new Date('2024-01-01') } },
+                    { status: 'completed' },
+                    // ruleid: AIK_ts_node_nosqli_injection
+                    { $where: `this.username.match(/${req.params.id}/)`}
+                    ]
+                }
+        );
+        // ruleid: AIK_ts_node_nosqli_injection
+        users = await User.find({$where: `this.username.match(/${req.params.id}/)`});
+        users = await User.find(req.params.id);
+        // ok: AIK_ts_node_nosqli_injection
+        users = await User.find(query2);
+    }
+    catch (err) {
+        console.log(err);
+    }
+}
 
 
 const signup = async (req: NextApiRequest, res: NextApiResponse) => {

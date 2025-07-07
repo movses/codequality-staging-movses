@@ -220,3 +220,43 @@ func main() {
 	err = cmd.Wait()
 	log.Printf("Command finished with error: %v", err)
 }
+
+func main() {
+	engine := html.New("./views", ".html")
+	app := fiber.New(fiber.Config{
+		Views: engine,
+	})
+
+	app.Use(recover.New())
+
+	app.Get("/", func(c *fiber.Ctx) error {
+		//Rendering the templates
+		return c.Render("index", fiber.Map{
+			"Title": "Ping Your Servers",
+		})
+	})
+
+	app.Post("/", func(c *fiber.Ctx) error {
+		endpoint := c.FormValue("endpoint")
+// ruleid: AIK_go_G204
+		cmd := exec.Command("sh", "-c", "ping -c 2 "+endpoint)
+
+		type error interface {
+			Error() string
+		}
+		var finalOutput string
+		//run the command
+		if output, err := cmd.Output(); err != nil {
+			finalOutput = err.Error()
+		} else {
+			finalOutput = string(output)
+		}
+
+		return c.Render("index", fiber.Map{
+			"Title":  "Ping Your Servers",
+			"Output": finalOutput,
+		})
+	})
+
+	app.Listen("0.0.0.0:80")
+}

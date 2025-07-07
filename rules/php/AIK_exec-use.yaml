@@ -1,0 +1,52 @@
+rules:
+- id: AIK_exec-use
+  message: "The web server executes a command on potential unescaped user input, which may lead to remote command execution."
+  languages:
+    - php
+  severity: ERROR
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+  pattern-sanitizers:
+    - patterns:
+      - pattern-either:
+        - pattern: escapeshellarg($SOURCE)
+        - pattern: escapeshellcmd($SOURCE)
+        - pattern: array_map('escapeshellarg', $SOURCE)
+        - pattern: array_map('escapeshellcmd', $SOURCE)
+  pattern-sinks:
+  - patterns:  
+    - pattern: $SOURCE
+    - pattern-either:
+      - pattern-inside: shell_exec($SOURCE)
+      - pattern-inside: exec($SOURCE, ...)
+      - pattern-inside: passthru($SOURCE, ...)
+      - pattern-inside: system($SOURCE, ...)
+      - pattern-inside: popen($SOURCE, ...)
+      - pattern-inside: proc_open($SOURCE, ...)
+      - pattern-inside: pcntl_exec($SOURCE, ...)
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: $_GET
+      - pattern: $this
+      - pattern: file_get_contents("php://input")
+      - pattern: $_POST
+      - pattern: $_COOKIE
+      - pattern: $_REQUEST
+      - pattern: $_FILES[...]['name']
+      - pattern: $_FILES[...]['full_path']
+      - pattern: $_FILES[...]['type']
+      - pattern: $_SERVER['REQUEST_URI']
+      - pattern: $_SERVER['QUERY_STRING']
+      - pattern: $_SERVER['argv'] # register_argc_argv is enabled by default and not turned off in many distributions (e.g. PHP's Docker image)
+  - patterns:
+    - pattern: $_SERVER[$ITEM]
+    - focus-metavariable: $ITEM
+    - metavariable-comparison:
+          comparison: '"HTTP_" in $ITEM'
+          metavariable: $ITEM
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+        - pattern: function $FUNC(..., $SOURCE, ...) { ... }
