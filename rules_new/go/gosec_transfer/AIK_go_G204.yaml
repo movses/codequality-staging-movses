@@ -7,13 +7,6 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
-      - pattern: |
-                ...
-                import $EXEC "os/exec"
-                ... 
-      - pattern: $SOURCE
-      - pattern: $EXEC.LookPath($SOURCE)
-    - patterns:
         - pattern: |
             ...
             import "syscall"
@@ -32,19 +25,15 @@ rules:
             - pattern: $SYSCALL.ForkExec($SOURCE, ...)
             - pattern: $SYSCALL.StartProcess($SOURCE, ...)
     - patterns:
-      - pattern: |
-                ...
-                import "os/exec"
-                ... 
-      - pattern: $SOURCE
-      - pattern: exec.LookPath($SOURCE)
-    - patterns:
       - pattern: $SOURCE
       - pattern: |
                 ...
                 import $EXEC "os/exec"
                 ... 
       - pattern-either:
+        - patterns:       
+          - pattern: $SOURCE
+          - pattern: $EXEC.LookPath($SOURCE)
         - pattern: $EXEC.Command($SOURCE, ...)
         - pattern: $EXEC.CommandContext($SOURCE, ...)
         - pattern: $EXEC.Command($SHELL, ..., $SOURCE, ...)
@@ -65,6 +54,9 @@ rules:
                 import "os/exec"
                 ...
       - pattern-either:
+        - patterns:       
+          - pattern: $SOURCE
+          - pattern: exec.LookPath($SOURCE)
         - pattern: exec.Command($SHELL, ..., $SOURCE, ...)
         - pattern: exec.CommandContext(..., $SHELL, ..., $SOURCE, ...)
         - pattern: $EXEC.Command($SOURCE, ...)
