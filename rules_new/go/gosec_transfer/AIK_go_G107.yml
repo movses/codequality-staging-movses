@@ -15,16 +15,14 @@ rules:
       - patterns:
           - pattern: $SOURCE
           - pattern: func (..., $SOURCE $ANY, ...) { ... }
-      - patterns:
-          - pattern: |
-              $SOURCE := os.Getenv(...)
-              ...
-      - patterns:
-          - pattern: |
-              $IN := bufio.NewReader(os.Stdin)
-              ...
-              $SOURCE, ... := $IN.ReadString(...)
-              ...
+      - pattern-either:
+          - pattern: os.Args[...]
+          - pattern: os.Getenv(...)
+      - pattern: |
+          $IN := bufio.NewReader(os.Stdin)
+          ...
+          $SOURCE, ... := $IN.ReadString(...)
+          ...
     pattern-sinks:
       - patterns:
         - pattern-either:
