@@ -11,6 +11,14 @@ namespace MyApplication.Controllers
             // ok: AIK_csharp_xss
             return name;
         }
+
+        public String GetUserNameSanitized(string name)
+        {
+            var encodedOutput = new HtmlEncoder().Encode(name);
+            // ok: AIK_csharp_xss
+            return name;
+        }
+
     }
     public class MyController : Controller
     {

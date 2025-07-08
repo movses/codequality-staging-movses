@@ -88,7 +88,7 @@ rules:
         - pattern: return $OBJ.$FUNC(..., $INPUT, ...)
       - metavariable-regex:
           metavariable: $FUNC
-          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode)$
+          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode|HtmlEncoder|JavaScriptEncoder|TextEncoder|UrlEncoder)$
     - patterns:
         - pattern: Convert.$METHOD(...)
         - metavariable-regex:
