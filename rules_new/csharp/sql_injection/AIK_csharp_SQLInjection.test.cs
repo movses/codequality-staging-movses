@@ -329,7 +329,7 @@ public class HomeCtrl : Controller
     public IActionResult Test1(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
-        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Double.TryParseExact(inputVal) + "%").ToList();
+        var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + DateTime.TryParseExact(inputVal) + "%").ToList();
         return View(users);
     }
 
