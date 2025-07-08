@@ -49,12 +49,12 @@ jobs:
             - image: cimg/python:3.13
         steps:
             - *restore_source
+            - copy: opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
             - run:
                   name: Install opengrep
                   command: |
-                    curl -fsSL -o ~/opengrep https://github.com/opengrep/opengrep/releases/download/v1.4.2/opengrep_manylinux_x86
-                    sudo mv ~/opengrep /usr/local/bin/opengrep
                     sudo chmod +x /usr/local/bin/opengrep
+                    opengrep --version
             # validate and test semgrep rules/
             - run: opengrep --validate --config rules/
             - run: opengrep --test rules/
