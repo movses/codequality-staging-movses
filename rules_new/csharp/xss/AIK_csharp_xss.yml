@@ -65,7 +65,7 @@ rules:
         - pattern: (dynamic $PARAM)
         - pattern: (group $PARAM)
         - pattern: (object $PARAM)
-        - pattern: ($LIST<$X> $PARM)
+        - pattern: ($LIST<$X> $PARAM)
         - pattern: (HttpRequest $PARAM)
         - pattern: ($WEB.HttpRequest $PARAM)
       - pattern-either:
