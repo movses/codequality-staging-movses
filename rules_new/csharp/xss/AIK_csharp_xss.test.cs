@@ -206,7 +206,7 @@ namespace MyApplication.Controllers
             // ok: AIK_csharp_xss
             HttpResponse.Write((int)name);
             // ok: AIK_csharp_xss
-            return (double) name;
+            return (double)name;
         }
 
         [HttpPost]
@@ -222,6 +222,68 @@ namespace MyApplication.Controllers
             // ruleid: AIK_csharp_xss
             HttpContext.Response.Write($"User with ID {userId} has been renamed to {newName}");
         }
+
+        [HttpPost]
+        public SSOManagementViewModel SaveGeneralSettings(SSOManagementViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return model;
+            }
+
+            try
+            {
+                if (model.EnableOidc && model.EnableSaml)
+                {
+                    throw new Exception("Only one External Provider can be enabled at once. Please disable SAML or OIDC.");
+                }
+
+                _preferencesService.SavePreference("EnableLocalLogin", model.EnableLocalAuthentication);
+
+                SaveRedirectURIs(model.RedirectUrisSFV);
+                SavePostLogoutRedirectURIs(model.PostLogoutRedirectUrisSFV);
+                // ok: AIK_csharp_xss
+                SaveRedirectURIs(model.RedirectUrisFactboard, (int)Clients.Factboard);
+                // ok: AIK_csharp_xss
+                SavePostLogoutRedirectURIs(model.PostLogoutRedirectUrisFactboard, (int)Clients.Factboard);
+                SaveCorsOrigins(model.ClientCorsOrigins);
+
+                try
+                {
+                    _auditLoggingService.AddAsync(new AuditLog
+                    {
+                        EntityTypeID = EntityType.None,
+                        Account = "",
+                        Application = "AuthService",
+                        Level = Level.Information,
+                        ExecutedOn = DateTime.UtcNow,
+                        ExecutedBy = string.IsNullOrEmpty(HttpContext.User.Identity.Name) ? "APICall" : HttpContext.User.Identity.Name,
+                        Message = "SSO Settings modified."
+                    }).Wait();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error adding to audit log");
+                }
+
+                if (model.EnableSaml) EnableSAML();
+                else DisableSAML();
+
+                if (model.EnableOidc) EnableOIDC();
+                else DisableOIDC();
+
+                model = BuildSSOManagementViewModel(model);
+                return model;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                model.HasError = true;
+                model.ErrorMessage = ex.Message;
+                return model;
+            }
+        }
+
 
         [HttpDelete]
         public void DeleteUser(int userId)
