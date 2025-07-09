@@ -60,25 +60,12 @@ rules:
       - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
   - patterns:
-      - pattern-either:
-        - pattern: (string $PARAM)
-        - pattern: (dynamic $PARAM)
-        - pattern: (group $PARAM)
-        - pattern: (object $PARAM)
-        - pattern: ($LIST<$X> $PARAM)
-        - pattern: (HttpRequest $PARAM)
-        - pattern: ($WEB.HttpRequest $PARAM)
-      - pattern-either:
-        - pattern: |
-            public $TYPE $METHOD(...,$PARAM,...){
-            ...
-            return $PARAM;
-            }
-        - pattern: |
-            public $TYPE $METHOD(...,$PARAM,...){
-            ...
-            return $PARAM.$X;
-            }
+      - focus-metavariable: $PARAM2
+      - pattern: |
+            return $PARAM2;
+      - metavariable-type:
+            metavariable: $PARAM2
+            type: String
   pattern-sanitizers:
   - pattern-either:
     - pattern: return null
