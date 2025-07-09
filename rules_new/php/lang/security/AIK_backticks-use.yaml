@@ -39,5 +39,6 @@ rules:
     - pattern: $argv
     - pattern: $_GET
     - pattern: $_SERVER
+    - pattern: $this->$ANY
   pattern-sinks:
     - pattern: '`...$VAR...`'

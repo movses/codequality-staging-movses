@@ -22,6 +22,12 @@ class Photo extends AppModel
         return $this->execute(`$sql`);
     }
 
+    function secureQuery2() {
+        $sql = "do something dangerous ".$this->info['bad'];
+        // ruleid: AIK_backticks-use
+        return $this->execute(`$sql`);
+    }
+
     function secureQuery2($userInput) {
         $commandline = 'vorbiscomment -w -c '.escapeshellarg($userInput).' '.escapeshellarg($file).' '.escapeshellarg($temp).' 2>&1';
         // ruleid: AIK_backticks-use
