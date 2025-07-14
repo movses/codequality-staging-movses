@@ -41,7 +41,7 @@ EXTENSIONS_BLACK_LIST = [
     "asset",
     "fbx",
     "prefab",
-    "png",
+    "gif",
     "gz",
     "spriteatlas",
     "psd",
