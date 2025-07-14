@@ -14,6 +14,7 @@ EXTENSIONS_BLACK_LIST = [
     "gitignore",
     "xls",
     "xlsx",
+    "xsb",
     "feature",
     "eot",
     "env",
