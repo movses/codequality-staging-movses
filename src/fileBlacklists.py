@@ -23,6 +23,7 @@ EXTENSIONS_BLACK_LIST = [
     "css",
     "less",
     "md",
+    "jar",
     "bru",
     "png",
     "jpg",
