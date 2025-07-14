@@ -25,6 +25,7 @@ EXTENSIONS_BLACK_LIST = [
     "md",
     "bru",
     "png",
+    "jpg",
     "scss",
     "sh",
     "woff",
