@@ -64,15 +64,15 @@ rules:
             regex: ^(info|log|error|warning)$
   pattern-sources:
     - patterns:
-      - pattern: function $FUNC(..., $ARG, ...) {...}
+      - pattern-inside: function $FUNC(..., $ARG, ...) {...}
       - focus-metavariable: $ARG
-      - pattern-not: function $FUNC(..., int $ARG, ...) {...}
-      - pattern-not: function $FUNC(..., float $ARG, ...) {...}
-      - pattern-not: function $FUNC(..., double $ARG, ...) {...}
-      - pattern-not: function $FUNC(..., bool $ARG, ...) {...}
-      - pattern-not: function $FUNC(..., DateTime $ARG, ...) {...}
-      - pattern-not: function $FUNC(..., DateTimeInterface $ARG, ...) {...}
-      - pattern-not: function $FUNC(..., DateTimeImmutable $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., int $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., float $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., double $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., bool $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., DateTime $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., DateTimeInterface $ARG, ...) {...}
+      - pattern-not-inside: function $FUNC(..., DateTimeImmutable $ARG, ...) {...}
     - pattern: $_POST
     - pattern: $_COOKIE
     - pattern: $_REQUEST
