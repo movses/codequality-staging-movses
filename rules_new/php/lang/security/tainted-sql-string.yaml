@@ -84,48 +84,25 @@ rules:
           metavariable: $MEMBER
           regex: ^(HTTP_ACCEPT|HTTP_ACCEPT_CHARSET|HTTP_ACCEPT_ENCODING|HTTP_ACCEPT_LANGUAGE|HTTP_CONNECTION|HTTP_HOST|HTTP_REFERER|HTTP_USER_AGENT|PHP_AUTH_DIGEST|PHP_AUTH_USER|PHP_AUTH_PW|PATH_INFO|ORIG_PATH_INFO|QUERY_STRING|REQUEST_METHOD)$
   pattern-sinks:
-    - pattern-either:
-      - patterns:
-        - pattern: |
-            sprintf("$SQLSTR", ..., $EXPR, ...)
-        - metavariable-regex:
-            metavariable: $SQLSTR
-            regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
-        - focus-metavariable: $EXPR
-      - patterns:
-        - pattern: |
-            "$SQLSTR...$EXPR..."
-        - metavariable-regex:
-            metavariable: $SQLSTR
-            regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
-      - patterns:
-        - pattern: |
-            "$SQLSTR...{$EXPR}..."
-        - metavariable-regex:
-            metavariable: $SQLSTR
-            regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
-      - patterns:
-        - pattern: |
-            "$SQLSTR". $EXPR
-        - metavariable-regex:
-            metavariable: $SQLSTR
-            regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
-        - focus-metavariable: $EXPR
-      - patterns:
-        - pattern: |
-            $VAR = "$SQLSTR";
-            ...
-            $VAR .= $EXPR;
-        - metavariable-regex:
-            metavariable: $SQLSTR
-            regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
-        - focus-metavariable: $EXPR
-      - patterns:
-        - pattern: |
-            $VAR = "$SQLSTR";
-            ...
-            $VAR = $VAR . $EXPR;
-        - metavariable-regex:
-            metavariable: $SQLSTR
-            regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
-        - focus-metavariable: $EXPR
+    - patterns:
+      - pattern-either:
+          - pattern: |
+              sprintf("$SQLSTR", ..., $EXPR, ...)
+          - pattern: |
+              "$SQLSTR...$EXPR..."
+          - pattern: |
+              "$SQLSTR...{$EXPR}..."
+          - pattern: |
+              "$SQLSTR". $EXPR
+          - pattern: |
+              $VAR = "$SQLSTR";
+              ...
+              $VAR .= $EXPR;
+          - pattern: |
+              $VAR = "$SQLSTR";
+              ...
+              $VAR = $VAR . $EXPR;
+      - metavariable-regex:
+          metavariable: $SQLSTR
+          regex: ^\s*((WITH|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*$
+      - focus-metavariable: $EXPR
