@@ -8,22 +8,23 @@ from typing import Dict, List, Optional
 from .llm import llm_client
 from .prompt_builder import build_prompt
 from .rules import get_enabled_rules
-from .types import Rule, Finding, AnalysisResult, BatchAnalysisOptions
+from .code_types import Rule, Finding, AnalysisResult, BatchAnalysisOptions
 
 
-def analyze_file_with_rule(file_path: str, code: str, rule: Rule) -> AnalysisResult:
+def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines: set = None) -> AnalysisResult:
     """Analyze a file with a single rule.
     
     Args:
         file_path: Path to the file being analyzed
         code: The code content to analyze
         rule: The rule to apply
+        changed_lines: Optional set of changed line numbers for PR analysis
         
     Returns:
         AnalysisResult with findings and any errors
     """
     try:
-        prompt = build_prompt(rule, file_path, code)
+        prompt = build_prompt(rule, file_path, code, None, changed_lines)
         response = llm_client.call_llm(prompt)
         
         if not response.content:
@@ -104,7 +105,8 @@ def analyze_file(
     file_path: str,
     code: str,
     rules: Optional[List[Rule]] = None,
-    options: Optional[BatchAnalysisOptions] = None
+    options: Optional[BatchAnalysisOptions] = None,
+    changed_lines: set = None
 ) -> List[AnalysisResult]:
     """Analyze a file with multiple rules.
     
@@ -113,49 +115,21 @@ def analyze_file(
         code: The code content to analyze
         rules: Optional list of rules to apply (uses all enabled rules if None)
         options: Optional batch analysis options
+        changed_lines: Optional set of changed line numbers for PR analysis
         
     Returns:
         List of AnalysisResult objects
     """
     rules_to_run = rules or get_enabled_rules()
-    max_concurrency = options.max_concurrency if options else 3
+    max_concurrency = options.max_concurrency if options else 1  # Default to sequential for MVP
     
-    if max_concurrency == 1:
-        # Sequential processing
-        results = []
-        for rule in rules_to_run:
-            result = analyze_file_with_rule(file_path, code, rule)
-            results.append(result)
-        return results
-    else:
-        # Parallel processing with threading
-        from concurrent.futures import ThreadPoolExecutor, as_completed
-        
-        def analyze_rule(rule: Rule) -> AnalysisResult:
-            return analyze_file_with_rule(file_path, code, rule)
-        
-        results = []
-        with ThreadPoolExecutor(max_workers=max_concurrency) as executor:
-            # Submit all tasks
-            future_to_rule = {executor.submit(analyze_rule, rule): rule for rule in rules_to_run}
-            
-            # Collect results
-            for future in as_completed(future_to_rule):
-                rule = future_to_rule[future]
-                try:
-                    result = future.result()
-                    results.append(result)
-                except Exception as exc:
-                    print(f"Unexpected error in parallel processing: {exc}")
-                # Create an error result
-                    results.append(AnalysisResult(
-                    file_path=file_path,
-                        rule_id=rule.id,
-                    findings=[],
-                        error=str(exc)
-                ))
-        
-        return results
+    # Sequential processing (default for MVP)
+    results = []
+    for rule in rules_to_run:
+        result = analyze_file_with_rule(file_path, code, rule, changed_lines)
+        results.append(result)
+    
+    return results
 
 
 def analyze_multiple_files(

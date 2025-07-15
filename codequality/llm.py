@@ -11,7 +11,7 @@ from typing import Optional
 
 import anthropic
 
-from .types import LLMCallOptions, LLMResponse
+from .code_types import LLMCallOptions, LLMResponse
 
 
 class LLMClient:

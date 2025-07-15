@@ -36,7 +36,7 @@ from .analyzer import analyze_file, analyze_file_with_rule, analyze_multiple_fil
 from .llm import llm_client, LLMClient
 from .rules import RULES, get_enabled_rules, get_rule_by_id
 from .prompt_builder import build_prompt
-from .types import (
+from .code_types import (
     Rule, Finding, AnalysisRequest, AnalysisResult, BatchAnalysisOptions,
     LLMCallOptions, LLMResponse
 )

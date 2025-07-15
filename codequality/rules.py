@@ -3,7 +3,7 @@ Code quality rules definitions.
 """
 
 from typing import Dict, List, Optional
-from .types import Rule
+from .code_types import Rule
 
 RULES: Dict[str, Rule] = {
     'no-comments': Rule(

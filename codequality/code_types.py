@@ -24,6 +24,17 @@ class Finding:
 
 
 @dataclass
+class CodequalityFinding:
+    """Represents a code quality finding for API response."""
+    id: str
+    reason: str
+    startLine: int
+    startColumn: int
+    endColumn: int
+    snippet: str
+
+
+@dataclass
 class AnalysisRequest:
     """Request for code analysis."""
     file_path: str
