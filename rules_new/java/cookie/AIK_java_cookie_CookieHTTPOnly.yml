@@ -18,6 +18,12 @@ rules:
         $C.setHttpOnly(true);
         ...
         (HttpServletResponse $RESP).addCookie($C);
+    - pattern-not-inside: |
+        javax.servlet.http.Cookie $C = new Cookie(..., ...);
+        ...
+        $C.setMaxAge(0);
+        ...
+        (HttpServletResponse $RESP).addCookie($C);
   - pattern: "(javax.servlet.http.Cookie $C).setHttpOnly(false);"
   message: |
     The `HttpOnly` attribute when set to `true` protects the cookie value from being accessed by
