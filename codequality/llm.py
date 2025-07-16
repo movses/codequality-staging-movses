@@ -8,7 +8,7 @@ from .code_types import LLMCallOptions, LLMResponse
 
 
 class LLMClient:    
-    def __init__(self, model_id: str = "claude-3-5-sonnet-20241022"):
+    def __init__(self, model_id: str = "claude-sonnet-4-20250514"):
         self._client = None
         self.model_id = model_id
     
