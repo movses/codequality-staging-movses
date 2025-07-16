@@ -7,6 +7,12 @@ from .code_types import Rule
 
 def _get_rules_directory() -> Path:
     """Get the rules_codequality directory path."""
+    # Check if we're in a deployment environment (Lambda/Docker)
+    deployment_path = Path("/var/lib/rules_codequality")
+    if deployment_path.exists():
+        return deployment_path
+    
+    # Otherwise, use the relative path from the project structure
     current_dir = Path(__file__).parent
     project_root = current_dir.parent
     rules_dir = project_root / "rules_codequality"
