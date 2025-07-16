@@ -25,7 +25,7 @@ public class CookieExample {
     public void createSecureCookie(HttpServletResponse response) {
         // ok: AIK_java_cookie_CookieHTTPOnly
         Cookie cookie = new Cookie("sessionId", "abc123");
-        cookie.setMaxAge(0); // 1 hour
+        cookie.setMaxAge(0); // invalidate immediately
         cookie.setSecure(true);  // Only send over HTTPS
         response.addCookie(cookie);
     }
