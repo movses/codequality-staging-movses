@@ -336,10 +336,10 @@ def run_ai_scanner(args, working_dir, valid_files):
 
     # Walk through rules_codequality folder and print rule information
     walk_rules_quality_folder()
-    
+
     # Get AI findings from the service
-    ai_findings = ai_service.analyze_pr(working_dir)
-    
+    ai_findings = ai_service.analyze_pr(working_dir, old_content="", new_content="")
+
     # Convert AI findings to SARIF format matching the real SARIF structure
     sarif_results = {
         "runs": [

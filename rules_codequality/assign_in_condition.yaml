@@ -1,0 +1,6 @@
+rules:
+  - id: AIK_AI_assign_in_condition
+    pattern: Avoid assignments in conditions
+    message: Scan conditions of if/while/for; if an assignment operator (`=` or `:=`) appears that is **not** part of `==`, `===`, `!=`, `<=`, `>=`, flag it. One finding per offending condition at its opening parenthesis line. Message "Assignment inside condition – possible bug".
+    languages: [generic]
+    severity: ERROR 

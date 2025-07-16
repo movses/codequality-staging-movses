@@ -1,6 +1,0 @@
-rules:
-  - id: AIK_AI_readable_lines_length
-    pattern: Keep lines at a readable length
-    message: A file without any comments at all is not good. It is a sign that the code is not self-explanatory. If the code is not self-explanatory, it is a sign that the code is not good.
-    languages: [php]
-    severity: ERROR

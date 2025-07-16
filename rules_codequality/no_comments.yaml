@@ -1,0 +1,6 @@
+rules:
+  - id: AIK_AI_no_comments
+    pattern: File should contain explanatory comments
+    message: If the file contains **zero** comments (`//`, `/* */`, `#`, docstring), emit one finding at line 1 with msg "File has no explanatory comments".
+    languages: [generic]
+    severity: ERROR 

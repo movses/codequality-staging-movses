@@ -7,23 +7,18 @@ import anthropic
 from .code_types import LLMCallOptions, LLMResponse
 
 
-class LLMClient:
-    """Client for calling LLM models via Anthropic API."""
-    
+class LLMClient:    
     def __init__(self, model_id: str = "claude-3-5-sonnet-20241022"):
-        """Initialize the LLM client."""
         self._client = None
         self.model_id = model_id
     
     @property
     def client(self):
-        """Get the Anthropic client, creating it if needed."""
         if self._client is None:
             self._client = anthropic.Anthropic()
         return self._client
     
     def call_llm(self, prompt: str, options: Optional[LLMCallOptions] = None) -> LLMResponse:
-        """Call the LLM with a prompt."""
         if options is None:
             options = LLMCallOptions()
         
