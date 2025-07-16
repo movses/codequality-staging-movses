@@ -110,6 +110,14 @@
        ]
     },
     {
+       "name":"Apex",
+       "type":"programming",
+       "extensions":[
+          ".cls",
+          ".trigger"
+       ]
+    },
+    {
        "name":"Arc",
        "type":"programming",
        "extensions":[
