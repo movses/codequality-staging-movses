@@ -1,7 +1,5 @@
-import json
 import difflib
 import sys
-import os
 from typing import List, Dict, Any, Set
 from .analyzer import analyze_file
 from .code_types import CodequalityFinding, AnalysisResult, Finding
