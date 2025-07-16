@@ -7,7 +7,6 @@ try:
     env_path = Path(__file__).parent / '.env'
     if env_path.exists():
         load_dotenv(env_path)
-        # Only print if running interactively
         if os.getenv('PYTHONPATH') is None:
             print(f"✓ Loaded .env from {env_path.name}")
 
@@ -16,8 +15,8 @@ except ImportError:
 
 __version__ = "1.0.0"
 
-# Main exports
 from .analyzer import analyze_file, analyze_file_with_rule
+from .pr_analysis import analyze_pr, get_changed_lines, format_finding
 from .llm import llm_client, LLMClient
 from .rules import RULES, get_enabled_rules, get_rule_by_id
 from .prompt_builder import build_prompt
@@ -28,7 +27,10 @@ from .code_types import (
 
 __all__ = [
     'analyze_file',
-    'analyze_file_with_rule', 
+    'analyze_file_with_rule',
+    'analyze_pr',
+    'get_changed_lines',
+    'format_finding',
     'llm_client',
     'LLMClient',
     'RULES',

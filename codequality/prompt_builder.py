@@ -42,11 +42,9 @@ JSON ONLY - NO OTHER TEXT:"""
 
 def build_prompt(rule: Rule, file_path: str, code: str, old_code: Optional[str] = None, changed_lines: Optional[set] = None) -> str:
     """Build a prompt for code analysis from a rule and code."""
-    # Add line numbers to the code
     lines = code.split('\n')
     code_with_lines = '\n'.join(f"{i+1}: {line}" for i, line in enumerate(lines))
     
-    # Format changed lines as a comma-separated list
     if changed_lines:
         changed_lines_str = ', '.join(str(line) for line in sorted(changed_lines))
     else:

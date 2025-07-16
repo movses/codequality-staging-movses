@@ -1,11 +1,5 @@
 __pycache__/
 .env
 .venv/
-*.pyc
-*.pyo
-*.pyd
-.Python
-*.egg-info/
 
-# Codequality API key file
 codequality/.env
