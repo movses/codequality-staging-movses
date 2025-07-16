@@ -20,9 +20,10 @@ COPY rules/ /var/lib/rules/
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
 
-# Opengrep
-RUN curl -fsSL -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.2.2/opengrep_manylinux_x86 && \
-    chmod +x /usr/local/bin/opengrep
+# Opengrep 1.6.0
+COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
+RUN chmod +x /usr/local/bin/opengrep
+RUN opengrep --version
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make

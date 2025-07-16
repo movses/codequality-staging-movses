@@ -2,7 +2,6 @@ rules:
   - id: AIK_js_insecure-document-method
     languages:
       - javascript
-      - typescript
     message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
       is an anti-pattern that can lead to XSS vulnerabilities
     mode: taint
@@ -87,6 +86,9 @@ rules:
             - pattern: location.origin
             - pattern: location.port
             - pattern: location.protocol
+      - patterns:
+          - pattern: DOMPurify.sanitize(...)
+          - pattern-not: "DOMPurify.sanitize(..., { SAFE_FOR_TEMPLATES: { html: true } })"
       - patterns:
           - pattern-either:
             - pattern: $GLOBAL.location.hostname

@@ -304,3 +304,24 @@ func Unzip(src, dest string) error {
 	}
 	return nil
 }
+
+func (o *Options) Validate() (bool, error) {
+	// ruleid: AIK_go_G305
+	paths := filepath.Join(dest, o.Name)
+	return true, paths
+}
+
+func test(filePath string) {
+	var function = func(o *Options) (bool, error) {
+		// ruleid: AIK_go_G305
+		paths := filepath.Join(dest, o.Name)
+		return true, paths
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+		// ruleid: AIK_go_G305
+		paths := filepath.Join(dest, o.Name)
+	}
+}

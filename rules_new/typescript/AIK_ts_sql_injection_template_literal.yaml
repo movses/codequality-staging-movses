@@ -108,6 +108,7 @@ rules:
                                 }
                           - pattern: $INPUT
     pattern-sanitizers:
+        - pattern: new Date(...)
         - patterns:
               - pattern: $SANITIZER(...)
               - metavariable-regex:
