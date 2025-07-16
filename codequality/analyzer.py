@@ -1,10 +1,14 @@
 import json
+import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Optional
 
 from .llm import llm_client
 from .prompt_builder import build_prompt
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
+
+MAX_CONCURRENCY = 6
 
 
 def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines: Optional[set] = None) -> AnalysisResult:
@@ -57,7 +61,6 @@ def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines:
                     ))
                     
         except (json.JSONDecodeError, ValueError) as parse_error:
-            print(f"Failed to parse LLM response for {rule.id} on {file_path}: {parse_error}")
             return AnalysisResult(
                 file_path=file_path,
                 rule_id=rule.id,
@@ -72,7 +75,6 @@ def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines:
         )
         
     except Exception as error:
-        print(f"Error analyzing {file_path} with rule {rule.id}: {error}")
         return AnalysisResult(
             file_path=file_path,
             rule_id=rule.id,
@@ -85,15 +87,51 @@ def analyze_file(
     file_path: str,
     code: str,
     rules: Optional[List[Rule]] = None,
-    changed_lines: Optional[set] = None
+    changed_lines: Optional[set] = None,
+    max_concurrency: Optional[int] = None
 ) -> List[AnalysisResult]:
     """Analyze a file with multiple rules."""
     rules_to_run = rules or get_enabled_rules()
+    concurrency = max_concurrency or MAX_CONCURRENCY
     
+    # For sequential processing (testing or debugging)
+    if concurrency == 1:
+        results = []
+        for rule in rules_to_run:
+            result = analyze_file_with_rule(file_path, code, rule, changed_lines)
+            results.append(result)
+        return results
+    
+    # Concurrent processing with ThreadPoolExecutor
+    # The executor handles cases where number of rules isn't divisible by thread count:
+    # - 12 rules + 6 threads = 2 rules per thread
+    # - 10 rules + 6 threads = 4 threads get 2 rules, 2 threads get 1 rule  
+    # - 5 rules + 6 threads = 5 threads get 1 rule, 1 thread sits idle
     results = []
-    for rule in rules_to_run:
-        result = analyze_file_with_rule(file_path, code, rule, changed_lines)
-        results.append(result)
+    with ThreadPoolExecutor(max_workers=concurrency) as executor:
+        future_to_rule = {
+            executor.submit(analyze_file_with_rule, file_path, code, rule, changed_lines): rule
+            for rule in rules_to_run
+        }
+        
+        # Collect results as they complete
+        for future in as_completed(future_to_rule):
+            rule = future_to_rule[future]
+            try:
+                result = future.result()
+                results.append(result)
+            except Exception as exc:
+                # Handle exceptions from individual rule analysis
+                error_result = AnalysisResult(
+                    file_path=file_path,
+                    rule_id=rule.id,
+                    findings=[],
+                    error=f"Rule analysis failed: {exc}"
+                )
+                results.append(error_result)
+    
+    # Sort results by rule ID for consistent ordering
+    results.sort(key=lambda x: x.rule_id)
     
     return results
 

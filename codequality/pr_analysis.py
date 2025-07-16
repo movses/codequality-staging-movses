@@ -14,7 +14,7 @@ def log_error(message: str):
 
 
 def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
-    """Get line numbers and diff between old and new content."""
+    """Get line numbers that changed between old and new content."""
     if not old_content and not new_content:
         return set()
     
@@ -58,6 +58,7 @@ def format_finding(finding: Finding, rule_id: str, file_content: str) -> Codequa
 
 
 def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[str, Any]]:
+    """Analyze PR changes and return findings."""
     try:
         log_info(f"Analyzing file: {file_path}, old_content: {len(old_content)} chars, new_content: {len(new_content)} chars")
         
@@ -71,7 +72,8 @@ def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[
             return []
         
         changed_lines = get_changed_lines(old_content, new_content)
-                
+        log_info(f"Changed lines: {sorted(changed_lines) if changed_lines else 'none'}")
+        
         analysis_results = analyze_file(file_path, new_content, changed_lines=changed_lines)
         log_info(f"Analysis completed, got {len(analysis_results)} rule results")
         

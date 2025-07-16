@@ -15,7 +15,7 @@ except ImportError:
 
 __version__ = "1.0.0"
 
-from .analyzer import analyze_file, analyze_file_with_rule
+from .analyzer import analyze_file, analyze_file_with_rule, MAX_CONCURRENCY
 from .pr_analysis import analyze_pr, get_changed_lines, format_finding
 from .llm import llm_client, LLMClient
 from .rules import RULES, get_enabled_rules, get_rule_by_id
@@ -42,5 +42,6 @@ __all__ = [
     'AnalysisRequest',
     'AnalysisResult',
     'LLMCallOptions',
-    'LLMResponse'
+    'LLMResponse',
+    'MAX_CONCURRENCY'
 ] 
