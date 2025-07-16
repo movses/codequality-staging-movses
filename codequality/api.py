@@ -1,7 +1,3 @@
-"""
-API endpoints for codequality analysis results.
-"""
-
 import json
 import difflib
 import sys

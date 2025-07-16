@@ -1,7 +1,3 @@
-"""
-Type definitions for the code quality analysis system.
-"""
-
 from dataclasses import dataclass
 from typing import List, Optional
 
@@ -49,14 +45,6 @@ class AnalysisResult:
     findings: List[Finding]
     rule_id: str
     error: Optional[str] = None
-
-
-@dataclass
-class BatchAnalysisOptions:
-    """Options for batch analysis processing."""
-    max_concurrency: int = 3
-    timeout: Optional[int] = None
-    retry_attempts: Optional[int] = None
 
 
 @dataclass

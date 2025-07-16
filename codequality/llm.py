@@ -1,7 +1,3 @@
-"""
-LLM client for Anthropic API (formerly AWS Bedrock).
-"""
-
 import json
 import os
 from typing import Optional

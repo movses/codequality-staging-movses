@@ -1,12 +1,8 @@
-"""
-Test script for the LLM client with Anthropic API authentication.
-"""
-
 import json
 import os
 
 from .llm import llm_client
-from .types import LLMCallOptions
+from .code_types import LLMCallOptions
 
 
 def test_llm_client():
@@ -24,23 +20,23 @@ def test_llm_client():
     
     try:
         test_prompt = """
-Please analyze this simple TypeScript code and return a JSON array of findings:
+            Please analyze this simple TypeScript code and return a JSON array of findings:
 
-```typescript
-function add(a, b) {
-  return a + b;
-}
-```
+            ```typescript
+            function add(a, b) {
+            return a + b;
+            }
+            ```
 
-Return findings in this format:
-[
-  {
-    "line": 1,
-    "rule": "no-implicit-any",
-    "msg": "Parameters should have explicit types"
-  }
-]
-"""
+            Return findings in this format:
+            [
+            {
+                "line": 1,
+                "rule": "no-implicit-any",
+                "msg": "Parameters should have explicit types"
+            }
+            ]
+            """
 
         print('Sending test request to Claude...')
         response = llm_client.call_llm(test_prompt, LLMCallOptions(

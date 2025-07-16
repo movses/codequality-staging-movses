@@ -1,7 +1,4 @@
-"""
-Prompt template builder for LLM requests.
-"""
-
+from typing import Optional
 from .code_types import Rule
 
 PROMPT_TEMPLATE = """You are *Code‑Reviewer*, an automated code‑quality engine.
@@ -43,7 +40,7 @@ If violations found in changed lines, return: [{"line": N, "rule": "{{rule_id}}"
 JSON ONLY - NO OTHER TEXT:"""
 
 
-def build_prompt(rule: Rule, file_path: str, code: str, old_code: str = None, changed_lines: set = None) -> str:
+def build_prompt(rule: Rule, file_path: str, code: str, old_code: Optional[str] = None, changed_lines: Optional[set] = None) -> str:
     """Build a prompt for code analysis from a rule and code."""
     # Add line numbers to the code
     lines = code.split('\n')

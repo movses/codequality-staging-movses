@@ -1,17 +1,13 @@
-"""
-Code analysis engine with parallel processing support.
-"""
-
 import json
 from typing import Dict, List, Optional
 
 from .llm import llm_client
 from .prompt_builder import build_prompt
 from .rules import get_enabled_rules
-from .code_types import Rule, Finding, AnalysisResult, BatchAnalysisOptions
+from .code_types import Rule, Finding, AnalysisResult
 
 
-def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines: set = None) -> AnalysisResult:
+def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines: Optional[set] = None) -> AnalysisResult:
     """Analyze a file with a single rule.
     
     Args:
@@ -35,7 +31,6 @@ def analyze_file_with_rule(file_path: str, code: str, rule: Rule, changed_lines:
                 error='No response from LLM'
             )
         
-        # Parse the JSON response
         try:
             # Extract JSON from response (Claude sometimes adds explanatory text after JSON)
             content = response.content.strip()
@@ -105,8 +100,7 @@ def analyze_file(
     file_path: str,
     code: str,
     rules: Optional[List[Rule]] = None,
-    options: Optional[BatchAnalysisOptions] = None,
-    changed_lines: set = None
+    changed_lines: Optional[set] = None
 ) -> List[AnalysisResult]:
     """Analyze a file with multiple rules.
     
@@ -121,7 +115,6 @@ def analyze_file(
         List of AnalysisResult objects
     """
     rules_to_run = rules or get_enabled_rules()
-    max_concurrency = options.max_concurrency if options else 1  # Default to sequential for MVP
     
     # Sequential processing (default for MVP)
     results = []
@@ -131,29 +124,3 @@ def analyze_file(
     
     return results
 
-
-def analyze_multiple_files(
-    files: List[Dict[str, str]],
-    rules: Optional[List[Rule]] = None,
-    options: Optional[BatchAnalysisOptions] = None
-) -> Dict[str, List[AnalysisResult]]:
-    """Analyze multiple files with rules.
-    
-    Args:
-        files: List of dicts with 'path' and 'content' keys
-        rules: Optional list of rules to apply (uses all enabled rules if None)
-        options: Optional batch analysis options
-        
-    Returns:
-        Dict mapping file paths to their analysis results
-    """
-    results = {}
-    
-    # Process files sequentially to avoid overwhelming the API
-    for file_info in files:
-        file_path = file_info['path']
-        file_content = file_info['content']
-        file_results = analyze_file(file_path, file_content, rules, options)
-        results[file_path] = file_results
-    
-    return results 
