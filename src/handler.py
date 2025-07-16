@@ -8,8 +8,6 @@ import os
 import shutil
 import base64
 import zlib
-import yaml
-import hashlib
 from subprocess import call
 import codequality
 
@@ -442,46 +440,6 @@ def print_tmp_folder():
 
     LOG.info("done printing tmp folder")
 
-    """Walk through the /var/lib/rules_codequality folder, read YAML files, and extract ID and languages."""
-    rules_quality_path = "/var/lib/rules_codequality"
-    
-    if not os.path.exists(rules_quality_path):
-        LOG.warning("Rules AI folder not found at %s", rules_quality_path)
-        return
-    
-    LOG.info("Walking through rules_quality folder: %s", rules_quality_path)
-    
-    for root, dirs, files in os.walk(rules_quality_path):
-        for file in files:
-            if file.endswith('.yaml') or file.endswith('.yml'):
-                file_path = os.path.join(root, file)
-                LOG.info("Processing YAML file: %s", file_path)
-                
-                try:
-                    with open(file_path, 'r', encoding='utf-8') as f:
-                        yaml_content = yaml.safe_load(f)
-                    
-                    if yaml_content and 'rules' in yaml_content:
-                        for rule in yaml_content['rules']:
-                            rule_id = rule.get('id', 'NO_ID')
-                            languages = rule.get('languages', [])
-                            
-                            # Convert languages to string for better display
-                            if isinstance(languages, list):
-                                languages_str = ', '.join(languages)
-                            else:
-                                languages_str = str(languages)
-                            
-                            print(f"Rule ID: {rule_id}")
-                            print(f"Languages: {languages_str}")
-                            print("-" * 50)
-                            
-                            LOG.info("Rule ID: %s, Languages: %s", rule_id, languages_str)
-                    
-                except yaml.YAMLError as e:
-                    LOG.error("Error parsing YAML file %s: %s", file_path, e)
-                except Exception as e:
-                    LOG.error("Error reading file %s: %s", file_path, e)
 
 if SENTRY_DSN:
     # we load sentry only if configured
