@@ -8,7 +8,10 @@ import os
 import shutil
 import base64
 import zlib
+import yaml
+import hashlib
 from subprocess import call
+import codequality as ai_service
 
 
 from urllib.request import Request, urlopen
@@ -33,6 +36,7 @@ from sarif import (
     sanitize_virtual_compile_file_paths
 )
 from downloadViaGit import with_retry_on_error
+from ai_service import get_ai_findings
 
 from progress import ProgressTracker
 
@@ -102,6 +106,8 @@ def post_to_core(data, name, args):
     if name == "aikido-data":
         url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
 
+    print("🚀 POSTING TO CORE:", url, flush=True)
+    
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
@@ -306,10 +312,109 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
+def generate_fingerprint(finding):
+    """Generate a sophisticated fingerprint for AI findings similar to semgrep format."""
+    # Create a unique string based on finding properties
+    fingerprint_data = f"{finding['file_path']}:{finding['line_number']}:{finding['snippet'].strip()}"
+    
+    # Generate SHA-256 hash
+    hash_object = hashlib.sha256(fingerprint_data.encode('utf-8'))
+    hash_hex = hash_object.hexdigest()
+    
+    # Add a suffix to make it more unique (similar to your example)
+    # Using a combination of file path length and line number for the suffix
+    suffix = f"{len(finding['file_path'])}_{finding['line_number']}"
+    
+    return f"{hash_hex}_{suffix}"
+
+
+def run_ai_scanner(args, working_dir, valid_files):
+    """Run AI scanner that analyzes code for AI-related security issues."""
+    LOG.info("Running AI scanner")
+    print("🚀 AI SCANNER STARTED!", flush=True)
+
+
+    # Walk through rules_codequality folder and print rule information
+    walk_rules_quality_folder()
+    
+    # Get AI findings from the service
+    ai_findings = ai_service.analyze_pr(working_dir)
+    
+    # Convert AI findings to SARIF format matching the real SARIF structure
+    sarif_results = {
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                    "name": "ai-scanner",
+                    "rules": [],
+                    "semanticVersion": "1.52.0"
+                    }
+                },
+                "results": [],
+                "invocations": [
+                    {
+                        "executionSuccessful": True,
+                        "toolExecutionNotifications": []
+                    }
+                ]
+            }
+        ],
+        "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+        "version": "2.1.0"
+    }
+    
+    # Convert each AI finding to SARIF result
+    for finding in ai_findings:
+        sarif_result = {
+            "ruleId": "AIK_AI_no_assignments_in_conditionals",
+            "message": {
+                "text": finding["reason"]
+            },
+            "locations": [
+                {
+                    "physicalLocation": {
+                        "region": {
+                            "endLine": finding["line_number"],
+                            "endColumn": finding["line_length"] + 1,
+                            "startLine": finding["line_number"],
+                            "snippet": { 
+                                "text": finding["snippet"]
+                            },
+                            "startColumn": 1
+                        },
+                        "artifactLocation": {
+                            "uri": finding["file_path"],
+                            "uriBaseId": "%SRCROOT%"
+                        }
+                    }
+                }
+            ],
+            "properties": [],
+            "fingerprints": {
+                "matchBasedId/v1": generate_fingerprint(finding)
+            }
+        }
+        sarif_results["runs"][0]["results"].append(sarif_result)
+    
+    # Convert to JSON string
+    raw_results = json.dumps(sarif_results)
+    print("🚀 AI valid files", valid_files, flush=True)
+    
+    # Prepare and post results
+    sarif = prepare_results(raw_results, valid_files)
+    post_to_core(sarif, "ai-scanner", args)
+
+
 def handler(raw_event_data, context):
+    print("🚀 HANDLER FUNCTION STARTED!", flush=True)
+    print(f"📥 Raw event data: {raw_event_data}", flush=True)
+    
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
     call("rm -rf /tmp/* /tmp/.*", shell=True)
+
+    print("--------- tmp folder cleared", flush=True)
 
     print_tmp_folder()
 
@@ -342,6 +447,7 @@ def handler(raw_event_data, context):
 def start_scanns(event):
 
     scanners = event.get("scanners")
+    print("🚀 SCANNERS:", scanners, flush=True)
     skippable_directories = event.get("skippable_directories", [])
 
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
@@ -387,6 +493,8 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
+        if "ai-scanner" in scanners:
+            run_ai_scanner(event, working_dir, valid_files)
 
 def clear_tmp_folder():
     LOG.info("Clearing tmp folder")
@@ -410,6 +518,49 @@ def print_tmp_folder():
         LOG.info("found: %s. " % (file_path))
 
     LOG.info("done printing tmp folder")
+
+
+def walk_rules_quality_folder():
+    """Walk through the /var/lib/rules_codequality folder, read YAML files, and extract ID and languages."""
+    rules_quality_path = "/var/lib/rules_codequality"
+    
+    if not os.path.exists(rules_quality_path):
+        LOG.warning("Rules AI folder not found at %s", rules_quality_path)
+        return
+    
+    LOG.info("Walking through rules_quality folder: %s", rules_quality_path)
+    
+    for root, dirs, files in os.walk(rules_quality_path):
+        for file in files:
+            if file.endswith('.yaml') or file.endswith('.yml'):
+                file_path = os.path.join(root, file)
+                LOG.info("Processing YAML file: %s", file_path)
+                
+                try:
+                    with open(file_path, 'r', encoding='utf-8') as f:
+                        yaml_content = yaml.safe_load(f)
+                    
+                    if yaml_content and 'rules' in yaml_content:
+                        for rule in yaml_content['rules']:
+                            rule_id = rule.get('id', 'NO_ID')
+                            languages = rule.get('languages', [])
+                            
+                            # Convert languages to string for better display
+                            if isinstance(languages, list):
+                                languages_str = ', '.join(languages)
+                            else:
+                                languages_str = str(languages)
+                            
+                            print(f"Rule ID: {rule_id}")
+                            print(f"Languages: {languages_str}")
+                            print("-" * 50)
+                            
+                            LOG.info("Rule ID: %s, Languages: %s", rule_id, languages_str)
+                    
+                except yaml.YAMLError as e:
+                    LOG.error("Error parsing YAML file %s: %s", file_path, e)
+                except Exception as e:
+                    LOG.error("Error reading file %s: %s", file_path, e)
 
 
 if SENTRY_DSN:

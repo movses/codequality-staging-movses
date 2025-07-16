@@ -1,0 +1,6 @@
+rules:
+  - id: AIK_AI_no_file_without_comments
+    pattern: a file without any comments at all is not good
+    message: A file without any comments at all is not good. It is a sign that the code is not self-explanatory. If the code is not self-explanatory, it is a sign that the code is not good.
+    languages: [generic]
+    severity: ERROR
