@@ -11,7 +11,7 @@ import zlib
 import yaml
 import hashlib
 from subprocess import call
-import codequality as ai_service
+import codequality
 
 
 from urllib.request import Request, urlopen
@@ -36,7 +36,6 @@ from sarif import (
     sanitize_virtual_compile_file_paths
 )
 from downloadViaGit import with_retry_on_error
-from ai_service import get_ai_findings
 
 from progress import ProgressTracker
 
@@ -312,90 +311,14 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
-def generate_fingerprint(finding):
-    """Generate a sophisticated fingerprint for AI findings similar to semgrep format."""
-    # Create a unique string based on finding properties
-    fingerprint_data = f"{finding['file_path']}:{finding['line_number']}:{finding['snippet'].strip()}"
-    
-    # Generate SHA-256 hash
-    hash_object = hashlib.sha256(fingerprint_data.encode('utf-8'))
-    hash_hex = hash_object.hexdigest()
-    
-    # Add a suffix to make it more unique (similar to your example)
-    # Using a combination of file path length and line number for the suffix
-    suffix = f"{len(finding['file_path'])}_{finding['line_number']}"
-    
-    return f"{hash_hex}_{suffix}"
-
-
 def run_ai_scanner(args, working_dir, valid_files):
     """Run AI scanner that analyzes code for AI-related security issues."""
     LOG.info("Running AI scanner")
     print("🚀 AI SCANNER STARTED!", flush=True)
 
-
-    # Walk through rules_codequality folder and print rule information
-    walk_rules_quality_folder()
-
-    # Get AI findings from the service
-    ai_findings = ai_service.analyze_pr(working_dir, old_content="", new_content="")
-
-    # Convert AI findings to SARIF format matching the real SARIF structure
-    sarif_results = {
-        "runs": [
-            {
-                "tool": {
-                    "driver": {
-                    "name": "ai-scanner",
-                    "rules": [],
-                    "semanticVersion": "1.52.0"
-                    }
-                },
-                "results": [],
-                "invocations": [
-                    {
-                        "executionSuccessful": True,
-                        "toolExecutionNotifications": []
-                    }
-                ]
-            }
-        ],
-        "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
-        "version": "2.1.0"
-    }
     
-    # Convert each AI finding to SARIF result
-    for finding in ai_findings:
-        sarif_result = {
-            "ruleId": "AIK_AI_no_assignments_in_conditionals",
-            "message": {
-                "text": finding["reason"]
-            },
-            "locations": [
-                {
-                    "physicalLocation": {
-                        "region": {
-                            "endLine": finding["line_number"],
-                            "endColumn": finding["line_length"] + 1,
-                            "startLine": finding["line_number"],
-                            "snippet": { 
-                                "text": finding["snippet"]
-                            },
-                            "startColumn": 1
-                        },
-                        "artifactLocation": {
-                            "uri": finding["file_path"],
-                            "uriBaseId": "%SRCROOT%"
-                        }
-                    }
-                }
-            ],
-            "properties": [],
-            "fingerprints": {
-                "matchBasedId/v1": generate_fingerprint(finding)
-            }
-        }
-        sarif_results["runs"][0]["results"].append(sarif_result)
+    # Get AI findings from the service
+    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir)    
     
     # Convert to JSON string
     raw_results = json.dumps(sarif_results)
@@ -519,8 +442,6 @@ def print_tmp_folder():
 
     LOG.info("done printing tmp folder")
 
-
-def walk_rules_quality_folder():
     """Walk through the /var/lib/rules_codequality folder, read YAML files, and extract ID and languages."""
     rules_quality_path = "/var/lib/rules_codequality"
     
@@ -561,7 +482,6 @@ def walk_rules_quality_folder():
                     LOG.error("Error parsing YAML file %s: %s", file_path, e)
                 except Exception as e:
                     LOG.error("Error reading file %s: %s", file_path, e)
-
 
 if SENTRY_DSN:
     # we load sentry only if configured

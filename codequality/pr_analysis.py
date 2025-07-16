@@ -1,5 +1,7 @@
 import difflib
 import sys
+import os
+import hashlib
 from typing import List, Dict, Any, Set
 from .analyzer import analyze_file
 from .code_types import CodequalityFinding, AnalysisResult, Finding
@@ -14,7 +16,7 @@ def log_error(message: str):
 
 
 def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
-    """Get line numbers that changed between old and new content."""
+    """Get line numbers and diff between old and new content."""
     if not old_content and not new_content:
         return set()
     
@@ -58,7 +60,6 @@ def format_finding(finding: Finding, rule_id: str, file_content: str) -> Codequa
 
 
 def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[str, Any]]:
-    """Analyze PR changes and return findings."""
     try:
         log_info(f"Analyzing file: {file_path}, old_content: {len(old_content)} chars, new_content: {len(new_content)} chars")
         
@@ -72,8 +73,7 @@ def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[
             return []
         
         changed_lines = get_changed_lines(old_content, new_content)
-        log_info(f"Changed lines: {sorted(changed_lines) if changed_lines else 'none'}")
-        
+                
         analysis_results = analyze_file(file_path, new_content, changed_lines=changed_lines)
         log_info(f"Analysis completed, got {len(analysis_results)} rule results")
         
@@ -96,8 +96,154 @@ def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[
                     })
         
         log_info(f"Returning {len(findings)} findings")
+
         return findings
         
     except Exception as e:
         log_error(f"Error in analyze_pr: {str(e)}")
+        return []
+
+
+def generate_fingerprint(finding: Dict[str, Any]) -> str:
+    """Generate a unique fingerprint for a finding."""
+    # Create a unique string based on finding properties
+    fingerprint_data = f"{finding.get('id', '')}:{finding.get('startLine', '')}:{finding.get('reason', '')}:{finding.get('snippet', '')}"
+    return hashlib.md5(fingerprint_data.encode()).hexdigest()
+
+
+
+
+def wrap_into_sarif(ai_findings: List[Dict[str, Any]], file_path: str = None) -> Dict[str, Any]:
+    """
+    Convert AI findings from analyze_pr into SARIF format.
+    
+    Args:
+        ai_findings: List of findings from analyze_pr function
+        file_path: Optional file path to include in the SARIF output
+    
+    Returns:
+        Dictionary containing SARIF formatted results
+    """
+    # Initialize SARIF structure
+    sarif_results = {
+        "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "AIKido Code Quality Analyzer",
+                        "version": "1.0.0",
+                        "informationUri": "https://github.com/aikido-security/lambda-sast",
+                        "rules": []
+                    }
+                },
+                "results": []
+            }
+        ]
+    }
+    
+    # Convert each AI finding to SARIF result
+    for finding in ai_findings:
+        sarif_result = {
+            "ruleId": finding.get("id", "AIK_AI_unknown"),
+            "message": {
+                "text": finding.get("reason", "Unknown issue")
+            },
+            "locations": [
+                {
+                    "physicalLocation": {
+                        "region": {
+                            "endLine": finding.get("startLine", 1),
+                            "endColumn": finding.get("endColumn", 1),
+                            "startLine": finding.get("startLine", 1),
+                            "snippet": { 
+                                "text": finding.get("snippet", "")
+                            },
+                            "startColumn": finding.get("startColumn", 1)
+                        },
+                        "artifactLocation": {
+                            "uri": file_path or "unknown_file",
+                            "uriBaseId": "%SRCROOT%"
+                        }
+                    }
+                }
+            ],
+            "properties": {
+                "tags": ["ai-generated", "code-quality"]
+            },
+            "fingerprints": {
+                "matchBasedId/v1": generate_fingerprint(finding)
+            }
+        }
+        sarif_results["runs"][0]["results"].append(sarif_result)
+    
+    return sarif_results
+
+
+def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
+    """
+    Run PR analysis on all files in the working directory and return SARIF results.
+    
+    Args:
+        rules_path: Path to the rules directory (currently not used as rules are hardcoded)
+        working_directory: Path to the directory containing files to analyze
+    
+    Returns:
+        SARIF formatted results from all analyzed files
+    """
+    try:
+        log_info(f"Starting PR analysis in directory: {working_directory}")
+        log_info(f"Rules path: {rules_path}")
+        
+        if not os.path.exists(working_directory):
+            log_error(f"Working directory does not exist: {working_directory}")
+            return wrap_into_sarif([], None)
+        
+        if not os.path.isdir(working_directory):
+            log_error(f"Working directory is not a directory: {working_directory}")
+            return wrap_into_sarif([], None)
+        
+        # Get all files in the working directory
+        all_files = []
+        for root, dirs, files in os.walk(working_directory):
+            for file in files:
+                file_path = os.path.join(root, file)
+                # Skip hidden files and common non-code files
+                if not file.startswith('.') and not file.endswith(('.log', '.tmp', '.cache')):
+                    all_files.append(file_path)
+        
+        log_info(f"Found {len(all_files)} files to analyze")
+        
+        all_findings = []
+        
+        for file_path in all_files:
+            try:
+                # Read the current content of the file
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    new_content = f.read()
+                
+                # For now, we'll treat all files as new files (no old content)
+                # In a real PR scenario, you would compare with the previous version
+                old_content = ""
+                
+                # Analyze the file
+                findings = analyze_pr(file_path, old_content, new_content)
+                if findings:
+                    log_info(f"Found {len(findings)} issues in {file_path}")
+                    sarif_results = wrap_into_sarif(findings, file_path)
+                    all_findings.extend(sarif_results)
+                else:
+                    log_info(f"No issues found in {file_path}")                    
+                
+            except Exception as e:
+                log_error(f"Error processing file {file_path}: {str(e)}")
+                continue
+        
+        log_info(f"Analysis complete. Total findings: {len(all_findings)}")
+        return all_findings
+        
+    except Exception as e:
+        log_error(f"Error in run function: {str(e)}")
         return [] 
+

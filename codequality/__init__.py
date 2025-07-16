@@ -15,8 +15,8 @@ except ImportError:
 
 __version__ = "1.0.0"
 
-from .analyzer import analyze_file, analyze_file_with_rule, MAX_CONCURRENCY
-from .pr_analysis import analyze_pr, get_changed_lines, format_finding
+from .analyzer import analyze_file, analyze_file_with_rule
+from .pr_analysis import analyze_pr, run, get_changed_lines, format_finding
 from .llm import llm_client, LLMClient
 from .rules import RULES, get_enabled_rules, get_rule_by_id
 from .prompt_builder import build_prompt
@@ -29,6 +29,7 @@ __all__ = [
     'analyze_file',
     'analyze_file_with_rule',
     'analyze_pr',
+    'run',
     'get_changed_lines',
     'format_finding',
     'llm_client',
