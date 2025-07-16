@@ -165,8 +165,6 @@ def run_semgrep_custom(args, working_dir, valid_files):
             "--sarif",
             "--config",
             "/var/lib/rules/",
-            "--max-memory",
-            '7000',
             ".",
         ],
         cwd=working_dir,
