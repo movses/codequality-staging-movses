@@ -1,0 +1,44 @@
+rules:
+  - id: AIK_Apex-soql-injection
+    mode: taint
+    severity: ERROR
+    languages:
+      - apex
+    options:
+      taint_assume_safe_numbers: true
+    message: Potential SOQL Injection detected.
+    pattern-sources:
+        - pattern-either:
+           - pattern: $REQ.getParameters.get($X);
+           - pattern: $REQ.getUrl()
+           - pattern: $REQ.requestURI
+           - pattern: $REQ.requestBody
+           - pattern: $REQ.params.get($X)
+           - patterns:
+             - focus-metavariable: $X
+# See the docs: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_primitives.htm
+             - metavariable-regex:
+                 metavariable: $TYPE
+                 regex: ^(AnyType|Blob|Currency|Object|String)
+             - pattern-either:
+               - pattern: $RET $FUNC(..., $TYPE $X, ...) {...}
+               - pattern: $FUNC(..., $TYPE $X, ...) {...}
+    pattern-sanitizers:
+      - pattern: String.escapeSingleQuotes(...)
+      - pattern: <... String.escapeSingleQuotes($X) ...>
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+            - pattern: |
+                    '$SQL' + $X
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)
+        - patterns:
+            - pattern: |
+                    '$SQL...$X...'
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)
