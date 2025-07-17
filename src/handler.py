@@ -319,7 +319,7 @@ def run_ai_scanner(args, working_dir, valid_files):
     
     # Prepare and post results
     sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "ai-scanner", args)
+    post_to_core(sarif, "code-quality-ai", args)
 
 
 def handler(raw_event_data, context):    
@@ -403,7 +403,7 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
-        if "ai-scanner" in scanners:
+        if "code-quality-ai" in scanners:
             run_ai_scanner(event, working_dir, valid_files)
 
 def clear_tmp_folder():

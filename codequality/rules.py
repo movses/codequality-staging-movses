@@ -117,7 +117,6 @@ def reload_rules():
 def get_enabled_rules() -> List[Rule]:
     """Get all enabled rules."""
     all_rules = get_rules()
-    print("🚀 ALL RULES even not enabled:", all_rules, flush=True)
     return [rule for rule in all_rules.values() if rule.enabled]
 
 

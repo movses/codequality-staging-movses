@@ -16,18 +16,6 @@ def log_error(message: str):
 
 
 def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
-    """
-    Group files into old/new pairs for analysis.
-    
-    Args:
-        file_paths: List of file paths with commit prefixes like:
-                   ['/tmp/tmpj0nug6nv/aikido_compare_startcommit/server.ts', '/tmp/tmpj0nug6nv/aikido_compare_endcommit/nested_assignment.ts', '/tmp/tmpj0nug6nv/aikido_compare_endcommit/server.ts']
-    
-    Returns:
-        List of tuples (old_file_path, new_file_path) where:
-        - old_file_path is the path to the file in the start commit (or empty string if no old file)
-        - new_file_path is the path to the file in the end commit
-    """
     # Extract commit prefixes and relative paths
     start_commit_files = {}
     end_commit_files = {}
@@ -149,23 +137,11 @@ def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[
 
 
 def generate_fingerprint(finding: Dict[str, Any]) -> str:
-    """Generate a unique fingerprint for a finding."""
-    # Create a unique string based on finding properties
     fingerprint_data = f"{finding.get('id', '')}:{finding.get('startLine', '')}:{finding.get('reason', '')}:{finding.get('snippet', '')}"
     return hashlib.md5(fingerprint_data.encode()).hexdigest()
 
 
 def extract_relative_path(file_path: str) -> str:
-    """
-    Extract the relative path from a file path by removing temp directory prefix.
-    
-    Args:
-        file_path: Full file path that may include temp directory prefix
-        
-    Returns:
-        Relative file path without temp directory prefix
-    """
-    # Look for commit prefixes in the path
     if '/aikido_compare_startcommit/' in file_path:
         parts = file_path.split('/aikido_compare_startcommit/')
         if len(parts) == 2:
@@ -175,10 +151,7 @@ def extract_relative_path(file_path: str) -> str:
         if len(parts) == 2:
             return f"aikido_compare_endcommit/{parts[1]}"
     
-    # If no commit prefix found, return the original path
     return file_path
-
-
 
 
 def wrap_into_sarif(ai_findings: List[Dict[str, Any]], file_path: str = None, sarif_results: Dict[str, Any] = None) -> Dict[str, Any]:
@@ -223,16 +196,24 @@ def wrap_into_sarif(ai_findings: List[Dict[str, Any]], file_path: str = None, sa
 
 
 def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
-    """
-    Run PR analysis on all files in the working directory and return SARIF results.
-    
-    Args:
-        rules_path: Path to the rules directory (currently not used as rules are hardcoded)
-        working_directory: Path to the directory containing files to analyze
-    
-    Returns:
-        SARIF formatted results from all analyzed files
-    """
+    sarif_results = {
+        "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "code-quality-ai",
+                        "version": "1.0.0",
+                        "informationUri": "https://github.com/aikido-security/lambda-sast",
+                        "rules": []
+                    }
+                },
+                "results": []
+            }
+        ]
+    }
+
     try:
         log_info(f"Starting PR analysis in directory: {working_directory}")
         log_info(f"Rules path: {rules_path}")
@@ -256,25 +237,6 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
         
         # Group files into old/new pairs for analysis
         file_pairs = group_files_into_pairs(all_files)
-        
-        # Initialize SARIF structure
-        sarif_results = {
-            "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
-            "version": "2.1.0",
-            "runs": [
-                {
-                    "tool": {
-                        "driver": {
-                            "name": "ai-scanner",
-                            "version": "1.0.0",
-                            "informationUri": "https://github.com/aikido-security/lambda-sast",
-                            "rules": []
-                        }
-                    },
-                    "results": []
-                }
-            ]
-        }
         
         for old_file_path, new_file_path in file_pairs:
             try:
@@ -308,5 +270,5 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
         
     except Exception as e:
         log_error(f"Error in run function: {str(e)}")
-        return [] 
+        return sarif_results
 
