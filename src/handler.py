@@ -102,8 +102,6 @@ def post_to_core(data, name, args):
 
     if name == "aikido-data":
         url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
-
-    print("🚀 POSTING TO CORE:", url, flush=True)
     
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
@@ -312,30 +310,22 @@ def fetch_aikido_data(args, working_dir):
 def run_ai_scanner(args, working_dir, valid_files):
     """Run AI scanner that analyzes code for AI-related security issues."""
     LOG.info("Running AI scanner")
-    print("🚀 AI SCANNER STARTED!", flush=True)
-
     
     # Get AI findings from the service
     sarif_results = codequality.run("/var/lib/rules_codequality", working_dir)    
     
     # Convert to JSON string
     raw_results = json.dumps(sarif_results)
-    print("🚀 AI valid files", valid_files, flush=True)
     
     # Prepare and post results
     sarif = prepare_results(raw_results, valid_files)
     post_to_core(sarif, "ai-scanner", args)
 
 
-def handler(raw_event_data, context):
-    print("🚀 HANDLER FUNCTION STARTED!", flush=True)
-    print(f"📥 Raw event data: {raw_event_data}", flush=True)
-    
+def handler(raw_event_data, context):    
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
     call("rm -rf /tmp/* /tmp/.*", shell=True)
-
-    print("--------- tmp folder cleared", flush=True)
 
     print_tmp_folder()
 
@@ -368,7 +358,6 @@ def handler(raw_event_data, context):
 def start_scanns(event):
 
     scanners = event.get("scanners")
-    print("🚀 SCANNERS:", scanners, flush=True)
     skippable_directories = event.get("skippable_directories", [])
 
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
