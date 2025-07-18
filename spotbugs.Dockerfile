@@ -10,9 +10,9 @@ RUN semgrep --version
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
 
-# Opengrep
-RUN curl -fsSL https://raw.githubusercontent.com/opengrep/opengrep/main/install.sh | bash -s -- -v v1.6.0
-RUN ln -s /root/.opengrep/cli/latest/opengrep /usr/local/bin/opengrep
+# Opengrep 1.6.0
+COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
+RUN chmod +x /usr/local/bin/opengrep
 RUN opengrep --version
 
 # Copy function code
