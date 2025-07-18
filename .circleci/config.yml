@@ -35,7 +35,7 @@ jobs:
             - image: cimg/python:3.11
         steps:
             - *restore_source
-            - run: pip install flake8 pytest pyyaml requests
+            - run: pip install flake8 pytest pyyaml requests anthropic boto3
             # Lint code (DISABLED FOR NOW)
             - run: flake8 src/
             # Test code
