@@ -6,3 +6,4 @@ requests==2.32.3
 anthropic
 dotenv
 boto3
+h11>=0.16.0
