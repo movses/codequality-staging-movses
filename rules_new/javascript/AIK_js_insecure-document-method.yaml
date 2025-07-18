@@ -87,6 +87,9 @@ rules:
             - pattern: location.port
             - pattern: location.protocol
       - patterns:
+          - pattern: DOMPurify.sanitize(...)
+          - pattern-not: "DOMPurify.sanitize(..., { SAFE_FOR_TEMPLATES: { html: true } })"
+      - patterns:
           - pattern-either:
             - pattern: $GLOBAL.location.hostname
             - pattern: $GLOBAL.location.origin
