@@ -102,7 +102,7 @@ def post_to_core(data, name, args):
 
     if name == "aikido-data":
         url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
-    
+
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
@@ -124,7 +124,7 @@ def post_to_core(data, name, args):
 
 def post_code_quality_to_core(data, name, args):
     """Post results back to core."""
-    
+
     if len(data) == 0:
         # empty data means SAST tools have not finished successfully
         # like missing composer.json etc.
@@ -351,19 +351,19 @@ def fetch_aikido_data(args, working_dir):
 def run_ai_scanner(args, working_dir, valid_files):
     """Run AI scanner that analyzes code for AI-related security issues."""
     LOG.info("Running AI scanner")
-    
+
     # Get AI findings from the service
-    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir)    
-    
+    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir)
+
     # Convert to JSON string
     raw_results = json.dumps(sarif_results)
-    
+
     # Prepare and post results
     sarif = prepare_results(raw_results, valid_files)
     post_code_quality_to_core(sarif, "code-quality-ai", args)
 
 
-def handler(raw_event_data, context):    
+def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
     call("rm -rf /tmp/* /tmp/.*", shell=True)
@@ -446,6 +446,7 @@ def start_scanns(event):
 
         if "code-quality-ai" in scanners:
             run_ai_scanner(event, working_dir, valid_files)
+
 
 def clear_tmp_folder():
     LOG.info("Clearing tmp folder")
