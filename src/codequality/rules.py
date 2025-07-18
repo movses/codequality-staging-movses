@@ -11,7 +11,7 @@ def _get_rules_directory() -> Path:
     deployment_path = Path("/var/lib/rules_codequality")
     if deployment_path.exists():
         return deployment_path
-    
+
     # Otherwise, use the relative path from the project structure
     current_dir = Path(__file__).parent
     project_root = current_dir.parent
@@ -23,27 +23,27 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
     """Parse a single rule from YAML data."""
     try:
         rule_data = yaml_data.get('rules', [{}])[0]
-        
+
         rule_id = rule_data.get('id', '')
         pattern = rule_data.get('pattern', '')
         message = rule_data.get('message', '')
-        
+
         if not rule_id:
             raise ValueError(f"Rule ID is required in {file_path}")
-        
+
         if not pattern:
             raise ValueError(f"Pattern is required in {file_path}")
-        
+
         if not message:
             raise ValueError(f"Message is required in {file_path}")
-        
+
         return Rule(
             id=rule_id,
             title=pattern,
             task=message,
             enabled=True
         )
-        
+
     except (KeyError, IndexError, TypeError) as e:
         raise ValueError(f"Invalid rule format in {file_path}: {e}")
 
@@ -51,45 +51,45 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
 def _load_rules_from_directory() -> Dict[str, Rule]:
     """Load all rules from the rules_codequality directory."""
     rules_dir = _get_rules_directory()
-    
+
     if not rules_dir.exists():
         print(f"Warning: Rules directory {rules_dir} does not exist")
         return {}
-    
+
     rules = {}
-    
+
     for yaml_file in rules_dir.glob("*.yaml"):
         try:
             with open(yaml_file, 'r') as f:
                 yaml_data = yaml.safe_load(f)
-            
+
             if not yaml_data:
                 print(f"Warning: Empty YAML file {yaml_file}")
                 continue
-            
+
             rule = _parse_yaml_rule(yaml_data, str(yaml_file))
             rules[rule.id] = rule
-            
+
         except Exception as e:
             print(f"Error loading rule from {yaml_file}: {e}")
             continue
-    
+
     for yml_file in rules_dir.glob("*.yml"):
         try:
             with open(yml_file, 'r') as f:
                 yaml_data = yaml.safe_load(f)
-            
+
             if not yaml_data:
                 print(f"Warning: Empty YAML file {yml_file}")
                 continue
-            
+
             rule = _parse_yaml_rule(yaml_data, str(yml_file))
             rules[rule.id] = rule
-            
+
         except Exception as e:
             print(f"Error loading rule from {yml_file}: {e}")
             continue
-    
+
     return rules
 
 
@@ -100,10 +100,10 @@ _cached_rules = None
 def get_rules() -> Dict[str, Rule]:
     """Get all rules with caching."""
     global _cached_rules
-    
+
     if _cached_rules is None:
         _cached_rules = _load_rules_from_directory()
-    
+
     return _cached_rules
 
 
@@ -127,4 +127,4 @@ def get_rule_by_id(rule_id: str) -> Optional[Rule]:
 
 
 # For backward compatibility
-RULES = get_rules() 
+RULES = get_rules()
