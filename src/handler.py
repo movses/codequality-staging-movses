@@ -19,6 +19,7 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
+    CODE_QUALITY_CALLBACK_URL,
     CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
@@ -117,6 +118,47 @@ def post_to_core(data, name, args):
                 timeout=5,
             ).read()
             LOG.info("Trigger processing %s", response)
+    except Exception as e:
+        LOG.warning("Error posting to core %s", e)
+        return
+
+
+def post_code_quality_to_core(data, name, args):
+    """Post results back to core."""
+    
+    if len(data) == 0:
+        # empty data means SAST tools have not finished successfully
+        # like missing composer.json etc.
+        LOG.warning("Skipping empty %s report", name)
+        return
+
+    headers = {
+        "content-type": "application/json",
+        "lambdaApiAuth": CORE_LAMBDA_AUTH,
+        "sysGroupId": args["sys_group_id"],
+        "X-SCAN-ID": args.get("scan_id"),
+    }
+
+    params = {
+        "source_path": name,
+        "scan_id": args.get("scan_id"),
+        "repo_id": args.get("repo_id"),
+    }
+
+    url = CODE_QUALITY_CALLBACK_URL + "?" + urlencode(params)
+
+    LOG.debug("Posting result (%d bytes) to %s", len(data), url)
+    LOG.debug(data)
+    request = Request(url, data=data.encode("utf8"), headers=headers)
+    try:
+        response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
+        LOG.info("Core response %s", response)
+
+        response = urlopen(
+            Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
+            timeout=5,
+        ).read()
+        LOG.info("Trigger processing %s", response)
     except Exception as e:
         LOG.warning("Error posting to core %s", e)
         return
@@ -319,7 +361,7 @@ def run_ai_scanner(args, working_dir, valid_files):
     
     # Prepare and post results
     sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "code-quality-ai", args)
+    post_code_quality_to_core(sarif, "code-quality-ai", args)
 
 
 def handler(raw_event_data, context):    
