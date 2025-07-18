@@ -1,17 +1,4 @@
 import os
-from pathlib import Path
-
-try:
-    from dotenv import load_dotenv
-    
-    env_path = Path(__file__).parent / '.env'
-    if env_path.exists():
-        load_dotenv(env_path)
-        if os.getenv('PYTHONPATH') is None:
-            print(f"✓ Loaded .env from {env_path.name}")
-
-except ImportError:
-    pass
 
 __version__ = "1.0.0"
 

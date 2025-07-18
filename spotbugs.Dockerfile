@@ -12,11 +12,8 @@ COPY rules_new/ /var/lib/rules_new/
 COPY rules_codequality/ /var/lib/rules_codequality/
 
 
-# Copy function code
+# Copy function code and modules
 COPY src/*.py ${LAMBDA_TASK_ROOT}/
-
-# Copy codequality module
-COPY codequality/ ${LAMBDA_TASK_ROOT}/codequality/
 
 # Pass the name of the function handler as an argument to the runtime
 CMD [ "handler.handler" ]

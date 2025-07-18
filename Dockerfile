@@ -35,11 +35,8 @@ RUN npm --prefix /app/sast/ install
 # Copy SAST code
 COPY aikido-sast/ /app/sast/
 
-# Copy function code
+# Copy function code and modules
 COPY src/*.py ${LAMBDA_TASK_ROOT}/
-
-# Copy codequality module
-COPY codequality/ ${LAMBDA_TASK_ROOT}/codequality/
 
 # Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
 CMD [ "handler.handler" ]

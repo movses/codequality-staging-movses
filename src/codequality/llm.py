@@ -72,7 +72,8 @@ class BedrockLLMClient:
         self._client = None
         
         # Use model-specific configuration like the team's implementation
-        self.model_key = model_id or os.getenv("BEDROCK_MODEL_ID", "claude-4-0-sonnet")
+        from config import BEDROCK_MODEL_ID
+        self.model_key = model_id or BEDROCK_MODEL_ID
         self.bedrock_config = self._get_bedrock_config(self.model_key)
         self.region = region or self.bedrock_config["awsRegion"]
     
@@ -165,7 +166,7 @@ class BedrockLLMClient:
 
 
 # Use env var to choose client
-USE_BEDROCK = os.getenv("USE_BEDROCK", "true").lower() == "true"
+from config import USE_BEDROCK
 
 if USE_BEDROCK and BEDROCK_AVAILABLE:
     llm_client = BedrockLLMClient()

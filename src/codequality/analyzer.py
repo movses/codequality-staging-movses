@@ -1,7 +1,6 @@
 import json
-import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 from .llm import llm_client
 from .prompt_builder import build_prompt
