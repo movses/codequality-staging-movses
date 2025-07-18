@@ -167,14 +167,16 @@ rules:
     pattern-sanitizers:
       - patterns:
         - pattern-either:
-          - pattern: Instant.from(<...$VAR...>)
+          - pattern: Instant.from(...)
           - patterns:
-              - pattern: $LOG.$METHOD(<...$VAR...>)
+              - pattern: $LOG.$METHOD(...)
               - metavariable-regex:
                   metavariable: $LOG
                   regex: ^.*(?i)(logd?).*$
           - patterns:
-              - pattern: $LOG(<...$VAR...>)
+              - pattern-either:
+                  - pattern: $LOG(...)
+                  - pattern: $LOGGER.$LOG(...)
               - metavariable-regex:
                   metavariable: $LOG
                   regex: ^.*(?i)(logd?|print|debug).*$
@@ -184,7 +186,7 @@ rules:
                   metavariable: $METHOD
                   regex: (equals|toInt|toLong|toFloat|toDouble|toUInt|toULong)(OrNull)?
           - patterns:
-              - pattern: $DATE.parse(<...$VAR...>)
+              - pattern: $DATE.parse(...)
               - metavariable-regex:
                   metavariable: $DATE
                   regex: (LocalDate|LocalDateTime|ZonedDateTime|DateTimeFormatter)
@@ -192,4 +194,4 @@ rules:
               - pattern: |
                   $FORMATTER = SimpleDateFormat(...)
                   ...
-                  $FORMATTER.parse(<...$VAR...>)
+                  $FORMATTER.parse(...)
