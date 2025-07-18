@@ -1,5 +1,5 @@
 """Evaluation metrics and scoring modules."""
 
-from .accuracy import AccuracyEvaluator
+from .judge import LLMJudge
 
-__all__ = ['AccuracyEvaluator'] 
+__all__ = ['LLMJudge'] 

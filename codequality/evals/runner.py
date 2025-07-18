@@ -5,9 +5,9 @@ from typing import List
 from dataclasses import dataclass
 
 from .loaders.local_loader import LocalDatasetLoader
-from .evaluators.accuracy import AccuracyEvaluator
+from .evaluators.judge import LLMJudge
 from .collectors.results_collector import ResultsCollector
-from ..pr_analysis import analyze_pr
+from codequality.pr_analysis import analyze_pr
 from .config import config
 
 
@@ -15,13 +15,12 @@ from .config import config
 class EvaluationSummary:
     """Summary of evaluation results."""
     dataset_name: str
-    total_test_cases: int
-    successful_runs: int
-    failed_runs: int
-    total_execution_time: float
-    accuracy_metrics: dict
-    rule_coverage: dict
-    results: List[object]
+    total_tests: int
+    correct: int
+    success_rate: float
+    rule_performance: dict
+    execution_time: float
+    results: List[dict]
 
 
 class EvalRunner:
@@ -29,8 +28,7 @@ class EvalRunner:
     
     def __init__(self):
         self.loader = LocalDatasetLoader()
-        
-        self.evaluator = AccuracyEvaluator()
+        self.evaluator = LLMJudge()
         self.collector = None  # Will be initialized with output_dir in run_evaluation
     
     def run_evaluation(self, dataset_name: str = None, 
@@ -49,101 +47,118 @@ class EvalRunner:
         dataset = self.loader.load_dataset(dataset_name)
         print(f"✅ Loaded {len(dataset.test_cases)} test cases")
         
-        # Show progress
-        print(f"📊 Running {len(dataset.test_cases)} test cases...")
+        start_time = time.time()
+        all_results = []
         
-        # Run evaluations
-        results = []
-        total_time = 0
-        successful_runs = 0
-        
+        # Process each test case
         for i, test_case in enumerate(dataset.test_cases):
-            print(f"🔍 Running test {i+1}/{len(dataset.test_cases)}: {test_case.name}")
+            print(f"🔍 Running test {i+1}/{len(dataset.test_cases)}")
             
-            start_time = time.time()
             try:
                 # Run AI analysis
                 findings = analyze_pr(
-                    file_path=f"test_{test_case.id}.py",  # Mock file path
+                    file_path=f"test_snippet_{i}.js",
                     old_content=test_case.old_code,
                     new_content=test_case.new_code
                 )
                 
-                execution_time = time.time() - start_time
-                total_time += execution_time
+                print(f"  📊 Found {len(findings)} findings")
                 
-                # Create result
-                result = {
-                    'test_case_id': test_case.id,
-                    'test_case_name': test_case.name,
-                    'expected_findings': [f.__dict__ for f in test_case.expected_findings],
-                    'actual_findings': findings,
-                    'execution_time': execution_time,
-                    'success': True,
-                    'error': None
-                }
+                # Get all available rules from the findings
+                all_available_rules = [
+                    "AIK_AI_no_assignments_in_conditionals",
+                    "AIK_AI_empty_catch", 
+                    "AIK_AI_ultra_short_var",
+                    "AIK_AI_deep_indentation",
+                    "AIK_AI_long_function",
+                    "AIK_AI_single_responsibility", 
+                    "AIK_AI_readable_lines_length",
+                    "AIK_AI_no_comments",
+                    "AIK_AI_intentful_names",
+                    "AIK_AI_fail_fast",
+                    "AIK_AI_overlapping_index",
+                    "AIK_AI_giant_file"
+                ]
                 
-                successful_runs += 1
-                print(f"  ✅ Found {len(findings)} findings in {execution_time:.2f}s")
-                
+                # Evaluate each rule for this test case
+                for rule_id in all_available_rules:
+                    should_trigger = rule_id in test_case.expected_rules
+                    
+                    print(f"  🎯 Evaluating rule: {rule_id}")
+                    
+                    # Use LLM to judge the result
+                    result = self.evaluator.evaluate_test_case(
+                        old_content=test_case.old_code,
+                        new_content=test_case.new_code,
+                        rule_name=rule_id,
+                        should_trigger=should_trigger,
+                        actual_findings=findings
+                    )
+                    
+                    result['test_case_id'] = f"snippet_{i}"
+                    result['test_case_name'] = f"Code snippet {i+1}"
+                    all_results.append(result)
+                    
+                    # Store in collector
+                    self.collector.collect_result(
+                        test_case_id=f"snippet_{i}",
+                        test_case_name=f"Code snippet {i+1}",
+                        rule_name=rule_id,
+                        expected_trigger=should_trigger,
+                        actual_trigger=result['actual_trigger'],
+                        verdict=result['verdict'],
+                        correct=result['correct'],
+                        error=result.get('error')
+                    )
+                    
+                    verdict_emoji = "✅" if result['correct'] else "❌"
+                    print(f"    {verdict_emoji} {result['verdict']}")
+                    
             except Exception as e:
-                execution_time = time.time() - start_time
-                total_time += execution_time
-                
-                result = {
-                    'test_case_id': test_case.id,
-                    'test_case_name': test_case.name,
-                    'expected_findings': [f.__dict__ for f in test_case.expected_findings],
-                    'actual_findings': [],
-                    'execution_time': execution_time,
-                    'success': False,
-                    'error': str(e)
-                }
-                
-                print(f"  ❌ Failed: {str(e)}")
-            
-            results.append(result)
+                print(f"  ❌ Error: {e}")
+                # Add error results for all rules in this test case
+                for rule_id in all_available_rules:
+                    error_result = {
+                        'test_case_id': f"snippet_{i}",
+                        'test_case_name': f"Code snippet {i+1}",
+                        'rule_name': rule_id,
+                        'expected_trigger': rule_id in test_case.expected_rules,
+                        'actual_trigger': False,
+                        'verdict': 'ERROR',
+                        'correct': False,
+                        'error': str(e)
+                    }
+                    all_results.append(error_result)
+                    
+                    # Store in collector
+                    self.collector.collect_result(
+                        test_case_id=f"snippet_{i}",
+                        test_case_name=f"Code snippet {i+1}",
+                        rule_name=rule_id,
+                        expected_trigger=rule_id in test_case.expected_rules,
+                        actual_trigger=False,
+                        verdict='ERROR',
+                        correct=False,
+                        error=str(e)
+                    )
         
-        # Calculate accuracy metrics
-        print("📊 Calculating accuracy metrics...")
-        # Convert results to objects with attributes
-        result_objects = [type('Result', (), result) for result in results]
-        accuracy_metrics = self.evaluator.calculate_metrics(result_objects)
+        # Calculate metrics
+        execution_time = time.time() - start_time
+        metrics = self.evaluator.calculate_metrics(all_results)
         
-        # Calculate rule coverage
-        rule_coverage = {}
-        for result in results:
-            if result['success']:
-                for finding in result['actual_findings']:
-                    rule_id = finding.get('id', 'unknown')
-                    rule_coverage[rule_id] = rule_coverage.get(rule_id, 0) + 1
-        
-        # Store results
+        # Save results
         print(f"💾 Storing results to {output_dir}...")
-        # Add results to collector
-        for result in results:
-            self.collector.collect_result(
-                test_case_id=result['test_case_id'],
-                test_case_name=result['test_case_name'],
-                expected_findings=result['expected_findings'],
-                actual_findings=result['actual_findings'],
-                execution_time=result['execution_time'],
-                success=result['success'],
-                error=result.get('error')
-            )
-        # Save summary with accuracy metrics
-        self.collector.save_summary(dataset_name, accuracy_metrics)
+        self.collector.save_results(dataset_name, metrics)
         
         # Create summary
         summary = EvaluationSummary(
             dataset_name=dataset_name,
-            total_test_cases=len(dataset.test_cases),
-            successful_runs=successful_runs,
-            failed_runs=len(dataset.test_cases) - successful_runs,
-            total_execution_time=total_time,
-            accuracy_metrics=accuracy_metrics,
-            rule_coverage=rule_coverage,
-            results=result_objects  # Use the already converted objects
+            total_tests=metrics['total_tests'],
+            correct=metrics['correct'],
+            success_rate=metrics['success_rate'],
+            rule_performance=metrics['rule_performance'],
+            execution_time=execution_time,
+            results=all_results
         )
         
         # Display results
@@ -153,60 +168,29 @@ class EvalRunner:
         return summary
     
     def _display_summary(self, summary: EvaluationSummary):
-        """Display evaluation summary with simple formatting."""
+        """Display evaluation summary."""
         print(f"\n{'='*50}")
         print(f"EVALUATION SUMMARY: {summary.dataset_name}")
         print(f"{'='*50}")
         
         # Basic stats
-        success_rate = summary.successful_runs / summary.total_test_cases * 100 if summary.total_test_cases > 0 else 0
-        avg_time = summary.total_execution_time / summary.total_test_cases if summary.total_test_cases > 0 else 0
+        print(f"Total Tests: {summary.total_tests}")
+        print(f"Correct: {summary.correct}")
+        print(f"Success Rate: {summary.success_rate:.1%}")
+        print(f"Execution Time: {summary.execution_time:.2f}s")
         
-        print(f"Success Rate: {summary.successful_runs}/{summary.total_test_cases} ({success_rate:.1f}%)")
-        print(f"Total Time: {summary.total_execution_time:.2f}s")
-        print(f"Avg Time per Test: {avg_time:.2f}s")
+        # Rule performance
+        if summary.rule_performance:
+            print(f"\nRule Performance:")
+            for rule_name, stats in summary.rule_performance.items():
+                success_rate = stats['success_rate']
+                print(f"  {rule_name}: {stats['correct']}/{stats['total']} ({success_rate:.1%})")
         
-        # Accuracy metrics
-        metrics = summary.accuracy_metrics
-        print(f"\nAccuracy Metrics:")
-        print(f"  Precision: {metrics['precision']:.3f}")
-        print(f"  Recall: {metrics['recall']:.3f}")
-        print(f"  F1 Score: {metrics['f1_score']:.3f}")
-        
-        print(f"\nConfusion Matrix:")
-        print(f"  True Positives: {metrics['true_positives']}")
-        print(f"  False Positives: {metrics['false_positives']}")
-        print(f"  False Negatives: {metrics['false_negatives']}")
-        
-        # Rule coverage
-        if summary.rule_coverage:
-            print(f"\nRule Coverage:")
-            for rule_id, count in sorted(summary.rule_coverage.items(), key=lambda x: x[1], reverse=True)[:5]:
-                print(f"  {rule_id}: {count} cases")
-        
-        # Failed tests
-        if summary.failed_runs > 0:
-            print(f"\nFailed Tests ({summary.failed_runs} total):")
-            failed_results = [r for r in summary.results if not r.success]
-            for result in failed_results[:3]:
-                print(f"  {result.test_case_name}: {result.error}")
+        # Show some failed tests
+        failed_results = [r for r in summary.results if not r['correct']]
+        if failed_results:
+            print(f"\nFailed Tests ({len(failed_results)} total):")
+            for result in failed_results[:3]:  # Show first 3
+                print(f"  ❌ {result['test_case_name']} - {result['rule_name']}: {result['verdict']}")
         
         print(f"{'='*50}")
-
-
-def main():
-    """CLI entry point for running evaluations."""
-    import sys
-    
-    # Parse command line arguments
-    dataset_name = sys.argv[1] if len(sys.argv) > 1 else "sample_dataset"
-    
-    # Run evaluation
-    runner = EvalRunner()
-    summary = runner.run_evaluation(dataset_name)
-    
-    return summary
-
-
-if __name__ == "__main__":
-    main() 

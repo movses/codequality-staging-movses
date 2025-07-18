@@ -1,0 +1,41 @@
+{
+  "dataset": {
+    "name": "test_basic_patterns",
+    "version": "1.0.0",
+    "description": "Test cases for LLM-as-a-judge evaluation"
+  },
+  "test_cases": [
+    {
+      "id": "js_assignment_condition_1",
+      "name": "Assignment in if condition - JavaScript",
+      "old_code": "function validate() { return true; }",
+      "new_code": "function checkUser(user) {\n  if (isValid = validateUser(user)) {\n    return isValid;\n  }\n  return false;\n}",
+      "rules": [
+        {
+          "rule_name": "no_assignments_in_conditionals", 
+          "should_trigger": true
+        },
+        {
+          "rule_name": "empty_catch",
+          "should_trigger": false
+        }
+      ]
+    },
+    {
+      "id": "js_empty_catch_1",
+      "name": "Empty catch block - JavaScript",
+      "old_code": "function process() { return data; }",
+      "new_code": "function process() {\n  try {\n    return dangerousOperation();\n  } catch(e) {\n    // TODO: handle\n  }\n}",
+      "rules": [
+        {
+          "rule_name": "empty_catch",
+          "should_trigger": true
+        },
+        {
+          "rule_name": "no_assignments_in_conditionals",
+          "should_trigger": false
+        }
+      ]
+    }
+  ]
+}

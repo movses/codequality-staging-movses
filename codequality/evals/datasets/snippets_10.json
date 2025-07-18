@@ -1,0 +1,59 @@
+{
+  "dataset": {
+    "name": "snippets_10",
+    "version": "1.0.0",
+    "description": "10 very high quality code snippets for comprehensive rule testing"
+  },
+  "test_cases": [
+    {
+      "old_code": "function validate() { return true; }",
+      "new_code": "function validateUser(user) {\n  // Check if user is valid by assignment in conditional\n  if (isValid = validateCredentials(user)) {\n    return isValid;\n  }\n  return false;\n}",
+      "expected_rules": ["AIK_AI_no_assignments_in_conditionals"]
+    },
+    {
+      "old_code": "function processData() { return {}; }",
+      "new_code": "function processUserData(userData) {\n  try {\n    return parseUserData(userData);\n  } catch (error) {\n    // Empty catch block - should trigger rule\n  }\n  return null;\n}",
+      "expected_rules": ["AIK_AI_empty_catch"]
+    },
+    {
+      "old_code": "function calculate() { return 0; }",
+      "new_code": "function calculateTotal(items) {\n  let t = 0; // Ultra short variable name\n  for (let i = 0; i < items.length; i++) {\n    t += items[i].price;\n  }\n  return t;\n}",
+      "expected_rules": ["AIK_AI_ultra_short_var"]
+    },
+    {
+      "old_code": "function simple() { return 1; }",
+      "new_code": "function processComplexData(data) {\n  if (data) {\n    if (data.user) {\n      if (data.user.profile) {\n        if (data.user.profile.settings) {\n          if (data.user.profile.settings.preferences) {\n            if (data.user.profile.settings.preferences.notifications) {\n              return data.user.profile.settings.preferences.notifications.email;\n            }\n          }\n        }\n      }\n    }\n  }\n  return null;\n}",
+      "expected_rules": ["AIK_AI_deep_indentation"]
+    },
+    {
+      "old_code": "function small() { return 1; }",
+      "new_code": "function processUserRegistration(userData, validationRules, emailService, logService, dbService) {\n  // This function is too long - violates single responsibility\n  const errors = [];\n  \n  // Validate user data\n  if (!userData.email || !userData.email.includes('@')) {\n    errors.push('Invalid email');\n  }\n  if (!userData.password || userData.password.length < 8) {\n    errors.push('Password too short');\n  }\n  if (!userData.firstName || userData.firstName.length < 2) {\n    errors.push('First name too short');\n  }\n  if (!userData.lastName || userData.lastName.length < 2) {\n    errors.push('Last name too short');\n  }\n  \n  // Check if email already exists\n  const existingUser = dbService.findUserByEmail(userData.email);\n  if (existingUser) {\n    errors.push('Email already exists');\n  }\n  \n  // Send validation email\n  if (errors.length === 0) {\n    emailService.sendValidationEmail(userData.email);\n    logService.log('Validation email sent to ' + userData.email);\n  }\n  \n  // Hash password\n  const hashedPassword = hashPassword(userData.password);\n  \n  // Save to database\n  const newUser = {\n    email: userData.email,\n    password: hashedPassword,\n    firstName: userData.firstName,\n    lastName: userData.lastName,\n    createdAt: new Date()\n  };\n  \n  if (errors.length === 0) {\n    dbService.saveUser(newUser);\n    logService.log('User created successfully');\n  }\n  \n  return { success: errors.length === 0, errors: errors };\n}",
+      "expected_rules": ["AIK_AI_long_function", "AIK_AI_single_responsibility"]
+    },
+    {
+      "old_code": "function format() { return ''; }",
+      "new_code": "function formatUserDisplayName(user) {\n  return user.firstName + ' ' + user.lastName + ' (' + user.email + ') - Account created: ' + user.createdAt.toISOString() + ' - Last login: ' + (user.lastLogin ? user.lastLogin.toISOString() : 'Never') + ' - Status: ' + (user.isActive ? 'Active' : 'Inactive') + ' - Role: ' + user.role;\n}",
+      "expected_rules": ["AIK_AI_readable_lines_length"]
+    },
+    {
+      "old_code": "function work() { return 'done'; }",
+      "new_code": "function processPayment(amount, currency, paymentMethod, userId) {\n  const fee = calculateFee(amount, currency);\n  const totalAmount = amount + fee;\n  \n  validatePaymentMethod(paymentMethod);\n  \n  const transaction = {\n    amount: totalAmount,\n    currency: currency,\n    userId: userId,\n    timestamp: Date.now()\n  };\n  \n  return submitTransaction(transaction);\n}",
+      "expected_rules": ["AIK_AI_no_comments"]
+    },
+    {
+      "old_code": "function test() { return 'ok'; }",
+      "new_code": "function processData(d) {\n  const x = d.map(item => {\n    const y = item.value;\n    const z = y * 2;\n    return { id: item.id, result: z };\n  });\n  return x;\n}",
+      "expected_rules": ["AIK_AI_intentful_names"]
+    },
+    {
+      "old_code": "function check() { return true; }",
+      "new_code": "function validateAndProcessUser(userData) {\n  // Should validate early and return/throw if invalid\n  const processedData = processUserData(userData);\n  const enrichedData = enrichUserProfile(processedData);\n  const finalData = applyBusinessRules(enrichedData);\n  \n  // Validation happens too late - should fail fast\n  if (!userData.email || !userData.password) {\n    throw new Error('Missing required fields');\n  }\n  \n  return finalData;\n}",
+      "expected_rules": ["AIK_AI_fail_fast"]
+    },
+    {
+      "old_code": "CREATE TABLE users (id INT PRIMARY KEY);",
+      "new_code": "CREATE TABLE user_analytics (\n  user_id INT,\n  session_id VARCHAR(255),\n  page_url VARCHAR(500),\n  timestamp DATETIME,\n  INDEX idx_user_timestamp (user_id, timestamp),\n  INDEX idx_user_session (user_id, session_id),\n  INDEX idx_timestamp_user (timestamp, user_id)\n);",
+      "expected_rules": ["AIK_AI_overlapping_index"]
+    }
+  ]
+}

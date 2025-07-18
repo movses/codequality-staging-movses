@@ -12,12 +12,12 @@ __version__ = "1.0.0"
 
 from .runner import EvalRunner
 from .loaders.base import DatasetLoader
-from .evaluators.accuracy import AccuracyEvaluator
+from .evaluators.judge import LLMJudge
 from .collectors.results_collector import ResultsCollector
 
 __all__ = [
     'EvalRunner',
     'DatasetLoader', 
-    'AccuracyEvaluator',
+    'LLMJudge',
     'ResultsCollector'
 ] 
