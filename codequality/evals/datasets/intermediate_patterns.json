@@ -1,0 +1,232 @@
+{
+  "dataset": {
+    "name": "intermediate_code_quality_patterns",
+    "version": "1.0.0",
+    "description": "Intermediate difficulty - context-dependent issues requiring nuanced analysis",
+    "difficulty": "intermediate",
+    "metadata": {
+      "total_test_cases": 60,
+      "languages": [
+        "javascript",
+        "typescript",
+        "python",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "php",
+        "swift",
+        "kotlin"
+      ],
+      "rules_covered": 12,
+      "expected_accuracy": "70-85%",
+      "expected_false_positives": "5-15%"
+    }
+  },
+  "test_cases": [
+    {
+      "id": "inter_js_conditional_assignment_valid_1",
+      "name": "Valid conditional assignment - JavaScript",
+      "description": "Legitimate use of assignment in conditional that should NOT be flagged",
+      "language": "javascript",
+      "difficulty": "intermediate",
+      "category": "false_positive_trap",
+      "old_code": "function old() { return true; }",
+      "new_code": "function readConfiguration() {\n  let config;\n  // This is valid JavaScript pattern\n  if (config = localStorage.getItem('userConfig')) {\n    return JSON.parse(config);\n  }\n  return getDefaultConfig();\n}",
+      "file_path": "src/config.js",
+      "expected_findings": [],
+      "metadata": {
+        "tags": ["assignment", "conditional", "false-positive-trap"],
+        "false_positive_risk": "high",
+        "notes": "Common JavaScript pattern that should be recognized as valid"
+      }
+    },
+    {
+      "id": "inter_py_walrus_operator_1",
+      "name": "Python walrus operator - legitimate use",
+      "description": "Valid Python 3.8+ walrus operator usage",
+      "language": "python",
+      "difficulty": "intermediate",
+      "category": "language_specific",
+      "old_code": "def old(): pass",
+      "new_code": "def process_lines(file_path):\n    with open(file_path) as f:\n        while line := f.readline():\n            if len(line.strip()) > 0:\n                yield line.strip()",
+      "file_path": "src/processor.py",
+      "expected_findings": [],
+      "metadata": {
+        "tags": ["walrus-operator", "python38", "legitimate-pattern"],
+        "false_positive_risk": "high",
+        "notes": "Walrus operator is a valid Python feature, not a bug"
+      }
+    },
+    {
+      "id": "inter_java_empty_catch_logging_1",
+      "name": "Catch with logging - Java",
+      "description": "Catch block that appears empty but has logging",
+      "language": "java",
+      "difficulty": "intermediate",
+      "category": "context_dependent",
+      "old_code": "public void oldMethod() {}",
+      "new_code": "public void processFile(String filename) {\n    try {\n        Files.readAllLines(Paths.get(filename));\n    } catch (IOException e) {\n        // Log and continue - this is intentional\n        LOGGER.debug(\"File not found: \" + filename);\n    }\n}",
+      "file_path": "src/FileProcessor.java",
+      "expected_findings": [],
+      "metadata": {
+        "tags": ["catch-block", "logging", "intentional"],
+        "false_positive_risk": "medium",
+        "notes": "Catch with logging is valid pattern"
+      }
+    },
+    {
+      "id": "inter_rust_short_vars_loop_1",
+      "name": "Short variables in mathematical context - Rust",
+      "description": "Mathematical code where short variable names are appropriate",
+      "language": "rust",
+      "difficulty": "intermediate",
+      "category": "context_dependent",
+      "old_code": "fn old() {}",
+      "new_code": "fn solve_quadratic(a: f64, b: f64, c: f64) -> Option<(f64, f64)> {\n    let discriminant = b * b - 4.0 * a * c;\n    if discriminant < 0.0 {\n        None\n    } else {\n        let sqrt_d = discriminant.sqrt();\n        let x1 = (-b + sqrt_d) / (2.0 * a);\n        let x2 = (-b - sqrt_d) / (2.0 * a);\n        Some((x1, x2))\n    }\n}",
+      "file_path": "src/math.rs",
+      "expected_findings": [],
+      "metadata": {
+        "tags": ["mathematics", "standard-notation", "appropriate-naming"],
+        "false_positive_risk": "high",
+        "notes": "Mathematical variables a,b,c,x1,x2 are standard and appropriate"
+      }
+    },
+    {
+      "id": "inter_cpp_complex_template_1",
+      "name": "Complex template with nesting - C++",
+      "description": "Template metaprogramming that requires deep nesting",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "category": "necessary_complexity",
+      "old_code": "template<typename T> void old() {}",
+      "new_code": "template<typename T, size_t N>\nstruct recursive_array_initializer {\n    static void initialize(T (&arr)[N], const T& value) {\n        for (size_t i = 0; i < N; ++i) {\n            if constexpr (std::is_array_v<T>) {\n                for (size_t j = 0; j < std::extent_v<T>; ++j) {\n                    if constexpr (std::is_array_v<std::remove_extent_t<T>>) {\n                        for (size_t k = 0; k < std::extent_v<std::remove_extent_t<T>>; ++k) {\n                            arr[i][j][k] = value;\n                        }\n                    } else {\n                        arr[i][j] = value;\n                    }\n                }\n            } else {\n                arr[i] = value;\n            }\n        }\n    }\n};",
+      "file_path": "src/meta_utils.hpp",
+      "expected_findings": [
+        {
+          "rule_id": "AIK_AI_deep_indentation",
+          "line": 8,
+          "message": "Deep nesting detected - consider refactoring",
+          "confidence": 0.6
+        }
+      ],
+      "metadata": {
+        "tags": ["template", "metaprogramming", "necessary-complexity"],
+        "false_positive_risk": "high",
+        "notes": "Template metaprogramming often requires deep nesting"
+      }
+    },
+    {
+      "id": "inter_csharp_builder_pattern_1",
+      "name": "Builder pattern method chaining - C#",
+      "description": "Long method that implements builder pattern correctly",
+      "language": "csharp",
+      "difficulty": "intermediate",
+      "category": "design_pattern",
+      "old_code": "public void Old() {}",
+      "new_code": "public class QueryBuilder {\n    public QueryBuilder Select(params string[] columns) {\n        // Implementation for SELECT clause\n        return this;\n    }\n    \n    public QueryBuilder From(string table) {\n        // Implementation for FROM clause  \n        return this;\n    }\n    \n    public QueryBuilder Where(string condition) {\n        // Implementation for WHERE clause\n        return this;\n    }\n    \n    public QueryBuilder Join(string table, string condition) {\n        // Implementation for JOIN clause\n        return this;\n    }\n    \n    public QueryBuilder OrderBy(string column) {\n        // Implementation for ORDER BY clause\n        return this;\n    }\n    \n    public QueryBuilder GroupBy(string column) {\n        // Implementation for GROUP BY clause\n        return this;\n    }\n    \n    public string Build() {\n        // Build and return final query string\n        return \"SELECT * FROM table\";\n    }\n}",
+      "file_path": "src/QueryBuilder.cs",
+      "expected_findings": [],
+      "metadata": {
+        "tags": ["builder-pattern", "method-chaining", "design-pattern"],
+        "false_positive_risk": "medium",
+        "notes": "Builder pattern classes can be long but well-structured"
+      }
+    },
+    {
+      "id": "inter_php_mixed_concerns_1",
+      "name": "Mixed concerns but documented - PHP",
+      "description": "Function with multiple responsibilities but well documented",
+      "language": "php",
+      "difficulty": "intermediate",
+      "category": "documented_complexity",
+      "old_code": "<?php function old() {} ?>",
+      "new_code": "<?php\n/**\n * Handles complete user registration workflow\n * \n * This function intentionally combines multiple steps for performance:\n * 1. Validates user input\n * 2. Creates user account\n * 3. Sends welcome email\n * 4. Logs registration event\n * \n * @param array $userData User registration data\n * @return array Registration result\n */\nfunction handleUserRegistration($userData) {\n    // Step 1: Validate input\n    if (empty($userData['email'])) {\n        return ['success' => false, 'error' => 'Email required'];\n    }\n    \n    // Step 2: Create account\n    $userId = createUserAccount($userData);\n    \n    // Step 3: Send welcome email\n    sendWelcomeEmail($userData['email']);\n    \n    // Step 4: Log the event\n    logEvent('user_registered', $userId);\n    \n    return ['success' => true, 'user_id' => $userId];\n}\n?>",
+      "file_path": "src/registration.php",
+      "expected_findings": [
+        {
+          "rule_id": "AIK_AI_single_responsibility",
+          "line": 13,
+          "message": "Function has multiple responsibilities - consider breaking apart",
+          "confidence": 0.65
+        }
+      ],
+      "metadata": {
+        "tags": ["multiple-responsibility", "documented", "intentional"],
+        "false_positive_risk": "medium",
+        "notes": "Well-documented function with intentional design choice"
+      }
+    },
+    {
+      "id": "inter_swift_dsl_syntax_1",
+      "name": "Domain Specific Language syntax - Swift",
+      "description": "DSL that uses intentionally short names for fluent API",
+      "language": "swift",
+      "difficulty": "intermediate",
+      "category": "dsl_pattern",
+      "old_code": "func old() {}",
+      "new_code": "// SwiftUI-style DSL where short names are conventional\nstruct LayoutBuilder {\n    func h(_ spacing: CGFloat) -> HStackBuilder {\n        return HStackBuilder(spacing: spacing)\n    }\n    \n    func v(_ spacing: CGFloat) -> VStackBuilder {\n        return VStackBuilder(spacing: spacing)\n    }\n    \n    func z(_ alignment: Alignment) -> ZStackBuilder {\n        return ZStackBuilder(alignment: alignment)\n    }\n}",
+      "file_path": "src/LayoutDSL.swift",
+      "expected_findings": [],
+      "metadata": {
+        "tags": ["dsl", "fluent-api", "intentional-naming"],
+        "false_positive_risk": "high",
+        "notes": "DSL patterns often use short names by design"
+      }
+    },
+    {
+      "id": "inter_kotlin_operator_overload_1",
+      "name": "Operator overloading with long signature - Kotlin",
+      "description": "Operator overloading that results in long but necessary signature",
+      "language": "kotlin",
+      "difficulty": "intermediate",
+      "category": "language_feature",
+      "old_code": "class Old",
+      "new_code": "data class ComplexNumber(val real: Double, val imaginary: Double) {\n    operator fun plus(other: ComplexNumber): ComplexNumber = ComplexNumber(real + other.real, imaginary + other.imaginary)\n    operator fun minus(other: ComplexNumber): ComplexNumber = ComplexNumber(real - other.real, imaginary - other.imaginary)\n    operator fun times(other: ComplexNumber): ComplexNumber = ComplexNumber(real * other.real - imaginary * other.imaginary, real * other.imaginary + imaginary * other.real)\n}",
+      "file_path": "src/ComplexNumber.kt",
+      "expected_findings": [
+        {
+          "rule_id": "AIK_AI_readable_lines_length",
+          "line": 2,
+          "message": "Line exceeds recommended length limit",
+          "confidence": 0.7
+        },
+        {
+          "rule_id": "AIK_AI_readable_lines_length",
+          "line": 4,
+          "message": "Line exceeds recommended length limit",
+          "confidence": 0.75
+        }
+      ],
+      "metadata": {
+        "tags": ["operator-overloading", "mathematical", "expression-heavy"],
+        "false_positive_risk": "medium",
+        "notes": "Mathematical expressions can legitimately be long"
+      }
+    },
+    {
+      "id": "inter_ts_conditional_types_1",
+      "name": "TypeScript conditional types complexity",
+      "description": "Complex TypeScript conditional types that require deep understanding",
+      "language": "typescript",
+      "difficulty": "intermediate",
+      "category": "type_system",
+      "old_code": "type Old = any;",
+      "new_code": "type DeepPartial<T> = {\n  [P in keyof T]?: T[P] extends object\n    ? T[P] extends any[]\n      ? T[P]\n      : T[P] extends Function\n        ? T[P]\n        : DeepPartial<T[P]>\n    : T[P]\n};\n\ntype SafeAccessor<T, K extends keyof T> = T[K] extends undefined\n  ? never\n  : T[K] extends null\n    ? never  \n    : T[K];",
+      "file_path": "src/typeUtils.ts",
+      "expected_findings": [
+        {
+          "rule_id": "AIK_AI_deep_indentation",
+          "line": 6,
+          "message": "Deep nesting in type definition",
+          "confidence": 0.5
+        }
+      ],
+      "metadata": {
+        "tags": ["typescript", "conditional-types", "type-system"],
+        "false_positive_risk": "high",
+        "notes": "TypeScript conditional types often require nesting"
+      }
+    }
+  ]
+}

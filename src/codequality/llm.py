@@ -22,7 +22,10 @@ class LLMClient:
     @property
     def client(self):
         if self._client is None:
-            self._client = anthropic.Anthropic()
+            api_key = os.getenv('ANTHROPIC_API_KEY')
+            if not api_key:
+                raise ValueError("ANTHROPIC_API_KEY environment variable is required")
+            self._client = anthropic.Anthropic(api_key=api_key)
         return self._client
 
     def call_llm(
