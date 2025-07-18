@@ -131,6 +131,10 @@
   end
 
   def revenues_ordered_by_pnl(company_id)
+    # ok: AIK_ruby_sqli
+    logger.debug { "UPDATE THESE: #{company_id}" }
+    # ok: AIK_ruby_sqli
+    logger.debug "UPDATE THESE: #{company_id}"
 
     # ok: AIK_ruby_sqli
     raise RuntimeError, "call to token helper failed: #{company_id}" unless $?.success?

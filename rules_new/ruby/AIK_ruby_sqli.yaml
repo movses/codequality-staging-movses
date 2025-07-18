@@ -134,3 +134,5 @@ rules:
             - metavariable-regex:
                 metavariable: $ANY
                 regex: ^(Rails\.logger)$
+          - pattern: logger.$METHOD $X
+          - pattern: logger.$METHOD { $X }
