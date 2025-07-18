@@ -59,4 +59,4 @@ class LLMCallOptions:
 class LLMResponse:
     """Response from LLM API call."""
     content: str
-    usage: Optional[dict] = None 
+    usage: Optional[dict] = None

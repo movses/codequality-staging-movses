@@ -1,5 +1,3 @@
-import os
-
 __version__ = "1.0.0"
 
 from .analyzer import analyze_file, analyze_file_with_rule
@@ -34,4 +32,4 @@ __all__ = [
     'LLMCallOptions',
     'LLMResponse',
     'MAX_CONCURRENCY'
-] 
+]

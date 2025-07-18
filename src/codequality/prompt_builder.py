@@ -29,7 +29,7 @@ Each finding object must include:
   • `rule`   → string, exactly "{{rule_id}}"
   • `msg`    → short description (< 80 chars)
 
-IMPORTANT: 
+IMPORTANT:
 - Use the EXACT line numbers shown in the CODE above
 - ONLY report findings for lines in the CHANGED LINES list: {{changed_lines}}
 - Do NOT report issues in unchanged code
@@ -44,15 +44,15 @@ def build_prompt(rule: Rule, file_path: str, code: str, old_code: Optional[str] 
     """Build a prompt for code analysis from a rule and code."""
     lines = code.split('\n')
     code_with_lines = '\n'.join(f"{i+1}: {line}" for i, line in enumerate(lines))
-    
+
     if changed_lines:
         changed_lines_str = ', '.join(str(line) for line in sorted(changed_lines))
     else:
         changed_lines_str = 'ALL LINES'
-    
+
     return PROMPT_TEMPLATE.replace('{{rule_id}}', rule.id) \
                           .replace('{{rule_title}}', rule.title) \
                           .replace('{{file_path}}', file_path) \
                           .replace('{{code_with_lines}}', code_with_lines) \
                           .replace('{{changed_lines}}', changed_lines_str) \
-                          .replace('{{rule_task}}', rule.task) 
+                          .replace('{{rule_task}}', rule.task)
