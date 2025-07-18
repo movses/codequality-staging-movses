@@ -1,0 +1,11 @@
+rules:
+  - id: AIK_ruby_entity-escape-disabled
+    pattern-either:
+      - pattern: |
+          ActiveSupport.escape_html_entities_in_json = false
+      - pattern: |
+          config.active_support.escape_html_entities_in_json = false
+    message: Do not disable HTML escaping unless strictly necessary.
+    languages:
+      - ruby
+    severity: WARNING

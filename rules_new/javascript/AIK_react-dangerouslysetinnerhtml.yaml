@@ -26,7 +26,6 @@ rules:
     likelihood: MEDIUM
     impact: MEDIUM
   languages:
-  - typescript
   - javascript
   severity: WARNING
   mode: taint

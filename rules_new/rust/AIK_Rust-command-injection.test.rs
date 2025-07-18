@@ -23,8 +23,38 @@ type GenericError = Box<dyn std::error::Error + Send + Sync>;
 type Result<T> = std::result::Result<T, GenericError>;
 type BoxBody = http_body_util::combinators::BoxBody<Bytes, hyper::Error>;
 
+pub fn kill(&mut self) -> io::Result<ExitStatus> {
+        #[cfg(not(target_os = "windows"))]
+        {
+            info!("calling graceful shutdown of aeron archive [pid={}]", self.child.id());
+// ok: AIK_Rust-command-injection
+            Command::new("kill")
+                .arg("-INT")
+                .arg(self.child.id().to_string())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit())
+                .status()
+                .map(|_| ())?;
+            let start = Instant::now();
+            while self.running() && start.elapsed().as_secs() < 5 {}
+        }
+        if self.running() {
+            if let Err(e) = self.child.kill() {
+                error!("Failed to kill Java process: {}", e);
+            }
+        }
+        Ok(self.child.try_wait()?.unwrap_or_default())
+    }
+
+
 fn main(input_taint: String) {
     println!("Please enter the command input:");
+
+// ok: AIK_Rust-command-injection
+    let cmd_test = Command::new("kill");
+
+// ok: AIK_Rust-command-injection
+    Command::new("kill");
 
     let cmd_with_args = Command::new("cmd.exe")
     // ruleid: AIK_Rust-command-injection
@@ -52,7 +82,7 @@ fn vector_cmd_injection(path: String) {
 }
 
 fn vector_cmd_injection2(path: String) {
-    let mut cmd = Command::new("python3");
+    let mut cmd = Command::new("path");
     // ok: AIK_Rust-command-injection
     cmd.args(vec![
         "-c".into(), 

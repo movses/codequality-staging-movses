@@ -60,12 +60,12 @@ rules:
       - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
   - patterns:
-      - pattern: $PARAM
+      - focus-metavariable: $PARAM2
       - pattern: |
-          public $TYPE $METHOD(...,$PARAM,...){
-          ...
-          return $PARAM;
-          }
+            return $PARAM2;
+      - metavariable-type:
+            metavariable: $PARAM2
+            type: String
   pattern-sanitizers:
   - pattern-either:
     - pattern: return null
@@ -88,7 +88,7 @@ rules:
         - pattern: return $OBJ.$FUNC(..., $INPUT, ...)
       - metavariable-regex:
           metavariable: $FUNC
-          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode)$
+          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode|HtmlEncoder|JavaScriptEncoder|TextEncoder|UrlEncoder)$
     - patterns:
         - pattern: Convert.$METHOD(...)
         - metavariable-regex:
