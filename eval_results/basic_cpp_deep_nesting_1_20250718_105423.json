@@ -1,0 +1,19 @@
+{
+  "test_case_id": "basic_cpp_deep_nesting_1",
+  "test_case_name": "Deep indentation - C++",
+  "timestamp": "2025-07-18T10:54:23.581685",
+  "execution_time": 0.0,
+  "success": false,
+  "expected_findings": [
+    {
+      "rule_id": "AIK_AI_deep_indentation",
+      "line": 6,
+      "message": "Deep nesting detected - consider refactoring",
+      "confidence": 0.9
+    }
+  ],
+  "actual_findings": [],
+  "expected_count": 1,
+  "actual_count": 0,
+  "error": "analyze_pr() got an unexpected keyword argument 'old_code'"
+}

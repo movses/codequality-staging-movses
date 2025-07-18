@@ -13,19 +13,6 @@ class EvaluatorConfig:
     min_confidence_threshold: float = 0.0
 
 
-@dataclass
-class VisualizerConfig:
-    """Configuration for console visualizer."""
-    name_width: int = 30
-    value_width: int = 40
-    bar_width: int = 20
-    max_results_display: int = 5
-    max_rules_display: int = 10
-    max_performance_display: int = 5
-    success_rate_excellent: float = 90.0
-    success_rate_good: float = 70.0
-    f1_score_excellent: float = 0.9
-    f1_score_good: float = 0.7
 
 
 @dataclass
@@ -61,18 +48,6 @@ class Config:
             min_confidence_threshold=float(os.getenv("EVAL_MIN_CONFIDENCE", "0.0"))
         )
         
-        self.visualizer = VisualizerConfig(
-            name_width=int(os.getenv("EVAL_NAME_WIDTH", "30")),
-            value_width=int(os.getenv("EVAL_VALUE_WIDTH", "40")),
-            bar_width=int(os.getenv("EVAL_BAR_WIDTH", "20")),
-            max_results_display=int(os.getenv("EVAL_MAX_RESULTS_DISPLAY", "5")),
-            max_rules_display=int(os.getenv("EVAL_MAX_RULES_DISPLAY", "10")),
-            max_performance_display=int(os.getenv("EVAL_MAX_PERFORMANCE_DISPLAY", "5")),
-            success_rate_excellent=float(os.getenv("EVAL_SUCCESS_RATE_EXCELLENT", "90.0")),
-            success_rate_good=float(os.getenv("EVAL_SUCCESS_RATE_GOOD", "70.0")),
-            f1_score_excellent=float(os.getenv("EVAL_F1_SCORE_EXCELLENT", "0.9")),
-            f1_score_good=float(os.getenv("EVAL_F1_SCORE_GOOD", "0.7"))
-        )
         
         self.collector = CollectorConfig(
             default_output_dir=os.getenv("EVAL_OUTPUT_DIR", "eval_results"),
@@ -95,7 +70,6 @@ class Config:
         """Convert configuration to dictionary."""
         return {
             "evaluator": self.evaluator.__dict__,
-            "visualizer": self.visualizer.__dict__,
             "collector": self.collector.__dict__,
             "loader": self.loader.__dict__,
             "runner": self.runner.__dict__

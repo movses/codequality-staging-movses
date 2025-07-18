@@ -1,0 +1,19 @@
+{
+  "test_case_id": "basic_js_giant_file_1",
+  "test_case_name": "Giant file with multiple functions - JavaScript",
+  "timestamp": "2025-07-18T10:54:23.582428",
+  "execution_time": 9.5367431640625e-07,
+  "success": false,
+  "expected_findings": [
+    {
+      "rule_id": "AIK_AI_giant_file",
+      "line": 1,
+      "message": "Giant multi-logic file - split recommended",
+      "confidence": 0.9
+    }
+  ],
+  "actual_findings": [],
+  "expected_count": 1,
+  "actual_count": 0,
+  "error": "analyze_pr() got an unexpected keyword argument 'old_code'"
+}

@@ -1,0 +1,19 @@
+{
+  "test_case_id": "basic_sql_overlapping_index_1",
+  "test_case_name": "Redundant database indexes - SQL",
+  "timestamp": "2025-07-18T10:54:23.582545",
+  "execution_time": 0.0,
+  "success": false,
+  "expected_findings": [
+    {
+      "rule_id": "AIK_AI_overlapping_index",
+      "line": 10,
+      "message": "Redundant index overlaps composite index",
+      "confidence": 0.95
+    }
+  ],
+  "actual_findings": [],
+  "expected_count": 1,
+  "actual_count": 0,
+  "error": "analyze_pr() got an unexpected keyword argument 'old_code'"
+}

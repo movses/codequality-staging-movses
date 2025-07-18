@@ -1,0 +1,19 @@
+{
+  "test_case_id": "basic_js_assignment_condition_1",
+  "test_case_name": "Assignment in if condition - JavaScript",
+  "timestamp": "2025-07-18T10:54:23.580861",
+  "execution_time": 3.0994415283203125e-06,
+  "success": false,
+  "expected_findings": [
+    {
+      "rule_id": "AIK_AI_no_assignments_in_conditionals",
+      "line": 2,
+      "message": "Assignment in conditional - possible bug",
+      "confidence": 0.95
+    }
+  ],
+  "actual_findings": [],
+  "expected_count": 1,
+  "actual_count": 0,
+  "error": "analyze_pr() got an unexpected keyword argument 'old_code'"
+}

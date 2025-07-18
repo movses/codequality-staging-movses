@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from .loaders.local_loader import LocalDatasetLoader
 from .evaluators.accuracy import AccuracyEvaluator
 from .collectors.results_collector import ResultsCollector
-from .visualizers.console import ConsoleVisualizer
 from ..pr_analysis import analyze_pr
 from .config import config
 
@@ -33,7 +32,6 @@ class EvalRunner:
         
         self.evaluator = AccuracyEvaluator()
         self.collector = None  # Will be initialized with output_dir in run_evaluation
-        self.visualizer = ConsoleVisualizer()
     
     def run_evaluation(self, dataset_name: str = None, 
                       output_dir: str = None) -> EvaluationSummary:
@@ -67,8 +65,8 @@ class EvalRunner:
                 # Run AI analysis
                 findings = analyze_pr(
                     file_path=f"test_{test_case.id}.py",  # Mock file path
-                    old_code=test_case.old_code,
-                    new_code=test_case.new_code
+                    old_content=test_case.old_code,
+                    new_content=test_case.new_code
                 )
                 
                 execution_time = time.time() - start_time
@@ -149,25 +147,51 @@ class EvalRunner:
         )
         
         # Display results
-        self.visualizer.display_summary(summary)
-        self.visualizer.display_detailed_results(summary, max_results=5)
+        self._display_summary(summary)
         
         print(f"🎉 Evaluation complete! Results saved to {output_dir}")
         return summary
     
-    def compare_evaluations(self, summaries: List[EvaluationSummary]):
-        """Compare multiple evaluation runs."""
-        # Simple comparison table
-        print(f"\n📊 EVALUATION COMPARISON")
-        print("=" * 60)
+    def _display_summary(self, summary: EvaluationSummary):
+        """Display evaluation summary with simple formatting."""
+        print(f"\n{'='*50}")
+        print(f"EVALUATION SUMMARY: {summary.dataset_name}")
+        print(f"{'='*50}")
         
-        for i, summary in enumerate(summaries):
-            success_rate = summary.successful_runs / summary.total_test_cases * 100
-            print(f"Run {i+1}: {summary.dataset_name}")
-            print(f"  Success: {success_rate:.1f}% ({summary.successful_runs}/{summary.total_test_cases})")
-            print(f"  F1 Score: {summary.accuracy_metrics['f1_score']:.3f}")
-            print(f"  Avg Time: {summary.total_execution_time/summary.total_test_cases:.2f}s")
-            print()
+        # Basic stats
+        success_rate = summary.successful_runs / summary.total_test_cases * 100 if summary.total_test_cases > 0 else 0
+        avg_time = summary.total_execution_time / summary.total_test_cases if summary.total_test_cases > 0 else 0
+        
+        print(f"Success Rate: {summary.successful_runs}/{summary.total_test_cases} ({success_rate:.1f}%)")
+        print(f"Total Time: {summary.total_execution_time:.2f}s")
+        print(f"Avg Time per Test: {avg_time:.2f}s")
+        
+        # Accuracy metrics
+        metrics = summary.accuracy_metrics
+        print(f"\nAccuracy Metrics:")
+        print(f"  Precision: {metrics['precision']:.3f}")
+        print(f"  Recall: {metrics['recall']:.3f}")
+        print(f"  F1 Score: {metrics['f1_score']:.3f}")
+        
+        print(f"\nConfusion Matrix:")
+        print(f"  True Positives: {metrics['true_positives']}")
+        print(f"  False Positives: {metrics['false_positives']}")
+        print(f"  False Negatives: {metrics['false_negatives']}")
+        
+        # Rule coverage
+        if summary.rule_coverage:
+            print(f"\nRule Coverage:")
+            for rule_id, count in sorted(summary.rule_coverage.items(), key=lambda x: x[1], reverse=True)[:5]:
+                print(f"  {rule_id}: {count} cases")
+        
+        # Failed tests
+        if summary.failed_runs > 0:
+            print(f"\nFailed Tests ({summary.failed_runs} total):")
+            failed_results = [r for r in summary.results if not r.success]
+            for result in failed_results[:3]:
+                print(f"  {result.test_case_name}: {result.error}")
+        
+        print(f"{'='*50}")
 
 
 def main():

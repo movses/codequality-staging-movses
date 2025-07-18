@@ -1,0 +1,19 @@
+{
+  "test_case_id": "basic_py_assignment_condition_1",
+  "test_case_name": "Assignment in if condition - Python",
+  "timestamp": "2025-07-18T10:54:23.581193",
+  "execution_time": 9.5367431640625e-07,
+  "success": false,
+  "expected_findings": [
+    {
+      "rule_id": "AIK_AI_no_assignments_in_conditionals",
+      "line": 2,
+      "message": "Assignment in conditional - possible bug",
+      "confidence": 0.95
+    }
+  ],
+  "actual_findings": [],
+  "expected_count": 1,
+  "actual_count": 0,
+  "error": "analyze_pr() got an unexpected keyword argument 'old_code'"
+}
