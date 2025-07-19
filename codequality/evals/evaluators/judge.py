@@ -13,7 +13,7 @@ class LLMJudge:
     def evaluate_test_case(self, old_content: str, new_content: str, 
                           rule_name: str, should_trigger: bool, 
                           actual_findings: List[Dict]) -> Dict[str, Any]:
-        """Evaluate a single test case using LLM-as-a-judge.
+        """Evaluate a single test case using simple comparison logic.
         
         Args:
             old_content: Original code
@@ -31,56 +31,17 @@ class LLMJudge:
             for finding in actual_findings
         )
         
-        # Create evaluation prompt
-        prompt = f"""You are evaluating a code quality analysis tool. 
-
-RULE: {rule_name}
-EXPECTED: This rule should {"trigger" if should_trigger else "NOT trigger"} on this code change.
-ACTUAL: This rule {"triggered" if rule_triggered else "did NOT trigger"}.
-
-OLD CODE:
-```
-{old_content}
-```
-
-NEW CODE:
-```
-{new_content}
-```
-
-ANALYSIS FINDINGS:
-{actual_findings}
-
-Question: Is the analysis result correct? Should this rule have triggered on this code change?
-
-Respond with just: CORRECT or INCORRECT
-"""
+        # Simple comparison: does actual match expected?
+        is_correct = rule_triggered == should_trigger
+        verdict = 'CORRECT' if is_correct else 'INCORRECT'
         
-        try:
-            response = self.llm.call_llm(prompt)
-            verdict = response.content.strip().upper()
-            
-            # Validation
-            if verdict not in ['CORRECT', 'INCORRECT']:
-                verdict = 'INCORRECT'
-                
-            return {
-                'rule_name': rule_name,
-                'expected_trigger': should_trigger,
-                'actual_trigger': rule_triggered,
-                'verdict': verdict,
-                'correct': verdict == 'CORRECT'
-            }
-            
-        except Exception as e:
-            return {
-                'rule_name': rule_name,
-                'expected_trigger': should_trigger,
-                'actual_trigger': rule_triggered,
-                'verdict': 'ERROR',
-                'correct': False,
-                'error': str(e)
-            }
+        return {
+            'rule_name': rule_name,
+            'expected_trigger': should_trigger,
+            'actual_trigger': rule_triggered,
+            'verdict': verdict,
+            'correct': is_correct
+        }
     
     def calculate_metrics(self, test_results: List[Dict]) -> Dict[str, Any]:
         """Calculate metrics from test results.

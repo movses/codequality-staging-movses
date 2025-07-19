@@ -1,0 +1,109 @@
+{
+  "test_cases": [
+    {
+      "name": "Assignment in conditional",
+      "language": "javascript",
+      "old_code": "function validate() { return true; }",
+      "new_code": "function validateUser(user) {\n  if (isValid = validateCredentials(user)) {\n    return isValid;\n  }\n  return false;\n}",
+      "expected_rules": ["AIK_AI_no_assignments_in_conditionals"]
+    },
+    {
+      "name": "Empty catch block",
+      "language": "python",
+      "old_code": "def process(): pass",
+      "new_code": "def process_data(data):\n    try:\n        return parse(data)\n    except ValueError:\n        pass\n    return None",
+      "expected_rules": ["AIK_AI_empty_catch"]
+    },
+    {
+      "name": "Ultra short variables",
+      "language": "java",
+      "old_code": "public void calc() {}",
+      "new_code": "public double calculateTotal(List<Item> items) {\n    double t = 0;\n    for (Item i : items) {\n        t += i.getPrice();\n    }\n    return t;\n}",
+      "expected_rules": ["AIK_AI_ultra_short_var"]
+    },
+    {
+      "name": "Deep nesting",
+      "language": "go",
+      "old_code": "func process() {}",
+      "new_code": "func processRequest(req *Request) error {\n    if req != nil {\n        if req.User != nil {\n            if req.User.Profile != nil {\n                if req.User.Profile.Settings != nil {\n                    if req.User.Profile.Settings.Theme != \"\" {\n                        return applyTheme(req.User.Profile.Settings.Theme)\n                    }\n                }\n            }\n        }\n    }\n    return nil\n}",
+      "expected_rules": ["AIK_AI_deep_indentation"]
+    },
+    {
+      "name": "Long function with multiple issues",
+      "language": "rust",
+      "old_code": "fn small() {}",
+      "new_code": "fn process_user_registration(user_data: UserData) -> Result<User, Error> {\n    // Validate email\n    if !user_data.email.contains('@') {\n        return Err(Error::InvalidEmail);\n    }\n    \n    // Validate password\n    if user_data.password.len() < 8 {\n        return Err(Error::WeakPassword);\n    }\n    \n    // Check existing user\n    if db.find_user(&user_data.email).is_some() {\n        return Err(Error::UserExists);\n    }\n    \n    // Hash password\n    let hash = hash_password(&user_data.password)?;\n    \n    // Create user\n    let user = User {\n        email: user_data.email,\n        password_hash: hash,\n        created_at: now(),\n    };\n    \n    // Save to database\n    db.save_user(&user)?;\n    \n    // Send email\n    email_service.send_welcome(&user.email)?;\n    \n    Ok(user)\n}",
+      "expected_rules": ["AIK_AI_long_function", "AIK_AI_single_responsibility"]
+    },
+    {
+      "name": "Long line",
+      "language": "typescript",
+      "old_code": "function fmt() {}",
+      "new_code": "function formatUser(user: User): string {\n    return `${user.firstName} ${user.lastName} (${user.email}) - Created: ${user.createdAt.toISOString()} - Status: ${user.isActive ? 'Active' : 'Inactive'} - Role: ${user.role} - Department: ${user.department}`;\n}",
+      "expected_rules": ["AIK_AI_readable_lines_length"]
+    },
+    {
+      "name": "Complex code without comments",
+      "language": "python",
+      "old_code": "def calc(): pass",
+      "new_code": "def calculate_compound_interest(p, r, t, n):\n    amount = p * (1 + r / n) ** (n * t)\n    interest = amount - p\n    adj = 1 + (r * 0.1) if n > 12 else 1\n    final = amount * adj\n    return final, interest",
+      "expected_rules": ["AIK_AI_no_comments"]
+    },
+    {
+      "name": "Poor variable names",
+      "language": "javascript",
+      "old_code": "function proc() {}",
+      "new_code": "function processData(data) {\n    const d = data.map(item => {\n        const x = item.value;\n        const y = x * 2;\n        return { id: item.id, result: y };\n    });\n    return d;\n}",
+      "expected_rules": ["AIK_AI_intentful_names"]
+    },
+    {
+      "name": "Late validation",
+      "language": "java",
+      "old_code": "public void process() {}",
+      "new_code": "public Result processUser(UserData data) {\n    Result intermediate = processData(data);\n    Result enriched = enrichProfile(intermediate);\n    Result finalResult = applyRules(enriched);\n    \n    if (data.getEmail() == null) {\n        throw new IllegalArgumentException(\"Email required\");\n    }\n    \n    return finalResult;\n}",
+      "expected_rules": ["AIK_AI_fail_fast"]
+    },
+    {
+      "name": "Overlapping SQL indexes",
+      "language": "sql",
+      "old_code": "CREATE TABLE users (id INT);",
+      "new_code": "CREATE TABLE user_activity (\n    user_id INT,\n    session_id VARCHAR(255),\n    timestamp DATETIME,\n    INDEX idx_user (user_id),\n    INDEX idx_user_session (user_id, session_id)\n);",
+      "expected_rules": ["AIK_AI_overlapping_index"]
+    },
+    {
+      "name": "Multiple issues in one snippet",
+      "language": "javascript",
+      "old_code": "function x() {}",
+      "new_code": "function processUserData(userData) {\n    const d = [];\n    for (let i = 0; i < userData.length; i++) {\n        const u = userData[i];\n        if (valid = checkUser(u)) {\n            d.push(u);\n        }\n    }\n    return d;\n}",
+      "expected_rules": ["AIK_AI_intentful_names", "AIK_AI_ultra_short_var", "AIK_AI_no_assignments_in_conditionals", "AIK_AI_no_comments"]
+    },
+    {
+      "name": "Clean code that triggers nothing",
+      "language": "python",
+      "old_code": "def old(): pass",
+      "new_code": "def calculate_average(numbers: List[float]) -> float:\n    \"\"\"Calculate the average of a list of numbers.\"\"\"\n    if not numbers:\n        return 0.0\n    \n    total = sum(numbers)\n    count = len(numbers)\n    return total / count",
+      "expected_rules": []
+    },
+    {
+      "name": "Mathematical code with short vars (should not trigger)",
+      "language": "javascript",
+      "old_code": "function calc() {}",
+      "new_code": "function solveQuadratic(a, b, c) {\n    const discriminant = b * b - 4 * a * c;\n    if (discriminant < 0) return null;\n    \n    const x1 = (-b + Math.sqrt(discriminant)) / (2 * a);\n    const x2 = (-b - Math.sqrt(discriminant)) / (2 * a);\n    \n    return [x1, x2];\n}",
+      "expected_rules": []
+    },
+    {
+      "name": "Valid walrus operator in Python",
+      "language": "python",
+      "old_code": "def read(): pass",
+      "new_code": "def read_lines(file_path):\n    with open(file_path) as f:\n        while line := f.readline():\n            if line.strip():\n                yield line.strip()",
+      "expected_rules": []
+    },
+    {
+      "name": "Empty catch but with comment",
+      "language": "java",
+      "old_code": "public void old() {}",
+      "new_code": "public void processOptional(String data) {\n    try {\n        optionalOperation(data);\n    } catch (OptionalException e) {\n        // Intentionally ignored - optional operation\n    }\n}",
+      "expected_rules": []
+    }
+  ]
+}
