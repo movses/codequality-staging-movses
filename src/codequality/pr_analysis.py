@@ -17,11 +17,11 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
         relative_path = extract_relative_path(file_path)
 
         # Check if it's a start or end commit file
-        if relative_path.startswith('aikido_compare_startcommit/'):
-            actual_relative_path = relative_path[len('aikido_compare_startcommit/'):]
+        if relative_path.startswith("aikido_compare_startcommit/"):
+            actual_relative_path = relative_path[len("aikido_compare_startcommit/") :]
             start_commit_files[actual_relative_path] = file_path
-        elif relative_path.startswith('aikido_compare_endcommit/'):
-            actual_relative_path = relative_path[len('aikido_compare_endcommit/'):]
+        elif relative_path.startswith("aikido_compare_endcommit/"):
+            actual_relative_path = relative_path[len("aikido_compare_endcommit/") :]
             end_commit_files[actual_relative_path] = file_path
 
     # Create pairs
@@ -29,7 +29,9 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
 
     # Handle files that exist in both commits
     for relative_path in set(start_commit_files.keys()) & set(end_commit_files.keys()):
-        pairs.append((start_commit_files[relative_path], end_commit_files[relative_path]))
+        pairs.append(
+            (start_commit_files[relative_path], end_commit_files[relative_path])
+        )
 
     # Handle files that only exist in end commit (new files)
     for relative_path in set(end_commit_files.keys()) - set(start_commit_files.keys()):
@@ -55,16 +57,18 @@ def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
 
     matcher = difflib.SequenceMatcher(None, old_lines, new_lines)
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag in ('replace', 'insert'):
+        if tag in ("replace", "insert"):
             for line_num in range(j1 + 1, j2 + 1):
                 changed_lines.add(line_num)
 
     return changed_lines
 
 
-def format_finding(finding: Finding, rule_id: str, file_content: str) -> CodequalityFinding:
+def format_finding(
+    finding: Finding, rule_id: str, file_content: str
+) -> CodequalityFinding:
     """Convert internal Finding to CodequalityFinding format."""
-    lines = file_content.split('\n')
+    lines = file_content.split("\n")
 
     snippet = ""
     if 1 <= finding.line <= len(lines):
@@ -78,13 +82,17 @@ def format_finding(finding: Finding, rule_id: str, file_content: str) -> Codequa
         startLine=finding.line,
         startColumn=1,
         endColumn=end_column,
-        snippet=snippet
+        snippet=snippet,
     )
 
 
-def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[str, Any]]:
+def analyze_pr(
+    file_path: str, old_content: str, new_content: str
+) -> List[Dict[str, Any]]:
     try:
-        LOG.info(f"Analyzing file: {file_path}, old_content: {len(old_content)} chars, new_content: {len(new_content)} chars")
+        LOG.info(
+            f"Analyzing file: {file_path}, old_content: {len(old_content)} chars, new_content: {len(new_content)} chars"
+        )
 
         MAX_FILE_SIZE = 50000
         if len(new_content) > MAX_FILE_SIZE:
@@ -97,7 +105,9 @@ def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[
 
         changed_lines = get_changed_lines(old_content, new_content)
 
-        analysis_results = analyze_file(file_path, new_content, changed_lines=changed_lines)
+        analysis_results = analyze_file(
+            file_path, new_content, changed_lines=changed_lines
+        )
         LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
 
         findings = []
@@ -108,15 +118,19 @@ def analyze_pr(file_path: str, old_content: str, new_content: str) -> List[Dict[
 
             for finding in result.findings:
                 if finding.line in changed_lines:
-                    formatted_finding = format_finding(finding, result.rule_id, new_content)
-                    findings.append({
-                        "id": formatted_finding.id,
-                        "reason": formatted_finding.reason,
-                        "startLine": formatted_finding.startLine,
-                        "startColumn": formatted_finding.startColumn,
-                        "endColumn": formatted_finding.endColumn,
-                        "snippet": formatted_finding.snippet
-                    })
+                    formatted_finding = format_finding(
+                        finding, result.rule_id, new_content
+                    )
+                    findings.append(
+                        {
+                            "id": formatted_finding.id,
+                            "reason": formatted_finding.reason,
+                            "startLine": formatted_finding.startLine,
+                            "startColumn": formatted_finding.startColumn,
+                            "endColumn": formatted_finding.endColumn,
+                            "snippet": formatted_finding.snippet,
+                        }
+                    )
 
         LOG.info(f"Returning {len(findings)} findings")
 
@@ -133,28 +147,32 @@ def generate_fingerprint(finding: Dict[str, Any]) -> str:
 
 
 def extract_relative_path(file_path: str) -> str:
-    if '/aikido_compare_startcommit/' in file_path:
-        parts = file_path.split('/aikido_compare_startcommit/')
+    if "/aikido_compare_startcommit/" in file_path:
+        parts = file_path.split("/aikido_compare_startcommit/")
         if len(parts) == 2:
             return f"aikido_compare_startcommit/{parts[1]}"
-    elif '/aikido_compare_endcommit/' in file_path:
-        parts = file_path.split('/aikido_compare_endcommit/')
+    elif "/aikido_compare_endcommit/" in file_path:
+        parts = file_path.split("/aikido_compare_endcommit/")
         if len(parts) == 2:
             return f"aikido_compare_endcommit/{parts[1]}"
 
     return file_path
 
 
-def wrap_into_sarif(ai_findings: List[Dict[str, Any]], file_path: str = None, sarif_results: Dict[str, Any] = None) -> Dict[str, Any]:
+def wrap_into_sarif(
+    ai_findings: List[Dict[str, Any]],
+    file_path: str = None,
+    sarif_results: Dict[str, Any] = None,
+) -> Dict[str, Any]:
     for finding in ai_findings:
         # Strip temp directory prefix from file path for SARIF output
-        relative_file_path = extract_relative_path(file_path) if file_path else "unknown_file"
+        relative_file_path = (
+            extract_relative_path(file_path) if file_path else "unknown_file"
+        )
 
         sarif_result = {
             "ruleId": finding.get("id", "AIK_AI_unknown"),
-            "message": {
-                "text": finding.get("reason", "Unknown issue")
-            },
+            "message": {"text": finding.get("reason", "Unknown issue")},
             "locations": [
                 {
                     "physicalLocation": {
@@ -162,24 +180,18 @@ def wrap_into_sarif(ai_findings: List[Dict[str, Any]], file_path: str = None, sa
                             "endLine": finding.get("startLine", 1),
                             "endColumn": finding.get("endColumn", 1),
                             "startLine": finding.get("startLine", 1),
-                            "snippet": {
-                                "text": finding.get("snippet", "")
-                            },
-                            "startColumn": finding.get("startColumn", 1)
+                            "snippet": {"text": finding.get("snippet", "")},
+                            "startColumn": finding.get("startColumn", 1),
                         },
                         "artifactLocation": {
                             "uri": relative_file_path,
-                            "uriBaseId": "%SRCROOT%"
-                        }
+                            "uriBaseId": "%SRCROOT%",
+                        },
                     }
                 }
             ],
-            "properties": {
-                "tags": ["ai-generated", "code-quality"]
-            },
-            "fingerprints": {
-                "matchBasedId/v1": generate_fingerprint(finding)
-            }
+            "properties": {"tags": ["ai-generated", "code-quality"]},
+            "fingerprints": {"matchBasedId/v1": generate_fingerprint(finding)},
         }
         sarif_results["runs"][0]["results"].append(sarif_result)
 
@@ -197,12 +209,12 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
                         "name": "code-quality-ai",
                         "version": "1.0.0",
                         "informationUri": "https://github.com/aikido-security/lambda-sast",
-                        "rules": []
+                        "rules": [],
                     }
                 },
-                "results": []
+                "results": [],
             }
-        ]
+        ],
     }
 
     try:
@@ -232,13 +244,13 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
         for old_file_path, new_file_path in file_pairs:
             try:
                 # Read the new file content
-                with open(new_file_path, 'r', encoding='utf-8') as f:
+                with open(new_file_path, "r", encoding="utf-8") as f:
                     new_content = f.read()
 
                 # Read the old file content if it exists
                 old_content = ""
                 if old_file_path and os.path.exists(old_file_path):
-                    with open(old_file_path, 'r', encoding='utf-8') as f:
+                    with open(old_file_path, "r", encoding="utf-8") as f:
                         old_content = f.read()
 
                 # Use the new file path for analysis (this is what gets reported in findings)
@@ -248,15 +260,21 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
                 findings = analyze_pr(analysis_file_path, old_content, new_content)
                 if findings:
                     LOG.info(f"Found {len(findings)} issues in {analysis_file_path}")
-                    sarif_results = wrap_into_sarif(findings, analysis_file_path, sarif_results)
+                    sarif_results = wrap_into_sarif(
+                        findings, analysis_file_path, sarif_results
+                    )
                 else:
                     LOG.info(f"No issues found in {analysis_file_path}")
 
             except Exception as e:
-                LOG.error(f"Error processing file pair ({old_file_path}, {new_file_path}): {str(e)}")
+                LOG.error(
+                    f"Error processing file pair ({old_file_path}, {new_file_path}): {str(e)}"
+                )
                 continue
 
-        LOG.info(f"Analysis complete. Total findings: {len(sarif_results['runs'][0]['results'])}")
+        LOG.info(
+            f"Analysis complete. Total findings: {len(sarif_results['runs'][0]['results'])}"
+        )
         return sarif_results
 
     except Exception as e:

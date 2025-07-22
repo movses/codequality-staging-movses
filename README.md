@@ -50,3 +50,29 @@ After you can run:
 
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
          -d '{"scm_repo_download_url": "https://github.com/find-sec-bugs/find-sec-bugs/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["semgrep-custom-v1"]}'
+
+## Code Quality Scanner Setup
+
+The codequality module uses AI-powered analysis via AWS Bedrock (default) or Anthropic API.
+
+### Configuration
+
+The module automatically tries AWS Bedrock first and falls back to Anthropic API if Bedrock fails.
+
+#### Option 1: AWS Bedrock (default)
+- **Via environment variables**: Set AWS credentials in `.env.sample`:
+  ```bash
+  AWS_ACCESS_KEY_ID=your_access_key
+  AWS_SECRET_ACCESS_KEY=your_secret_key
+  AWS_REGION=us-east-1
+  ```
+- **Via AWS credentials file**: The docker-compose.yml mounts `~/.aws` directory automatically
+
+#### Option 2: Anthropic API (fallback)
+- Set `ANTHROPIC_API_KEY` in `.env.sample`
+- The system will automatically use this if Bedrock is unavailable
+
+### Testing Code Quality Scanner
+
+    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
+         -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["codequality"]}'

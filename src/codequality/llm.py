@@ -1,11 +1,12 @@
 from typing import Optional
-from config import USE_BEDROCK, BEDROCK_MODEL_ID
+from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY
 
 import anthropic
 
 try:
     import boto3
     from botocore.exceptions import ClientError
+
     BEDROCK_AVAILABLE = True
 except ImportError:
     BEDROCK_AVAILABLE = False
@@ -24,7 +25,9 @@ class LLMClient:
             self._client = anthropic.Anthropic()
         return self._client
 
-    def call_llm(self, prompt: str, options: Optional[LLMCallOptions] = None) -> LLMResponse:
+    def call_llm(
+        self, prompt: str, options: Optional[LLMCallOptions] = None
+    ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
 
@@ -34,24 +37,19 @@ class LLMClient:
                 max_tokens=options.max_tokens,
                 temperature=options.temperature,
                 top_p=options.top_p,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
+                messages=[{"role": "user", "content": prompt}],
             )
 
             content = ""
             if response.content and len(response.content) > 0:
                 content_block = response.content[0]
-                content = getattr(content_block, 'text', '')
+                content = getattr(content_block, "text", "")
 
             usage = None
             if response.usage:
                 usage = {
-                    'inputTokens': response.usage.input_tokens,
-                    'outputTokens': response.usage.output_tokens,
+                    "inputTokens": response.usage.input_tokens,
+                    "outputTokens": response.usage.output_tokens,
                 }
 
             return LLMResponse(content=content, usage=usage)
@@ -121,7 +119,9 @@ class BedrockLLMClient:
             self._client = boto3.client("bedrock-runtime", region_name=self.region)
         return self._client
 
-    def call_llm(self, prompt: str, options: Optional[LLMCallOptions] = None) -> LLMResponse:
+    def call_llm(
+        self, prompt: str, options: Optional[LLMCallOptions] = None
+    ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
 
@@ -140,7 +140,7 @@ class BedrockLLMClient:
                 inferenceConfig={
                     "maxTokens": options.max_tokens,
                     "temperature": options.temperature,
-                    "topP": options.top_p
+                    "topP": options.top_p,
                 },
             )
 
@@ -149,8 +149,8 @@ class BedrockLLMClient:
             usage = None
             if "usage" in response:
                 usage = {
-                    'inputTokens': response["usage"].get("inputTokens", 0),
-                    'outputTokens': response["usage"].get("outputTokens", 0),
+                    "inputTokens": response["usage"].get("inputTokens", 0),
+                    "outputTokens": response["usage"].get("outputTokens", 0),
                 }
 
             return LLMResponse(content=content, usage=usage)
@@ -163,8 +163,33 @@ class BedrockLLMClient:
             raise Exception(f"LLM call failed: {error}")
 
 
-# Use env var to choose client
-if USE_BEDROCK and BEDROCK_AVAILABLE:
-    llm_client = BedrockLLMClient()
-else:
-    llm_client = LLMClient()
+class UnifiedLLMClient:
+    def __init__(self):
+        self.bedrock_client = None
+        self.anthropic_client = None
+        self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
+
+    def call_llm(
+        self, prompt: str, options: Optional[LLMCallOptions] = None
+    ) -> LLMResponse:
+        if self.use_bedrock:
+            try:
+                if self.bedrock_client is None:
+                    self.bedrock_client = BedrockLLMClient()
+                return self.bedrock_client.call_llm(prompt, options)
+            except Exception as e:
+                if "credentials" in str(e).lower():
+                    print(f"Bedrock credentials error, falling back to Anthropic: {e}")
+                    self.use_bedrock = False
+                else:
+                    raise
+
+        if not ANTHROPIC_API_KEY:
+            raise Exception("No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set")
+
+        if self.anthropic_client is None:
+            self.anthropic_client = LLMClient()
+        return self.anthropic_client.call_llm(prompt, options)
+
+
+llm_client = UnifiedLLMClient()

@@ -21,11 +21,11 @@ def _get_rules_directory() -> Path:
 def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
     """Parse a single rule from YAML data."""
     try:
-        rule_data = yaml_data.get('rules', [{}])[0]
+        rule_data = yaml_data.get("rules", [{}])[0]
 
-        rule_id = rule_data.get('id', '')
-        pattern = rule_data.get('pattern', '')
-        message = rule_data.get('message', '')
+        rule_id = rule_data.get("id", "")
+        pattern = rule_data.get("pattern", "")
+        message = rule_data.get("message", "")
 
         if not rule_id:
             raise ValueError(f"Rule ID is required in {file_path}")
@@ -36,12 +36,7 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         if not message:
             raise ValueError(f"Message is required in {file_path}")
 
-        return Rule(
-            id=rule_id,
-            title=pattern,
-            task=message,
-            enabled=True
-        )
+        return Rule(id=rule_id, title=pattern, task=message, enabled=True)
 
     except (KeyError, IndexError, TypeError) as e:
         raise ValueError(f"Invalid rule format in {file_path}: {e}")
@@ -59,7 +54,7 @@ def _load_rules_from_directory() -> Dict[str, Rule]:
 
     for yaml_file in rules_dir.glob("*.yaml"):
         try:
-            with open(yaml_file, 'r') as f:
+            with open(yaml_file, "r") as f:
                 yaml_data = yaml.safe_load(f)
 
             if not yaml_data:
@@ -75,7 +70,7 @@ def _load_rules_from_directory() -> Dict[str, Rule]:
 
     for yml_file in rules_dir.glob("*.yml"):
         try:
-            with open(yml_file, 'r') as f:
+            with open(yml_file, "r") as f:
                 yaml_data = yaml.safe_load(f)
 
             if not yaml_data:
