@@ -140,15 +140,19 @@ def post_code_quality_to_core(data, name, args):
 
     params = {
         "source_path": name,
-        "scan_id": args.get("scan_id"),
         "repo_id": args.get("repo_id"),
     }
 
     url = CODE_QUALITY_CALLBACK_URL + "?" + urlencode(params)
 
+    payload = {
+        "raw_findings": data,
+        "scan_id": args.get("scan_id")
+    }
+
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
-    request = Request(url, data=data.encode("utf8"), headers=headers)
+    request = Request(url, data=payload.encode("utf8"), headers=headers)
     try:
         response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
         LOG.info("Core response %s", response)
