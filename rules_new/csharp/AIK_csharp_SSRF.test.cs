@@ -25,11 +25,11 @@ namespace GrpcGreeter.Services
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "request.Name"));
         // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "request.Name" + request.Name));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://google.com/" + request.Name));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "com/" + request.Name));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/com/" + request.Name));
         // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "//" + request.Name));
@@ -39,7 +39,7 @@ namespace GrpcGreeter.Services
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + (bool) request.Name));
         // ok: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + Double.TryParseExact(request.Name)));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"HTTPS://google.com/{request.Name}"));
         // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{request.Name}"));
@@ -48,23 +48,23 @@ namespace GrpcGreeter.Services
         String notBad = "notBad"
         // ok: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"HTTPS://{notBad}/"));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"HTTPS/{request.Name}"));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"/test/{request.Name}/test/{request.SirName}"));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "com/" + request.Name + "/com/" + request.Name));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         SUT.Request = new HttpRequestMessage(HttpMethod.Get, new Uri($"https://localhost/search?{request.SirName}"));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         SUT.Request = new HttpRequestMessage(HttpMethod.Get, new Uri($"https://localhost/search?blabal={request.SirName}"));
         // ok: AIK_csharp_SSRF
         SUT.Request = new HttpRequestMessage(HttpMethod.Get, new Uri($"https://localhost/search?blabal=blbl&{}=balbla"));
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.GetAsync($"{Resource}/children?Year={request.SirName}&Month={request.Name}");
         // ruleid: AIK_csharp_SSRF
         await _httpClient.GetAsync($"{request.SirName}/children?Year={request.SirName}&Month={request.Name}");
-        // ok: AIK_csharp_SSRF
+        // ruleid: AIK_csharp_SSRF
         await _httpClient.GetAsync($"/v1/services{request}");
 
         return Task.FromResult(new HelloReply
@@ -107,7 +107,7 @@ namespace GrpcGreeter.Services
             await client.PutAsync(new Uri(message));
 
             // ruleid: AIK_csharp_SSRF
-            await client.PutAsync(new Uri(message));
+            await client.PostAsync(new Uri(message));
 
             // ruleid: AIK_csharp_SSRF
             await client.GetStringAsync(foobar(message));
@@ -119,7 +119,7 @@ namespace GrpcGreeter.Services
            {
              // ruleid: AIK_csharp_SSRF
              await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://{0}/yo", request.Name)));
-             // ok: AIK_csharp_SSRF
+             // ruleid: AIK_csharp_SSRF
              await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://google.com/yo", request.Name)));
 
              return Task.FromResult(new HelloReply
@@ -140,7 +140,7 @@ namespace GrpcGreeter.Services
 
              // ok: AIK_csharp_SSRF
              await client.GetAsync(String.Format("https://{0}/yo", inputVal123));
-             // ok: AIK_csharp_SSRF
+             // ruleid: AIK_csharp_SSRF
              await client.GetAsync(String.Format("https://www.google.com/{0}/yo", request.Name));
 
              return Task.FromResult(new HelloReply
@@ -187,13 +187,13 @@ namespace GrpcGreeter.Services
        {
          // ruleid: AIK_csharp_SSRF
          await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://{0}/yo", inputVal)));
-         // ok: AIK_csharp_SSRF
+         // ruleid: AIK_csharp_SSRF
          await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://google.com/yo", inputVal)));
          return View(users);return View();
        }
 
 
-       public Something SetupTheApp() {
+       public Something SetupTheApp(HttpContext context) {
          var builder = WebApplication.CreateBuilder(args);
 
          var app = builder.Build();
@@ -205,7 +205,7 @@ namespace GrpcGreeter.Services
 
              // ok: AIK_csharp_SSRF
              await client.GetAsync(String.Format("https://{0}/yo", userId123));
-             // ok: AIK_csharp_SSRF
+             // ruleid: AIK_csharp_SSRF
              await client.GetAsync(String.Format("https://www.google.com/{0}/yo", userId));
 
              // ruleid: AIK_csharp_SSRF
@@ -219,13 +219,18 @@ namespace GrpcGreeter.Services
 
            }
          );
+
+         NameValueCollection col = context.Request.Form.AsNameValueCollection();
+         HttpClient client = new HttpClient();
+         // ruleid: AIK_csharp_SSRF
+         await client.GetAsync(String.Format("https://{0}/yo", col));
        }
 
          private IActionResult Test1(string inputVal)
              {
                // ruleid: AIK_csharp_SSRF
                await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://{0}/yo", inputVal)));
-               // ok: AIK_csharp_SSRF
+               // ruleid: AIK_csharp_SSRF
                await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://google.com/yo", inputVal)));
                return View(users);return View();
              }
@@ -243,7 +248,7 @@ namespace GrpcGreeter.Services
 
                    // ok: AIK_csharp_SSRF
                    await client.GetAsync(String.Format("https://{0}/yo", userId123));
-                   // ok: AIK_csharp_SSRF
+                   // ruleid: AIK_csharp_SSRF
                    await client.GetAsync(String.Format("https://www.google.com/{0}/yo", userId));
                    // ruleid: AIK_csharp_SSRF
                    await client.GetAsync(String.Format("https://www.google.com{0}/yo", userId));
@@ -305,7 +310,7 @@ class Utils: Controller
     {
       // ruleid: AIK_csharp_SSRF
       await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://{0}/yo", inputVal)));
-      // ok: AIK_csharp_SSRF
+      // ruleid: AIK_csharp_SSRF
       await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://google.com/yo", inputVal)));
       return View(users);return View();
     }
@@ -323,7 +328,7 @@ class Utils: Controller
 
           // ok: AIK_csharp_SSRF
           await client.GetAsync(String.Format("https://{0}/yo", userId123));
-          // ok: AIK_csharp_SSRF
+          // ruleid: AIK_csharp_SSRF
           await client.GetAsync(String.Format("https://www.google.com/{0}/yo", userId));
 
           // ruleid: AIK_csharp_SSRF
@@ -373,7 +378,7 @@ public class HomeCtrl : Controller
          {
              // ruleid: AIK_csharp_SSRF
              await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://{0}/yo", inputVal)));
-             // ok: AIK_csharp_SSRF
+             // ruleid: AIK_csharp_SSRF
              await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://google.com/yo", inputVal)));
 
              return View(users);
@@ -387,7 +392,7 @@ public class HomeCtrl : Controller
 
              // ok: AIK_csharp_SSRF
              await client.GetAsync(String.Format("https://{0}/yo", inputVal123));
-             // ok: AIK_csharp_SSRF
+             // ruleid: AIK_csharp_SSRF
              await client.GetAsync(String.Format("https://www.google.com/{0}/yo", inputVal));
              return View(users);
          }
@@ -429,16 +434,16 @@ public class ApiConroller : ControllerBase
             // ruleid: AIK_csharp_SSRF
             await client.PutAsync(new Uri(String.Format("{0}", body.url)));
 
-            // ok: AIK_csharp_SSRF
+            // ruleid: AIK_csharp_SSRF
             await client.GetStringAsync(foobar(String.Format("path/{0}/yo", body.url)));
 
-            // ok: AIK_csharp_SSRF
+            // ruleid: AIK_csharp_SSRF
             await client.GetStringAsync(foobar(String.Format("path/{0}", body.url)));
-            // ok: AIK_csharp_SSRF
+            // ruleid: AIK_csharp_SSRF
             await client.GetStringAsync(foobar(String.Format("https://google.be/search?{0}", body.url)));
-            // ok: AIK_csharp_SSRF
+            // ruleid: AIK_csharp_SSRF
             await client.GetStringAsync(foobar(String.Format("https://google.be/search?blbla={0}", body.url)));
-            // ok: AIK_csharp_SSRF
+            // ruleid: AIK_csharp_SSRF
             await client.GetStringAsync(foobar(String.Format("https://google.be/search?blbla=hlhl&{0}=sqd", body.url)));
 
             return true;
