@@ -25,7 +25,7 @@ public class CookieExample {
     public void createSecureCookie(HttpServletResponse response) {
         // ok: AIK_java_cookie_CookieHTTPOnly
         Cookie cookie = new Cookie("sessionId", "abc123");
-        cookie.setMaxAge(0); // invalidate immediately
+        cookie.setMaxAge(0); // deletes cookie immediately
         cookie.setSecure(true);  // Only send over HTTPS
         response.addCookie(cookie);
     }
@@ -41,7 +41,7 @@ public class CookieExample {
     // Secure way - cookie with HttpOnly flag false but cookie with setMaxAge to zero
     public void createSecureCookie(HttpServletResponse response) {
         Cookie cookie = new Cookie("sessionId", "abc123");
-        cookie.setMaxAge(0); // invalidate immediately
+        cookie.setMaxAge(0); // deletes cookie immediately
         // ok: AIK_java_cookie_CookieHTTPOnly
         cookie.setHttpOnly(false);
         response.addCookie(cookie);
