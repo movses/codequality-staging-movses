@@ -24,7 +24,6 @@ rules:
         $C.setMaxAge(0);
         ...
         (HttpServletResponse $RESP).addCookie($C);
-  - pattern: "(javax.servlet.http.Cookie $C).setHttpOnly(false);"
   message: |
     The `HttpOnly` attribute when set to `true` protects the cookie value from being accessed by
     client side JavaScript such

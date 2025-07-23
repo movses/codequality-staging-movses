@@ -11,7 +11,7 @@ public class CookieExample {
         response.addCookie(cookie);
     }
     
-    // Secure way - cookie with HttpOnly flag
+    // Secure way - cookie with HttpOnly flag true
     public void createSecureCookie(HttpServletResponse response) {
         // ok: AIK_java_cookie_CookieHTTPOnly
         Cookie cookie = new Cookie("sessionId", "abc123");
@@ -21,7 +21,7 @@ public class CookieExample {
         response.addCookie(cookie);
     }
 
-    // Secure way - cookie with HttpOnly flag
+    // Secure way - cookie with setMaxAge to zero
     public void createSecureCookie(HttpServletResponse response) {
         // ok: AIK_java_cookie_CookieHTTPOnly
         Cookie cookie = new Cookie("sessionId", "abc123");
@@ -32,10 +32,18 @@ public class CookieExample {
 
     // Insecure way - cookie with HttpOnly flag false
     public void createSecureCookie(HttpServletResponse response) {
-        Cookie cookie = new Cookie("sessionId", "abc123");
-        cookie.setMaxAge(0); // 1 hour
         // ruleid: AIK_java_cookie_CookieHTTPOnly
-        cookie.setHttpOnly(false);  // Only send over HTTPS
+        Cookie cookie = new Cookie("sessionId", "abc123");
+        cookie.setHttpOnly(false);
+        response.addCookie(cookie);
+    }
+
+    // Secure way - cookie with HttpOnly flag false but cookie with setMaxAge to zero
+    public void createSecureCookie(HttpServletResponse response) {
+        Cookie cookie = new Cookie("sessionId", "abc123");
+        cookie.setMaxAge(0); // invalidate immediately
+        // ok: AIK_java_cookie_CookieHTTPOnly
+        cookie.setHttpOnly(false);
         response.addCookie(cookie);
     }
 }
