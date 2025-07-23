@@ -32,6 +32,7 @@ from sarif import (
     BadFileError,
     sanitize_virtual_compile_file_paths
 )
+from downloadViaGit import with_retry_on_error
 
 from progress import ProgressTracker
 
@@ -105,7 +106,7 @@ def post_to_core(data, name, args):
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
     try:
-        response = urlopen(request).read()
+        response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
         LOG.info("Core response %s", response)
 
         # only trigger processing when we did not just report aikido-data
@@ -159,14 +160,11 @@ def run_semgrep_custom(args, working_dir, valid_files):
     # run semgrep custom rules
     raw_results = run(
         [
-            sys.executable,
-            "-m",
-            "semgrep",
+            "opengrep",
+            "--dataflow-traces",
             "--sarif",
             "--config",
             "/var/lib/rules/",
-            "--metrics",
-            "off",
             ".",
         ],
         cwd=working_dir,

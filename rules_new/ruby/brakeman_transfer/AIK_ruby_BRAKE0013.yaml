@@ -26,7 +26,7 @@ rules:
     pattern-sinks:
       - patterns:
           - metavariable-regex:
-              regex: (i?)((module_|class_|instance_)?eval)$
+              regex: (module_|class_|instance_)?eval$
               metavariable: $METHOD
           - pattern: $SOURCE
           - pattern-either:
@@ -38,7 +38,7 @@ rules:
     pattern-sanitizers:
       - patterns:
           - metavariable-regex:
-              regex: (i?)((module_|class_|instance_)?eval)$
+              regex: (module_|class_|instance_)?eval$
               metavariable: $METHOD
           - pattern: $SOURCE
           - pattern-either:

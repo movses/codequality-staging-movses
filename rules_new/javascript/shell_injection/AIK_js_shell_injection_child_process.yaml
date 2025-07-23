@@ -6,7 +6,6 @@ rules:
     severity: ERROR
     languages:
       - javascript
-      - typescript
     mode: taint
     options:
       symbolic_propagation: true

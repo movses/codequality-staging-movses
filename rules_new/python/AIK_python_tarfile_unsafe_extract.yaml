@@ -1,0 +1,46 @@
+rules:
+  - id: AIK_python_tarfile_unsafe_extract
+    mode: taint
+    message: "Potential unsafe tar file extraction detected"
+    languages: [python]
+    severity: WARNING
+    pattern-sources:
+      - patterns: 
+        - pattern-either:
+          - pattern: tarfile.open($SOURCE, ...)
+          - pattern: |
+              $SOURCE = tarfile.open(...)
+          - pattern: |
+              def $FUNC(..., $PATH, ...):
+                ...
+                $SOURCE = tarfile.open(..., $PATH, ...)
+    pattern-sinks:
+      - patterns:
+        - pattern-inside: |
+            import tarfile
+            ...
+        - pattern-either:
+          - pattern: $TAR.extract(...)
+          - pattern: $TAR.extractall(...)
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+          - pattern: |
+              $TAR.extract(..., filter="$FILTER", ...)
+          - pattern: |
+              $TAR.extractall(..., filter="$FILTER", ...)
+          - pattern: |
+              $TAR.extract(..., filter=$FILTER, ...)
+          - pattern: |
+              $TAR.extractall(..., filter=$FILTER, ...)
+        - metavariable-regex:
+            metavariable: $FILTER
+            regex: (data|tar)
+      - patterns: 
+        - pattern-either:
+          - pattern: |
+              $TAR.extract(..., path="...", ...)
+          - pattern: |
+              $TAR.extractall(..., path="...", ...)
+    metadata:
+      cwe: "CWE-22"

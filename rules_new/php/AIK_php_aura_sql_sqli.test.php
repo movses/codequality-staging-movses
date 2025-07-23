@@ -5,6 +5,8 @@ $select = $queryFactory->newSelect();
 $userInput = $_GET['bad'];
 // ruleid: AIK_php_aura_sql_sqli
 $select->cols(['*'])->from('users')->where("username = '$userInput'");
+// ok: AIK_php_aura_sql_sqli
+$select->cols(['*'])->from('users')->where("username = ", $userInput);
 
 // ruleid: AIK_php_aura_sql_sqli
 $select->cols(['id', 'name'])->from('users')->orderBy([$userInput]);
@@ -32,3 +34,15 @@ $select2->bindValues(['username' => $userInput]);
 $select3 = $queryFactory->newSelect()->cols(['*'])->from('users');
 // ok: AIK_php_aura_sql_sqli
 $select3->where('role = :role')->bindValues(['role' => $_GET['role']]);
+
+class Photo extends AppModel
+{
+    private function insecureQuery($userInput) {
+        // ruleid: AIK_php_aura_sql_sqli
+        $select->cols(['*'])->from('users')->where("username = '$userInput'");
+    }
+    function insecureQuery(float $userInput) {
+        // ok: AIK_php_aura_sql_sqli
+        $select->cols(['*'])->from('users')->where("username = '$userInput'");
+    }
+}

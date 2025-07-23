@@ -11,6 +11,8 @@ import javax.persistence.EntityManagerFactory;
 import javax.persistence.Persistence;
 import javax.persistence.Query;
 import javax.persistence.criteria.CriteriaBuilder;
+import java.util.Scanner;
+import java.io.BufferedReader;
 
 public class SqlExample {
     public void staticQuery() throws SQLException {
@@ -21,6 +23,10 @@ public class SqlExample {
 
     public void getAllFields(String tableName) throws SQLException {
         Connection c = DB.getConnection();
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("EXEC " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("exec " + tableName);
         // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
         // ruleid:AIK_java_formatted-sql-string
@@ -372,6 +378,48 @@ public class SQLStringBuilderBuffer {
     }
 
     public void getByBuffer2(String tableName) throws SQLException {
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        Scanner scanner = new Scanner(System.in);
+        String tableName = scanner.nextLine();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String tableName = reader.readLine();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        String tableName = System.console().readLine();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        String tableName = System.in.read();
         Connection c = db.getConnection();
         StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
         sb.append("TEST");
