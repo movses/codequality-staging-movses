@@ -9,6 +9,8 @@ rules:
     data from the database. Instead, use prepared statements (`$mysqli->prepare("INSERT INTO test(id,
     label) VALUES (?, ?)");`) or a safe library.
   mode: taint
+  options:
+    taint_fixpoint_timeout: 1.0
   pattern-sanitizers:
     - pattern-either:
       - patterns:
