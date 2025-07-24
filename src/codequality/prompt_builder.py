@@ -40,19 +40,27 @@ If violations found in changed lines, return: [{"line": N, "rule": "{{rule_id}}"
 JSON ONLY - NO OTHER TEXT:"""
 
 
-def build_prompt(rule: Rule, file_path: str, code: str, old_code: Optional[str] = None, changed_lines: Optional[set] = None) -> str:
+def build_prompt(
+    rule: Rule,
+    file_path: str,
+    code: str,
+    old_code: Optional[str] = None,
+    changed_lines: Optional[set] = None,
+) -> str:
     """Build a prompt for code analysis from a rule and code."""
-    lines = code.split('\n')
-    code_with_lines = '\n'.join(f"{i+1}: {line}" for i, line in enumerate(lines))
+    lines = code.split("\n")
+    code_with_lines = "\n".join(f"{i+1}: {line}" for i, line in enumerate(lines))
 
     if changed_lines:
-        changed_lines_str = ', '.join(str(line) for line in sorted(changed_lines))
+        changed_lines_str = ", ".join(str(line) for line in sorted(changed_lines))
     else:
-        changed_lines_str = 'ALL LINES'
+        changed_lines_str = "ALL LINES"
 
-    return PROMPT_TEMPLATE.replace('{{rule_id}}', rule.id) \
-                          .replace('{{rule_title}}', rule.title) \
-                          .replace('{{file_path}}', file_path) \
-                          .replace('{{code_with_lines}}', code_with_lines) \
-                          .replace('{{changed_lines}}', changed_lines_str) \
-                          .replace('{{rule_task}}', rule.task)
+    return (
+        PROMPT_TEMPLATE.replace("{{rule_id}}", rule.id)
+        .replace("{{rule_title}}", rule.title)
+        .replace("{{file_path}}", file_path)
+        .replace("{{code_with_lines}}", code_with_lines)
+        .replace("{{changed_lines}}", changed_lines_str)
+        .replace("{{rule_task}}", rule.task)
+    )
