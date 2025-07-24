@@ -10,7 +10,7 @@ rules:
     label) VALUES (?, ?)");`) or a safe library.
   mode: taint
   options:
-    taint_fixpoint_timeout: 1.0
+    taint_fixpoint_timeout: 1.25
   pattern-sanitizers:
     - pattern-either:
       - patterns:

@@ -166,7 +166,7 @@ def run_semgrep_custom(args, working_dir, valid_files):
             "--config",
             "/var/lib/rules/",
             "--timeout",
-            "8",
+            "9",
             "--max-memory",
             "7000",
             ".",
