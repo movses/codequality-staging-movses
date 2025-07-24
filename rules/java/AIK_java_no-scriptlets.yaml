@@ -21,6 +21,8 @@ rules:
       impact: LOW
       confidence: LOW
       license: Commons Clause License Condition v1.0[LGPL-2.1-only]
+    options:
+      max_match_per_file: 1
     pattern-regex: \<\%[^\@-][^\%]*\%\>
     paths:
       include:
