@@ -51,7 +51,7 @@ After you can run:
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
          -d '{"scm_repo_download_url": "https://github.com/find-sec-bugs/find-sec-bugs/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["semgrep-custom-v1"]}'
 
-## Debug Spotbugs in VS Code
+## Debug sast in VS Code
 
 #### Prerequisites
 
@@ -95,8 +95,8 @@ Create `.vscode/launch.json` in your workspace root with the following configura
 
 2. **Invoke the Lambda function (this will pause waiting for debugger):**
    ```bash
-   curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
-        -d '{"scm_repo_download_url": "https://github.com/find-sec-bugs/find-sec-bugs/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["semgrep-custom-v1"]}'
+    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
+            -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}
    ```
 
 3. **Attach VS Code debugger:**
