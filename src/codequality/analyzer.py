@@ -80,12 +80,15 @@ def analyze_file_with_rule(
 def analyze_file(
     file_path: str,
     code: str,
-    rules: Optional[List[Rule]] = None,
+    rule_ids: List[str],
     changed_lines: Optional[set] = None,
     max_concurrency: Optional[int] = None,
 ) -> List[AnalysisResult]:
     """Analyze a file with multiple rules."""
-    rules_to_run = rules or get_enabled_rules()
+    rules_to_run = get_enabled_rules()
+
+    rules_to_run = [rule for rule in rules_to_run if rule.id in rule_ids]
+
     concurrency = max_concurrency or MAX_CONCURRENCY
 
     # For sequential processing (testing or debugging)

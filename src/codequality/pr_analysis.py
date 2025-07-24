@@ -87,7 +87,7 @@ def format_finding(
 
 
 def analyze_pr(
-    file_path: str, old_content: str, new_content: str
+    file_path: str, old_content: str, new_content: str, rule_ids: List[str]
 ) -> List[Dict[str, Any]]:
     try:
         LOG.info(
@@ -106,7 +106,7 @@ def analyze_pr(
         changed_lines = get_changed_lines(old_content, new_content)
 
         analysis_results = analyze_file(
-            file_path, new_content, changed_lines=changed_lines
+            file_path, new_content, changed_lines=changed_lines, rule_ids=rule_ids
         )
         LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
 
@@ -198,7 +198,7 @@ def wrap_into_sarif(
     return sarif_results
 
 
-def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
+def run(rules_path: str, working_directory: str, rule_ids: List[str]):
     sarif_results = {
         "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
         "version": "2.1.0",
@@ -216,6 +216,9 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
             }
         ],
     }
+
+    if rule_ids is [] or not rule_ids:
+        return sarif_results
 
     try:
         LOG.info(f"Starting PR analysis in directory: {working_directory}")
@@ -257,7 +260,9 @@ def run(rules_path: str, working_directory: str) -> Dict[str, Any]:
                 analysis_file_path = new_file_path
 
                 # Analyze the file
-                findings = analyze_pr(analysis_file_path, old_content, new_content)
+                findings = analyze_pr(
+                    analysis_file_path, old_content, new_content, rule_ids
+                )
                 if findings:
                     LOG.info(f"Found {len(findings)} issues in {analysis_file_path}")
                     sarif_results = wrap_into_sarif(

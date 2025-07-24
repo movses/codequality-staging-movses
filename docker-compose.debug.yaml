@@ -1,6 +1,6 @@
 services:
-  spotbugs_debug:
-    container_name: debug
+  sast_debug:
+    container_name: sast_debug
     build:
       context: .
       dockerfile: debug.Dockerfile
