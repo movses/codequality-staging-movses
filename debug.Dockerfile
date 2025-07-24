@@ -1,5 +1,5 @@
 # Image for semgrep debugging. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.04.18.12
+FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
 
 RUN dnf install -y tar gzip git gcc which
 
