@@ -1,0 +1,13 @@
+services:
+  spotbugs_debug:
+    container_name: debug
+    build:
+      context: .
+      dockerfile: debug.Dockerfile
+    env_file:
+      - .env.sample
+    ports:
+      - "9000:8080"
+      - "5678:5678"
+    environment:
+      - DEBUG_MODE=true
