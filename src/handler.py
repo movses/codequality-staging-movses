@@ -352,12 +352,15 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
-def run_ai_scanner(args, working_dir, valid_files):
+def run_ai_scanner(args, working_dir, valid_files, rules_str):
     """Run AI scanner that analyzes code for AI-related security issues."""
     LOG.info("Running AI scanner")
 
+    rule_ids = rules_str or []
+    LOG.info("Rules: %s", rule_ids)
+
     # Get AI findings from the service
-    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir)
+    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
 
     # Convert to JSON string
     raw_results = json.dumps(sarif_results)
@@ -449,7 +452,7 @@ def start_scanns(event):
             )
 
         if "code-quality-ai" in scanners:
-            run_ai_scanner(event, working_dir, valid_files)
+            run_ai_scanner(event, working_dir, valid_files, event.get("codequality_default_rules"))
 
 
 def clear_tmp_folder():
