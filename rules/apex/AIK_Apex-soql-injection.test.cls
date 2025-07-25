@@ -180,7 +180,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 	public void test6(Integer t0, String t1, Integer t2) {
 		String t2 = t1;
 		// ruleid: AIK_Apex-soql-injection
-		Database.query('SELECT Id FROM Account' += t2);
+		Database.query('SELECT Id FROM Account' + t2);
 	}
 
 	public void test7(Integer t0, String t1, Integer t2) {
