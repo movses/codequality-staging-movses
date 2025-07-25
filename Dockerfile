@@ -20,7 +20,7 @@ COPY rules/ /var/lib/rules/
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
 
-# Opengrep 1.8.0
+# Opengrep 1.8.1
 COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN chmod +x /usr/local/bin/opengrep
 RUN opengrep --version
