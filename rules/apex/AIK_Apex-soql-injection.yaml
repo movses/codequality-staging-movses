@@ -14,6 +14,7 @@ rules:
            - pattern: $REQ.requestURI
            - pattern: $REQ.requestBody
            - pattern: $REQ.params.get($X)
+           - pattern: PageReference $FUNC() { ... }
            - patterns:
              - focus-metavariable: $X
 # See the docs: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_primitives.htm
@@ -29,16 +30,30 @@ rules:
     pattern-sinks:
       - pattern-either:
         - patterns:
-            - pattern: |
+            - pattern-either:
+              - pattern: |
                     '$SQL' + $X
+              - pattern: |
+                    '$SQL' + String.join(..., $X, ...)
             - focus-metavariable: $X
             - metavariable-regex:
                 metavariable: $SQL
-                regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*
         - patterns:
             - pattern: |
-                    '$SQL...$X...'
+                  '$SQL...$X...'
             - focus-metavariable: $X
             - metavariable-regex:
                 metavariable: $SQL
-                regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*
+        - patterns:
+            - pattern-inside: |
+                  String $STRING = '$SQL';
+                  ...
+            - pattern-either:
+                - pattern: String.join($STRING, ..., $X)
+                - pattern: $STRING += $X
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*

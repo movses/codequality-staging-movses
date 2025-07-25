@@ -16,6 +16,34 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 		Database.query('SELECT Id FROM Account' + someQueryClause);
 	}
 
+    public String name { get; set; } 
+
+    public PageReference query() {
+        String qryString = 'SELECT Id FROM Contact WHERE ' +
+    		// ruleid: AIK_Apex-soql-injection
+            '(IsDeleted = false and Name like \'%' + name + '%\')';
+        List<Contact> queryResult = Database.query(qryString);
+        System.debug('query result is ' + queryResult);
+        return null;
+    }
+
+    public PageReference query2() {
+        // ok: AIK_Apex-soql-injection
+        String qryString = 'SELECT Id FROM Contact WHERE (IsDeleted = false and Name like % :name %)';
+        List<Contact> queryResult = Database.query(qryString);
+        System.debug('query result is ' + queryResult);
+        return null;
+    }
+
+    public PageReference querySafe() { 
+        String queryName = '%' + name + '%';
+        List<Contact> queryResult = [SELECT Id FROM Contact WHERE
+        // ok: AIK_Apex-soql-injection 
+           (IsDeleted = false and Name like :queryName)];
+        System.debug('query result is ' + queryResult);
+        return null; 
+    } 
+
 	public void test3() {
 		String unescapedString = ApexPage.getCurrentPage().getParameters.get('url_param');
 		String escapedString = String.escapeSingleQuotes(unescapedString);
@@ -152,7 +180,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 	public void test6(Integer t0, String t1, Integer t2) {
 		String t2 = t1;
 		// ruleid: AIK_Apex-soql-injection
-		Database.query('SELECT Id FROM Account' + t2);
+		Database.query('SELECT Id FROM Account' += t2);
 	}
 
 	public void test7(Integer t0, String t1, Integer t2) {
