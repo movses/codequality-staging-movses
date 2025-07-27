@@ -1,0 +1,6 @@
+rules:
+  - id: AIK_AI_no_comments
+    pattern: Functions without explanatory comments
+    message: For each function/method declaration, check if it has explanatory comments (docstrings, // comments, /* */ comments, or # comments) either immediately before the function declaration or within the first 3 lines of the function body. If no comments found, emit finding at function declaration line. Message "Function lacks explanatory comments".
+    languages: [generic]
+    severity: ERROR 
