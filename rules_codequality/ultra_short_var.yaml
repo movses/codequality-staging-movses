@@ -1,0 +1,6 @@
+rules:
+  - id: AIK_AI_ultra_short_var
+    pattern: Use descriptive variable names
+    message: Flag variable names ≤2 characters **unless** they are loop counters (i, j, k) or math variables (x, y). One finding per declaration line. Message "Variable name too short".
+    languages: [generic]
+    severity: ERROR 
