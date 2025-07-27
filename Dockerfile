@@ -15,9 +15,6 @@ RUN pip3 install -r requirements.txt
 # Custom semgrep rules
 COPY rules/ /var/lib/rules/
 
-# AI rules
-COPY rules_codequality/ /var/lib/rules_codequality/
-
 # Node v16x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
@@ -38,8 +35,8 @@ RUN npm --prefix /app/sast/ install
 # Copy SAST code
 COPY aikido-sast/ /app/sast/
 
-# Copy function code and modules
-COPY src/ ${LAMBDA_TASK_ROOT}/
+# Copy function code
+COPY src/*.py ${LAMBDA_TASK_ROOT}/
 
 # Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
 CMD [ "handler.handler" ]
