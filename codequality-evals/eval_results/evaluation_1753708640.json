@@ -1,0 +1,1203 @@
+{
+  "metadata": {
+    "timestamp": 1753708640,
+    "evaluation_date": "2025-07-28 15:17:20",
+    "total_test_cases": 26,
+    "execution_time_seconds": 148.17537117004395,
+    "dataset_directory": "datasets"
+  },
+  "summary": {
+    "overall_accuracy": 0.038461538461538464,
+    "total_tests": 26,
+    "passed_tests": 1,
+    "failed_tests": 25
+  },
+  "rule_accuracy": {
+    "AIK_AI_no_assignments_in_conditionals": {
+      "total_tests": 4,
+      "passed": 0,
+      "failed": 4,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Assignment in conditional",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "triggered_rules": [
+            "AIK_AI_no_comments",
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "true_positives": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "false_positives": [
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Assignment in conditional - Real World Bug",
+          "file_name": "sample_4",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "triggered_rules": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names",
+            "AIK_AI_long_function",
+            "AIK_AI_deep_indentation",
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "true_positives": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "false_positives": [
+            "AIK_AI_deep_indentation",
+            "AIK_AI_long_function",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Assignment in conditional - Python Walrus Operator",
+          "file_name": "sample_3",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ]
+        },
+        {
+          "test_name": "Assignment in conditional - False Positive Trap",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ],
+          "triggered_rules": [
+            "AIK_AI_no_comments"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": [
+            "AIK_AI_no_assignments_in_conditionals"
+          ]
+        }
+      ]
+    },
+    "AIK_AI_empty_catch": {
+      "total_tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Empty catch block",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_empty_catch"
+          ],
+          "triggered_rules": [
+            "AIK_AI_empty_catch",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_empty_catch"
+          ],
+          "false_positives": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        }
+      ]
+    },
+    "AIK_AI_ultra_short_var": {
+      "total_tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Ultra short variables",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_ultra_short_var"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_ultra_short_var"
+          ],
+          "false_positives": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Ultra short variables - Generic",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_ultra_short_var"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_ultra_short_var"
+          ],
+          "false_positives": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        }
+      ]
+    },
+    "AIK_AI_deep_indentation": {
+      "total_tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Deep Indentation - Basic Violation",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_deep_indentation"
+          ],
+          "triggered_rules": [
+            "AIK_AI_deep_indentation",
+            "AIK_AI_fail_fast",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_deep_indentation"
+          ],
+          "false_positives": [
+            "AIK_AI_fail_fast",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Deep Indentation - Complex Real World",
+          "file_name": "sample_3",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_deep_indentation"
+          ],
+          "triggered_rules": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names",
+            "AIK_AI_long_function",
+            "AIK_AI_fail_fast",
+            "AIK_AI_deep_indentation"
+          ],
+          "true_positives": [
+            "AIK_AI_deep_indentation"
+          ],
+          "false_positives": [
+            "AIK_AI_fail_fast",
+            "AIK_AI_long_function",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Deep Indentation - Acceptable Depth",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_deep_indentation"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": [
+            "AIK_AI_deep_indentation"
+          ]
+        }
+      ]
+    },
+    "AIK_AI_long_function": {
+      "total_tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Long Function - Too Many Lines",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_long_function"
+          ],
+          "triggered_rules": [
+            "AIK_AI_long_function",
+            "AIK_AI_fail_fast",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_long_function"
+          ],
+          "false_positives": [
+            "AIK_AI_fail_fast",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Long Function - Acceptable Function",
+          "file_name": "sample_3",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_long_function"
+          ],
+          "triggered_rules": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": [
+            "AIK_AI_long_function"
+          ]
+        },
+        {
+          "test_name": "Long Function - Too Many Variables",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_long_function"
+          ],
+          "triggered_rules": [
+            "AIK_AI_long_function",
+            "AIK_AI_no_comments"
+          ],
+          "true_positives": [
+            "AIK_AI_long_function"
+          ],
+          "false_positives": [
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": []
+        }
+      ]
+    },
+    "AIK_AI_single_responsibility": {
+      "total_tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Single Responsibility - Violation",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_single_responsibility"
+          ],
+          "triggered_rules": [
+            "AIK_AI_single_responsibility",
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_single_responsibility"
+          ],
+          "false_positives": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Single Responsibility - Acceptable Class",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_single_responsibility"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": [
+            "AIK_AI_single_responsibility"
+          ]
+        }
+      ]
+    },
+    "AIK_AI_readable_lines_length": {
+      "total_tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Readable Lines Length - Long Lines",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_readable_lines_length"
+          ],
+          "triggered_rules": [
+            "AIK_AI_readable_lines_length",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_readable_lines_length"
+          ],
+          "false_positives": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Readable Lines Length - Mixed Long and Short",
+          "file_name": "sample_3",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_readable_lines_length"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_readable_lines_length",
+            "AIK_AI_no_comments"
+          ],
+          "true_positives": [
+            "AIK_AI_readable_lines_length"
+          ],
+          "false_positives": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Readable Lines Length - Acceptable Lines",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_readable_lines_length"
+          ],
+          "triggered_rules": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": [
+            "AIK_AI_readable_lines_length"
+          ]
+        }
+      ]
+    },
+    "AIK_AI_no_comments": {
+      "total_tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "No Comments - Missing Comments",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_comments"
+          ],
+          "triggered_rules": [
+            "AIK_AI_fail_fast",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_no_comments"
+          ],
+          "false_positives": [
+            "AIK_AI_fail_fast",
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "No Comments - Mixed Documentation",
+          "file_name": "sample_3",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_comments"
+          ],
+          "triggered_rules": [
+            "AIK_AI_single_responsibility",
+            "AIK_AI_fail_fast",
+            "AIK_AI_no_comments"
+          ],
+          "true_positives": [
+            "AIK_AI_no_comments"
+          ],
+          "false_positives": [
+            "AIK_AI_single_responsibility",
+            "AIK_AI_fail_fast"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "No Comments - Functions With Proper Comments",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_no_comments"
+          ],
+          "triggered_rules": [
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [],
+          "false_positives": [
+            "AIK_AI_intentful_names"
+          ],
+          "false_negatives": [
+            "AIK_AI_no_comments"
+          ]
+        }
+      ]
+    },
+    "AIK_AI_intentful_names": {
+      "total_tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "accuracy": 0.0,
+      "test_details": [
+        {
+          "test_name": "Intentful Names - Bad Names",
+          "file_name": "sample_1",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_intentful_names"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_single_responsibility",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_intentful_names"
+          ],
+          "false_positives": [
+            "AIK_AI_single_responsibility",
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Intentful Names - Edge Cases",
+          "file_name": "sample_3",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_intentful_names"
+          ],
+          "triggered_rules": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments",
+            "AIK_AI_intentful_names"
+          ],
+          "true_positives": [
+            "AIK_AI_intentful_names"
+          ],
+          "false_positives": [
+            "AIK_AI_ultra_short_var",
+            "AIK_AI_no_comments"
+          ],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Intentful Names - Good Names",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_intentful_names"
+          ],
+          "triggered_rules": [],
+          "true_positives": [],
+          "false_positives": [],
+          "false_negatives": [
+            "AIK_AI_intentful_names"
+          ]
+        }
+      ]
+    },
+    "AIK_AI_overlapping_index": {
+      "total_tests": 2,
+      "passed": 1,
+      "failed": 1,
+      "accuracy": 0.5,
+      "test_details": [
+        {
+          "test_name": "Overlapping Index - Redundant Indexes",
+          "file_name": "sample_1",
+          "status": "PASS",
+          "expected_rules": [
+            "AIK_AI_overlapping_index"
+          ],
+          "triggered_rules": [
+            "AIK_AI_overlapping_index"
+          ],
+          "true_positives": [
+            "AIK_AI_overlapping_index"
+          ],
+          "false_positives": [],
+          "false_negatives": []
+        },
+        {
+          "test_name": "Overlapping Index - No Redundancy",
+          "file_name": "sample_2",
+          "status": "FAIL",
+          "expected_rules": [
+            "AIK_AI_overlapping_index"
+          ],
+          "triggered_rules": [],
+          "true_positives": [],
+          "false_positives": [],
+          "false_negatives": [
+            "AIK_AI_overlapping_index"
+          ]
+        }
+      ]
+    }
+  },
+  "detailed_results": [
+    {
+      "test_name": "Intentful Names - Bad Names",
+      "rule_id": "AIK_AI_intentful_names",
+      "file_name": "sample_1",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_intentful_names"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_single_responsibility",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_intentful_names"
+      ],
+      "false_positives": [
+        "AIK_AI_single_responsibility",
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Intentful Names - Edge Cases",
+      "rule_id": "AIK_AI_intentful_names",
+      "file_name": "sample_3",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_intentful_names"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_intentful_names"
+      ],
+      "false_positives": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Intentful Names - Good Names",
+      "rule_id": "AIK_AI_intentful_names",
+      "file_name": "sample_2",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_intentful_names"
+      ],
+      "triggered_rules": [],
+      "true_positives": [],
+      "false_positives": [],
+      "false_negatives": [
+        "AIK_AI_intentful_names"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Deep Indentation - Basic Violation",
+      "rule_id": "AIK_AI_deep_indentation",
+      "file_name": "sample_1",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_deep_indentation"
+      ],
+      "triggered_rules": [
+        "AIK_AI_deep_indentation",
+        "AIK_AI_fail_fast",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_deep_indentation"
+      ],
+      "false_positives": [
+        "AIK_AI_fail_fast",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Deep Indentation - Complex Real World",
+      "rule_id": "AIK_AI_deep_indentation",
+      "file_name": "sample_3",
+      "language": "java",
+      "expected_rules": [
+        "AIK_AI_deep_indentation"
+      ],
+      "triggered_rules": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names",
+        "AIK_AI_long_function",
+        "AIK_AI_fail_fast",
+        "AIK_AI_deep_indentation"
+      ],
+      "true_positives": [
+        "AIK_AI_deep_indentation"
+      ],
+      "false_positives": [
+        "AIK_AI_fail_fast",
+        "AIK_AI_long_function",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Deep Indentation - Acceptable Depth",
+      "rule_id": "AIK_AI_deep_indentation",
+      "file_name": "sample_2",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_deep_indentation"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [
+        "AIK_AI_deep_indentation"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Empty catch block",
+      "rule_id": "AIK_AI_empty_catch",
+      "file_name": "sample_1",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_empty_catch"
+      ],
+      "triggered_rules": [
+        "AIK_AI_empty_catch",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_empty_catch"
+      ],
+      "false_positives": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Overlapping Index - Redundant Indexes",
+      "rule_id": "AIK_AI_overlapping_index",
+      "file_name": "sample_1",
+      "language": "sql",
+      "expected_rules": [
+        "AIK_AI_overlapping_index"
+      ],
+      "triggered_rules": [
+        "AIK_AI_overlapping_index"
+      ],
+      "true_positives": [
+        "AIK_AI_overlapping_index"
+      ],
+      "false_positives": [],
+      "false_negatives": [],
+      "correct": true
+    },
+    {
+      "test_name": "Overlapping Index - No Redundancy",
+      "rule_id": "AIK_AI_overlapping_index",
+      "file_name": "sample_2",
+      "language": "sql",
+      "expected_rules": [
+        "AIK_AI_overlapping_index"
+      ],
+      "triggered_rules": [],
+      "true_positives": [],
+      "false_positives": [],
+      "false_negatives": [
+        "AIK_AI_overlapping_index"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Long Function - Too Many Lines",
+      "rule_id": "AIK_AI_long_function",
+      "file_name": "sample_1",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_long_function"
+      ],
+      "triggered_rules": [
+        "AIK_AI_long_function",
+        "AIK_AI_fail_fast",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_long_function"
+      ],
+      "false_positives": [
+        "AIK_AI_fail_fast",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Long Function - Acceptable Function",
+      "rule_id": "AIK_AI_long_function",
+      "file_name": "sample_3",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_long_function"
+      ],
+      "triggered_rules": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [
+        "AIK_AI_long_function"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Long Function - Too Many Variables",
+      "rule_id": "AIK_AI_long_function",
+      "file_name": "sample_2",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_long_function"
+      ],
+      "triggered_rules": [
+        "AIK_AI_long_function",
+        "AIK_AI_no_comments"
+      ],
+      "true_positives": [
+        "AIK_AI_long_function"
+      ],
+      "false_positives": [
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Ultra short variables",
+      "rule_id": "AIK_AI_ultra_short_var",
+      "file_name": "sample_1",
+      "language": "java",
+      "expected_rules": [
+        "AIK_AI_ultra_short_var"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_ultra_short_var"
+      ],
+      "false_positives": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Ultra short variables - Generic",
+      "rule_id": "AIK_AI_ultra_short_var",
+      "file_name": "sample_2",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_ultra_short_var"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_ultra_short_var"
+      ],
+      "false_positives": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Assignment in conditional",
+      "rule_id": "AIK_AI_no_assignments_in_conditionals",
+      "file_name": "sample_1",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "triggered_rules": [
+        "AIK_AI_no_comments",
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "true_positives": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "false_positives": [
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Assignment in conditional - Real World Bug",
+      "rule_id": "AIK_AI_no_assignments_in_conditionals",
+      "file_name": "sample_4",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "triggered_rules": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names",
+        "AIK_AI_long_function",
+        "AIK_AI_deep_indentation",
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "true_positives": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "false_positives": [
+        "AIK_AI_deep_indentation",
+        "AIK_AI_long_function",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Assignment in conditional - Python Walrus Operator",
+      "rule_id": "AIK_AI_no_assignments_in_conditionals",
+      "file_name": "sample_3",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Assignment in conditional - False Positive Trap",
+      "rule_id": "AIK_AI_no_assignments_in_conditionals",
+      "file_name": "sample_2",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "triggered_rules": [
+        "AIK_AI_no_comments"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [
+        "AIK_AI_no_assignments_in_conditionals"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Single Responsibility - Violation",
+      "rule_id": "AIK_AI_single_responsibility",
+      "file_name": "sample_1",
+      "language": "java",
+      "expected_rules": [
+        "AIK_AI_single_responsibility"
+      ],
+      "triggered_rules": [
+        "AIK_AI_single_responsibility",
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_single_responsibility"
+      ],
+      "false_positives": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Single Responsibility - Acceptable Class",
+      "rule_id": "AIK_AI_single_responsibility",
+      "file_name": "sample_2",
+      "language": "java",
+      "expected_rules": [
+        "AIK_AI_single_responsibility"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [
+        "AIK_AI_single_responsibility"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "Readable Lines Length - Long Lines",
+      "rule_id": "AIK_AI_readable_lines_length",
+      "file_name": "sample_1",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_readable_lines_length"
+      ],
+      "triggered_rules": [
+        "AIK_AI_readable_lines_length",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_readable_lines_length"
+      ],
+      "false_positives": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Readable Lines Length - Mixed Long and Short",
+      "rule_id": "AIK_AI_readable_lines_length",
+      "file_name": "sample_3",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_readable_lines_length"
+      ],
+      "triggered_rules": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_readable_lines_length",
+        "AIK_AI_no_comments"
+      ],
+      "true_positives": [
+        "AIK_AI_readable_lines_length"
+      ],
+      "false_positives": [
+        "AIK_AI_ultra_short_var",
+        "AIK_AI_no_comments"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "Readable Lines Length - Acceptable Lines",
+      "rule_id": "AIK_AI_readable_lines_length",
+      "file_name": "sample_2",
+      "language": "javascript",
+      "expected_rules": [
+        "AIK_AI_readable_lines_length"
+      ],
+      "triggered_rules": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [
+        "AIK_AI_readable_lines_length"
+      ],
+      "correct": false
+    },
+    {
+      "test_name": "No Comments - Missing Comments",
+      "rule_id": "AIK_AI_no_comments",
+      "file_name": "sample_1",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_no_comments"
+      ],
+      "triggered_rules": [
+        "AIK_AI_fail_fast",
+        "AIK_AI_no_comments",
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [
+        "AIK_AI_no_comments"
+      ],
+      "false_positives": [
+        "AIK_AI_fail_fast",
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "No Comments - Mixed Documentation",
+      "rule_id": "AIK_AI_no_comments",
+      "file_name": "sample_3",
+      "language": "java",
+      "expected_rules": [
+        "AIK_AI_no_comments"
+      ],
+      "triggered_rules": [
+        "AIK_AI_single_responsibility",
+        "AIK_AI_fail_fast",
+        "AIK_AI_no_comments"
+      ],
+      "true_positives": [
+        "AIK_AI_no_comments"
+      ],
+      "false_positives": [
+        "AIK_AI_single_responsibility",
+        "AIK_AI_fail_fast"
+      ],
+      "false_negatives": [],
+      "correct": false
+    },
+    {
+      "test_name": "No Comments - Functions With Proper Comments",
+      "rule_id": "AIK_AI_no_comments",
+      "file_name": "sample_2",
+      "language": "python",
+      "expected_rules": [
+        "AIK_AI_no_comments"
+      ],
+      "triggered_rules": [
+        "AIK_AI_intentful_names"
+      ],
+      "true_positives": [],
+      "false_positives": [
+        "AIK_AI_intentful_names"
+      ],
+      "false_negatives": [
+        "AIK_AI_no_comments"
+      ],
+      "correct": false
+    }
+  ]
+}
