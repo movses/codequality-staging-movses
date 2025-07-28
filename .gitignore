@@ -1,6 +1,10 @@
 __pycache__/
 .env
 .venv/
+.direnv
+.envrc
+.python-version
+CLAUDE.*
 
 codequality/.env
 .vscode/

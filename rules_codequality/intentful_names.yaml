@@ -1,6 +1,6 @@
 rules:
   - id: AIK_AI_intentful_names
     pattern: Use meaningful function and class names
-    message: Identify function or class declarations whose identifier length < 3 **or** matches generic verbs (`handle|do|process|get|set`). Emit one finding per offending declaration with line of the identifier. Message "Name too short or non‑intentful".
+    message: Flag variables/functions/classes with cryptic names like single letters (except i,j,k,x,y,z in loops), letter+number combinations (a1,b2,x3), or names ≤3 chars that aren't common abbreviations (id,url,api,db,ctx,req,res,app,env,err,msg,btn,div,nav). Message "Cryptic or non-descriptive name".
     languages: [generic]
     severity: ERROR 
