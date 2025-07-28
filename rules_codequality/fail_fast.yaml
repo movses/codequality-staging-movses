@@ -3,4 +3,5 @@ rules:
     pattern: Place guard clauses at function start
     message: Within each function, check parameter null/undefined/assert statements. If first such guard appears after the first 10 lines, emit finding at that guard line. Message "Fail‑fast guard should be at top".
     languages: [generic]
-    severity: ERROR 
+    severity: ERROR
+    complexity: advanced 

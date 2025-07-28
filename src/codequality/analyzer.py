@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Optional
 
 from .llm import llm_client
-from .prompt_builder import build_prompt
+from .prompt_builder import build_prompt_parts
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
 
@@ -15,8 +15,15 @@ def analyze_file_with_rule(
 ) -> AnalysisResult:
     """Analyze a file with a single rule."""
     try:
-        prompt = build_prompt(rule, file_path, code, None, changed_lines)
-        response = llm_client.call_llm(prompt)
+        # Build prompt parts for caching
+        cacheable_part, dynamic_part = build_prompt_parts(
+            rule, file_path, code, None, changed_lines
+        )
+
+        # Use complexity-aware LLM client with prompt caching
+        response = llm_client.call_llm(
+            dynamic_part, complexity=rule.complexity, cacheable_part=cacheable_part
+        )
 
         if not response.content:
             return AnalysisResult(

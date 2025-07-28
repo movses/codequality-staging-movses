@@ -10,6 +10,7 @@ class Rule:
     title: str
     task: str
     enabled: bool = True
+    complexity: str = "simple"  # "simple" or "advanced"
 
 
 @dataclass

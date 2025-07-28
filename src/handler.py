@@ -360,7 +360,17 @@ def run_ai_scanner(args, working_dir, valid_files, rules_str):
     """Run AI scanner that analyzes code for AI-related security issues."""
     LOG.info("Running AI scanner")
 
-    rule_ids = rules_str or []
+    rule_ids = []
+
+    if args.get("changed_files") and len(args["changed_files"]) > 0:
+        # ok, we have changed_files -> this means we have the aikido_compare_startcommit and aikido_compare_endcommit setup.
+        # code quality only works with this setup.
+        rule_ids = rules_str or []
+    else:
+        # this will result in just reporting an empty sarif file.
+        LOG.info("No changed_files -> full download -> will report empty sarif file")
+        rule_ids = []
+
     LOG.info("Rules: %s", rule_ids)
 
     # Get AI findings from the service

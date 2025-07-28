@@ -119,17 +119,37 @@ class BedrockLLMClient:
             self._client = boto3.client("bedrock-runtime", region_name=self.region)
         return self._client
 
+    def _supports_prompt_caching(self) -> bool:
+        """Check if the current model supports prompt caching."""
+        supported_models = ["claude-3-7-sonnet", "claude-4-0-sonnet"]
+        return self.model_key in supported_models
+
     def call_llm(
-        self, prompt: str, options: Optional[LLMCallOptions] = None
+        self,
+        prompt: str,
+        options: Optional[LLMCallOptions] = None,
+        cacheable_part: Optional[str] = None,
     ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
 
         try:
+            # Build conversation with optional prompt caching
+            if cacheable_part and self._supports_prompt_caching():
+                content = [
+                    {"text": cacheable_part},
+                    {"cachePoint": {"type": "default"}},
+                    {"text": prompt},
+                ]
+            else:
+                # Fallback: single content block
+                full_prompt = (cacheable_part or "") + prompt
+                content = [{"text": full_prompt}]
+
             conversation = [
                 {
                     "role": "user",
-                    "content": [{"text": prompt}],
+                    "content": content,
                 }
             ]
 
@@ -165,18 +185,38 @@ class BedrockLLMClient:
 
 class UnifiedLLMClient:
     def __init__(self):
-        self.bedrock_client = None
-        self.anthropic_client = None
+        self.bedrock_clients = {}  # Cache clients by model
+        self.anthropic_clients = {}  # Cache clients by model
         self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
 
+    def _get_model_for_complexity(self, complexity: str) -> str:
+        """Get appropriate model based on complexity."""
+        complexity = complexity.lower()
+
+        if self.use_bedrock:
+            return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
+        else:
+            return (
+                "claude-3-5-haiku-20241022"
+                if complexity == "simple"
+                else "claude-sonnet-4-20250514"
+            )
+
     def call_llm(
-        self, prompt: str, options: Optional[LLMCallOptions] = None
+        self,
+        prompt: str,
+        options: Optional[LLMCallOptions] = None,
+        complexity: str = "simple",
+        cacheable_part: Optional[str] = None,
     ) -> LLMResponse:
+        model_id = self._get_model_for_complexity(complexity)
         if self.use_bedrock:
             try:
-                if self.bedrock_client is None:
-                    self.bedrock_client = BedrockLLMClient()
-                return self.bedrock_client.call_llm(prompt, options)
+                if model_id not in self.bedrock_clients:
+                    self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
+                return self.bedrock_clients[model_id].call_llm(
+                    prompt, options, cacheable_part
+                )
             except Exception as e:
                 if "credentials" in str(e).lower():
                     print(f"Bedrock credentials error, falling back to Anthropic: {e}")
@@ -185,11 +225,15 @@ class UnifiedLLMClient:
                     raise
 
         if not ANTHROPIC_API_KEY:
-            raise Exception("No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set")
+            raise Exception(
+                "No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set"
+            )
 
-        if self.anthropic_client is None:
-            self.anthropic_client = LLMClient()
-        return self.anthropic_client.call_llm(prompt, options)
+        if model_id not in self.anthropic_clients:
+            self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
+        # Anthropic client doesn't support caching, so combine prompts
+        full_prompt = (cacheable_part or "") + prompt
+        return self.anthropic_clients[model_id].call_llm(full_prompt, options)
 
 
 llm_client = UnifiedLLMClient()
