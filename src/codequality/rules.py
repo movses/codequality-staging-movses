@@ -13,7 +13,7 @@ def _get_rules_directory() -> Path:
 
     # Otherwise, use the relative path from the project structure
     current_dir = Path(__file__).parent
-    project_root = current_dir.parent
+    project_root = current_dir.parent.parent  # Go up two levels: codequality -> src -> project root
     rules_dir = project_root / "rules_codequality"
     return rules_dir
 
