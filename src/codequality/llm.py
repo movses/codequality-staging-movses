@@ -125,7 +125,10 @@ class BedrockLLMClient:
         return self.model_key in supported_models
 
     def call_llm(
-        self, prompt: str, options: Optional[LLMCallOptions] = None, cacheable_part: Optional[str] = None
+        self,
+        prompt: str,
+        options: Optional[LLMCallOptions] = None,
+        cacheable_part: Optional[str] = None,
     ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
@@ -136,7 +139,7 @@ class BedrockLLMClient:
                 content = [
                     {"text": cacheable_part},
                     {"cachePoint": {"type": "default"}},
-                    {"text": prompt}
+                    {"text": prompt},
                 ]
             else:
                 # Fallback: single content block
@@ -189,21 +192,31 @@ class UnifiedLLMClient:
     def _get_model_for_complexity(self, complexity: str) -> str:
         """Get appropriate model based on complexity."""
         complexity = complexity.lower()
-        
+
         if self.use_bedrock:
             return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
         else:
-            return "claude-3-5-haiku-20241022" if complexity == "simple" else "claude-sonnet-4-20250514"
+            return (
+                "claude-3-5-haiku-20241022"
+                if complexity == "simple"
+                else "claude-sonnet-4-20250514"
+            )
 
     def call_llm(
-        self, prompt: str, options: Optional[LLMCallOptions] = None, complexity: str = "simple", cacheable_part: Optional[str] = None
+        self,
+        prompt: str,
+        options: Optional[LLMCallOptions] = None,
+        complexity: str = "simple",
+        cacheable_part: Optional[str] = None,
     ) -> LLMResponse:
         model_id = self._get_model_for_complexity(complexity)
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
-                return self.bedrock_clients[model_id].call_llm(prompt, options, cacheable_part)
+                return self.bedrock_clients[model_id].call_llm(
+                    prompt, options, cacheable_part
+                )
             except Exception as e:
                 if "credentials" in str(e).lower():
                     print(f"Bedrock credentials error, falling back to Anthropic: {e}")
@@ -212,7 +225,9 @@ class UnifiedLLMClient:
                     raise
 
         if not ANTHROPIC_API_KEY:
-            raise Exception("No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set")
+            raise Exception(
+                "No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set"
+            )
 
         if model_id not in self.anthropic_clients:
             self.anthropic_clients[model_id] = LLMClient(model_id=model_id)

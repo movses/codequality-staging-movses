@@ -95,5 +95,7 @@ def build_prompt(
     changed_lines: Optional[set] = None,
 ) -> str:
     """Build a prompt for code analysis from a rule and code (legacy method)."""
-    cacheable, dynamic = build_prompt_parts(rule, file_path, code, old_code, changed_lines)
+    cacheable, dynamic = build_prompt_parts(
+        rule, file_path, code, old_code, changed_lines
+    )
     return cacheable + dynamic
