@@ -7,7 +7,6 @@ EXTENSIONS_BLACK_LIST = [
     "dylib",
     "qm",
     "zip",
-    "sql",
     "map",
     "eslintrc",
     "gitkeep",
