@@ -2,24 +2,12 @@ import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Optional
 
-from .llm import UnifiedLLMClient, LLMClient, BedrockLLMClient, BEDROCK_AVAILABLE
-from .model_config import get_model_for_complexity
-from config import USE_BEDROCK
+from .llm import llm_client
 from .prompt_builder import build_prompt
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
 
 MAX_CONCURRENCY = 6
-
-
-def _get_llm_client_for_rule(rule: Rule):
-    """Get the appropriate LLM client for a rule based on its complexity."""
-    model_id = get_model_for_complexity(rule.complexity)
-    
-    if USE_BEDROCK and BEDROCK_AVAILABLE:
-        return BedrockLLMClient(model_id=model_id)
-    else:
-        return LLMClient(model_id=model_id)
 
 
 def analyze_file_with_rule(
@@ -29,9 +17,8 @@ def analyze_file_with_rule(
     try:
         prompt = build_prompt(rule, file_path, code, None, changed_lines)
         
-        # Get appropriate LLM client for this rule's complexity
-        llm_client = _get_llm_client_for_rule(rule)
-        response = llm_client.call_llm(prompt)
+        # Use complexity-aware LLM client
+        response = llm_client.call_llm(prompt, complexity=rule.complexity)
 
         if not response.content:
             return AnalysisResult(
