@@ -15,8 +15,12 @@ COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN chmod +x /usr/local/bin/opengrep
 RUN opengrep --version
 
-# Copy function code
-COPY src/*.py ${LAMBDA_TASK_ROOT}/
+# AI rules
+COPY rules_codequality/ /var/lib/rules_codequality/
+
+
+# Copy function code and modules
+COPY src/ ${LAMBDA_TASK_ROOT}/
 
 # Pass the name of the function handler as an argument to the runtime
 CMD [ "handler.handler" ]

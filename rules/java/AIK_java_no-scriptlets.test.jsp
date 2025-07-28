@@ -6,16 +6,17 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 // ok: AIK_java_no-scriptlets
 <%@ taglib prefix="generic" tagdir="/WEB-INF/tags"%>
-// ruleid: AIK_java_no-scriptlets
-<% %>
-
 // ok: AIK_java_no-scriptlets
 <%-- messages --%>
+
+// ruleid: AIK_java_no-scriptlets
+<% %>
   
 <c:forEach items="${it.messages}" var="msg">
 	<generic:singlemessage msg="${msg}" />
 </c:forEach>
-// ruleid: AIK_java_no-scriptlets
+// should hit but not with the max_match_per_file: 1 option
+// ok: AIK_java_no-scriptlets
 <%
 	String msgKey = request.getParameter("msg");
 	if (msgKey != null) {
@@ -32,7 +33,8 @@
 </c:if>
 
 
-// ruleid: AIK_java_no-scriptlets
+// should hit but not with the max_match_per_file: 1 option
+// ok: AIK_java_no-scriptlets
 <%
  if ( request.getParameter( "comment" ) != null )
  {

@@ -1,0 +1,6 @@
+rules:
+  - id: AIK_AI_overlapping_index
+    pattern: Avoid redundant database indexes
+    message: Given SQL CREATE INDEX statements, if columns of index A are a left‑prefix of index B on same table, flag A. One finding per redundant index line. Message "Redundant index overlaps composite index".
+    languages: [SQL]
+    severity: ERROR 
