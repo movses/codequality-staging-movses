@@ -3,4 +3,5 @@ rules:
     pattern: Avoid redundant database indexes
     message: Flag redundant database indexes where one index's columns are a left-prefix of another on the same table. Check ALTER TABLE ADD KEY/UNIQUE KEY/INDEX, CREATE [UNIQUE] INDEX. Example KEY(a,b) is redundant if KEY(a,b,c) exists. Message "Redundant index overlaps with composite index".
     languages: [SQL]
-    severity: ERROR 
+    severity: ERROR
+    complexity: advanced

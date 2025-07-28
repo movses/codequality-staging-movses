@@ -36,7 +36,9 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         if not message:
             raise ValueError(f"Message is required in {file_path}")
 
-        return Rule(id=rule_id, title=pattern, task=message, enabled=True)
+        complexity = rule_data.get("complexity", "simple")
+        
+        return Rule(id=rule_id, title=pattern, task=message, enabled=True, complexity=complexity)
 
     except (KeyError, IndexError, TypeError) as e:
         raise ValueError(f"Invalid rule format in {file_path}: {e}")
