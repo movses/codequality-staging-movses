@@ -1,7 +1,6 @@
 from logger import logger as LOG
 
 import subprocess
-import sys
 import tempfile
 import json
 import os
@@ -308,16 +307,6 @@ def run_checkov(args, working_dir, valid_files):
     post_to_core(sarif, "checkov", args)
 
 
-def run_njsscan(args, working_dir, valid_files):
-    # --missing-controls enables additional checks
-    raw_results = run(
-        [sys.executable, "-m", "njsscan", "--sarif", "--missing-controls", "."],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
-    post_to_core(sarif, "njsscan", args)
-
-
 def run_aikido_sast(args, working_dir, valid_files):
     LOG.info("Running aikido sast")
     # only js_dangerous_calls rule for now
@@ -418,18 +407,16 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
-        if "default" in scanners:
+        if "checkov" in scanners:
             # first, collect some data about repo
             fetch_aikido_data(event, working_dir)
-
-            LOG.info("running default scanners")
-
+            LOG.info("running default scanner")
             run_checkov(event, working_dir, valid_files)
 
         if "aikido" in scanners:
             run_aikido_sast(event, working_dir, valid_files)
 
-        if "semgrep-custom-v1" in scanners:
+        if "semgrep_opengrep" in scanners:
             run_semgrep(event, working_dir, valid_files)
             run_opengrep(event, working_dir, valid_files)
 
