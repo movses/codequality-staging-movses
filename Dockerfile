@@ -12,9 +12,6 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Custom semgrep rules
-COPY rules/ /var/lib/rules/
-
 # Node v16x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
