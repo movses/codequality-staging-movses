@@ -6,3 +6,5 @@ import ftplib
 from ftplib.FTP import exception
 # ok: AIK_python_B321
 import ftplib # nosec
+# ok: AIK_python_B321
+from ftplib import FTP_TLS
