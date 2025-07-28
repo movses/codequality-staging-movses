@@ -10,14 +10,13 @@ RUN semgrep --version
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
 
-# Opengrep 1.6.0
+# Opengrep 1.8.1
 COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN chmod +x /usr/local/bin/opengrep
 RUN opengrep --version
 
 # AI rules
 COPY rules_codequality/ /var/lib/rules_codequality/
-
 
 # Copy function code and modules
 COPY src/ ${LAMBDA_TASK_ROOT}/
