@@ -1,6 +1,7 @@
 from pathlib import Path
 
 
+# Extensions blacklisted for static analysis
 EXTENSIONS_BLACK_LIST = [
     "dll",
     "so",
@@ -56,6 +57,28 @@ EXTENSIONS_BLACK_LIST = [
     "tgz",
     "asmdef",
 ]
+
+# Additional extensions blacklisted specifically for AI-based reviews
+AI_ADDITIONAL_EXTENSIONS_BLACK_LIST = [
+    "lock",  # package-lock.json, yarn.lock, Gemfile.lock, etc.
+    "sum",  # go.sum
+    "mod",  # go.mod (when used as dependency manifest)
+    "toml",  # Cargo.lock, pyproject.toml dependency sections
+    "cfg",  # configuration files
+    "ini",  # configuration files
+    "conf",  # configuration files
+    "config",  # configuration files
+    "log",  # log files
+    "tmp",  # temporary files
+    "cache",  # cache files
+    "backup",  # backup files
+    "bak",  # backup files
+    "orig",  # original files from merges
+    "swp",  # vim swap files
+    "swo",  # vim swap files
+    "DS_Store",  # macOS system files
+]
+# File path patterns blacklisted for static analysis
 CONTAINS_BLACK_LIST = [
     ".min.js",
     ".test.js",
@@ -88,13 +111,13 @@ CONTAINS_BLACK_LIST = [
     "MicrosoftAjaxSerialization.js",
     ".spec.js",
     ".spec.ts",
-    "_ide_helper.php", """ huge file just intended for IDE autocomplete """
-    "_spec.rb",
+    "_ide_helper.php",
+    """ huge file just intended for IDE autocomplete """ "_spec.rb",
     ".test.ts",
-    "gulpfile.js", """ local compilation tasks """
-    "gulpfile.ts", """ local compilation tasks """
-    "gulpfile.mjs", """ local compilation tasks """
-    ".test.php",
+    "gulpfile.js",
+    """ local compilation tasks """ "gulpfile.ts",
+    """ local compilation tasks """ "gulpfile.mjs",
+    """ local compilation tasks """ ".test.php",
     "_test.php",
     "/mock/",
     "/test/",
@@ -128,14 +151,83 @@ CONTAINS_BLACK_LIST = [
     "_test.go",
 ]
 
+# Additional file path patterns blacklisted specifically for AI-based reviews
+AI_ADDITIONAL_CONTAINS_BLACK_LIST = [
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "Gemfile.lock",
+    "Pipfile.lock",
+    "poetry.lock",
+    "composer.lock",
+    "mix.lock",
+    "rebar.lock",
+    "stack.yaml.lock",
+    "Cargo.lock",
+    "go.sum",
+    "/node_modules/",
+    "/vendor/",
+    "/deps/",
+    "/.git/",
+    "/.svn/",
+    "/.hg/",
+    "/build/",
+    "/dist/",
+    "/target/",
+    "/bin/",
+    "/obj/",
+    "/.gradle/",
+    "/.idea/",
+    "/.vscode/",
+    "/coverage/",
+    "/.nyc_output/",
+    "/logs/",
+    "/tmp/",
+    "/temp/",
+    "/.cache/",
+    "/webpack.config",
+    "/rollup.config",
+    "/vite.config",
+    "/babel.config",
+    "/jest.config",
+    "/tsconfig.json",
+    "/jsconfig.json",
+    "/.eslintrc",
+    "/.prettierrc",
+    "/tslint.json",
+    "/stylelint.config",
+    "/.editorconfig",
+    "/LICENSE",
+    "/CHANGELOG",
+    "/README",
+    "/CONTRIBUTING",
+    "/CODE_OF_CONDUCT",
+    "/SECURITY",
+    "/.gitattributes",
+    "/.gitmodules",
+    "/Dockerfile",
+    "/docker-compose",
+    "/.dockerignore",
+    "/Makefile",
+    "/CMakeLists.txt",
+    "/autogen.sh",
+    "/configure.ac",
+    "/configure.in",
+    "/Gruntfile",
+    "/webpack-stats.json",
+    "/manifest.json",
+    "/service-worker.js",
+    "/sw.js",
+]
 
-def is_blacklisted_file(file_path):
-    """Check if file is blacklisted."""
+
+def _check_blacklists(file_path, extension_blacklist, contains_blacklist):
+    """Helper function to check if file matches any blacklist criteria."""
     extension = Path(file_path).suffix[1:]
-    if extension in EXTENSIONS_BLACK_LIST:
+    if extension in extension_blacklist:
         return True
 
-    for black_list in CONTAINS_BLACK_LIST:
+    for black_list in contains_blacklist:
         if black_list in file_path:
             return True
         # also check file_path with starting slash (e.g. tests/ -> /tests/)
@@ -143,3 +235,17 @@ def is_blacklisted_file(file_path):
             return True
 
     return False
+
+
+def is_blacklisted_file(file_path):
+    """Check if file is blacklisted."""
+    return _check_blacklists(file_path, EXTENSIONS_BLACK_LIST, CONTAINS_BLACK_LIST)
+
+
+def is_blacklisted_for_codequality(file_path):
+    """Check if file is blacklisted specifically for AI-based reviews."""
+    return is_blacklisted_file(file_path) or _check_blacklists(
+        file_path,
+        AI_ADDITIONAL_EXTENSIONS_BLACK_LIST,
+        AI_ADDITIONAL_CONTAINS_BLACK_LIST,
+    )
