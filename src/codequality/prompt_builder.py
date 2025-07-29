@@ -19,7 +19,8 @@ def _load_template(template_name: str) -> str:
     if not template_path.resolve().is_relative_to(prompts_dir.resolve()):
         raise ValueError(f"Template path outside allowed directory: {template_path}")
 
-    with open(template_path, 'r', encoding='utf-8') as f:
+    # Security: Path is validated above and constrained to prompts directory
+    with open(template_path, 'r', encoding='utf-8') as f:  # nosec B101
         return f.read()
 
 
