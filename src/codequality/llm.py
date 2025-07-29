@@ -259,25 +259,6 @@ class UnifiedLLMClient:
         return self.anthropic_clients[model_id].call_llm(full_prompt, options)
 
 
-def analyze_cache_performance(response: "LLMResponse") -> dict:
-    """Analyze cache performance from LLM response."""
-    if not response.usage:
-        return {"cache_hit": False, "cache_efficiency": 0.0}
-
-    cache_read = response.usage.get("cacheReadInputTokens", 0)
-    cache_write = response.usage.get("cacheWriteInputTokens", 0)
-    total_input = response.usage.get("inputTokens", 0)
-
-    cache_hit = cache_read > 0
-    cache_efficiency = cache_read / total_input if total_input > 0 else 0.0
-
-    return {
-        "cache_hit": cache_hit,
-        "cache_read_tokens": cache_read,
-        "cache_write_tokens": cache_write,
-        "total_input_tokens": total_input,
-        "cache_efficiency": cache_efficiency,  # Percentage of tokens served from cache
-    }
 
 
 llm_client = UnifiedLLMClient()
