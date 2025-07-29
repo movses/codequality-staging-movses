@@ -6,6 +6,7 @@ from .analyzer import analyze_file
 from .code_types import CodequalityFinding, Finding
 from logger import logger as LOG
 from fileBlacklists import is_blacklisted_for_codequality
+from fileWhitelists import is_whitelisted_for_codequality
 
 
 def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
@@ -20,12 +21,12 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
         # Check if it's a start or end commit file
         if relative_path.startswith("aikido_compare_startcommit/"):
             actual_relative_path = relative_path[len("aikido_compare_startcommit/") :]
-            if is_blacklisted_for_codequality(actual_relative_path):
+            if is_blacklisted_for_codequality(actual_relative_path) or not is_whitelisted_for_codequality(actual_relative_path):
                 continue
             start_commit_files[actual_relative_path] = file_path
         elif relative_path.startswith("aikido_compare_endcommit/"):
             actual_relative_path = relative_path[len("aikido_compare_endcommit/") :]
-            if is_blacklisted_for_codequality(actual_relative_path):
+            if is_blacklisted_for_codequality(actual_relative_path) or not is_whitelisted_for_codequality(actual_relative_path) :
                 continue
             end_commit_files[actual_relative_path] = file_path
 
