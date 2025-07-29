@@ -1,17 +1,11 @@
-import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Optional
 
 from .llm import llm_client
-from .prompt_builder import build_cache_parts, build_batch_cache_parts, build_system_prompt
+from .prompt_builder import build_cache_parts, build_batch_cache_parts
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
-from .utilities import (
-    create_optimal_batches,
-    should_batch_rules,
-    analyze_cache_performance,
-    parse_llm_response
-)
+from .utilities import create_optimal_batches, should_batch_rules, parse_llm_response
 
 MAX_CONCURRENCY = 6
 
@@ -39,8 +33,7 @@ def analyze_file_with_rule(
 
         findings_data = parse_llm_response(response.content)
         findings = [
-            Finding(line=f["line"], rule=f["rule"], msg=f["msg"]) 
-            for f in findings_data
+            Finding(line=f["line"], rule=f["rule"], msg=f["msg"]) for f in findings_data
         ]
 
         return AnalysisResult(file_path=file_path, rule_id=rule.id, findings=findings)
@@ -77,10 +70,10 @@ def analyze_file_with_batch_rules(
             ]
 
         findings_data = parse_llm_response(response.content)
-        
+
         # Group findings by rule ID
         findings_by_rule = {rule.id: [] for rule in rules}
-        
+
         for f in findings_data:
             rule_id = f["rule"]
             if rule_id in findings_by_rule:
@@ -132,7 +125,7 @@ def analyze_file(
     if simple_rules:
         if should_batch_rules(simple_rules):
             batches = create_optimal_batches(simple_rules)
-            
+
             # Process each batch
             for batch in batches:
                 batch_results = analyze_file_with_batch_rules(

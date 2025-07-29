@@ -1,0 +1,7 @@
+BATCH ANALYSIS: Analyze the code above for violations of ALL the following rules in the changed lines only.
+
+RULES TO CHECK:
+{{rule_list}}
+
+For each violation found, return a separate finding object with the appropriate rule ID.
+Return findings for ALL applicable rules in a single JSON array.
