@@ -260,13 +260,39 @@ def print_top_performers(data):
 
 def main():
     """Main function to display evaluation results."""
-    # Find latest result
-    latest_file = find_latest_result()
+    # Check for help flag
+    if len(sys.argv) > 1 and sys.argv[1] in ['-h', '--help']:
+        print("Usage: python visualize.py [evaluation_file.json]")
+        print("  evaluation_file.json: Optional path to a specific evaluation result file")
+        print("                       If not provided, displays the most recent result")
+        print("\nExamples:")
+        print("  python visualize.py                           # Show latest result")
+        print("  python visualize.py evaluation_1753707115.json # Show specific result")
+        print("  python visualize.py eval_results/my_eval.json  # Show result with full path")
+        sys.exit(0)
     
-    if not latest_file:
-        print("❌ No evaluation results found in eval_results/ directory")
-        print("💡 Run './evaluate.py' first to generate results")
-        sys.exit(1)
+    # Check if a specific file was provided
+    if len(sys.argv) > 1:
+        # Use the provided filename
+        file_path = sys.argv[1]
+        
+        # If it's just a filename without path, look in eval_results/
+        if not os.path.dirname(file_path):
+            file_path = os.path.join('eval_results', file_path)
+        
+        if not os.path.exists(file_path):
+            print(f"❌ File not found: {file_path}")
+            sys.exit(1)
+        
+        latest_file = Path(file_path)
+    else:
+        # Find latest result
+        latest_file = find_latest_result()
+        
+        if not latest_file:
+            print("❌ No evaluation results found in eval_results/ directory")
+            print("💡 Run './evaluate.py' first to generate results")
+            sys.exit(1)
     
     # Load result data
     data = load_result(latest_file)

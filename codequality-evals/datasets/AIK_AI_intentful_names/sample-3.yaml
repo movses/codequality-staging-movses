@@ -1,0 +1,66 @@
+name: intentful_names_python_pos3
+description: Large rename
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  def analyze_data(data):
+      pass
+new_code: |
+  def f(d):
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+      pass
+language: python
+notes: Large rename

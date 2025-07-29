@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Evaluation script for code quality rules using new dataset structure."""
+"""Evaluation script for code quality rules using YAML format with LLM as a judge."""
 
 import sys
 import json
 import time
 import os
 import re
+import yaml
 from pathlib import Path
 from dotenv import load_dotenv
+import anthropic
 
 # Load environment variables
 load_dotenv()
@@ -16,6 +18,9 @@ load_dotenv()
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src'))
 
 from codequality.pr_analysis import analyze_pr
+
+# Initialize Anthropic client
+client = anthropic.Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
 
 # All available rule IDs from rules_codequality
 ALL_RULE_IDS = [
@@ -34,59 +39,132 @@ ALL_RULE_IDS = [
 ]
 
 
-def parse_markdown_test_case(md_content, rule_id, file_name):
-    """Parse markdown test case and extract all information."""
-    # Extract title
-    title_match = re.search(r'^# (.+)', md_content, re.MULTILINE)
-    title = title_match.group(1).strip() if title_match else "Untitled"
+def judge_with_llm(test_case, findings, expected_rule):
+    """Use LLM as a judge to evaluate if the findings are correct."""
     
-    # Extract description
-    desc_match = re.search(r'## Description\s*\n(.*?)(?=\n## |$)', md_content, re.DOTALL)
-    description = desc_match.group(1).strip() if desc_match else ""
-    
-    # Extract supported languages
-    lang_match = re.search(r'## Supported Languages\s*\n((?:- \w+\s*\n?)*)', md_content)
-    supported_languages = []
-    if lang_match:
-        lang_lines = lang_match.group(1).strip().split('\n')
-        supported_languages = [line.replace('- ', '').strip() for line in lang_lines if line.strip()]
-    
-    # Extract old and new code with language detection
-    old_match = re.search(r'## Old Code\s*```(\w*)\s*(.*?)\s*```', md_content, re.DOTALL)
-    old_code = old_match.group(2).strip() if old_match else ""
-    old_language = old_match.group(1).strip() if old_match and old_match.group(1) else ""
-    
-    new_match = re.search(r'## New Code\s*```(\w*)\s*(.*?)\s*```', md_content, re.DOTALL)
-    new_code = new_match.group(2).strip() if new_match else ""
-    new_language = new_match.group(1).strip() if new_match and new_match.group(1) else ""
-    
-    # Determine language from code blocks
-    language = "generic"
-    if new_language:
-        language = new_language
-    elif old_language:
-        language = old_language
-    
-    return {
-        'title': title,
-        'description': description,
-        'supported_languages': supported_languages,
-        'old_code': old_code,
-        'new_code': new_code,
-        'language': language,
-        'rule_id': rule_id,
-        'file_name': file_name
+    # Mapping from rule IDs to file names
+    rule_file_mapping = {
+        "AIK_AI_no_assignments_in_conditionals": "assign_in_condition",
+        "AIK_AI_empty_catch": "empty_catch",
+        "AIK_AI_ultra_short_var": "ultra_short_var", 
+        "AIK_AI_deep_indentation": "deep_indentation",
+        "AIK_AI_long_function": "long_function",
+        "AIK_AI_single_responsibility": "single_responsibility",
+        "AIK_AI_readable_lines_length": "long_line",
+        "AIK_AI_no_comments": "no_comments",
+        "AIK_AI_intentful_names": "intentful_names",
+        "AIK_AI_fail_fast": "fail_fast",
+        "AIK_AI_overlapping_index": "overlapping_index",
+        "AIK_AI_giant_file": "giant_file"
     }
+    
+    # Load the rule definition
+    rule_file_name = rule_file_mapping.get(expected_rule, expected_rule.replace('AIK_AI_', ''))
+    rule_file = Path(f"../rules_codequality/{rule_file_name}.yaml")
+    rule_definition = ""
+    if rule_file.exists():
+        with open(rule_file, 'r', encoding='utf-8') as f:
+            rule_definition = f.read()
+    else:
+        print(f"  ⚠️  Rule file not found: {rule_file}")
+    
+    # Prepare the prompt for the judge
+    prompt = f"""You are an expert code quality evaluator. Your task is to judge whether the code analysis findings are correct.
+
+## Test Case Information:
+- Name: {test_case['name']}
+- Description: {test_case.get('description', '')}
+- Expected Rule: {expected_rule}
+- Should Trigger: {test_case.get('should_trigger', True)}
+- Notes: {test_case.get('notes', 'None')}
+
+## Rule Definition:
+{rule_definition if rule_definition else 'Rule definition not found'}
+
+## Code Changes:
+### Old Code:
+```{test_case['language']}
+{test_case['old_code']}
+```
+
+### New Code:
+```{test_case['language']}
+{test_case['new_code']}
+```
+
+## Analysis Findings:
+{json.dumps(findings, indent=2)}
+
+## Your Task:
+Evaluate whether the code analysis correctly identified violations of the rule "{expected_rule}".
+
+The test case has should_trigger={test_case.get('should_trigger', True)}, meaning:
+- If should_trigger=True: The rule SHOULD have triggered on this code change
+- If should_trigger=False: The rule should NOT have triggered on this code change
+
+Consider:
+1. Should this rule have triggered based on the code changes and the should_trigger flag?
+2. Are there any false positives (rules that triggered but shouldn't have)?
+3. Are there any false negatives (the expected rule didn't trigger but should have)?
+4. Are the specific line numbers and messages in the findings accurate?
+
+Respond ONLY with a JSON object in this exact format (replace the values but keep the structure):
+{{
+    "expected_rule_should_trigger": {str(test_case.get('should_trigger', True)).lower()},
+    "expected_rule_triggered": <true or false>,
+    "is_correct": <true or false>,
+    "false_positives": [],
+    "false_negatives": [],
+    "explanation": "<your explanation here>",
+    "finding_accuracy": {{
+        "line_numbers_correct": <true or false>,
+        "messages_appropriate": <true or false>
+    }}
+}}"""
+
+    try:
+        response = client.messages.create(
+            model="claude-3-5-sonnet-20241022",
+            max_tokens=1000,
+            temperature=0,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        
+        # Extract JSON from response
+        response_text = response.content[0].text
+        json_match = re.search(r'\{[\s\S]*\}', response_text)
+        if json_match:
+            try:
+                return json.loads(json_match.group(0))
+            except json.JSONDecodeError as e:
+                print(f"  ⚠️  JSON decode error: {e}")
+                print(f"  Response text: {response_text[:200]}...")
+                return None
+        else:
+            print(f"  ⚠️  No JSON found in judge response")
+            print(f"  Response text: {response_text[:200]}...")
+            return None
+            
+    except anthropic.APIError as e:
+        print(f"  ❌ Anthropic API error: {e}")
+        return None
+    except Exception as e:
+        print(f"  ❌ Unexpected error: {type(e).__name__}: {e}")
+        return None
+
+
 
 
 def load_test_cases(datasets_dir='datasets'):
-    """Load all test cases from markdown files."""
+    """Load all test cases from YAML files only."""
     test_cases = []
     datasets_path = Path(datasets_dir)
     
     if not datasets_path.exists():
         print(f"❌ Datasets directory {datasets_path} does not exist")
         return []
+    
+    print(f"🔍 Loading YAML test cases from {datasets_dir}")
     
     # Iterate through each rule directory
     for rule_dir in datasets_path.iterdir():
@@ -96,43 +174,70 @@ def load_test_cases(datasets_dir='datasets'):
         rule_id = rule_dir.name
         print(f"📂 Loading test cases for rule: {rule_id}")
         
-        # Find all markdown files in this rule directory
-        md_files = list(rule_dir.glob("*.md"))
+        # Load YAML files only
+        yaml_files = list(rule_dir.glob("*.yaml")) + list(rule_dir.glob("*.yml"))
         
-        for md_file in md_files:
-            # Load and parse markdown
-            with open(md_file, 'r', encoding='utf-8') as f:
-                md_content = f.read()
-            
-            # Parse the markdown file
-            test_case_data = parse_markdown_test_case(md_content, rule_id, md_file.stem)
-            
-            if not test_case_data['old_code'] or not test_case_data['new_code']:
-                print(f"  ⚠️  Could not extract code from: {md_file}")
+        if not yaml_files:
+            print(f"  ⚠️  No YAML files found in {rule_dir}")
+            continue
+        
+        for yaml_file in yaml_files:
+            try:
+                # Load YAML file (can contain multiple test cases)
+                with open(yaml_file, 'r', encoding='utf-8') as f:
+                    yaml_content = f.read()
+                
+                # Split by --- to handle multiple test cases in one file
+                yaml_docs = yaml_content.split('\n---\n')
+                
+                for i, doc in enumerate(yaml_docs):
+                    if not doc.strip():
+                        continue
+                        
+                    try:
+                        test_data = yaml.safe_load(doc)
+                        if not test_data:
+                            continue
+                        
+                        # Validate required fields
+                        required_fields = ['name', 'should_trigger', 'old_code', 'new_code']
+                        if not all(field in test_data for field in required_fields):
+                            print(f"  ⚠️  Missing required fields in {yaml_file}:{i+1}")
+                            continue
+                        
+                        # Create test case
+                        test_case = {
+                            'name': test_data['name'],
+                            'description': test_data.get('description', ''),
+                            'should_trigger': test_data['should_trigger'],
+                            'supported_languages': test_data.get('supported_languages', []),
+                            'language': test_data.get('language', 'generic'),
+                            'expected_rules': [rule_id],
+                            'old_code': test_data['old_code'].strip(),
+                            'new_code': test_data['new_code'].strip(),
+                            'rule_id': rule_id,
+                            'file_name': f"{yaml_file.stem}_{i+1}" if len(yaml_docs) > 1 else yaml_file.stem,
+                            'notes': test_data.get('notes', '')
+                        }
+                        
+                        test_cases.append(test_case)
+                        print(f"  ✅ Loaded: {test_case['name']} from {yaml_file.name}")
+                        
+                    except yaml.YAMLError as e:
+                        print(f"  ❌ YAML parsing error in {yaml_file}:{i+1}: {e}")
+                        continue
+                        
+            except Exception as e:
+                print(f"  ❌ Error loading {yaml_file}: {e}")
                 continue
-            
-            # Create test case with expected rule being the directory name
-            test_case = {
-                'name': test_case_data['title'],
-                'description': test_case_data['description'],
-                'supported_languages': test_case_data['supported_languages'],
-                'language': test_case_data['language'],
-                'expected_rules': [rule_id],  # Expected rule is always the directory name
-                'old_code': test_case_data['old_code'],
-                'new_code': test_case_data['new_code'],
-                'rule_id': rule_id,
-                'file_name': test_case_data['file_name']
-            }
-            
-            test_cases.append(test_case)
-            print(f"  ✅ Loaded: {md_file.name}")
     
     return test_cases
 
 
-def run_evaluation(datasets_dir='datasets'):
-    """Run evaluation on all test cases."""
-    print(f"🚀 Loading test cases from {datasets_dir}")
+def run_evaluation(datasets_dir='datasets', use_judge=False):
+    """Run evaluation on all test cases with optional LLM judge."""
+    mode = "LLM judge" if use_judge else "simple"
+    print(f"🚀 Loading test cases from {datasets_dir} (mode: {mode})")
     
     # Load all test cases
     test_cases = load_test_cases(datasets_dir)
@@ -151,30 +256,72 @@ def run_evaluation(datasets_dir='datasets'):
     for i, test_case in enumerate(test_cases):
         print(f"\n📍 Test {i+1}/{len(test_cases)}: {test_case['name']}")
         
-        # Run analysis
+        # Run analysis WITH ONLY THE EXPECTED RULE  
         findings = analyze_pr(
             file_path=f"{test_case['file_name']}.{test_case['language']}",
             old_content=test_case['old_code'],
             new_content=test_case['new_code'],
-            rule_ids=ALL_RULE_IDS
+            rule_ids=test_case['expected_rules']  # Only test the expected rule!
         )
         
-        # Extract rule IDs from findings
-        triggered_rules = set()
-        for finding in findings:
-            rule_id = finding.get('id', '')
-            if rule_id:
-                triggered_rules.add(rule_id)
+        print(f"  📊 Found {len(findings)} findings")
+        if findings and use_judge:  # Only show details in judge mode
+            for finding in findings:
+                print(f"    - {finding.get('rule_id', 'Unknown')}: {finding.get('message', 'No message')}")
         
-        # Check results
+        # Evaluate based on mode
+        if use_judge:
+            # Use LLM as a judge to evaluate the findings
+            print(f"  🧠 Asking LLM judge to evaluate...")
+            judge_result = judge_with_llm(test_case, findings, test_case['rule_id'])
+            
+            if judge_result is None:
+                # Fallback to simple evaluation if LLM judge fails
+                print(f"  ⚠️  LLM judge failed, using fallback evaluation")
+                should_trigger = test_case.get('should_trigger', True)
+                has_findings = len(findings) > 0
+                is_correct = (should_trigger and has_findings) or (not should_trigger and not has_findings)
+                judge_result = {
+                    'is_correct': is_correct,
+                    'explanation': 'Fallback evaluation due to LLM judge failure',
+                    'expected_rule_should_trigger': should_trigger,
+                    'expected_rule_triggered': has_findings,
+                    'false_positives': [],
+                    'false_negatives': [test_case['rule_id']] if (should_trigger and not has_findings) else []
+                }
+            
+            # Extract results from judge
+            is_correct = judge_result.get('is_correct', False)
+            explanation = judge_result.get('explanation', 'No explanation provided')
+        else:
+            # Simple evaluation mode
+            should_trigger = test_case.get('should_trigger', True)
+            has_findings = len(findings) > 0
+            is_correct = (should_trigger and has_findings) or (not should_trigger and not has_findings)
+            
+            # Create explanation for simple mode
+            if is_correct:
+                explanation = f"Correctly {'triggered' if has_findings else 'did not trigger'} as expected"
+            else:
+                explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_findings else 'did not trigger'}"
+            
+            # Create judge_result for compatibility
+            judge_result = {
+                'is_correct': is_correct,
+                'explanation': explanation,
+                'expected_rule_should_trigger': should_trigger,
+                'expected_rule_triggered': has_findings,
+                'false_positives': [],
+                'false_negatives': [test_case['rule_id']] if (should_trigger and not has_findings) else []
+            }
+        
+        # For compatibility with existing visualization
         expected_rules = set(test_case['expected_rules'])
-        
-        # Calculate metrics
-        true_positives = expected_rules & triggered_rules
-        false_positives = triggered_rules - expected_rules
-        false_negatives = expected_rules - triggered_rules
-        
-        is_correct = len(false_positives) == 0 and len(false_negatives) == 0
+        triggered_rules = {test_case['expected_rules'][0]} if judge_result.get('expected_rule_triggered', False) else set()
+        should_trigger = test_case.get('should_trigger', True)
+        true_positives = triggered_rules if should_trigger else set()
+        false_positives = set(judge_result.get('false_positives', []))
+        false_negatives = set(judge_result.get('false_negatives', []))
         
         result = {
             'test_name': test_case['name'],
@@ -186,7 +333,11 @@ def run_evaluation(datasets_dir='datasets'):
             'true_positives': list(true_positives),
             'false_positives': list(false_positives),
             'false_negatives': list(false_negatives),
-            'correct': is_correct
+            'correct': is_correct,
+            'judge_explanation': explanation,
+            'should_trigger': should_trigger,
+            'findings_count': len(findings),
+            'raw_findings': findings
         }
         
         results.append(result)
@@ -194,13 +345,12 @@ def run_evaluation(datasets_dir='datasets'):
         # Print summary
         status = "✅ PASS" if is_correct else "❌ FAIL"
         print(f"  {status}")
+        if use_judge or not is_correct:  # Show explanation in judge mode or for failures
+            print(f"  💭 {explanation}")
         
-        if findings:
-            print(f"  📊 Found {len(findings)} findings")
-        
-        if false_positives:
+        if false_positives and use_judge:
             print(f"  ⚠️  False positives: {false_positives}")
-        if false_negatives:
+        if false_negatives and use_judge:
             print(f"  ⚠️  Missing rules: {false_negatives}")
     
     # Calculate overall metrics
@@ -265,7 +415,9 @@ def run_evaluation(datasets_dir='datasets'):
             'evaluation_date': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(timestamp)),
             'total_test_cases': total_count,
             'execution_time_seconds': elapsed,
-            'dataset_directory': datasets_dir
+            'dataset_directory': datasets_dir,
+            'format': 'yaml',
+            'evaluation_method': 'llm_judge' if use_judge else 'simple'
         },
         'summary': {
             'overall_accuracy': success_rate,
@@ -286,5 +438,25 @@ def run_evaluation(datasets_dir='datasets'):
 
 
 if __name__ == '__main__':
-    datasets_dir = sys.argv[1] if len(sys.argv) > 1 else 'datasets'
-    run_evaluation(datasets_dir)
+    if '--help' in sys.argv or '-h' in sys.argv:
+        print("Usage: python evaluate.py [datasets_dir] [--judge]")
+        print("  datasets_dir: Directory containing YAML test datasets (default: datasets)")
+        print("  --judge: Use LLM as a judge for detailed evaluation (slower)")
+        print("\nExamples:")
+        print("  python evaluate.py                    # Simple mode (fast)")
+        print("  python evaluate.py --judge           # LLM judge mode (detailed)")
+        print("  python evaluate.py datasets_v2       # Use different directory")
+        print("  python evaluate.py datasets_v2 --judge # Different dir with judge")
+        print("\nDefault mode is simple evaluation (fast). Use --judge for detailed analysis.")
+        sys.exit(0)
+    
+    # Parse arguments
+    datasets_dir = 'datasets'
+    use_judge = '--judge' in sys.argv
+    
+    for arg in sys.argv[1:]:
+        if not arg.startswith('--'):
+            datasets_dir = arg
+            break
+    
+    run_evaluation(datasets_dir, use_judge)

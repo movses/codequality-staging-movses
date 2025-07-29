@@ -1,0 +1,43 @@
+name: ultra_short_var_javascript_neg4
+description: Refactors multiple short variables to descriptive names
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  function analyzeData(dataset) {
+      let r = [];
+      let c = 0;
+      let m = Number.MIN_VALUE;
+      
+      for (let item of dataset) {
+          if (item.value > m) {
+              m = item.value;
+              c++;
+          }
+          r.push(item.processed);
+      }
+      
+      return { data: r, count: c, max: m };
+  }
+new_code: |
+  function analyzeData(dataset) {
+      let results = [];
+      let processedCount = 0;
+      let maxValue = Number.MIN_VALUE;
+      
+      for (let item of dataset) {
+          if (item.value > maxValue) {
+              maxValue = item.value;
+              processedCount++;
+          }
+          results.push(item.processed);
+      }
+      
+      return { data: results, count: processedCount, max: maxValue };
+  }
+language: javascript
+notes: Refactors multiple short variables to descriptive names

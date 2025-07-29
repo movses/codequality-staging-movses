@@ -1,0 +1,29 @@
+name: single_responsibility_java_pos3
+description: Controller now handles logging and emailing
+should_trigger: true
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  public class UserController {
+      private UserService service;
+      public void create(UserDto dto){
+          service.create(dto);
+      }
+  }
+new_code: |
+  public class UserController {
+      private UserService service;
+      private EmailService email;
+      private AuditLogger audit;
+      public void create(UserDto dto){
+          service.create(dto);
+          audit.record("created"+dto.getId());
+          email.sendWelcome(dto.getEmail());
+      }
+  }
+language: java
+notes: Controller now handles logging and emailing
