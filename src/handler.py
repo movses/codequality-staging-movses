@@ -10,7 +10,7 @@ import base64
 import zlib
 from subprocess import call
 import codequality
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
