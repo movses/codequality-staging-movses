@@ -7,13 +7,16 @@ def _load_template(template_name: str) -> str:
     """Load a prompt template from file."""
     # Validate template name to prevent path traversal
     allowed_templates = {
-        "system_template", "code_template", "rule_template", "batch_rule_template"
+        "system_template",
+        "code_template",
+        "rule_template",
+        "batch_rule_template",
     }
     if template_name not in allowed_templates:
         raise ValueError(f"Invalid template name: {template_name}")
-    
+
     template_path = Path(__file__).parent / "prompts" / f"{template_name}.txt"
-    return template_path.read_text(encoding='utf-8')
+    return template_path.read_text(encoding="utf-8")
 
 
 # Load templates from files
