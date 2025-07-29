@@ -60,13 +60,18 @@ def judge_with_llm(test_case, findings, expected_rule):
     
     # Load the rule definition
     rule_file_name = rule_file_mapping.get(expected_rule, expected_rule.replace('AIK_AI_', ''))
-    rule_file = Path(f"../rules_codequality/{rule_file_name}.yaml")
-    rule_definition = ""
-    if rule_file.exists():
-        with open(rule_file, 'r', encoding='utf-8') as f:
-            rule_definition = f.read()
+    
+    # Security check: prevent path traversal
+    if '..' in rule_file_name or '/' in rule_file_name or '\\' in rule_file_name:
+        print(f"  ⚠️  Invalid rule file name: {rule_file_name}")
+        rule_definition = ""
     else:
-        print(f"  ⚠️  Rule file not found: {rule_file}")
+        rule_file = Path(f"../rules_codequality/{rule_file_name}.yaml")
+        if rule_file.exists():
+            with open(rule_file, 'r', encoding='utf-8') as f:
+                rule_definition = f.read()
+        else:
+            print(f"  ⚠️  Rule file not found: {rule_file}")
     
     # Prepare the prompt for the judge
     prompt = f"""You are an expert code quality evaluator. Your task is to judge whether the code analysis findings are correct.
@@ -158,6 +163,12 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 def load_test_cases(datasets_dir='datasets'):
     """Load all test cases from YAML files only."""
     test_cases = []
+    
+    # Security check: prevent path traversal
+    if '..' in datasets_dir or '~' in datasets_dir:
+        print(f"❌ Invalid datasets directory: {datasets_dir}")
+        return []
+        
     datasets_path = Path(datasets_dir)
     
     if not datasets_path.exists():
@@ -183,6 +194,11 @@ def load_test_cases(datasets_dir='datasets'):
         
         for yaml_file in yaml_files:
             try:
+                # Security check: prevent path traversal
+                if '../' in str(yaml_file) or '..\\' in str(yaml_file):
+                    print(f"  ⚠️  Invalid file path: {yaml_file}")
+                    continue
+                    
                 # Load YAML file (can contain multiple test cases)
                 with open(yaml_file, 'r', encoding='utf-8') as f:
                     yaml_content = f.read()

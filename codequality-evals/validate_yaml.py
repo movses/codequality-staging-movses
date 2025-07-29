@@ -11,6 +11,11 @@ def validate_yaml_file(yaml_file_path):
     warnings = []
     
     try:
+        # Security check: prevent path traversal
+        if '../' in str(yaml_file_path) or '..\\' in str(yaml_file_path):
+            errors.append("Invalid file path")
+            return errors, warnings
+            
         with open(yaml_file_path, 'r', encoding='utf-8') as f:
             yaml_content = f.read()
         
@@ -67,6 +72,12 @@ def validate_yaml_file(yaml_file_path):
 
 def validate_all_yaml_files(datasets_dir='datasets'):
     """Validate all YAML test case files."""
+    
+    # Security check: prevent path traversal
+    if '..' in datasets_dir or '~' in datasets_dir:
+        print(f"❌ Invalid datasets directory: {datasets_dir}")
+        return False
+        
     datasets_path = Path(datasets_dir)
     
     if not datasets_path.exists():
@@ -136,6 +147,12 @@ def validate_all_yaml_files(datasets_dir='datasets'):
 
 def validate_test_coverage(datasets_dir='datasets'):
     """Check test coverage across rules."""
+    
+    # Security check: prevent path traversal
+    if '..' in datasets_dir or '~' in datasets_dir:
+        print(f"❌ Invalid datasets directory: {datasets_dir}")
+        return
+        
     datasets_path = Path(datasets_dir)
     
     print(f"\n📊 COVERAGE ANALYSIS")
@@ -158,6 +175,10 @@ def validate_test_coverage(datasets_dir='datasets'):
         
         for yaml_file in yaml_files:
             try:
+                # Security check: prevent path traversal
+                if '../' in str(yaml_file) or '..\\' in str(yaml_file):
+                    continue
+                    
                 with open(yaml_file, 'r', encoding='utf-8') as f:
                     yaml_content = f.read()
                 
