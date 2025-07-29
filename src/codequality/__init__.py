@@ -9,7 +9,7 @@ from .pr_analysis import (
     group_files_into_pairs,
     extract_relative_path,
 )
-from .llm import llm_client, LLMClient
+from .llm import llm_client, LLMClient, analyze_cache_performance
 from .rules import RULES, get_enabled_rules, get_rule_by_id
 from .prompt_builder import build_prompt
 from .code_types import (
@@ -32,6 +32,7 @@ __all__ = [
     "extract_relative_path",
     "llm_client",
     "LLMClient",
+    "analyze_cache_performance",
     "RULES",
     "get_enabled_rules",
     "get_rule_by_id",
