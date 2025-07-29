@@ -1,0 +1,16 @@
+name: no_comments_go_neg4
+description: Adds comment
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  func Sub(a,b int) int { return a - b }
+new_code: |
+  // Sub subtracts two integers
+  func Sub(a,b int) int { return a - b }
+language: go
+notes: Adds comment

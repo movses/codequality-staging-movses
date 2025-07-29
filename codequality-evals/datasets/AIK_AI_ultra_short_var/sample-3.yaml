@@ -1,0 +1,15 @@
+name: ultra_short_var_javascript_pos3
+description: Short var large
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  function sum(nums){ let total = 0; nums.forEach(n=> total+=n); return total; }
+new_code: |
+  function sum(nums){ let s = 0; nums.forEach(n=> s+=n); return s; }
+language: javascript
+notes: Short var large

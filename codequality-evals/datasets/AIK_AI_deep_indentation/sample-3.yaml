@@ -1,0 +1,30 @@
+name: deep_indentation_python_pos3
+description: Large function with extreme nesting
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  def someFunction():
+      pass
+new_code: |
+  def someArbitraryFunction(data):
+      if data:  # level 1
+          for item in data:  # level 2
+              if item.active:  # level 3
+                  try:  # level 4
+                      for sub_item in item.children:  # level 5 - exceeds depth 4
+                          if sub_item.valid:  # level 6
+                              process(sub_item)
+                          else:
+                              log_error(sub_item)
+                  except Exception as e:
+                      handle_error(e)
+              else:
+                  skip_item(item)
+      return True
+language: python
+notes: Large function with extreme nesting

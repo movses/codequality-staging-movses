@@ -1,0 +1,17 @@
+name: intentful_names_python_pos2
+description: Short acronym
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  def calculate_sum(nums):
+      return sum(nums)
+new_code: |
+  def cs(n):
+      return sum(n)
+language: python
+notes: Short acronym

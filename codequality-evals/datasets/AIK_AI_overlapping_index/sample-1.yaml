@@ -1,0 +1,17 @@
+name: overlapping_index_sql_pos1
+description: Adds duplicate index
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+- sql
+old_code: |
+  CREATE INDEX idx_user_id ON users(id);
+new_code: |
+  CREATE INDEX idx_user_id ON users(id);
+  CREATE INDEX idx_user_id ON users(id);
+language: sql
+notes: Adds duplicate index

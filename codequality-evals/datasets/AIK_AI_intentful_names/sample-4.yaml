@@ -1,0 +1,17 @@
+name: intentful_names_python_neg4
+description: Renames vague to descriptive (compliant)
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  def fn(x):
+      return x
+new_code: |
+  def normalize_scores(scores):
+      return scores
+language: python
+notes: Renames vague to descriptive (compliant)

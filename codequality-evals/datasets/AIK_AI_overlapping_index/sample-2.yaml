@@ -1,0 +1,17 @@
+name: overlapping_index_sql_pos2
+description: Duplicate
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+- sql
+old_code: |
+  CREATE INDEX idx1 ON tbl(col1);
+new_code: |
+  CREATE INDEX idx1 ON tbl(col1);
+  CREATE INDEX idx1 ON tbl(col1);
+language: sql
+notes: Duplicate

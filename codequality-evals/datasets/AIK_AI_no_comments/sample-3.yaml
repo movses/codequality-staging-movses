@@ -1,0 +1,43 @@
+name: no_comments_go_pos3
+description: Removes comments across file
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  // step 0
+  func step0(){}
+  // step 1
+  func step1(){}
+  // step 2
+  func step2(){}
+  // step 3
+  func step3(){}
+  // step 4
+  func step4(){}
+  // step 5
+  func step5(){}
+  // step 6
+  func step6(){}
+  // step 7
+  func step7(){}
+  // step 8
+  func step8(){}
+  // step 9
+  func step9(){}
+new_code: |
+  func step0(){}
+  func step1(){}
+  func step2(){}
+  func step3(){}
+  func step4(){}
+  func step5(){}
+  func step6(){}
+  func step7(){}
+  func step8(){}
+  func step9(){}
+language: go
+notes: Removes comments across file
