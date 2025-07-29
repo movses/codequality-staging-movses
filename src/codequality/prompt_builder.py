@@ -11,17 +11,9 @@ def _load_template(template_name: str) -> str:
     }
     if template_name not in allowed_templates:
         raise ValueError(f"Invalid template name: {template_name}")
-
+    
     template_path = Path(__file__).parent / "prompts" / f"{template_name}.txt"
-
-    # Ensure the resolved path is still within our prompts directory
-    prompts_dir = Path(__file__).parent / "prompts"
-    if not template_path.resolve().is_relative_to(prompts_dir.resolve()):
-        raise ValueError(f"Template path outside allowed directory: {template_path}")
-
-    # Security: Path is validated above and constrained to prompts directory
-    with open(template_path, 'r', encoding='utf-8') as f:  # nosec B101
-        return f.read()
+    return template_path.read_text(encoding='utf-8')
 
 
 # Load templates from files
