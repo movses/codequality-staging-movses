@@ -5,7 +5,20 @@ from .code_types import Rule
 
 def _load_template(template_name: str) -> str:
     """Load a prompt template from file."""
+    # Validate template name to prevent path traversal
+    allowed_templates = {
+        "system_template", "code_template", "rule_template", "batch_rule_template"
+    }
+    if template_name not in allowed_templates:
+        raise ValueError(f"Invalid template name: {template_name}")
+    
     template_path = Path(__file__).parent / "prompts" / f"{template_name}.txt"
+    
+    # Ensure the resolved path is still within our prompts directory
+    prompts_dir = Path(__file__).parent / "prompts"
+    if not template_path.resolve().is_relative_to(prompts_dir.resolve()):
+        raise ValueError(f"Template path outside allowed directory: {template_path}")
+    
     with open(template_path, 'r', encoding='utf-8') as f:
         return f.read()
 
