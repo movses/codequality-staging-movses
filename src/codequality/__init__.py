@@ -14,12 +14,9 @@ from .rules import RULES, get_enabled_rules, get_rule_by_id
 from .prompt_builder import build_cache_parts, build_batch_cache_parts
 from .utilities import (
     analyze_cache_performance,
-    estimate_tokens_for_claude,
-    estimate_batch_tokens,
+    estimate_tokens,
     should_batch_rules,
-    create_optimal_batches,
-    calculate_batch_efficiency,
-    performance_tracker
+    create_optimal_batches
 )
 from .code_types import (
     Rule,
@@ -49,12 +46,9 @@ __all__ = [
     "build_batch_cache_parts",
     # Utilities
     "analyze_cache_performance",
-    "estimate_tokens_for_claude",
-    "estimate_batch_tokens",
+    "estimate_tokens",
     "should_batch_rules",
     "create_optimal_batches",
-    "calculate_batch_efficiency",
-    "performance_tracker",
     # Types
     "Rule",
     "Finding",
