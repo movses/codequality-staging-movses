@@ -183,20 +183,27 @@ Each result file contains:
 ## Requirements
 
 - Python 3.7+
-- Dependencies from src/codequality
-- ANTHROPIC_API_KEY in .env (only for judge mode)
+- Dependencies from src/codequality  
+- Either AWS Bedrock access or ANTHROPIC_API_KEY (only for judge mode)
 
 ## Environment Setup
 
 1. Create `.env` file:
 ```bash
+# Option 1: Use AWS Bedrock (preferred)
+USE_BEDROCK=true
+BEDROCK_MODEL_ID=claude-4-0-sonnet
+
+# Option 2: Use Anthropic API directly
 ANTHROPIC_API_KEY=your_api_key_here
 ```
 
 2. Install dependencies:
 ```bash
-pip install pyyaml python-dotenv anthropic
+pip install pyyaml python-dotenv anthropic boto3
 ```
+
+The system automatically falls back from Bedrock to Anthropic API if credentials are unavailable.
 
 ## Development
 

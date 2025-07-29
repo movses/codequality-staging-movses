@@ -9,7 +9,6 @@ import re
 import yaml
 from pathlib import Path
 from dotenv import load_dotenv
-import anthropic
 
 # Load environment variables
 load_dotenv()
@@ -18,9 +17,8 @@ load_dotenv()
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src'))
 
 from codequality.pr_analysis import analyze_pr
-
-# Initialize Anthropic client
-client = anthropic.Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
+from codequality.llm import llm_client
+from codequality.code_types import LLMCallOptions
 
 # All available rule IDs from rules_codequality
 ALL_RULE_IDS = [
@@ -128,15 +126,22 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 }}"""
 
     try:
-        response = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
+        # Use the unified LLM client with appropriate options
+        options = LLMCallOptions(
             max_tokens=1000,
-            temperature=0,
-            messages=[{"role": "user", "content": prompt}]
+            temperature=0.0,
+            top_p=1.0
+        )
+        
+        # Call with 'complex' complexity to get the better model for detailed analysis
+        response = llm_client.call_llm(
+            prompt=prompt,
+            options=options,
+            complexity="complex"
         )
         
         # Extract JSON from response
-        response_text = response.content[0].text
+        response_text = response.content
         json_match = re.search(r'\{[\s\S]*\}', response_text)
         if json_match:
             try:
@@ -150,11 +155,8 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
             print(f"  Response text: {response_text[:200]}...")
             return None
             
-    except anthropic.APIError as e:
-        print(f"  ❌ Anthropic API error: {e}")
-        return None
     except Exception as e:
-        print(f"  ❌ Unexpected error: {type(e).__name__}: {e}")
+        print(f"  ❌ LLM API error: {type(e).__name__}: {e}")
         return None
 
 
