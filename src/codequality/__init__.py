@@ -1,6 +1,11 @@
 __version__ = "1.0.0"
 
-from .analyzer import analyze_file, analyze_file_with_rule, analyze_file_with_batch_rules, MAX_CONCURRENCY
+from .analyzer import (
+    analyze_file,
+    analyze_file_with_rule,
+    analyze_file_with_batch_rules,
+    MAX_CONCURRENCY,
+)
 from .pr_analysis import (
     analyze_pr,
     run,
@@ -16,7 +21,7 @@ from .utilities import (
     analyze_cache_performance,
     estimate_tokens,
     should_batch_rules,
-    create_optimal_batches
+    create_optimal_batches,
 )
 from .code_types import (
     Rule,
@@ -29,7 +34,7 @@ from .code_types import (
 
 __all__ = [
     "analyze_file",
-    "analyze_file_with_rule", 
+    "analyze_file_with_rule",
     "analyze_file_with_batch_rules",
     "analyze_pr",
     "run",

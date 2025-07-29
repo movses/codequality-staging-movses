@@ -259,6 +259,4 @@ class UnifiedLLMClient:
         return self.anthropic_clients[model_id].call_llm(full_prompt, options)
 
 
-
-
 llm_client = UnifiedLLMClient()
