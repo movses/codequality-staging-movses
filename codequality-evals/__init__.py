@@ -1,26 +1,16 @@
-"""Code Quality Evaluation Framework.
+"""Code Quality Evaluation System.
 
-This package provides tools for evaluating AI-powered code quality analysis systems.
-It includes:
-- Dataset loaders for various formats
-- AI-powered evaluators using LLMs as judges  
-- Result collectors and analysis tools
-- Comprehensive evaluation runners
+Simple evaluation system for AI-powered code quality rules using YAML test cases.
+
+Main scripts:
+- evaluate.py: Run evaluations (simple or LLM judge mode)
+- visualize.py: Interactive results viewer
+- validate_yaml.py: YAML test case validation
 
 Usage:
-    from codequality.evals import EvalRunner, LocalDatasetLoader, LLMJudge
+    python evaluate.py           # Simple mode
+    python evaluate.py --judge   # LLM judge mode
+    python visualize.py          # View results
 """
 
-__version__ = "1.0.0"
-
-from runner import EvalRunner
-from loaders.base import DatasetLoader
-from evaluators.judge import LLMJudge
-from collectors.results_collector import ResultsCollector
-
-__all__ = [
-    'EvalRunner',
-    'DatasetLoader', 
-    'LLMJudge',
-    'ResultsCollector'
-] 
+__version__ = "1.0.0" 

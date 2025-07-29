@@ -1,4 +1,3 @@
-import os
 from typing import Optional
 from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY
 
@@ -23,11 +22,7 @@ class LLMClient:
     @property
     def client(self):
         if self._client is None:
-            api_key = os.getenv('ANTHROPIC_API_KEY')
-            print(f"Anthropic API key: {api_key}")
-            if not api_key:
-                raise ValueError("ANTHROPIC_API_KEY environment variable is required")
-            self._client = anthropic.Anthropic(api_key=api_key)
+            self._client = anthropic.Anthropic()
         return self._client
 
     def call_llm(
@@ -35,6 +30,7 @@ class LLMClient:
     ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
+
         try:
             response = self.client.messages.create(
                 model=self.model_id,
@@ -175,9 +171,8 @@ class BedrockLLMClient:
                 usage = {
                     "inputTokens": response["usage"].get("inputTokens", 0),
                     "outputTokens": response["usage"].get("outputTokens", 0),
-                } 
+                }
 
-            
             return LLMResponse(content=content, usage=usage)
 
         except ClientError as error:
