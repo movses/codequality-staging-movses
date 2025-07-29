@@ -10,6 +10,7 @@ import base64
 import zlib
 from subprocess import call
 import codequality
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -433,6 +434,14 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
+        # Start code-quality-ai scanner in parallel if needed
+        executor = None
+        ai_future = None
+        if "code-quality-ai" in scanners:
+            LOG.info("Starting code-quality-ai scanner in background")
+            executor = ThreadPoolExecutor(max_workers=1)
+            ai_future = executor.submit(run_ai_scanner, event, working_dir, valid_files, event.get("codequality_default_rules"))
+
         if "default" in scanners:
             # first, collect some data about repo
             fetch_aikido_data(event, working_dir)
@@ -455,8 +464,17 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
-        if "code-quality-ai" in scanners:
-            run_ai_scanner(event, working_dir, valid_files, event.get("codequality_default_rules"))
+        # Wait for code-quality-ai scanner to complete
+        if ai_future:
+            LOG.info("Waiting for code-quality-ai scanner to complete")
+            try:
+                ai_future.result()  # This will raise exception if scanner failed
+                LOG.info("Scanner 'code-quality-ai' completed successfully")
+            except Exception as exc:
+                LOG.exception("Scanner 'code-quality-ai' failed: %s", exc)
+                # Continue with other results - don't re-raise
+            finally:
+                executor.shutdown(wait=True)
 
 
 def clear_tmp_folder():
