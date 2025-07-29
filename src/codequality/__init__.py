@@ -11,7 +11,7 @@ from .pr_analysis import (
 )
 from .llm import llm_client, LLMClient, analyze_cache_performance
 from .rules import RULES, get_enabled_rules, get_rule_by_id
-from .prompt_builder import build_prompt
+from .prompt_builder import build_cache_parts
 from .code_types import (
     Rule,
     Finding,
@@ -36,7 +36,7 @@ __all__ = [
     "RULES",
     "get_enabled_rules",
     "get_rule_by_id",
-    "build_prompt",
+    "build_cache_parts",
     "Rule",
     "Finding",
     "AnalysisRequest",
