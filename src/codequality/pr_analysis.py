@@ -142,7 +142,10 @@ def analyze_pr(
 
 
 def generate_fingerprint(finding: Dict[str, Any]) -> str:
-    fingerprint_data = f"{finding.get('id', '')}:{finding.get('startLine', '')}:{finding.get('reason', '')}:{finding.get('snippet', '')}"
+    fingerprint_data = (
+        f"{finding.get('id', '')}:{finding.get('startLine', '')}:"
+        f"{finding.get('reason', '')}:{finding.get('snippet', '')}"
+    )
     return hashlib.md5(fingerprint_data.encode()).hexdigest()
 
 
