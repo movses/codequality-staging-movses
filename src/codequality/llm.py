@@ -192,7 +192,7 @@ class BedrockLLMClient:
 
                 cache_read = usage["cacheReadInputTokens"]
                 cache_write = usage["cacheWriteInputTokens"]
-                
+
                 if cache_read > 0:
                     print(f"Cache HIT: {cache_read} tokens read from cache")
                 if cache_write > 0:
