@@ -41,14 +41,7 @@ jobs:
           pip show boto3 | grep Version || echo "boto3 not installed"
           echo ""
           echo "Testing LLM connection:"
-          python -c "
-import os
-os.environ['USE_BEDROCK'] = os.environ.get('USE_BEDROCK', 'true')
-from codequality.llm import llm_client
-print(f'USE_BEDROCK: {os.environ.get(\"USE_BEDROCK\")}')
-print(f'BEDROCK_MODEL_ID: {os.environ.get(\"BEDROCK_MODEL_ID\")}')
-print(f'llm_client.use_bedrock: {llm_client.use_bedrock}')
-"
+          python -c "import os; os.environ['USE_BEDROCK'] = os.environ.get('USE_BEDROCK', 'true'); from codequality.llm import llm_client; print(f'USE_BEDROCK: {os.environ.get(\"USE_BEDROCK\")}'); print(f'BEDROCK_MODEL_ID: {os.environ.get(\"BEDROCK_MODEL_ID\")}'); print(f'llm_client.use_bedrock: {llm_client.use_bedrock}')"
           echo ""
           python evaluate.py
         env:
