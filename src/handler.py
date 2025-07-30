@@ -434,14 +434,16 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
+        # ===== PHASE 1: START SCANNERS =====
         # Start code-quality-ai scanner in parallel if needed
-        executor = None
-        ai_future = None
+        code_quality_executor = None
+        code_quality_future = None
         if "code-quality-ai" in scanners:
             LOG.info("Starting code-quality-ai scanner in background")
-            executor = ThreadPoolExecutor(max_workers=1)
-            ai_future = executor.submit(run_ai_scanner, event, working_dir, valid_files, event.get("codequality_default_rules"))
+            code_quality_executor = ThreadPoolExecutor(max_workers=1)
+            code_quality_future = code_quality_executor.submit(run_ai_scanner, event, working_dir, valid_files, event.get("codequality_default_rules"))
 
+        # Execute synchronous scanners
         if "default" in scanners:
             # first, collect some data about repo
             fetch_aikido_data(event, working_dir)
@@ -464,17 +466,18 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
+        # ===== PHASE 2: WAIT FOR ASYNC SCANNERS =====
         # Wait for code-quality-ai scanner to complete
-        if ai_future:
+        if code_quality_future:
             LOG.info("Waiting for code-quality-ai scanner to complete")
             try:
-                ai_future.result()  # This will raise exception if scanner failed
+                code_quality_future.result()  # This will raise exception if scanner failed
                 LOG.info("Scanner 'code-quality-ai' completed successfully")
             except Exception as exc:
                 LOG.exception("Scanner 'code-quality-ai' failed: %s", exc)
                 # Continue with other results - don't re-raise
             finally:
-                executor.shutdown(wait=True)
+                code_quality_executor.shutdown(wait=True)
 
 
 def clear_tmp_folder():
