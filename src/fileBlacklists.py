@@ -356,7 +356,7 @@ EXTENSIONS_SUPPORTED_CODE_QUALITY = [
 
 
 def is_blacklisted_file(file_path):
-    """Helper function to check if file matches any blacklist criteria."""
+    """Check if file is blacklisted."""
     extension = Path(file_path).suffix[1:]
     if extension in EXTENSIONS_BLACK_LIST:
         return True
@@ -367,6 +367,8 @@ def is_blacklisted_file(file_path):
         # also check file_path with starting slash (e.g. tests/ -> /tests/)
         if black_list in f"/{file_path}":
             return True
+
+    return False
 
 
 def is_blacklisted_for_codequality(file_path):
