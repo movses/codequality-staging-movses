@@ -191,7 +191,7 @@ class BedrockLLMClient:
                 }
 
             return LLMResponse(content=content, usage=usage)
-            
+
         except ClientError as error:
             LOG.error(f"Bedrock API call failed: {error}")
             raise Exception(f"Bedrock API call failed: {error}")
