@@ -134,7 +134,6 @@ class BedrockLLMClient:
         if options is None:
             options = LLMCallOptions()
 
-
         content = ""
         try:
             # Build conversation with optional prompt caching
@@ -229,7 +228,6 @@ class UnifiedLLMClient:
         if not ANTHROPIC_API_KEY:
             LOG.error("No LLM provider available: ANTHROPIC_API_KEY not set")
             return LLMResponse(content="")
-
         try:
             if model_id not in self.anthropic_clients:
                 self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
@@ -238,6 +236,5 @@ class UnifiedLLMClient:
         except Exception as e:
             LOG.error(f"Anthropic call failed: {e}")
             return LLMResponse(content="")
-
 
 llm_client = UnifiedLLMClient()
