@@ -223,11 +223,12 @@ class UnifiedLLMClient:
             print(f"Bedrock model for {complexity}: {model}")
             return model
         else:
-            model = (
-                "claude-3-5-haiku-20241022"
-                if complexity == "simple"
-                else "claude-sonnet-4-20250514"
-            )
+            # Map Bedrock model names to Anthropic API model names
+            if complexity == "simple":
+                model = "claude-3-5-haiku-20241022"
+            else:
+                # claude-4-0-sonnet doesn't exist in Anthropic API, use Claude 3.5 Sonnet
+                model = "claude-3-5-sonnet-20241022"
             print(f"Anthropic model for {complexity}: {model}")
             return model
 
@@ -248,7 +249,7 @@ class UnifiedLLMClient:
                     print(f"Bedrock config: region={bedrock_client.region}, modelId={bedrock_client.bedrock_config['modelId']}")
                     self.bedrock_clients[model_id] = bedrock_client
                 return self.bedrock_clients[model_id].call_llm(
-                    prompt, options, cacheable_part
+                    cacheable_parts, options
                 )
             except Exception as e:
                 LOG.error(f"Bedrock call failed, falling back to Anthropic: {e}")
