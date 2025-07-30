@@ -5,4 +5,9 @@ CODE (with line numbers):
 {{code_with_lines}}
 """
 
+DIFF:
+"""
+{{diff}}
+"""
+
 CHANGED LINES: {{changed_lines}}

@@ -43,6 +43,8 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
             raise ValueError(f"Prompt is required in {file_path}")
 
         complexity = rule_data.get("complexity", "simple")
+        if complexity not in ["simple", "advanced"]:
+            complexity = "simple"
 
         return Rule(
             id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity

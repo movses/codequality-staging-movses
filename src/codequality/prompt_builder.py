@@ -32,7 +32,7 @@ def build_system_prompt() -> str:
 
 
 def build_code_prompt(
-    file_path: str, code: str, changed_lines: Optional[set] = None
+    file_path: str, code: str, changed_lines: Optional[set] = None, diff: Optional[str] = None
 ) -> str:
     """Build the code context prompt (Level 2 cache)."""
     lines = code.split("\n")
@@ -42,11 +42,14 @@ def build_code_prompt(
         changed_lines_str = ", ".join(str(line) for line in sorted(changed_lines))
     else:
         changed_lines_str = "ALL LINES"
+    
+    diff_str = diff if diff else "No diff available"
 
     return (
         CODE_TEMPLATE.replace("{{file_path}}", file_path)
         .replace("{{code_with_lines}}", code_with_lines)
         .replace("{{changed_lines}}", changed_lines_str)
+        .replace("{{diff}}", diff_str)
     )
 
 
@@ -74,10 +77,11 @@ def build_cache_parts(
     file_path: str,
     code: str,
     changed_lines: Optional[set] = None,
+    diff: Optional[str] = None,
 ) -> List[str]:
     """Build prompt split into 3 cacheable parts for multi-level caching."""
     system_part = build_system_prompt()
-    code_part = build_code_prompt(file_path, code, changed_lines)
+    code_part = build_code_prompt(file_path, code, changed_lines, diff)
     rule_part = build_rule_prompt(rule)
     return [system_part, code_part, rule_part]
 
@@ -87,9 +91,10 @@ def build_batch_cache_parts(
     file_path: str,
     code: str,
     changed_lines: Optional[set] = None,
+    diff: Optional[str] = None,
 ) -> List[str]:
     """Build prompt split into 3 cacheable parts for batch rule analysis."""
     system_part = build_system_prompt()
-    code_part = build_code_prompt(file_path, code, changed_lines)
+    code_part = build_code_prompt(file_path, code, changed_lines, diff)
     batch_rule_part = build_batch_rule_prompt(rules)
     return [system_part, code_part, batch_rule_part]

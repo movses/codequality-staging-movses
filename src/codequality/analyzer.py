@@ -11,12 +11,12 @@ MAX_CONCURRENCY = 6
 
 
 def analyze_file_with_rule(
-    file_path: str, code: str, rule: Rule, changed_lines: Optional[set] = None
+    file_path: str, code: str, rule: Rule, changed_lines: Optional[set] = None, diff: Optional[str] = None
 ) -> AnalysisResult:
     """Analyze a file with a single rule."""
     try:
         # Build prompt parts for multi-level caching
-        cacheable_parts = build_cache_parts(rule, file_path, code, changed_lines)
+        cacheable_parts = build_cache_parts(rule, file_path, code, changed_lines, diff)
 
         # Use complexity-aware LLM client with multi-level prompt caching
         response = llm_client.call_llm(
@@ -45,12 +45,12 @@ def analyze_file_with_rule(
 
 
 def analyze_file_with_batch_rules(
-    file_path: str, code: str, rules: List[Rule], changed_lines: Optional[set] = None
+    file_path: str, code: str, rules: List[Rule], changed_lines: Optional[set] = None, diff: Optional[str] = None
 ) -> List[AnalysisResult]:
     """Analyze a file with multiple rules in a single batch call (cost optimization)."""
     try:
         # Build batch prompt parts for multi-level caching
-        cacheable_parts = build_batch_cache_parts(rules, file_path, code, changed_lines)
+        cacheable_parts = build_batch_cache_parts(rules, file_path, code, changed_lines, diff)
 
         # Use Sonnet with caching for batch analysis (always advanced complexity)
         response = llm_client.call_llm(
@@ -109,6 +109,7 @@ def analyze_file(
     code: str,
     rule_ids: List[str],
     changed_lines: Optional[set] = None,
+    diff: Optional[str] = None,
     max_concurrency: Optional[int] = None,
 ) -> List[AnalysisResult]:
     """Analyze a file with multiple rules using intelligent batch optimization."""
@@ -129,13 +130,13 @@ def analyze_file(
             # Process each batch
             for batch in batches:
                 batch_results = analyze_file_with_batch_rules(
-                    file_path, code, batch, changed_lines
+                    file_path, code, batch, changed_lines, diff
                 )
                 results.extend(batch_results)
         else:
             # Process individually if batching not beneficial
             for rule in simple_rules:
-                result = analyze_file_with_rule(file_path, code, rule, changed_lines)
+                result = analyze_file_with_rule(file_path, code, rule, changed_lines, diff)
                 results.append(result)
 
     # Process advanced rules individually with concurrency
@@ -144,13 +145,13 @@ def analyze_file(
 
         if concurrency == 1:
             for rule in advanced_rules:
-                result = analyze_file_with_rule(file_path, code, rule, changed_lines)
+                result = analyze_file_with_rule(file_path, code, rule, changed_lines, diff)
                 results.append(result)
         else:
             with ThreadPoolExecutor(max_workers=concurrency) as executor:
                 future_to_rule = {
                     executor.submit(
-                        analyze_file_with_rule, file_path, code, rule, changed_lines
+                        analyze_file_with_rule, file_path, code, rule, changed_lines, diff
                     ): rule
                     for rule in advanced_rules
                 }
