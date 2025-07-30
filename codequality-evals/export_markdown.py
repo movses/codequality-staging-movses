@@ -47,6 +47,11 @@ def format_rule_name(rule_id):
     return rule_id.replace("AIK_AI_", "").replace("_", " ").title()
 
 
+def get_rule_id_display(rule_id):
+    """Get the rule ID for display (keeping the full ID)."""
+    return rule_id
+
+
 def export_markdown(data):
     """Export evaluation results as markdown."""
     output = []
@@ -126,12 +131,12 @@ def export_markdown(data):
         if rule_data['total_tests'] == 0:
             continue
             
-        rule_name = format_rule_name(rule_id)
+        rule_id_display = get_rule_id_display(rule_id)
         status = get_status_emoji(rule_data['accuracy'])
         accuracy_pct = rule_data['accuracy'] * 100
         tests_str = f"{rule_data['passed']}/{rule_data['total_tests']}"
         
-        output.append(f"| `{rule_name}` | {status} | {accuracy_pct:.1f}% | {tests_str} |")
+        output.append(f"| `{rule_id_display}` | {status} | {accuracy_pct:.1f}% | {tests_str} |")
     
     # Top Performers
     rules_with_tests = [(rid, rd) for rid, rd in rule_accuracy.items() if rd['total_tests'] > 0]
@@ -140,20 +145,20 @@ def export_markdown(data):
         
         output.append("\n### 🏆 Top Performers")
         for i, (rule_id, rule_data) in enumerate(sorted_by_accuracy[:3], 1):
-            rule_name = format_rule_name(rule_id)
+            rule_id_display = get_rule_id_display(rule_id)
             accuracy_pct = rule_data['accuracy'] * 100
             tests = rule_data['total_tests']
-            output.append(f"{i}. **{rule_name}** - {accuracy_pct:.1f}% ({tests} tests)")
+            output.append(f"{i}. **{rule_id_display}** - {accuracy_pct:.1f}% ({tests} tests)")
         
         # Needs Attention (if more than 3 rules and some have low accuracy)
         low_performers = [r for r in sorted_by_accuracy if r[1]['accuracy'] < 0.8]
         if len(sorted_by_accuracy) > 3 and low_performers:
             output.append("\n### 🎯 Needs Attention")
             for rule_id, rule_data in low_performers[-3:]:
-                rule_name = format_rule_name(rule_id)
+                rule_id_display = get_rule_id_display(rule_id)
                 accuracy_pct = rule_data['accuracy'] * 100
                 tests_str = f"{rule_data['passed']}/{rule_data['total_tests']}"
-                output.append(f"- **{rule_name}** - {accuracy_pct:.1f}% ({tests_str} passed)")
+                output.append(f"- **{rule_id_display}** - {accuracy_pct:.1f}% ({tests_str} passed)")
     
     # Failed Tests Details
     failed_tests = []
@@ -167,11 +172,11 @@ def export_markdown(data):
         output.append(f"<summary>❌ Failed Tests ({len(failed_tests)})</summary>\n")
         
         for rule_id, test in failed_tests:
-            rule_name = format_rule_name(rule_id)
+            rule_id_display = get_rule_id_display(rule_id)
             test_name = test['test_name']
             file_name = test.get('file_name', '')
             
-            output.append(f"**{rule_name} - {test_name}**")
+            output.append(f"**{rule_id_display} - {test_name}**")
             if file_name:
                 output.append(f"- File: {file_name}")
             output.append("")
