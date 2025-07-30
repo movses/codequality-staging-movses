@@ -1,4 +1,4 @@
-__version__ = "1.0.0"
+__version__ = "1.0.0"  # Code quality analyzer version
 
 from .analyzer import (
     analyze_file,
