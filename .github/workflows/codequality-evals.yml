@@ -44,8 +44,7 @@ jobs:
           export PYTHONPATH="../src:$PYTHONPATH"
           echo "PYTHONPATH: $PYTHONPATH"
           echo ""
-          echo "Note: AWS credentials not set - Bedrock will fall back to Anthropic API"
-          echo "Skipping LLM connection test due to missing credentials"
+          echo "Starting evaluation with Bedrock (AWS credentials available)"
           echo ""
           PYTHONPATH="../src:$PYTHONPATH" python evaluate.py
         env:

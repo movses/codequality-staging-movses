@@ -219,13 +219,17 @@ class UnifiedLLMClient:
         complexity = complexity.lower()
         print(f"is using bedrock: {self.use_bedrock}")
         if self.use_bedrock:
-            return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
+            model = "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
+            print(f"Bedrock model for {complexity}: {model}")
+            return model
         else:
-            return (
+            model = (
                 "claude-3-5-haiku-20241022"
                 if complexity == "simple"
                 else "claude-sonnet-4-20250514"
             )
+            print(f"Anthropic model for {complexity}: {model}")
+            return model
 
     def call_llm(
         self,
@@ -240,8 +244,12 @@ class UnifiedLLMClient:
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
-                    self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
-                return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
+                    bedrock_client = BedrockLLMClient(model_id=model_id)
+                    print(f"Bedrock config: region={bedrock_client.region}, modelId={bedrock_client.bedrock_config['modelId']}")
+                    self.bedrock_clients[model_id] = bedrock_client
+                return self.bedrock_clients[model_id].call_llm(
+                    prompt, options, cacheable_part
+                )
             except Exception as e:
                 LOG.error(f"Bedrock call failed, falling back to Anthropic: {e}")
                 self.use_bedrock = False
