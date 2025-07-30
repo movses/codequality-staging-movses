@@ -216,7 +216,6 @@ class UnifiedLLMClient:
             if complexity == "simple":
                 return "claude-3-5-haiku-20241022"
             else:
-                # claude-4-0-sonnet doesn't exist in Anthropic API, use Claude 3.5 Sonnet
                 return "claude-sonnet-4-20250514"
 
     def call_llm(
