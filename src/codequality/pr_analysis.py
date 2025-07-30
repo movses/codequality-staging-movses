@@ -117,21 +117,24 @@ def analyze_pr(
                 continue
 
             for finding in result.findings:
-                # Smart filtering: Some rules flag declaration lines even when violation 
+                # Smart filtering: Some rules flag declaration lines even when violation
                 # is caused by changes elsewhere (e.g., adding methods to a class)
                 declaration_level_rules = {
-                    'AIK_AI_single_responsibility',  # Flags class declaration
-                    'AIK_AI_no_comments',            # Flags function declaration  
-                    'AIK_AI_giant_file',             # Flags file/class level
-                    'AIK_AI_long_function',          # Flags function declaration
-                    'AIK_AI_fail_fast'               # May flag function declaration
+                    "AIK_AI_single_responsibility",  # Flags class declaration
+                    "AIK_AI_no_comments",  # Flags function declaration
+                    "AIK_AI_giant_file",  # Flags file/class level
+                    "AIK_AI_long_function",  # Flags function declaration
+                    "AIK_AI_fail_fast",  # May flag function declaration
                 }
-                
+
                 should_include = (
-                    finding.line in changed_lines or  # Standard: finding on changed line
-                    (result.rule_id in declaration_level_rules and (changed_lines or old_content != new_content))  # Exception: declaration-level rules when any changes exist
+                    finding.line in changed_lines  # Standard: finding on changed line
+                    or (
+                        result.rule_id in declaration_level_rules
+                        and (changed_lines or old_content != new_content)
+                    )  # Exception: declaration-level rules when any changes exist
                 )
-                
+
                 if should_include:
                     formatted_finding = format_finding(
                         finding, result.rule_id, new_content

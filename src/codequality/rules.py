@@ -26,8 +26,12 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         rule_data = yaml_data.get("rules", [{}])[0]
 
         rule_id = rule_data.get("id", "")
-        title = rule_data.get("title", rule_data.get("pattern", ""))  # Support both old and new format
-        prompt = rule_data.get("prompt", rule_data.get("message", ""))  # Support both old and new format
+        title = rule_data.get(
+            "title", rule_data.get("pattern", "")
+        )  # Support both old and new format
+        prompt = rule_data.get(
+            "prompt", rule_data.get("message", "")
+        )  # Support both old and new format
 
         if not rule_id:
             raise ValueError(f"Rule ID is required in {file_path}")
