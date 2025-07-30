@@ -6,12 +6,9 @@ rules:
     severity: ERROR
     patterns:
       - pattern-inside: |
-          import pulumi_azure_native
-          ...
-      - pattern-inside: |
-          azure_native.compute.Disk(...)
+          pulumi_azure_native.compute.Disk(...)
       - pattern-not-inside:  |
-          azure_native.compute.Disk(
+          pulumi_azure_native.compute.Disk(
             ...,
             encryption_settings_collection={..., "enabled":True, ..., "encryption_settings":[...], ...},
             ...
