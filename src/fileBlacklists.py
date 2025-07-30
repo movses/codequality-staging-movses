@@ -205,9 +205,6 @@ AI_ADDITIONAL_CONTAINS_BLACK_LIST = [
     "/SECURITY",
     "/.gitattributes",
     "/.gitmodules",
-    "/Dockerfile",
-    "/docker-compose",
-    "/.dockerignore",
     "/Makefile",
     "/CMakeLists.txt",
     "/autogen.sh",
@@ -358,25 +355,18 @@ EXTENSIONS_SUPPORTED_CODE_QUALITY = [
 ]
 
 
-def _check_blacklists(file_path, extension_blacklist, contains_blacklist):
+def is_blacklisted_file(file_path):
     """Helper function to check if file matches any blacklist criteria."""
     extension = Path(file_path).suffix[1:]
-    if extension in extension_blacklist:
+    if extension in EXTENSIONS_BLACK_LIST:
         return True
 
-    for black_list in contains_blacklist:
+    for black_list in CONTAINS_BLACK_LIST:
         if black_list in file_path:
             return True
         # also check file_path with starting slash (e.g. tests/ -> /tests/)
         if black_list in f"/{file_path}":
             return True
-
-    return False
-
-
-def is_blacklisted_file(file_path):
-    """Check if file is blacklisted."""
-    return _check_blacklists(file_path, EXTENSIONS_BLACK_LIST, CONTAINS_BLACK_LIST)
 
 
 def is_blacklisted_for_codequality(file_path):
@@ -386,9 +376,14 @@ def is_blacklisted_for_codequality(file_path):
     if extension not in EXTENSIONS_SUPPORTED_CODE_QUALITY:
         return True
 
-    # Then check if it's blacklisted
-    return is_blacklisted_file(file_path) or _check_blacklists(
-        file_path,
-        AI_ADDITIONAL_EXTENSIONS_BLACK_LIST,
-        AI_ADDITIONAL_CONTAINS_BLACK_LIST,
-    )
+    if extension in AI_ADDITIONAL_EXTENSIONS_BLACK_LIST:
+        return True
+
+    for black_list in AI_ADDITIONAL_CONTAINS_BLACK_LIST:
+        if black_list in file_path:
+            return True
+        # also check file_path with starting slash (e.g. tests/ -> /tests/)
+        if black_list in f"/{file_path}":
+            return True
+
+    return is_blacklisted_file(file_path)
