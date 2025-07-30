@@ -1,5 +1,6 @@
 from typing import Optional
 from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY
+from logger import logger as LOG
 
 import anthropic
 
@@ -31,6 +32,8 @@ class LLMClient:
         if options is None:
             options = LLMCallOptions()
 
+        content = ""
+        usage = None
         try:
             response = self.client.messages.create(
                 model=self.model_id,
@@ -40,12 +43,10 @@ class LLMClient:
                 messages=[{"role": "user", "content": prompt}],
             )
 
-            content = ""
             if response.content and len(response.content) > 0:
                 content_block = response.content[0]
                 content = getattr(content_block, "text", "")
 
-            usage = None
             if response.usage:
                 usage = {
                     "inputTokens": response.usage.input_tokens,
@@ -55,10 +56,10 @@ class LLMClient:
             return LLMResponse(content=content, usage=usage)
 
         except anthropic.APIError as error:
-            print(f"Anthropic API call failed: {error}")
+            LOG.error(f"Anthropic API call failed: {error}")
             raise Exception(f"Anthropic API call failed: {error}")
         except Exception as error:
-            print(f"LLM call failed: {error}")
+            LOG.error(f"LLM call failed: {error}")
             raise Exception(f"LLM call failed: {error}")
 
 
@@ -138,6 +139,7 @@ class BedrockLLMClient:
         if options is None:
             options = LLMCallOptions()
 
+        content = ""
         try:
             if not cacheable_parts:
                 raise ValueError("cacheable_parts is required and cannot be empty")
@@ -199,10 +201,10 @@ class BedrockLLMClient:
             return LLMResponse(content=content, usage=usage)
 
         except ClientError as error:
-            print(f"Bedrock API call failed: {error}")
+            LOG.error(f"Bedrock API call failed: {error}")
             raise Exception(f"Bedrock API call failed: {error}")
         except Exception as error:
-            print(f"LLM call failed: {error}")
+            LOG.error(f"LLM call failed: {error}")
             raise Exception(f"LLM call failed: {error}")
 
 
@@ -241,22 +243,22 @@ class UnifiedLLMClient:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
                 return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
             except Exception as e:
-                if "credentials" in str(e).lower():
-                    print(f"Bedrock credentials error, falling back to Anthropic: {e}")
-                    self.use_bedrock = False
-                else:
-                    raise
+                LOG.error(f"Bedrock call failed, falling back to Anthropic: {e}")
+                self.use_bedrock = False
+                # Continue to fallback
 
+        # Fallback to Anthropic
         if not ANTHROPIC_API_KEY:
-            raise Exception(
-                "No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set"
-            )
-
-        if model_id not in self.anthropic_clients:
-            self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
-        # Anthropic client doesn't support caching, so combine all parts
-        full_prompt = "".join(cacheable_parts)
-        return self.anthropic_clients[model_id].call_llm(full_prompt, options)
+            LOG.error("No LLM provider available: ANTHROPIC_API_KEY not set")
+            return LLMResponse(content="")
+        try:
+            if model_id not in self.anthropic_clients:
+                self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
+            full_prompt = "".join(cacheable_parts)
+            return self.anthropic_clients[model_id].call_llm(full_prompt, options)
+        except Exception as e:
+            LOG.error(f"Anthropic call failed: {e}")
+            return LLMResponse(content="")
 
 
 llm_client = UnifiedLLMClient()
