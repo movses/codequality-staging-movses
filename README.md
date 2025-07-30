@@ -96,7 +96,7 @@ Create `.vscode/launch.json` in your workspace root with the following configura
 2. **Invoke the Lambda function (this will pause waiting for debugger):**
    ```bash
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
-            -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}
+            -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}'
    ```
 
 3. **Attach VS Code debugger:**
@@ -126,8 +126,3 @@ The module automatically tries AWS Bedrock first and falls back to Anthropic API
 #### Option 2: Anthropic API (fallback)
 - Set `ANTHROPIC_API_KEY` in `.env.sample`
 - The system will automatically use this if Bedrock is unavailable
-
-### Testing Code Quality Scanner
-
-    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
-         -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}'

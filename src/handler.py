@@ -23,6 +23,7 @@ from config import (
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
+    APP_ENV,
 )
 from sarif import (
     enlarge_snippets,
@@ -373,15 +374,18 @@ def run_ai_scanner(args, working_dir, valid_files, rules_str):
 
     LOG.info("Rules: %s", rule_ids)
 
-    # Get AI findings from the service
-    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
+    try:
+        # Get AI findings from the service
+        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
 
-    # Convert to JSON string
-    raw_results = json.dumps(sarif_results)
+        # Convert to JSON string
+        raw_results = json.dumps(sarif_results)
 
-    # Prepare and post results
-    sarif = prepare_results(raw_results, valid_files)
-    post_code_quality_to_core(sarif, "code-quality-ai", args)
+        # Prepare and post results
+        sarif = prepare_results(raw_results, valid_files)
+        post_code_quality_to_core(sarif, "code-quality-ai", args)
+    except Exception as e:
+        LOG.exception("Exception on run_ai_scanner: %s", e)
 
 
 def handler(raw_event_data, context):
@@ -498,8 +502,10 @@ if SENTRY_DSN:
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[AwsLambdaIntegration()],
-        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
-    )
+    # we load sentry only in production
+    if APP_ENV == "production":
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[AwsLambdaIntegration()],
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+        )
