@@ -59,6 +59,7 @@ const vault = new azure_native.keyvault.Vault("vault", {
     enabledForDeployment: true,
     enabledForDiskEncryption: true,
     enabledForTemplateDeployment: true,
+    // ruleid: AIK_js_pulumi-keyvault-with-public-access
     publicNetworkAccess: "Enabled",
     sku: {
       family: azure_native.keyvault.SkuFamily.A,
@@ -128,6 +129,7 @@ const vault2 = new azure_native.keyvault.Vault("vault2", {
     enabledForDeployment: true,
     enabledForDiskEncryption: true,
     enabledForTemplateDeployment: true,
+    // ok: AIK_js_pulumi-keyvault-with-public-access
     publicNetworkAccess: "Disabled",
     sku: {
       family: azure_native.keyvault.SkuFamily.A,
@@ -197,6 +199,7 @@ const vault3 = new azure_native.keyvault.Vault("vault3", {
     enabledForDeployment: true,
     enabledForDiskEncryption: true,
     enabledForTemplateDeployment: true,
+    // ruleid: AIK_js_pulumi-keyvault-with-public-access
     publicNetworkAccess: azure_native.keyvault.PublicNetworkAccess.Enabled,
     sku: {
       family: azure_native.keyvault.SkuFamily.A,
@@ -207,7 +210,6 @@ const vault3 = new azure_native.keyvault.Vault("vault3", {
   resourceGroupName: "sample-resource-group",
   vaultName: "sample-vault",
 });
-
 
 const vault3 = new azure_native.keyvault.Vault("vault3", {
   location: "westus",
@@ -267,6 +269,7 @@ const vault3 = new azure_native.keyvault.Vault("vault3", {
     enabledForDeployment: true,
     enabledForDiskEncryption: true,
     enabledForTemplateDeployment: true,
+    // ok: AIK_js_pulumi-keyvault-with-public-access
     publicNetworkAccess: azure_native.keyvault.PublicNetworkAccess.Disabled,
     sku: {
       family: azure_native.keyvault.SkuFamily.A,
