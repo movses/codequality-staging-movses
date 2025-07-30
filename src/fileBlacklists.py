@@ -221,6 +221,143 @@ AI_ADDITIONAL_CONTAINS_BLACK_LIST = [
 ]
 
 
+# Extensions whitelisted for code quality analysis
+EXTENSIONS_SUPPORTED_CODE_QUALITY = [
+    # JavaScript/TypeScript family
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx",
+
+    # Python
+    "py",
+
+    # Java
+    "java",
+
+    # C/C++
+    "c",
+    "cpp",
+    "cc",
+    "cxx",
+    "h",
+    "hpp",
+    "hh",
+    "hxx",
+    "inl",
+
+    # C#
+    "cs",
+    "csx",
+
+    # Swift/Objective-C
+    "swift",
+    "m",
+    "mm",
+
+    # Ruby
+    "rb",
+    "erb",
+    "rake",
+
+    # PHP
+    "php",
+
+    # Frontend frameworks
+    "vue",
+    "svelte",
+    "jsx",
+    "tsx",
+    "ng",
+    "ngx",
+
+    # Database
+    "sql",
+    "plsql",
+    "tql",
+
+    # R
+    "r",
+    "rmd",
+
+    # Shell scripting
+    "sh",
+    "bash",
+    "zsh",
+    "bat",
+    "cmd",
+
+    # Perl
+    "pl",
+    "pm",
+    "t",
+
+    # Kotlin
+    "kt",
+    "kts",
+
+    # Go
+    "go",
+    "mod",
+    "sum",
+
+    # Scala
+    "scala",
+    "sc",
+
+    # Rust
+    "rs",
+
+    # Lua
+    "lua",
+
+    # Haskell
+    "hs",
+    "lhs",
+    "cabal",
+
+    # Groovy
+    "groovy",
+    "gvy",
+    "gradle",
+
+    # Dart
+    "dart",
+
+    # Julia
+    "jl",
+
+    # Elixir
+    "ex",
+    "exs",
+    "heex",
+    "leex",
+
+    # Erlang
+    "erl",
+    "hrl",
+    "escript",
+
+    # Clojure
+    "clj",
+    "cljs",
+    "cljc",
+    "edn",
+
+    # OCaml
+    "ml",
+    "mli",
+    "mly",
+    "mll",
+
+    # Zig
+    "zig"
+
+]
+
+
 def _check_blacklists(file_path, extension_blacklist, contains_blacklist):
     """Helper function to check if file matches any blacklist criteria."""
     extension = Path(file_path).suffix[1:]
@@ -244,6 +381,12 @@ def is_blacklisted_file(file_path):
 
 def is_blacklisted_for_codequality(file_path):
     """Check if file is blacklisted specifically for AI-based reviews."""
+    # First check if the file extension is supported for code quality analysis
+    extension = Path(file_path).suffix[1:]
+    if extension not in EXTENSIONS_SUPPORTED_CODE_QUALITY:
+        return True
+
+    # Then check if it's blacklisted
     return is_blacklisted_file(file_path) or _check_blacklists(
         file_path,
         AI_ADDITIONAL_EXTENSIONS_BLACK_LIST,
