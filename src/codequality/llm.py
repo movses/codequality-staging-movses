@@ -190,9 +190,9 @@ class BedrockLLMClient:
                     ),
                 }
 
-                # Log cache performance for monitoring
                 cache_read = usage["cacheReadInputTokens"]
                 cache_write = usage["cacheWriteInputTokens"]
+
                 if cache_read > 0:
                     print(f"Cache HIT: {cache_read} tokens read from cache")
                 if cache_write > 0:
@@ -217,15 +217,14 @@ class UnifiedLLMClient:
     def _get_model_for_complexity(self, complexity: str) -> str:
         """Get appropriate model based on complexity."""
         complexity = complexity.lower()
-
         if self.use_bedrock:
             return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
         else:
-            return (
-                "claude-3-5-haiku-20241022"
-                if complexity == "simple"
-                else "claude-sonnet-4-20250514"
-            )
+            # Map Bedrock model names to Anthropic API model names
+            if complexity == "simple":
+                return "claude-3-5-haiku-20241022"
+            else:
+                return "claude-sonnet-4-20250514"
 
     def call_llm(
         self,
