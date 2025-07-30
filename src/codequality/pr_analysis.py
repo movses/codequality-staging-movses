@@ -68,19 +68,17 @@ def generate_diff(old_content: str, new_content: str) -> str:
     """Generate unified diff between old and new content."""
     if not old_content and not new_content:
         return ""
-    
+
     old_lines = old_content.splitlines(keepends=True)
     new_lines = new_content.splitlines(keepends=True)
-    
+
     # Generate unified diff
-    diff_lines = list(difflib.unified_diff(
-        old_lines,
-        new_lines,
-        fromfile="old",
-        tofile="new",
-        n=3  # Context lines
-    ))
-    
+    diff_lines = list(
+        difflib.unified_diff(
+            old_lines, new_lines, fromfile="old", tofile="new", n=3  # Context lines
+        )
+    )
+
     return "".join(diff_lines)
 
 
@@ -116,14 +114,20 @@ def analyze_pr(
 
         MAX_FILE_SIZE = 50000
         if len(new_content) > MAX_FILE_SIZE or len(old_content) > MAX_FILE_SIZE:
-            LOG.error(f"File too large: new={len(new_content)}, old={len(old_content)} chars (max={MAX_FILE_SIZE})")
+            LOG.error(
+                f"File too large: new={len(new_content)}, old={len(old_content)} chars (max={MAX_FILE_SIZE})"
+            )
             return []
 
         changed_lines = get_changed_lines(old_content, new_content)
         diff = generate_diff(old_content, new_content)
 
         analysis_results = analyze_file(
-            file_path, new_content, changed_lines=changed_lines, diff=diff, rule_ids=rule_ids
+            file_path,
+            new_content,
+            changed_lines=changed_lines,
+            diff=diff,
+            rule_ids=rule_ids,
         )
         LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
 
@@ -139,9 +143,7 @@ def analyze_pr(
                 if finding.line not in changed_lines and changed_lines:
                     continue
 
-                formatted_finding = format_finding(
-                    finding, result.rule_id, new_content
-                )
+                formatted_finding = format_finding(finding, result.rule_id, new_content)
                 findings.append(
                     {
                         "id": formatted_finding.id,

@@ -32,7 +32,10 @@ def build_system_prompt() -> str:
 
 
 def build_code_prompt(
-    file_path: str, code: str, changed_lines: Optional[set] = None, diff: Optional[str] = None
+    file_path: str,
+    code: str,
+    changed_lines: Optional[set] = None,
+    diff: Optional[str] = None,
 ) -> str:
     """Build the code context prompt (Level 2 cache)."""
     lines = code.split("\n")
@@ -42,7 +45,7 @@ def build_code_prompt(
         changed_lines_str = ", ".join(str(line) for line in sorted(changed_lines))
     else:
         changed_lines_str = "ALL LINES"
-    
+
     diff_str = diff if diff else "No diff available"
 
     return (
