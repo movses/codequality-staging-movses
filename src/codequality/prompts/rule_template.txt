@@ -1,0 +1,6 @@
+Rule in focus: {{rule_id}} - {{rule_title}}
+
+TASK:
+{{rule_task}}
+
+Analyze the code above for violations of rule "{{rule_id}}" in the changed lines only.

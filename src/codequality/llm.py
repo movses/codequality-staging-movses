@@ -120,31 +120,40 @@ class BedrockLLMClient:
         return self._client
 
     def _supports_prompt_caching(self) -> bool:
-        """Check if the current model supports prompt caching."""
+        """Check if the current model supports prompt caching.
+
+        Note: We've optimized caching by putting code in the cacheable part
+        and rules in the dynamic part. This improves efficiency because:
+        - Same code is analyzed by multiple rules (code cached once, reused for each rule)
+        - Cache hit rate is higher since code changes less frequently than rules rotate
+        """
         supported_models = ["claude-3-7-sonnet", "claude-4-0-sonnet"]
         return self.model_key in supported_models
 
     def call_llm(
         self,
-        prompt: str,
+        cacheable_parts: list,
         options: Optional[LLMCallOptions] = None,
-        cacheable_part: Optional[str] = None,
     ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
 
         try:
-            # Build conversation with optional prompt caching
-            if cacheable_part and self._supports_prompt_caching():
-                content = [
-                    {"text": cacheable_part},
-                    {"cachePoint": {"type": "default"}},
-                    {"text": prompt},
-                ]
+            if not cacheable_parts:
+                raise ValueError("cacheable_parts is required and cannot be empty")
+
+            # Build conversation with prompt caching
+            if self._supports_prompt_caching():
+                # Multi-level caching: insert cache points between each part
+                content = []
+                for i, part in enumerate(cacheable_parts):
+                    content.append({"text": part})
+                    # Add cache point after each part except the last
+                    if i < len(cacheable_parts) - 1:
+                        content.append({"cachePoint": {"type": "default"}})
             else:
-                # Fallback: single content block
-                full_prompt = (cacheable_part or "") + prompt
-                content = [{"text": full_prompt}]
+                # Fallback: combine all parts into single content block
+                content = [{"text": "".join(cacheable_parts)}]
 
             conversation = [
                 {
@@ -171,7 +180,21 @@ class BedrockLLMClient:
                 usage = {
                     "inputTokens": response["usage"].get("inputTokens", 0),
                     "outputTokens": response["usage"].get("outputTokens", 0),
+                    "cacheReadInputTokens": response["usage"].get(
+                        "cacheReadInputTokens", 0
+                    ),
+                    "cacheWriteInputTokens": response["usage"].get(
+                        "cacheWriteInputTokens", 0
+                    ),
                 }
+
+                # Log cache performance for monitoring
+                cache_read = usage["cacheReadInputTokens"]
+                cache_write = usage["cacheWriteInputTokens"]
+                if cache_read > 0:
+                    print(f"Cache HIT: {cache_read} tokens read from cache")
+                if cache_write > 0:
+                    print(f"Cache WRITE: {cache_write} tokens written to cache")
 
             return LLMResponse(content=content, usage=usage)
 
@@ -204,19 +227,19 @@ class UnifiedLLMClient:
 
     def call_llm(
         self,
-        prompt: str,
-        options: Optional[LLMCallOptions] = None,
+        cacheable_parts: list,
         complexity: str = "simple",
-        cacheable_part: Optional[str] = None,
+        options: Optional[LLMCallOptions] = None,
     ) -> LLMResponse:
+        if not cacheable_parts:
+            raise ValueError("cacheable_parts is required and cannot be empty")
+
         model_id = self._get_model_for_complexity(complexity)
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
-                return self.bedrock_clients[model_id].call_llm(
-                    prompt, options, cacheable_part
-                )
+                return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
             except Exception as e:
                 if "credentials" in str(e).lower():
                     print(f"Bedrock credentials error, falling back to Anthropic: {e}")
@@ -231,8 +254,8 @@ class UnifiedLLMClient:
 
         if model_id not in self.anthropic_clients:
             self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
-        # Anthropic client doesn't support caching, so combine prompts
-        full_prompt = (cacheable_part or "") + prompt
+        # Anthropic client doesn't support caching, so combine all parts
+        full_prompt = "".join(cacheable_parts)
         return self.anthropic_clients[model_id].call_llm(full_prompt, options)
 
 
