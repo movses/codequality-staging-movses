@@ -10,6 +10,7 @@ import base64
 import zlib
 from subprocess import call
 import codequality
+from concurrent.futures import ThreadPoolExecutor
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -23,6 +24,7 @@ from config import (
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
+    APP_ENV,
 )
 from sarif import (
     enlarge_snippets,
@@ -373,15 +375,18 @@ def run_ai_scanner(args, working_dir, valid_files, rules_str):
 
     LOG.info("Rules: %s", rule_ids)
 
-    # Get AI findings from the service
-    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
+    try:
+        # Get AI findings from the service
+        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
 
-    # Convert to JSON string
-    raw_results = json.dumps(sarif_results)
+        # Convert to JSON string
+        raw_results = json.dumps(sarif_results)
 
-    # Prepare and post results
-    sarif = prepare_results(raw_results, valid_files)
-    post_code_quality_to_core(sarif, "code-quality-ai", args)
+        # Prepare and post results
+        sarif = prepare_results(raw_results, valid_files)
+        post_code_quality_to_core(sarif, "code-quality-ai", args)
+    except Exception as e:
+        LOG.exception("Exception on run_ai_scanner: %s", e)
 
 
 def handler(raw_event_data, context):
@@ -443,6 +448,16 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
+        # ===== PHASE 1: START SCANNERS =====
+        # Start code-quality-ai scanner in parallel if needed
+        code_quality_executor = None
+        code_quality_future = None
+        if "code-quality-ai" in scanners:
+            LOG.info("Starting code-quality-ai scanner in background")
+            code_quality_executor = ThreadPoolExecutor(max_workers=1)
+            code_quality_future = code_quality_executor.submit(run_ai_scanner, event, working_dir, valid_files, event.get("codequality_default_rules"))
+
+        # Execute synchronous scanners
         if "default" in scanners:
             # first, collect some data about repo
             fetch_aikido_data(event, working_dir)
@@ -465,8 +480,18 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
-        if "code-quality-ai" in scanners:
-            run_ai_scanner(event, working_dir, valid_files, event.get("codequality_default_rules"))
+        # ===== PHASE 2: WAIT FOR ASYNC SCANNERS =====
+        # Wait for code-quality-ai scanner to complete
+        if code_quality_future:
+            LOG.info("Waiting for code-quality-ai scanner to complete")
+            try:
+                code_quality_future.result()  # This will raise exception if scanner failed
+                LOG.info("Scanner 'code-quality-ai' completed successfully")
+            except Exception as exc:
+                LOG.exception("Scanner 'code-quality-ai' failed: %s", exc)
+                # Continue with other results - don't re-raise
+            finally:
+                code_quality_executor.shutdown(wait=True)
 
 
 def clear_tmp_folder():
@@ -498,8 +523,10 @@ if SENTRY_DSN:
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[AwsLambdaIntegration()],
-        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
-    )
+    # we load sentry only in production
+    if APP_ENV == "production":
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[AwsLambdaIntegration()],
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+        )

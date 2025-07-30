@@ -1,0 +1,21 @@
+name: deep_indentation_python_pos2
+description: Nested loops to depth 5
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  def ok():
+      do_something()
+new_code: |
+  def not_ok():
+      for a in A:
+          for b in B:
+              for c in C:
+                  for d in D:
+                      execute(d)
+language: python
+notes: Nested loops to depth 5

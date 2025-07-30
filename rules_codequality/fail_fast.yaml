@@ -1,7 +1,7 @@
 rules:
   - id: AIK_AI_fail_fast
-    pattern: Place guard clauses at function start
-    message: Within each function, check parameter null/undefined/assert statements. If first such guard appears after the first 10 lines, emit finding at that guard line. Message "Fail‑fast guard should be at top".
+    title: Place guard clauses at function start
+    prompt: Within each function, look for parameter validation/guard clauses (null checks, undefined checks, assertions). ONLY flag if guard clauses appear after significant business logic (after line 5 of actual code, excluding comments/whitespace). DO NOT flag guards that are already at the function start. Focus on cases where validation should be moved earlier.
     languages: [generic]
     severity: ERROR
     complexity: advanced 

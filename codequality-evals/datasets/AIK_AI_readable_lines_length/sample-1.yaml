@@ -1,0 +1,15 @@
+name: long_line_csharp_pos1
+description: Introduces >120 char line
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  Console.WriteLine("short line");
+new_code: |
+  Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); // overly long
+language: csharp
+notes: Introduces >120 char line

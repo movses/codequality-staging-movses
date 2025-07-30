@@ -26,22 +26,28 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         rule_data = yaml_data.get("rules", [{}])[0]
 
         rule_id = rule_data.get("id", "")
-        pattern = rule_data.get("pattern", "")
-        message = rule_data.get("message", "")
+        title = rule_data.get(
+            "title", rule_data.get("pattern", "")
+        )  # Support both old and new format
+        prompt = rule_data.get(
+            "prompt", rule_data.get("message", "")
+        )  # Support both old and new format
 
         if not rule_id:
             raise ValueError(f"Rule ID is required in {file_path}")
 
-        if not pattern:
-            raise ValueError(f"Pattern is required in {file_path}")
+        if not title:
+            raise ValueError(f"Title is required in {file_path}")
 
-        if not message:
-            raise ValueError(f"Message is required in {file_path}")
+        if not prompt:
+            raise ValueError(f"Prompt is required in {file_path}")
 
         complexity = rule_data.get("complexity", "simple")
+        if complexity not in ["simple", "advanced"]:
+            complexity = "simple"
 
         return Rule(
-            id=rule_id, title=pattern, task=message, enabled=True, complexity=complexity
+            id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity
         )
 
     except (KeyError, IndexError, TypeError) as e:

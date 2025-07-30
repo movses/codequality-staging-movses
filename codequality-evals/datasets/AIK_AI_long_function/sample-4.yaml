@@ -1,0 +1,19 @@
+name: long_function_java_neg4
+description: Short function unchanged
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  public void small(){
+      step();
+  }
+new_code: |
+  public void small(){
+      step();
+  }
+language: java
+notes: Short function unchanged

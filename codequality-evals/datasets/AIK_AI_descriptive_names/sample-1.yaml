@@ -1,0 +1,25 @@
+name: descriptive_names_javascript_pos1
+description: Introduces multiple short variables
+should_trigger: true
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  function calculatePrice(basePrice, discountRate, taxRate) {
+      const discountAmount = basePrice * discountRate;
+      const priceAfterDiscount = basePrice - discountAmount;
+      const taxAmount = priceAfterDiscount * taxRate;
+      return priceAfterDiscount + taxAmount;
+  }
+new_code: |
+  function calculatePrice(basePrice, discountRate, taxRate) {
+      const da = basePrice * discountRate;
+      const pd = basePrice - da;
+      const ta = pd * taxRate;
+      return pd + ta;
+  }
+language: javascript
+notes: Introduces multiple short variables (da, pd, ta)
