@@ -217,7 +217,7 @@ class UnifiedLLMClient:
     def _get_model_for_complexity(self, complexity: str) -> str:
         """Get appropriate model based on complexity."""
         complexity = complexity.lower()
-
+        print(f"is using bedrock: {self.use_bedrock}")
         if self.use_bedrock:
             return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
         else:
