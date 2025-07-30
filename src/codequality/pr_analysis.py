@@ -6,7 +6,6 @@ from .analyzer import analyze_file
 from .code_types import CodequalityFinding, Finding
 from logger import logger as LOG
 from fileBlacklists import is_blacklisted_for_codequality
-from fileWhitelists import is_whitelisted_for_codequality
 
 
 def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
