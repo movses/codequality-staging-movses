@@ -143,11 +143,7 @@ def analyze_pr(
                 continue
 
             for finding in result.findings:
-                # Include findings if they're on changed lines
-                # With diff context, the LLM handles declaration-level rules intelligently
-                if finding.line not in changed_lines and changed_lines:
-                    continue
-
+                # No filtering - let the LLM decide what's relevant based on diff context
                 formatted_finding = format_finding(finding, result.rule_id, new_content)
                 findings.append(
                     {
