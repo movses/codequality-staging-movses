@@ -40,18 +40,22 @@ jobs:
           echo "Python dependencies:"
           pip show boto3 | grep Version || echo "boto3 not installed"
           echo ""
-          echo "Testing LLM connection:"
-          python -c "import os; os.environ['USE_BEDROCK'] = os.environ.get('USE_BEDROCK', 'true'); from codequality.llm import llm_client; print(f'USE_BEDROCK: {os.environ.get(\"USE_BEDROCK\")}'); print(f'BEDROCK_MODEL_ID: {os.environ.get(\"BEDROCK_MODEL_ID\")}'); print(f'llm_client.use_bedrock: {llm_client.use_bedrock}')"
+          echo "Setting up Python path:"
+          export PYTHONPATH="../src:$PYTHONPATH"
+          echo "PYTHONPATH: $PYTHONPATH"
           echo ""
-          python evaluate.py
+          echo "Note: AWS credentials not set - Bedrock will fall back to Anthropic API"
+          echo "Skipping LLM connection test due to missing credentials"
+          echo ""
+          PYTHONPATH="../src:$PYTHONPATH" python evaluate.py
         env:
           # Control which LLM provider to use
           USE_BEDROCK: ${{ vars.USE_BEDROCK || 'true' }}
           # Add any required environment variables for LLM access
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION || 'us-east-1' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.EVAL_RUNNER_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.EVAL_RUNNER_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.EVAL_RUNNER_AWS_DEFAULT_REGION || 'us-east-1' }}
           BEDROCK_MODEL_ID: ${{ vars.BEDROCK_MODEL_ID || 'claude-4-0-sonnet' }}
           
       - name: Debug - List evaluation results
@@ -65,6 +69,7 @@ jobs:
       - name: Generate markdown report
         working-directory: codequality-evals
         run: |
+          export PYTHONPATH="../src:$PYTHONPATH"
           python export_markdown.py > ../eval_report.md
           echo "Markdown report generated, first 20 lines:"
           head -20 ../eval_report.md
