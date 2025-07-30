@@ -30,23 +30,8 @@ jobs:
       - name: Run code quality evaluations
         working-directory: codequality-evals
         run: |
-          echo "LLM Configuration:"
-          echo "USE_BEDROCK: ${USE_BEDROCK:-not set}"
-          echo "BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-not set}"
-          echo "AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-not set}"
-          echo "ANTHROPIC_API_KEY is set: $([[ -n "$ANTHROPIC_API_KEY" ]] && echo 'yes' || echo 'no')"
-          echo "AWS credentials set: $([[ -n "$AWS_ACCESS_KEY_ID" ]] && echo 'yes' || echo 'no')"
-          echo ""
-          echo "Python dependencies:"
-          pip show boto3 | grep Version || echo "boto3 not installed"
-          echo ""
-          echo "Setting up Python path:"
           export PYTHONPATH="../src:$PYTHONPATH"
-          echo "PYTHONPATH: $PYTHONPATH"
-          echo ""
-          echo "Starting evaluation with Bedrock (AWS credentials available)"
-          echo ""
-          PYTHONPATH="../src:$PYTHONPATH" python evaluate.py
+          python evaluate.py
         env:
           # Control which LLM provider to use
           USE_BEDROCK: ${{ vars.USE_BEDROCK || 'true' }}
@@ -57,21 +42,11 @@ jobs:
           AWS_DEFAULT_REGION: ${{ secrets.EVAL_RUNNER_AWS_DEFAULT_REGION || 'us-east-1' }}
           BEDROCK_MODEL_ID: ${{ vars.BEDROCK_MODEL_ID || 'claude-4-0-sonnet' }}
           
-      - name: Debug - List evaluation results
-        working-directory: codequality-evals
-        run: |
-          echo "Contents of eval_results directory:"
-          ls -la eval_results/
-          echo "Latest evaluation file:"
-          ls -t eval_results/evaluation_*.json | head -1
-          
       - name: Generate markdown report
         working-directory: codequality-evals
         run: |
           export PYTHONPATH="../src:$PYTHONPATH"
           python export_markdown.py > ../eval_report.md
-          echo "Markdown report generated, first 20 lines:"
-          head -20 ../eval_report.md
           
       - name: Post results as PR comment
         uses: actions/github-script@v7
@@ -102,7 +77,6 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
               });
-              console.log(`Deleted existing comment ${comment.id}`);
             }
             
             // Create new comment
@@ -112,4 +86,3 @@ jobs:
               repo: context.repo.repo,
               body: markdown
             });
-            console.log('Created new evaluation comment');

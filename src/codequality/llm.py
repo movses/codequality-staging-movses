@@ -190,13 +190,6 @@ class BedrockLLMClient:
                     ),
                 }
 
-                # Log cache performance for monitoring
-                cache_read = usage["cacheReadInputTokens"]
-                cache_write = usage["cacheWriteInputTokens"]
-                if cache_read > 0:
-                    print(f"Cache HIT: {cache_read} tokens read from cache")
-                if cache_write > 0:
-                    print(f"Cache WRITE: {cache_write} tokens written to cache")
 
             return LLMResponse(content=content, usage=usage)
 
@@ -217,20 +210,15 @@ class UnifiedLLMClient:
     def _get_model_for_complexity(self, complexity: str) -> str:
         """Get appropriate model based on complexity."""
         complexity = complexity.lower()
-        print(f"is using bedrock: {self.use_bedrock}")
         if self.use_bedrock:
-            model = "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
-            print(f"Bedrock model for {complexity}: {model}")
-            return model
+            return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
         else:
             # Map Bedrock model names to Anthropic API model names
             if complexity == "simple":
-                model = "claude-3-5-haiku-20241022"
+                return "claude-3-5-haiku-20241022"
             else:
                 # claude-4-0-sonnet doesn't exist in Anthropic API, use Claude 3.5 Sonnet
-                model = "claude-3-5-sonnet-20241022"
-            print(f"Anthropic model for {complexity}: {model}")
-            return model
+                return "claude-3-5-sonnet-20241022"
 
     def call_llm(
         self,
@@ -245,9 +233,7 @@ class UnifiedLLMClient:
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
-                    bedrock_client = BedrockLLMClient(model_id=model_id)
-                    print(f"Bedrock config: region={bedrock_client.region}, modelId={bedrock_client.bedrock_config['modelId']}")
-                    self.bedrock_clients[model_id] = bedrock_client
+                    self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
                 return self.bedrock_clients[model_id].call_llm(
                     cacheable_parts, options
                 )
