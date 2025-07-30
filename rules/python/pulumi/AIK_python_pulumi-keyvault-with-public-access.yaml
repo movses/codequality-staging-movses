@@ -1,0 +1,22 @@
+rules:
+  - id: AIK_python_pulumi-keyvault-with-public-access
+    message: Ensure security by disabling public network access to Azure KeyVault
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - pattern-either:
+        - pattern-inside: |
+              import pulumi
+              ...
+        - pattern-inside: |
+              from $PULUMI import keyvault
+              ...
+      - patterns:
+          - pattern-either:
+            - pattern-inside:  |
+                $AZURE.keyvault.$VAULT("$NAME", ..., properties={..., "public_network_access": "Enabled", ...}, ...)
+            - pattern-inside:  |
+                keyvault.$VAULT("$NAME", ..., properties={..., "public_network_access": "Enabled", ...}, ...)
+          - pattern: |
+                "public_network_access"
