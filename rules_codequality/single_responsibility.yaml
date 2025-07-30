@@ -1,7 +1,7 @@
 rules:
   - id: AIK_AI_single_responsibility
-    pattern: Classes should have single responsibility
-    message: Flag classes containing methods that touch ≥3 concern areas - DB (save/find/query), HTTP (get/post/handle), UI/logging/email. Heuristic - look for method names from ≥3 distinct keyword groups. Emit one finding at class declaration line. Message "Class violates single responsibility".
+    title: Classes should have single responsibility
+    prompt: Flag classes containing methods that touch ≥3 concern areas - DB (save/find/query), HTTP (get/post/handle), UI/logging/email. Heuristic - look for method names from ≥3 distinct keyword groups. Emit one finding at class declaration line.
     languages: [generic]
     severity: ERROR
     complexity: advanced 

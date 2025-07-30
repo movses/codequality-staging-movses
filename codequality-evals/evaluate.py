@@ -24,13 +24,12 @@ from codequality.code_types import LLMCallOptions
 ALL_RULE_IDS = [
     "AIK_AI_no_assignments_in_conditionals",
     "AIK_AI_empty_catch", 
-    "AIK_AI_ultra_short_var",
+    "AIK_AI_descriptive_names",  # Merged from ultra_short_var + intentful_names
     "AIK_AI_deep_indentation",
     "AIK_AI_long_function",
     "AIK_AI_single_responsibility", 
     "AIK_AI_readable_lines_length",
     "AIK_AI_no_comments",
-    "AIK_AI_intentful_names",
     "AIK_AI_fail_fast",
     "AIK_AI_overlapping_index",
     "AIK_AI_giant_file"
@@ -44,13 +43,12 @@ def judge_with_llm(test_case, findings, expected_rule):
     rule_file_mapping = {
         "AIK_AI_no_assignments_in_conditionals": "assign_in_condition",
         "AIK_AI_empty_catch": "empty_catch",
-        "AIK_AI_ultra_short_var": "ultra_short_var", 
+        "AIK_AI_descriptive_names": "descriptive_names",  # Merged rule
         "AIK_AI_deep_indentation": "deep_indentation",
         "AIK_AI_long_function": "long_function",
         "AIK_AI_single_responsibility": "single_responsibility",
         "AIK_AI_readable_lines_length": "long_line",
         "AIK_AI_no_comments": "no_comments",
-        "AIK_AI_intentful_names": "intentful_names",
         "AIK_AI_fail_fast": "fail_fast",
         "AIK_AI_overlapping_index": "overlapping_index",
         "AIK_AI_giant_file": "giant_file"

@@ -1,6 +1,6 @@
-name: ultra_short_var_javascript_pos1
+name: descriptive_names_javascript_pos1
 description: Introduces multiple short variables
-should_trigger: True
+should_trigger: true
 supported_languages:
 - javascript
 - python
@@ -22,4 +22,4 @@ new_code: |
       return pd + ta;
   }
 language: javascript
-notes: Introduces multiple short variables
+notes: Introduces multiple short variables (da, pd, ta)

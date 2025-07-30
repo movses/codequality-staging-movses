@@ -1,0 +1,7 @@
+rules:
+  - id: AIK_AI_descriptive_names
+    title: Use descriptive variable and function names
+    prompt: Flag variables/functions/classes with poor names. IGNORE and DO NOT FLAG these acceptable cases - single letters in loops (i,j,k), math variables (x,y,z), SQL table aliases (any single letter after table name like 'u' in 'FROM users u'), common abbreviations (id,url,api,db,ctx,req,res,app,env,err,msg,btn,div,nav,sql,css,dom,pdf,xml,jwt,cdn,sms,gps,cpu,gpu,ram,usb,ftp,ssh,tcp,udp,ip,os,ui,pk,fk,dt,ts,qty,amt,seq,num,idx,key,val,ref,src,dst,min,max,avg,sum,cnt,hr,pr,qa,dev,ops,sec). ONLY flag truly cryptic names like 'a1', 'tmp2', 'x3', single letters in non-loop contexts.
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced
