@@ -1,0 +1,88 @@
+"""Utility functions for code quality analysis optimization."""
+
+from typing import List, Dict, Any
+
+from .code_types import Rule, LLMResponse
+
+
+def estimate_tokens(text: str) -> int:
+    """Estimate Claude tokens using 4:1 character ratio."""
+    return max(1, len(text) // 4) if text else 0
+
+
+def should_batch_rules(rules: List[Rule]) -> bool:
+    """Batch if 3+ simple rules."""
+    return len(rules) >= 3 and all(r.complexity == "simple" for r in rules)
+
+
+def create_optimal_batches(rules: List[Rule]) -> List[List[Rule]]:
+    """Split rules into batches of ~5 rules each."""
+    if not should_batch_rules(rules):
+        return [[rule] for rule in rules]
+
+    # Simple batching: group by 5s
+    batches = []
+    for i in range(0, len(rules), 5):
+        batches.append(rules[i : i + 5])
+
+    return batches
+
+
+def parse_llm_response(content: str) -> List[Dict[str, Any]]:
+    """Extract JSON findings from LLM response."""
+    if not content:
+        return []
+
+    content = content.strip()
+
+    # Find JSON array bounds
+    if content.startswith("[") and "]" in content:
+        bracket_count = 0
+        for i, char in enumerate(content):
+            if char == "[":
+                bracket_count += 1
+            elif char == "]":
+                bracket_count -= 1
+                if bracket_count == 0:
+                    content = content[: i + 1]
+                    break
+
+    try:
+        import json
+
+        findings_data = json.loads(content)
+        if not isinstance(findings_data, list):
+            return []
+
+        # Validate findings structure
+        valid_findings = []
+        for f in findings_data:
+            if (
+                isinstance(f, dict)
+                and isinstance(f.get("line"), int)
+                and isinstance(f.get("rule"), str)
+                and isinstance(f.get("msg"), str)
+            ):
+                valid_findings.append(f)
+
+        return valid_findings
+    except (json.JSONDecodeError, ValueError):
+        return []
+
+
+def analyze_cache_performance(response: LLMResponse) -> Dict[str, Any]:
+    """Analyze cache performance from LLM response."""
+    if not response.usage:
+        return {"cache_hit": False, "cache_efficiency": 0.0}
+
+    cache_read = response.usage.get("cacheReadInputTokens", 0)
+    cache_write = response.usage.get("cacheWriteInputTokens", 0)
+    total_input = response.usage.get("inputTokens", 0)
+
+    return {
+        "cache_hit": cache_read > 0,
+        "cache_read_tokens": cache_read,
+        "cache_write_tokens": cache_write,
+        "total_input_tokens": total_input,
+        "cache_efficiency": cache_read / total_input if total_input > 0 else 0.0,
+    }

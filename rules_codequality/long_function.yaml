@@ -3,4 +3,5 @@ rules:
     pattern: Keep functions concise
     message: For each function/method - if body lines > 60 **or** number of unique local variables > 10, emit finding at declaration line. Message "Function too long/complex – extract helpers".
     languages: [generic]
-    severity: ERROR 
+    severity: ERROR
+    complexity: advanced 
