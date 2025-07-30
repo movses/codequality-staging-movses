@@ -218,7 +218,7 @@ class UnifiedLLMClient:
                 return "claude-3-5-haiku-20241022"
             else:
                 # claude-4-0-sonnet doesn't exist in Anthropic API, use Claude 3.5 Sonnet
-                return "claude-3-5-sonnet-20241022"
+                return "claude-sonnet-4-20250514"
 
     def call_llm(
         self,
@@ -234,9 +234,7 @@ class UnifiedLLMClient:
             try:
                 if model_id not in self.bedrock_clients:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
-                return self.bedrock_clients[model_id].call_llm(
-                    cacheable_parts, options
-                )
+                return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
             except Exception as e:
                 LOG.error(f"Bedrock call failed, falling back to Anthropic: {e}")
                 self.use_bedrock = False
