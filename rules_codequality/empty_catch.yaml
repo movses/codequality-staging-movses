@@ -1,6 +1,6 @@
 rules:
   - id: AIK_AI_empty_catch
-    pattern: Handle errors in catch blocks
-    message: Identify `catch` blocks whose body is empty or only comments. Emit finding at the line containing the `catch` keyword. Message "Empty catch block – silently swallowing errors".
+    title: Handle errors in catch blocks
+    prompt: Identify `catch` blocks whose body is empty or only comments. Emit finding at the line containing the `catch` keyword.
     languages: [generic]
     severity: ERROR 

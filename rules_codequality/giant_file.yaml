@@ -1,6 +1,6 @@
 rules:
   - id: AIK_AI_giant_file
-    pattern: Avoid overly large files
-    message: If total lines > 800 **and** file defines > 5 functions/methods, emit finding at line 1. Skip if ≥95 % lines are constants/JSON‑like literals. Message "Giant multi‑logic file - split recommended".
+    title: Avoid overly large files
+    prompt: If total lines > 800 **and** file defines > 5 functions/methods, emit finding at line 1. Skip if ≥95 % lines are constants/JSON‑like literals.
     languages: [generic]
     severity: ERROR 

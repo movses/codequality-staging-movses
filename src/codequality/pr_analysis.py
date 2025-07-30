@@ -64,6 +64,24 @@ def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
     return changed_lines
 
 
+def generate_diff(old_content: str, new_content: str) -> str:
+    """Generate unified diff between old and new content."""
+    if not old_content and not new_content:
+        return ""
+
+    old_lines = old_content.splitlines(keepends=True)
+    new_lines = new_content.splitlines(keepends=True)
+
+    # Generate unified diff
+    diff_lines = list(
+        difflib.unified_diff(
+            old_lines, new_lines, fromfile="old", tofile="new", n=3  # Context lines
+        )
+    )
+
+    return "".join(diff_lines)
+
+
 def format_finding(
     finding: Finding, rule_id: str, file_content: str
 ) -> CodequalityFinding:
@@ -95,18 +113,21 @@ def analyze_pr(
         )
 
         MAX_FILE_SIZE = 50000
-        if len(new_content) > MAX_FILE_SIZE:
-            LOG.error(f"File too large: {len(new_content)} chars > {MAX_FILE_SIZE}")
-            return []
-
-        if len(old_content) > MAX_FILE_SIZE:
-            LOG.error(f"Old file too large: {len(old_content)} chars > {MAX_FILE_SIZE}")
+        if len(new_content) > MAX_FILE_SIZE or len(old_content) > MAX_FILE_SIZE:
+            LOG.error(
+                f"File too large: new={len(new_content)}, old={len(old_content)} chars (max={MAX_FILE_SIZE})"
+            )
             return []
 
         changed_lines = get_changed_lines(old_content, new_content)
+        diff = generate_diff(old_content, new_content)
 
         analysis_results = analyze_file(
-            file_path, new_content, changed_lines=changed_lines, rule_ids=rule_ids
+            file_path,
+            new_content,
+            changed_lines=changed_lines,
+            diff=diff,
+            rule_ids=rule_ids,
         )
         LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
 
@@ -117,20 +138,22 @@ def analyze_pr(
                 continue
 
             for finding in result.findings:
-                if finding.line in changed_lines:
-                    formatted_finding = format_finding(
-                        finding, result.rule_id, new_content
-                    )
-                    findings.append(
-                        {
-                            "id": formatted_finding.id,
-                            "reason": formatted_finding.reason,
-                            "startLine": formatted_finding.startLine,
-                            "startColumn": formatted_finding.startColumn,
-                            "endColumn": formatted_finding.endColumn,
-                            "snippet": formatted_finding.snippet,
-                        }
-                    )
+                # Include findings if they're on changed lines
+                # With diff context, the LLM handles declaration-level rules intelligently
+                if finding.line not in changed_lines and changed_lines:
+                    continue
+
+                formatted_finding = format_finding(finding, result.rule_id, new_content)
+                findings.append(
+                    {
+                        "id": formatted_finding.id,
+                        "reason": formatted_finding.reason,
+                        "startLine": formatted_finding.startLine,
+                        "startColumn": formatted_finding.startColumn,
+                        "endColumn": formatted_finding.endColumn,
+                        "snippet": formatted_finding.snippet,
+                    }
+                )
 
         LOG.info(f"Returning {len(findings)} findings")
 

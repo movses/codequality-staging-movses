@@ -1,6 +1,6 @@
 rules:
   - id: AIK_AI_readable_lines_length
-    pattern: Keep lines under 120 characters
-    message: For each line whose length > 120 Unicode codepoints, emit a finding on that line. Message "Line >120 chars – wrap or split".
+    title: Keep lines under 120 characters
+    prompt: For each line whose length > 120 Unicode codepoints, emit a finding on that line.
     languages: [generic]
     severity: ERROR 

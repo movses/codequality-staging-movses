@@ -1,0 +1,23 @@
+name: descriptive_names_java_pos3
+description: Introduces cryptic variable names
+should_trigger: true
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  public void updateUser(String userName, String email) {
+      user.setName(userName);
+      user.setEmail(email);
+  }
+new_code: |
+  public void updateUser(String un, String e) {
+      user.setName(un);
+      user.setEmail(e);
+      String tmp = e.toLowerCase();
+      int n = tmp.length();
+  }
+language: java
+notes: Multiple short/cryptic names - un, e, tmp, n
