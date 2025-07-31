@@ -2,7 +2,10 @@ rules:
   - id: AIK_AI_giant_file
     title: Avoid overly large files
     prompt: | 
-      If total lines are bigger than 800 lines, emit finding at line 1. 
+      1. Count the total lines in the file
+      2. Check: Is line_count > 800?
+      3. If YES (line_count > 800), emit finding at line 1
+      4. If NO (line_count ≤ 800), do not emit any finding
       Skip if ≥95 % lines are constants/JSON‑like literals. If the functions/methods are exposing the constants ignore it.
       If the file is a configuration file, skip if ≥95 % lines are constants/JSON‑like literals.
     languages: [generic]

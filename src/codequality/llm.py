@@ -216,15 +216,11 @@ class UnifiedLLMClient:
 
     def _get_model_for_complexity(self, complexity: str) -> str:
         """Get appropriate model based on complexity."""
-        complexity = complexity.lower()
+        # Force Sonnet-4 for all calls - no more Haiku
         if self.use_bedrock:
-            return "claude-3-5-haiku" if complexity == "simple" else "claude-4-0-sonnet"
+            return "claude-4-0-sonnet"
         else:
-            # Map Bedrock model names to Anthropic API model names
-            if complexity == "simple":
-                return "claude-3-5-haiku-20241022"
-            else:
-                return "claude-sonnet-4-20250514"
+            return "claude-sonnet-4-20250514"
 
     def call_llm(
         self,
@@ -236,6 +232,7 @@ class UnifiedLLMClient:
             raise ValueError("cacheable_parts is required and cannot be empty")
 
         model_id = self._get_model_for_complexity(complexity)
+
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:

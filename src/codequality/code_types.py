@@ -53,6 +53,7 @@ class AnalysisResult:
     findings: List[Finding]
     rule_id: str
     error: Optional[str] = None
+    llm_detected_violation: Optional[bool] = None  # Raw violation field from LLM
 
 
 @dataclass
