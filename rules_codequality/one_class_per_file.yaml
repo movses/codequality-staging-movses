@@ -1,0 +1,8 @@
+rules:
+  - id: AIK_AI_one_class_per_file
+    title: One class per file
+    prompt: |
+      If a file defines more than one top-level `class` (excluding local or inner classes), emit a
+      finding at the second class definition.
+    languages: [generic]
+    severity: ERROR

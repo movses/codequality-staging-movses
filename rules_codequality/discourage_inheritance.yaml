@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_AI_discourage_inheritance
+    title: Favor composition over inheritance
+    prompt: |
+      Flag any inheritance declaration (`extends`, `:`, `inherits`, etc.) unless the base class is
+      on an allow-list (`React.Component`, `django.db.models.Model`, `unittest.TestCase`) *or* the
+      subclass adds no new instance state—that is, it declares no new fields and its constructor
+      only calls `super`. Mixins/traits are allowed only if they introduce no new instance
+      variables.
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced

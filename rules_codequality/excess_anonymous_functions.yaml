@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_AI_excess_anonymous_functions
+    title: Don’t overuse undocumented anonymous functions
+    prompt: |
+      Flag any anonymous or lambda function whose body spans more than 3 logical lines and that is
+      declared without an adjacent explanatory comment or descriptive variable name. Ignore
+      anonymous functions passed directly to well-known HOFs such as map, filter, or reduce.
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced
