@@ -48,21 +48,34 @@ def build_code_prompt(
 
     diff_str = diff if diff else "No diff available"
 
-    return (
-        CODE_TEMPLATE.replace("{{file_path}}", file_path)
-        .replace("{{code_with_lines}}", code_with_lines)
-        .replace("{{changed_lines}}", changed_lines_str)
-        .replace("{{diff}}", diff_str)
-    )
+    # Use a dictionary for cleaner substitution
+    replacements = {
+        "{{file_path}}": file_path,
+        "{{code_with_lines}}": code_with_lines,
+        "{{changed_lines}}": changed_lines_str,
+        "{{diff}}": diff_str,
+    }
+
+    result = CODE_TEMPLATE
+    for placeholder, value in replacements.items():
+        result = result.replace(placeholder, value)
+
+    return result
 
 
 def build_rule_prompt(rule: Rule) -> str:
     """Build the rule instructions prompt (Level 3 cache)."""
-    return (
-        RULE_TEMPLATE.replace("{{rule_id}}", rule.id)
-        .replace("{{rule_title}}", rule.title)
-        .replace("{{rule_task}}", rule.task)
-    )
+    replacements = {
+        "{{rule_id}}": rule.id,
+        "{{rule_title}}": rule.title,
+        "{{rule_task}}": rule.task,
+    }
+
+    result = RULE_TEMPLATE
+    for placeholder, value in replacements.items():
+        result = result.replace(placeholder, value)
+
+    return result
 
 
 def build_batch_rule_prompt(rules: List[Rule]) -> str:
@@ -72,7 +85,16 @@ def build_batch_rule_prompt(rules: List[Rule]) -> str:
         rule_descriptions.append(f"- {rule.id}: {rule.title}\n  Task: {rule.task}")
 
     rule_list = "\n\n".join(rule_descriptions)
-    return BATCH_RULE_TEMPLATE.replace("{{rule_list}}", rule_list)
+
+    replacements = {
+        "{{rule_list}}": rule_list,
+    }
+
+    result = BATCH_RULE_TEMPLATE
+    for placeholder, value in replacements.items():
+        result = result.replace(placeholder, value)
+
+    return result
 
 
 def build_cache_parts(
