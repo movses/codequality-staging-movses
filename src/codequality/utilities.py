@@ -1,8 +1,18 @@
 """Utility functions for code quality analysis optimization."""
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, TypedDict, Optional
 
 from .code_types import Rule, LLMResponse
+
+
+class LLMFinding(TypedDict):
+    """Structure of a finding returned by the LLM."""
+
+    line: int
+    rule: str
+    msg: str
+    violation: bool
+    reasoning: Optional[str]
 
 
 def estimate_tokens(text: str) -> int:
@@ -28,7 +38,7 @@ def create_optimal_batches(rules: List[Rule]) -> List[List[Rule]]:
     return batches
 
 
-def parse_llm_response(content: str) -> List[Dict[str, Any]]:
+def parse_llm_response(content: str) -> List[LLMFinding]:
     """Extract JSON findings from LLM response."""
     if not content:
         return []

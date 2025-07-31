@@ -55,12 +55,12 @@ class LLMClient:
 
             return LLMResponse(content=content, usage=usage)
 
-        except anthropic.APIError as error:
-            LOG.error(f"Anthropic API call failed: {error}")
-            raise Exception(f"Anthropic API call failed: {error}")
-        except Exception as error:
-            LOG.error(f"LLM call failed: {error}")
-            raise Exception(f"LLM call failed: {error}")
+        except anthropic.APIError:
+            # Let the exception bubble up naturally for Sentry
+            raise
+        except Exception:
+            # Let the exception bubble up naturally for Sentry
+            raise
 
 
 class BedrockLLMClient:
@@ -98,12 +98,6 @@ class BedrockLLMClient:
             return {
                 "awsRegion": "us-east-1",
                 "modelId": "us.anthropic.claude-sonnet-4-20250514-v1:0",
-                "anthropicVersion": "bedrock-2023-05-31",
-            }
-        elif model_key == "claude-3-5-haiku":
-            return {
-                "awsRegion": "us-east-1",
-                "modelId": "us.anthropic.claude-3-5-haiku-20241022-v1:0",
                 "anthropicVersion": "bedrock-2023-05-31",
             }
         else:
@@ -200,12 +194,12 @@ class BedrockLLMClient:
 
             return LLMResponse(content=content, usage=usage)
 
-        except ClientError as error:
-            LOG.error(f"Bedrock API call failed: {error}")
-            raise Exception(f"Bedrock API call failed: {error}")
-        except Exception as error:
-            LOG.error(f"LLM call failed: {error}")
-            raise Exception(f"LLM call failed: {error}")
+        except ClientError:
+            # Let the exception bubble up naturally for Sentry
+            raise
+        except Exception:
+            # Let the exception bubble up naturally for Sentry
+            raise
 
 
 class UnifiedLLMClient:
@@ -214,9 +208,8 @@ class UnifiedLLMClient:
         self.anthropic_clients = {}  # Cache clients by model
         self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
 
-    def _get_model_for_complexity(self, complexity: str) -> str:
-        """Get appropriate model based on complexity."""
-        # Force Sonnet-4 for all calls - no more Haiku
+    def _get_model(self) -> str:
+        """Get the model to use for all LLM calls."""
         if self.use_bedrock:
             return "claude-4-0-sonnet"
         else:
@@ -225,13 +218,12 @@ class UnifiedLLMClient:
     def call_llm(
         self,
         cacheable_parts: list,
-        complexity: str = "simple",
         options: Optional[LLMCallOptions] = None,
     ) -> LLMResponse:
         if not cacheable_parts:
             raise ValueError("cacheable_parts is required and cannot be empty")
 
-        model_id = self._get_model_for_complexity(complexity)
+        model_id = self._get_model()
 
         if self.use_bedrock:
             try:
@@ -239,22 +231,23 @@ class UnifiedLLMClient:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
                 return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
             except Exception as e:
-                LOG.error(f"Bedrock call failed, falling back to Anthropic: {e}")
+                # Log for debugging but continue with fallback
+                LOG.warning(f"Bedrock call failed, falling back to Anthropic: {e}")
                 self.use_bedrock = False
                 # Continue to fallback
 
         # Fallback to Anthropic
         if not ANTHROPIC_API_KEY:
-            LOG.error("No LLM provider available: ANTHROPIC_API_KEY not set")
-            return LLMResponse(content="")
+            # This is a configuration error - let it fail properly
+            raise ValueError("No LLM provider available: ANTHROPIC_API_KEY not set")
         try:
             if model_id not in self.anthropic_clients:
                 self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
             full_prompt = "".join(cacheable_parts)
             return self.anthropic_clients[model_id].call_llm(full_prompt, options)
-        except Exception as e:
-            LOG.error(f"Anthropic call failed: {e}")
-            return LLMResponse(content="")
+        except Exception:
+            # Let the exception bubble up naturally for Sentry
+            raise
 
 
 llm_client = UnifiedLLMClient()
