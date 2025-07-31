@@ -7,6 +7,21 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
+def get_all_rule_ids_from_datasets(datasets_dir='datasets'):
+    """Discover all rule IDs from the datasets directory."""
+    rule_ids = []
+    datasets_path = Path(datasets_dir)
+    
+    if not datasets_path.exists():
+        return []
+    
+    # Iterate through each rule directory
+    for rule_dir in datasets_path.iterdir():
+        if rule_dir.is_dir() and rule_dir.name.startswith('AIK_AI_'):
+            rule_ids.append(rule_dir.name)
+    
+    return sorted(rule_ids)
+
 def find_latest_result():
     """Find the most recent evaluation result file."""
     results_dir = Path('eval_results')
@@ -120,11 +135,30 @@ def print_rule_breakdown(data):
             passed = rule_accuracy[rule_id]['passed']
             rule_accuracy[rule_id]['accuracy'] = passed / total if total > 0 else 0
     
+    # Get all available rules from datasets directory
+    dataset_path = data.get('metadata', {}).get('dataset_directory', 'datasets')
+    all_available_rules = get_all_rule_ids_from_datasets(dataset_path)
+    
+    # Add missing rules with zero tests
+    for rule_id in all_available_rules:
+        if rule_id not in rule_accuracy:
+            rule_accuracy[rule_id] = {
+                'total_tests': 0,
+                'passed': 0,
+                'failed': 0,
+                'accuracy': 0,
+                'test_details': []
+            }
+    
     if not rule_accuracy:
         print("\n📋 No rule accuracy data available")
         return
     
-    print("\n📋 RULE ACCURACY BREAKDOWN:")
+    # Count rules with and without tests
+    rules_with_tests = len([r for r in rule_accuracy.values() if r['total_tests'] > 0])
+    total_available_rules = len(rule_accuracy)
+    
+    print(f"\n📋 RULE ACCURACY BREAKDOWN ({rules_with_tests}/{total_available_rules} rules tested):")
     print("-" * 90)
     
     # Find max total tests for scaling bars
@@ -143,7 +177,9 @@ def print_rule_breakdown(data):
         bar = create_bar_chart(passed, total, 20)
         
         # Color coding
-        if accuracy >= 0.8:
+        if total == 0:
+            status = "⚪"  # White/gray for no tests
+        elif accuracy >= 0.8:
             status = "🟢"  # Green
         elif accuracy >= 0.6:
             status = "🟡"  # Yellow
@@ -155,7 +191,10 @@ def print_rule_breakdown(data):
         if len(rule_name) > 25:
             rule_name = rule_name[:22] + "..."
         
-        print(f"{status} {rule_name:<25} [{bar}] {passed:>2}/{total:<2} ({accuracy:>5.1%})")
+        if total == 0:
+            print(f"{status} {rule_name:<25} [{bar}] {passed:>2}/{total:<2} (no tests)")
+        else:
+            print(f"{status} {rule_name:<25} [{bar}] {passed:>2}/{total:<2} ({accuracy:>5.1%})")
 
 def print_failed_tests(data):
     """Print details of failed tests."""

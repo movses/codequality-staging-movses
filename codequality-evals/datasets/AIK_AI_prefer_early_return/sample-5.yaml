@@ -1,0 +1,23 @@
+name: AIK_AI_prefer_early_return
+description: PHP deep nesting; trigger.
+should_trigger: true
+supported_languages: [php]
+language: php
+old_code: |
+  <?php function f($x){return $x;}
+new_code: |
+  <?php function f($x){
+      if($x>0){
+          if($x<10){
+              if($x%2==0){
+                  return"small even";
+              }else{
+                  return"small odd";
+              }
+          }else{
+              return"large";
+          }
+      }else{
+          return"non-pos";
+      }}
+notes: nested.

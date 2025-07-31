@@ -1,0 +1,13 @@
+name: AIK_AI_no_arg_reassignment
+description: Parameter reassigned; trigger.
+should_trigger: true
+supported_languages: [python]
+language: python
+old_code: |
+  def scale(x, factor):
+      return x * factor
+new_code: |
+  def scale(x, factor):
+      x = x * factor
+      return x
+notes: Reassignment.

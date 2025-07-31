@@ -1,0 +1,10 @@
+name: AIK_AI_avoid_continue_goto
+description: goto case allowed; no trigger.
+should_trigger: false
+supported_languages: [csharp]
+language: csharp
+old_code: |
+  int Foo(int x){switch(x){case 1:return 10;default:return 0;}}
+new_code: |
+  int Foo(int x){switch(x){case 1:goto case 2;case 2:return 20;default:return 0;}}
+notes: goto case allowed.

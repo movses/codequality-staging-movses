@@ -1,0 +1,10 @@
+name: AIK_AI_lock_release_on_exception
+description: Java synchronized without finally; trigger.
+should_trigger: true
+supported_languages: [java]
+language: java
+old_code: |
+  class Counter{int v=0;}
+new_code: |
+  class Counter{int v=0; synchronized void inc(){v++; if(v%2==0) throw new RuntimeException();}}
+notes: no finally.

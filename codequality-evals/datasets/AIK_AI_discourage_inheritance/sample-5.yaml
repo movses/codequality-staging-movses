@@ -1,0 +1,12 @@
+name: AIK_AI_discourage_inheritance
+description: C# extends List; trigger.
+should_trigger: true
+supported_languages: [csharp]
+language: csharp
+old_code: |
+  using System.Collections.Generic;
+  class X{}
+new_code: |
+  using System.Collections.Generic;
+  class X : List<int> {}
+notes: extends non-allow list.
