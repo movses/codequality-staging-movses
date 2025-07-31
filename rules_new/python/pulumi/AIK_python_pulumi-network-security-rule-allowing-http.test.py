@@ -4,7 +4,7 @@ import pulumi_azure_native as azure_native
 security_rule = azure_native.network.SecurityRule("securityRule",
     access=azure_native.network.SecurityRuleAccess.DENY,
     destination_address_prefix="11.0.0.0/8",
-# ruleid: AIK_py_pulumi-network-security-rule-allowing-http
+# ruleid: AIK_python_pulumi-network-security-rule-allowing-http
     destination_port_range="80",
     direction=azure_native.network.SecurityRuleDirection.OUTBOUND,
     network_security_group_name="testnsg",
@@ -18,7 +18,7 @@ security_rule = azure_native.network.SecurityRule("securityRule",
 security_rule2 = azure_native.network.SecurityRule("securityRule",
     access=azure_native.network.SecurityRuleAccess.DENY,
     destination_address_prefix="11.0.0.0/8",
-# ok: AIK_py_pulumi-network-security-rule-allowing-http
+# ok: AIK_python_pulumi-network-security-rule-allowing-http
     destination_port_range="8080",
     direction=azure_native.network.SecurityRuleDirection.OUTBOUND,
     network_security_group_name="testnsg",
@@ -32,7 +32,7 @@ security_rule2 = azure_native.network.SecurityRule("securityRule",
 security_rule3 = azure_native.network.SecurityRule("securityRule",
     access=azure_native.network.SecurityRuleAccess.DENY,
     destination_address_prefix="11.0.0.0/8",
-# ruleid: AIK_py_pulumi-network-security-rule-allowing-http
+# ruleid: AIK_python_pulumi-network-security-rule-allowing-http
     destination_port_ranges=["80", "8080"],
     direction=azure_native.network.SecurityRuleDirection.OUTBOUND,
     network_security_group_name="testnsg",
@@ -46,7 +46,7 @@ security_rule3 = azure_native.network.SecurityRule("securityRule",
 security_rule4 = azure_native.network.SecurityRule("securityRule",
     access=azure_native.network.SecurityRuleAccess.DENY,
     destination_address_prefix="11.0.0.0/8",
-# ok: AIK_py_pulumi-network-security-rule-allowing-http
+# ok: AIK_python_pulumi-network-security-rule-allowing-http
     destination_port_ranges=["443", "8080"],
     direction=azure_native.network.SecurityRuleDirection.OUTBOUND,
     network_security_group_name="testnsg",

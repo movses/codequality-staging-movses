@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_py_pulumi-network-security-rule-allowing-http
+  - id: AIK_python_pulumi-network-security-rule-allowing-http
     message: Ensure security by restricting HTTP port from the internet
     languages:
       - python
