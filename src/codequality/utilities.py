@@ -63,11 +63,8 @@ def parse_llm_response(content: str) -> List[Dict[str, Any]]:
                 and isinstance(f.get("rule"), str)
                 and isinstance(f.get("msg"), str)
             ):
-                # Include reasoning field if present (optional for backwards compatibility)
-                if "reasoning" in f and isinstance(f.get("reasoning"), str):
-                    valid_findings.append(f)
-                else:
-                    # Still include findings without reasoning for backwards compatibility
+                # Only include findings where violation is explicitly true
+                if f.get("violation") is True:
                     valid_findings.append(f)
 
         return valid_findings

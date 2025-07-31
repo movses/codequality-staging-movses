@@ -32,31 +32,31 @@ def analyze_file_with_rule(
                 file_path=file_path,
                 rule_id=rule.id,
                 findings=[],
+                
                 error="No response from LLM",
             )
 
-        print(f"   🤖 Raw LLM Response for {rule.id}:")
-        print(f"   📝 Response length: {len(response.content)} chars")
-        print(f"   📋 Full response: {response.content}")
-        print("   ---")
+        print(f"Response: {response.content}")
+
+        # Parse raw LLM response to get ALL analysis data including violation field
+        import json
+        violation_detected = None
+        try:
+            raw_analysis = json.loads(response.content.strip())
+            if isinstance(raw_analysis, list) and len(raw_analysis) > 0:
+                analysis_item = raw_analysis[0]
+                violation_detected = analysis_item.get("violation", False)
+                print(f"RAW ANALYSIS - Violation: {violation_detected}, Reasoning: {analysis_item.get('reasoning', 'No reasoning')}")
+        except:
+            print("Could not parse raw analysis")
 
         findings_data = parse_llm_response(response.content)
-        print(f"   ✅ Parsed {len(findings_data)} findings from LLM response")
-        
-        if findings_data:
-            print(f"   📋 Parsed findings data:")
-            for i, f_data in enumerate(findings_data, 1):
-                print(f"     {i}. Line: {f_data.get('line')}, Rule: {f_data.get('rule')}")
-                print(f"        Message: {f_data.get('msg')}")
-                if f_data.get('reasoning'):
-                    print(f"        💭 Reasoning: {f_data.get('reasoning')}")
-                print("        ---")
         
         findings = [
             Finding(line=f["line"], rule=f["rule"], msg=f["msg"], reasoning=f.get("reasoning")) for f in findings_data
         ]
 
-        return AnalysisResult(file_path=file_path, rule_id=rule.id, findings=findings)
+        return AnalysisResult(file_path=file_path, rule_id=rule.id, findings=findings, llm_detected_violation=violation_detected)
 
     except Exception as error:
         return AnalysisResult(
@@ -96,13 +96,14 @@ def analyze_file_with_batch_rules(
             ]
 
         rule_ids = [r.id for r in rules]
-        print(f"   🤖 Raw Batch LLM Response for rules {rule_ids}:")
-        print(f"   📝 Response length: {len(response.content)} chars")
-        print(f"   📋 Full response: {response.content}")
-        print("   ---")
-
+        print(f"Batch LLM Response for {rule_ids}: {response.content}")
+    
         findings_data = parse_llm_response(response.content)
-        print(f"   ✅ Parsed {len(findings_data)} findings from batch LLM response")
+        
+        if findings_data:
+            for finding in findings_data:
+                if finding.get('reasoning'):
+                    print(f"Reasoning: {finding.get('reasoning')}")
 
         # Group findings by rule ID
         findings_by_rule = {rule.id: [] for rule in rules}

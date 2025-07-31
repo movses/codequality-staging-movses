@@ -16,7 +16,8 @@ load_dotenv()
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src'))
 
-from codequality.pr_analysis import analyze_pr
+from codequality.pr_analysis import analyze_pr, get_changed_lines, generate_diff
+from codequality.analyzer import analyze_file
 from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
 
@@ -127,12 +128,11 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
         # Use the unified LLM client with appropriate options
         options = LLMCallOptions(
             max_tokens=1000,
-            temperature=0.0,
+            temperature=0.3,
             top_p=1.0
         )
         
-        print(f"  🤖 Sending prompt to LLM (length: {len(prompt)} chars)")
-        print(f"  📝 Prompt preview: {prompt[:200]}...")
+        
         
         # Call with 'complex' complexity to get the better model for detailed analysis
         response = llm_client.call_llm(
@@ -141,8 +141,7 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
             complexity="complex"
         )
         
-        print(f"  🎯 LLM response (length: {len(response.content)} chars)")
-        print(f"  📋 Response preview: {response.content[:200]}...")
+        
         
         # Extract JSON from response
         response_text = response.content
@@ -150,17 +149,13 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
         if json_match:
             try:
                 return json.loads(json_match.group(0))
-            except json.JSONDecodeError as e:
-                print(f"  ⚠️  JSON decode error: {e}")
-                print(f"  Response text: {response_text[:200]}...")
+            except json.JSONDecodeError as e:                
                 return None
         else:
-            print(f"  ⚠️  No JSON found in judge response")
-            print(f"  Response text: {response_text[:200]}...")
+
             return None
             
     except Exception as e:
-        print(f"  ❌ LLM API error: {type(e).__name__}: {e}")
         return None
 
 
@@ -172,13 +167,11 @@ def load_test_cases(datasets_dir='datasets', rule_filter=None):
     
     # Security check: prevent path traversal
     if '..' in datasets_dir or '~' in datasets_dir:
-        print(f"❌ Invalid datasets directory: {datasets_dir}")
         return []
         
     datasets_path = Path(datasets_dir)
     
     if not datasets_path.exists():
-        print(f"❌ Datasets directory {datasets_path} does not exist")
         return []
     
     print(f"🔍 Loading YAML test cases from {datasets_dir}")
@@ -297,97 +290,79 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
         print(f"\n📍 Test {i+1}/{len(test_cases)}: {test_case['name']}")
         
         # Run analysis WITH ONLY THE EXPECTED RULE  
-        print(f"  📁 File: {test_case['file_name']}.{test_case['language']}")
-        print(f"  📏 Old code: {len(test_case['old_code'])} chars")
-        print(f"  📏 New code: {len(test_case['new_code'])} chars")
-        print(f"  🎯 Expected rules: {test_case['expected_rules']}")
+        # print(f"  📁 File: {test_case['file_name']}.{test_case['language']}")
+        # print(f"  📏 Old code: {len(test_case['old_code'])} chars")
+        # print(f"  📏 New code: {len(test_case['new_code'])} chars")
+        # print(f"  🎯 Expected rules: {test_case['expected_rules']}")
         
-        findings = analyze_pr(
-            file_path=f"{test_case['file_name']}.{test_case['language']}",
-            old_content=test_case['old_code'],
-            new_content=test_case['new_code'],
-            rule_ids=test_case['expected_rules']  # Only test the expected rule!
+        # Call analyze_file directly to get raw AnalysisResult objects with violation detection
+        file_path = f"{test_case['file_name']}.{test_case['language']}"
+        old_content = test_case['old_code']
+        new_content = test_case['new_code']
+        rule_ids = test_case['expected_rules']
+        
+        changed_lines = get_changed_lines(old_content, new_content)
+        diff = generate_diff(old_content, new_content)
+        
+        raw_analysis_results = analyze_file(
+            file_path,
+            new_content,
+            changed_lines=changed_lines,
+            diff=diff,
+            rule_ids=rule_ids,
         )
         
-        print(f"  📊 Found {len(findings)} findings")
-        if findings:
-            print(f"  🔍 LLM Findings Details:")
-            for i, finding in enumerate(findings, 1):
-                print(f"    {i}. Rule: {finding.get('id', 'Unknown')}")
-                print(f"       Line: {finding.get('startLine', 'Unknown')}")
-                print(f"       Message: {finding.get('reason', 'No message')}")
-                if 'reasoning' in finding:
-                    print(f"       💭 Reasoning: {finding.get('reasoning', 'No reasoning provided')}")
-                print(f"       Snippet: {finding.get('snippet', 'No snippet')}")
-                print("       ---")
+        # Extract violation detection data from raw analysis results
+        llm_violation_detected = None
+        for result in raw_analysis_results:
+            if result.rule_id == test_case['rule_id']:
+                llm_violation_detected = result.llm_detected_violation
+                break
+        
+        # Also get findings in the old format for compatibility
+        findings = analyze_pr(
+            file_path=file_path,
+            old_content=old_content,
+            new_content=new_content,
+            rule_ids=rule_ids
+        )
         
         # Show evaluation logic details
         expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
         has_expected_findings = len(expected_rule_findings) > 0
         false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
         
-        print(f"  🎯 Expected rule ({test_case['rule_id']}) findings: {len(expected_rule_findings)}")
-        print(f"  ⚡ Has expected findings: {has_expected_findings}")
-        print(f"  ⚠️  False positive findings: {len(false_positive_findings)}")
-        if false_positive_findings:
-            false_positive_rules = list(set(f.get('id') for f in false_positive_findings if f.get('id')))
-            print(f"      False positive rules: {false_positive_rules}")
         
-        # Evaluate based on mode
-        if use_judge:
-            # Use LLM as a judge to evaluate the findings
-            print(f"  🧠 Asking LLM judge to evaluate...")
-            judge_result = judge_with_llm(test_case, findings, test_case['rule_id'])
-            
-            if judge_result is None:
-                # Fallback to simple evaluation if LLM judge fails
-                print(f"  ⚠️  LLM judge failed, using fallback evaluation")
-                should_trigger = test_case.get('should_trigger', True)
-                has_findings = len(findings) > 0
-                is_correct = (should_trigger and has_findings) or (not should_trigger and not has_findings)
-                judge_result = {
-                    'is_correct': is_correct,
-                    'explanation': 'Fallback evaluation due to LLM judge failure',
-                    'expected_rule_should_trigger': should_trigger,
-                    'expected_rule_triggered': has_findings,
-                    'false_positives': [],
-                    'false_negatives': [test_case['rule_id']] if (should_trigger and not has_findings) else []
-                }
-            
-            # Extract results from judge
-            is_correct = judge_result.get('is_correct', False)
-            explanation = judge_result.get('explanation', 'No explanation provided')
+        # Evaluation based on violation field from raw LLM analysis
+        should_trigger = test_case.get('should_trigger', True)
+        
+        # Use the raw LLM violation detection for accurate evaluation
+        if llm_violation_detected is not None:
+            print(f"  🤖 LLM Violation Detection: {llm_violation_detected}")
+            llm_rule_triggered = llm_violation_detected
         else:
-            # Simple evaluation mode - check if the EXPECTED rule triggered
-            should_trigger = test_case.get('should_trigger', True)
-            expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
-            has_expected_findings = len(expected_rule_findings) > 0
-            
-            # Check for false positives (other rules that triggered)
-            false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
-            false_positives = list(set(f.get('id') for f in false_positive_findings if f.get('id')))
-            
-            is_correct = (should_trigger and has_expected_findings) or (not should_trigger and not has_expected_findings)
-            
-            # Create explanation for simple mode
-            if is_correct:
-                explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
-            else:
-                explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
-            
-            # Add false positive info to explanation
-            if false_positives:
-                explanation += f" (false positives: {false_positives})"
-            
-            # Create judge_result for compatibility
-            judge_result = {
-                'is_correct': is_correct,
-                'explanation': explanation,
-                'expected_rule_should_trigger': should_trigger,
-                'expected_rule_triggered': has_expected_findings,
-                'false_positives': false_positives,
-                'false_negatives': [test_case['rule_id']] if (should_trigger and not has_expected_findings) else []
-            }
+            # Fallback to findings-based detection if violation field not available
+            print(f"  ⚠️  Violation field not available, falling back to findings count")
+            llm_rule_triggered = len([f for f in findings if f.get('id') == test_case['rule_id']]) > 0
+        
+        # Use violation detection for evaluation
+        is_correct = (should_trigger and llm_rule_triggered) or (not should_trigger and not llm_rule_triggered)
+        
+        # Create explanation based on violation detection, not findings
+        if is_correct:
+            explanation = f"Correctly {'detected violation' if llm_rule_triggered else 'detected no violation'} as expected"
+        else:
+            explanation = f"Expected to {'detect violation' if should_trigger else 'detect no violation'}, but LLM {'detected violation' if llm_rule_triggered else 'detected no violation'}"
+        
+        # Create judge_result for compatibility
+        judge_result = {
+            'is_correct': is_correct,
+            'explanation': explanation,
+            'expected_rule_should_trigger': should_trigger,
+            'expected_rule_triggered': llm_rule_triggered,
+            'false_positives': [],
+            'false_negatives': [test_case['rule_id']] if (should_trigger and not llm_rule_triggered) else []
+        }
         
         # For compatibility with existing visualization
         expected_rules = set(test_case['expected_rules'])

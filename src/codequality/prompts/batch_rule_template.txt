@@ -5,3 +5,5 @@ RULES TO CHECK:
 
 For each violation found, return a separate finding object with the appropriate rule ID.
 Return findings for ALL applicable rules in a single JSON array.
+
+CRITICAL: Return ONLY the JSON array. Do NOT add any explanatory text, commentary, or additional content after the JSON. Your entire response must be valid JSON only.
