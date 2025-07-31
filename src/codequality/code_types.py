@@ -20,6 +20,7 @@ class Finding:
     line: int
     rule: str
     msg: str
+    reasoning: Optional[str] = None
 
 
 @dataclass
@@ -32,6 +33,7 @@ class CodequalityFinding:
     startColumn: int
     endColumn: int
     snippet: str
+    reasoning: Optional[str] = None
 
 
 @dataclass

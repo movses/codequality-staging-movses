@@ -35,9 +35,25 @@ def analyze_file_with_rule(
                 error="No response from LLM",
             )
 
+        print(f"   🤖 Raw LLM Response for {rule.id}:")
+        print(f"   📝 Response length: {len(response.content)} chars")
+        print(f"   📋 Full response: {response.content}")
+        print("   ---")
+
         findings_data = parse_llm_response(response.content)
+        print(f"   ✅ Parsed {len(findings_data)} findings from LLM response")
+        
+        if findings_data:
+            print(f"   📋 Parsed findings data:")
+            for i, f_data in enumerate(findings_data, 1):
+                print(f"     {i}. Line: {f_data.get('line')}, Rule: {f_data.get('rule')}")
+                print(f"        Message: {f_data.get('msg')}")
+                if f_data.get('reasoning'):
+                    print(f"        💭 Reasoning: {f_data.get('reasoning')}")
+                print("        ---")
+        
         findings = [
-            Finding(line=f["line"], rule=f["rule"], msg=f["msg"]) for f in findings_data
+            Finding(line=f["line"], rule=f["rule"], msg=f["msg"], reasoning=f.get("reasoning")) for f in findings_data
         ]
 
         return AnalysisResult(file_path=file_path, rule_id=rule.id, findings=findings)
@@ -79,7 +95,14 @@ def analyze_file_with_batch_rules(
                 for rule in rules
             ]
 
+        rule_ids = [r.id for r in rules]
+        print(f"   🤖 Raw Batch LLM Response for rules {rule_ids}:")
+        print(f"   📝 Response length: {len(response.content)} chars")
+        print(f"   📋 Full response: {response.content}")
+        print("   ---")
+
         findings_data = parse_llm_response(response.content)
+        print(f"   ✅ Parsed {len(findings_data)} findings from batch LLM response")
 
         # Group findings by rule ID
         findings_by_rule = {rule.id: [] for rule in rules}
@@ -88,7 +111,7 @@ def analyze_file_with_batch_rules(
             rule_id = f["rule"]
             if rule_id in findings_by_rule:
                 findings_by_rule[rule_id].append(
-                    Finding(line=f["line"], rule=f["rule"], msg=f["msg"])
+                    Finding(line=f["line"], rule=f["rule"], msg=f["msg"], reasoning=f.get("reasoning"))
                 )
 
         # Create results for each rule

@@ -131,12 +131,18 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
             top_p=1.0
         )
         
+        print(f"  🤖 Sending prompt to LLM (length: {len(prompt)} chars)")
+        print(f"  📝 Prompt preview: {prompt[:200]}...")
+        
         # Call with 'complex' complexity to get the better model for detailed analysis
         response = llm_client.call_llm(
-            prompt=prompt,
+            cacheable_parts=[prompt],
             options=options,
             complexity="complex"
         )
+        
+        print(f"  🎯 LLM response (length: {len(response.content)} chars)")
+        print(f"  📋 Response preview: {response.content[:200]}...")
         
         # Extract JSON from response
         response_text = response.content
@@ -291,6 +297,11 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
         print(f"\n📍 Test {i+1}/{len(test_cases)}: {test_case['name']}")
         
         # Run analysis WITH ONLY THE EXPECTED RULE  
+        print(f"  📁 File: {test_case['file_name']}.{test_case['language']}")
+        print(f"  📏 Old code: {len(test_case['old_code'])} chars")
+        print(f"  📏 New code: {len(test_case['new_code'])} chars")
+        print(f"  🎯 Expected rules: {test_case['expected_rules']}")
+        
         findings = analyze_pr(
             file_path=f"{test_case['file_name']}.{test_case['language']}",
             old_content=test_case['old_code'],
@@ -300,8 +311,15 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
         
         print(f"  📊 Found {len(findings)} findings")
         if findings:
-            for finding in findings:
-                print(f"    - Rule: {finding.get('id', 'Unknown')}: {finding.get('reason', 'No message')}")
+            print(f"  🔍 LLM Findings Details:")
+            for i, finding in enumerate(findings, 1):
+                print(f"    {i}. Rule: {finding.get('id', 'Unknown')}")
+                print(f"       Line: {finding.get('startLine', 'Unknown')}")
+                print(f"       Message: {finding.get('reason', 'No message')}")
+                if 'reasoning' in finding:
+                    print(f"       💭 Reasoning: {finding.get('reasoning', 'No reasoning provided')}")
+                print(f"       Snippet: {finding.get('snippet', 'No snippet')}")
+                print("       ---")
         
         # Show evaluation logic details
         expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
