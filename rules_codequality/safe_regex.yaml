@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_AI_safe_regex
+    title: Guard against slow regular expressions
+    prompt: |
+      Flag any regular-expression literal that satisfies one or more of these heuristics, each
+      known to permit catastrophic backtracking or exponential runtimes:
+        • A group followed by a quantifier whose body itself contains a quantifier
+          (nested quantifiers), e.g. `(.+)+`, `([a-z]+)*`.
+        • An alternation group with overlapping prefixes that is itself quantified,
+          e.g. `(a|aa)+`, `(ab?|ab)+`.
+        • A quantified group containing two or more back-references, e.g. `(.*)\1+`.
+        • Patterns ≥ 500 characters long that contain at least two quantified groups.
+      Emit the finding at the pattern literal.
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced

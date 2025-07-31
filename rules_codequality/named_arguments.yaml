@@ -1,0 +1,8 @@
+rules:
+  - id: AIK_AI_named_arguments
+    title: Prefer named arguments when available
+    prompt: |
+      In languages that support named/keyword arguments, flag any call supplying at least 3
+      positional arguments where the callee allows named arguments and none are used.
+    languages: [generic]
+    severity: ERROR

@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_AI_comment_goal_not_what
+    title: Comment on the goal (why), not the mechanics (what)
+    prompt: |
+      For each comment, if ≥ 70 % of its tokens overlap with the nearest following code line and
+      the comment lacks intent keywords like “because”, “so that”, or “in order to”, emit a finding
+      — comments should explain purpose, not restate code.
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced
