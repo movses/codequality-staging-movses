@@ -1,0 +1,10 @@
+name: AIK_AI_prefer_early_return
+description: Guard clauses Java; no trigger.
+should_trigger: false
+supported_languages: [java]
+language: java
+old_code: |
+  String foo(int n){if(n<=0)return"x";return"y";}
+new_code: |
+  String bar(int n){if(n<=0)return"x";if(n==1)return"one";return"many";}
+notes: early returns.

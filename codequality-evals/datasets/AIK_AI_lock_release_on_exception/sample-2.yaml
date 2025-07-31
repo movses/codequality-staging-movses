@@ -1,0 +1,12 @@
+name: AIK_AI_lock_release_on_exception
+description: C++ lock_guard RAII; no trigger.
+should_trigger: false
+supported_languages: [cpp]
+language: cpp
+old_code: |
+  #include <mutex>
+  class Safe{std::mutex m;};
+new_code: |
+  #include <mutex>
+  class Safe{std::mutex m; void inc(int& x){std::lock_guard<std::mutex> lk(m); x++;}};
+notes: RAII.

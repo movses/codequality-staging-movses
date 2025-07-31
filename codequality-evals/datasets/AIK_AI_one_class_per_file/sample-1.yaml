@@ -1,0 +1,11 @@
+name: AIK_AI_one_class_per_file
+description: Java second class; trigger.
+should_trigger: true
+supported_languages: [java]
+language: java
+old_code: |
+  class A {}
+new_code: |
+  class A {}
+  class B {}
+notes: two classes.

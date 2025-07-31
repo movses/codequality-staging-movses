@@ -20,20 +20,20 @@ from codequality.pr_analysis import analyze_pr
 from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
 
-# All available rule IDs from rules_codequality
-ALL_RULE_IDS = [
-    "AIK_AI_no_assignments_in_conditionals",
-    "AIK_AI_empty_catch", 
-    "AIK_AI_descriptive_names",  # Merged from ultra_short_var + intentful_names
-    "AIK_AI_deep_indentation",
-    "AIK_AI_long_function",
-    "AIK_AI_single_responsibility", 
-    "AIK_AI_readable_lines_length",
-    "AIK_AI_no_comments",
-    "AIK_AI_fail_fast",
-    "AIK_AI_overlapping_index",
-    "AIK_AI_giant_file"
-]
+def get_all_rule_ids(datasets_dir='datasets'):
+    """Discover all rule IDs from the datasets directory."""
+    rule_ids = []
+    datasets_path = Path(datasets_dir)
+    
+    if not datasets_path.exists():
+        return []
+    
+    # Iterate through each rule directory
+    for rule_dir in datasets_path.iterdir():
+        if rule_dir.is_dir() and rule_dir.name.startswith('AIK_AI_'):
+            rule_ids.append(rule_dir.name)
+    
+    return sorted(rule_ids)
 
 
 def judge_with_llm(test_case, findings, expected_rule):
@@ -375,7 +375,8 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
     
     # Calculate per-rule accuracy
     rule_accuracy = {}
-    for rule_id in ALL_RULE_IDS:
+    all_rule_ids = get_all_rule_ids(datasets_dir)
+    for rule_id in all_rule_ids:
         rule_results = [r for r in results if r['rule_id'] == rule_id]
         if rule_results:
             rule_correct = sum(1 for r in rule_results if r['correct'])
@@ -465,7 +466,8 @@ if __name__ == '__main__':
         print("  python evaluate.py datasets_v2 --judge # Different dir with judge")
         print("\nDefault mode is simple evaluation (fast). Use --judge for detailed analysis.")
         print("\nAvailable rules:")
-        for rule in ALL_RULE_IDS:
+        all_rule_ids = get_all_rule_ids()
+        for rule in all_rule_ids:
             print(f"  - {rule}")
         sys.exit(0)
     

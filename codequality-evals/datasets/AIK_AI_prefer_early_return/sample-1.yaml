@@ -1,0 +1,20 @@
+name: AIK_AI_prefer_early_return
+description: Deep nesting Python; trigger.
+should_trigger: true
+supported_languages: [python]
+language: python
+old_code: |
+  def classify(n): return "pos" if n>0 else "non-pos"
+new_code: |
+  def classify(n):
+      if n>0:
+          if n%2==0:
+              if n>10:
+                  return "big-even"
+              else:
+                  return "small-even"
+          else:
+              return "odd"
+      else:
+          return "non-pos"
+notes: nested.

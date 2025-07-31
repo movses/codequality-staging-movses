@@ -1,0 +1,11 @@
+name: AIK_AI_named_arguments
+description: Python only 2 positionals; no trigger.
+should_trigger: false
+supported_languages: [python]
+language: python
+old_code: |
+  def add(a,b,verbose=False): return a+b
+new_code: |
+  def add(a,b,verbose=False): return a+b
+  add(3,4)
+notes: below threshold.

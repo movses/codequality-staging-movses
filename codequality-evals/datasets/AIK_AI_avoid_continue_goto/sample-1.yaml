@@ -1,0 +1,12 @@
+name: AIK_AI_avoid_continue_goto
+description: C continue; trigger.
+should_trigger: true
+supported_languages: [c]
+language: c
+old_code: |
+  #include <stdio.h>
+  int main(){int sum=0;for(int i=0;i<5;i++){sum+=i;}printf("%d\n",sum);return 0;}
+new_code: |
+  #include <stdio.h>
+  int main(){int sum=0;for(int i=0;i<5;i++){if(i==2)continue;sum+=i;}printf("%d\n",sum);return 0;}
+notes: continue used.

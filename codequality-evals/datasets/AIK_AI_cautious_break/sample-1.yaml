@@ -1,0 +1,10 @@
+name: AIK_AI_cautious_break
+description: Java nested break; trigger.
+should_trigger: true
+supported_languages: [java]
+language: java
+old_code: |
+  void search(int[][] g){for(int i=0;i<g.length;i++){for(int j=0;j<g[i].length;j++){if(g[i][j]==0)System.out.println("zero");}}}
+new_code: |
+  void search(int[][] g){for(int i=0;i<g.length;i++){for(int j=0;j<g[i].length;j++){if(g[i][j]==0)break;}}}
+notes: break inner loop.

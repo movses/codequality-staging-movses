@@ -1,0 +1,11 @@
+name: AIK_AI_named_arguments
+description: Kotlin named; no trigger.
+should_trigger: false
+supported_languages: [kotlin]
+language: kotlin
+old_code: |
+  fun log(level:String, msg:String, tag:String="app"){}
+new_code: |
+  fun log(level:String, msg:String, tag:String="app"){}
+  log(level="INFO", msg="ready")
+notes: named.

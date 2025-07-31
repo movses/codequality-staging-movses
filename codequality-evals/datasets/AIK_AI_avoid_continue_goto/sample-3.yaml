@@ -1,0 +1,10 @@
+name: AIK_AI_avoid_continue_goto
+description: Java continue; trigger.
+should_trigger: true
+supported_languages: [java]
+language: java
+old_code: |
+  int sumPos(int[] arr){int s=0;for(int n:arr)s+=n;return s;}
+new_code: |
+  int sumPos(int[] arr){int s=0;for(int n:arr){if(n<0)continue;s+=n;}return s;}
+notes: continue.

@@ -1,0 +1,13 @@
+name: AIK_AI_safe_regex
+description: Overlapping alternation; trigger.
+should_trigger: true
+supported_languages: [python]
+language: python
+old_code: |
+  import re
+  good=re.compile(r"[0-9]+")
+new_code: |
+  import re
+  good=re.compile(r"[0-9]+")
+  bad=re.compile(r"(a|aa)+")
+notes: overlapping.

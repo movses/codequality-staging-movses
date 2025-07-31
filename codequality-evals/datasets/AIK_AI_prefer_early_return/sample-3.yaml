@@ -1,0 +1,23 @@
+name: AIK_AI_prefer_early_return
+description: C# nested; trigger.
+should_trigger: true
+supported_languages: [csharp]
+language: csharp
+old_code: |
+  string Cat(int n){return"";}
+new_code: |
+  string Cat(int n){
+      if(n>0){
+          if(n<5){
+              if(n%2==0){
+                  return"few even";
+              }else{
+                  return"few odd";
+              }
+          }else{
+              return"many";
+          }
+      }else{
+          return"zero";
+      }}
+notes: nested.
