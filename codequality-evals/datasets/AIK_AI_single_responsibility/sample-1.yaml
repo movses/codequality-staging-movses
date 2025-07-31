@@ -1,6 +1,6 @@
-name: single_responsibility_java_pos1
+name: single_responsibility_java_neg1
 description: Adds UI rendering to data‑persistence service
-should_trigger: true
+should_trigger: false
 supported_languages:
 - javascript
 - python
