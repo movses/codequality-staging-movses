@@ -106,6 +106,7 @@ def format_finding(
         startColumn=1,
         endColumn=end_column,
         snippet=snippet,
+        reasoning=finding.reasoning,
     )
 
 
@@ -145,16 +146,17 @@ def analyze_pr(
             for finding in result.findings:
                 # No filtering - let the LLM decide what's relevant based on diff context
                 formatted_finding = format_finding(finding, result.rule_id, new_content)
-                findings.append(
-                    {
-                        "id": formatted_finding.id,
-                        "reason": formatted_finding.reason,
-                        "startLine": formatted_finding.startLine,
-                        "startColumn": formatted_finding.startColumn,
-                        "endColumn": formatted_finding.endColumn,
-                        "snippet": formatted_finding.snippet,
-                    }
-                )
+                finding_dict = {
+                    "id": formatted_finding.id,
+                    "reason": formatted_finding.reason,
+                    "startLine": formatted_finding.startLine,
+                    "startColumn": formatted_finding.startColumn,
+                    "endColumn": formatted_finding.endColumn,
+                    "snippet": formatted_finding.snippet,
+                }
+                if formatted_finding.reasoning:
+                    finding_dict["reasoning"] = formatted_finding.reasoning
+                findings.append(finding_dict)
 
         LOG.info(f"Returning {len(findings)} findings")
 
