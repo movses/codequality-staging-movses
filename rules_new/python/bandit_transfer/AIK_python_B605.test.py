@@ -84,7 +84,7 @@ def search_file():
         return authenticate()
 
     filename = request.args.get("filename", "")
-    # ruleid: AIK_python_B605   
     command = f"ls -la | grep {filename}"
+    # ruleid: AIK_python_B605
     result = os.popen(command).read()
     return f"<pre>{result}</pre>"
