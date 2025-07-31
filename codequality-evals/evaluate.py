@@ -160,8 +160,8 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 
 
 
-def load_test_cases(datasets_dir='datasets'):
-    """Load all test cases from YAML files only."""
+def load_test_cases(datasets_dir='datasets', rule_filter=None):
+    """Load test cases from YAML files, optionally filtered by rule."""
     test_cases = []
     
     # Security check: prevent path traversal
@@ -176,6 +176,8 @@ def load_test_cases(datasets_dir='datasets'):
         return []
     
     print(f"🔍 Loading YAML test cases from {datasets_dir}")
+    if rule_filter:
+        print(f"🎯 Filtering for rule: {rule_filter}")
     
     # Iterate through each rule directory
     for rule_dir in datasets_path.iterdir():
@@ -183,7 +185,10 @@ def load_test_cases(datasets_dir='datasets'):
             continue
             
         rule_id = rule_dir.name
-        print(f"📂 Loading test cases for rule: {rule_id}")
+        
+        # Skip if we're filtering and this isn't the rule we want
+        if rule_filter and rule_id != rule_filter:
+            continue
         
         # Load YAML files only
         yaml_files = list(rule_dir.glob("*.yaml")) + list(rule_dir.glob("*.yml"))
@@ -192,6 +197,7 @@ def load_test_cases(datasets_dir='datasets'):
             print(f"  ⚠️  No YAML files found in {rule_dir}")
             continue
         
+        rule_test_cases = []
         for yaml_file in yaml_files:
             try:
                 # Security check: prevent path traversal
@@ -237,7 +243,7 @@ def load_test_cases(datasets_dir='datasets'):
                         }
                         
                         test_cases.append(test_case)
-                        print(f"  ✅ Loaded: {test_case['name']} from {yaml_file.name}")
+                        rule_test_cases.append(test_case)
                         
                     except yaml.YAMLError as e:
                         print(f"  ❌ YAML parsing error in {yaml_file}:{i+1}: {e}")
@@ -246,20 +252,32 @@ def load_test_cases(datasets_dir='datasets'):
             except Exception as e:
                 print(f"  ❌ Error loading {yaml_file}: {e}")
                 continue
+        
+        # Log summary for this rule
+        if rule_test_cases:
+            total_files = len(yaml_files)
+            print(f"📂 Loading test cases for rule: {rule_id} ({len(rule_test_cases)}/{total_files}) loaded {len(rule_test_cases)} out of {total_files}")
     
     return test_cases
 
 
-def run_evaluation(datasets_dir='datasets', use_judge=False):
-    """Run evaluation on all test cases with optional LLM judge."""
+def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
+    """Run evaluation on all test cases with optional LLM judge and rule filtering."""
     mode = "LLM judge" if use_judge else "simple"
     print(f"🚀 Loading test cases from {datasets_dir} (mode: {mode})")
+    if rule_filter:
+        print(f"🎯 Filtering for rule: {rule_filter}")
     
-    # Load all test cases
-    test_cases = load_test_cases(datasets_dir)
+    # Load test cases, optionally filtered by rule
+    test_cases = load_test_cases(datasets_dir, rule_filter)
     
     if not test_cases:
         print("❌ No test cases found!")
+        return []
+    
+    # Rule filtering is now done in load_test_cases for efficiency
+    if rule_filter and not test_cases:
+        print(f"❌ No test cases found for rule: {rule_filter}")
         return []
     
     print(f"✅ Loaded {len(test_cases)} test cases")
@@ -281,9 +299,21 @@ def run_evaluation(datasets_dir='datasets', use_judge=False):
         )
         
         print(f"  📊 Found {len(findings)} findings")
-        if findings and use_judge:  # Only show details in judge mode
+        if findings:
             for finding in findings:
-                print(f"    - {finding.get('rule_id', 'Unknown')}: {finding.get('message', 'No message')}")
+                print(f"    - Rule: {finding.get('id', 'Unknown')}: {finding.get('reason', 'No message')}")
+        
+        # Show evaluation logic details
+        expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
+        has_expected_findings = len(expected_rule_findings) > 0
+        false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
+        
+        print(f"  🎯 Expected rule ({test_case['rule_id']}) findings: {len(expected_rule_findings)}")
+        print(f"  ⚡ Has expected findings: {has_expected_findings}")
+        print(f"  ⚠️  False positive findings: {len(false_positive_findings)}")
+        if false_positive_findings:
+            false_positive_rules = list(set(f.get('id') for f in false_positive_findings if f.get('id')))
+            print(f"      False positive rules: {false_positive_rules}")
         
         # Evaluate based on mode
         if use_judge:
@@ -310,25 +340,35 @@ def run_evaluation(datasets_dir='datasets', use_judge=False):
             is_correct = judge_result.get('is_correct', False)
             explanation = judge_result.get('explanation', 'No explanation provided')
         else:
-            # Simple evaluation mode
+            # Simple evaluation mode - check if the EXPECTED rule triggered
             should_trigger = test_case.get('should_trigger', True)
-            has_findings = len(findings) > 0
-            is_correct = (should_trigger and has_findings) or (not should_trigger and not has_findings)
+            expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
+            has_expected_findings = len(expected_rule_findings) > 0
+            
+            # Check for false positives (other rules that triggered)
+            false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
+            false_positives = list(set(f.get('id') for f in false_positive_findings if f.get('id')))
+            
+            is_correct = (should_trigger and has_expected_findings) or (not should_trigger and not has_expected_findings)
             
             # Create explanation for simple mode
             if is_correct:
-                explanation = f"Correctly {'triggered' if has_findings else 'did not trigger'} as expected"
+                explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
             else:
-                explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_findings else 'did not trigger'}"
+                explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
+            
+            # Add false positive info to explanation
+            if false_positives:
+                explanation += f" (false positives: {false_positives})"
             
             # Create judge_result for compatibility
             judge_result = {
                 'is_correct': is_correct,
                 'explanation': explanation,
                 'expected_rule_should_trigger': should_trigger,
-                'expected_rule_triggered': has_findings,
-                'false_positives': [],
-                'false_negatives': [test_case['rule_id']] if (should_trigger and not has_findings) else []
+                'expected_rule_triggered': has_expected_findings,
+                'false_positives': false_positives,
+                'false_negatives': [test_case['rule_id']] if (should_trigger and not has_expected_findings) else []
             }
         
         # For compatibility with existing visualization
@@ -455,24 +495,37 @@ def run_evaluation(datasets_dir='datasets', use_judge=False):
 
 if __name__ == '__main__':
     if '--help' in sys.argv or '-h' in sys.argv:
-        print("Usage: python evaluate.py [datasets_dir] [--judge]")
+        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID]")
         print("  datasets_dir: Directory containing YAML test datasets (default: datasets)")
         print("  --judge: Use LLM as a judge for detailed evaluation (slower)")
+        print("  --rule RULE_ID: Only run tests for a specific rule")
         print("\nExamples:")
         print("  python evaluate.py                    # Simple mode (fast)")
         print("  python evaluate.py --judge           # LLM judge mode (detailed)")
+        print("  python evaluate.py --rule AIK_AI_deep_indentation  # Test single rule")
         print("  python evaluate.py datasets_v2       # Use different directory")
         print("  python evaluate.py datasets_v2 --judge # Different dir with judge")
         print("\nDefault mode is simple evaluation (fast). Use --judge for detailed analysis.")
+        print("\nAvailable rules:")
+        for rule in ALL_RULE_IDS:
+            print(f"  - {rule}")
         sys.exit(0)
     
     # Parse arguments
     datasets_dir = 'datasets'
     use_judge = '--judge' in sys.argv
+    rule_filter = None
     
+    # Parse rule filter
+    for i, arg in enumerate(sys.argv[1:]):
+        if arg == '--rule' and i + 2 < len(sys.argv):
+            rule_filter = sys.argv[i + 2]
+            break
+    
+    # Parse datasets directory
     for arg in sys.argv[1:]:
-        if not arg.startswith('--'):
+        if not arg.startswith('--') and arg != rule_filter:
             datasets_dir = arg
             break
     
-    run_evaluation(datasets_dir, use_judge)
+    run_evaluation(datasets_dir, use_judge, rule_filter)
