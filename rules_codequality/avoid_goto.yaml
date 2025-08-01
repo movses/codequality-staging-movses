@@ -1,0 +1,8 @@
+rules:
+  - id: AIK_AI_avoid_goto
+    title: Avoid use of goto
+    prompt: |
+      Emit a finding wherever the tokens  `goto` appear, except in generated code or
+      language-idiomatic `goto case/default` patterns within switch constructs.
+    languages: [generic]
+    severity: ERROR

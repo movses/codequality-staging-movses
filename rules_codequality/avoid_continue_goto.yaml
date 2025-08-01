@@ -1,8 +1,0 @@
-rules:
-  - id: AIK_AI_avoid_continue_goto
-    title: Avoid use of continue or goto
-    prompt: |
-      Emit a finding wherever the tokens `continue` or `goto` appear, except in generated code or
-      language-idiomatic `goto case/default` patterns within switch constructs.
-    languages: [generic]
-    severity: ERROR
