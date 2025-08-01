@@ -20,20 +20,36 @@ from codequality.pr_analysis import analyze_pr
 from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
 
-def get_all_rule_ids(datasets_dir='datasets'):
-    """Discover all rule IDs from the datasets directory."""
-    rule_ids = []
-    datasets_path = Path(datasets_dir)
+# All available rule IDs from rules_codequality
+ALL_RULE_IDS = [
+    # Currently tested rules (11 with datasets)
+    "AIK_AI_no_assignments_in_conditionals",
+    "AIK_AI_empty_catch", 
+    "AIK_AI_descriptive_names",  # Merged from ultra_short_var + intentful_names
+    "AIK_AI_deep_indentation",
+    "AIK_AI_long_function",
+    "AIK_AI_single_responsibility", 
+    "AIK_AI_readable_lines_length",
+    "AIK_AI_no_comments",
+    "AIK_AI_prefer_early_return",  # Replaces fail_fast, covers guard clauses + early returns
+    "AIK_AI_overlapping_index",
+    "AIK_AI_giant_file",
     
-    if not datasets_path.exists():
-        return []
-    
-    # Iterate through each rule directory
-    for rule_dir in datasets_path.iterdir():
-        if rule_dir.is_dir() and rule_dir.name.startswith('AIK_AI_'):
-            rule_ids.append(rule_dir.name)
-    
-    return sorted(rule_ids)
+    # TODO: These 13 rules exist but have no test cases:
+    # "AIK_AI_avoid_continue_goto",
+    # "AIK_AI_cautious_break",
+    # "AIK_AI_comment_goal_not_what",
+    # "AIK_AI_discourage_inheritance",
+    # "AIK_AI_excess_anonymous_functions",
+    # "AIK_AI_lock_release_on_exception",
+    # "AIK_AI_named_arguments",
+    # "AIK_AI_no_arg_reassignment",
+    # "AIK_AI_no_obvious_duplication",
+    # "AIK_AI_no_todo_fixme",
+    # "AIK_AI_one_class_per_file",
+    # "AIK_AI_safe_regex",
+    # "AIK_AI_unclear_function_purpose"
+]
 
 
 def judge_with_llm(test_case, findings, expected_rule):
@@ -49,7 +65,7 @@ def judge_with_llm(test_case, findings, expected_rule):
         "AIK_AI_single_responsibility": "single_responsibility",
         "AIK_AI_readable_lines_length": "long_line",
         "AIK_AI_no_comments": "no_comments",
-        "AIK_AI_fail_fast": "fail_fast",
+        "AIK_AI_prefer_early_return": "prefer_early_return",
         "AIK_AI_overlapping_index": "overlapping_index",
         "AIK_AI_giant_file": "giant_file"
     }
@@ -375,8 +391,7 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
     
     # Calculate per-rule accuracy
     rule_accuracy = {}
-    all_rule_ids = get_all_rule_ids(datasets_dir)
-    for rule_id in all_rule_ids:
+    for rule_id in ALL_RULE_IDS:
         rule_results = [r for r in results if r['rule_id'] == rule_id]
         if rule_results:
             rule_correct = sum(1 for r in rule_results if r['correct'])
@@ -466,8 +481,7 @@ if __name__ == '__main__':
         print("  python evaluate.py datasets_v2 --judge # Different dir with judge")
         print("\nDefault mode is simple evaluation (fast). Use --judge for detailed analysis.")
         print("\nAvailable rules:")
-        all_rule_ids = get_all_rule_ids()
-        for rule in all_rule_ids:
+        for rule in ALL_RULE_IDS:
             print(f"  - {rule}")
         sys.exit(0)
     

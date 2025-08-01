@@ -1,7 +1,0 @@
-rules:
-  - id: AIK_AI_fail_fast
-    title: Place guard clauses at function start
-    prompt: Within each function, look for parameter validation/guard clauses (null checks, undefined checks, assertions). ONLY flag if guard clauses appear after significant business logic (after line 5 of actual code, excluding comments/whitespace). DO NOT flag guards that are already at the function start. Focus on cases where validation should be moved earlier.
-    languages: [generic]
-    severity: ERROR
-    complexity: advanced 
