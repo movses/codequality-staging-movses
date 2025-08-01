@@ -9,7 +9,6 @@ old_code: |
 new_code: |
   const names = ['Ann', 'Bob', 'Cid'];
 
-
   names.forEach((name) => {
       const upper = name.toUpperCase();
       console.log(upper);

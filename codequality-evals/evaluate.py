@@ -9,6 +9,7 @@ import re
 import yaml
 from pathlib import Path
 from dotenv import load_dotenv
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # Load environment variables
 load_dotenv()
@@ -19,6 +20,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src
 from codequality.pr_analysis import analyze_pr
 from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
+
+# Maximum concurrent test evaluations
+MAX_CONCURRENCY = 5
 
 # All available rule IDs from rules_codequality
 ALL_RULE_IDS = [
@@ -265,6 +269,103 @@ def load_test_cases(datasets_dir='datasets', rule_filter=None):
     return test_cases
 
 
+def process_test_case(test_case, test_index, total_tests):
+    """Process a single test case."""
+    print(f"\n📍 Test {test_index+1}/{total_tests}: {test_case['name']}")
+    
+    findings = analyze_pr(
+        file_path=f"{test_case['file_name']}.{test_case['language']}",
+        old_content=test_case['old_code'],
+        new_content=test_case['new_code'],
+        rule_ids=test_case['expected_rules']  # Only test the expected rule!
+    )
+    
+    # Show evaluation logic details
+    expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
+    has_expected_findings = len(expected_rule_findings) > 0
+    false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
+    
+    # Evaluation based on violation field from raw LLM analysis
+    should_trigger = test_case.get('should_trigger', True)
+    
+    # Parse raw findings to check actual violation field
+    llm_detected_violation = False
+    for finding in findings:
+        if finding.get('id') == test_case['rule_id']:
+            # Check if this finding came from a violation=true analysis
+            # Since our filtering removes violation=false, any finding means violation=true
+            llm_detected_violation = True
+            break
+    
+    expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
+    has_expected_findings = len(expected_rule_findings) > 0
+    
+    # Check for false positives (other rules that triggered)
+    false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
+    false_positives = list(set(f.get('id') for f in false_positive_findings if f.get('id')))
+    
+    # Use violation detection for evaluation
+    is_correct = (should_trigger and llm_detected_violation) or (not should_trigger and not llm_detected_violation)
+    
+    # Create explanation for simple mode
+    if is_correct:
+        explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
+    else:
+        explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
+    
+    # Add false positive info to explanation
+    if false_positives:
+        explanation += f" (false positives: {false_positives})"
+    
+    # Create judge_result for compatibility
+    judge_result = {
+        'is_correct': is_correct,
+        'explanation': explanation,
+        'expected_rule_should_trigger': should_trigger,
+        'expected_rule_triggered': has_expected_findings,
+        'false_positives': false_positives,
+        'false_negatives': [test_case['rule_id']] if (should_trigger and not has_expected_findings) else []
+    }
+    
+    # For compatibility with existing visualization
+    expected_rules = set(test_case['expected_rules'])
+    triggered_rules = {test_case['expected_rules'][0]} if judge_result.get('expected_rule_triggered', False) else set()
+    should_trigger = test_case.get('should_trigger', True)
+    true_positives = triggered_rules if should_trigger else set()
+    false_positives = set(judge_result.get('false_positives', []))
+    false_negatives = set(judge_result.get('false_negatives', []))
+    
+    result = {
+        'test_name': test_case['name'],
+        'rule_id': test_case['rule_id'],
+        'file_name': test_case['file_name'],
+        'language': test_case['language'],
+        'expected_rules': list(expected_rules),
+        'triggered_rules': list(triggered_rules),
+        'true_positives': list(true_positives),
+        'false_positives': list(false_positives),
+        'false_negatives': list(false_negatives),
+        'correct': is_correct,
+        'judge_explanation': explanation,
+        'should_trigger': should_trigger,
+        'findings_count': len(findings),
+        'raw_findings': findings
+    }
+    
+    # Print summary
+    status = "✅ PASS" if is_correct else "❌ FAIL"
+    print(f"  {status}")
+    if not is_correct:  # Show explanation for failures
+        print(f"  💭 {explanation}")
+    
+    if false_positives:
+        print(f"  ⚠️  False positives: {false_positives}")
+    if false_negatives:
+        print(f"  ⚠️  Missing rules: {false_negatives}")
+    
+    return result
+
+
 def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
     """Run evaluation on all test cases with optional LLM judge and rule filtering."""
     
@@ -275,113 +376,45 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
         print("❌ No test cases found!")
         return []
     
-    print(f"Running {len(test_cases)} tests...")
+    print(f"Running {len(test_cases)} tests with {MAX_CONCURRENCY} concurrent workers...")
     
     # Track results
     results = []
     start_time = time.time()
     
-    # Process each test case
-    for i, test_case in enumerate(test_cases):
-        print(f"\n📍 Test {i+1}/{len(test_cases)}: {test_case['name']}")
-        
-      
-        
-        findings = analyze_pr(
-            file_path=f"{test_case['file_name']}.{test_case['language']}",
-            old_content=test_case['old_code'],
-            new_content=test_case['new_code'],
-            rule_ids=test_case['expected_rules']  # Only test the expected rule!
-        )
-        
-        # Show evaluation logic details
-        expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
-        has_expected_findings = len(expected_rule_findings) > 0
-        false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
-        
-        
-        # Evaluation based on violation field from raw LLM analysis
-        should_trigger = test_case.get('should_trigger', True)
-        
-        # Parse raw findings to check actual violation field
-        llm_detected_violation = False
-        for finding in findings:
-            if finding.get('id') == test_case['rule_id']:
-                # Check if this finding came from a violation=true analysis
-                # Since our filtering removes violation=false, any finding means violation=true
-                llm_detected_violation = True
-                break
-        
-        # For more accurate assessment, we should check the raw analysis
-        # but for now, use the presence of findings as proxy for violation=true
-        
-        expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
-        has_expected_findings = len(expected_rule_findings) > 0
-        
-        # Check for false positives (other rules that triggered)
-        false_positive_findings = [f for f in findings if f.get('id') != test_case['rule_id']]
-        false_positives = list(set(f.get('id') for f in false_positive_findings if f.get('id')))
-        
-        # Use violation detection for evaluation
-        is_correct = (should_trigger and llm_detected_violation) or (not should_trigger and not llm_detected_violation)
-        
-        # Create explanation for simple mode
-        if is_correct:
-            explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
-        else:
-            explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
-        
-        # Add false positive info to explanation
-        if false_positives:
-            explanation += f" (false positives: {false_positives})"
-        
-        # Create judge_result for compatibility
-        judge_result = {
-            'is_correct': is_correct,
-            'explanation': explanation,
-                'expected_rule_should_trigger': should_trigger,
-                'expected_rule_triggered': has_expected_findings,
-                'false_positives': false_positives,
-                'false_negatives': [test_case['rule_id']] if (should_trigger and not has_expected_findings) else []
-            }
-        
-        # For compatibility with existing visualization
-        expected_rules = set(test_case['expected_rules'])
-        triggered_rules = {test_case['expected_rules'][0]} if judge_result.get('expected_rule_triggered', False) else set()
-        should_trigger = test_case.get('should_trigger', True)
-        true_positives = triggered_rules if should_trigger else set()
-        false_positives = set(judge_result.get('false_positives', []))
-        false_negatives = set(judge_result.get('false_negatives', []))
-        
-        result = {
-            'test_name': test_case['name'],
-            'rule_id': test_case['rule_id'],
-            'file_name': test_case['file_name'],
-            'language': test_case['language'],
-            'expected_rules': list(expected_rules),
-            'triggered_rules': list(triggered_rules),
-            'true_positives': list(true_positives),
-            'false_positives': list(false_positives),
-            'false_negatives': list(false_negatives),
-            'correct': is_correct,
-            'judge_explanation': explanation,
-            'should_trigger': should_trigger,
-            'findings_count': len(findings),
-            'raw_findings': findings
+    # Process test cases concurrently
+    with ThreadPoolExecutor(max_workers=MAX_CONCURRENCY) as executor:
+        # Submit all test cases
+        future_to_test = {
+            executor.submit(process_test_case, test_case, i, len(test_cases)): (test_case, i)
+            for i, test_case in enumerate(test_cases)
         }
         
-        results.append(result)
-        
-        # Print summary
-        status = "✅ PASS" if is_correct else "❌ FAIL"
-        print(f"  {status}")
-        if use_judge or not is_correct:  # Show explanation in judge mode or for failures
-            print(f"  💭 {explanation}")
-        
-        if false_positives and use_judge:
-            print(f"  ⚠️  False positives: {false_positives}")
-        if false_negatives and use_judge:
-            print(f"  ⚠️  Missing rules: {false_negatives}")
+        # Collect results as they complete
+        for future in as_completed(future_to_test):
+            try:
+                result = future.result()
+                results.append(result)
+            except Exception as e:
+                test_case, i = future_to_test[future]
+                print(f"\n❌ Test {i+1}/{len(test_cases)}: {test_case['name']} failed with error: {e}")
+                # Create a failed result
+                results.append({
+                    'test_name': test_case['name'],
+                    'rule_id': test_case['rule_id'],
+                    'file_name': test_case['file_name'],
+                    'language': test_case['language'],
+                    'expected_rules': test_case['expected_rules'],
+                    'triggered_rules': [],
+                    'true_positives': [],
+                    'false_positives': [],
+                    'false_negatives': [],
+                    'correct': False,
+                    'judge_explanation': f"Error during evaluation: {e}",
+                    'should_trigger': test_case.get('should_trigger', True),
+                    'findings_count': 0,
+                    'raw_findings': []
+                })
     
     # Calculate overall metrics
     elapsed = time.time() - start_time
