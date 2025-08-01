@@ -254,7 +254,8 @@ def analyze_file(
     """Analyze a file with multiple rules using intelligent batch optimization."""
     # Filter and prepare rules
     rules_to_run = get_enabled_rules()
-    rules_to_run = [rule for rule in rules_to_run if rule.id in rule_ids]
+    if rule_ids:  # Only filter if rule_ids is not empty
+        rules_to_run = [rule for rule in rules_to_run if rule.id in rule_ids]
 
     simple_rules, advanced_rules = _filter_rules_by_complexity(rules_to_run)
 

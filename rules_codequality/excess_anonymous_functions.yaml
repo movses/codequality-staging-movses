@@ -2,9 +2,26 @@ rules:
   - id: AIK_AI_excess_anonymous_functions
     title: Don’t overuse undocumented anonymous functions
     prompt: |
-      Flag any anonymous or lambda function whose body spans more than 3 logical lines and that is
-      declared without an adjacent explanatory comment or descriptive variable name. Ignore
-      anonymous functions passed directly to well-known HOFs such as map, filter, or reduce.
+      Look for anonymous functions that are complex but undocumented.
+      
+      **What counts as an anonymous function:**
+      - Arrow functions: `(x) => { ... }`
+      - Lambda expressions: `lambda x: ...`
+      - Anonymous inner classes: `new Runnable() { ... }`
+      - Blocks: `array.each do |x| ... end`
+      - Function expressions without names
+      
+      **When to flag (ALL must be true):**
+      1. Function body contains 3+ lines of actual code (not counting braces, method signatures)
+      2. No comment explaining the function's purpose within 2 lines before it (comments that describe the overall operation or chain count as documentation)
+      3. Variable name (if assigned) is not descriptive (generic names, abbreviations, single letters)
+      4. Not passed to: map, filter, reduce (but forEach, each, etc. DO count)
+      
+      **Count actual code lines:**
+      - Variable declarations: `int x = 5;` (1 line)
+      - Statements: `console.log(x);` (1 line)  
+      - Control structures: `for(...) { ... }` (count contents)
+      - Don't count: braces `{`, `}`, method signatures, blank lines
     languages: [generic]
     severity: ERROR
     complexity: advanced

@@ -8,7 +8,8 @@ old_code: |
   const names = ['Ann', 'Bob', 'Cid'];
 new_code: |
   const names = ['Ann', 'Bob', 'Cid'];
-
+  
+  // Transform each name to uppercase and add to processed list
   names.forEach((name) => {
       const upper = name.toUpperCase();
       console.log(upper);

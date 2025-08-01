@@ -1,6 +1,6 @@
 name: AIK_AI_no_obvious_duplication
 description: Adds a helper (clean) whose body is differently written yet performs the same work as sanitize; should still be flagged as duplication.
-should_trigger: false
+should_trigger: true
 supported_languages: [java]
 language: java
 old_code: |

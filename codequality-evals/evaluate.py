@@ -24,35 +24,29 @@ from codequality.code_types import LLMCallOptions
 # Maximum concurrent test evaluations
 MAX_CONCURRENCY = 5
 
-# All available rule IDs from rules_codequality
+# All available rule IDs from rules_codequality (21 rules have test datasets!)
 ALL_RULE_IDS = [
-    # Currently tested rules (11 with datasets)
-    "AIK_AI_no_assignments_in_conditionals",
-    "AIK_AI_empty_catch", 
-    "AIK_AI_descriptive_names",  # Merged from ultra_short_var + intentful_names
+    "AIK_AI_cautious_break", 
+    "AIK_AI_comment_goal_not_what",
     "AIK_AI_deep_indentation",
-    "AIK_AI_long_function",
-    "AIK_AI_single_responsibility", 
-    "AIK_AI_readable_lines_length",
-    "AIK_AI_no_comments",
-    "AIK_AI_prefer_early_return",  # Replaces fail_fast, covers guard clauses + early returns
-    "AIK_AI_overlapping_index",
+    "AIK_AI_descriptive_names",  # Merged from ultra_short_var + intentful_names
+    "AIK_AI_discourage_inheritance",
+    "AIK_AI_empty_catch",
+    "AIK_AI_excess_anonymous_functions",
     "AIK_AI_giant_file",
-    
-    # TODO: These 13 rules exist but have no test cases:
-    # "AIK_AI_avoid_continue_goto",
-    # "AIK_AI_cautious_break",
-    # "AIK_AI_comment_goal_not_what",
-    # "AIK_AI_discourage_inheritance",
-    # "AIK_AI_excess_anonymous_functions",
-    # "AIK_AI_lock_release_on_exception",
-    # "AIK_AI_named_arguments",
-    # "AIK_AI_no_arg_reassignment",
-    # "AIK_AI_no_obvious_duplication",
-    # "AIK_AI_no_todo_fixme",
-    # "AIK_AI_one_class_per_file",
-    # "AIK_AI_safe_regex",
-    # "AIK_AI_unclear_function_purpose"
+    "AIK_AI_long_function",
+    "AIK_AI_no_arg_reassignment",
+    "AIK_AI_no_assignments_in_conditionals",
+    "AIK_AI_no_comments",
+    "AIK_AI_no_obvious_duplication",
+    "AIK_AI_no_todo_fixme",
+    "AIK_AI_one_class_per_file",
+    "AIK_AI_overlapping_index",
+    "AIK_AI_prefer_early_return",  # Replaces fail_fast, covers guard clauses + early returns
+    "AIK_AI_readable_lines_length",
+    "AIK_AI_safe_regex",
+    "AIK_AI_single_responsibility",
+    "AIK_AI_unclear_function_purpose"
 ]
 
 
@@ -269,10 +263,33 @@ def load_test_cases(datasets_dir='datasets', rule_filter=None):
     return test_cases
 
 
+def print_batch_results(batch_results):
+    """Print results for a batch of tests in a clean format."""
+    for result in batch_results:
+        test_index = result['test_index']
+        total_tests = result['total_tests']
+        test_name = result['test_name']
+        status = result['display_status']
+        
+        print(f"\n📍 Test {test_index+1}/{total_tests}: {test_name}")
+        print(f"  {status}")
+        
+        if result['display_explanation']:
+            print(f"  💭 {result['display_explanation']}")
+        
+        # Show additional details for failures
+        if not result['correct']:
+            false_positives = result.get('false_positives', [])
+            false_negatives = result.get('false_negatives', [])
+            
+            if false_positives:
+                print(f"  ⚠️  False positives: {false_positives}")
+            if false_negatives:
+                print(f"  ⚠️  Missing rules: {false_negatives}")
+
+
 def process_test_case(test_case, test_index, total_tests):
     """Process a single test case."""
-    print(f"\n📍 Test {test_index+1}/{total_tests}: {test_case['name']}")
-    
     findings = analyze_pr(
         file_path=f"{test_case['file_name']}.{test_case['language']}",
         old_content=test_case['old_code'],
@@ -352,16 +369,11 @@ def process_test_case(test_case, test_index, total_tests):
         'raw_findings': findings
     }
     
-    # Print summary
-    status = "✅ PASS" if is_correct else "❌ FAIL"
-    print(f"  {status}")
-    if not is_correct:  # Show explanation for failures
-        print(f"  💭 {explanation}")
-    
-    if false_positives:
-        print(f"  ⚠️  False positives: {false_positives}")
-    if false_negatives:
-        print(f"  ⚠️  Missing rules: {false_negatives}")
+    # Add display info to result for later clean printing
+    result['display_status'] = "✅ PASS" if is_correct else "❌ FAIL"
+    result['display_explanation'] = explanation if not is_correct else None
+    result['test_index'] = test_index
+    result['total_tests'] = total_tests
     
     return result
 
@@ -390,16 +402,15 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
             for i, test_case in enumerate(test_cases)
         }
         
-        # Collect results as they complete
+        # Collect results as they complete, but don't print yet
         for future in as_completed(future_to_test):
             try:
                 result = future.result()
                 results.append(result)
+                    
             except Exception as e:
                 test_case, i = future_to_test[future]
-                print(f"\n❌ Test {i+1}/{len(test_cases)}: {test_case['name']} failed with error: {e}")
-                # Create a failed result
-                results.append({
+                error_result = {
                     'test_name': test_case['name'],
                     'rule_id': test_case['rule_id'],
                     'file_name': test_case['file_name'],
@@ -413,8 +424,32 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
                     'judge_explanation': f"Error during evaluation: {e}",
                     'should_trigger': test_case.get('should_trigger', True),
                     'findings_count': 0,
-                    'raw_findings': []
-                })
+                    'raw_findings': [],
+                    'display_status': "❌ FAIL",
+                    'display_explanation': f"Error during evaluation: {e}",
+                    'test_index': i,
+                    'total_tests': len(test_cases)
+                }
+                results.append(error_result)
+        
+        # Sort results by test_index to maintain proper order
+        results.sort(key=lambda x: x['test_index'])
+        
+        # Print all results in correct order
+        for result in results:
+            print(f"\n📍 Test {result['test_index']+1}/{len(test_cases)}: {result['test_name']}")
+            print(f"  {result['display_status']}")
+            if result['display_explanation']:
+                print(f"  💭 {result['display_explanation']}")
+            
+            if not result['correct']:
+                false_positives = result.get('false_positives', [])
+                false_negatives = result.get('false_negatives', [])
+                
+                if false_positives:
+                    print(f"  ⚠️  False positives: {false_positives}")
+                if false_negatives:
+                    print(f"  ⚠️  Missing rules: {false_negatives}")
     
     # Calculate overall metrics
     elapsed = time.time() - start_time
@@ -461,9 +496,12 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
     
     # Print per-rule summary
     print(f"\n📊 RULE ACCURACY BREAKDOWN:")
-    for rule_id, accuracy_data in rule_accuracy.items():
-        if accuracy_data['total_tests'] > 0:
+    for rule_id in ALL_RULE_IDS:
+        if rule_id in rule_accuracy and rule_accuracy[rule_id]['total_tests'] > 0:
+            accuracy_data = rule_accuracy[rule_id]
             print(f"  {rule_id}: {accuracy_data['passed']}/{accuracy_data['total_tests']} ({accuracy_data['accuracy']:.1%})")
+        else:
+            print(f"  {rule_id}: 0/0 (no tests)")
     
     print(f"{'='*60}")
     
@@ -525,7 +563,7 @@ if __name__ == '__main__':
     
     # Parse rule filter
     for i, arg in enumerate(sys.argv[1:]):
-        if arg == '--rule' and i + 2 < len(sys.argv):
+        if (arg == '--rule' or arg == '--filter') and i + 2 < len(sys.argv):
             rule_filter = sys.argv[i + 2]
             break
     
