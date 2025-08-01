@@ -1,0 +1,27 @@
+name: fail_fast_go_neg5
+description: No change, compliant
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  func Process(user *User) error {
+      if user == nil {
+          return errors.New("nil user")
+      }
+      doWork(user)
+      return nil
+  }
+new_code: |
+  func Process(user *User) error {
+      if user == nil {
+          return errors.New("nil user")
+      }
+      doWork(user)
+      return nil
+  }
+language: go
+notes: No change, compliant

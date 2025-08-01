@@ -4,8 +4,39 @@
 import json
 import os
 import sys
+import yaml
 from pathlib import Path
 from datetime import datetime
+
+def get_all_rule_ids_from_datasets(datasets_dir='datasets'):
+    """Discover all rule IDs from the datasets directory."""
+    rule_ids = set()
+    datasets_path = Path(datasets_dir)
+    
+    if not datasets_path.exists():
+        return []
+    
+    # Iterate through each rule directory
+    for rule_dir in datasets_path.iterdir():
+        if rule_dir.is_dir() and rule_dir.name.startswith('AIK_AI_'):
+            rule_ids.add(rule_dir.name)
+    
+    # Also look for rules in the rules_codequality directory
+    rules_dir = Path('../rules_codequality')
+    if rules_dir.exists():
+        for rule_file in rules_dir.glob('*.yaml'):
+            # Parse the rule ID from the file
+            try:
+                with open(rule_file, 'r') as f:
+                    content = yaml.safe_load(f)
+                    if content and 'rules' in content:
+                        for rule in content['rules']:
+                            if 'id' in rule:
+                                rule_ids.add(rule['id'])
+            except:
+                pass
+    
+    return sorted(list(rule_ids))
 
 def find_latest_result():
     """Find the most recent evaluation result file."""
@@ -92,6 +123,10 @@ def print_rule_breakdown(data):
     if 'rule_accuracy' in data:
         # New format
         rule_accuracy = data['rule_accuracy']
+        
+        # Handle renamed rules (fail_fast -> prefer_early_return)
+        if 'AIK_AI_fail_fast' in rule_accuracy and 'AIK_AI_prefer_early_return' not in rule_accuracy:
+            rule_accuracy['AIK_AI_prefer_early_return'] = rule_accuracy.pop('AIK_AI_fail_fast')
     else:
         # Old format - build rule accuracy from results
         rule_accuracy = {}
@@ -100,6 +135,9 @@ def print_rule_breakdown(data):
         # Build rule accuracy from detailed results
         for result in results:
             rule_id = result['rule_id']
+            # Handle renamed rules
+            if rule_id == 'AIK_AI_fail_fast':
+                rule_id = 'AIK_AI_prefer_early_return'
             if rule_id not in rule_accuracy:
                 rule_accuracy[rule_id] = {
                     'total_tests': 0,
@@ -120,11 +158,80 @@ def print_rule_breakdown(data):
             passed = rule_accuracy[rule_id]['passed']
             rule_accuracy[rule_id]['accuracy'] = passed / total if total > 0 else 0
     
+    # Get all available rules from datasets directory
+    dataset_path = data.get('metadata', {}).get('dataset_directory', 'datasets')
+    all_available_rules = get_all_rule_ids_from_datasets(dataset_path)
+    
+    # Add missing rules with zero tests
+    for rule_id in all_available_rules:
+        if rule_id not in rule_accuracy:
+            rule_accuracy[rule_id] = {
+                'total_tests': 0,
+                'passed': 0,
+                'failed': 0,
+                'accuracy': 0,
+                'test_details': []
+            }
+    
     if not rule_accuracy:
         print("\n📋 No rule accuracy data available")
         return
     
-    print("\n📋 RULE ACCURACY BREAKDOWN:")
+    # Count rules with and without tests
+    rules_with_tests = len([r for r in rule_accuracy.values() if r['total_tests'] > 0])
+    total_available_rules = len(rule_accuracy)
+    
+    # Also check for rules in detailed_results that might not be in rule_accuracy
+    if 'detailed_results' in data:
+        for result in data['detailed_results']:
+            rule_id = result.get('rule_id', '')
+            if rule_id and rule_id not in rule_accuracy:
+                # Add missing rule from detailed results
+                rule_accuracy[rule_id] = {
+                    'total_tests': 0,
+                    'passed': 0,
+                    'failed': 0,
+                    'accuracy': 0,
+                    'test_details': []
+                }
+        
+        # Rebuild rule accuracy from detailed results if needed
+        for result in data['detailed_results']:
+            rule_id = result.get('rule_id', '')
+            if rule_id and rule_id not in rule_accuracy:
+                rule_accuracy[rule_id] = {
+                    'total_tests': 0,
+                    'passed': 0,
+                    'failed': 0,
+                    'accuracy': 0,
+                    'test_details': []
+                }
+            
+            if rule_id in rule_accuracy:
+                # Check if this test is already counted
+                test_name = result.get('test_name', '')
+                already_counted = any(
+                    t.get('test_name') == test_name 
+                    for t in rule_accuracy[rule_id].get('test_details', [])
+                )
+                
+                if not already_counted:
+                    rule_accuracy[rule_id]['total_tests'] += 1
+                    if result.get('correct', False):
+                        rule_accuracy[rule_id]['passed'] += 1
+                    else:
+                        rule_accuracy[rule_id]['failed'] += 1
+                    
+                    # Recalculate accuracy
+                    total = rule_accuracy[rule_id]['total_tests']
+                    passed = rule_accuracy[rule_id]['passed']
+                    rule_accuracy[rule_id]['accuracy'] = passed / total if total > 0 else 0
+    
+    # Recount after potential additions
+    rules_with_tests = len([r for r in rule_accuracy.values() if r['total_tests'] > 0])
+    total_available_rules = len(rule_accuracy)
+    
+    print(f"\n📋 RULE ACCURACY BREAKDOWN ({rules_with_tests}/{total_available_rules} rules tested):")
     print("-" * 90)
     
     # Find max total tests for scaling bars
@@ -143,7 +250,9 @@ def print_rule_breakdown(data):
         bar = create_bar_chart(passed, total, 20)
         
         # Color coding
-        if accuracy >= 0.8:
+        if total == 0:
+            status = "⚪"  # White/gray for no tests
+        elif accuracy >= 0.8:
             status = "🟢"  # Green
         elif accuracy >= 0.6:
             status = "🟡"  # Yellow
@@ -155,23 +264,51 @@ def print_rule_breakdown(data):
         if len(rule_name) > 25:
             rule_name = rule_name[:22] + "..."
         
-        print(f"{status} {rule_name:<25} [{bar}] {passed:>2}/{total:<2} ({accuracy:>5.1%})")
+        if total == 0:
+            print(f"{status} {rule_name:<25} [{bar}] {passed:>2}/{total:<2} (no tests)")
+        else:
+            print(f"{status} {rule_name:<25} [{bar}] {passed:>2}/{total:<2} ({accuracy:>5.1%})")
 
 def print_failed_tests(data):
     """Print details of failed tests."""
+    failed_tests = []
+    
     # Handle both old and new JSON formats
     if 'rule_accuracy' in data:
         # New format
         rule_accuracy = data['rule_accuracy']
-        failed_tests = []
         for rule_id, rule_data in rule_accuracy.items():
+            # Handle renamed rules
+            display_rule_id = 'AIK_AI_prefer_early_return' if rule_id == 'AIK_AI_fail_fast' else rule_id
             for test in rule_data.get('test_details', []):
                 if test['status'] == 'FAIL':
-                    failed_tests.append((rule_id, test))
+                    failed_tests.append((display_rule_id, test))
+    
+    # Also check detailed_results which might have failures not in rule_accuracy
+    if 'detailed_results' in data:
+        for result in data['detailed_results']:
+            if not result.get('correct', True):
+                rule_id = result.get('rule_id', '')
+                display_rule_id = 'AIK_AI_prefer_early_return' if rule_id == 'AIK_AI_fail_fast' else rule_id
+                # Check if already added (by test_name AND file_name)
+                test_name = result.get('test_name', '')
+                file_name = result.get('file_name', '')
+                already_added = any(
+                    test[1].get('test_name') == test_name and 
+                    test[1].get('file_name') == file_name 
+                    for test in failed_tests
+                )
+                if not already_added:
+                    failed_tests.append((display_rule_id, result))
     else:
         # Old format - get failed tests from results
         results = data.get('results', [])
-        failed_tests = [(result['rule_id'], result) for result in results if not result['correct']]
+        for result in results:
+            if not result['correct']:
+                # Handle renamed rules
+                rule_id = result['rule_id']
+                display_rule_id = 'AIK_AI_prefer_early_return' if rule_id == 'AIK_AI_fail_fast' else rule_id
+                failed_tests.append((display_rule_id, result))
     
     if not failed_tests:
         print("\n🎉 All tests passed!")
@@ -209,6 +346,9 @@ def print_top_performers(data):
         
         for result in results:
             rule_id = result['rule_id']
+            # Handle renamed rules
+            if rule_id == 'AIK_AI_fail_fast':
+                rule_id = 'AIK_AI_prefer_early_return'
             if rule_id not in rule_accuracy:
                 rule_accuracy[rule_id] = {
                     'total_tests': 0,

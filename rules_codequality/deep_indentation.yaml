@@ -1,7 +1,7 @@
 rules:
   - id: AIK_AI_deep_indentation
     title: Avoid deep nesting levels
-    prompt: Compute maximum logical nesting depth (count { }, if/for/while/try etc.). If depth > 4, emit one finding at the line where the deepest level starts.
+    prompt: Compute maximum logical nesting depth (count { }, if/for/while/try etc.). If depth >= 4, emit one finding at the line where the deepest level starts.
     languages: [generic]
     severity: ERROR
     complexity: advanced 

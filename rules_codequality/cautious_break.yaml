@@ -1,0 +1,8 @@
+rules:
+  - id: AIK_AI_cautious_break
+    title: Use break sparingly in inner loops
+    prompt: |
+      Flag every `break` statement inside a loop nested deeper than one level unless the same or
+      previous line contains a comment explaining the early exit.
+    languages: [generic]
+    severity: ERROR

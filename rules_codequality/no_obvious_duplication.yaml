@@ -1,0 +1,26 @@
+rules:
+  - id: AIK_AI_no_obvious_duplication
+    title: Eliminate obvious within-file duplication
+    prompt: |
+      Detect code duplication - both copy-paste duplication and semantic duplication where functions perform identical work.
+      
+      **Copy-paste duplication (always flag):**
+      - Same logical structure and sequence of operations
+      - Same method calls, operators, and expressions
+      - Same control flow patterns
+      - Only differences: variable names, parameter names, comments/docstrings
+      
+      **Semantic duplication (flag if obvious):**
+      - Functions that produce identical results for same inputs
+      - Clear functional equivalence even with different implementations
+      - Different approaches to solve the same problem with identical outcomes
+      
+      **Don't flag legitimate variations:**
+      - Functions with same name but different parameters/overloads
+      - Similar utility functions that serve different purposes
+      - Functions where the logic difference indicates intentional variation
+      
+      Only report if at least one line of the duplicated code appears in the changed lines.
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced

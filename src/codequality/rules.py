@@ -1,6 +1,9 @@
 import yaml
 from pathlib import Path
 from typing import Dict, List, Optional
+
+from logger import logger as LOG
+
 from .code_types import Rule
 
 
@@ -59,42 +62,28 @@ def _load_rules_from_directory() -> Dict[str, Rule]:
     rules_dir = _get_rules_directory()
 
     if not rules_dir.exists():
-        print(f"Warning: Rules directory {rules_dir} does not exist")
+        LOG.warning(f"Rules directory {rules_dir} does not exist")
         return {}
 
     rules = {}
 
-    for yaml_file in rules_dir.glob("*.yaml"):
-        try:
-            with open(yaml_file, "r") as f:
-                yaml_data = yaml.safe_load(f)
+    # Process both .yaml and .yml files
+    for pattern in ["*.yaml", "*.yml"]:
+        for rule_file in rules_dir.glob(pattern):
+            try:
+                with open(rule_file, "r") as f:
+                    yaml_data = yaml.safe_load(f)
 
-            if not yaml_data:
-                print(f"Warning: Empty YAML file {yaml_file}")
+                if not yaml_data:
+                    LOG.warning(f"Empty YAML file {rule_file}")
+                    continue
+
+                rule = _parse_yaml_rule(yaml_data, str(rule_file))
+                rules[rule.id] = rule
+
+            except Exception as e:
+                LOG.warning(f"Error loading rule from {rule_file}: {e}")
                 continue
-
-            rule = _parse_yaml_rule(yaml_data, str(yaml_file))
-            rules[rule.id] = rule
-
-        except Exception as e:
-            print(f"Error loading rule from {yaml_file}: {e}")
-            continue
-
-    for yml_file in rules_dir.glob("*.yml"):
-        try:
-            with open(yml_file, "r") as f:
-                yaml_data = yaml.safe_load(f)
-
-            if not yaml_data:
-                print(f"Warning: Empty YAML file {yml_file}")
-                continue
-
-            rule = _parse_yaml_rule(yaml_data, str(yml_file))
-            rules[rule.id] = rule
-
-        except Exception as e:
-            print(f"Error loading rule from {yml_file}: {e}")
-            continue
 
     return rules
 

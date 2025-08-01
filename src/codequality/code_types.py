@@ -20,6 +20,7 @@ class Finding:
     line: int
     rule: str
     msg: str
+    reasoning: Optional[str] = None
 
 
 @dataclass
@@ -32,6 +33,7 @@ class CodequalityFinding:
     startColumn: int
     endColumn: int
     snippet: str
+    reasoning: Optional[str] = None
 
 
 @dataclass
@@ -51,6 +53,7 @@ class AnalysisResult:
     findings: List[Finding]
     rule_id: str
     error: Optional[str] = None
+    llm_detected_violation: Optional[bool] = None  # Raw violation field from LLM
 
 
 @dataclass

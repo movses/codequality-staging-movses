@@ -1,0 +1,11 @@
+name: AIK_AI_safe_regex
+description: Safe long regex; no trigger.
+should_trigger: false
+supported_languages: [javascript]
+language: javascript
+old_code: |
+  const phone=/^\d{3}-\d{3}-\d{4}$/;
+new_code: |
+  const phone=/^\d{3}-\d{3}-\d{4}$/;
+  const color=/^#(?:[0-9a-fA-F]{3}){1,2}$/;
+notes: safe.
