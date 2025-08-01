@@ -1,0 +1,48 @@
+rules:
+  - id: AIK_AI_prefer_early_return
+    title: Use early returns and guard clauses
+    prompt: |
+      Detect functions that could be simplified with early returns or guard clauses. Flag TWO types of issues:
+      
+      TYPE 1 - Missing guard clauses (fail fast):
+      - Parameter validation/guard clauses (null checks, undefined checks, assertions) that appear AFTER significant business logic
+      - ONLY flag if guards appear after line 5 of actual code (excluding comments/whitespace)
+      - Guards should be moved to function start for fail-fast behavior
+      
+      TYPE 2 - Deep nesting that needs early returns:
+      - Functions where majority of code (80%+) is wrapped in conditional blocks
+      - The nesting could be reduced by inverting conditions and using early returns
+      - Function has at least 10 lines of actual code
+      
+      DO NOT flag:
+      - Guard clauses already at function start
+      - Simple if/else statements that are readable
+      - Functions already using early returns effectively
+      - Switch-like if/else chains checking different conditions
+      
+      Examples:
+      
+      TYPE 1 (Guard clause issue):
+      ```
+      function process(data) {
+        let result = complexCalculation();
+        doSomeWork();
+        if (!data) return null; // Should be at start
+      }
+      ```
+      
+      TYPE 2 (Deep nesting issue):
+      ```
+      function process(data) {
+        if (data != null) {
+          if (data.isValid) {
+            if (data.items.length > 0) {
+              // 20 lines of logic here
+            }
+          }
+        }
+      }
+      ```
+    languages: [generic]
+    severity: ERROR
+    complexity: advanced

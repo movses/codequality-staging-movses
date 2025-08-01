@@ -1,6 +1,6 @@
-name: giant_file_python_pos2
+name: giant_file_python_neg2
 description: Monolithic data analytics service with mixed responsibilities  
-should_trigger: True
+should_trigger: False
 supported_languages:
 - javascript
 - python

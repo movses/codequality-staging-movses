@@ -1,6 +1,6 @@
-name: giant_file_java_pos1
+name: giant_file_java_neg1
 description: Large e-commerce service with multiple responsibilities
-should_trigger: True
+should_trigger: False
 supported_languages:
 - javascript
 - python

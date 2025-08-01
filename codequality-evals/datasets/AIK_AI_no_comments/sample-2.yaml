@@ -1,5 +1,5 @@
-name: no_comments_go_pos2
-description: Same
+name: complex_algorithm_comment_removal_pos
+description: Removing comment from complex algorithm should trigger
 should_trigger: True
 supported_languages:
 - javascript
@@ -8,13 +8,64 @@ supported_languages:
 - csharp
 - go
 old_code: |
-  // Adds two numbers
-  func Add(a, b int) int {
-      return a + b
+  // Implements Dijkstra's shortest path algorithm
+  function findShortestPath(graph, start, end) {
+      const distances = {};
+      const previous = {};
+      const unvisited = new Set();
+      // go over the unvisited nodes
+      for (let node in graph) {
+          distances[node] = node === start ? 0 : Infinity;
+          unvisited.add(node);
+      }
+      
+      while (unvisited.size > 0) {
+          let current = [...unvisited].reduce((min, node) => 
+              distances[node] < distances[min] ? node : min
+          );
+          unvisited.delete(current);
+          // extra step to check
+          if (current === end) break;
+          
+          for (let neighbor in graph[current]) {
+              // extra step to check
+              let alt = distances[current] + graph[current][neighbor];
+              if (alt < distances[neighbor]) {
+                  distances[neighbor] = alt;
+                  previous[neighbor] = current;
+              }
+          }
+      }
+      return buildPath(previous, end);
   }
 new_code: |
-  func Add(a, b int) int {
-      return a + b
+  function findShortestPath(graph, start, end) {
+      const distances = {};
+      const previous = {};
+      const unvisited = new Set();
+      
+      for (let node in graph) {
+          distances[node] = node === start ? 0 : Infinity;
+          unvisited.add(node);
+      }
+      
+      while (unvisited.size > 0) {
+          let current = [...unvisited].reduce((min, node) => 
+              distances[node] < distances[min] ? node : min
+          );
+          unvisited.delete(current);
+          
+          if (current === end) break;
+          
+          for (let neighbor in graph[current]) {
+              let alt = distances[current] + graph[current][neighbor];
+              if (alt < distances[neighbor]) {
+                  distances[neighbor] = alt;
+                  previous[neighbor] = current;
+              }
+          }
+      }
+      return buildPath(previous, end);
   }
-language: go
-notes: Same
+language: javascript
+notes: Complex algorithm >5 lines, comment removed - should trigger

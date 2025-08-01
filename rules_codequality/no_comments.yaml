@@ -1,6 +1,6 @@
 rules:
   - id: AIK_AI_no_comments
     title: Functions without explanatory comments
-    prompt: "Flag functions missing comments ONLY if ALL conditions are met - function is >5 lines AND contains complex business logic/algorithms/non-obvious behavior. NEVER flag if function is ≤3 lines (like this example: 3 lines). NEVER flag if function has obvious name (getTotal, calculateSum, getName, setId). NEVER flag basic math operations. Return [] if any exclusion condition applies."
+    prompt: "Flag functions missing comments ONLY if ALL conditions are met - function is >5 lines AND contains complex business logic/algorithms/non-obvious behavior. NEVER flag if function is ≤3 lines. NEVER flag if function name clearly and completely describes what the function does using descriptive verbs and nouns. NEVER flag basic math operations or simple business calculations. NEVER flag if there are explanatory comments immediately before the function (on the previous line or lines above). Return [] if any exclusion condition applies."
     languages: [generic]
     severity: ERROR 

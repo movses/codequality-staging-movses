@@ -1,5 +1,5 @@
 name: giant_file_go_neg5
-description: Well-structured Go service under 800 lines (should not trigger)
+description: Well-structured Go service under 800 lines
 should_trigger: False
 supported_languages:
 - javascript
