@@ -23,3 +23,12 @@ def files(fname):
         content = f.read()
 
     return f"{content}"
+
+def response(input_file_name):
+        yaml_folder = "yamls"
+        yaml_folder_path = final_path / yaml_folder
+        yaml_folder_path.mkdir(parents=True, exist_ok=True)
+
+        for input_file_name, query_yaml in boltz_yamls.items():
+            yaml_file = yaml_folder_path / f"{input_file_name}.yaml"
+            yaml_file.write_text(query_yaml)
