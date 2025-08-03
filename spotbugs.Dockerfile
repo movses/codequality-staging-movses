@@ -1,16 +1,22 @@
 # Image for semgrep. It's called spotbugs for legacy reasons
-FROM public.ecr.aws/lambda/python:3.11.2025.05.04.05@sha256:4223a6a75c41f1e32393b4d0a2ff0cbf5073a8a15e9463eca07e536c9523ce3f
+FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
 
 # semgrep, sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3 install -r requirements.spotbugs.txt
+RUN semgrep --version
 
 # Custom semgrep rules
 COPY rules_new/ /var/lib/rules_new/
+COPY rules/ /var/lib/rules/
+
+# Opengrep 1.8.1
+COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
+RUN chmod +x /usr/local/bin/opengrep
+RUN opengrep --version
 
 # AI rules
 COPY rules_codequality/ /var/lib/rules_codequality/
-
 
 # Copy function code and modules
 COPY src/ ${LAMBDA_TASK_ROOT}/
