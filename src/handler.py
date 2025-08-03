@@ -423,8 +423,12 @@ def start_scanns(event):
 
         if "checkov" in scanners:
             # first, collect some data about repo
-            fetch_aikido_data(event, working_dir)
-            LOG.info("running default scanner")
+            
+            # Only do this for full scans, not for CI scans where we only pull changed files (it would report partial info)
+            if is_full_scan(event):
+                fetch_aikido_data(event, working_dir)
+                
+            LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files)
 
         if "aikido" in scanners:
@@ -465,6 +469,12 @@ def print_tmp_folder():
         LOG.info("found: %s. " % (file_path))
 
     LOG.info("done printing tmp folder")
+
+def is_full_scan(event):
+    if event.get("changed_files") and len(event["changed_files"]) > 0:
+        return False
+
+    return True
 
 
 if SENTRY_DSN:
