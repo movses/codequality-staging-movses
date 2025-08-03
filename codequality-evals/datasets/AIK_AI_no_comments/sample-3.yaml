@@ -1,0 +1,22 @@
+name: empty_functions_comment_removal_neg
+description: Removing comments from empty functions should NOT trigger
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  // step 0
+  func step0(){}
+  // step 1  
+  func step1(){}
+  // step 2
+  func step2(){}
+new_code: |
+  func step0(){}
+  func step1(){}
+  func step2(){}
+language: go
+notes: Empty 1-line functions - should not trigger even when comments removed

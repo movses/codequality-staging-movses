@@ -1,0 +1,29 @@
+name: single_responsibility_java_neg1
+description: Adds UI rendering to data‑persistence service
+should_trigger: false
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  public class ReportService {
+      private ReportRepository repo;
+      public void save(Report r) {
+          repo.save(r);
+      }
+  }
+new_code: |
+  public class ReportService {
+      private ReportRepository repo;
+      private ReportRenderer renderer;
+      public void save(Report r) {
+          repo.save(r);
+      }
+      public String renderHtml(Report r) {
+          return renderer.toHtml(r);
+      }
+  }
+language: java
+notes: Adds UI rendering to data‑persistence service

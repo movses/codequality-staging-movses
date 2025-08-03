@@ -1,0 +1,46 @@
+name: business_logic_comment_removal_pos
+description: Removing comment from complex business logic should trigger
+should_trigger: True
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  // Processes user authentication with multi-factor validation
+  def authenticateUser(user, token, requireMFA):
+      if not user.isActive() or user.isLocked():
+          return False
+      
+      if not validateToken(token, user.getSecret()):
+          user.incrementFailedAttempts()
+          if user.getFailedAttempts() > 3:
+              user.setLocked(True)
+          return False
+      
+      if requireMFA and not user.hasMFAEnabled():
+          return sendMFAChallenge(user)
+      
+      user.resetFailedAttempts()
+      user.setLastLogin(datetime.now())
+      return True
+new_code: |
+  def authenticateUser(user, token, requireMFA):
+      if not user.isActive() or user.isLocked():
+          return False
+      
+      if not validateToken(token, user.getSecret()):
+          user.incrementFailedAttempts()
+          if user.getFailedAttempts() > 3:
+              user.setLocked(True)
+          return False
+      
+      if requireMFA and not user.hasMFAEnabled():
+          return sendMFAChallenge(user)
+      
+      user.resetFailedAttempts()
+      user.setLastLogin(datetime.now())
+      return True
+language: python
+notes: Complex business logic >5 lines, comment removed - should trigger

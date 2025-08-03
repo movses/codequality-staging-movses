@@ -1,0 +1,23 @@
+name: single_responsibility_java_neg5
+description: Class remains single‑purpose
+should_trigger: false
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  public class TokenGenerator {
+      public String generate(){
+          return UUID.randomUUID().toString();
+      }
+  }
+new_code: |
+  public class TokenGenerator {
+      public String generate(){
+          return UUID.randomUUID().toString();
+      }
+  }
+language: java
+notes: Class remains single‑purpose

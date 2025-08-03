@@ -1,0 +1,11 @@
+name: AIK_AI_one_class_per_file
+description: Java extra class; trigger.
+should_trigger: true
+supported_languages: [java]
+language: java
+old_code: |
+  class One {}
+new_code: |
+  class One {}
+  class Two {}
+notes: duplicate.

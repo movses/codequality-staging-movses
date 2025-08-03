@@ -1,0 +1,13 @@
+name: AIK_AI_no_arg_reassignment
+description: Java parameter modified; trigger.
+should_trigger: true
+supported_languages: [java]
+language: java
+old_code: |
+  int addOffset(int n, int offset) { return n + offset; }
+new_code: |
+  int addOffset(int n, int offset) {
+      offset += 2;
+      return n + offset;
+  }
+notes: Reassignment.

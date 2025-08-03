@@ -1,0 +1,20 @@
+name: basic_math_comment_removal_neg
+description: Removing comment from basic math function should NOT trigger
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  // Adds two numbers
+  func Add(a, b int) int {
+      return a + b
+  }
+new_code: |
+  func Add(a, b int) int {
+      return a + b
+  }
+language: go
+notes: Basic math operation ≤3 lines - should not trigger even when comment removed

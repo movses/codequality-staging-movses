@@ -1,0 +1,15 @@
+name: AIK_AI_comment_goal_not_what
+description: Ruby redundant comment; trigger.
+should_trigger: true
+supported_languages: [ruby]
+language: ruby
+old_code: |
+  def increment(x)
+    x + 1
+  end
+new_code: |
+  # increase x by 1
+  def increment(x)
+    x + 1
+  end
+notes: Comment repeats code.
