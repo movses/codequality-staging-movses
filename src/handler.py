@@ -431,8 +431,8 @@ def start_scanns(event):
             run_aikido_sast(event, working_dir, valid_files)
 
         if "semgrep_opengrep" in scanners:
-            run_semgrep(event, working_dir, valid_files)
             run_opengrep(event, working_dir, valid_files)
+            run_semgrep(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(
