@@ -12,18 +12,10 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Custom semgrep rules
-COPY rules/ /var/lib/rules/
-
 # Node v16x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
-
-# Opengrep 1.8.1
-COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
-RUN chmod +x /usr/local/bin/opengrep
-RUN opengrep --version
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make
