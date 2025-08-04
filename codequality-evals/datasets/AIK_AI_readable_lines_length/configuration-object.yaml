@@ -1,0 +1,15 @@
+name: configuration_object
+description: Configuration object with many properties but simple structure
+should_trigger: False
+supported_languages:
+- javascript
+- typescript
+- json
+old_code: |
+  const config = { apiUrl: 'https://api.example.com', timeout: 5000 };
+
+new_code: |
+  const apiConfiguration = { baseUrl: 'https://api.example.com/v1/users', timeout: 30000, retries: 3, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer token' }, maxBodySize: 1048576 };
+
+language: javascript
+notes: Configuration object with many properties but straightforward structure - splitting would harm readability

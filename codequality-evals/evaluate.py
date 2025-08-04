@@ -22,7 +22,7 @@ from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
 
 # Maximum concurrent test evaluations
-MAX_CONCURRENCY = 5
+MAX_CONCURRENCY = 10
 
 # All available rule IDs from rules_codequality (21 rules have test datasets!)
 ALL_RULE_IDS = [
@@ -173,7 +173,7 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 
 
 
-def load_test_cases(datasets_dir='datasets', rule_filter=None):
+def load_test_cases(datasets_dir='datasets', rule_filter=None, test_type_filter=None):
     """Load test cases from YAML files, optionally filtered by rule."""
     test_cases = []
     
@@ -246,8 +246,19 @@ def load_test_cases(datasets_dir='datasets', rule_filter=None):
                             'new_code': test_data['new_code'].strip(),
                             'rule_id': rule_id,
                             'file_name': f"{yaml_file.stem}_{i+1}" if len(yaml_docs) > 1 else yaml_file.stem,
-                            'notes': test_data.get('notes', '')
+                            'notes': test_data.get('notes', ''),
+                            'tags': test_data.get('tags', [])
                         }
+                        
+                        # Apply test type filter
+                        if test_type_filter:
+                            test_tags = test_case['tags']
+                            if test_type_filter == 'rule-test':
+                                if 'system-test' in test_tags:
+                                    continue
+                            elif test_type_filter == 'system-test':
+                                if 'system-test' not in test_tags:
+                                    continue
                         
                         test_cases.append(test_case)
                         rule_test_cases.append(test_case)
@@ -296,6 +307,13 @@ def process_test_case(test_case, test_index, total_tests):
         new_content=test_case['new_code'],
         rule_ids=test_case['expected_rules']  # Only test the expected rule!
     )
+    
+    # Collect reasoning for debugging (don't print immediately due to concurrency)
+    reasoning_messages = []
+    if findings:
+        for finding in findings:
+            if finding.get('reasoning'):
+                reasoning_messages.append(finding['reasoning'])
     
     # Show evaluation logic details
     expected_rule_findings = [f for f in findings if f.get('id') == test_case['rule_id']]
@@ -372,30 +390,35 @@ def process_test_case(test_case, test_index, total_tests):
     # Add display info to result for later clean printing
     result['display_status'] = "✅ PASS" if is_correct else "❌ FAIL"
     result['display_explanation'] = explanation if not is_correct else None
+    result['reasoning_messages'] = reasoning_messages
+    result['tags'] = test_case.get('tags', [])
     result['test_index'] = test_index
     result['total_tests'] = total_tests
     
     return result
 
 
-def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
+def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, test_type_filter=None, max_workers=None):
     """Run evaluation on all test cases with optional LLM judge and rule filtering."""
     
-    # Load test cases, optionally filtered by rule
-    test_cases = load_test_cases(datasets_dir, rule_filter)
+    # Use provided max_workers or default
+    workers = max_workers if max_workers is not None else MAX_CONCURRENCY
+    
+    # Load test cases, optionally filtered by rule and test type
+    test_cases = load_test_cases(datasets_dir, rule_filter, test_type_filter)
     
     if not test_cases:
         print("❌ No test cases found!")
         return []
     
-    print(f"Running {len(test_cases)} tests with {MAX_CONCURRENCY} concurrent workers...")
+    print(f"Running {len(test_cases)} tests with {workers} concurrent workers...")
     
     # Track results
     results = []
     start_time = time.time()
     
     # Process test cases concurrently
-    with ThreadPoolExecutor(max_workers=MAX_CONCURRENCY) as executor:
+    with ThreadPoolExecutor(max_workers=workers) as executor:
         # Submit all test cases
         future_to_test = {
             executor.submit(process_test_case, test_case, i, len(test_cases)): (test_case, i)
@@ -427,6 +450,7 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
                     'raw_findings': [],
                     'display_status': "❌ FAIL",
                     'display_explanation': f"Error during evaluation: {e}",
+                    'reasoning_messages': [],
                     'test_index': i,
                     'total_tests': len(test_cases)
                 }
@@ -438,6 +462,17 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
         # Print all results in correct order
         for result in results:
             print(f"\n📍 Test {result['test_index']+1}/{len(test_cases)}: {result['test_name']}")
+            
+            # Print tags if available
+            if result.get('tags'):
+                tags_str = ", ".join(result['tags'])
+                print(f"  🏷️  Tags: {tags_str}")
+            
+            # Print reasoning if available
+            if result.get('reasoning_messages'):
+                for reasoning in result['reasoning_messages']:
+                    print(f"  🧠 Reasoning: {reasoning}")
+            
             print(f"  {result['display_status']}")
             if result['display_explanation']:
                 print(f"  💭 {result['display_explanation']}")
@@ -540,17 +575,24 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None):
 
 if __name__ == '__main__':
     if '--help' in sys.argv or '-h' in sys.argv:
-        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID]")
+        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID] [--test-type TYPE] [--workers N]")
         print("  datasets_dir: Directory containing YAML test datasets (default: datasets)")
         print("  --judge: Use LLM as a judge for detailed evaluation (slower)")
         print("  --rule RULE_ID: Only run tests for a specific rule")
+        print("  --test-type TYPE: Filter by test type (rule-test or system-test)")
+        print("  --workers N: Number of concurrent workers (default: 10)")
         print("\nExamples:")
         print("  python evaluate.py                    # Simple mode (fast)")
         print("  python evaluate.py --judge           # LLM judge mode (detailed)")
         print("  python evaluate.py --rule AIK_AI_deep_indentation  # Test single rule")
+        print("  python evaluate.py --test-type system-test         # Only system tests")
+        print("  python evaluate.py --workers 20      # Use 20 concurrent workers")
         print("  python evaluate.py datasets_v2       # Use different directory")
         print("  python evaluate.py datasets_v2 --judge # Different dir with judge")
         print("\nDefault mode is simple evaluation (fast). Use --judge for detailed analysis.")
+        print("\nTest types:")
+        print("  - rule-test: Tests that validate rule logic (default)")
+        print("  - system-test: Tests that validate system behavior (like unchanged violations)")
         print("\nAvailable rules:")
         for rule in ALL_RULE_IDS:
             print(f"  - {rule}")
@@ -560,17 +602,35 @@ if __name__ == '__main__':
     datasets_dir = 'datasets'
     use_judge = '--judge' in sys.argv
     rule_filter = None
+    test_type_filter = None
+    
+    # Parse workers count
+    max_workers = None
+    for i, arg in enumerate(sys.argv[1:]):
+        if arg == '--workers' and i + 2 < len(sys.argv):
+            try:
+                max_workers = int(sys.argv[i + 2])
+            except ValueError:
+                print(f"Error: Invalid workers count '{sys.argv[i + 2]}'. Using default: {MAX_CONCURRENCY}")
+            break
     
     # Parse rule filter
     for i, arg in enumerate(sys.argv[1:]):
         if (arg == '--rule' or arg == '--filter') and i + 2 < len(sys.argv):
             rule_filter = sys.argv[i + 2]
             break
+            
+    # Parse test type filter
+    for i, arg in enumerate(sys.argv[1:]):
+        if arg == '--test-type' and i + 2 < len(sys.argv):
+            test_type_filter = sys.argv[i + 2]
+            break
     
     # Parse datasets directory
+    workers_str = str(max_workers) if max_workers else None
     for arg in sys.argv[1:]:
-        if not arg.startswith('--') and arg != rule_filter:
+        if not arg.startswith('--') and arg != rule_filter and arg != test_type_filter and arg != workers_str:
             datasets_dir = arg
             break
     
-    run_evaluation(datasets_dir, use_judge, rule_filter)
+    run_evaluation(datasets_dir, use_judge, rule_filter, test_type_filter, max_workers)
