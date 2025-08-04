@@ -398,26 +398,35 @@ def process_test_case(test_case, test_index, total_tests):
     return result
 
 
-def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, test_type_filter=None, max_workers=None):
-    """Run evaluation on all test cases with optional LLM judge and rule filtering."""
-    
-    # Use provided max_workers or default
-    workers = max_workers if max_workers is not None else MAX_CONCURRENCY
-    
-    # Load test cases, optionally filtered by rule and test type
-    test_cases = load_test_cases(datasets_dir, rule_filter, test_type_filter)
-    
-    if not test_cases:
-        print("❌ No test cases found!")
-        return []
-    
-    print(f"Running {len(test_cases)} tests with {workers} concurrent workers...")
-    
-    # Track results
+def create_error_result(test_case, i, total_tests, error):
+    """Create an error result for a failed test case."""
+    return {
+        'test_name': test_case['name'],
+        'rule_id': test_case['rule_id'],
+        'file_name': test_case['file_name'],
+        'language': test_case['language'],
+        'expected_rules': test_case['expected_rules'],
+        'triggered_rules': [],
+        'true_positives': [],
+        'false_positives': [],
+        'false_negatives': [],
+        'correct': False,
+        'judge_explanation': f"Error during evaluation: {error}",
+        'should_trigger': test_case.get('should_trigger', True),
+        'findings_count': 0,
+        'raw_findings': [],
+        'display_status': "❌ FAIL",
+        'display_explanation': f"Error during evaluation: {error}",
+        'reasoning_messages': [],
+        'test_index': i,
+        'total_tests': total_tests
+    }
+
+
+def execute_test_cases(test_cases, workers):
+    """Execute test cases concurrently and return results."""
     results = []
-    start_time = time.time()
     
-    # Process test cases concurrently
     with ThreadPoolExecutor(max_workers=workers) as executor:
         # Submit all test cases
         future_to_test = {
@@ -425,74 +434,52 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
             for i, test_case in enumerate(test_cases)
         }
         
-        # Collect results as they complete, but don't print yet
+        # Collect results as they complete
         for future in as_completed(future_to_test):
             try:
                 result = future.result()
                 results.append(result)
-                    
             except Exception as e:
                 test_case, i = future_to_test[future]
-                error_result = {
-                    'test_name': test_case['name'],
-                    'rule_id': test_case['rule_id'],
-                    'file_name': test_case['file_name'],
-                    'language': test_case['language'],
-                    'expected_rules': test_case['expected_rules'],
-                    'triggered_rules': [],
-                    'true_positives': [],
-                    'false_positives': [],
-                    'false_negatives': [],
-                    'correct': False,
-                    'judge_explanation': f"Error during evaluation: {e}",
-                    'should_trigger': test_case.get('should_trigger', True),
-                    'findings_count': 0,
-                    'raw_findings': [],
-                    'display_status': "❌ FAIL",
-                    'display_explanation': f"Error during evaluation: {e}",
-                    'reasoning_messages': [],
-                    'test_index': i,
-                    'total_tests': len(test_cases)
-                }
+                error_result = create_error_result(test_case, i, len(test_cases), e)
                 results.append(error_result)
-        
-        # Sort results by test_index to maintain proper order
-        results.sort(key=lambda x: x['test_index'])
-        
-        # Print all results in correct order
-        for result in results:
-            print(f"\n📍 Test {result['test_index']+1}/{len(test_cases)}: {result['test_name']}")
-            
-            # Print tags if available
-            if result.get('tags'):
-                tags_str = ", ".join(result['tags'])
-                print(f"  🏷️  Tags: {tags_str}")
-            
-            # Print reasoning if available
-            if result.get('reasoning_messages'):
-                for reasoning in result['reasoning_messages']:
-                    print(f"  🧠 Reasoning: {reasoning}")
-            
-            print(f"  {result['display_status']}")
-            if result['display_explanation']:
-                print(f"  💭 {result['display_explanation']}")
-            
-            if not result['correct']:
-                false_positives = result.get('false_positives', [])
-                false_negatives = result.get('false_negatives', [])
-                
-                if false_positives:
-                    print(f"  ⚠️  False positives: {false_positives}")
-                if false_negatives:
-                    print(f"  ⚠️  Missing rules: {false_negatives}")
     
-    # Calculate overall metrics
-    elapsed = time.time() - start_time
-    correct_count = sum(1 for r in results if r['correct'])
-    total_count = len(results)
-    success_rate = correct_count / total_count if total_count > 0 else 0
-    
-    # Calculate per-rule accuracy
+    # Sort results by test_index to maintain proper order
+    results.sort(key=lambda x: x['test_index'])
+    return results
+
+
+def print_test_results(results):
+    """Print test results in a formatted way."""
+    for result in results:
+        print(f"\n📍 Test {result['test_index']+1}/{result['total_tests']}: {result['test_name']}")
+        
+        # Print tags if available
+        if result.get('tags'):
+            tags_str = ", ".join(result['tags'])
+            print(f"  🏷️  Tags: {tags_str}")
+        
+        # Print reasoning if available
+        if result.get('reasoning_messages'):
+            for reasoning in result['reasoning_messages']:
+                print(f"  🧠 Reasoning: {reasoning}")
+        
+        print(f"  {result['display_status']}")
+        if result['display_explanation']:
+            print(f"  💭 {result['display_explanation']}")
+        
+        if not result['correct']:
+            false_positives = result.get('false_positives', [])
+            false_negatives = result.get('false_negatives', [])
+            
+            if false_positives:
+                print(f"  ⚠️  False positives: {false_positives}")
+            if false_negatives:
+                print(f"  ⚠️  Missing rules: {false_negatives}")
+
+
+def calculate_rule_accuracy(results):
+    """Calculate per-rule accuracy statistics."""
     rule_accuracy = {}
     for rule_id in ALL_RULE_IDS:
         rule_results = [r for r in results if r['rule_id'] == rule_id]
@@ -518,8 +505,15 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
                     for r in rule_results
                 ]
             }
+    return rule_accuracy
+
+
+def print_summary(results, elapsed):
+    """Print evaluation summary and per-rule breakdown."""
+    correct_count = sum(1 for r in results if r['correct'])
+    total_count = len(results)
+    success_rate = correct_count / total_count if total_count > 0 else 0
     
-    # Print summary
     print(f"\n{'='*60}")
     print(f"EVALUATION SUMMARY")
     print(f"{'='*60}")
@@ -530,6 +524,7 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
     print(f"Execution time: {elapsed:.1f}s")
     
     # Print per-rule summary
+    rule_accuracy = calculate_rule_accuracy(results)
     print(f"\n📊 RULE ACCURACY BREAKDOWN:")
     for rule_id in ALL_RULE_IDS:
         if rule_id in rule_accuracy and rule_accuracy[rule_id]['total_tests'] > 0:
@@ -539,8 +534,11 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
             print(f"  {rule_id}: 0/0 (no tests)")
     
     print(f"{'='*60}")
-    
-    # Save detailed results with enhanced format
+    return success_rate, rule_accuracy
+
+
+def save_results(results, elapsed, datasets_dir, use_judge, success_rate, rule_accuracy):
+    """Save detailed results to JSON file."""
     timestamp = int(time.time())
     output_path = Path('eval_results') / f'evaluation_{timestamp}.json'
     output_path.parent.mkdir(exist_ok=True)
@@ -549,7 +547,7 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
         'metadata': {
             'timestamp': timestamp,
             'evaluation_date': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(timestamp)),
-            'total_test_cases': total_count,
+            'total_test_cases': len(results),
             'execution_time_seconds': elapsed,
             'dataset_directory': datasets_dir,
             'format': 'yaml',
@@ -557,9 +555,9 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
         },
         'summary': {
             'overall_accuracy': success_rate,
-            'total_tests': total_count,
-            'passed_tests': correct_count,
-            'failed_tests': total_count - correct_count
+            'total_tests': len(results),
+            'passed_tests': sum(1 for r in results if r['correct']),
+            'failed_tests': sum(1 for r in results if not r['correct'])
         },
         'rule_accuracy': rule_accuracy,
         'detailed_results': results
@@ -569,6 +567,34 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
         json.dump(detailed_results, f, indent=2)
     
     print(f"\n📄 Detailed results saved to: {output_path}")
+
+
+def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, test_type_filter=None, max_workers=None):
+    """Run evaluation on all test cases with optional LLM judge and rule filtering."""
+    
+    # Use provided max_workers or default
+    workers = max_workers if max_workers is not None else MAX_CONCURRENCY
+    
+    # Load test cases, optionally filtered by rule and test type
+    test_cases = load_test_cases(datasets_dir, rule_filter, test_type_filter)
+    
+    if not test_cases:
+        print("❌ No test cases found!")
+        return []
+    
+    print(f"Running {len(test_cases)} tests with {workers} concurrent workers...")
+    
+    # Execute tests and measure time
+    start_time = time.time()
+    results = execute_test_cases(test_cases, workers)
+    elapsed = time.time() - start_time
+    
+    # Print results and summary
+    print_test_results(results)
+    success_rate, rule_accuracy = print_summary(results, elapsed)
+    
+    # Save results to file
+    save_results(results, elapsed, datasets_dir, use_judge, success_rate, rule_accuracy)
     
     return results
 
