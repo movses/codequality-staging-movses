@@ -661,8 +661,7 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
 
 if __name__ == '__main__':
     if '--help' in sys.argv or '-h' in sys.argv:
-        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID] " +
-              "[--test-type TYPE] [--workers N]")
+        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID] [--test-type TYPE] [--workers N]")
         print("  datasets_dir: Directory containing YAML test datasets (default: datasets)")
         print("  --judge: Use LLM as a judge for detailed evaluation (slower)")
         print("  --rule RULE_ID: Only run tests for a specific rule")
