@@ -9,6 +9,24 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 		Database.query('SELECT Id FROM Account' + unescapedString);
 	}
 
+	public void test1() {
+		String unescapedString = RestContext.Request.requestBody.toString();
+		// ruleid: AIK_Apex-soql-injection
+		Database.query('SELECT Id FROM Account' + unescapedString);
+	}
+
+	public void test1() {
+		String unescapedString = RestContext.request.requestURI;
+		// ruleid: AIK_Apex-soql-injection
+		Database.query('SELECT Id FROM Account' + unescapedString);
+	}
+
+	public void test1() {
+		String unescapedString = ApexPage.getCurrentPage().getUrl();
+		// ruleid: AIK_Apex-soql-injection
+		Database.query('SELECT Id FROM Account' + unescapedString);
+	}
+
 	public void test2() {
 		String unescapedString = ApexPage.getCurrentPage().getParameters.get('url_param');
 		String someQueryClause = someOtherString + unescapedString;
@@ -76,6 +94,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
         strAccId = restReq.params.get('accountId');
         strLeadSource = restReq.params.get('leadSource');
         if(!String.isBlank(strAccId) && !String.isBlank(strLeadSource)) {
+		    // ok: AIK_Apex-soql-injection
             lstCons = [Select Id, Name, Email FROM Contact WHERE AccountId =:strAccId AND LeadSource =: strLeadSource];
         }
         return lstCons;
@@ -86,6 +105,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
         RestRequest req = RestContext.request;
         RestResponse res = RestContext.response;
         String accountId = req.requestURI.substring(req.requestURI.lastIndexOf('/')+1);
+		// ok: AIK_Apex-soql-injection
         Account result = [SELECT Id, Name, Phone, Website FROM Account WHERE Id = :accountId];
         return result;
     }
@@ -129,10 +149,12 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
         result.pageSize = pageSize;
         result.pageNumber = pageNumber;
         result.totalItemCount = Database.countQuery(
+            // ok: AIK_Apex-soql-injection
             'SELECT count() FROM Product__c ' + whereClause
         );
         result.records = Database.query(
             'SELECT Id, Name, MSRP__c, Description__c, Category__c, Level__c, Picture_URL__c, Material__c FROM Product__c ' +
+                // ok: AIK_Apex-soql-injection
                 whereClause +
                 ' WITH USER_MODE' +
                 ' ORDER BY Name LIMIT :pageSize OFFSET :offset'
@@ -143,8 +165,8 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
     public static List<Account> getAccount(String searchValue) {
     String likeValue = '%' + searchValue + '%';
     return (List<Account>) Database.query(
-    // ok: AIK_Apex-soql-injection
-      'SELECT Name FROM Account WHERE Name LIKE :likeValue'
+        // ok: AIK_Apex-soql-injection
+        'SELECT Name FROM Account WHERE Name LIKE :likeValue'
     );
   }
 
@@ -198,10 +220,11 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 
 	@AuraEnabled(Cacheable=true)
 	public static List<SomeObject> findObjects(String objectName, String searchKey) {
-		// ok: AIK_Apex-soql-injection
 		List<SObject> results = Database.query(
 			'SELECT Id, Name ' +
+		        // ruleid: AIK_Apex-soql-injection
 				'FROM ' + objectName + ' ' +
+		        // ok: AIK_Apex-soql-injection
 				'WHERE Name LIKE \'%' + String.escapeSingleQuotes(searchKey) + '%\' ' +
 				'WITH SECURITY_ENFORCED ' +
 				'LIMIT 25'
@@ -214,6 +237,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
     public static List<String> getRecordInfo(String productOrFamilyName) {
         List<String> recordInfo = new List<String>();
 
+        // ok: AIK_Apex-soql-injection
         List<Product__c> cProductList = [
             SELECT ID
             FROM Product__c
@@ -226,6 +250,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
             return recordInfo;
         }
 
+        // ok: AIK_Apex-soql-injection
         List<Product_Family__c> cProductFamilyList = [
             SELECT ID
             FROM Product_Family__c
@@ -238,5 +263,26 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
             return recordInfo;
         }
         return null;
+    }
+
+    public List<Contact> searchContacts(String searchTerm) {
+        String query = String.format('SELECT Id, Name, Email FROM Contact WHERE Name LIKE \'%{0}%\'',
+            // ruleid: AIK_Apex-soql-injection
+            new List<String>{ searchTerm });
+        return Database.query(query);
+    }
+
+    public List<Account> getAccountsByIndustry(String industryInput) {
+        StringBuilder queryBuilder = new StringBuilder();
+        queryBuilder.append('SELECT Id, Name, Industry ');
+        queryBuilder.append('FROM Account ');
+        // ruleid: AIK_Apex-soql-injection
+        queryBuilder.append(industryInput);
+        queryBuilder.append('WHERE Industry = \'')
+            // ruleid: AIK_Apex-soql-injection
+            .append(industryInput)
+            .append('\'');
+
+        return Database.query(queryBuilder.toString());
     }
 }
