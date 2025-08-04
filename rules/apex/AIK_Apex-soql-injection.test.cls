@@ -272,6 +272,20 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
         return Database.query(query);
     }
 
+    public List<Contact> searchContacts(String searchTerm) {
+        String query = 'SELECT Id, Name, Email FROM Contact WHERE Name LIKE ';
+        // ruleid: AIK_Apex-soql-injection
+        String.join(query, searchTerm);
+        return Database.query(query);
+    }
+
+    public List<Contact> searchContacts(String searchTerm) {
+        String query = 'SELECT Id, Name, Email FROM Contact WHERE Name LIKE ';
+        // ruleid: AIK_Apex-soql-injection
+        query += searchTerm;
+        return Database.query(query);
+    }
+
     public List<Account> getAccountsByIndustry(String industryInput) {
         StringBuilder queryBuilder = new StringBuilder();
         queryBuilder.append('SELECT Id, Name, Industry ');

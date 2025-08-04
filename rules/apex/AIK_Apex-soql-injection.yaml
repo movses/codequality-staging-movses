@@ -43,7 +43,7 @@ rules:
                   String $STRING = '$SQL';
                   ...
             - pattern-either:
-                - pattern: String.join($STRING, ..., $X)
+                - pattern: String.join($STRING, ..., $X, ...)
                 - pattern: $STRING += $X
             - focus-metavariable: $X
             - metavariable-regex:
