@@ -185,11 +185,39 @@ def validate_directory(datasets_dir):
     return datasets_path
 
 
+def create_single_test_case(doc, yaml_file, rule_id, index, total_docs):
+    """Parse a single YAML document into a test case."""
+    try:
+        test_data = yaml.safe_load(doc)
+        if not test_data:
+            return None
+        
+        required_fields = ['name', 'should_trigger', 'old_code', 'new_code']
+        if not all(field in test_data for field in required_fields):
+            return None
+        
+        return {
+            'name': test_data['name'],
+            'description': test_data.get('description', ''),
+            'should_trigger': test_data['should_trigger'],
+            'supported_languages': test_data.get('supported_languages', []),
+            'language': test_data.get('language', 'generic'),
+            'expected_rules': [rule_id],
+            'old_code': test_data['old_code'].strip(),
+            'new_code': test_data['new_code'].strip(),
+            'rule_id': rule_id,
+            'file_name': f"{yaml_file.stem}_{index+1}" if total_docs > 1 else yaml_file.stem,
+            'notes': test_data.get('notes', ''),
+            'tags': test_data.get('tags', [])
+        }
+    except yaml.YAMLError:
+        return None
+
+
 def load_yaml_test_cases(yaml_file, rule_id):
     """Load test cases from a single YAML file."""
     test_cases = []
     
-    # Security check: prevent path traversal
     if '../' in str(yaml_file) or '..\\' in str(yaml_file):
         print(f"  ⚠️  Invalid file path: {yaml_file}")
         return test_cases
@@ -198,43 +226,15 @@ def load_yaml_test_cases(yaml_file, rule_id):
         with open(yaml_file, 'r', encoding='utf-8') as f:
             yaml_content = f.read()
         
-        # Split by --- to handle multiple test cases in one file
         yaml_docs = yaml_content.split('\n---\n')
         
         for i, doc in enumerate(yaml_docs):
             if not doc.strip():
                 continue
                 
-            try:
-                test_data = yaml.safe_load(doc)
-                if not test_data:
-                    continue
-                
-                # Validate required fields
-                required_fields = ['name', 'should_trigger', 'old_code', 'new_code']
-                if not all(field in test_data for field in required_fields):
-                    continue
-                
-                # Create test case
-                test_case = {
-                    'name': test_data['name'],
-                    'description': test_data.get('description', ''),
-                    'should_trigger': test_data['should_trigger'],
-                    'supported_languages': test_data.get('supported_languages', []),
-                    'language': test_data.get('language', 'generic'),
-                    'expected_rules': [rule_id],
-                    'old_code': test_data['old_code'].strip(),
-                    'new_code': test_data['new_code'].strip(),
-                    'rule_id': rule_id,
-                    'file_name': f"{yaml_file.stem}_{i+1}" if len(yaml_docs) > 1 else yaml_file.stem,
-                    'notes': test_data.get('notes', ''),
-                    'tags': test_data.get('tags', [])
-                }
-                
+            test_case = create_single_test_case(doc, yaml_file, rule_id, i, len(yaml_docs))
+            if test_case:
                 test_cases.append(test_case)
-                
-            except yaml.YAMLError:
-                continue
                         
     except Exception:
         pass
