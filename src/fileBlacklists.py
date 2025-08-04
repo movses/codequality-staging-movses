@@ -221,10 +221,6 @@ AI_ADDITIONAL_CONTAINS_BLACK_LIST = [
     "/manifest.json",
     "/service-worker.js",
     "/sw.js",
-    "/doc/",
-    "/docs/",
-    "/examples/",
-    "/samples/",
 ]
 
 
