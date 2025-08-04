@@ -4,7 +4,6 @@ from .analyzer import (
     analyze_file,
     analyze_file_with_rule,
     analyze_file_with_batch_rules,
-    MAX_CONCURRENCY,
 )
 from .pr_analysis import (
     analyze_pr,
@@ -61,5 +60,4 @@ __all__ = [
     "AnalysisResult",
     "LLMCallOptions",
     "LLMResponse",
-    "MAX_CONCURRENCY",
 ]

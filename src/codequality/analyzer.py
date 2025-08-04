@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Optional, Tuple
 
+from config import CODE_QUALITY_THREADS
 from logger import logger as LOG
 
 from .llm import llm_client
@@ -8,8 +9,6 @@ from .prompt_builder import build_cache_parts, build_batch_cache_parts
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
 from .utilities import create_optimal_batches, should_batch_rules, parse_llm_response
-
-MAX_CONCURRENCY = 2
 
 
 def analyze_file_with_rule(
@@ -270,7 +269,7 @@ def analyze_file(
 
     # Process advanced rules with optional concurrency
     if advanced_rules:
-        concurrency = max_concurrency or MAX_CONCURRENCY
+        concurrency = max_concurrency or CODE_QUALITY_THREADS
 
         if concurrency == 1:
             advanced_results = _process_advanced_rules_sequential(
