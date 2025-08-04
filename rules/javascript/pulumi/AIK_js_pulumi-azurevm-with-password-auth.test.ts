@@ -97,7 +97,7 @@ const vm2 = new az.compute.VirtualMachine(
       computerName: "name",
       adminUsername: adminUsername,
       linuxConfiguration: {
-        // ok: AIK_js_pulumi-azurevm-without-password-auth
+        // ok: AIK_js_pulumi-azurevm-with-password-auth
         disablePasswordAuthentication: true,
         ssh: {
           publicKeys: [
