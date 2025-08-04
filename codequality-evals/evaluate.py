@@ -173,20 +173,101 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 
 
 
+def validate_directory(datasets_dir):
+    """Validate directory path for security."""
+    if '..' in datasets_dir or '~' in datasets_dir:
+        return None
+    
+    datasets_path = Path(datasets_dir)
+    if not datasets_path.exists():
+        return None
+        
+    return datasets_path
+
+
+def load_yaml_test_cases(yaml_file, rule_id):
+    """Load test cases from a single YAML file."""
+    test_cases = []
+    
+    # Security check: prevent path traversal
+    if '../' in str(yaml_file) or '..\\' in str(yaml_file):
+        print(f"  ⚠️  Invalid file path: {yaml_file}")
+        return test_cases
+        
+    try:
+        with open(yaml_file, 'r', encoding='utf-8') as f:
+            yaml_content = f.read()
+        
+        # Split by --- to handle multiple test cases in one file
+        yaml_docs = yaml_content.split('\n---\n')
+        
+        for i, doc in enumerate(yaml_docs):
+            if not doc.strip():
+                continue
+                
+            try:
+                test_data = yaml.safe_load(doc)
+                if not test_data:
+                    continue
+                
+                # Validate required fields
+                required_fields = ['name', 'should_trigger', 'old_code', 'new_code']
+                if not all(field in test_data for field in required_fields):
+                    continue
+                
+                # Create test case
+                test_case = {
+                    'name': test_data['name'],
+                    'description': test_data.get('description', ''),
+                    'should_trigger': test_data['should_trigger'],
+                    'supported_languages': test_data.get('supported_languages', []),
+                    'language': test_data.get('language', 'generic'),
+                    'expected_rules': [rule_id],
+                    'old_code': test_data['old_code'].strip(),
+                    'new_code': test_data['new_code'].strip(),
+                    'rule_id': rule_id,
+                    'file_name': f"{yaml_file.stem}_{i+1}" if len(yaml_docs) > 1 else yaml_file.stem,
+                    'notes': test_data.get('notes', ''),
+                    'tags': test_data.get('tags', [])
+                }
+                
+                test_cases.append(test_case)
+                
+            except yaml.YAMLError:
+                continue
+                        
+    except Exception:
+        pass
+    
+    return test_cases
+
+
+def apply_test_type_filter(test_cases, test_type_filter):
+    """Filter test cases by test type."""
+    if not test_type_filter:
+        return test_cases
+        
+    filtered = []
+    for test_case in test_cases:
+        test_tags = test_case.get('tags', [])
+        if test_type_filter == 'rule-test':
+            if 'system-test' not in test_tags:
+                filtered.append(test_case)
+        elif test_type_filter == 'system-test':
+            if 'system-test' in test_tags:
+                filtered.append(test_case)
+    
+    return filtered
+
+
 def load_test_cases(datasets_dir='datasets', rule_filter=None, test_type_filter=None):
     """Load test cases from YAML files, optionally filtered by rule."""
     test_cases = []
     
-    # Security check: prevent path traversal
-    if '..' in datasets_dir or '~' in datasets_dir:
+    # Validate directory
+    datasets_path = validate_directory(datasets_dir)
+    if not datasets_path:
         return []
-        
-    datasets_path = Path(datasets_dir)
-    
-    if not datasets_path.exists():
-        return []
-    
-    # Loading message removed for cleaner output
     
     # Iterate through each rule directory
     for rule_dir in datasets_path.iterdir():
@@ -205,73 +286,13 @@ def load_test_cases(datasets_dir='datasets', rule_filter=None, test_type_filter=
         if not yaml_files:
             continue
         
-        rule_test_cases = []
+        # Load test cases from each YAML file
         for yaml_file in yaml_files:
-            try:
-                # Security check: prevent path traversal
-                if '../' in str(yaml_file) or '..\\' in str(yaml_file):
-                    print(f"  ⚠️  Invalid file path: {yaml_file}")
-                    continue
-                    
-                # Load YAML file (can contain multiple test cases)
-                with open(yaml_file, 'r', encoding='utf-8') as f:
-                    yaml_content = f.read()
-                
-                # Split by --- to handle multiple test cases in one file
-                yaml_docs = yaml_content.split('\n---\n')
-                
-                for i, doc in enumerate(yaml_docs):
-                    if not doc.strip():
-                        continue
-                        
-                    try:
-                        test_data = yaml.safe_load(doc)
-                        if not test_data:
-                            continue
-                        
-                        # Validate required fields
-                        required_fields = ['name', 'should_trigger', 'old_code', 'new_code']
-                        if not all(field in test_data for field in required_fields):
-                            continue
-                        
-                        # Create test case
-                        test_case = {
-                            'name': test_data['name'],
-                            'description': test_data.get('description', ''),
-                            'should_trigger': test_data['should_trigger'],
-                            'supported_languages': test_data.get('supported_languages', []),
-                            'language': test_data.get('language', 'generic'),
-                            'expected_rules': [rule_id],
-                            'old_code': test_data['old_code'].strip(),
-                            'new_code': test_data['new_code'].strip(),
-                            'rule_id': rule_id,
-                            'file_name': f"{yaml_file.stem}_{i+1}" if len(yaml_docs) > 1 else yaml_file.stem,
-                            'notes': test_data.get('notes', ''),
-                            'tags': test_data.get('tags', [])
-                        }
-                        
-                        # Apply test type filter
-                        if test_type_filter:
-                            test_tags = test_case['tags']
-                            if test_type_filter == 'rule-test':
-                                if 'system-test' in test_tags:
-                                    continue
-                            elif test_type_filter == 'system-test':
-                                if 'system-test' not in test_tags:
-                                    continue
-                        
-                        test_cases.append(test_case)
-                        rule_test_cases.append(test_case)
-                        
-                    except yaml.YAMLError as e:
-                        continue
-                        
-            except Exception as e:
-                continue
-        
-        # Summary removed for cleaner output
+            file_test_cases = load_yaml_test_cases(yaml_file, rule_id)
+            test_cases.extend(file_test_cases)
     
-    return test_cases
+    # Apply test type filter
+    return apply_test_type_filter(test_cases, test_type_filter)
 
 
 def print_batch_results(batch_results):
@@ -569,6 +590,45 @@ def save_results(results, elapsed, datasets_dir, use_judge, success_rate, rule_a
     print(f"\n📄 Detailed results saved to: {output_path}")
 
 
+def parse_command_line_args():
+    """Parse command line arguments."""
+    args = {
+        'datasets_dir': 'datasets',
+        'use_judge': '--judge' in sys.argv,
+        'rule_filter': None,
+        'test_type_filter': None,
+        'max_workers': None
+    }
+    
+    # Parse all arguments in one pass
+    i = 1
+    while i < len(sys.argv):
+        arg = sys.argv[i]
+        
+        if arg == '--workers' and i + 1 < len(sys.argv):
+            try:
+                args['max_workers'] = int(sys.argv[i + 1])
+                i += 1
+            except ValueError:
+                print(f"Error: Invalid workers count '{sys.argv[i + 1]}'. Using default: {MAX_CONCURRENCY}")
+        
+        elif arg in ('--rule', '--filter') and i + 1 < len(sys.argv):
+            args['rule_filter'] = sys.argv[i + 1]
+            i += 1
+            
+        elif arg == '--test-type' and i + 1 < len(sys.argv):
+            args['test_type_filter'] = sys.argv[i + 1]
+            i += 1
+            
+        elif not arg.startswith('--'):
+            # This is the datasets directory
+            args['datasets_dir'] = arg
+            
+        i += 1
+    
+    return args
+
+
 def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, test_type_filter=None, max_workers=None):
     """Run evaluation on all test cases with optional LLM judge and rule filtering."""
     
@@ -601,7 +661,8 @@ def run_evaluation(datasets_dir='datasets', use_judge=False, rule_filter=None, t
 
 if __name__ == '__main__':
     if '--help' in sys.argv or '-h' in sys.argv:
-        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID] [--test-type TYPE] [--workers N]")
+        print("Usage: python evaluate.py [datasets_dir] [--judge] [--rule RULE_ID] " +
+              "[--test-type TYPE] [--workers N]")
         print("  datasets_dir: Directory containing YAML test datasets (default: datasets)")
         print("  --judge: Use LLM as a judge for detailed evaluation (slower)")
         print("  --rule RULE_ID: Only run tests for a specific rule")
@@ -625,38 +686,6 @@ if __name__ == '__main__':
         sys.exit(0)
     
     # Parse arguments
-    datasets_dir = 'datasets'
-    use_judge = '--judge' in sys.argv
-    rule_filter = None
-    test_type_filter = None
-    
-    # Parse workers count
-    max_workers = None
-    for i, arg in enumerate(sys.argv[1:]):
-        if arg == '--workers' and i + 2 < len(sys.argv):
-            try:
-                max_workers = int(sys.argv[i + 2])
-            except ValueError:
-                print(f"Error: Invalid workers count '{sys.argv[i + 2]}'. Using default: {MAX_CONCURRENCY}")
-            break
-    
-    # Parse rule filter
-    for i, arg in enumerate(sys.argv[1:]):
-        if (arg == '--rule' or arg == '--filter') and i + 2 < len(sys.argv):
-            rule_filter = sys.argv[i + 2]
-            break
-            
-    # Parse test type filter
-    for i, arg in enumerate(sys.argv[1:]):
-        if arg == '--test-type' and i + 2 < len(sys.argv):
-            test_type_filter = sys.argv[i + 2]
-            break
-    
-    # Parse datasets directory
-    workers_str = str(max_workers) if max_workers else None
-    for arg in sys.argv[1:]:
-        if not arg.startswith('--') and arg != rule_filter and arg != test_type_filter and arg != workers_str:
-            datasets_dir = arg
-            break
-    
-    run_evaluation(datasets_dir, use_judge, rule_filter, test_type_filter, max_workers)
+    args = parse_command_line_args()
+    run_evaluation(args['datasets_dir'], args['use_judge'], args['rule_filter'], 
+                   args['test_type_filter'], args['max_workers'])
