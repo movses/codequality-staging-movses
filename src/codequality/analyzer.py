@@ -9,7 +9,7 @@ from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
 from .utilities import create_optimal_batches, should_batch_rules, parse_llm_response
 
-MAX_CONCURRENCY = 6
+MAX_CONCURRENCY = 2
 
 
 def analyze_file_with_rule(
