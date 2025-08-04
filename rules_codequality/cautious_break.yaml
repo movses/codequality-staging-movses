@@ -6,3 +6,4 @@ rules:
       previous line contains a comment explaining the early exit.
     languages: [generic]
     severity: ERROR
+    complexity: simple
