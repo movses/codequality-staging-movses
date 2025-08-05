@@ -1,5 +1,6 @@
 import pulumi
 import pulumi_azure_native as azure_native
+import pulumi_azure as azure
 
 # ruleid: AIK_python_pulumi_https_only
 storage_account = azure_native.storage.StorageAccount("storageAccount",
@@ -37,7 +38,7 @@ storage_account2 = azure_native.storage.StorageAccount("storageAccount",
     enable_nfs_v3=True)
 
 # ruleid: AIK_python_pulumi_https_only
-exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Account("exampleaccountResourceResourceFromStorageaccount",
+exampleaccount_resource_resource_from_storageaccount = azure.storage.Account("exampleaccountResourceResourceFromStorageaccount",
     account_tier="string",
     resource_group_name="string",
     account_replication_type="string",
@@ -56,7 +57,7 @@ exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Acco
     })
 
 # ok: AIK_python_pulumi_https_only
-exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Account("exampleaccountResourceResourceFromStorageaccount",
+exampleaccount_resource_resource_from_storageaccount = azure.storage.Account("exampleaccountResourceResourceFromStorageaccount",
     account_tier="string",
     resource_group_name="string",
     account_replication_type="string",
@@ -75,7 +76,7 @@ exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Acco
     })
 
 # ok: AIK_python_pulumi_https_only
-exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Account("exampleaccountResourceResourceFromStorageaccount",
+exampleaccount_resource_resource_from_storageaccount = azure.storage.Account("exampleaccountResourceResourceFromStorageaccount",
     account_tier="string",
     resource_group_name="string",
     account_replication_type="string",
