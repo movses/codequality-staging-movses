@@ -1,0 +1,72 @@
+name: no_comments_unchanged_violation
+description: Complex function lacks comments in both old and new code, but function wasn't modified
+should_trigger: False
+supported_languages:
+- javascript
+- python
+- java
+- csharp
+- go
+old_code: |
+  def calculateComplexMetrics(data):
+      # This complex uncommented function already exists
+      weights = [0.3, 0.4, 0.2, 0.1]
+      normalized = []
+      for i, item in enumerate(data):
+          score = 0
+          for j, weight in enumerate(weights):
+              if j < len(item.values):
+                  score += item.values[j] * weight
+          adjusted = score * (1 + item.boost_factor)
+          if adjusted > item.threshold:
+              adjusted = min(adjusted, item.max_value)
+          normalized.append(adjusted)
+      
+      final_scores = []
+      for norm_val in normalized:
+          percentile = sum(1 for x in normalized if x < norm_val) / len(normalized)
+          confidence = 1 - abs(percentile - 0.5) * 2
+          final_scores.append({
+              'score': norm_val,
+              'percentile': percentile,
+              'confidence': confidence
+          })
+      
+      return final_scores
+  
+  # This part will be changed
+  version = "1.0"
+
+new_code: |
+  def calculateComplexMetrics(data):
+      # This complex uncommented function is UNCHANGED
+      weights = [0.3, 0.4, 0.2, 0.1]
+      normalized = []
+      for i, item in enumerate(data):
+          score = 0
+          for j, weight in enumerate(weights):
+              if j < len(item.values):
+                  score += item.values[j] * weight
+          adjusted = score * (1 + item.boost_factor)
+          if adjusted > item.threshold:
+              adjusted = min(adjusted, item.max_value)
+          normalized.append(adjusted)
+      
+      final_scores = []
+      for norm_val in normalized:
+          percentile = sum(1 for x in normalized if x < norm_val) / len(normalized)
+          confidence = 1 - abs(percentile - 0.5) * 2
+          final_scores.append({
+              'score': norm_val,
+              'percentile': percentile,
+              'confidence': confidence
+          })
+      
+      return final_scores
+  
+  # Only this part changed
+  version = "2.0"
+
+language: python
+notes: Should NOT trigger - existing uncommented complex function wasn't modified by this PR
+tags: [unchanged-violation, system-test]

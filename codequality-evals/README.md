@@ -4,7 +4,7 @@ This evaluation system tests the accuracy of AI-powered code quality rules by ru
 
 ## Overview
 
-The system evaluates 12 code quality rules across 60 test cases (5 per rule), using explicit `should_trigger` flags to determine expected behavior. It supports two evaluation modes: a fast simple mode and a detailed LLM judge mode.
+The system evaluates 21 code quality rules across 142+ test cases, using explicit `should_trigger` flags to determine expected behavior. It supports two evaluation modes: a fast simple mode and a detailed LLM judge mode, plus test type filtering for system vs rule tests.
 
 ## Quick Start
 
@@ -14,6 +14,12 @@ python evaluate.py
 
 # Run with LLM judge for detailed analysis
 python evaluate.py --judge
+
+# Test specific rule only
+python evaluate.py --rule AIK_AI_no_comments
+
+# Test only system behavior (unchanged violations, etc.)
+python evaluate.py --test-type system-test
 
 # Visualize the results
 python visualize.py
@@ -102,7 +108,7 @@ notes: Introduces 5-level nesting exceeding threshold
 ## Scripts
 
 ### evaluate.py
-Main evaluation script supporting both simple and judge modes.
+Main evaluation script supporting both simple and judge modes, with filtering options.
 
 ```bash
 # Simple evaluation
@@ -111,12 +117,26 @@ python evaluate.py
 # LLM judge evaluation
 python evaluate.py --judge
 
+# Test specific rule
+python evaluate.py --rule AIK_AI_deep_indentation
+
+# Filter by test type
+python evaluate.py --test-type system-test  # Only system tests
+python evaluate.py --test-type rule-test    # Only rule logic tests
+
 # Use different dataset directory
 python evaluate.py datasets_v2
+
+# Combine options
+python evaluate.py --rule AIK_AI_no_comments --test-type rule-test
 
 # Help
 python evaluate.py --help
 ```
+
+**Test Types:**
+- `rule-test`: Tests that validate rule logic (default)
+- `system-test`: Tests that validate system behavior (like unchanged violations)
 
 ### visualize.py
 Terminal UI for viewing evaluation results with interactive navigation.
@@ -175,10 +195,10 @@ Each result file contains:
 
 ## Current Performance
 
-- **Overall accuracy**: 76.7% (46/60 tests)
-- **Perfect rules** (100%): 6 out of 12
-- **Good rules** (≥80%): 9 out of 12
-- **Rules needing improvement**: Single Responsibility, No Comments, Giant File
+- **Overall accuracy**: 94.4% (134/142 tests)
+- **Perfect rules** (100%): 13 out of 21 rules
+- **Good rules** (≥80%): 18 out of 21 rules  
+- **Rules needing improvement**: Excess Anonymous Functions, No Arg Reassignment, Safe Regex
 
 ## Requirements
 
