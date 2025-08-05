@@ -1,0 +1,20 @@
+name: AIK_AI_safe_regex
+description: Backreference inside quantified group; trigger.
+should_trigger: true
+language: java
+old_code: |
+  String simple="[a-z]+";
+new_code: |
+  String simple="[a-z]+";
+  String evil="(.*)\1+";
+notes: backreference.
+test_type: single-rule
+rules:
+- AIK_AI_safe_regex
+categories:
+- basic
+complexity: basic
+sources:
+- synthetic
+languages:
+- java
