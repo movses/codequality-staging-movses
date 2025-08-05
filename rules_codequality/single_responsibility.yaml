@@ -4,4 +4,5 @@ rules:
     prompt: Flag classes containing methods that touch ≥3 concern areas - DB (save/find/query), HTTP (get/post/handle), UI/logging/email. Heuristic - look for method names from ≥3 distinct keyword groups. If the class violates this rule, emit one finding at class declaration line even if that line is not in the changed lines.
     languages: [generic]
     severity: ERROR
-    complexity: advanced 
+    complexity: advanced
+    priority: 6

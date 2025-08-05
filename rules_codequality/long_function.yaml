@@ -4,4 +4,5 @@ rules:
     prompt: For each function/method - if body lines >= 60 **or** number of unique local variables > 10, emit finding at declaration line.
     languages: [generic]
     severity: ERROR
-    complexity: advanced 
+    complexity: advanced
+    priority: 5

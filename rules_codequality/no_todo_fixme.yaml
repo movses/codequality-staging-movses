@@ -5,3 +5,4 @@ rules:
       Flag any comment containing the tokens `TODO`, `FIXME`, `HACK`, or `XXX` (case-insensitive), including variations like `TODO:`, `FIXME -`, `@todo`, etc. Exclude these tokens when they appear in string literals, URLs, or documentation examples.
     languages: [generic]
     severity: ERROR
+    priority: 2

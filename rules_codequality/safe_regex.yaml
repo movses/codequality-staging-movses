@@ -19,3 +19,4 @@ rules:
     languages: [generic]
     severity: ERROR
     complexity: advanced
+    priority: 9

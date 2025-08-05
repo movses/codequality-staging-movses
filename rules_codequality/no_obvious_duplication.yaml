@@ -3,21 +3,22 @@ rules:
     title: Eliminate obvious within-file duplication
     prompt: |
       Detect code duplication where logic is unnecessarily repeated and could be consolidated.
-      
+
       **Flag obvious duplication:**
       - Multiple functions that perform the same work with identical or nearly identical implementations
       - Copy-paste code blocks with only variable names changed
       - Repeated sequences of operations that serve the same purpose
       - Focus on duplication of substantial logic (generally 10+ lines) - short snippets often have legitimate structural similarity
-      
+
       **Use discretion for edge cases:**
       - Simple conditional checks with different values may be intentional (e.g., if status === 'active', if status === 'pending')
       - Guard clauses and validation patterns often legitimately repeat similar structure
       - Error handling and logging patterns may appear similar but serve different contexts
       - Configuration objects with similar structure but different values are usually intentional (menu items, filter options, etc.)
       - Data declarations that share a schema but have different values are not duplication
-      
+
       Focus on duplication where consolidation would genuinely improve maintainability, not just structural similarity. Remember that adding a single line to an existing structure is not duplication - the duplication must be introduced or significantly worsened by the changes.
     languages: [generic]
     severity: ERROR
     complexity: advanced
+    priority: 5

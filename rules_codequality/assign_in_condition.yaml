@@ -3,4 +3,5 @@ rules:
     title: Avoid assignments in conditions
     prompt: Scan conditions of if/while/for; if an assignment operator (`=` or `:=`) appears that is **not** part of `==`, `===`, `!=`, `<=`, `>=`, flag it. One finding per offending condition at its opening parenthesis line.
     languages: [generic]
-    severity: ERROR 
+    severity: ERROR
+    priority: 9

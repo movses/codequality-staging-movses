@@ -49,8 +49,12 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         if complexity not in ["simple", "advanced"]:
             complexity = "simple"
 
+        priority = rule_data.get("priority", 1)
+        if not isinstance(priority, int) or priority < 1 or priority > 10:
+            priority = 1
+
         return Rule(
-            id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity
+            id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity, priority=priority
         )
 
     except (KeyError, IndexError, TypeError) as e:
