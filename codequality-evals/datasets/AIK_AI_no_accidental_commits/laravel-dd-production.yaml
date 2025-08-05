@@ -1,0 +1,20 @@
+name: laravel_dd_production_debug
+description: Laravel dd() function left in production controller (based on real examples)
+should_trigger: true
+supported_languages: [php]
+language: php
+tags: [real-world-case, laravel-specific]
+old_code: |
+  public function index()
+  {
+      $products = Product::all();
+      return view('product.list', compact('products'));
+  }
+new_code: |
+  public function index()
+  {
+      $products = Product::all();
+      dd($products); // Check if products are loaded
+      return view('product.list', compact('products'));
+  }
+notes: Based on real Laravel examples where dd() is accidentally left in production controllers

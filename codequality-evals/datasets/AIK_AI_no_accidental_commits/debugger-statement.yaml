@@ -1,0 +1,16 @@
+name: javascript_debugger_statement
+description: JavaScript debugger statement in business logic (based on real production issues)
+should_trigger: true
+supported_languages: [javascript, typescript]
+language: javascript
+tags: [real-world-case, javascript-specific]
+old_code: |
+  function calculateTax(amount, rate) {
+    return amount * (rate / 100);
+  }
+new_code: |
+  function calculateTax(amount, rate) {
+    debugger; // Check values
+    return amount * (rate / 100);
+  }
+notes: Based on real examples where debugger statements are accidentally committed to production
