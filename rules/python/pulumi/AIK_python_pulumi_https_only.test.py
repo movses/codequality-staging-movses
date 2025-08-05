@@ -35,3 +35,59 @@ storage_account2 = azure_native.storage.StorageAccount("storageAccount",
     account_name="sto4445",
     enable_extended_groups=True,
     enable_nfs_v3=True)
+
+# ruleid: AIK_python_pulumi_https_only
+exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Account("exampleaccountResourceResourceFromStorageaccount",
+    account_tier="string",
+    resource_group_name="string",
+    account_replication_type="string",
+    is_hns_enabled=False,
+    local_user_enabled=False,
+    allowed_copy_scope="string",
+    default_to_oauth_authentication=False,
+    dns_endpoint_type="string",
+    edge_zone="string",
+    https_traffic_only_enabled=False,
+    identity={
+        "type": "string",
+        "identity_ids": ["string"],
+        "principal_id": "string",
+        "tenant_id": "string",
+    })
+
+# ok: AIK_python_pulumi_https_only
+exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Account("exampleaccountResourceResourceFromStorageaccount",
+    account_tier="string",
+    resource_group_name="string",
+    account_replication_type="string",
+    is_hns_enabled=False,
+    local_user_enabled=False,
+    allowed_copy_scope="string",
+    default_to_oauth_authentication=False,
+    dns_endpoint_type="string",
+    edge_zone="string",
+    https_traffic_only_enabled=True,
+    identity={
+        "type": "string",
+        "identity_ids": ["string"],
+        "principal_id": "string",
+        "tenant_id": "string",
+    })
+
+# ok: AIK_python_pulumi_https_only
+exampleaccount_resource_resource_from_storageaccount = azure_native.storage.Account("exampleaccountResourceResourceFromStorageaccount",
+    account_tier="string",
+    resource_group_name="string",
+    account_replication_type="string",
+    is_hns_enabled=False,
+    local_user_enabled=False,
+    allowed_copy_scope="string",
+    default_to_oauth_authentication=False,
+    dns_endpoint_type="string",
+    edge_zone="string",
+    identity={
+        "type": "string",
+        "identity_ids": ["string"],
+        "principal_id": "string",
+        "tenant_id": "string",
+    })

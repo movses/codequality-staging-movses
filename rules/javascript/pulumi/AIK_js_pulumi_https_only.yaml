@@ -31,10 +31,18 @@ rules:
           - pattern-inside: |
               import { ..., storage, ... } from $AZURE
               ...
-        - pattern:  |
-            new $AZURE.storage.StorageAccount(
-              $NAME, {
-                ...,
-                enableHttpsTrafficOnly: false,
-                ... }
-            )
+        - pattern-either:
+            - pattern:  |
+                new $AZURE.storage.StorageAccount(
+                  $NAME, {
+                    ...,
+                    enableHttpsTrafficOnly: false,
+                    ... }
+                )
+            - pattern:  |
+                new $AZURE.storage.Account(
+                  $NAME, {
+                    ...,
+                    httpsTrafficOnlyEnabled: false,
+                    ... }
+                )
