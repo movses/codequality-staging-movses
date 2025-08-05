@@ -53,7 +53,7 @@ class AnalysisResult:
     file_path: str
     findings: List[Finding]
     rule_id: str
-    priority: int = 1  # Priority from 1 (lowest) to 10 (highest)
+    priority: int = 1
     error: Optional[str] = None
     llm_detected_violation: Optional[bool] = None  # Raw violation field from LLM
 

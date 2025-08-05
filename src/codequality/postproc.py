@@ -8,13 +8,6 @@ def _get_finding_priority(finding: Dict[str, Any]) -> int:
 
 
 def deduplicate_findings_by_line(findings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """
-    Filter function that combines findings with the same startLine.
-
-    Logic:
-    1. If there are high priority rules (priority > 5), take the highest priority rule and drop others
-    2. If there are no high priority rules, take the highest priority rule among remaining
-    """
     if not findings:
         return findings
 

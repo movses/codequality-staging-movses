@@ -202,7 +202,7 @@ def wrap_into_sarif(
             extract_relative_path(file_path) if file_path else "unknown_file"
         )
 
-        # If starline is not provided, comments should be in file of pr level.
+        # If starLine is not provided, comments should be in file of pr level.
         if finding.get("startLine") is not None:
             region = {
                 "endLine": finding.get("startLine", 1),
