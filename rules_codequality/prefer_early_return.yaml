@@ -5,8 +5,9 @@ rules:
       Detect functions that could be simplified with early returns or guard clauses. Flag TWO types of issues:
       
       TYPE 1 - Missing guard clauses (fail fast):
-      - Parameter validation/guard clauses (null checks, undefined checks, assertions) that appear AFTER significant business logic
-      - ONLY flag if guards appear after line 5 of actual code (excluding comments/whitespace)
+      - Parameter validation/guard clauses (null checks, undefined checks, assertions) that appear AFTER significant business logic  
+      - ONLY flag if guards appear after line 3 of meaningful code (excluding comments/whitespace/declarations)
+      - DO NOT flag if guard clauses are already at the very start of the function (within first 2 lines of code)
       - Guards should be moved to function start for fail-fast behavior
       
       TYPE 2 - Deep nesting that needs early returns:
@@ -15,10 +16,12 @@ rules:
       - Function has at least 10 lines of actual code
       
       DO NOT flag:
-      - Guard clauses already at function start
-      - Simple if/else statements that are readable
+      - Guard clauses already at function start (first 2 lines of code)
+      - Functions where guard clauses are properly positioned before business logic
+      - Simple if/else statements that are readable as-is
       - Functions already using early returns effectively
       - Switch-like if/else chains checking different conditions
+      - Functions where the guard clause position makes logical sense
       
       Examples:
       

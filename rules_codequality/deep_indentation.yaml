@@ -1,7 +1,7 @@
 rules:
   - id: AIK_AI_deep_indentation
     title: Avoid deep nesting levels
-    prompt: Compute maximum logical nesting depth (count { }, if/for/while/try etc.). If depth >= 4, emit one finding at the line where the deepest level starts.
+    prompt: "Compute maximum logical nesting depth following ESLint max-depth standard. ONLY count control flow structures: if/for/while/do-while/switch/try-catch blocks. Do NOT count function bodies, object literals, or other code blocks. Function/class declarations reset nesting depth to 0. Exclude template directives like v-if, v-for. If depth is 5 or more, emit one finding at the line where the deepest level starts."
     languages: [generic]
     severity: ERROR
-    complexity: advanced 
+    complexity: advanced
