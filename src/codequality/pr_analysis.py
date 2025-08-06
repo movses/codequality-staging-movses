@@ -308,7 +308,7 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
                 )
 
                 # start post processing
-                findings = postproc.deduplicate_findings_by_line(findings)
+                findings = postproc.deduplicate_findings_by_rule(findings)
                 findings = postproc.consolidate_pr_comments(findings)
                 # end post processing
 
