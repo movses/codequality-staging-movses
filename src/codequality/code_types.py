@@ -29,7 +29,7 @@ class CodequalityFinding:
     """Represents a code quality finding for API response."""
 
     id: str
-    reason: str
+    message: str
     startLine: int
     startColumn: int
     endColumn: int
