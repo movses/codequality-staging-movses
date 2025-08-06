@@ -86,6 +86,42 @@ def test_clean_up_rule_id_njsscan():
     assert sarif["runs"][0]["results"][0]["ruleId"] == "grpc_insecure_connection"
 
 
+def test_clean_up_rule_id_js_AIK():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules.javascript.pulumi.AIK_js_pulumi_http",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_js_pulumi_http"
+
+
+def test_clean_up_rule_id_custom():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules_new.javascript.CUSTOM-RULE-js_something",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "CUSTOM-RULE-js_something"
+
+
 def test_assert_valid_file_names():
     # this is ok
     assert assert_valid_file_names(
