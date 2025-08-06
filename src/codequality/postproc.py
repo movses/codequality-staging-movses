@@ -148,3 +148,41 @@ def consolidate_pr_comments(
             result.append(kept_finding)
 
     return result
+
+
+def deduplicate_findings_by_rule(findings: List[Dict[str, Any]], priority_threshold: int = 8) -> List[Dict[str, Any]]:
+    """
+    Ensure there is no more than one issue per rule ID for findings with priority below threshold.
+
+    Only applies deduplication to findings with priority < threshold.
+    High priority findings (>= threshold) are always kept regardless of rule ID.
+    For low priority findings, keeps the first occurrence of each rule ID and drops subsequent duplicates.
+
+    Args:
+        findings: List of findings, each with 'id', 'priority', etc.
+        priority_threshold: Priority threshold for deduplication (default: 8)
+
+    Returns:
+        List of findings with at most one low-priority finding per rule ID
+    """
+    if not findings:
+        return findings
+
+    seen_low_priority_rule_ids = set()
+    result = []
+
+    for finding in findings:
+        rule_id = finding.get("id")
+        priority = _get_finding_priority(finding)
+
+        # Always keep high priority findings
+        if priority >= priority_threshold:
+            result.append(finding)
+        else:
+            # For low priority findings, deduplicate by rule ID
+            if rule_id not in seen_low_priority_rule_ids:
+                seen_low_priority_rule_ids.add(rule_id)
+                result.append(finding)
+            # Drop subsequent low priority findings with the same rule ID
+
+    return result
