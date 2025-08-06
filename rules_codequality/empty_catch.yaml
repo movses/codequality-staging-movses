@@ -3,4 +3,5 @@ rules:
     title: Handle errors in catch blocks
     prompt: Identify `catch` blocks whose body is empty or only comments. Emit finding at the line containing the `catch` keyword.
     languages: [generic]
-    severity: ERROR 
+    severity: ERROR
+    priority: 10

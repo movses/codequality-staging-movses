@@ -6,3 +6,4 @@ rules:
       identifier after the function body begins.
     languages: [generic]
     severity: ERROR
+    priority: 8

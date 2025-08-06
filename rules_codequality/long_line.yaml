@@ -4,4 +4,5 @@ rules:
     prompt: "Flag lines that pack excessive logic into a single statement, prioritizing brevity over readability. Look for: multiple chained operations with side effects, deeply nested ternary operators, complex conditional logic with many branches, expressions that combine unrelated computations. The key is cognitive complexity - when understanding the line requires mentally tracking multiple operations or decision paths. A single function call, data structure definition, or string literal is not complex regardless of length. Focus on lines where multiple things happen sequentially or multiple decisions are made, not lines that represent one conceptual unit."
     languages: [generic]
     severity: ERROR
-    complexity: advanced 
+    complexity: advanced
+    priority: 3

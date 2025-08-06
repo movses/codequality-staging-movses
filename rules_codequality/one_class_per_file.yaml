@@ -5,3 +5,4 @@ rules:
       If a file contains multiple top-level class definitions, emit a finding at the second class definition. Exclude inner classes, local classes defined within functions, and classes within test files that follow test naming conventions (test_*, *_test.py, etc.).
     languages: [generic]
     severity: ERROR
+    priority: 5
