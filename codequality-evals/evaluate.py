@@ -688,8 +688,7 @@ def print_summary(results, elapsed):
         if rule_id in rule_accuracy and rule_accuracy[rule_id]["total_tests"] > 0:
             accuracy_data = rule_accuracy[rule_id]
             print(
-                f"  {rule_id}: {
-                    accuracy_data['passed']}/{accuracy_data['total_tests']} ({accuracy_data['accuracy']:.1%})"
+                f"  {rule_id}: {accuracy_data['passed']}/{accuracy_data['total_tests']} ({accuracy_data['accuracy']:.1%})"
             )
         else:
             print(f"  {rule_id}: 0/0 (no tests)")
