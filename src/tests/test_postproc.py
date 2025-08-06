@@ -4,7 +4,7 @@ import unittest
 
 from codequality.postproc import (
     consolidate_pr_comments,
-    _get_finding_priority,
+    deduplicate_findings_by_rule,
 )
 
 
@@ -192,20 +192,133 @@ class TestConsolidatePRComments(unittest.TestCase):
         assert 'id' in kept_finding
 
 
-class TestGetFindingPriority(unittest.TestCase):
-    """Test cases for the _get_finding_priority helper function."""
+class TestDeduplicateFindingsByRule(unittest.TestCase):
+    """Test cases for the deduplicate_findings_by_rule function."""
 
-    def test_has_priority(self):
-        """Test finding with priority field."""
-        finding = {'priority': 7}
-        self.assertEqual(_get_finding_priority(finding), 7)
+    def test_empty_input(self):
+        """Test that empty input returns empty list."""
+        result = deduplicate_findings_by_rule([])
+        self.assertEqual(result, [])
 
-    def test_missing_priority(self):
-        """Test finding without priority field defaults to 1."""
-        finding = {'message': 'Some issue'}
-        self.assertEqual(_get_finding_priority(finding), 1)
+    def test_no_duplicates(self):
+        """Test that findings with different rule IDs are all kept."""
+        findings = [
+            {'id': 'rule1', 'startLine': 1, 'message': 'Issue 1', 'priority': 3},
+            {'id': 'rule2', 'startLine': 2, 'message': 'Issue 2', 'priority': 5},
+            {'id': 'rule3', 'startLine': 3, 'message': 'Issue 3', 'priority': 7}
+        ]
+        result = deduplicate_findings_by_rule(findings)
 
-    def test_none_priority(self):
-        """Test finding with None priority defaults to 1."""
-        finding = {'priority': None}
-        self.assertEqual(_get_finding_priority(finding), 1)
+        self.assertEqual(len(result), 3)
+        rule_ids = [f['id'] for f in result]
+        self.assertEqual(rule_ids, ['rule1', 'rule2', 'rule3'])
+
+    def test_high_priority_always_kept(self):
+        """Test that high priority findings are always kept regardless of rule ID duplicates."""
+        findings = [
+            {'id': 'rule1', 'startLine': 1, 'message': 'High priority first', 'priority': 8},
+            {'id': 'rule2', 'startLine': 2, 'message': 'Low priority', 'priority': 5},
+            {'id': 'rule1', 'startLine': 3, 'message': 'High priority second', 'priority': 8},
+            {'id': 'rule1', 'startLine': 4, 'message': 'High priority third', 'priority': 8}
+        ]
+        result = deduplicate_findings_by_rule(findings)
+
+        # Should keep all 4 findings - 3 high priority rule1 + 1 low priority rule2
+        self.assertEqual(len(result), 4)
+
+        # Check that all high priority rule1 findings were kept
+        rule1_findings = [f for f in result if f['id'] == 'rule1']
+        self.assertEqual(len(rule1_findings), 3)
+
+        # Check priorities are consistent for rule1
+        for finding in rule1_findings:
+            self.assertEqual(finding['priority'], 8)
+
+    def test_low_priority_deduplicated(self):
+        """Test that low priority findings with same rule ID are deduplicated."""
+        findings = [
+            {'id': 'rule1', 'startLine': 1, 'message': 'Low priority first', 'priority': 5},
+            {'id': 'rule2', 'startLine': 2, 'message': 'Different rule', 'priority': 3},
+            {'id': 'rule1', 'startLine': 3, 'message': 'Low priority second', 'priority': 5},
+            {'id': 'rule1', 'startLine': 4, 'message': 'Low priority third', 'priority': 5}
+        ]
+        result = deduplicate_findings_by_rule(findings)
+
+        # Should keep 2 findings - first occurrence of rule1 + rule2
+        self.assertEqual(len(result), 2)
+
+        # Check rule1 - should only have first occurrence
+        rule1_findings = [f for f in result if f['id'] == 'rule1']
+        self.assertEqual(len(rule1_findings), 1)
+        self.assertEqual(rule1_findings[0]['startLine'], 1)
+        self.assertEqual(rule1_findings[0]['message'], 'Low priority first')
+
+        # Check rule2 - should be kept
+        rule2_findings = [f for f in result if f['id'] == 'rule2']
+        self.assertEqual(len(rule2_findings), 1)
+
+    def test_custom_priority_threshold(self):
+        """Test custom priority threshold parameter."""
+        findings = [
+            {'id': 'rule1', 'startLine': 1, 'message': 'Low priority first', 'priority': 5},
+            {'id': 'rule1', 'startLine': 2, 'message': 'Low priority second', 'priority': 5},
+            {'id': 'rule2', 'startLine': 3, 'message': 'High priority', 'priority': 6}
+        ]
+
+        # With threshold=6, priority 6 is high, priority 5 is low
+        result = deduplicate_findings_by_rule(findings, priority_threshold=6)
+
+        # Should keep 2 findings - first occurrence of rule1 + rule2 (high priority)
+        self.assertEqual(len(result), 2)
+
+        # Check that rule1 was deduplicated (only first occurrence kept)
+        rule1_findings = [f for f in result if f['id'] == 'rule1']
+        self.assertEqual(len(rule1_findings), 1)
+        self.assertEqual(rule1_findings[0]['startLine'], 1)
+
+        # Check that rule2 (high priority) was kept
+        rule2_findings = [f for f in result if f['id'] == 'rule2']
+        self.assertEqual(len(rule2_findings), 1)
+
+    def test_single_finding(self):
+        """Test that single finding is returned unchanged."""
+        findings = [{'id': 'rule1', 'startLine': 5, 'message': 'Single issue', 'priority': 3}]
+        result = deduplicate_findings_by_rule(findings)
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]['id'], 'rule1')
+        self.assertEqual(result[0]['startLine'], 5)
+        self.assertEqual(result[0]['message'], 'Single issue')
+
+    def test_preserves_other_attributes(self):
+        """Test that other finding attributes are preserved."""
+        findings = [
+            {
+                'id': 'rule1',
+                'startLine': 1,
+                'message': 'First issue',
+                'priority': 5,
+                'severity': 'warning',
+                'category': 'style'
+            },
+            {
+                'id': 'rule1',
+                'startLine': 2,
+                'message': 'Second issue',
+                'priority': 5,
+                'severity': 'error',
+                'category': 'logic'
+            }
+        ]
+        result = deduplicate_findings_by_rule(findings)
+
+        self.assertEqual(len(result), 1)
+        kept_finding = result[0]
+
+        # Should preserve all attributes from first occurrence
+        self.assertEqual(kept_finding['id'], 'rule1')
+        self.assertEqual(kept_finding['startLine'], 1)
+        self.assertEqual(kept_finding['message'], 'First issue')
+        self.assertEqual(kept_finding['priority'], 5)
+        self.assertEqual(kept_finding['severity'], 'warning')
+        self.assertEqual(kept_finding['category'], 'style')
