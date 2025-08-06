@@ -209,6 +209,7 @@ def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rul
 
     # Validate directory
     datasets_path = validate_directory(datasets_dir)
+
     if not datasets_path:
         return []
 
