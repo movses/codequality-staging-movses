@@ -110,7 +110,6 @@ CONTAINS_BLACK_LIST = [
     "MicrosoftAjaxSerialization.js",
     ".spec.js",
     ".spec.ts",
-    "/specs/",
     "_ide_helper.php",
     """ huge file just intended for IDE autocomplete """ "_spec.rb",
     ".test.ts",
