@@ -6,6 +6,7 @@ services:
       dockerfile: debug.Dockerfile
     env_file:
       - .env.sample
+      - .env
     ports:
       - "9002:8080"
       - "5678:5678"
