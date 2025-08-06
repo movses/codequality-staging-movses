@@ -37,6 +37,7 @@ class CodequalityFinding:
     endColumn: int
     snippet: str
     reasoning: Optional[str] = None
+    confidence: Optional[float] = None
 
 
 @dataclass

@@ -313,9 +313,12 @@ def print_token_metrics(data: Dict[Any, Any]) -> None:
     if stats.get('cache_read_tokens', 0) > 0 or stats.get('cache_write_tokens', 0) > 0:
         print("╟" + "─"*width + "╢")
         if stats.get('cache_read_tokens', 0) > 0:
-            cache_percent = (stats['cache_read_tokens'] / stats['total_input_tokens'] * 100) if stats['total_input_tokens'] > 0 else 0
-            cache_emoji = "٩(◕‿◕)۶" if cache_percent > 50 else "(｡･ω･｡)"
-            cache_hit_line = f"▸ CACHE HIT │ {stats['cache_read_tokens']:>7,} │ {cache_percent:>5.1f}% saved  {cache_emoji}"
+            # Calculate actual savings: cache hits save ~90% of cost
+            total_tokens_without_cache = stats['total_input_tokens'] + stats['cache_read_tokens']
+            cache_hit_percentage = (stats['cache_read_tokens'] / total_tokens_without_cache) if total_tokens_without_cache > 0 else 0
+            savings_percent = cache_hit_percentage * 90  # Cache hits save ~90%
+            cache_emoji = "٩(◕‿◕)۶" if savings_percent > 50 else "(｡･ω･｡)"
+            cache_hit_line = f"▸ CACHE HIT │ {stats['cache_read_tokens']:>7,} │ {savings_percent:>5.1f}% saved  {cache_emoji}"
             print(format_line(cache_hit_line, width))
         if stats.get('cache_write_tokens', 0) > 0:
             cache_new_line = f"▸ CACHE NEW │ {stats['cache_write_tokens']:>7,} │ Written ✧･ﾟ"

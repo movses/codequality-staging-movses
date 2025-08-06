@@ -109,6 +109,7 @@ def format_finding(
         endColumn=end_column,
         snippet=snippet,
         reasoning=finding.reasoning,
+        confidence=finding.confidence,
     )
 
 
@@ -159,6 +160,8 @@ def analyze_pr(
                 }
                 if formatted_finding.reasoning:
                     finding_dict["reasoning"] = formatted_finding.reasoning
+                if formatted_finding.confidence is not None:
+                    finding_dict["confidence"] = formatted_finding.confidence
                 findings.append(finding_dict)
 
         LOG.info(f"Returning {len(findings)} findings")
