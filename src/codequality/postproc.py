@@ -112,7 +112,7 @@ def consolidate_pr_comments(
     Consolidate findings based on proximity and priority rules by dropping duplicates.
 
     Args:
-        findings: List of findings, each with 'startLine', 'priority', 'reason', etc.
+        findings: List of findings, each with 'startLine', 'priority', 'message', etc.
         max_gap: Maximum line distance for grouping findings (default: 3)
         priority_threshold: Priority threshold for special handling (default: 8)
         keep_line_strategy: Strategy for low-priority groups - "first", "middle", or "last" (default: "middle")

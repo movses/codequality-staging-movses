@@ -18,19 +18,19 @@ class TestConsolidatePRComments(unittest.TestCase):
 
     def test_single_finding(self):
         """Test that single finding is returned unchanged."""
-        findings = [{'startLine': 5, 'priority': 7, 'reason': 'Single issue', 'id': 'rule1'}]
+        findings = [{'startLine': 5, 'priority': 7, 'message': 'Single issue', 'id': 'rule1'}]
         result = consolidate_pr_comments(findings)
 
         assert len(result) == 1
         assert result[0]['startLine'] == 5
-        assert result[0]['reason'] == 'Single issue'
+        assert result[0]['message'] == 'Single issue'
 
     def test_all_low_priority_middle_strategy(self):
         """Test that all low priority findings use middle line strategy."""
         findings = [
-            {'startLine': 2, 'priority': 3, 'reason': 'Issue on line 2', 'id': 'rule1'},
-            {'startLine': 4, 'priority': 3, 'reason': 'Issue on line 4', 'id': 'rule2'},
-            {'startLine': 7, 'priority': 3, 'reason': 'Issue on line 7', 'id': 'rule3'}
+            {'startLine': 2, 'priority': 3, 'message': 'Issue on line 2', 'id': 'rule1'},
+            {'startLine': 4, 'priority': 3, 'message': 'Issue on line 4', 'id': 'rule2'},
+            {'startLine': 7, 'priority': 3, 'message': 'Issue on line 7', 'id': 'rule3'}
         ]
         result = consolidate_pr_comments(findings)
 
@@ -40,9 +40,9 @@ class TestConsolidatePRComments(unittest.TestCase):
     def test_single_high_priority_wins(self):
         """Test that single high priority finding is kept."""
         findings = [
-            {'startLine': 10, 'priority': 6, 'reason': 'Low priority issue', 'id': 'rule1'},
-            {'startLine': 12, 'priority': 4, 'reason': 'Another low priority', 'id': 'rule2'},
-            {'startLine': 15, 'priority': 8, 'reason': 'High priority issue', 'id': 'rule3'}
+            {'startLine': 10, 'priority': 6, 'message': 'Low priority issue', 'id': 'rule1'},
+            {'startLine': 12, 'priority': 4, 'message': 'Another low priority', 'id': 'rule2'},
+            {'startLine': 15, 'priority': 8, 'message': 'High priority issue', 'id': 'rule3'}
         ]
         result = consolidate_pr_comments(findings)
 
@@ -53,10 +53,10 @@ class TestConsolidatePRComments(unittest.TestCase):
     def test_multiple_equal_high_priorities_middle_strategy(self):
         """Test that multiple equal high priorities use middle strategy."""
         findings = [
-            {'startLine': 1, 'priority': 2, 'reason': 'Low priority', 'id': 'rule1'},
-            {'startLine': 3, 'priority': 9, 'reason': 'High priority A', 'id': 'rule2'},
-            {'startLine': 5, 'priority': 6, 'reason': 'Medium priority', 'id': 'rule3'},
-            {'startLine': 7, 'priority': 9, 'reason': 'High priority B', 'id': 'rule4'}
+            {'startLine': 1, 'priority': 2, 'message': 'Low priority', 'id': 'rule1'},
+            {'startLine': 3, 'priority': 9, 'message': 'High priority A', 'id': 'rule2'},
+            {'startLine': 5, 'priority': 6, 'message': 'Medium priority', 'id': 'rule3'},
+            {'startLine': 7, 'priority': 9, 'message': 'High priority B', 'id': 'rule4'}
         ]
         result = consolidate_pr_comments(findings)
 
@@ -66,11 +66,11 @@ class TestConsolidatePRComments(unittest.TestCase):
     def test_complex_mixed_priorities(self):
         """Test complex scenario with mixed priorities."""
         findings = [
-            {'startLine': 2, 'priority': 5, 'reason': 'Medium issue', 'id': 'rule1'},
-            {'startLine': 4, 'priority': 9, 'reason': 'High priority A', 'id': 'rule2'},
-            {'startLine': 6, 'priority': 7, 'reason': 'Low priority', 'id': 'rule3'},
-            {'startLine': 8, 'priority': 9, 'reason': 'High priority B', 'id': 'rule4'},
-            {'startLine': 10, 'priority': 9, 'reason': 'High priority C', 'id': 'rule5'}
+            {'startLine': 2, 'priority': 5, 'message': 'Medium issue', 'id': 'rule1'},
+            {'startLine': 4, 'priority': 9, 'message': 'High priority A', 'id': 'rule2'},
+            {'startLine': 6, 'priority': 7, 'message': 'Low priority', 'id': 'rule3'},
+            {'startLine': 8, 'priority': 9, 'message': 'High priority B', 'id': 'rule4'},
+            {'startLine': 10, 'priority': 9, 'message': 'High priority C', 'id': 'rule5'}
         ]
         result = consolidate_pr_comments(findings)
 
@@ -80,10 +80,10 @@ class TestConsolidatePRComments(unittest.TestCase):
     def test_separate_groups(self):
         """Test that separate groups (gap > max_gap) are handled independently."""
         findings = [
-            {'startLine': 3, 'priority': 5, 'reason': 'Group 1 issue A', 'id': 'rule1'},
-            {'startLine': 5, 'priority': 6, 'reason': 'Group 1 issue B', 'id': 'rule2'},
-            {'startLine': 6, 'priority': 7, 'reason': 'Group 1 issue C', 'id': 'rule3'},
-            {'startLine': 12, 'priority': 4, 'reason': 'Group 2 issue', 'id': 'rule4'}  # Gap > 3 lines
+            {'startLine': 3, 'priority': 5, 'message': 'Group 1 issue A', 'id': 'rule1'},
+            {'startLine': 5, 'priority': 6, 'message': 'Group 1 issue B', 'id': 'rule2'},
+            {'startLine': 6, 'priority': 7, 'message': 'Group 1 issue C', 'id': 'rule3'},
+            {'startLine': 12, 'priority': 4, 'message': 'Group 2 issue', 'id': 'rule4'}  # Gap > 3 lines
         ]
         result = consolidate_pr_comments(findings)
         kept_lines = [f['startLine'] for f in result]
@@ -93,11 +93,11 @@ class TestConsolidatePRComments(unittest.TestCase):
         assert 12 in kept_lines  # Single item in group 2
 
     def test_no_text_consolidation(self):
-        """Test that only the selected finding's text is kept, no consolidation."""
+        """Test that only the selected finding's text is kept, no text consolidation."""
         findings = [
-            {'startLine': 2, 'priority': 3, 'reason': 'Issue A', 'id': 'rule1'},
-            {'startLine': 4, 'priority': 3, 'reason': 'Issue B', 'id': 'rule2'},
-            {'startLine': 7, 'priority': 3, 'reason': 'Issue C', 'id': 'rule3'}
+            {'startLine': 2, 'priority': 3, 'message': 'Issue A', 'id': 'rule1'},
+            {'startLine': 4, 'priority': 3, 'message': 'Issue B', 'id': 'rule2'},
+            {'startLine': 7, 'priority': 3, 'message': 'Issue C', 'id': 'rule3'}
         ]
         result = consolidate_pr_comments(findings)
 
@@ -105,15 +105,15 @@ class TestConsolidatePRComments(unittest.TestCase):
         assert result[0]['startLine'] == 4  # Middle line
 
         # Should only have the reason from the kept finding
-        assert result[0]['reason'] == 'Issue B'
+        assert result[0]['message'] == 'Issue B'
         assert result[0]['id'] == 'rule2'
 
     def test_custom_max_gap(self):
         """Test custom max_gap parameter."""
         findings = [
-            {'startLine': 1, 'priority': 5, 'reason': 'Issue A', 'id': 'rule1'},
-            {'startLine': 3, 'priority': 5, 'reason': 'Issue B', 'id': 'rule2'},  # Gap of 2
-            {'startLine': 6, 'priority': 5, 'reason': 'Issue C', 'id': 'rule3'}   # Gap of 3
+            {'startLine': 1, 'priority': 5, 'message': 'Issue A', 'id': 'rule1'},
+            {'startLine': 3, 'priority': 5, 'message': 'Issue B', 'id': 'rule2'},  # Gap of 2
+            {'startLine': 6, 'priority': 5, 'message': 'Issue C', 'id': 'rule3'}   # Gap of 3
         ]
 
         # With max_gap=2, should have 2 groups: [1,3] and [6]
@@ -127,8 +127,8 @@ class TestConsolidatePRComments(unittest.TestCase):
     def test_custom_priority_threshold(self):
         """Test custom priority_threshold parameter."""
         findings = [
-            {'startLine': 2, 'priority': 6, 'reason': 'Medium priority A', 'id': 'rule1'},
-            {'startLine': 4, 'priority': 7, 'reason': 'Medium priority B', 'id': 'rule2'},
+            {'startLine': 2, 'priority': 6, 'message': 'Medium priority A', 'id': 'rule1'},
+            {'startLine': 4, 'priority': 7, 'message': 'Medium priority B', 'id': 'rule2'},
         ]
 
         # With threshold=8, both are low priority, should use middle strategy
@@ -144,9 +144,9 @@ class TestConsolidatePRComments(unittest.TestCase):
     def test_different_strategies(self):
         """Test different keep_line_strategy options."""
         findings = [
-            {'startLine': 2, 'priority': 3, 'reason': 'First', 'id': 'rule1'},
-            {'startLine': 4, 'priority': 3, 'reason': 'Middle', 'id': 'rule2'},
-            {'startLine': 6, 'priority': 3, 'reason': 'Last', 'id': 'rule3'}
+            {'startLine': 2, 'priority': 3, 'message': 'First', 'id': 'rule1'},
+            {'startLine': 4, 'priority': 3, 'message': 'Middle', 'id': 'rule2'},
+            {'startLine': 6, 'priority': 3, 'message': 'Last', 'id': 'rule3'}
         ]
 
         # Test first strategy
@@ -167,7 +167,7 @@ class TestConsolidatePRComments(unittest.TestCase):
             {
                 'startLine': 2,
                 'priority': 3,
-                'reason': 'Issue A',
+                'message': 'Issue A',
                 'id': 'rule1',
                 'severity': 'warning',
                 'category': 'style'
@@ -175,7 +175,7 @@ class TestConsolidatePRComments(unittest.TestCase):
             {
                 'startLine': 4,
                 'priority': 3,
-                'reason': 'Issue B',
+                'message': 'Issue B',
                 'id': 'rule2',
                 'severity': 'error',
                 'category': 'logic'
@@ -202,7 +202,7 @@ class TestGetFindingPriority(unittest.TestCase):
 
     def test_missing_priority(self):
         """Test finding without priority field defaults to 1."""
-        finding = {'reason': 'Some issue'}
+        finding = {'message': 'Some issue'}
         self.assertEqual(_get_finding_priority(finding), 1)
 
     def test_none_priority(self):
