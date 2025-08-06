@@ -22,7 +22,7 @@ from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
 
 # Import centralized configuration and utilities
-from lib.config import MAX_CONCURRENCY, get_cached_rule_ids
+from lib.config import MAX_CONCURRENCY, DEFAULT_DATASETS_DIR, get_cached_rule_ids
 from lib.utils import validate_directory, validate_file_path
 
 # Get rule IDs from single source of truth
@@ -203,7 +203,7 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 
 
 
-def load_flat_test_cases(datasets_dir="datasets_flat", tag_filter=None, rule_filter=None):
+def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rule_filter=None):
     """Load test cases from flat tag-based structure."""
     test_cases = []
     
@@ -286,7 +286,7 @@ def load_flat_test_cases(datasets_dir="datasets_flat", tag_filter=None, rule_fil
     return test_cases
 
 
-def load_test_cases(datasets_dir="datasets_flat", rule_filter=None, test_type_filter=None, tag_filter=None):
+def load_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, rule_filter=None, test_type_filter=None, tag_filter=None):
     """Load test cases from flat tag-based YAML files."""
     return load_flat_test_cases(datasets_dir, tag_filter, rule_filter)
 
@@ -415,11 +415,9 @@ def process_test_case(test_case, test_index, total_tests):
 
         # Create explanation for simple mode
         if is_correct:
-            explanation = f"Correctly {
-                'triggered' if has_expected_findings else 'did not trigger'} as expected"
+            explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
         else:
-            explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {
-                'triggered' if has_expected_findings else 'did not trigger'}"
+            explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
 
         # Add false positive info to explanation
         if false_positives:
@@ -551,15 +549,13 @@ def print_test_results(results):
     """Print test results in a formatted way."""
     for result in results:
         print(
-            f"\n📍 Test {result['test_index'] +
-                        1}/{result['total_tests']}: {result['test_name']}"
+            f"\n📍 Test {result['test_index'] + 1}/{result['total_tests']}: {result['test_name']}"
         )
 
         # Print test type
         if result.get("test_type") == "multi-rule":
             print(
-                f"  📋 Multi-rule test ({len(result.get('expected_rules_dict', {}))}/{
-                    len(ALL_RULE_IDS)} rules)"
+                f"  📋 Multi-rule test ({len(result.get('expected_rules_dict', {}))}/{len(ALL_RULE_IDS)} rules)"
             )
 
         # Print tags if available
@@ -692,8 +688,7 @@ def print_summary(results, elapsed):
         if rule_id in rule_accuracy and rule_accuracy[rule_id]["total_tests"] > 0:
             accuracy_data = rule_accuracy[rule_id]
             print(
-                f"  {rule_id}: {
-                    accuracy_data['passed']}/{accuracy_data['total_tests']} ({accuracy_data['accuracy']:.1%})"
+                f"  {rule_id}: {accuracy_data['passed']}/{accuracy_data['total_tests']} ({accuracy_data['accuracy']:.1%})"
             )
         else:
             print(f"  {rule_id}: 0/0 (no tests)")
@@ -703,7 +698,7 @@ def print_summary(results, elapsed):
 
 
 def save_results(
-    results, elapsed, datasets_dir, use_judge, success_rate, rule_accuracy
+    results, elapsed, datasets_dir, use_judge, success_rate, rule_accuracy, token_stats
 ):
     """Save detailed results to JSON file."""
     timestamp = int(time.time())
@@ -721,6 +716,7 @@ def save_results(
             "dataset_directory": datasets_dir,
             "format": "yaml",
             "evaluation_method": "llm_judge" if use_judge else "simple",
+            "token_stats": token_stats,
         },
         "summary": {
             "overall_accuracy": success_rate,
@@ -741,7 +737,7 @@ def save_results(
 def parse_command_line_args():
     """Parse command line arguments."""
     args = {
-        "datasets_dir": "datasets_flat",
+        "datasets_dir": DEFAULT_DATASETS_DIR,
         "use_judge": "--judge" in sys.argv,
         "rule_filter": None,
         "test_type_filter": None,
@@ -760,8 +756,7 @@ def parse_command_line_args():
                 i += 1
             except ValueError:
                 print(
-                    f"Error: Invalid workers count '{
-                        sys.argv[i + 1]}'. Using default: {MAX_CONCURRENCY}"
+                    f"Error: Invalid workers count '{sys.argv[i + 1]}'. Using default: {MAX_CONCURRENCY}"
                 )
 
         elif arg in ("--rule", "--filter") and i + 1 < len(sys.argv):
@@ -786,7 +781,7 @@ def parse_command_line_args():
 
 
 def run_evaluation(
-    datasets_dir="datasets_flat",
+    datasets_dir=DEFAULT_DATASETS_DIR,
     use_judge=False,
     rule_filter=None,
     test_type_filter=None,
@@ -842,9 +837,18 @@ def run_evaluation(
     print_test_results(results)
     success_rate, rule_accuracy = print_summary(results, elapsed)
 
+    # Get token stats once for both save and display
+    token_stats = llm_client.get_token_stats()
+    
     # Save results to file
     save_results(results, elapsed, datasets_dir,
-                 use_judge, success_rate, rule_accuracy)
+                 use_judge, success_rate, rule_accuracy, token_stats)
+    
+    # Display token metrics with cyberpunk style
+    from lib.eval_utils import print_token_metrics
+    if token_stats['total_calls'] > 0:
+        token_metrics_data = {'metadata': {'token_stats': token_stats}}
+        print_token_metrics(token_metrics_data)
 
     return results
 

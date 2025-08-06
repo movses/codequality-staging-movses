@@ -6,50 +6,12 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-
-def find_latest_result():
-    """Find the most recent evaluation result file."""
-    results_dir = Path("eval_results")
-    if not results_dir.exists():
-        return None
-
-    json_files = list(results_dir.glob("evaluation_*.json"))
-    if not json_files:
-        return None
-
-    # Sort by modification time, most recent first
-    latest_file = max(json_files, key=lambda f: f.stat().st_mtime)
-    return latest_file
+# Import consolidated utilities
+from lib.file_utils import find_latest_result_file, load_json_file
+from lib.eval_utils import get_rule_display_id, get_status_emoji_by_accuracy
 
 
-def load_result(file_path):
-    """Load evaluation result from JSON file."""
-    try:
-        with open(file_path, "r") as f:
-            return json.load(f)
-    except Exception as e:
-        print(f"❌ Error loading {file_path}: {e}", file=sys.stderr)
-        return None
-
-
-def get_status_emoji(accuracy):
-    """Get status emoji based on accuracy."""
-    if accuracy >= 0.8:
-        return "🟢"
-    elif accuracy >= 0.6:
-        return "🟡"
-    else:
-        return "🔴"
-
-
-def format_rule_name(rule_id):
-    """Format rule ID to readable name."""
-    return rule_id.replace("AIK_AI_", "").replace("_", " ").title()
-
-
-def get_rule_id_display(rule_id):
-    """Get the rule ID for display (keeping the full ID)."""
-    return rule_id
+# Using lib utilities instead of duplicate functions
 
 
 def export_markdown(data):
@@ -136,8 +98,8 @@ def export_markdown(data):
         if rule_data["total_tests"] == 0:
             continue
 
-        rule_id_display = get_rule_id_display(rule_id)
-        status = get_status_emoji(rule_data["accuracy"])
+        rule_id_display = get_rule_display_id(rule_id)
+        status = get_status_emoji_by_accuracy(rule_data["accuracy"])
         accuracy_pct = rule_data["accuracy"] * 100
         tests_str = f"{rule_data['passed']}/{rule_data['total_tests']}"
 
@@ -156,7 +118,7 @@ def export_markdown(data):
 
         output.append("\n### 🏆 Top Performers")
         for i, (rule_id, rule_data) in enumerate(sorted_by_accuracy[:3], 1):
-            rule_id_display = get_rule_id_display(rule_id)
+            rule_id_display = get_rule_display_id(rule_id)
             accuracy_pct = rule_data["accuracy"] * 100
             tests = rule_data["total_tests"]
             output.append(
@@ -168,7 +130,7 @@ def export_markdown(data):
         if len(sorted_by_accuracy) > 3 and low_performers:
             output.append("\n### 🎯 Needs Attention")
             for rule_id, rule_data in low_performers[-3:]:
-                rule_id_display = get_rule_id_display(rule_id)
+                rule_id_display = get_rule_display_id(rule_id)
                 accuracy_pct = rule_data["accuracy"] * 100
                 tests_str = f"{rule_data['passed']}/{rule_data['total_tests']}"
                 output.append(
@@ -187,7 +149,7 @@ def export_markdown(data):
         output.append(f"<summary>❌ Failed Tests ({len(failed_tests)})</summary>\n")
 
         for rule_id, test in failed_tests:
-            rule_id_display = get_rule_id_display(rule_id)
+            rule_id_display = get_rule_display_id(rule_id)
             test_name = test["test_name"]
             file_name = test.get("file_name", "")
 
@@ -208,7 +170,7 @@ def export_markdown(data):
 def main():
     """Main function to export evaluation results as markdown."""
     # Find latest result
-    latest_file = find_latest_result()
+    latest_file = find_latest_result_file()
 
     if not latest_file:
         print(
@@ -217,7 +179,7 @@ def main():
         sys.exit(1)
 
     # Load result data
-    data = load_result(latest_file)
+    data = load_json_file(latest_file)
     if not data:
         sys.exit(1)
 

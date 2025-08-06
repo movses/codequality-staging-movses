@@ -6,7 +6,7 @@ from pathlib import Path
 
 # Configuration constants
 MAX_CONCURRENCY = 10
-DATASETS_DIR = "datasets"
+DEFAULT_DATASETS_DIR = "dataset"
 EVAL_RESULTS_DIR = "eval_results"
 
 
