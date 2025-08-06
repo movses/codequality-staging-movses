@@ -209,10 +209,10 @@ def clean_up_rule_id(sarif):
             if AIKIDO_PREFIX in rule_id:
                 # remove everything before prefix
                 result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
-            if USER_RULES_PREFIX in rule_id:
+            elif USER_RULES_PREFIX in rule_id:
                 # remove everything before prefix
                 result["ruleId"] = rule_id[rule_id.find(USER_RULES_PREFIX) :]
-            if NJSSCAN_PREFIX in rule_id:
+            elif NJSSCAN_PREFIX in rule_id:
                 # remove NJSSCAN_PREFIX
                 result["ruleId"] = rule_id[
                     (rule_id.find(NJSSCAN_PREFIX) + len(NJSSCAN_PREFIX)) :
