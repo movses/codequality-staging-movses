@@ -4,4 +4,4 @@ rules:
     prompt: Identify `catch` blocks whose body is empty or only comments. Emit finding at the line containing the `catch` keyword.
     languages: [generic]
     severity: ERROR
-    priority: 10
+    priority: 8
