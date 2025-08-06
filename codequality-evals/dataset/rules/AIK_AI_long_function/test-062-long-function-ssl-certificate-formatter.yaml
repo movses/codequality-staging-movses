@@ -1,96 +1,41 @@
 name: ssl_certificate_formatter
-description: Vue component with formatting methods that are appropriately sized for UI logic
+description: Vue component with formatting methods that are appropriately sized for
+  UI logic
 language: javascript
 tags:
 - real-world-case
-should_trigger: false
-old_code: |
-  export default {
-    methods: {
-      formatDate(dateString) {
-        if (!dateString) return 'N/A';
-        try {
-          const date = new Date(dateString);
-          return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          });
-        } catch (e) {
-          return dateString;
-        }
-      }
-    }
-  }
-  
-new_code: |
-  export default {
-    methods: {
-      formatDate(dateString) {
-        if (!dateString) return 'N/A';
-        try {
-          const date = new Date(dateString);
-          return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZoneName: 'short',
-          });
-        } catch (e) {
-          return dateString;
-        }
-      },
-      formatCertificateField(fieldString) {
-        if (!fieldString) return 'N/A';
-        
-        const parts = fieldString.split(',').map((part) => part.trim());
-        const formatted = parts.map((part) => {
-          const [key, ...valueParts] = part.split('=');
-          const value = valueParts.join('=');
-          const fullKey = this.getCertificateFieldName(key);
-          return `${fullKey}: ${value}`;
-        });
-        
-        return formatted.join('
-  ');
-      },
-      getCertificateFieldName(abbreviation) {
-        const fieldNames = {
-          CN: 'Common Name',
-          O: 'Organization',
-          L: 'Locality',
-          ST: 'State/Province',
-          C: 'Country',
-        };
-        return fieldNames[abbreviation] || abbreviation;
-      },
-      getCertificateCommonName(subject) {
-        if (!subject) return 'Unknown';
-        const cnMatch = subject.match(/CN=([^,]+)/);
-        return cnMatch ? cnMatch[1] : 'Unknown';
-      },
-      formatArray(arr) {
-        if (!arr || arr.length === 0) return 'None';
-        return JSON.stringify(arr, null, 2);
-      },
-      formatValidityInfo() {
-        const validityInfo = [];
-        if (this.certificateInfo.not_before) {
-          validityInfo.push(`Valid From: ${this.formatDate(this.certificateInfo.not_before)}`);
-        }
-        if (this.certificateInfo.expires_on) {
-          validityInfo.push(`Expires On: ${this.formatDate(this.certificateInfo.expires_on)}`);
-        }
-        return validityInfo.join('
-  ');
-      }
-    }
-  }
-  
-notes: |
-  Vue component with multiple formatting methods - each method is focused and appropriately sized for UI formatting logic
+old_code: "export default {\n  methods: {\n    formatDate(dateString) {\n      if\
+  \ (!dateString) return 'N/A';\n      try {\n        const date = new Date(dateString);\n\
+  \        return date.toLocaleDateString('en-US', {\n          year: 'numeric',\n\
+  \          month: 'long',\n          day: 'numeric'\n        });\n      } catch\
+  \ (e) {\n        return dateString;\n      }\n    }\n  }\n}\n"
+new_code: "export default {\n  methods: {\n    formatDate(dateString) {\n      if\
+  \ (!dateString) return 'N/A';\n      try {\n        const date = new Date(dateString);\n\
+  \        return date.toLocaleDateString('en-US', {\n          year: 'numeric',\n\
+  \          month: 'long',\n          day: 'numeric',\n          hour: '2-digit',\n\
+  \          minute: '2-digit',\n          timeZoneName: 'short',\n        });\n \
+  \     } catch (e) {\n        return dateString;\n      }\n    },\n    formatCertificateField(fieldString)\
+  \ {\n      if (!fieldString) return 'N/A';\n      \n      const parts = fieldString.split(',').map((part)\
+  \ => part.trim());\n      const formatted = parts.map((part) => {\n        const\
+  \ [key, ...valueParts] = part.split('=');\n        const value = valueParts.join('=');\n\
+  \        const fullKey = this.getCertificateFieldName(key);\n        return `${fullKey}:\
+  \ ${value}`;\n      });\n      \n      return formatted.join('\n');\n    },\n  \
+  \  getCertificateFieldName(abbreviation) {\n      const fieldNames = {\n       \
+  \ CN: 'Common Name',\n        O: 'Organization',\n        L: 'Locality',\n     \
+  \   ST: 'State/Province',\n        C: 'Country',\n      };\n      return fieldNames[abbreviation]\
+  \ || abbreviation;\n    },\n    getCertificateCommonName(subject) {\n      if (!subject)\
+  \ return 'Unknown';\n      const cnMatch = subject.match(/CN=([^,]+)/);\n      return\
+  \ cnMatch ? cnMatch[1] : 'Unknown';\n    },\n    formatArray(arr) {\n      if (!arr\
+  \ || arr.length === 0) return 'None';\n      return JSON.stringify(arr, null, 2);\n\
+  \    },\n    formatValidityInfo() {\n      const validityInfo = [];\n      if (this.certificateInfo.not_before)\
+  \ {\n        validityInfo.push(`Valid From: ${this.formatDate(this.certificateInfo.not_before)}`);\n\
+  \      }\n      if (this.certificateInfo.expires_on) {\n        validityInfo.push(`Expires\
+  \ On: ${this.formatDate(this.certificateInfo.expires_on)}`);\n      }\n      return\
+  \ validityInfo.join('\n');\n    }\n  }\n}\n"
+notes: 'Vue component with multiple formatting methods - each method is focused and
+  appropriately sized for UI formatting logic
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_long_function
@@ -103,3 +48,5 @@ sources:
 languages:
 - javascript
 - vue
+expected_rules:
+  AIK_AI_long_function: false

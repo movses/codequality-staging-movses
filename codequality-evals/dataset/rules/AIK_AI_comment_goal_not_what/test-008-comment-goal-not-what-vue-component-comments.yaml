@@ -1,53 +1,19 @@
 name: vue_component_what_comments
 description: Vue component with WHAT comments (which are actually useful in Vue context)
-should_trigger: false
-old_code: |
-  <template>
-    <div class="ssl-metadata">
-      <BaseCodeBlock>{{ metadataDisplay }}</BaseCodeBlock>
-    </div>
-  </template>
-
-  <script>
-  export default {
-    computed: {
-      show() {
-        if (this.issue.scanner != 'attack_surface_ssl') {
-          return false;
-        }
-        return true;
-      }
-    }
-  }
-  </script>
-new_code: |
-  <template>
-    <div class="ssl-metadata">
-      <!-- Show SSL certificate details -->
-      <BaseCodeBlock>{{ metadataDisplay }}</BaseCodeBlock>
-      <!-- View certificate button -->
-      <BaseLink @click="openSSLCertificateModal">
-        View SSL certificate details
-      </BaseLink>
-    </div>
-  </template>
-
-  <script>
-  export default {
-    computed: {
-      show() {
-        // Show component for SSL scanner issues
-        if (this.issue.scanner != 'attack_surface_ssl') {
-          return false;
-        }
-        return true;
-      }
-    }
-  }
-  </script>
+old_code: "<template>\n  <div class=\"ssl-metadata\">\n    <BaseCodeBlock>{{ metadataDisplay\
+  \ }}</BaseCodeBlock>\n  </div>\n</template>\n\n<script>\nexport default {\n  computed:\
+  \ {\n    show() {\n      if (this.issue.scanner != 'attack_surface_ssl') {\n   \
+  \     return false;\n      }\n      return true;\n    }\n  }\n}\n</script>\n"
+new_code: "<template>\n  <div class=\"ssl-metadata\">\n    <!-- Show SSL certificate\
+  \ details -->\n    <BaseCodeBlock>{{ metadataDisplay }}</BaseCodeBlock>\n    <!--\
+  \ View certificate button -->\n    <BaseLink @click=\"openSSLCertificateModal\"\
+  >\n      View SSL certificate details\n    </BaseLink>\n  </div>\n</template>\n\n\
+  <script>\nexport default {\n  computed: {\n    show() {\n      // Show component\
+  \ for SSL scanner issues\n      if (this.issue.scanner != 'attack_surface_ssl')\
+  \ {\n        return false;\n      }\n      return true;\n    }\n  }\n}\n</script>\n"
 language: vue
-notes: In Vue files, WHAT comments are often more valuable than WHY comments since the WHY is usually
-  "for the user interface"
+notes: In Vue files, WHAT comments are often more valuable than WHY comments since
+  the WHY is usually "for the user interface"
 tags:
 - real-world-case
 test_type: single-rule
@@ -62,3 +28,5 @@ sources:
 languages:
 - vue
 - javascript
+expected_rules:
+  AIK_AI_comment_goal_not_what: false

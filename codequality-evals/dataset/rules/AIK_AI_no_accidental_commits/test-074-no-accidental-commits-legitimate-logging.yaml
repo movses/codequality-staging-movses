@@ -1,27 +1,14 @@
 name: legitimate_error_logging
 description: Legitimate error logging should NOT trigger (context matters)
-should_trigger: false
 language: javascript
 tags:
 - negative-test
 - legitimate-logging
-old_code: |
-  function processPayment(paymentData) {
-    try {
-      return stripe.charges.create(paymentData);
-    } catch (error) {
-      throw error;
-    }
-  }
-new_code: |
-  function processPayment(paymentData) {
-    try {
-      return stripe.charges.create(paymentData);
-    } catch (error) {
-      console.error('Payment processing failed:', error.message);
-      throw error;
-    }
-  }
+old_code: "function processPayment(paymentData) {\n  try {\n    return stripe.charges.create(paymentData);\n\
+  \  } catch (error) {\n    throw error;\n  }\n}\n"
+new_code: "function processPayment(paymentData) {\n  try {\n    return stripe.charges.create(paymentData);\n\
+  \  } catch (error) {\n    console.error('Payment processing failed:', error.message);\n\
+  \    throw error;\n  }\n}\n"
 notes: Legitimate error logging for production monitoring should not be flagged
 test_type: single-rule
 rules:
@@ -34,3 +21,5 @@ sources:
 languages:
 - javascript
 - typescript
+expected_rules:
+  AIK_AI_no_accidental_commits: false

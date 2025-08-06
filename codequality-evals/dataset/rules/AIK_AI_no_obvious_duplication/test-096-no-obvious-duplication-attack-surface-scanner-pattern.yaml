@@ -3,50 +3,21 @@ description: Similar attack surface scanner handling pattern across multiple fil
 language: javascript
 tags:
 - real-world-case
-should_trigger: true
-old_code: |
-  export default {
-    computed: {
-      isDASTIssue() {
-        return [
-          'owasp-zap',
-          'nuclei',
-          'auth-dast-checks',
-          'akto',
-          'aik_domain_resource',
-          'aik_domain_certificate',
-          'attack_surface_dataleak',
-          'attack_surface_openport',
-          'attack_surface_dns',
-          'attack_surface_nuclei',
-        ].includes(this.issue.scanner);
-      }
-    }
-  }
-  
-new_code: |
-  export default {
-    computed: {
-      isDASTIssue() {
-        return [
-          'owasp-zap',
-          'nuclei',
-          'auth-dast-checks',
-          'akto',
-          'aik_domain_resource',  
-          'aik_domain_certificate',
-          'attack_surface_dataleak',
-          'attack_surface_openport',
-          'attack_surface_dns',
-          'attack_surface_nuclei',
-          'attack_surface_ssl',
-        ].includes(this.issue.scanner);
-      }
-    }
-  }
-  
-notes: |
-  Pattern of adding 'attack_surface_ssl' to scanner arrays appears in multiple files - legitimate duplication for configuration
+old_code: "export default {\n  computed: {\n    isDASTIssue() {\n      return [\n\
+  \        'owasp-zap',\n        'nuclei',\n        'auth-dast-checks',\n        'akto',\n\
+  \        'aik_domain_resource',\n        'aik_domain_certificate',\n        'attack_surface_dataleak',\n\
+  \        'attack_surface_openport',\n        'attack_surface_dns',\n        'attack_surface_nuclei',\n\
+  \      ].includes(this.issue.scanner);\n    }\n  }\n}\n"
+new_code: "export default {\n  computed: {\n    isDASTIssue() {\n      return [\n\
+  \        'owasp-zap',\n        'nuclei',\n        'auth-dast-checks',\n        'akto',\n\
+  \        'aik_domain_resource',  \n        'aik_domain_certificate',\n        'attack_surface_dataleak',\n\
+  \        'attack_surface_openport',\n        'attack_surface_dns',\n        'attack_surface_nuclei',\n\
+  \        'attack_surface_ssl',\n      ].includes(this.issue.scanner);\n    }\n \
+  \ }\n}\n"
+notes: 'Pattern of adding ''attack_surface_ssl'' to scanner arrays appears in multiple
+  files - legitimate duplication for configuration
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -59,3 +30,5 @@ sources:
 languages:
 - javascript
 - vue
+expected_rules:
+  AIK_AI_no_obvious_duplication: true

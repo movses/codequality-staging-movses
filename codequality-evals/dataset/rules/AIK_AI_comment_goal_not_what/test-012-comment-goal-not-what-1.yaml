@@ -1,14 +1,18 @@
 name: AIK_AI_comment_goal_not_what
 description: Comment parrots code; trigger.
-should_trigger: true
 language: python
-old_code: |
-  numbers = [1, 2, 3]
+old_code: 'numbers = [1, 2, 3]
+
   total = sum(numbers)
-new_code: |
-  numbers = [1, 2, 3]
+
+  '
+new_code: 'numbers = [1, 2, 3]
+
   # add the numbers together
+
   total = sum(numbers)
+
+  '
 notes: Redundant comment.
 test_type: single-rule
 rules:
@@ -20,3 +24,5 @@ sources:
 - synthetic
 languages:
 - python
+expected_rules:
+  AIK_AI_comment_goal_not_what: true

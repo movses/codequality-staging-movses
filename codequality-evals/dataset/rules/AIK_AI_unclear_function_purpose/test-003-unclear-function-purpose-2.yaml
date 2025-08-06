@@ -1,19 +1,9 @@
 name: AIK_AI_unclear_function_purpose
 description: Descriptive name; no trigger.
-should_trigger: false
 language: javascript
-old_code: |
-  function distance(a, b) {
-      return Math.abs(a - b);
-  }
-new_code: |
-  function distance(a, b) {
-      return Math.abs(a - b);
-  }
-
-  function formatCurrency(amount) {
-      return `$${amount.toFixed(2)}`;
-  }
+old_code: "function distance(a, b) {\n    return Math.abs(a - b);\n}\n"
+new_code: "function distance(a, b) {\n    return Math.abs(a - b);\n}\n\nfunction formatCurrency(amount)\
+  \ {\n    return `$${amount.toFixed(2)}`;\n}\n"
 notes: Good name.
 test_type: single-rule
 rules:
@@ -25,3 +15,5 @@ sources:
 - synthetic
 languages:
 - javascript
+expected_rules:
+  AIK_AI_unclear_function_purpose: false

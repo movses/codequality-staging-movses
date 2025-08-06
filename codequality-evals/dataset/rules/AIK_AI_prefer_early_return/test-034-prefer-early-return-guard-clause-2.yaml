@@ -1,59 +1,29 @@
 name: fail_fast_go_pos2
 description: Complex function with late validation
 language: go
-should_trigger: true
-old_code: |
-  func ProcessData(data *DataSet, config *Config) error {
-      if data == nil {
-          return errors.New("nil data")
-      }
-      if config == nil {
-          return errors.New("nil config")
-      }
-      // process
-      result := analyze(data, config)
-      save(result)
-      return nil
-  }
-  
-new_code: |
-  func ProcessData(data *DataSet, config *Config) error {
-      // expensive setup based on config before validating it
-      environment := setupEnvironment(getConfigValue(config, "env"))
-      workers := createWorkerPool(getConfigValue(config, "workers"))
-      
-      // processing data properties before validating data exists
-      recordCount := getDataSize(data)  // function handles nil but shouldn't reach here
-      logger.Info("Processing %d records", recordCount)
-      
-      // more expensive allocations based on data/config
-      buffer := allocateBuffer(recordCount * 1024)
-      processor := createProcessor(getConfigValue(config, "algorithm"))
-      validator := initValidator(getConfigValue(config, "rules"))
-      
-      // guard clauses come too late (after line 10) - expensive setup already done!
-      if data == nil {
-          // waste: need to cleanup allocated resources
-          environment.Cleanup()
-          workers.Shutdown()
-          buffer.Release()
-          return errors.New("nil data")
-      }
-      if config == nil {
-          environment.Cleanup()
-          workers.Shutdown() 
-          buffer.Release()
-          return errors.New("nil config")
-      }
-      
-      // actual processing
-      result := analyze(data, config)
-      save(result)
-      return nil
-  }
-  
-notes: |
-  Complex function with late validation
+old_code: "func ProcessData(data *DataSet, config *Config) error {\n    if data ==\
+  \ nil {\n        return errors.New(\"nil data\")\n    }\n    if config == nil {\n\
+  \        return errors.New(\"nil config\")\n    }\n    // process\n    result :=\
+  \ analyze(data, config)\n    save(result)\n    return nil\n}\n"
+new_code: "func ProcessData(data *DataSet, config *Config) error {\n    // expensive\
+  \ setup based on config before validating it\n    environment := setupEnvironment(getConfigValue(config,\
+  \ \"env\"))\n    workers := createWorkerPool(getConfigValue(config, \"workers\"\
+  ))\n    \n    // processing data properties before validating data exists\n    recordCount\
+  \ := getDataSize(data)  // function handles nil but shouldn't reach here\n    logger.Info(\"\
+  Processing %d records\", recordCount)\n    \n    // more expensive allocations based\
+  \ on data/config\n    buffer := allocateBuffer(recordCount * 1024)\n    processor\
+  \ := createProcessor(getConfigValue(config, \"algorithm\"))\n    validator := initValidator(getConfigValue(config,\
+  \ \"rules\"))\n    \n    // guard clauses come too late (after line 10) - expensive\
+  \ setup already done!\n    if data == nil {\n        // waste: need to cleanup allocated\
+  \ resources\n        environment.Cleanup()\n        workers.Shutdown()\n       \
+  \ buffer.Release()\n        return errors.New(\"nil data\")\n    }\n    if config\
+  \ == nil {\n        environment.Cleanup()\n        workers.Shutdown() \n       \
+  \ buffer.Release()\n        return errors.New(\"nil config\")\n    }\n    \n   \
+  \ // actual processing\n    result := analyze(data, config)\n    save(result)\n\
+  \    return nil\n}\n"
+notes: 'Complex function with late validation
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_prefer_early_return
@@ -66,3 +36,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: true

@@ -1,15 +1,7 @@
 name: assign_in_condition_javascript_neg4
 description: Fixes assignment in condition
-should_trigger: false
-old_code: |
-  if (token = getToken()) { // assignment
-    authenticate(token);
-  }
-new_code: |
-  const token = getToken();
-  if (token) {
-    authenticate(token);
-  }
+old_code: "if (token = getToken()) { // assignment\n  authenticate(token);\n}\n"
+new_code: "const token = getToken();\nif (token) {\n  authenticate(token);\n}\n"
 language: javascript
 notes: Fixes assignment in condition
 test_type: single-rule
@@ -26,3 +18,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_assignments_in_conditionals: false

@@ -1,16 +1,7 @@
 name: deep_indentation_python_neg4
 description: Refactors to shallow nesting
-should_trigger: false
-old_code: |
-  def f(x):
-      if x:
-          if x>0:
-              print(x)
-new_code: |
-  def f(x):
-      if not x or x<=0:
-          return
-      print(x)
+old_code: "def f(x):\n    if x:\n        if x>0:\n            print(x)\n"
+new_code: "def f(x):\n    if not x or x<=0:\n        return\n    print(x)\n"
 language: python
 notes: Refactors to shallow nesting
 test_type: single-rule
@@ -27,3 +18,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_deep_indentation: false

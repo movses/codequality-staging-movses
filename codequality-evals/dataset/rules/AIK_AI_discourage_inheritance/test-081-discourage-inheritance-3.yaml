@@ -1,18 +1,9 @@
 name: AIK_AI_discourage_inheritance
 description: Python subclass adds state; trigger.
-should_trigger: true
 language: python
-old_code: |
-  class Animal:
-      def speak(self): pass
-new_code: |
-  class Animal:
-      def speak(self): pass
-
-  class Dog(Animal):
-      def __init__(self):
-          self.age=0
-      def speak(self): return"woof"
+old_code: "class Animal:\n    def speak(self): pass\n"
+new_code: "class Animal:\n    def speak(self): pass\n\nclass Dog(Animal):\n    def\
+  \ __init__(self):\n        self.age=0\n    def speak(self): return\"woof\"\n"
 notes: adds field.
 test_type: single-rule
 rules:
@@ -24,3 +15,5 @@ sources:
 - synthetic
 languages:
 - python
+expected_rules:
+  AIK_AI_discourage_inheritance: true

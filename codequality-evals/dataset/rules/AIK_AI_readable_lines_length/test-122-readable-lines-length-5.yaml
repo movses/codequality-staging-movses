@@ -1,10 +1,11 @@
 name: long_line_csharp_neg5
 description: Still short
-should_trigger: false
-old_code: |
-  Console.WriteLine("short line");
-new_code: |
-  Console.WriteLine("short line");
+old_code: 'Console.WriteLine("short line");
+
+  '
+new_code: 'Console.WriteLine("short line");
+
+  '
 language: csharp
 notes: Still short
 test_type: single-rule
@@ -21,3 +22,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_readable_lines_length: false

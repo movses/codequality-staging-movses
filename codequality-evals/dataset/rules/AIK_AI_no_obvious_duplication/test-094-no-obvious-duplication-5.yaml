@@ -1,31 +1,17 @@
 name: AIK_AI_no_obvious_duplication
-description: Adds a new helper whose body shares at most four identical lines with any existing block—below
-  the ≥5-line threshold—so the rule must NOT trigger.
-should_trigger: false
+description: Adds a new helper whose body shares at most four identical lines with
+  any existing block—below the ≥5-line threshold—so the rule must NOT trigger.
 language: javascript
-old_code: |
-  function sum(a, b) {
-      return a + b;
-  }
+old_code: "function sum(a, b) {\n    return a + b;\n}\n\nfunction multiply(a, b) {\n\
+  \    return a * b;\n}\n"
+new_code: "function sum(a, b) {\n    return a + b;\n}\n\nfunction multiply(a, b) {\n\
+  \    return a * b;\n}\n\nfunction subtract(a, b) {\n    const result = a - b;\n\
+  \    return result;\n}\n"
+notes: '`subtract` shares only the two-line signature/comment pattern and the single
+  `return` statement with `sum`, totaling fewer than five consecutive identical lines.
+  Therefore the duplication rule should NOT trigger.
 
-  function multiply(a, b) {
-      return a * b;
-  }
-new_code: |
-  function sum(a, b) {
-      return a + b;
-  }
-
-  function multiply(a, b) {
-      return a * b;
-  }
-
-  function subtract(a, b) {
-      const result = a - b;
-      return result;
-  }
-notes: |
-  `subtract` shares only the two-line signature/comment pattern and the single `return` statement with `sum`, totaling fewer than five consecutive identical lines. Therefore the duplication rule should NOT trigger.
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -36,3 +22,5 @@ sources:
 - synthetic
 languages:
 - javascript
+expected_rules:
+  AIK_AI_no_obvious_duplication: false

@@ -1,50 +1,24 @@
 name: fail_fast_go_pos1
 description: Moves guard clause to bottom (fail-fast violation)
 language: go
-should_trigger: true
-old_code: |
-  func Process(user *User) error {
-      // validation
-      if user == nil {
-          return errors.New("nil user")
-      }
-      // main logic
-      doWork(user)
-      return nil
-  }
-  
-new_code: |
-  func Process(user *User) error {
-      // expensive setup operations that should have been skipped
-      database := connectToDatabase()
-      cache := initializeCache()
-      session := startUserSession()
-      metrics := createMetricsCollector()
-      
-      // using user data before validation - risky!
-      userID := getUserID(user)  // this function might handle nil gracefully but still wrong
-      logEntry := fmt.Sprintf("Processing user %s", userID)
-      
-      // more expensive operations
-      workspace := prepareUserWorkspace(userID)
-      permissions := loadUserPermissions(userID)
-      
-      // guard clause comes very late (after line 10) - should have been first!
-      if user == nil {
-          // now we have to clean up all the stuff we shouldn't have created
-          database.Close()
-          cache.Clear()
-          session.Terminate()
-          return errors.New("nil user")
-      }
-      
-      // actual work
-      doWork(user)
-      return nil
-  }
-  
-notes: |
-  Moves guard clause to bottom (fail-fast violation)
+old_code: "func Process(user *User) error {\n    // validation\n    if user == nil\
+  \ {\n        return errors.New(\"nil user\")\n    }\n    // main logic\n    doWork(user)\n\
+  \    return nil\n}\n"
+new_code: "func Process(user *User) error {\n    // expensive setup operations that\
+  \ should have been skipped\n    database := connectToDatabase()\n    cache := initializeCache()\n\
+  \    session := startUserSession()\n    metrics := createMetricsCollector()\n  \
+  \  \n    // using user data before validation - risky!\n    userID := getUserID(user)\
+  \  // this function might handle nil gracefully but still wrong\n    logEntry :=\
+  \ fmt.Sprintf(\"Processing user %s\", userID)\n    \n    // more expensive operations\n\
+  \    workspace := prepareUserWorkspace(userID)\n    permissions := loadUserPermissions(userID)\n\
+  \    \n    // guard clause comes very late (after line 10) - should have been first!\n\
+  \    if user == nil {\n        // now we have to clean up all the stuff we shouldn't\
+  \ have created\n        database.Close()\n        cache.Clear()\n        session.Terminate()\n\
+  \        return errors.New(\"nil user\")\n    }\n    \n    // actual work\n    doWork(user)\n\
+  \    return nil\n}\n"
+notes: 'Moves guard clause to bottom (fail-fast violation)
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_prefer_early_return
@@ -57,3 +31,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: true

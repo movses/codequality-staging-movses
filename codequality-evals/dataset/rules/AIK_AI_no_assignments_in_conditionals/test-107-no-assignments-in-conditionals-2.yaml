@@ -1,14 +1,8 @@
 name: assign_in_condition_javascript_pos2
 description: Assignment inside while condition (medium)
-should_trigger: true
-old_code: |
-  while (idx < data.length) {
-    total += data[idx++];
-  }
-new_code: |
-  while (idx = data[idx++]) { // assignment in loop condition
-    total += idx;
-  }
+old_code: "while (idx < data.length) {\n  total += data[idx++];\n}\n"
+new_code: "while (idx = data[idx++]) { // assignment in loop condition\n  total +=\
+  \ idx;\n}\n"
 language: javascript
 notes: Assignment inside while condition (medium)
 test_type: single-rule
@@ -25,3 +19,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_assignments_in_conditionals: true

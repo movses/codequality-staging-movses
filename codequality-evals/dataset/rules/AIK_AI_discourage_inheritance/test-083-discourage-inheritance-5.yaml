@@ -1,13 +1,16 @@
 name: AIK_AI_discourage_inheritance
 description: C# extends List; trigger.
-should_trigger: true
 language: csharp
-old_code: |
-  using System.Collections.Generic;
+old_code: 'using System.Collections.Generic;
+
   class X{}
-new_code: |
-  using System.Collections.Generic;
+
+  '
+new_code: 'using System.Collections.Generic;
+
   class X : List<int> {}
+
+  '
 notes: extends non-allow list.
 test_type: single-rule
 rules:
@@ -19,3 +22,5 @@ sources:
 - synthetic
 languages:
 - csharp
+expected_rules:
+  AIK_AI_discourage_inheritance: true

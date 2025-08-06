@@ -1,22 +1,9 @@
 name: fail_fast_go_neg4
 description: Already fail-fast
-should_trigger: false
-old_code: |
-  func Process(user *User) error {
-      if user == nil {
-          return errors.New("nil user")
-      }
-      doWork(user)
-      return nil
-  }
-new_code: |
-  func Process(user *User) error {
-      if user == nil {
-          return errors.New("nil user")
-      }
-      doWork(user)
-      return nil
-  }
+old_code: "func Process(user *User) error {\n    if user == nil {\n        return\
+  \ errors.New(\"nil user\")\n    }\n    doWork(user)\n    return nil\n}\n"
+new_code: "func Process(user *User) error {\n    if user == nil {\n        return\
+  \ errors.New(\"nil user\")\n    }\n    doWork(user)\n    return nil\n}\n"
 language: go
 notes: Already fail-fast
 test_type: single-rule
@@ -32,3 +19,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: false

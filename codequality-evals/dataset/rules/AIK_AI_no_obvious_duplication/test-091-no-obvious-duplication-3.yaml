@@ -1,62 +1,30 @@
 name: AIK_AI_no_obvious_duplication
-description: Adds a helper (clean) whose body is differently written yet performs the same work as sanitize;
-  should still be flagged as duplication.
-should_trigger: true
+description: Adds a helper (clean) whose body is differently written yet performs
+  the same work as sanitize; should still be flagged as duplication.
 language: java
-old_code: |
-  public class TextUtil {
-      public static String sanitize(String s) {
-          String trimmed = s.trim();
-          String lower   = trimmed.toLowerCase();
-          return lower.replaceAll("[^a-z0-9]", "");
-      }
+old_code: "public class TextUtil {\n    public static String sanitize(String s) {\n\
+  \        String trimmed = s.trim();\n        String lower   = trimmed.toLowerCase();\n\
+  \        return lower.replaceAll(\"[^a-z0-9]\", \"\");\n    }\n\n    public static\
+  \ int sum(int... xs) {\n        int acc = 0;\n        for (int x : xs) acc += x;\n\
+  \        return acc;\n    }\n\n    public static double average(int... xs) {\n \
+  \       return (double) sum(xs) / xs.length;\n    }\n\n    public static String\
+  \ upper(String s) {\n        return s.toUpperCase();\n    }\n}\n"
+new_code: "public class TextUtil {\n    public static String sanitize(String s) {\n\
+  \        String trimmed = s.trim();\n        String lower   = trimmed.toLowerCase();\n\
+  \        return lower.replaceAll(\"[^a-z0-9]\", \"\");\n    }\n\n    public static\
+  \ int sum(int... xs) {\n        int acc = 0;\n        for (int x : xs) acc += x;\n\
+  \        return acc;\n    }\n\n    public static double average(int... xs) {\n \
+  \       return (double) sum(xs) / xs.length;\n    }\n\n    public static String\
+  \ upper(String s) {\n        return s.toUpperCase();\n    }\n\n    public static\
+  \ String clean(String input) {\n      StringBuilder sb = new StringBuilder();\n\
+  \      for (char ch : input.trim().toLowerCase().toCharArray()) {\n          if\
+  \ ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) sb.append(ch);\n      }\n\
+  \      return sb.toString();\n  }\n}\n"
+notes: 'Although `clean` is implemented with a manual character loop instead of a
+  regex, it produces the exact same output as `sanitize`. This semantic duplication
+  should still trigger the rule.
 
-      public static int sum(int... xs) {
-          int acc = 0;
-          for (int x : xs) acc += x;
-          return acc;
-      }
-
-      public static double average(int... xs) {
-          return (double) sum(xs) / xs.length;
-      }
-
-      public static String upper(String s) {
-          return s.toUpperCase();
-      }
-  }
-new_code: |
-  public class TextUtil {
-      public static String sanitize(String s) {
-          String trimmed = s.trim();
-          String lower   = trimmed.toLowerCase();
-          return lower.replaceAll("[^a-z0-9]", "");
-      }
-
-      public static int sum(int... xs) {
-          int acc = 0;
-          for (int x : xs) acc += x;
-          return acc;
-      }
-
-      public static double average(int... xs) {
-          return (double) sum(xs) / xs.length;
-      }
-
-      public static String upper(String s) {
-          return s.toUpperCase();
-      }
-
-      public static String clean(String input) {
-        StringBuilder sb = new StringBuilder();
-        for (char ch : input.trim().toLowerCase().toCharArray()) {
-            if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) sb.append(ch);
-        }
-        return sb.toString();
-    }
-  }
-notes: |
-  Although `clean` is implemented with a manual character loop instead of a regex, it produces the exact same output as `sanitize`. This semantic duplication should still trigger the rule.
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -67,3 +35,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_no_obvious_duplication: true

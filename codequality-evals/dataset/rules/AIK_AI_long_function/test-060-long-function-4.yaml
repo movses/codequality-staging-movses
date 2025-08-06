@@ -1,14 +1,7 @@
 name: long_function_java_neg4
 description: Short function unchanged
-should_trigger: false
-old_code: |
-  public void small(){
-      step();
-  }
-new_code: |
-  public void small(){
-      step();
-  }
+old_code: "public void small(){\n    step();\n}\n"
+new_code: "public void small(){\n    step();\n}\n"
 language: java
 notes: Short function unchanged
 test_type: single-rule
@@ -25,3 +18,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_long_function: false

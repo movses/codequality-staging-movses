@@ -1,12 +1,14 @@
 name: AIK_AI_one_class_per_file
 description: Java extra class; trigger.
-should_trigger: true
 language: java
-old_code: |
-  class One {}
-new_code: |
-  class One {}
+old_code: 'class One {}
+
+  '
+new_code: 'class One {}
+
   class Two {}
+
+  '
 notes: duplicate.
 test_type: single-rule
 rules:
@@ -18,3 +20,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_one_class_per_file: true

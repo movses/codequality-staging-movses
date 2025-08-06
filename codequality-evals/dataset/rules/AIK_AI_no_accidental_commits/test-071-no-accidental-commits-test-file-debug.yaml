@@ -1,21 +1,14 @@
 name: test_file_console_log
 description: Console.log in test files should NOT trigger (context matters)
-should_trigger: false
 language: javascript
 tags:
 - negative-test
 - test-context
-old_code: |
-  test('should calculate tax correctly', () => {
-    const result = calculateTax(100, 10);
-    expect(result).toBe(10);
-  });
-new_code: |
-  test('should calculate tax correctly', () => {
-    const result = calculateTax(100, 10);
-    console.log('Tax calculation result:', result);
-    expect(result).toBe(10);
-  });
+old_code: "test('should calculate tax correctly', () => {\n  const result = calculateTax(100,\
+  \ 10);\n  expect(result).toBe(10);\n});\n"
+new_code: "test('should calculate tax correctly', () => {\n  const result = calculateTax(100,\
+  \ 10);\n  console.log('Tax calculation result:', result);\n  expect(result).toBe(10);\n\
+  });\n"
 notes: Debug output in test files is legitimate and should not be flagged
 test_type: single-rule
 rules:
@@ -28,3 +21,5 @@ sources:
 languages:
 - javascript
 - typescript
+expected_rules:
+  AIK_AI_no_accidental_commits: false

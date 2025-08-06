@@ -1,31 +1,16 @@
 name: obvious_name_function_neg
 description: Function with obvious name should NOT trigger
-should_trigger: false
-old_code: |
-  // Calculates the total price
-  public int calculateTotal(List<Item> items) {
-      int total = 0;
-      for (Item item : items) {
-          total += item.getPrice();
-          if (item.hasDiscount()) {
-              total -= item.getDiscountAmount();
-          }
-      }
-      return total;
-  }
-new_code: |
-  public int calculateTotal(List<Item> items) {
-      int total = 0;
-      for (Item item : items) {
-          total += item.getPrice();
-          if (item.hasDiscount()) {
-              total -= item.getDiscountAmount();
-          }
-      }
-      return total;
-  }
+old_code: "// Calculates the total price\npublic int calculateTotal(List<Item> items)\
+  \ {\n    int total = 0;\n    for (Item item : items) {\n        total += item.getPrice();\n\
+  \        if (item.hasDiscount()) {\n            total -= item.getDiscountAmount();\n\
+  \        }\n    }\n    return total;\n}\n"
+new_code: "public int calculateTotal(List<Item> items) {\n    int total = 0;\n   \
+  \ for (Item item : items) {\n        total += item.getPrice();\n        if (item.hasDiscount())\
+  \ {\n            total -= item.getDiscountAmount();\n        }\n    }\n    return\
+  \ total;\n}\n"
 language: java
-notes: Function >5 lines but has obvious name - should not trigger even when comment removed
+notes: Function >5 lines but has obvious name - should not trigger even when comment
+  removed
 test_type: single-rule
 rules:
 - AIK_AI_no_comments
@@ -40,3 +25,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_comments: false

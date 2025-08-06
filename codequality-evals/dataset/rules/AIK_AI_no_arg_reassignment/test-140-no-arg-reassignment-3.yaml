@@ -1,11 +1,12 @@
 name: AIK_AI_no_arg_reassignment
 description: No reassignment; no trigger.
-should_trigger: false
 language: javascript
-old_code: |
-  const sum = (a, b) => a + b;
-new_code: |
-  const sum = (a, b) => a + b;
+old_code: 'const sum = (a, b) => a + b;
+
+  '
+new_code: 'const sum = (a, b) => a + b;
+
+  '
 notes: Safe.
 test_type: single-rule
 rules:
@@ -17,3 +18,5 @@ sources:
 - synthetic
 languages:
 - javascript
+expected_rules:
+  AIK_AI_no_arg_reassignment: false

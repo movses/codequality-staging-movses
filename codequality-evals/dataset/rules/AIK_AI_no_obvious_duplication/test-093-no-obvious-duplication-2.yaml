@@ -1,31 +1,17 @@
 name: AIK_AI_no_obvious_duplication
-description: Adds a second helper whose body is the same logic with different variable names; duplication
-  should still be caught.
-should_trigger: true
+description: Adds a second helper whose body is the same logic with different variable
+  names; duplication should still be caught.
 language: python
-old_code: |
-  def increment(val):
-      return val + 1
+old_code: "def increment(val):\n    return val + 1\n\ndef multiply(a, b):\n    return\
+  \ a * b\n\nresult = increment(5)\nprint(result)\n"
+new_code: "def increment(val):\n    return val + 1\n\ndef multiply(a, b):\n    return\
+  \ a * b\n\nresult = increment(5)\nprint(result)\n\ndef increase(num):\n    return\
+  \ num + 1\n"
+notes: 'Although `increase` uses different parameter and function names, the five
+  non-blank lines are otherwise identical in structure and intent, so the duplication
+  rule should fire.
 
-  def multiply(a, b):
-      return a * b
-
-  result = increment(5)
-  print(result)
-new_code: |
-  def increment(val):
-      return val + 1
-
-  def multiply(a, b):
-      return a * b
-
-  result = increment(5)
-  print(result)
-
-  def increase(num):
-      return num + 1
-notes: |
-  Although `increase` uses different parameter and function names, the five non-blank lines are otherwise identical in structure and intent, so the duplication rule should fire.
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -36,3 +22,5 @@ sources:
 - synthetic
 languages:
 - python
+expected_rules:
+  AIK_AI_no_obvious_duplication: true

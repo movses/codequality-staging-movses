@@ -1,25 +1,14 @@
 name: deep_indentation_python_pos3
 description: Large function with extreme nesting
-should_trigger: true
-old_code: |
-  def someFunction():
-      pass
-new_code: |
-  def someArbitraryFunction(data):
-      if data:  # level 1
-          for item in data:  # level 2
-              if item.active:  # level 3
-                  try:  # level 4
-                      for sub_item in item.children:  # level 5 - exceeds depth 4
-                          if sub_item.valid:  # level 6
-                              process(sub_item)
-                          else:
-                              log_error(sub_item)
-                  except Exception as e:
-                      handle_error(e)
-              else:
-                  skip_item(item)
-      return True
+old_code: "def someFunction():\n    pass\n"
+new_code: "def someArbitraryFunction(data):\n    if data:  # level 1\n        for\
+  \ item in data:  # level 2\n            if item.active:  # level 3\n           \
+  \     try:  # level 4\n                    for sub_item in item.children:  # level\
+  \ 5 - exceeds depth 4\n                        if sub_item.valid:  # level 6\n \
+  \                           process(sub_item)\n                        else:\n \
+  \                           log_error(sub_item)\n                except Exception\
+  \ as e:\n                    handle_error(e)\n            else:\n              \
+  \  skip_item(item)\n    return True\n"
 language: python
 notes: Large function with extreme nesting
 test_type: single-rule
@@ -36,3 +25,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_deep_indentation: true

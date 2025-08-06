@@ -1,39 +1,21 @@
 name: AIK_AI_no_obvious_duplication
-description: Introduces an exact 5-line duplicate of the add() helper function, so the rule should trigger.
-should_trigger: true
+description: Introduces an exact 5-line duplicate of the add() helper function, so
+  the rule should trigger.
 language: python
-old_code: |
-  def add(a, b):
-      assert isinstance(a, (int, float)) and isinstance(b, (int, float))
-      result = a + b
-      return result
+old_code: "def add(a, b):\n    assert isinstance(a, (int, float)) and isinstance(b,\
+  \ (int, float))\n    result = a + b\n    return result\n\ndef multiply(a, b):\n\
+  \    return a * b\n\nresult1 = add(1, 2)\nresult2 = multiply(3, 4)\nprint(result1,\
+  \ result2)\n"
+new_code: "def add(a, b):\n    assert isinstance(a, (int, float)) and isinstance(b,\
+  \ (int, float))\n    result = a + b\n    return result\n\ndef multiply(a, b):\n\
+  \    return a * b\n\nresult1 = add(1, 2)\nresult2 = multiply(3, 4)\nprint(result1,\
+  \ result2)\n\ndef add(a, b):\n    \"\"\"Add two numbers.\"\"\"\n    assert isinstance(a,\
+  \ (int, float)) and isinstance(b, (int, float))\n    result = a + b\n    return\
+  \ result\n"
+notes: 'The new diff appends an identical five-line definition of `add`. Because at
+  least one line of the duplicate appears in the diff, the rule must fire.
 
-  def multiply(a, b):
-      return a * b
-
-  result1 = add(1, 2)
-  result2 = multiply(3, 4)
-  print(result1, result2)
-new_code: |
-  def add(a, b):
-      assert isinstance(a, (int, float)) and isinstance(b, (int, float))
-      result = a + b
-      return result
-
-  def multiply(a, b):
-      return a * b
-
-  result1 = add(1, 2)
-  result2 = multiply(3, 4)
-  print(result1, result2)
-
-  def add(a, b):
-      """Add two numbers."""
-      assert isinstance(a, (int, float)) and isinstance(b, (int, float))
-      result = a + b
-      return result
-notes: |
-  The new diff appends an identical five-line definition of `add`. Because at least one line of the duplicate appears in the diff, the rule must fire.
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -44,3 +26,5 @@ sources:
 - synthetic
 languages:
 - python
+expected_rules:
+  AIK_AI_no_obvious_duplication: true

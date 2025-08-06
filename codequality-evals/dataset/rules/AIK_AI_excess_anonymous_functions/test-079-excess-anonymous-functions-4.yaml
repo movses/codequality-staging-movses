@@ -1,24 +1,19 @@
 name: AIK_AI_excess_anonymous_functions
 description: Adds a 5-line Ruby block passed to each with no comment; should trigger.
-should_trigger: true
 language: ruby
-old_code: |
-  numbers = [1, 2, 3, 4]
+old_code: 'numbers = [1, 2, 3, 4]
 
-  puts 'begin'
-new_code: |
-  numbers = [1, 2, 3, 4]
 
-  puts 'begin'
+  puts ''begin''
 
-  numbers.each do |n|
-    doubled = n * 2
-    squared = doubled * n
-    cubed   = squared * n
-    puts "#{n} -> #{cubed}"
-  end
-notes: |
-  The anonymous block body spans 5 logical lines, has no adjacent comment, and `each` is not on the ignore list, so the rule must fire.
+  '
+new_code: "numbers = [1, 2, 3, 4]\n\nputs 'begin'\n\nnumbers.each do |n|\n  doubled\
+  \ = n * 2\n  squared = doubled * n\n  cubed   = squared * n\n  puts \"#{n} -> #{cubed}\"\
+  \nend\n"
+notes: 'The anonymous block body spans 5 logical lines, has no adjacent comment, and
+  `each` is not on the ignore list, so the rule must fire.
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_excess_anonymous_functions
@@ -29,3 +24,5 @@ sources:
 - synthetic
 languages:
 - ruby
+expected_rules:
+  AIK_AI_excess_anonymous_functions: true

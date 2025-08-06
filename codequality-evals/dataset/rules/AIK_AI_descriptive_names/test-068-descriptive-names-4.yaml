@@ -1,21 +1,10 @@
 name: descriptive_names_javascript_neg4
 description: Uses acceptable short names (loop counters, common abbreviations)
-should_trigger: false
-old_code: |
-  function processItems(items) {
-      for (let index = 0; index < items.length; index++) {
-          console.log(items[index]);
-      }
-  }
-new_code: |
-  function processItems(items) {
-      for (let i = 0; i < items.length; i++) {
-          console.log(items[i]);
-          const id = items[i].id;
-          const url = items[i].url;
-          const api = '/api/items';
-      }
-  }
+old_code: "function processItems(items) {\n    for (let index = 0; index < items.length;\
+  \ index++) {\n        console.log(items[index]);\n    }\n}\n"
+new_code: "function processItems(items) {\n    for (let i = 0; i < items.length; i++)\
+  \ {\n        console.log(items[i]);\n        const id = items[i].id;\n        const\
+  \ url = items[i].url;\n        const api = '/api/items';\n    }\n}\n"
 language: javascript
 notes: Should NOT trigger - i is acceptable loop counter, id/url/api are common abbreviations
 test_type: single-rule
@@ -32,3 +21,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_descriptive_names: false

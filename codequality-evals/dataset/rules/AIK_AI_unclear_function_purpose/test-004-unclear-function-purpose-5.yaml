@@ -1,16 +1,13 @@
 name: AIK_AI_unclear_function_purpose
 description: Class context; no trigger.
-should_trigger: false
 language: ruby
-old_code: |
-  class Converter
+old_code: 'class Converter
+
   end
-new_code: |
-  class Converter
-      def seconds_to_minutes(sec)
-          sec / 60.0
-      end
-  end
+
+  '
+new_code: "class Converter\n    def seconds_to_minutes(sec)\n        sec / 60.0\n\
+  \    end\nend\n"
 notes: Context clarifies.
 test_type: single-rule
 rules:
@@ -22,3 +19,5 @@ sources:
 - synthetic
 languages:
 - ruby
+expected_rules:
+  AIK_AI_unclear_function_purpose: false

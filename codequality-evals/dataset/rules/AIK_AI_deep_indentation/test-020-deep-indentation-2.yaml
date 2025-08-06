@@ -1,16 +1,8 @@
 name: deep_indentation_python_pos2
 description: Nested loops to depth 5
-should_trigger: true
-old_code: |
-  def ok():
-      do_something()
-new_code: |
-  def not_ok():
-      for a in A:
-          for b in B:
-              for c in C:
-                  for d in D:
-                      execute(d)
+old_code: "def ok():\n    do_something()\n"
+new_code: "def not_ok():\n    for a in A:\n        for b in B:\n            for c\
+  \ in C:\n                for d in D:\n                    execute(d)\n"
 language: python
 notes: Nested loops to depth 5
 test_type: single-rule
@@ -27,3 +19,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_deep_indentation: true

@@ -1,20 +1,11 @@
 name: single_responsibility_java_pos2
 description: Adds e‑mail sending to InvoiceManager
-should_trigger: true
-old_code: |
-  public class InvoiceManager {
-      public void validate(Invoice inv) { }
-      public void generatePdf(Invoice inv) { }
-  }
-new_code: |
-  public class InvoiceManager {
-      private EmailSender sender;
-      public void validate(Invoice inv) { }
-      public void generatePdf(Invoice inv) { }
-      public void emailToCustomer(Invoice inv) {
-          sender.send(inv.getCustomerEmail(), "Invoice", generatePdf(inv));
-      }
-  }
+old_code: "public class InvoiceManager {\n    public void validate(Invoice inv) {\
+  \ }\n    public void generatePdf(Invoice inv) { }\n}\n"
+new_code: "public class InvoiceManager {\n    private EmailSender sender;\n    public\
+  \ void validate(Invoice inv) { }\n    public void generatePdf(Invoice inv) { }\n\
+  \    public void emailToCustomer(Invoice inv) {\n        sender.send(inv.getCustomerEmail(),\
+  \ \"Invoice\", generatePdf(inv));\n    }\n}\n"
 language: java
 notes: Adds e‑mail sending to InvoiceManager
 test_type: single-rule
@@ -31,3 +22,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_single_responsibility: true

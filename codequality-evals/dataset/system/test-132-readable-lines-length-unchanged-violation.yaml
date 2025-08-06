@@ -4,25 +4,17 @@ language: python
 tags:
 - unchanged-violation
 - system-test
-should_trigger: false
-old_code: |
-  def process(data):
-      # This complex one-liner already exists
-      result = [x.value for x in data if x.active and x.priority > 0 and len(x.items) > 5 and x.status != 'pending']
-      
-      # This part will be changed
-      return "old format"
-  
-new_code: |
-  def process(data):
-      # This complex one-liner is UNCHANGED
-      result = [x.value for x in data if x.active and x.priority > 0 and len(x.items) > 5 and x.status != 'pending']
-      
-      # Only this part changed
-      return "new format"
-  
-notes: |
-  Should NOT trigger - existing complex one-liner wasn't modified by this PR
+old_code: "def process(data):\n    # This complex one-liner already exists\n    result\
+  \ = [x.value for x in data if x.active and x.priority > 0 and len(x.items) > 5 and\
+  \ x.status != 'pending']\n    \n    # This part will be changed\n    return \"old\
+  \ format\"\n"
+new_code: "def process(data):\n    # This complex one-liner is UNCHANGED\n    result\
+  \ = [x.value for x in data if x.active and x.priority > 0 and len(x.items) > 5 and\
+  \ x.status != 'pending']\n    \n    # Only this part changed\n    return \"new format\"\
+  \n"
+notes: 'Should NOT trigger - existing complex one-liner wasn''t modified by this PR
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_readable_lines_length
@@ -38,3 +30,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_readable_lines_length: false

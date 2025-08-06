@@ -1,13 +1,8 @@
 name: descriptive_names_python_neg5
 description: Uses meaningful names throughout
-should_trigger: false
-old_code: |
-  def calc(a, b):
-      return a + b
-new_code: |
-  def calculate_total(first_value, second_value):
-      total = first_value + second_value
-      return total
+old_code: "def calc(a, b):\n    return a + b\n"
+new_code: "def calculate_total(first_value, second_value):\n    total = first_value\
+  \ + second_value\n    return total\n"
 language: python
 notes: Should NOT trigger - all names are descriptive and meaningful
 test_type: single-rule
@@ -24,3 +19,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_descriptive_names: false

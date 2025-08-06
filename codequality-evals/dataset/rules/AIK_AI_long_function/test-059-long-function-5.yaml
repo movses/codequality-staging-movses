@@ -1,102 +1,18 @@
 name: long_function_java_neg5
 description: Reduced length
-should_trigger: false
-old_code: |
-  public void trim(){
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-  }
-new_code: |
-  public void trim(){
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-      x();
-  }
+old_code: "public void trim(){\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n}\n"
+new_code: "public void trim(){\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n\
+  \    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n    x();\n}\n"
 language: java
 notes: Reduced length
 test_type: single-rule
@@ -113,3 +29,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_long_function: false

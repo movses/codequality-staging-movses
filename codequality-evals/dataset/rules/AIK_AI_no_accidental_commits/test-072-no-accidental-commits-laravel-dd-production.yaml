@@ -1,24 +1,16 @@
 name: laravel_dd_production_debug
 description: Laravel dd() function left in production controller (based on real examples)
-should_trigger: true
 language: php
 tags:
 - real-world-case
 - laravel-specific
-old_code: |
-  public function index()
-  {
-      $products = Product::all();
-      return view('product.list', compact('products'));
-  }
-new_code: |
-  public function index()
-  {
-      $products = Product::all();
-      dd($products); // Check if products are loaded
-      return view('product.list', compact('products'));
-  }
-notes: Based on real Laravel examples where dd() is accidentally left in production controllers
+old_code: "public function index()\n{\n    $products = Product::all();\n    return\
+  \ view('product.list', compact('products'));\n}\n"
+new_code: "public function index()\n{\n    $products = Product::all();\n    dd($products);\
+  \ // Check if products are loaded\n    return view('product.list', compact('products'));\n\
+  }\n"
+notes: Based on real Laravel examples where dd() is accidentally left in production
+  controllers
 test_type: single-rule
 rules:
 - AIK_AI_no_accidental_commits
@@ -29,3 +21,5 @@ sources:
 - production-case
 languages:
 - php
+expected_rules:
+  AIK_AI_no_accidental_commits: true

@@ -1,10 +1,11 @@
 name: long_line_csharp_neg4
 description: Shortened line
-should_trigger: false
-old_code: |
-  Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-new_code: |
-  Console.WriteLine("short");
+old_code: 'Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+
+  '
+new_code: 'Console.WriteLine("short");
+
+  '
 language: csharp
 notes: Shortened line
 test_type: single-rule
@@ -21,3 +22,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_readable_lines_length: false

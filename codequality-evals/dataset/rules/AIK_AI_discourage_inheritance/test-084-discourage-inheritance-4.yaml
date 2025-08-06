@@ -1,12 +1,14 @@
 name: AIK_AI_discourage_inheritance
 description: TypeScript implements interface; no trigger.
-should_trigger: false
 language: typescript
-old_code: |
-  interface I{foo():void}
-new_code: |
-  interface I{foo():void}
+old_code: 'interface I{foo():void}
+
+  '
+new_code: 'interface I{foo():void}
+
   class C implements I{foo():void{}}
+
+  '
 notes: no inheritance.
 test_type: single-rule
 rules:
@@ -18,3 +20,5 @@ sources:
 - synthetic
 languages:
 - typescript
+expected_rules:
+  AIK_AI_discourage_inheritance: false

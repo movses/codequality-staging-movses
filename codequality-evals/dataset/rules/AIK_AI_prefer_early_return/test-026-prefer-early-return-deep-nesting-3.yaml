@@ -1,45 +1,17 @@
 name: fail_fast_go_pos3
 description: Large function with very late guard
 language: go
-should_trigger: true
-old_code: |
-  func ProcessUser(user *User) error {
-      if user == nil {
-          return errors.New("nil user")
-      }
-      return handleUser(user)
-  }
-  
-new_code: |
-  func ProcessUser(user *User) error {
-      // extensive preparation work
-      step1()
-      step2()
-      step3()
-      step4()
-      step5()
-      step6()
-      step7()
-      step8()
-      step9()
-      step10()
-      step11()
-      step12()
-      step13()
-      step14()
-      step15()
-      
-      // guard clause appears very late (after line 15)
-      if user == nil {
-          return errors.New("nil user")
-      }
-      
-      // now safely use user
-      return handleUser(user)
-  }
-  
-notes: |
-  Large function with very late guard
+old_code: "func ProcessUser(user *User) error {\n    if user == nil {\n        return\
+  \ errors.New(\"nil user\")\n    }\n    return handleUser(user)\n}\n"
+new_code: "func ProcessUser(user *User) error {\n    // extensive preparation work\n\
+  \    step1()\n    step2()\n    step3()\n    step4()\n    step5()\n    step6()\n\
+  \    step7()\n    step8()\n    step9()\n    step10()\n    step11()\n    step12()\n\
+  \    step13()\n    step14()\n    step15()\n    \n    // guard clause appears very\
+  \ late (after line 15)\n    if user == nil {\n        return errors.New(\"nil user\"\
+  )\n    }\n    \n    // now safely use user\n    return handleUser(user)\n}\n"
+notes: 'Large function with very late guard
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_prefer_early_return
@@ -52,3 +24,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: true

@@ -1,24 +1,22 @@
 name: AIK_AI_excess_anonymous_functions
-description: Adds a 4-line arrow function literal passed to forEach with no comment or descriptive variable
-  name; rule should trigger.
-should_trigger: true
+description: Adds a 4-line arrow function literal passed to forEach with no comment
+  or descriptive variable name; rule should trigger.
 language: javascript
-old_code: |
-  const numbers = [1, 2, 3, 4, 5];
+old_code: 'const numbers = [1, 2, 3, 4, 5];
 
-  console.log('Ready');
-new_code: |
-  const numbers = [1, 2, 3, 4, 5];
 
-  console.log('Ready');
+  console.log(''Ready'');
 
-  numbers.forEach((n) => {
-      const doubled = n * 2;
-      const squared = doubled * n;
-      console.log(`${n} -> ${squared}`);
-  });
-notes: |
-  The anonymous arrow function spans four logical lines and is not assigned to any descriptively named variable nor accompanied by an explanatory comment. It is used with `forEach`, which is *not* on the ignore-list (map/filter/reduce). Therefore the rule must fire.
+  '
+new_code: "const numbers = [1, 2, 3, 4, 5];\n\nconsole.log('Ready');\n\nnumbers.forEach((n)\
+  \ => {\n    const doubled = n * 2;\n    const squared = doubled * n;\n    console.log(`${n}\
+  \ -> ${squared}`);\n});\n"
+notes: 'The anonymous arrow function spans four logical lines and is not assigned
+  to any descriptively named variable nor accompanied by an explanatory comment. It
+  is used with `forEach`, which is *not* on the ignore-list (map/filter/reduce). Therefore
+  the rule must fire.
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_excess_anonymous_functions
@@ -29,3 +27,5 @@ sources:
 - synthetic
 languages:
 - javascript
+expected_rules:
+  AIK_AI_excess_anonymous_functions: true

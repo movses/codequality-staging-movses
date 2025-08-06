@@ -1,13 +1,16 @@
 name: AIK_AI_discourage_inheritance
 description: Java extends ArrayList; trigger.
-should_trigger: true
 language: java
-old_code: |
-  import java.util.ArrayList;
+old_code: 'import java.util.ArrayList;
+
   class Bag {}
-new_code: |
-  import java.util.ArrayList;
+
+  '
+new_code: 'import java.util.ArrayList;
+
   class Bag extends ArrayList<String> {}
+
+  '
 notes: not allow-list.
 test_type: single-rule
 rules:
@@ -19,3 +22,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_discourage_inheritance: true

@@ -1,25 +1,11 @@
 name: single_responsibility_java_neg4
 description: Splits logging into separate class
-should_trigger: false
-old_code: |
-  public class PaymentProcessor {
-      private Logger log;
-      public void process(Payment p){
-          log.info("processed");
-      }
-  }
-new_code: |
-  public class PaymentProcessor {
-      public void process(Payment p){
-          // process payment
-      }
-  }
-  public class PaymentLogger {
-      private Logger log;
-      public void logProcessed(Payment p){
-          log.info("processed");
-      }
-  }
+old_code: "public class PaymentProcessor {\n    private Logger log;\n    public void\
+  \ process(Payment p){\n        log.info(\"processed\");\n    }\n}\n"
+new_code: "public class PaymentProcessor {\n    public void process(Payment p){\n\
+  \        // process payment\n    }\n}\npublic class PaymentLogger {\n    private\
+  \ Logger log;\n    public void logProcessed(Payment p){\n        log.info(\"processed\"\
+  );\n    }\n}\n"
 language: java
 notes: Splits logging into separate class
 test_type: single-rule
@@ -36,3 +22,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_single_responsibility: false

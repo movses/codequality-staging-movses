@@ -1,103 +1,47 @@
 name: empty_catch_go_neg5
 description: Already has comprehensive error handling
 language: go
-should_trigger: false
-old_code: |
-  func ProcessOrderBatch(orders []Order) error {
-      var wg sync.WaitGroup
-      errChan := make(chan error, len(orders))
-      
-      for _, order := range orders {
-          wg.Add(1)
-          go func(o Order) {
-              defer wg.Done()
-              defer func() {
-                  if r := recover(); r != nil {
-                      log.Printf("Panic recovered while processing order %d: %v", o.ID, r)
-                      errChan <- fmt.Errorf("panic in order %d: %v", o.ID, r)
-                  }
-              }()
-              
-              if err := validateOrder(o); err != nil {
-                  log.Printf("Order validation failed for order %d: %v", o.ID, err)
-                  errChan <- fmt.Errorf("validation failed for order %d: %w", o.ID, err)
-                  return
-              }
-              
-              if err := processPayment(o); err != nil {
-                  log.Printf("Payment processing failed for order %d: %v", o.ID, err)
-                  errChan <- fmt.Errorf("payment failed for order %d: %w", o.ID, err)
-                  return
-              }
-              
-              log.Printf("Successfully processed order %d", o.ID)
-          }(order)
-      }
-      
-      wg.Wait()
-      close(errChan)
-      
-      var errors []error
-      for err := range errChan {
-          errors = append(errors, err)
-      }
-      
-      if len(errors) > 0 {
-          return fmt.Errorf("batch processing completed with %d errors: %v", len(errors), errors)
-      }
-      
-      return nil
-  }
-  
-new_code: |
-  func ProcessOrderBatch(orders []Order) error {
-      var wg sync.WaitGroup
-      errChan := make(chan error, len(orders))
-      
-      for _, order := range orders {
-          wg.Add(1)
-          go func(o Order) {
-              defer wg.Done()
-              defer func() {
-                  if r := recover(); r != nil {
-                      log.Printf("Panic recovered while processing order %d: %v", o.ID, r)
-                      errChan <- fmt.Errorf("panic in order %d: %v", o.ID, r)
-                  }
-              }()
-              
-              if err := validateOrder(o); err != nil {
-                  log.Printf("Order validation failed for order %d: %v", o.ID, err)
-                  errChan <- fmt.Errorf("validation failed for order %d: %w", o.ID, err)
-                  return
-              }
-              
-              if err := processPayment(o); err != nil {
-                  log.Printf("Payment processing failed for order %d: %v", o.ID, err)
-                  errChan <- fmt.Errorf("payment failed for order %d: %w", o.ID, err)
-                  return
-              }
-              
-              log.Printf("Successfully processed order %d", o.ID)
-          }(order)
-      }
-      
-      wg.Wait()
-      close(errChan)
-      
-      var errors []error
-      for err := range errChan {
-          errors = append(errors, err)
-      }
-      
-      if len(errors) > 0 {
-          return fmt.Errorf("batch processing completed with %d errors: %v", len(errors), errors)
-      }
-      
-      return nil
-  }
-  
-notes: |
-  Already has comprehensive error handling
+old_code: "func ProcessOrderBatch(orders []Order) error {\n    var wg sync.WaitGroup\n\
+  \    errChan := make(chan error, len(orders))\n    \n    for _, order := range orders\
+  \ {\n        wg.Add(1)\n        go func(o Order) {\n            defer wg.Done()\n\
+  \            defer func() {\n                if r := recover(); r != nil {\n   \
+  \                 log.Printf(\"Panic recovered while processing order %d: %v\",\
+  \ o.ID, r)\n                    errChan <- fmt.Errorf(\"panic in order %d: %v\"\
+  , o.ID, r)\n                }\n            }()\n            \n            if err\
+  \ := validateOrder(o); err != nil {\n                log.Printf(\"Order validation\
+  \ failed for order %d: %v\", o.ID, err)\n                errChan <- fmt.Errorf(\"\
+  validation failed for order %d: %w\", o.ID, err)\n                return\n     \
+  \       }\n            \n            if err := processPayment(o); err != nil {\n\
+  \                log.Printf(\"Payment processing failed for order %d: %v\", o.ID,\
+  \ err)\n                errChan <- fmt.Errorf(\"payment failed for order %d: %w\"\
+  , o.ID, err)\n                return\n            }\n            \n            log.Printf(\"\
+  Successfully processed order %d\", o.ID)\n        }(order)\n    }\n    \n    wg.Wait()\n\
+  \    close(errChan)\n    \n    var errors []error\n    for err := range errChan\
+  \ {\n        errors = append(errors, err)\n    }\n    \n    if len(errors) > 0 {\n\
+  \        return fmt.Errorf(\"batch processing completed with %d errors: %v\", len(errors),\
+  \ errors)\n    }\n    \n    return nil\n}\n"
+new_code: "func ProcessOrderBatch(orders []Order) error {\n    var wg sync.WaitGroup\n\
+  \    errChan := make(chan error, len(orders))\n    \n    for _, order := range orders\
+  \ {\n        wg.Add(1)\n        go func(o Order) {\n            defer wg.Done()\n\
+  \            defer func() {\n                if r := recover(); r != nil {\n   \
+  \                 log.Printf(\"Panic recovered while processing order %d: %v\",\
+  \ o.ID, r)\n                    errChan <- fmt.Errorf(\"panic in order %d: %v\"\
+  , o.ID, r)\n                }\n            }()\n            \n            if err\
+  \ := validateOrder(o); err != nil {\n                log.Printf(\"Order validation\
+  \ failed for order %d: %v\", o.ID, err)\n                errChan <- fmt.Errorf(\"\
+  validation failed for order %d: %w\", o.ID, err)\n                return\n     \
+  \       }\n            \n            if err := processPayment(o); err != nil {\n\
+  \                log.Printf(\"Payment processing failed for order %d: %v\", o.ID,\
+  \ err)\n                errChan <- fmt.Errorf(\"payment failed for order %d: %w\"\
+  , o.ID, err)\n                return\n            }\n            \n            log.Printf(\"\
+  Successfully processed order %d\", o.ID)\n        }(order)\n    }\n    \n    wg.Wait()\n\
+  \    close(errChan)\n    \n    var errors []error\n    for err := range errChan\
+  \ {\n        errors = append(errors, err)\n    }\n    \n    if len(errors) > 0 {\n\
+  \        return fmt.Errorf(\"batch processing completed with %d errors: %v\", len(errors),\
+  \ errors)\n    }\n    \n    return nil\n}\n"
+notes: 'Already has comprehensive error handling
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_empty_catch
@@ -112,3 +56,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_empty_catch: false
