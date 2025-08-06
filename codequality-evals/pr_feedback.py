@@ -1,0 +1,1147 @@
+#!/usr/bin/env python3
+"""
+PR Feedback - Interactive tool for adding PR feedback to evaluation dataset.
+
+This tool allows you to:
+1. Select PR comments using an interactive UI
+2. Associate comments with specific rules  
+3. Set ground truth (should trigger or not)
+4. Export as YAML dataset files compatible with the evaluation system
+5. Test rules immediately to verify behavior
+
+Usage: ./pr_feedback.py <PR_URL>
+"""
+
+import json
+import sys
+import subprocess
+from typing import List, Dict, Any, Optional, Tuple
+from pathlib import Path
+from datetime import datetime
+import argparse
+import textwrap
+import yaml
+import re
+
+# Custom YAML dumper for proper formatting
+class BlockScalarString(str):
+    """String that should be dumped as a block scalar in YAML."""
+    pass
+
+def block_scalar_representer(dumper, data):
+    """Represent multi-line strings as block scalars."""
+    if '\n' in data or len(data) > 80:
+        return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
+    return dumper.represent_scalar('tag:yaml.org,2002:str', data)
+
+# Register the representer for block scalars
+yaml.add_representer(BlockScalarString, block_scalar_representer)
+
+# Also register for regular strings to catch multiline content
+def string_representer(dumper, data):
+    """Represent multiline strings as block scalars."""
+    if '\n' in data and len(data) > 20:  # Only multiline strings with reasonable length
+        return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
+    return dumper.represent_scalar('tag:yaml.org,2002:str', data)
+
+yaml.add_representer(str, string_representer)
+
+
+def convert_yaml_code_fields(yaml_content: str) -> str:
+    """
+    Convert old_code and new_code fields from escaped string format to proper YAML multiline format.
+    
+    Transforms this format:
+        old_code: "<template>\\n\\t<div>Hello</div>\\n</template>"
+    
+    Into this format:
+        old_code: |
+          <template>
+              <div>Hello</div>
+          </template>
+    
+    Args:
+        yaml_content (str): The original YAML content with escaped string fields
+        
+    Returns:
+        str: YAML content with multiline pipe (|) formatted fields
+    """
+    import re
+    
+    def unescape_and_format(escaped_string: str) -> str:
+        """Convert escaped string to properly indented multiline content."""
+        # Remove outer quotes
+        content = escaped_string.strip('"')
+        
+        # Replace escape sequences
+        content = content.replace('\\n', '\n')
+        content = content.replace('\\t', '\t') 
+        content = content.replace('\\"', '"')
+        content = content.replace("\\'", "'")
+        content = content.replace('\\\\', '\\')
+        
+        # Add 2-space indentation to each line
+        lines = content.split('\n')
+        indented_lines = []
+        for line in lines:
+            if line.strip():  # Only indent non-empty lines
+                indented_lines.append('  ' + line)
+            else:
+                indented_lines.append('')
+        
+        return '\n'.join(indented_lines)
+    
+    # Process the YAML content line by line
+    lines = yaml_content.split('\n')
+    result = []
+    i = 0
+    
+    while i < len(lines):
+        line = lines[i]
+        
+        # Check if line starts with old_code: or new_code: followed by a quote
+        match = re.match(r'^(old_code|new_code):\s*"', line)
+        if match:
+            field_name = match.group(1)
+            
+            # Collect the complete quoted string (may span multiple lines)
+            quoted_content = line[len(field_name) + 1:].strip()
+            
+            # Handle multi-line quoted strings
+            quote_count = quoted_content.count('"')
+            while quote_count % 2 == 1 and i + 1 < len(lines):  # Odd quotes = unclosed string
+                i += 1
+                quoted_content += '\\n' + lines[i]
+                quote_count += lines[i].count('"')
+            
+            # Convert to multiline format
+            multiline_content = unescape_and_format(quoted_content)
+            
+            # Add field with pipe operator
+            result.append(f"{field_name}: |")
+            result.append(multiline_content)
+        else:
+            result.append(line)
+        
+        i += 1
+    
+    return '\n'.join(result)
+
+# Add parent and src directories to path
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+sys.path.insert(0, str(project_root / "src"))
+
+from gh_utils import (
+    validate_environment, get_pr_info, get_file_at_commit,
+    GitHubCliError
+)
+
+# Import from centralized configuration
+try:
+    from lib.config import get_cached_rule_ids
+    get_available_rules = get_cached_rule_ids
+except ImportError:
+    # Fallback to direct import if lib not available
+    try:
+        from codequality.rules import get_rules
+    except ImportError as e:
+        print(f"Error: Could not import codequality modules: {e}")
+        print("Make sure you're running from the project root directory.")
+        sys.exit(1)
+
+# Try to import UI libraries
+try:
+    import questionary
+    from questionary import Choice
+    from questionary import Style
+    UI_AVAILABLE = True
+    
+    # Custom style for better visibility
+    custom_style = Style([
+        ('qmark', 'fg:#E91E63 bold'),
+        ('question', 'bold'),
+        ('answer', 'fg:#5F819D bold'),
+        ('pointer', 'fg:#FF9D00 bold'),
+        ('highlighted', 'fg:#FF9D00 bold'),
+        ('selected', 'fg:#5F819D'),
+        ('separator', 'fg:#6B6B6B'),
+        ('instruction', 'fg:#808080'),
+        ('text', ''),
+    ])
+except ImportError:
+    UI_AVAILABLE = False
+    print("Error: questionary is required for this tool")
+    print("Install with: pip install questionary")
+    sys.exit(1)
+
+
+# Only define get_available_rules if we couldn't import from lib.config
+if 'get_available_rules' not in globals():
+    def get_available_rules() -> List[str]:
+        """Get list of available rule IDs."""
+        try:
+            rules = get_rules()
+            return list(rules.keys())
+        except Exception as e:
+            print(f"Warning: Could not load rules: {e}")
+            return []
+
+
+def get_pr_comments(owner: str, repo: str, pr_number: int) -> List[Dict[str, Any]]:
+    """Fetch all comments from a PR using GitHub CLI."""
+    try:
+        # Get issue comments (general PR comments)
+        cmd = ['gh', 'api', f'repos/{owner}/{repo}/issues/{pr_number}/comments',
+               '--jq', '.[] | {id, body, user: .user.login, created_at, html_url}']
+        
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        issue_comments = []
+        if result.returncode == 0 and result.stdout.strip():
+            for line in result.stdout.strip().split('\n'):
+                if line:
+                    issue_comments.append(json.loads(line))
+        
+        # Get review comments (inline code comments)
+        cmd = ['gh', 'api', f'repos/{owner}/{repo}/pulls/{pr_number}/comments',
+               '--jq', '.[] | {id, body, user: .user.login, path, line, original_line, created_at, html_url, diff_hunk}']
+        
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        review_comments = []
+        if result.returncode == 0 and result.stdout.strip():
+            for line in result.stdout.strip().split('\n'):
+                if line:
+                    review_comments.append(json.loads(line))
+        
+        # Combine and format comments
+        all_comments = []
+        
+        # Add issue comments
+        for comment in issue_comments:
+            all_comments.append({
+                'type': 'issue',
+                'id': comment['id'],
+                'body': comment['body'],
+                'author': comment['user'],
+                'created_at': comment['created_at'],
+                'url': comment['html_url']
+            })
+        
+        # Add review comments
+        for comment in review_comments:
+            all_comments.append({
+                'type': 'review',
+                'id': comment['id'],
+                'body': comment['body'],
+                'author': comment['user'],
+                'path': comment.get('path'),
+                'line': comment.get('line') or comment.get('original_line'),
+                'diff_hunk': comment.get('diff_hunk', ''),
+                'created_at': comment['created_at'],
+                'url': comment['html_url']
+            })
+        
+        # Sort by creation time
+        all_comments.sort(key=lambda x: x['created_at'])
+        
+        return all_comments
+        
+    except Exception as e:
+        print(f"Error fetching comments: {e}")
+        return []
+
+
+def format_comment_for_display(comment: Dict[str, Any], index: int) -> str:
+    """Format a comment for display in the picker."""
+    parts = [f"#{index + 1}"]
+    
+    # Add author
+    parts.append(f"[{comment['author']}]")
+    
+    # Add file/line info for review comments
+    if comment['type'] == 'review' and comment.get('path'):
+        parts.append(f"{comment['path']}")
+        if comment.get('line'):
+            parts.append(f"L{comment['line']}")
+    
+    # Add truncated body
+    body = comment['body'].replace('\n', ' ').strip()
+    if len(body) > 80:
+        body = body[:80] + "..."
+    parts.append(f"- {body}")
+    
+    return " ".join(parts)
+
+
+def display_comment_details(comment: Dict[str, Any], pr_info: Dict[str, Any]) -> None:
+    """Display detailed comment information including diff."""
+    try:
+        print("\n" + "="*80)
+        print(f"Author: {comment.get('author', 'Unknown')} | Date: {comment.get('created_at', 'Unknown')[:10]}")
+        
+        if comment.get('type') == 'review' and comment.get('path'):
+            print(f"File: {comment['path']}")
+            if comment.get('line'):
+                print(f"Line: {comment['line']}")
+        
+        print(f"\nComment:")
+        body = comment.get('body', 'No comment body')
+        wrapped = textwrap.fill(body, width=78, initial_indent="  ", subsequent_indent="  ")
+        print(wrapped)
+        
+        # Show diff hunk if available
+        diff_hunk = comment.get('diff_hunk')
+        if diff_hunk and diff_hunk.strip():
+            print(f"\nCode context:")
+            print("-"*80)
+            try:
+                for line in diff_hunk.split('\n'):
+                    if line.startswith('+'):
+                        print(f"\033[32m{line}\033[0m")  # Green for additions
+                    elif line.startswith('-'):
+                        print(f"\033[31m{line}\033[0m")  # Red for deletions
+                    elif line.startswith('@@'):
+                        print(f"\033[36m{line}\033[0m")  # Cyan for line numbers
+                    else:
+                        print(line)
+            except Exception as e:
+                print(f"Error displaying diff: {e}")
+                print(f"Raw diff: {diff_hunk}")
+        elif comment.get('type') == 'review':
+            print(f"\nNo diff context available for this comment")
+        
+        print("="*80)
+    except Exception as e:
+        print(f"Error in display_comment_details: {e}")
+        print(f"Comment data: {comment}")
+        import traceback
+        traceback.print_exc()
+
+
+def select_comments_ui(comments: List[Dict[str, Any]], pr_info: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Select multiple comments using improved UI picker with search and better UX."""
+    if not comments:
+        return []
+    
+    print(f"\n📋 Found {len(comments)} comments in PR #{pr_info['number']}")
+    print("💡 You can select multiple comments by repeating the selection process")
+    
+    selected_comments = []
+    available_comments = list(enumerate(comments))  # Keep track of available comments
+    
+    while True:
+        if not available_comments:
+            print("\n✅ All comments have been processed!")
+            break
+            
+        # Show current selection status
+        if selected_comments:
+            print(f"\n📌 Currently selected: {len(selected_comments)} comment(s)")
+            print("   Selected comments:")
+            for i, comment in enumerate(selected_comments, 1):
+                author = comment.get('author', 'Unknown')
+                body_preview = comment['body'].replace('\n', ' ').strip()[:60] + "..."
+                print(f"   {i}. [{author}] {body_preview}")
+        
+        # Create choices for remaining comments
+        choices = []
+        for idx, comment in available_comments:
+            choice_text = format_comment_for_display(comment, idx)
+            choices.append(Choice(title=choice_text, value=idx))
+        
+        # Add management options
+        choices.extend([
+            Choice(title="─" * 60, value=None, disabled=True),
+            Choice(title="✅ Done selecting (proceed with selected comments)", value="done"),
+        ])
+        
+        if selected_comments:
+            choices.extend([
+                Choice(title="🔍 View selected comments details", value="view_selected"),
+                Choice(title="🗑️  Clear all selections", value="clear_all"),
+            ])
+            
+        choices.append(Choice(title="❌ Cancel and exit", value="cancel"))
+        
+        try:
+            # Use select with search capability - ensure search is enabled
+            selection = questionary.select(
+                f"Select a comment to add ({len(available_comments)} remaining):",
+                choices=choices,
+                style=custom_style,
+                use_shortcuts=True,
+                use_arrow_keys=True,
+                instruction="(type to search, ↑/↓ navigate filtered results, ENTER select)"
+            ).ask()
+            
+            if selection is None or selection == "cancel":
+                # Ask for confirmation before canceling
+                if selected_comments:
+                    confirm = questionary.confirm(
+                        f"Cancel and lose {len(selected_comments)} selected comment(s)?",
+                        style=custom_style
+                    ).ask()
+                    if confirm:
+                        return []
+                    else:
+                        continue
+                else:
+                    return []
+                    
+            elif selection == "done":
+                if not selected_comments:
+                    print("\n⚠️  No comments selected yet. Please select at least one comment or choose 'Cancel and exit'.")
+                    continue
+                break
+                
+            elif selection == "view_selected":
+                if selected_comments:
+                    print(f"\n📋 Viewing {len(selected_comments)} selected comment(s):")
+                    try:
+                        for comment in selected_comments:
+                            display_comment_details(comment, pr_info)
+                    except Exception as e:
+                        print(f"Error displaying comment details: {e}")
+                continue
+                
+            elif selection == "clear_all":
+                confirm = questionary.confirm(
+                    f"Clear all {len(selected_comments)} selected comment(s)?",
+                    style=custom_style
+                ).ask()
+                if confirm:
+                    # Return comments to available list
+                    for comment in selected_comments:
+                        for i, (idx, c) in enumerate(comments):
+                            if c == comment:
+                                available_comments.append((idx, c))
+                                break
+                    selected_comments = []
+                    available_comments.sort()  # Keep original order
+                continue
+                
+            else:
+                # A comment was selected
+                comment_idx = selection
+                # Find and move the comment from available to selected
+                comment_to_add = None
+                for i, (idx, comment) in enumerate(available_comments):
+                    if idx == comment_idx:
+                        comment_to_add = comment
+                        available_comments.pop(i)
+                        break
+                
+                if comment_to_add:
+                    selected_comments.append(comment_to_add)
+                    
+                    # Show the comment details immediately
+                    try:
+                        display_comment_details(comment_to_add, pr_info)
+                    except Exception as e:
+                        print(f"Error displaying comment details: {e}")
+                        
+                    # Ask if they want to continue selecting
+                    if available_comments:  # Only ask if there are more comments
+                        continue_selecting = questionary.confirm(
+                            "Select another comment?",
+                            style=custom_style,
+                            default=True
+                        ).ask()
+                        if not continue_selecting:
+                            break
+                    
+        except KeyboardInterrupt:
+            if selected_comments:
+                print(f"\n\n⚠️  Interrupted with {len(selected_comments)} comment(s) selected.")
+                keep = questionary.confirm(
+                    "Keep selected comments and continue?",
+                    style=custom_style
+                ).ask()
+                if keep:
+                    break
+            return []
+        except Exception as e:
+            # Fallback to simple numbered selection
+            return select_comments_fallback(comments, pr_info)
+    
+    # Final summary
+    if selected_comments:
+        print(f"\n🎯 Final selection: {len(selected_comments)} comment(s) ready for processing")
+    
+    return selected_comments
+
+
+def select_comments_fallback(comments: List[Dict[str, Any]], pr_info: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Fallback comment selection using simple text input."""
+    print(f"\nFallback mode: Select comments by number")
+    print(f"Available comments in PR #{pr_info['number']}:")
+    
+    for i, comment in enumerate(comments):
+        author = comment.get('author', 'Unknown')
+        comment_type = comment.get('type', 'unknown')
+        body_preview = comment['body'].replace('\n', ' ').strip()[:80] + "..."
+        file_info = ""
+        if comment_type == 'review' and comment.get('path'):
+            file_info = f" | {comment['path']}"
+            if comment.get('line'):
+                file_info += f":L{comment['line']}"
+        
+        print(f"  {i+1:2d}. [{author}]{file_info} - {body_preview}")
+    
+    selected_comments = []
+    while True:
+        try:
+            choice = input(f"\nEnter comment numbers (1-{len(comments)}, comma-separated) or 'done': ").strip()
+            
+            if choice.lower() in ['done', 'finish', 'exit', '']:
+                break
+                
+            # Parse numbers
+            try:
+                numbers = [int(x.strip()) for x in choice.split(',') if x.strip()]
+                invalid_numbers = [n for n in numbers if n < 1 or n > len(comments)]
+                
+                if invalid_numbers:
+                    print(f"Invalid numbers: {invalid_numbers}. Must be between 1 and {len(comments)}")
+                    continue
+                
+                # Add selected comments
+                for num in numbers:
+                    comment = comments[num - 1]
+                    if comment not in selected_comments:
+                        selected_comments.append(comment)
+                        print(f"✅ Added comment #{num}")
+                    else:
+                        print(f"⚠️  Comment #{num} already selected")
+                        
+                print(f"\nCurrently selected: {len(selected_comments)} comment(s)")
+                
+            except ValueError:
+                print("Invalid input. Enter numbers separated by commas, or 'done' to finish.")
+                continue
+                
+        except KeyboardInterrupt:
+            return []
+    
+    return selected_comments
+
+
+def select_rule_ui(available_rules: List[str], comment: Dict[str, Any], pr_info: Dict[str, Any]) -> Optional[str]:
+    """Select a rule using UI picker with comment context."""
+    # Display the comment details again for context
+    print("\n" + "="*80)
+    print("🔍 SELECTING RULE FOR THIS COMMENT:")
+    display_comment_details(comment, pr_info)
+    
+    # Show total number of rules available
+    print(f"\n📋 {len(available_rules)} rules available")
+    
+    # Group rules by category for better organization
+    rule_categories = {}
+    for rule in sorted(available_rules):
+        # Extract category from rule name (e.g., AIK_AI_deep_indentation -> deep_indentation)
+        parts = rule.split('_')
+        if len(parts) > 2:
+            category = '_'.join(parts[2:])
+        else:
+            category = rule
+        
+        rule_categories[rule] = category
+    
+    # Sort rules by category, then by name
+    sorted_rules = sorted(available_rules, key=lambda r: (rule_categories[r], r))
+    
+    # Create choices with simple one-liner format
+    choices = []
+    for rule in sorted_rules:
+        # Format as: rule_id - Human Readable Name
+        if rule.startswith('AIK_AI_'):
+            human_name = rule.replace('AIK_AI_', '').replace('_', ' ').title()
+            display_name = f"{rule} - {human_name}"
+        else:
+            display_name = rule
+        
+        choices.append(Choice(title=display_name, value=rule))
+    
+    # Use a more robust selection method with enhanced search
+    try:
+        selected = questionary.select(
+            f"Select the rule this comment relates to ({len(available_rules)} rules available):",
+            choices=choices,
+            style=custom_style,
+            use_shortcuts=True,  # Enable shortcuts for search
+            use_arrow_keys=True,
+            instruction="(type to search, ↑/↓ navigate filtered results, ENTER select, Ctrl+C cancel)"
+        ).ask()
+        
+        return selected
+        
+    except KeyboardInterrupt:
+        return None
+    except Exception as e:
+        # Fallback to enhanced text input with search if UI fails
+        return select_rule_with_search_fallback(sorted_rules)
+
+
+def select_rule_with_search_fallback(sorted_rules: List[str]) -> Optional[str]:
+    """Enhanced fallback rule selection with search functionality."""
+    print(f"\n🔍 Rule Selection (Search Mode)")
+    print(f"Available: {len(sorted_rules)} rules")
+    print("Commands:")
+    print("  - Type part of rule name to search (e.g., 'indent', 'comment', 'long')")
+    print("  - Type number to select directly")
+    print("  - Type 'list' to show all rules")
+    print("  - Type 'quit' or Ctrl+C to cancel")
+    
+    while True:
+        try:
+            choice = input(f"\nSearch/Select rule: ").strip()
+            
+            if choice.lower() in ['quit', 'exit', 'cancel']:
+                return None
+                
+            if choice.lower() == 'list':
+                print("\nAll available rules:")
+                for i, rule in enumerate(sorted_rules, 1):
+                    short_name = rule.replace('AIK_AI_', '').replace('_', ' ').title()
+                    print(f"  {i:2d}. {rule} - {short_name}")
+                continue
+            
+            # Try parsing as number
+            if choice.isdigit():
+                idx = int(choice) - 1
+                if 0 <= idx < len(sorted_rules):
+                    selected = sorted_rules[idx]
+                    short_name = selected.replace('AIK_AI_', '').replace('_', ' ').title()
+                    print(f"✅ Selected: {selected} - {short_name}")
+                    return selected
+                else:
+                    print(f"❌ Invalid number. Must be between 1 and {len(sorted_rules)}")
+                    continue
+            
+            # Search in both rule ID and human name
+            search_term = choice.lower()
+            matches = []
+            for rule in sorted_rules:
+                rule_lower = rule.lower()
+                human_name_lower = rule.replace('AIK_AI_', '').replace('_', ' ').lower()
+                
+                if (search_term in rule_lower or 
+                    search_term in human_name_lower or
+                    any(search_term in word for word in human_name_lower.split())):
+                    matches.append(rule)
+            
+            if len(matches) == 0:
+                print(f"❌ No rules found matching '{choice}'. Try different keywords.")
+                continue
+            elif len(matches) == 1:
+                selected = matches[0]
+                short_name = selected.replace('AIK_AI_', '').replace('_', ' ').title()
+                print(f"✅ Found and selected: {selected} - {short_name}")
+                return selected
+            else:
+                print(f"🔍 Found {len(matches)} matches:")
+                for i, rule in enumerate(matches, 1):
+                    short_name = rule.replace('AIK_AI_', '').replace('_', ' ').title()
+                    print(f"  {i}. {rule} - {short_name}")
+                
+                # Ask user to be more specific or select from matches
+                sub_choice = input(f"Enter number (1-{len(matches)}) or refine search: ").strip()
+                
+                if sub_choice.isdigit():
+                    idx = int(sub_choice) - 1
+                    if 0 <= idx < len(matches):
+                        selected = matches[idx]
+                        short_name = selected.replace('AIK_AI_', '').replace('_', ' ').title()
+                        print(f"✅ Selected: {selected} - {short_name}")
+                        return selected
+                    else:
+                        print(f"❌ Invalid number. Must be between 1 and {len(matches)}")
+                        continue
+                # If not a number, treat as new search term
+                choice = sub_choice
+                continue
+                
+        except KeyboardInterrupt:
+            return None
+        except Exception as e:
+            print(f"Error: {e}. Please try again.")
+
+
+def get_ground_truth_ui(comment: Dict[str, Any], rule: str) -> Optional[Tuple[bool, str]]:
+    """Get ground truth using UI picker."""
+    print(f"\n📝 Rule: {rule}")
+    print(f"💬 Comment: {comment['body'][:100]}...")
+    
+    choice = questionary.select(
+        "What is the expected behavior?",
+        choices=[
+            Choice("✅ Rule SHOULD trigger (comment correctly identifies an issue)", value="should_trigger"),
+            Choice("❌ Rule should NOT trigger (false positive)", value="false_positive"),
+            Choice("🔧 Rule is missing (issue exists but rule doesn't detect it)", value="missing_rule")
+        ],
+        style=custom_style
+    ).ask()
+    
+    if not choice:
+        return None
+    
+    # Get reason with appropriate prompt
+    if choice == "should_trigger":
+        prompt = "Why should this rule trigger? Brief explanation:"
+    elif choice == "false_positive":
+        prompt = "Why is this a false positive? Brief explanation:"
+    else:  # missing_rule
+        prompt = "What should be detected that isn't? Brief explanation:"
+    
+    reason = questionary.text(
+        prompt,
+        validate=lambda text: len(text.strip()) > 0 or "Please provide a reason",
+        style=custom_style
+    ).ask()
+    
+    if not reason:
+        return None
+    
+    if choice == "should_trigger":
+        return True, reason
+    elif choice == "false_positive":
+        return False, reason
+    else:  # missing_rule
+        return True, f"MISSING_RULE: {reason}"
+
+
+def get_file_context(pr_info: Dict[str, Any], comment: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Get file content context for a review comment."""
+    if comment['type'] != 'review' or not comment.get('path'):
+        return None
+    
+    owner = pr_info['owner']
+    repo = pr_info['repo']
+    file_path = comment['path']
+    
+    try:
+        # Get file content at head commit
+        head_content = get_file_at_commit(owner, repo, file_path, pr_info['headRefOid'])
+        
+        # Get file content at base commit
+        base_content = get_file_at_commit(owner, repo, file_path, pr_info['baseRefOid'])
+        
+        return {
+            'path': file_path,
+            'line': comment.get('line'),
+            'head_content': head_content,
+            'base_content': base_content
+        }
+    except Exception as e:
+        print(f"⚠️  Could not fetch file context: {e}")
+        return None
+
+
+def detect_language(file_path: str) -> str:
+    """Detect programming language from file extension."""
+    extension_map = {
+        '.py': 'python',
+        '.js': 'javascript', 
+        '.ts': 'typescript',
+        '.tsx': 'typescript',
+        '.jsx': 'javascript',
+        '.java': 'java',
+        '.kt': 'kotlin',
+        '.scala': 'scala',
+        '.go': 'go',
+        '.rs': 'rust',
+        '.cpp': 'cpp',
+        '.c': 'c',
+        '.cs': 'csharp',
+        '.php': 'php',
+        '.rb': 'ruby',
+        '.swift': 'swift',
+        '.yml': 'yaml',
+        '.yaml': 'yaml',
+        '.json': 'json',
+        '.xml': 'xml',
+        '.html': 'html',
+        '.css': 'css',
+        '.scss': 'scss',
+        '.sh': 'bash',
+        '.sql': 'sql'
+    }
+    
+    if not file_path:
+        return 'text'
+    
+    ext = Path(file_path).suffix.lower()
+    return extension_map.get(ext, 'text')
+
+
+def get_next_test_number(dataset_dir: Path) -> int:
+    """Get the next available test number by scanning all existing test files."""
+    test_numbers = []
+    
+    # Find all test files with numbers
+    for yaml_file in dataset_dir.rglob("test-*.yaml"):
+        match = re.search(r'test-(\d+)', yaml_file.name)
+        if match:
+            test_numbers.append(int(match.group(1)))
+    
+    # Return next number after highest found, or 145 if none found
+    return max(test_numbers) + 1 if test_numbers else 145
+
+
+def create_test_filename(test_number: int, rule_id: str, description: str = "") -> str:
+    """Create a test filename following the naming convention."""
+    # Extract the meaningful part of the rule name
+    rule_suffix = rule_id.replace("AIK_AI_", "").replace("_", "-")
+    
+    # Clean description for filename
+    if description:
+        # Take first few words and clean them
+        desc_words = description.lower().split()[:3]
+        desc_part = "-".join(word.replace("'", "").replace('"', "") for word in desc_words)
+        return f"test-{test_number:03d}-{rule_suffix}-{desc_part}.yaml"
+    else:
+        return f"test-{test_number:03d}-{rule_suffix}.yaml"
+
+
+def save_evaluation_case(
+    pr_info: Dict[str, Any],
+    comment: Dict[str, Any],
+    rule_id: str,
+    should_trigger: bool,
+    reason: str,
+    file_context: Optional[Dict[str, Any]],
+    output_dir: Path
+) -> Path:
+    """Save the evaluation case in YAML format matching the new dataset structure."""
+    # Use dataset/rules/RULE_NAME/ structure
+    rule_dir = output_dir / 'rules' / rule_id
+    rule_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Get next test number globally
+    next_test_number = get_next_test_number(output_dir)
+    
+    # Detect language
+    language = 'text'
+    if file_context and file_context.get('path'):
+        language = detect_language(file_context['path'])
+    
+    # Determine complexity based on code size and changes
+    complexity = 'basic'
+    if file_context:
+        old_lines = len(file_context.get('base_content', '').split('\n'))
+        new_lines = len(file_context.get('head_content', '').split('\n'))
+        if old_lines > 50 or new_lines > 50:
+            complexity = 'advanced'
+        elif old_lines > 20 or new_lines > 20:
+            complexity = 'intermediate'
+    
+    # Create dataset entry in the new format
+    # Process multi-line strings to use block scalar format
+    old_code = file_context.get('base_content', '').strip() if file_context else ''
+    new_code = file_context.get('head_content', '').strip() if file_context else ''
+    
+    # Force all strings to use BlockScalarString for multiline formatting
+    if old_code and '\n' in old_code:
+        old_code = BlockScalarString(old_code)
+    if new_code and '\n' in new_code:
+        new_code = BlockScalarString(new_code)
+    
+    # Create notes with proper truncation
+    comment_body = comment['body'].replace('\n', ' ').strip()
+    if len(comment_body) > 200:
+        comment_body = comment_body[:197] + '...'
+    notes = f"From PR #{pr_info['number']} - {comment['author']}: {comment_body}"
+    
+    # Convert notes to block scalar if multi-line
+    if '\n' in notes:
+        notes = BlockScalarString(notes)
+    
+    case_data = {
+        'name': rule_id,
+        'description': f"{reason} (PR #{pr_info['number']})",
+        'should_trigger': should_trigger,
+        'language': language,
+        'old_code': old_code,
+        'new_code': new_code,
+        'notes': notes,
+        'test_type': 'single-rule',
+        'rules': [rule_id],
+        'categories': ['real-world-case', 'pr-feedback'],
+        'complexity': complexity,
+        'sources': ['team-feedback', f"pr-{pr_info['number']}"],
+        'languages': [language]
+    }
+    
+    # Handle special case for missing rules
+    if 'MISSING_RULE' in reason:
+        case_data['categories'].append('missing-rule')
+        case_data['notes'] = f"MISSING RULE CASE: {reason}\n{case_data['notes']}"
+    
+    # Generate filename
+    filename = create_test_filename(next_test_number, rule_id, reason)
+    filepath = rule_dir / filename
+    
+    # Create custom dumper to force literal multiline style
+    class LiteralDumper(yaml.SafeDumper):
+        def write_literal(self, text):
+            hints = self.determine_block_hints(text)
+            self.write_indicator('|' + hints[0], True)
+            if hints[0] == '+':
+                self.open_ended = True
+            self.write_line_break()
+            breaks = True
+            start = end = 0
+            while end <= len(text):
+                ch = None
+                if end < len(text):
+                    ch = text[end]
+                if breaks:
+                    if ch is None or ch not in '\n\x85\u2028\u2029':
+                        if not breaks and ch is not None and ch != ' ' and start < end:
+                            self.write_indent()
+                            self.write(text[start:end])
+                            start = end
+                        if ch is not None:
+                            self.write_indent()
+                        breaks = False
+                else:
+                    if ch is None or ch in '\n\x85\u2028\u2029':
+                        self.write(text[start:end])
+                        if ch is not None:
+                            self.write_line_break()
+                        start = end
+                        breaks = True
+                end += 1
+
+        def represent_str(self, data):
+            if '\n' in data and len(data) > 20:
+                return self.represent_scalar('tag:yaml.org,2002:str', data, style='|')
+            return self.represent_scalar('tag:yaml.org,2002:str', data)
+
+    # Add custom string representer
+    LiteralDumper.add_representer(str, LiteralDumper.represent_str)
+    LiteralDumper.add_representer(BlockScalarString, LiteralDumper.represent_str)
+
+    # Save in YAML format with custom dumper
+    with open(filepath, 'w') as f:
+        yaml.dump(case_data, f, 
+                  Dumper=LiteralDumper,
+                  default_flow_style=False, 
+                  sort_keys=False,
+                  allow_unicode=True,
+                  width=1000,
+                  indent=2)
+    
+    # Post-process the YAML to convert escaped strings to multiline format
+    with open(filepath, 'r') as f:
+        yaml_content = f.read()
+    
+    # Apply the conversion function to fix multiline formatting
+    converted_yaml = convert_yaml_code_fields(yaml_content)
+    
+    # Write the converted content back
+    with open(filepath, 'w') as f:
+        f.write(converted_yaml)
+    
+    return filepath
+
+
+def run_evaluation_on_case(pr_info: Dict[str, Any], rule_id: str, file_context: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Run the evaluation on the specific case to test it."""
+    if not file_context or not file_context.get('path'):
+        return {'error': 'No file context available for evaluation'}
+    
+    try:
+        # Import the analysis function
+        from codequality.pr_analysis import analyze_pr
+        
+        # Run analysis on the specific file
+        findings = analyze_pr(
+            file_context['path'],
+            file_context.get('base_content', ''),
+            file_context.get('head_content', ''),
+            [rule_id]
+        )
+        
+        return {
+            'rule_id': rule_id,
+            'findings': findings,
+            'triggered': len(findings) > 0
+        }
+        
+    except Exception as e:
+        return {'error': f'Evaluation failed: {str(e)}'}
+
+
+def display_evaluation_result(result: Dict[str, Any], should_trigger: bool, reason: str) -> bool:
+    """Display evaluation result and return whether it matches expectation."""
+    if 'error' in result:
+        print(f"\n❌ Evaluation error: {result['error']}")
+        return False
+    
+    triggered = result['triggered']
+    findings = result['findings']
+    
+    print(f"\n📊 Evaluation Result:")
+    print(f"   Rule triggered: {'Yes' if triggered else 'No'}")
+    print(f"   Expected: {'Yes' if should_trigger and 'MISSING_RULE' not in reason else 'No'}")
+    
+    if triggered and findings:
+        print(f"\n   Findings:")
+        for finding in findings:
+            print(f"   • Line {finding.get('line', '?')}: {finding.get('message', 'No message')}")
+    
+    # Check if result matches expectation
+    if 'MISSING_RULE' in reason:
+        print(f"\n⚠️  This is a missing rule case - rule development needed")
+        return False
+    elif triggered == should_trigger:
+        print(f"\n✅ Result matches expectation!")
+        return True
+    else:
+        print(f"\n❌ Result does NOT match expectation!")
+        return False
+
+
+def main():
+    """Main entry point for interactive PR feedback collection."""
+    parser = argparse.ArgumentParser(
+        description='PR Feedback - Interactive tool for adding PR feedback to evaluation dataset',
+        epilog="""
+Examples:
+  ./pr_feedback.py https://github.com/owner/repo/pull/123
+  ./pr_feedback.py https://github.com/owner/repo/pull/123 --no-run
+  ./pr_feedback.py https://github.com/owner/repo/pull/123 --output-dir my_cases
+        """,
+        formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    
+    parser.add_argument(
+        'pr_url',
+        help='GitHub PR URL to process'
+    )
+    
+    parser.add_argument(
+        '--output-dir',
+        type=Path,
+        default=Path('dataset'),
+        help='Directory to save evaluation cases (default: dataset)'
+    )
+    
+    parser.add_argument(
+        '--no-run',
+        action='store_true',
+        help='Skip running evaluation after adding case'
+    )
+    
+    args = parser.parse_args()
+    
+    try:
+        # Clear screen for better UX
+        print("\033[2J\033[H")
+        
+        # Validate environment
+        validate_environment()
+        
+        # Get PR info
+        pr_info = get_pr_info(args.pr_url)
+        owner, repo, pr_number = pr_info['owner'], pr_info['repo'], pr_info['number']
+        
+        print(f"📌 PR #{pr_number}: {pr_info['title']}")
+        print(f"👤 Author: {pr_info['author']['login']} | 📁 Files: {len(pr_info.get('files', []))}")
+        
+        # Get comments
+        comments = get_pr_comments(owner, repo, pr_number)
+        
+        if not comments:
+            print("\n❌ No comments found in this PR.")
+            return 1
+        
+        print(f"\n💬 Found {len(comments)} comments\n")
+        
+        # Select comments using UI
+        selected_comments = select_comments_ui(comments, pr_info)
+        if not selected_comments:
+            print("\n👋 No comments selected. Exiting.")
+            return 0
+        
+        # Get available rules
+        available_rules = get_available_rules()
+        if not available_rules:
+            print("❌ Error: No rules available")
+            return 1
+        
+        # Process each selected comment
+        total_cases = 0
+        successful_cases = 0
+        
+        for comment_idx, selected_comment in enumerate(selected_comments, 1):
+            print(f"\n\n{'─'*80}")
+            print(f"📝 Processing comment {comment_idx}/{len(selected_comments)}")
+            
+            # Select rule using UI with comment context
+            selected_rule = select_rule_ui(available_rules, selected_comment, pr_info)
+            if not selected_rule:
+                print("\n⏭️  Skipping this comment (no rule selected).")
+                continue
+            
+            # Get ground truth using UI
+            ground_truth = get_ground_truth_ui(selected_comment, selected_rule)
+            if not ground_truth:
+                print("\n⏭️  Skipping this comment (no ground truth provided).")
+                continue
+            
+            should_trigger, reason = ground_truth
+            
+            # Get file context if it's a review comment
+            file_context = None
+            if selected_comment['type'] == 'review' and selected_comment.get('path'):
+                file_context = get_file_context(pr_info, selected_comment)
+            
+            # Save evaluation case
+            case_file = save_evaluation_case(
+                pr_info,
+                selected_comment,
+                selected_rule,
+                should_trigger,
+                reason,
+                file_context,
+                args.output_dir
+            )
+            
+            relative_path = case_file.relative_to(args.output_dir.parent) if args.output_dir.parent in case_file.parents else case_file
+            print(f"\n💾 Saved to: {relative_path}")
+            total_cases += 1
+            
+            # Run evaluation if requested
+            if not args.no_run and file_context:
+                result = run_evaluation_on_case(pr_info, selected_rule, file_context)
+                if display_evaluation_result(result, should_trigger, reason):
+                    successful_cases += 1
+        
+        # Summary
+        print(f"\n\n{'='*80}")
+        print(f"📊 Summary: Processed {total_cases} case(s)")
+        if total_cases > 0 and not args.no_run:
+            success_rate = successful_cases / total_cases * 100
+            print(f"✅ Success rate: {successful_cases}/{total_cases} ({success_rate:.1f}%)")
+        print(f"💾 Test files saved to: {args.output_dir}/rules/")
+        
+        return 0
+        
+    except GitHubCliError as e:
+        print(f"\n❌ Error: {e}")
+        return 1
+    except KeyboardInterrupt:
+        print("\n\n👋 Operation cancelled")
+        return 1
+    except Exception as e:
+        print(f"\n❌ Unexpected error: {e}")
+        import traceback
+        traceback.print_exc()
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -30,6 +30,7 @@ def analyze_file_with_rule(
             return AnalysisResult(
                 file_path=file_path,
                 rule_id=rule.id,
+                priority=rule.priority,
                 findings=[],
                 error="No response from LLM",
             )
@@ -66,13 +67,14 @@ def analyze_file_with_rule(
         return AnalysisResult(
             file_path=file_path,
             rule_id=rule.id,
+            priority=rule.priority,
             findings=findings,
             llm_detected_violation=violation_detected,
         )
 
     except Exception as error:
         return AnalysisResult(
-            file_path=file_path, rule_id=rule.id, findings=[], error=str(error)
+            file_path=file_path, rule_id=rule.id, priority=rule.priority, findings=[], error=str(error)
         )
 
 
@@ -99,6 +101,7 @@ def analyze_file_with_batch_rules(
                 AnalysisResult(
                     file_path=file_path,
                     rule_id=rule.id,
+                    priority=rule.priority,
                     findings=[],
                     error="No response from LLM",
                 )
@@ -135,6 +138,7 @@ def analyze_file_with_batch_rules(
             AnalysisResult(
                 file_path=file_path,
                 rule_id=rule.id,
+                priority=rule.priority,
                 findings=findings_by_rule[rule.id],
             )
             for rule in rules
@@ -146,6 +150,7 @@ def analyze_file_with_batch_rules(
             AnalysisResult(
                 file_path=file_path,
                 rule_id=rule.id,
+                priority=rule.priority,
                 findings=[],
                 error=str(error),
             )
@@ -234,6 +239,7 @@ def _process_advanced_rules_concurrent(
                 error_result = AnalysisResult(
                     file_path=file_path,
                     rule_id=rule.id,
+                    priority=rule.priority,
                     findings=[],
                     error=f"Rule analysis failed: {exc}",
                 )

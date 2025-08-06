@@ -110,6 +110,7 @@ CONTAINS_BLACK_LIST = [
     "MicrosoftAjaxSerialization.js",
     ".spec.js",
     ".spec.ts",
+    "/specs/",
     "_ide_helper.php",
     """ huge file just intended for IDE autocomplete """ "_spec.rb",
     ".test.ts",
@@ -121,6 +122,8 @@ CONTAINS_BLACK_LIST = [
     "/mock/",
     "/test/",
     "/e2etest/",
+    "/end2end/",
+    "/e2e/",
     "/tests/",
     "/Tests/",
     "__test__",
@@ -144,10 +147,14 @@ CONTAINS_BLACK_LIST = [
     "/UnitTests/",
     "index.rst.txt",
     "_test.py",
+    ".test.py",
     "/tests.py",
     "/lib/Doctrine/",
     "Tests.cs",
     "_test.go",
+    "/smoketests/",
+    "/__fixtures__/",
+    "/__mocks__/",
 ]
 
 # Additional file path patterns blacklisted specifically for AI-based reviews

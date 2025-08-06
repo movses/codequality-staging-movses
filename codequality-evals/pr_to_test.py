@@ -19,9 +19,15 @@ def main():
     if len(sys.argv) < 2:
         print("Usage: python pr_to_test.py <pr_spec> [file_path] [rule_id]")
         print("Examples:")
-        print("  python pr_to_test.py aikido-core#12154                              # List files")
-        print("  python pr_to_test.py aikido-core#12154 client/src/file.vue          # Show diff + test case")
-        print("  python pr_to_test.py aikido-core#12154 client/src/file.vue rule_id  # Save test case")
+        print(
+            "  python pr_to_test.py aikido-core#12154                              # List files"
+        )
+        print(
+            "  python pr_to_test.py aikido-core#12154 client/src/file.vue          # Show diff + test case"
+        )
+        print(
+            "  python pr_to_test.py aikido-core#12154 client/src/file.vue rule_id  # Save test case"
+        )
         sys.exit(1)
 
     pr_spec = sys.argv[1]
@@ -29,8 +35,8 @@ def main():
     rule_id = sys.argv[3] if len(sys.argv) > 3 else None
 
     # Parse PR spec
-    if '#' in pr_spec:
-        repo, pr_num = pr_spec.split('#')
+    if "#" in pr_spec:
+        repo, pr_num = pr_spec.split("#")
         repo_flag = f"AikidoSec/{repo}"
     else:
         repo_flag = "AikidoSec/lambda-sast"  # Default
@@ -41,7 +47,7 @@ def main():
         print(f"📁 Files changed in PR {pr_spec}:")
         files = run_cmd(f"gh --repo {repo_flag} pr diff {pr_num} --name-only")
         if files:
-            for i, file in enumerate(files.split('\n'), 1):
+            for i, file in enumerate(files.split("\n"), 1):
                 print(f"  {i}. {file}")
         else:
             print("  No files found")
@@ -52,13 +58,15 @@ def main():
 
     # Get PR info
     pr_info = run_cmd(
-        f"gh --repo {repo_flag} pr view {pr_num} --json title,url,headRefName")
+        f"gh --repo {repo_flag} pr view {pr_num} --json title,url,headRefName"
+    )
     try:
         import json
+
         pr_data = json.loads(pr_info)
-        title = pr_data.get('title', 'No title')
-        url = pr_data.get('url', '')
-        branch = pr_data.get('headRefName', 'main')
+        title = pr_data.get("title", "No title")
+        url = pr_data.get("url", "")
+        branch = pr_data.get("headRefName", "main")
     except:
         title = "No title"
         url = ""
@@ -69,49 +77,59 @@ def main():
 
     # Get old file (base branch)
     old_content = run_cmd(
-        f'gh api repos/{repo_flag}/contents/{file_path} | jq -r .content | base64 -d')
+        f"gh api repos/{repo_flag}/contents/{file_path} | jq -r .content | base64 -d"
+    )
 
     # Get new file (PR branch)
     new_content = run_cmd(
-        f'gh api "repos/{repo_flag}/contents/{file_path}?ref={branch}" | jq -r .content | base64 -d')
+        f'gh api "repos/{repo_flag}/contents/{file_path}?ref={branch}" | jq -r .content | base64 -d'
+    )
 
     # Determine language
-    ext = Path(file_path).suffix.lstrip('.')
+    ext = Path(file_path).suffix.lstrip(".")
     lang_map = {
-        'js': 'javascript', 'jsx': 'javascript', 'ts': 'typescript', 'tsx': 'typescript',
-        'py': 'python', 'java': 'java', 'cs': 'csharp', 'go': 'go',
-        'rb': 'ruby', 'php': 'php', 'vue': 'vue'
+        "js": "javascript",
+        "jsx": "javascript",
+        "ts": "typescript",
+        "tsx": "typescript",
+        "py": "python",
+        "java": "java",
+        "cs": "csharp",
+        "go": "go",
+        "rb": "ruby",
+        "php": "php",
+        "vue": "vue",
     }
-    language = lang_map.get(ext, 'generic')
+    language = lang_map.get(ext, "generic")
 
     # Create test case
     test_case = {
-        'name': f"Bug Report PR {pr_spec}",
-        'description': title,
+        "name": f"Bug Report PR {pr_spec}",
+        "description": title,
         # Usually false for bug report (testing that fix works)
-        'should_trigger': False,
-        'language': language,
-        'notes': f"From {url} - File: {file_path}",
-        'old_code': old_content,
-        'new_code': new_content
+        "should_trigger": False,
+        "language": language,
+        "notes": f"From {url} - File: {file_path}",
+        "old_code": old_content,
+        "new_code": new_content,
     }
 
     # Output
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("DIFF:")
-    print("="*60)
+    print("=" * 60)
     print(diff)
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("TEST CASE YAML:")
-    print("="*60)
+    print("=" * 60)
     print(yaml.dump(test_case, default_flow_style=False, sort_keys=False))
 
     # Save to file
     if rule_id:
         output_file = f"datasets/{rule_id}/bug-report-pr-{pr_num}.yaml"
         Path(f"datasets/{rule_id}").mkdir(exist_ok=True)
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             yaml.dump(test_case, f, default_flow_style=False, sort_keys=False)
         print(f"\n💾 Saved to: {output_file}")
 

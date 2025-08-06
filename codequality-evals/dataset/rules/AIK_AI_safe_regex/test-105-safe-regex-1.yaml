@@ -1,0 +1,20 @@
+name: AIK_AI_safe_regex
+description: Nested quantifier; trigger.
+should_trigger: true
+language: javascript
+old_code: |
+  const alpha=/^[a-z]+$/;
+new_code: |
+  const alpha=/^[a-z]+$/;
+  const evil=/(.+)+/;
+notes: nested quantifier.
+test_type: single-rule
+rules:
+- AIK_AI_safe_regex
+categories:
+- basic
+complexity: basic
+sources:
+- synthetic
+languages:
+- javascript

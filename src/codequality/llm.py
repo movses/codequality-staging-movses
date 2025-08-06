@@ -1,6 +1,7 @@
 from typing import Optional
-from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY
+from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY, APP_ENV
 from logger import logger as LOG
+import time
 
 import anthropic
 
@@ -207,6 +208,15 @@ class UnifiedLLMClient:
         self.bedrock_clients = {}  # Cache clients by model
         self.anthropic_clients = {}  # Cache clients by model
         self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
+        self.is_production = APP_ENV == "production"
+
+        # Token tracking
+        self.total_input_tokens = 0
+        self.total_output_tokens = 0
+        self.total_cache_read_tokens = 0
+        self.total_cache_write_tokens = 0
+        self.total_calls = 0
+        self.start_time = time.time()
 
     def _get_model(self) -> str:
         """Get the model to use for all LLM calls."""
@@ -214,6 +224,14 @@ class UnifiedLLMClient:
             return "claude-4-0-sonnet"
         else:
             return "claude-sonnet-4-20250514"
+
+    def _track_tokens(self, response):
+        """Track token usage from LLM response."""
+        if response.usage:
+            self.total_input_tokens += response.usage.get("inputTokens", 0)
+            self.total_output_tokens += response.usage.get("outputTokens", 0)
+            self.total_cache_read_tokens += response.usage.get("cacheReadInputTokens", 0)
+            self.total_cache_write_tokens += response.usage.get("cacheWriteInputTokens", 0)
 
     def call_llm(
         self,
@@ -225,29 +243,76 @@ class UnifiedLLMClient:
 
         model_id = self._get_model()
 
+        # Track call count
+        self.total_calls += 1
+
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
-                return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
-            except Exception as e:
-                # Log for debugging but continue with fallback
-                LOG.warning(f"Bedrock call failed, falling back to Anthropic: {e}")
-                self.use_bedrock = False
-                # Continue to fallback
+                response = self.bedrock_clients[model_id].call_llm(
+                    cacheable_parts, options
+                )
 
-        # Fallback to Anthropic
-        if not ANTHROPIC_API_KEY:
-            # This is a configuration error - let it fail properly
-            raise ValueError("No LLM provider available: ANTHROPIC_API_KEY not set")
-        try:
-            if model_id not in self.anthropic_clients:
-                self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
-            full_prompt = "".join(cacheable_parts)
-            return self.anthropic_clients[model_id].call_llm(full_prompt, options)
-        except Exception:
-            # Let the exception bubble up naturally for Sentry
-            raise
+                # Track tokens from Bedrock response
+                self._track_tokens(response)
+
+                return response
+            except Exception as e:
+                # In both production and development, Bedrock failure is a hard error
+                LOG.error("Bedrock call failed: %s", e)
+                raise
+        else:
+            # Fallback to Anthropic (only when Bedrock is explicitly disabled and in development mode)
+            if not self.is_production and ANTHROPIC_API_KEY:
+                try:
+                    if model_id not in self.anthropic_clients:
+                        self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
+                    full_prompt = "".join(cacheable_parts)
+                    response = self.anthropic_clients[model_id].call_llm(
+                        full_prompt, options
+                    )
+
+                    # Track tokens from Anthropic response
+                    self._track_tokens(response)
+
+                    return response
+                except Exception as e:
+                    # Log Anthropic errors but don't send to Sentry
+                    LOG.error("Anthropic call failed: %s", e)
+
+            # In development mode: both Bedrock disabled and Anthropic unavailable
+            LOG.error("No LLM provider available in development mode")
+
+    def get_token_stats(self) -> dict:
+        """Get comprehensive token usage statistics."""
+        elapsed = time.time() - self.start_time
+        elapsed_mins = elapsed / 60
+        return {
+            "total_calls": self.total_calls,
+            "total_input_tokens": self.total_input_tokens,
+            "total_output_tokens": self.total_output_tokens,
+            "total_tokens": self.total_input_tokens + self.total_output_tokens,
+            "cache_read_tokens": self.total_cache_read_tokens,
+            "cache_write_tokens": self.total_cache_write_tokens,
+            "elapsed_seconds": elapsed,
+            "elapsed_minutes": elapsed_mins,
+            "tokens_per_minute": (
+                (self.total_input_tokens + self.total_output_tokens) / elapsed_mins
+                if elapsed_mins > 0
+                else 0
+            ),
+            "avg_input_per_call": (
+                self.total_input_tokens / self.total_calls
+                if self.total_calls > 0
+                else 0
+            ),
+            "avg_output_per_call": (
+                self.total_output_tokens / self.total_calls
+                if self.total_calls > 0
+                else 0
+            ),
+        }
 
 
 llm_client = UnifiedLLMClient()

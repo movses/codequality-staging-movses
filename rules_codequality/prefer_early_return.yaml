@@ -3,18 +3,18 @@ rules:
     title: Use early returns and guard clauses
     prompt: |
       Detect functions that could be simplified with early returns or guard clauses. Flag TWO types of issues:
-      
+
       TYPE 1 - Missing guard clauses (fail fast):
-      - Parameter validation/guard clauses (null checks, undefined checks, assertions) that appear AFTER significant business logic  
+      - Parameter validation/guard clauses (null checks, undefined checks, assertions) that appear AFTER significant business logic
       - ONLY flag if guards appear after line 3 of meaningful code (excluding comments/whitespace/declarations)
       - DO NOT flag if guard clauses are already at the very start of the function (within first 2 lines of code)
       - Guards should be moved to function start for fail-fast behavior
-      
+
       TYPE 2 - Deep nesting that needs early returns:
       - Functions where majority of code (80%+) is wrapped in conditional blocks
       - The nesting could be reduced by inverting conditions and using early returns
       - Function has at least 10 lines of actual code
-      
+
       DO NOT flag:
       - Guard clauses already at function start (first 2 lines of code)
       - Functions where guard clauses are properly positioned before business logic
@@ -22,9 +22,9 @@ rules:
       - Functions already using early returns effectively
       - Switch-like if/else chains checking different conditions
       - Functions where the guard clause position makes logical sense
-      
+
       Examples:
-      
+
       TYPE 1 (Guard clause issue):
       ```
       function process(data) {
@@ -33,7 +33,7 @@ rules:
         if (!data) return null; // Should be at start
       }
       ```
-      
+
       TYPE 2 (Deep nesting issue):
       ```
       function process(data) {
@@ -49,3 +49,4 @@ rules:
     languages: [generic]
     severity: ERROR
     complexity: advanced
+    priority: 6

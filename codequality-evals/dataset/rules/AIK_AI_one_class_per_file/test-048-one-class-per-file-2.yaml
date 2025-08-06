@@ -1,0 +1,19 @@
+name: AIK_AI_one_class_per_file
+description: C# partial class only; no trigger.
+should_trigger: false
+language: csharp
+old_code: |
+  public partial class Service{}
+new_code: |
+  public partial class Service{}
+notes: one class.
+test_type: single-rule
+rules:
+- AIK_AI_one_class_per_file
+categories:
+- basic
+complexity: basic
+sources:
+- synthetic
+languages:
+- csharp

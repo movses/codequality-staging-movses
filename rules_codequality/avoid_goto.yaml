@@ -6,3 +6,4 @@ rules:
       language-idiomatic `goto case/default` patterns within switch constructs.
     languages: [generic]
     severity: ERROR
+    priority: 8

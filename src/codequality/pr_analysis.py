@@ -7,6 +7,8 @@ from .code_types import CodequalityFinding, Finding
 from logger import logger as LOG
 from fileBlacklists import is_blacklisted_for_codequality
 
+from . import postproc
+
 
 def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
     # Extract commit prefixes and relative paths
@@ -101,7 +103,7 @@ def format_finding(
 
     return CodequalityFinding(
         id=rule_id,
-        reason=finding.msg,
+        message=finding.msg,
         startLine=finding.line,
         startColumn=1,
         endColumn=end_column,
@@ -148,11 +150,12 @@ def analyze_pr(
                 formatted_finding = format_finding(finding, result.rule_id, new_content)
                 finding_dict = {
                     "id": formatted_finding.id,
-                    "reason": formatted_finding.reason,
+                    "message": formatted_finding.message,
                     "startLine": formatted_finding.startLine,
                     "startColumn": formatted_finding.startColumn,
                     "endColumn": formatted_finding.endColumn,
                     "snippet": formatted_finding.snippet,
+                    "priority": result.priority,
                 }
                 if formatted_finding.reasoning:
                     finding_dict["reasoning"] = formatted_finding.reasoning
@@ -199,19 +202,30 @@ def wrap_into_sarif(
             extract_relative_path(file_path) if file_path else "unknown_file"
         )
 
+        # If starLine is not provided, comments should be in file of pr level.
+        if finding.get("startLine") is not None:
+            region = {
+                "endLine": finding.get("startLine", 1),
+                "endColumn": finding.get("endColumn", 1),
+                "startLine": finding.get("startLine", 1),
+                "snippet": {"text": finding.get("snippet", "")},
+                "startColumn": finding.get("startColumn", 1),
+            }
+        else:
+            region = {
+                "snippet": {"text": finding.get("snippet", "")},
+            }
+
+        if (finding.get("reasoning") is not None):
+            region["reason"] = finding.get("reasoning")
+
         sarif_result = {
             "ruleId": finding.get("id", "AIK_AI_unknown"),
-            "message": {"text": finding.get("reason", "Unknown issue")},
+            "message": {"text": finding.get("message", "Unknown issue")},
             "locations": [
                 {
                     "physicalLocation": {
-                        "region": {
-                            "endLine": finding.get("startLine", 1),
-                            "endColumn": finding.get("endColumn", 1),
-                            "startLine": finding.get("startLine", 1),
-                            "snippet": {"text": finding.get("snippet", "")},
-                            "startColumn": finding.get("startColumn", 1),
-                        },
+                        "region": region,
                         "artifactLocation": {
                             "uri": relative_file_path,
                             "uriBaseId": "%SRCROOT%",
@@ -292,6 +306,11 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
                 findings = analyze_pr(
                     analysis_file_path, old_content, new_content, rule_ids
                 )
+
+                # start post processing
+                findings = postproc.consolidate_pr_comments(findings)
+                # end post processing
+
                 if findings:
                     LOG.info(f"Found {len(findings)} issues in {analysis_file_path}")
                     sarif_results = wrap_into_sarif(

@@ -1,5 +1,5 @@
 # Image for semgrep. It's called spotbugs for legacy reasons
-FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.04.18.12
 
 # semgrep, sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .

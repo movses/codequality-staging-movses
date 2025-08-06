@@ -1,0 +1,21 @@
+name: AIK_AI_cautious_break
+description: single level break; no trigger.
+should_trigger: false
+language: python
+old_code: |
+  for n in range(10): print(n)
+new_code: |
+  for n in range(10):
+      if n==5: break
+      print(n)
+notes: single loop.
+test_type: single-rule
+rules:
+- AIK_AI_cautious_break
+categories:
+- basic
+complexity: basic
+sources:
+- synthetic
+languages:
+- python
