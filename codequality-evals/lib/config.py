@@ -2,6 +2,7 @@
 
 import os
 import sys
+import yaml
 from pathlib import Path
 
 # Configuration constants
@@ -16,13 +17,25 @@ def get_all_rule_ids():
     rules_dir = Path(__file__).parent.parent.parent / "rules_codequality"
 
     if rules_dir.exists():
-        # Load from actual YAML files in rules directory
+        # Load actual rule IDs from YAML file contents
         rule_ids = []
         for rule_file in rules_dir.glob("*.yaml"):
-            # Convert filename to rule ID format
-            rule_name = rule_file.stem
-            rule_id = f"AIK_AI_{rule_name}"
-            rule_ids.append(rule_id)
+            try:
+                with open(rule_file, 'r') as f:
+                    content = yaml.safe_load(f)
+                    
+                # Extract rule IDs from the YAML content
+                if 'rules' in content:
+                    for rule in content['rules']:
+                        if 'id' in rule:
+                            rule_ids.append(rule['id'])
+                            
+            except Exception as e:
+                # Fallback to filename-based ID if YAML parsing fails
+                print(f"Warning: Could not parse {rule_file}: {e}. Using filename-based ID.")
+                rule_name = rule_file.stem
+                rule_id = f"AIK_AI_{rule_name}"
+                rule_ids.append(rule_id)
 
         if rule_ids:
             return sorted(rule_ids)
