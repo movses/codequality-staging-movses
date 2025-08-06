@@ -122,8 +122,6 @@ CONTAINS_BLACK_LIST = [
     "/mock/",
     "/test/",
     "/e2etest/",
-    "/end2end/",
-    "/e2e/",
     "/tests/",
     "/Tests/",
     "__test__",
