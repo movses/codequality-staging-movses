@@ -31,12 +31,12 @@ ALL_RULE_IDS = get_cached_rule_ids()
 
 class TagFilter:
     """Helper class for parsing and applying tag-based filters."""
-    
+
     def __init__(self, filter_string=None):
         self.filters = {}
         if filter_string:
             self.parse_filters(filter_string)
-    
+
     def parse_filters(self, filter_string):
         """Parse filter string like 'rule:AIK_AI_no_comments,language:javascript,complexity:basic'"""
         for part in filter_string.split(','):
@@ -44,16 +44,16 @@ class TagFilter:
                 key, value = part.split(':', 1)
                 key = key.strip()
                 value = value.strip()
-                
+
                 if key not in self.filters:
                     self.filters[key] = []
                 self.filters[key].append(value)
-    
+
     def matches(self, test_data):
         """Check if test data matches all filters."""
         if not self.filters:
             return True
-        
+
         for filter_key, filter_values in self.filters.items():
             if filter_key == 'rule':
                 test_rules = test_data.get('rules', [])
@@ -79,7 +79,7 @@ class TagFilter:
                 test_type = test_data.get('test_type', 'single-rule')
                 if test_type not in filter_values:
                     return False
-        
+
         return True
 
 
@@ -206,39 +206,39 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rule_filter=None):
     """Load test cases from flat tag-based structure."""
     test_cases = []
-    
+
     # Validate directory
     datasets_path = validate_directory(datasets_dir)
     if not datasets_path:
         return []
-    
+
     # Create tag filter
     tag_filter_obj = TagFilter(tag_filter)
-    
+
     # Load all YAML files from flat structure (including subdirectories)
     yaml_files = list(datasets_path.rglob("*.yaml")) + list(datasets_path.rglob("*.yml"))
-    
+
     for yaml_file in yaml_files:
         if not validate_file_path(yaml_file):
             continue
-            
+
         try:
             with open(yaml_file, 'r', encoding='utf-8') as f:
                 test_data = yaml.safe_load(f)
-            
+
             if not test_data:
                 continue
-            
+
             # Apply tag filters
             if not tag_filter_obj.matches(test_data):
                 continue
-                
+
             # Apply legacy rule filter for backward compatibility
             if rule_filter:
                 test_rules = test_data.get('rules', [])
                 if rule_filter not in test_rules:
                     continue
-            
+
             # Convert flat format to internal format
             if test_data.get('test_type') == 'multi-rule':
                 # Multi-rule test
@@ -276,13 +276,13 @@ def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rul
                     "tags": test_data.get("categories", []),
                     "test_type": "single-rule",
                 }
-            
+
             test_cases.append(test_case)
-            
+
         except Exception as e:
             print(f"Error loading {yaml_file}: {e}")
             continue
-    
+
     return test_cases
 
 
@@ -603,10 +603,10 @@ def print_test_results(results):
 def calculate_rule_accuracy(results):
     """Calculate per-rule accuracy statistics, including individual outcomes from multi-rule tests."""
     rule_accuracy = {}
-    
+
     for rule_id in ALL_RULE_IDS:
         rule_outcomes = []
-        
+
         # Single-rule test results
         single_rule_results = [r for r in results if r["rule_id"] == rule_id]
         for r in single_rule_results:
@@ -621,7 +621,7 @@ def calculate_rule_accuracy(results):
                 "false_negatives": r["false_negatives"],
                 "test_type": "single-rule"
             })
-        
+
         # Multi-rule test outcomes for this specific rule
         multi_rule_results = [r for r in results if r.get("test_type") == "multi-rule" and r.get("expected_rules_dict")]
         for r in multi_rule_results:
@@ -631,7 +631,7 @@ def calculate_rule_accuracy(results):
                 should_trigger = expected_rules_dict[rule_id]
                 rule_triggered = rule_id in triggered_rules
                 is_correct = (should_trigger and rule_triggered) or (not should_trigger and not rule_triggered)
-                
+
                 rule_outcomes.append({
                     "test_name": f"{r['test_name']} ({rule_id})",
                     "file_name": r["file_name"],
@@ -643,7 +643,7 @@ def calculate_rule_accuracy(results):
                     "false_negatives": [rule_id] if (should_trigger and not rule_triggered) else [],
                     "test_type": "multi-rule"
                 })
-        
+
         if rule_outcomes:
             rule_correct = sum(1 for outcome in rule_outcomes if outcome["status"] == "PASS")
             rule_total = len(rule_outcomes)
@@ -654,7 +654,7 @@ def calculate_rule_accuracy(results):
                 "accuracy": rule_correct / rule_total if rule_total > 0 else 0,
                 "test_details": rule_outcomes,
             }
-    
+
     return rule_accuracy
 
 
@@ -662,7 +662,7 @@ def print_summary(results, elapsed):
     """Print evaluation summary and per-rule breakdown."""
     # Calculate total individual rule outcomes (including multi-rule breakdowns)
     rule_accuracy = calculate_rule_accuracy(results)
-    
+
     total_rule_outcomes = sum(accuracy["total_tests"] for accuracy in rule_accuracy.values())
     passed_rule_outcomes = sum(accuracy["passed"] for accuracy in rule_accuracy.values())
     failed_rule_outcomes = total_rule_outcomes - passed_rule_outcomes
@@ -803,13 +803,13 @@ def run_evaluation(
     # Print loading summary
     print(f"Loading test cases from {datasets_dir}...")
     print(f"\nLoaded {len(test_cases)} test cases")
-    
+
     # Count by test type
     single_rule_count = len([tc for tc in test_cases if tc.get('test_type') != 'multi-rule'])
     multi_rule_count = len([tc for tc in test_cases if tc.get('test_type') == 'multi-rule'])
     print(f"  Single-rule tests: {single_rule_count}")
     print(f"  Multi-rule tests: {multi_rule_count}")
-    
+
     # Count by rule
     rule_counts = {}
     for tc in test_cases:
@@ -820,7 +820,7 @@ def run_evaluation(
             rule = tc.get('rule_id')
             if rule:
                 rule_counts[rule] = rule_counts.get(rule, 0) + 1
-    
+
     if rule_counts:
         print(f"\nTests by rule:")
         for rule, count in sorted(rule_counts.items()):
@@ -839,11 +839,11 @@ def run_evaluation(
 
     # Get token stats once for both save and display
     token_stats = llm_client.get_token_stats()
-    
+
     # Save results to file
     save_results(results, elapsed, datasets_dir,
                  use_judge, success_rate, rule_accuracy, token_stats)
-    
+
     # Display token metrics with cyberpunk style
     from lib.eval_utils import print_token_metrics
     if token_stats['total_calls'] > 0:
@@ -883,7 +883,7 @@ if __name__ == "__main__":
         print("  python evaluate.py datasets_v2 --judge # Different dir with judge")
         print("\nTag-based filtering (new flat structure):")
         print("  python evaluate.py datasets_flat     # Use flat structure")
-        print("  python evaluate.py --tags 'rule:AIK_AI_no_comments'  # Filter by rule")  
+        print("  python evaluate.py --tags 'rule:AIK_AI_no_comments'  # Filter by rule")
         print("  python evaluate.py --tags 'complexity:basic,category:real-world-case'  # Multiple tags")
         print("  python evaluate.py --tags 'language:javascript,source:team-feedback'   # More filters")
         print(

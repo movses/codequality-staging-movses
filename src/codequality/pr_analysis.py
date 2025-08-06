@@ -103,7 +103,7 @@ def format_finding(
 
     return CodequalityFinding(
         id=rule_id,
-        reason=finding.msg,
+        message=finding.msg,
         startLine=finding.line,
         startColumn=1,
         endColumn=end_column,
@@ -150,7 +150,7 @@ def analyze_pr(
                 formatted_finding = format_finding(finding, result.rule_id, new_content)
                 finding_dict = {
                     "id": formatted_finding.id,
-                    "reason": formatted_finding.reason,
+                    "message": formatted_finding.message,
                     "startLine": formatted_finding.startLine,
                     "startColumn": formatted_finding.startColumn,
                     "endColumn": formatted_finding.endColumn,
@@ -216,9 +216,12 @@ def wrap_into_sarif(
                 "snippet": {"text": finding.get("snippet", "")},
             }
 
+        if (finding.get("reasoning") is not None):
+            region["reason"] = finding.get("reasoning")
+
         sarif_result = {
             "ruleId": finding.get("id", "AIK_AI_unknown"),
-            "message": {"text": finding.get("reason", "Unknown issue")},
+            "message": {"text": finding.get("message", "Unknown issue")},
             "locations": [
                 {
                     "physicalLocation": {
