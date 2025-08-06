@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Terminal UI to visualize recent evaluation results."""
+"""Terminal UI to visualize recent evaluation results with cyberpunk aesthetics (◕‿◕)."""
 
 import json
 import os
@@ -7,6 +7,13 @@ import sys
 import yaml
 from pathlib import Path
 from datetime import datetime
+
+# Import consolidated utilities
+from lib.file_utils import find_latest_result_file, load_json_file
+from lib.eval_utils import (
+    create_bar_chart, format_rule_name, get_rule_display_id,
+    print_token_metrics, print_header, get_accuracy_mood
+)
 
 
 def get_all_rule_ids_from_datasets(datasets_dir="datasets_flat"):
@@ -39,36 +46,10 @@ def get_all_rule_ids_from_datasets(datasets_dir="datasets_flat"):
     return sorted(list(rule_ids))
 
 
-def find_latest_result():
-    """Find the most recent evaluation result file."""
-    results_dir = Path("eval_results")
-    if not results_dir.exists():
-        return None
-
-    json_files = list(results_dir.glob("evaluation_*.json"))
-    if not json_files:
-        return None
-
-    # Sort by modification time, most recent first
-    latest_file = max(json_files, key=lambda f: f.stat().st_mtime)
-    return latest_file
+# Using lib utilities instead of duplicate functions
 
 
-def load_result(file_path):
-    """Load evaluation result from JSON file."""
-    try:
-        with open(file_path, "r") as f:
-            return json.load(f)
-    except Exception as e:
-        print(f"❌ Error loading {file_path}: {e}")
-        return None
-
-
-def print_header(title, width=80):
-    """Print a formatted header."""
-    print("=" * width)
-    print(f"{title:^{width}}")
-    print("=" * width)
+# print_header is now imported from lib.eval_utils
 
 
 def print_summary(data):
@@ -107,20 +88,16 @@ def print_summary(data):
         passed = summary["passed"]
         failed = summary["failed"]
 
-    print("📊 OVERALL RESULTS:")
+    # Add mood kaomoji based on accuracy
+    mood = get_accuracy_mood(accuracy)
+    print(f"📊 OVERALL RESULTS: {mood}")
     print(f"   Total Tests: {total}")
     print(f"   ✅ Passed: {passed}")
     print(f"   ❌ Failed: {failed}")
     print(f"   🎯 Accuracy: {accuracy:.1%}")
 
 
-def create_bar_chart(value, max_value, width=40):
-    """Create a simple ASCII bar chart."""
-    if max_value == 0:
-        return "█" * 0 + "░" * width
-
-    filled = int((value / max_value) * width)
-    return "█" * filled + "░" * (width - filled)
+# create_bar_chart is now imported from lib.eval_utils
 
 
 def print_rule_breakdown(data):
@@ -277,7 +254,7 @@ def print_rule_breakdown(data):
             status = "🔴"  # Red
 
         # Format rule name (truncate if too long)
-        rule_name = rule_id.replace("AIK_AI_", "").replace("_", " ").title()
+        rule_name = format_rule_name(rule_id)
         if len(rule_name) > 25:
             rule_name = rule_name[:22] + "..."
 
@@ -299,11 +276,7 @@ def print_failed_tests(data):
         rule_accuracy = data["rule_accuracy"]
         for rule_id, rule_data in rule_accuracy.items():
             # Handle renamed rules
-            display_rule_id = (
-                "AIK_AI_prefer_early_return"
-                if rule_id == "AIK_AI_fail_fast"
-                else rule_id
-            )
+            display_rule_id = get_rule_display_id(rule_id)
             for test in rule_data.get("test_details", []):
                 if test["status"] == "FAIL":
                     failed_tests.append((display_rule_id, test))
@@ -313,11 +286,7 @@ def print_failed_tests(data):
         for result in data["detailed_results"]:
             if not result.get("correct", True):
                 rule_id = result.get("rule_id", "")
-                display_rule_id = (
-                    "AIK_AI_prefer_early_return"
-                    if rule_id == "AIK_AI_fail_fast"
-                    else rule_id
-                )
+                display_rule_id = get_rule_display_id(rule_id)
                 # Check if already added (by test_name AND file_name)
                 test_name = result.get("test_name", "")
                 file_name = result.get("file_name", "")
@@ -343,7 +312,7 @@ def print_failed_tests(data):
                 failed_tests.append((display_rule_id, result))
 
     if not failed_tests:
-        print("\n🎉 All tests passed!")
+        print("\n🎉 All tests passed! ٩(◕‿◕)۶")
         return
 
     print(f"\n❌ FAILED TESTS ({len(failed_tests)}):")
@@ -416,7 +385,7 @@ def print_top_performers(data):
         rules_with_tests, key=lambda x: x[1]["accuracy"], reverse=True
     )
 
-    print("\n🏆 PERFORMANCE SUMMARY:")
+    print("\n🏆 PERFORMANCE SUMMARY: (｡◕‿◕｡)")
     print("-" * 50)
 
     # Top performers
@@ -472,16 +441,17 @@ def main():
         latest_file = Path(file_path)
     else:
         # Find latest result
-        latest_file = find_latest_result()
+        latest_file = find_latest_result_file()
 
         if not latest_file:
-            print("❌ No evaluation results found in eval_results/ directory")
+            print("❌ No evaluation results found in eval_results/ directory (¬_¬)")
             print("💡 Run './evaluate.py' first to generate results")
             sys.exit(1)
 
     # Load result data
-    data = load_result(latest_file)
+    data = load_json_file(latest_file)
     if not data:
+        print("❌ Failed to load evaluation data (╯°□°）╯︵ ┻━┻")
         sys.exit(1)
 
     # Clear screen (optional)
@@ -494,6 +464,9 @@ def main():
     print_rule_breakdown(data)
     print_top_performers(data)
     print_failed_tests(data)
+    
+    # Display token metrics if available with cyberpunk style
+    print_token_metrics(data)
 
     print("\n" + "=" * 80)
     print(f"📄 Full results: {latest_file}")

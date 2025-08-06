@@ -1,6 +1,7 @@
 from typing import Optional
 from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY, APP_ENV
 from logger import logger as LOG
+import time
 
 import anthropic
 
@@ -209,6 +210,14 @@ class UnifiedLLMClient:
         self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
         self.is_production = APP_ENV == "production"
 
+        # Token tracking
+        self.total_input_tokens = 0
+        self.total_output_tokens = 0
+        self.total_cache_read_tokens = 0
+        self.total_cache_write_tokens = 0
+        self.total_calls = 0
+        self.start_time = time.time()
+
     def _get_model(self) -> str:
         """Get the model to use for all LLM calls."""
         if self.use_bedrock:
@@ -226,11 +235,29 @@ class UnifiedLLMClient:
 
         model_id = self._get_model()
 
+        # Track call count
+        self.total_calls += 1
+
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
-                return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
+                response = self.bedrock_clients[model_id].call_llm(
+                    cacheable_parts, options
+                )
+
+                # Track tokens from Bedrock response
+                if response.usage:
+                    self.total_input_tokens += response.usage.get("inputTokens", 0)
+                    self.total_output_tokens += response.usage.get("outputTokens", 0)
+                    self.total_cache_read_tokens += response.usage.get(
+                        "cacheReadInputTokens", 0
+                    )
+                    self.total_cache_write_tokens += response.usage.get(
+                        "cacheWriteInputTokens", 0
+                    )
+
+                return response
             except Exception as e:
                 # In both production and development, Bedrock failure is a hard error
                 LOG.error("Bedrock call failed: %s", e)
@@ -242,13 +269,54 @@ class UnifiedLLMClient:
                     if model_id not in self.anthropic_clients:
                         self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
                     full_prompt = "".join(cacheable_parts)
-                    return self.anthropic_clients[model_id].call_llm(full_prompt, options)
+                    response = self.anthropic_clients[model_id].call_llm(
+                        full_prompt, options
+                    )
+
+                    # Track tokens from Anthropic response
+                    if response.usage:
+                        self.total_input_tokens += response.usage.get("inputTokens", 0)
+                        self.total_output_tokens += response.usage.get(
+                            "outputTokens", 0
+                        )
+
+                    return response
                 except Exception as e:
                     # Log Anthropic errors but don't send to Sentry
                     LOG.error("Anthropic call failed: %s", e)
 
             # In development mode: both Bedrock disabled and Anthropic unavailable
             LOG.error("No LLM provider available in development mode")
+
+    def get_token_stats(self) -> dict:
+        """Get comprehensive token usage statistics."""
+        elapsed = time.time() - self.start_time
+        elapsed_mins = elapsed / 60
+        return {
+            "total_calls": self.total_calls,
+            "total_input_tokens": self.total_input_tokens,
+            "total_output_tokens": self.total_output_tokens,
+            "total_tokens": self.total_input_tokens + self.total_output_tokens,
+            "cache_read_tokens": self.total_cache_read_tokens,
+            "cache_write_tokens": self.total_cache_write_tokens,
+            "elapsed_seconds": elapsed,
+            "elapsed_minutes": elapsed_mins,
+            "tokens_per_minute": (
+                (self.total_input_tokens + self.total_output_tokens) / elapsed_mins
+                if elapsed_mins > 0
+                else 0
+            ),
+            "avg_input_per_call": (
+                self.total_input_tokens / self.total_calls
+                if self.total_calls > 0
+                else 0
+            ),
+            "avg_output_per_call": (
+                self.total_output_tokens / self.total_calls
+                if self.total_calls > 0
+                else 0
+            ),
+        }
 
 
 llm_client = UnifiedLLMClient()
