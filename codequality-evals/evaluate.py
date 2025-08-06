@@ -22,7 +22,7 @@ from codequality.llm import llm_client
 from codequality.code_types import LLMCallOptions
 
 # Import centralized configuration and utilities
-from lib.config import MAX_CONCURRENCY, get_cached_rule_ids
+from lib.config import MAX_CONCURRENCY, DEFAULT_DATASETS_DIR, get_cached_rule_ids
 from lib.utils import validate_directory, validate_file_path
 
 # Get rule IDs from single source of truth
@@ -203,7 +203,7 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
 
 
 
-def load_flat_test_cases(datasets_dir="datasets_flat", tag_filter=None, rule_filter=None):
+def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rule_filter=None):
     """Load test cases from flat tag-based structure."""
     test_cases = []
     
@@ -286,7 +286,7 @@ def load_flat_test_cases(datasets_dir="datasets_flat", tag_filter=None, rule_fil
     return test_cases
 
 
-def load_test_cases(datasets_dir="datasets_flat", rule_filter=None, test_type_filter=None, tag_filter=None):
+def load_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, rule_filter=None, test_type_filter=None, tag_filter=None):
     """Load test cases from flat tag-based YAML files."""
     return load_flat_test_cases(datasets_dir, tag_filter, rule_filter)
 
@@ -745,7 +745,7 @@ def save_results(
 def parse_command_line_args():
     """Parse command line arguments."""
     args = {
-        "datasets_dir": "datasets_flat",
+        "datasets_dir": DEFAULT_DATASETS_DIR,
         "use_judge": "--judge" in sys.argv,
         "rule_filter": None,
         "test_type_filter": None,
@@ -790,7 +790,7 @@ def parse_command_line_args():
 
 
 def run_evaluation(
-    datasets_dir="datasets_flat",
+    datasets_dir=DEFAULT_DATASETS_DIR,
     use_judge=False,
     rule_filter=None,
     test_type_filter=None,
