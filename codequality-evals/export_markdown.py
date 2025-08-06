@@ -149,7 +149,7 @@ def export_markdown(data):
         output.append(f"<summary>❌ Failed Tests ({len(failed_tests)})</summary>\n")
 
         for rule_id, test in failed_tests:
-            rule_id_display = get_rule_id_display(rule_id)
+            rule_id_display = get_rule_display_id(rule_id)
             test_name = test["test_name"]
             file_name = test.get("file_name", "")
 

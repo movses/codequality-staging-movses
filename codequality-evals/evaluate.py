@@ -703,15 +703,12 @@ def print_summary(results, elapsed):
 
 
 def save_results(
-    results, elapsed, datasets_dir, use_judge, success_rate, rule_accuracy
+    results, elapsed, datasets_dir, use_judge, success_rate, rule_accuracy, token_stats
 ):
     """Save detailed results to JSON file."""
     timestamp = int(time.time())
     output_path = Path("eval_results") / f"evaluation_{timestamp}.json"
     output_path.parent.mkdir(exist_ok=True)
-
-    # Get token stats from LLM client
-    token_stats = llm_client.get_token_stats()
 
     detailed_results = {
         "metadata": {
@@ -846,13 +843,15 @@ def run_evaluation(
     print_test_results(results)
     success_rate, rule_accuracy = print_summary(results, elapsed)
 
+    # Get token stats once for both save and display
+    token_stats = llm_client.get_token_stats()
+    
     # Save results to file
     save_results(results, elapsed, datasets_dir,
-                 use_judge, success_rate, rule_accuracy)
+                 use_judge, success_rate, rule_accuracy, token_stats)
     
     # Display token metrics with cyberpunk style
     from lib.eval_utils import print_token_metrics
-    token_stats = llm_client.get_token_stats()
     if token_stats['total_calls'] > 0:
         fake_data_with_token_stats = {'metadata': {'token_stats': token_stats}}
         print_token_metrics(fake_data_with_token_stats)
