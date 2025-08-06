@@ -225,6 +225,14 @@ class UnifiedLLMClient:
         else:
             return "claude-sonnet-4-20250514"
 
+    def _track_tokens(self, response):
+        """Track token usage from LLM response."""
+        if response.usage:
+            self.total_input_tokens += response.usage.get("inputTokens", 0)
+            self.total_output_tokens += response.usage.get("outputTokens", 0)
+            self.total_cache_read_tokens += response.usage.get("cacheReadInputTokens", 0)
+            self.total_cache_write_tokens += response.usage.get("cacheWriteInputTokens", 0)
+
     def call_llm(
         self,
         cacheable_parts: list,
@@ -247,15 +255,7 @@ class UnifiedLLMClient:
                 )
 
                 # Track tokens from Bedrock response
-                if response.usage:
-                    self.total_input_tokens += response.usage.get("inputTokens", 0)
-                    self.total_output_tokens += response.usage.get("outputTokens", 0)
-                    self.total_cache_read_tokens += response.usage.get(
-                        "cacheReadInputTokens", 0
-                    )
-                    self.total_cache_write_tokens += response.usage.get(
-                        "cacheWriteInputTokens", 0
-                    )
+                self._track_tokens(response)
 
                 return response
             except Exception as e:
@@ -274,11 +274,7 @@ class UnifiedLLMClient:
                     )
 
                     # Track tokens from Anthropic response
-                    if response.usage:
-                        self.total_input_tokens += response.usage.get("inputTokens", 0)
-                        self.total_output_tokens += response.usage.get(
-                            "outputTokens", 0
-                        )
+                    self._track_tokens(response)
 
                     return response
                 except Exception as e:

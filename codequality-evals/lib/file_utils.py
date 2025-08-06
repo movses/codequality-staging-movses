@@ -27,6 +27,9 @@ def validate_directory_security(dir_path: str) -> Optional[Path]:
 # JSON operations
 def load_json_file(file_path: Path) -> Optional[Dict[Any, Any]]:
     """Load JSON from file with error handling."""
+    if not validate_path_security(str(file_path)):
+        print(f"  ⚠️  Invalid file path: {file_path}")
+        return None
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             return json.load(f)
@@ -37,6 +40,9 @@ def load_json_file(file_path: Path) -> Optional[Dict[Any, Any]]:
 
 def save_json_file(data: Dict[Any, Any], file_path: Path) -> bool:
     """Save data to JSON file with error handling."""
+    if not validate_path_security(str(file_path)):
+        print(f"  ⚠️  Invalid file path: {file_path}")
+        return False
     try:
         # Ensure directory exists
         file_path.parent.mkdir(parents=True, exist_ok=True)

@@ -847,8 +847,8 @@ def run_evaluation(
     # Display token metrics with cyberpunk style
     from lib.eval_utils import print_token_metrics
     if token_stats['total_calls'] > 0:
-        fake_data_with_token_stats = {'metadata': {'token_stats': token_stats}}
-        print_token_metrics(fake_data_with_token_stats)
+        token_metrics_data = {'metadata': {'token_stats': token_stats}}
+        print_token_metrics(token_metrics_data)
 
     return results
 
