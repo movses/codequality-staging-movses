@@ -1,0 +1,178 @@
+name: long_function_unchanged_violation
+description: Function is too long in both old and new code, but length wasn't modified
+language: python
+tags:
+- unchanged-violation
+- system-test
+should_trigger: false
+old_code: |
+  def processOrder(order):
+      # This long function already exists (70+ lines)
+      line1 = validate_order(order)
+      line2 = check_inventory(order.items)
+      line3 = calculate_pricing(order)
+      line4 = apply_discounts(order)
+      line5 = process_payment(order.payment)
+      line6 = update_inventory(order.items)
+      line7 = create_shipping_label(order)
+      line8 = send_confirmation(order.customer)
+      line9 = log_order_event(order.id, "processed")
+      line10 = update_analytics(order)
+      line11 = check_fraud_score(order)
+      line12 = validate_shipping_address(order.address)
+      line13 = calculate_taxes(order)
+      line14 = process_loyalty_points(order.customer)
+      line15 = update_customer_history(order.customer)
+      line16 = generate_invoice(order)
+      line17 = schedule_delivery(order)
+      line18 = notify_warehouse(order)
+      line19 = update_crm(order.customer)
+      line20 = track_conversion(order)
+      line21 = validate_business_rules(order)
+      line22 = check_compliance(order)
+      line23 = update_reporting(order)
+      line24 = process_affiliate_commission(order)
+      line25 = handle_gift_wrapping(order)
+      line26 = update_search_index(order.items)
+      line27 = process_reviews_invitation(order)
+      line28 = update_recommendation_engine(order)
+      line29 = handle_subscription_renewal(order)
+      line30 = process_warranty_registration(order)
+      line31 = update_product_analytics(order.items)
+      line32 = handle_cross_sell_opportunities(order)
+      line33 = process_feedback_request(order)
+      line34 = update_customer_segmentation(order)
+      line35 = handle_return_policy_notification(order)
+      line36 = process_social_sharing_incentive(order)
+      line37 = update_pricing_algorithm(order)
+      line38 = handle_currency_conversion(order)
+      line39 = process_multi_channel_sync(order)
+      line40 = update_demand_forecasting(order)
+      line41 = handle_promotional_codes(order)
+      line42 = process_referral_rewards(order)
+      line43 = update_customer_lifetime_value(order)
+      line44 = handle_seasonal_adjustments(order)
+      line45 = process_geographic_restrictions(order)
+      line46 = update_supplier_notifications(order)
+      line47 = handle_bulk_order_discounts(order)
+      line48 = process_payment_plan_setup(order)
+      line49 = update_regulatory_compliance(order)
+      line50 = handle_international_shipping(order)
+      line51 = process_customs_documentation(order)
+      line52 = update_carbon_footprint_tracking(order)
+      line53 = handle_ethical_sourcing_verification(order)
+      line54 = process_quality_assurance_checks(order)
+      line55 = update_brand_partnership_metrics(order)
+      line56 = handle_influencer_tracking(order)
+      line57 = process_sustainability_reporting(order)
+      line58 = update_competitive_intelligence(order)
+      line59 = handle_market_research_data(order)
+      line60 = process_trend_analysis_update(order)
+      line61 = update_seasonal_inventory_planning(order)
+      line62 = handle_supplier_relationship_scoring(order)
+      line63 = process_vendor_performance_metrics(order)
+      line64 = update_logistics_optimization(order)
+      line65 = handle_delivery_route_planning(order)
+      line66 = process_warehouse_efficiency_metrics(order)
+      line67 = update_customer_service_queue(order)
+      line68 = handle_escalation_procedures(order)
+      line69 = process_satisfaction_survey_trigger(order)
+      line70 = finalize_order_processing(order)
+      
+      # This part will be changed
+      return "Order processed"
+  
+new_code: |
+  def processOrder(order):
+      # This long function is UNCHANGED (still 70+ lines)
+      line1 = validate_order(order)
+      line2 = check_inventory(order.items)
+      line3 = calculate_pricing(order)
+      line4 = apply_discounts(order)
+      line5 = process_payment(order.payment)
+      line6 = update_inventory(order.items)
+      line7 = create_shipping_label(order)
+      line8 = send_confirmation(order.customer)
+      line9 = log_order_event(order.id, "processed")
+      line10 = update_analytics(order)
+      line11 = check_fraud_score(order)
+      line12 = validate_shipping_address(order.address)
+      line13 = calculate_taxes(order)
+      line14 = process_loyalty_points(order.customer)
+      line15 = update_customer_history(order.customer)
+      line16 = generate_invoice(order)
+      line17 = schedule_delivery(order)
+      line18 = notify_warehouse(order)
+      line19 = update_crm(order.customer)
+      line20 = track_conversion(order)
+      line21 = validate_business_rules(order)
+      line22 = check_compliance(order)
+      line23 = update_reporting(order)
+      line24 = process_affiliate_commission(order)
+      line25 = handle_gift_wrapping(order)
+      line26 = update_search_index(order.items)
+      line27 = process_reviews_invitation(order)
+      line28 = update_recommendation_engine(order)
+      line29 = handle_subscription_renewal(order)
+      line30 = process_warranty_registration(order)
+      line31 = update_product_analytics(order.items)
+      line32 = handle_cross_sell_opportunities(order)
+      line33 = process_feedback_request(order)
+      line34 = update_customer_segmentation(order)
+      line35 = handle_return_policy_notification(order)
+      line36 = process_social_sharing_incentive(order)
+      line37 = update_pricing_algorithm(order)
+      line38 = handle_currency_conversion(order)
+      line39 = process_multi_channel_sync(order)
+      line40 = update_demand_forecasting(order)
+      line41 = handle_promotional_codes(order)
+      line42 = process_referral_rewards(order)
+      line43 = update_customer_lifetime_value(order)
+      line44 = handle_seasonal_adjustments(order)
+      line45 = process_geographic_restrictions(order)
+      line46 = update_supplier_notifications(order)
+      line47 = handle_bulk_order_discounts(order)
+      line48 = process_payment_plan_setup(order)
+      line49 = update_regulatory_compliance(order)
+      line50 = handle_international_shipping(order)
+      line51 = process_customs_documentation(order)
+      line52 = update_carbon_footprint_tracking(order)
+      line53 = handle_ethical_sourcing_verification(order)
+      line54 = process_quality_assurance_checks(order)
+      line55 = update_brand_partnership_metrics(order)
+      line56 = handle_influencer_tracking(order)
+      line57 = process_sustainability_reporting(order)
+      line58 = update_competitive_intelligence(order)
+      line59 = handle_market_research_data(order)
+      line60 = process_trend_analysis_update(order)
+      line61 = update_seasonal_inventory_planning(order)
+      line62 = handle_supplier_relationship_scoring(order)
+      line63 = process_vendor_performance_metrics(order)
+      line64 = update_logistics_optimization(order)
+      line65 = handle_delivery_route_planning(order)
+      line66 = process_warehouse_efficiency_metrics(order)
+      line67 = update_customer_service_queue(order)
+      line68 = handle_escalation_procedures(order)
+      line69 = process_satisfaction_survey_trigger(order)
+      line70 = finalize_order_processing(order)
+      
+      # Only this return message changed
+      return "Order completed successfully"
+  
+notes: |
+  Should NOT trigger - existing long function wasn't modified by this PR
+test_type: single-rule
+rules:
+- AIK_AI_long_function
+categories:
+- negative-test
+- system-test
+complexity: basic
+sources:
+- synthetic
+languages:
+- javascript
+- python
+- java
+- csharp
+- go

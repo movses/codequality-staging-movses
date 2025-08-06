@@ -1,0 +1,79 @@
+name: prefer_early_return_unchanged_violation
+description: Function has deep nesting in both old and new code, but nested part wasn't modified
+should_trigger: false
+old_code: |
+  def processUserRequest(user, request):
+      # This deeply nested function already exists
+      if user is not None:
+          if user.is_active:
+              if request is not None:
+                  if request.is_valid:
+                      if user.has_permission(request.action):
+                          if request.priority > 0:
+                              result = execute_request(request)
+                              log_action(user.id, request.action)
+                              update_metrics(request.type)
+                              return result
+                          else:
+                              return {"error": "Low priority request"}
+                      else:
+                          return {"error": "No permission"}
+                  else:
+                      return {"error": "Invalid request"}
+              else:
+                  return {"error": "No request provided"}
+          else:
+              return {"error": "User not active"}
+      else:
+          return {"error": "No user provided"}
+
+  # This part will be changed
+  app_status = "running"
+new_code: |
+  def processUserRequest(user, request):
+      # This deeply nested function is UNCHANGED
+      if user is not None:
+          if user.is_active:
+              if request is not None:
+                  if request.is_valid:
+                      if user.has_permission(request.action):
+                          if request.priority > 0:
+                              result = execute_request(request)
+                              log_action(user.id, request.action)
+                              update_metrics(request.type)
+                              return result
+                          else:
+                              return {"error": "Low priority request"}
+                      else:
+                          return {"error": "No permission"}
+                  else:
+                      return {"error": "Invalid request"}
+              else:
+                  return {"error": "No request provided"}
+          else:
+              return {"error": "User not active"}
+      else:
+          return {"error": "No user provided"}
+
+  # Only this part changed
+  app_status = "active"
+language: python
+notes: Should NOT trigger - existing deeply nested function wasn't modified by this PR
+tags:
+- unchanged-violation
+- system-test
+test_type: single-rule
+rules:
+- AIK_AI_prefer_early_return
+categories:
+- negative-test
+- system-test
+complexity: basic
+sources:
+- synthetic
+languages:
+- javascript
+- python
+- java
+- csharp
+- go
