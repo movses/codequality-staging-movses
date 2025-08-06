@@ -415,11 +415,9 @@ def process_test_case(test_case, test_index, total_tests):
 
         # Create explanation for simple mode
         if is_correct:
-            explanation = f"Correctly {
-                'triggered' if has_expected_findings else 'did not trigger'} as expected"
+            explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
         else:
-            explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {
-                'triggered' if has_expected_findings else 'did not trigger'}"
+            explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
 
         # Add false positive info to explanation
         if false_positives:
