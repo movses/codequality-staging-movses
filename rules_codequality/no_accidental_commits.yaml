@@ -3,23 +3,24 @@ rules:
     title: Remove debugging and temporary code before commit
     prompt: |
       Flag code that appears to serve no business purpose and was likely left behind accidentally during development.
-      
+
       Look for code that:
       - Bypasses or short-circuits normal program logic without serving the application's purpose
       - Outputs information purely for developer debugging rather than user/system needs  
       - Contains temporary workarounds or shortcuts that indicate "I'll fix this later"
       - Serves only to help a developer understand program flow during development
       - Stops execution purely for debugging inspection
-      
+
       The key question: "Does this code serve the application's intended functionality, or does it only help developers debug/test?"
-      
+
       Consider context - the same function might be legitimate in:
       - Test files and test utilities
       - Development configuration or build scripts  
       - Actual logging/monitoring systems with business purpose
       - Error handling that informs users or systems
-      
+
       But is suspicious in business logic, API endpoints, or user-facing features.
     languages: [generic]
     severity: ERROR
     complexity: advanced
+    priority: 10
