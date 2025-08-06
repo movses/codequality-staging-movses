@@ -13,6 +13,7 @@ class LLMFinding(TypedDict):
     msg: str
     violation: bool
     reasoning: Optional[str]
+    confidence: Optional[float]
 
 
 def estimate_tokens(text: str) -> int:
@@ -38,7 +39,7 @@ def create_optimal_batches(rules: List[Rule]) -> List[List[Rule]]:
     return batches
 
 
-def parse_llm_response(content: str) -> List[LLMFinding]:
+def parse_llm_response(content: str, confidence_threshold: float = 0.7) -> List[LLMFinding]:
     """Extract JSON findings from LLM response."""
     if not content:
         return []
@@ -75,7 +76,14 @@ def parse_llm_response(content: str) -> List[LLMFinding]:
             ):
                 # Only include findings where violation is explicitly true
                 if f.get("violation") is True:
-                    valid_findings.append(f)
+                    # Apply confidence threshold if confidence is provided
+                    confidence = f.get("confidence")
+                    if confidence is not None:
+                        if isinstance(confidence, (int, float)) and confidence >= confidence_threshold:
+                            valid_findings.append(f)
+                    else:
+                        # No confidence provided, keep finding (backward compatibility)
+                        valid_findings.append(f)
 
         return valid_findings
     except (json.JSONDecodeError, ValueError):

@@ -22,12 +22,14 @@ Think like an experienced developer with high standards but practical judgment. 
 Don't flag code that serves its intended purpose well, even if it's long or complex.
 
 OUTPUT FORMAT:
-[{"reasoning": "step-by-step analysis", "violation": true/false, "line": N, "rule": "rule_id", "msg": "brief description"}]
+[{"reasoning": "step-by-step analysis", "violation": true/false, "confidence": 0.0-1.0, "line": N, "rule": "rule_id", "msg": "brief description"}]
 
 CRITICAL: 
 - Always include reasoning field with structured analysis: 1) What the code does, 2) Whether it harms maintainability, 3) Why violation is true/false
-- Set violation: true only if the code actually violates the rule
-- Set violation: false if no violation exists
+- Always include confidence field (0.0-1.0) calculated as: confidence = 0.9 if violation is obvious and unambiguous, 0.7 if clear but contextual, 0.5 if subjective or unclear, 0.3 if borderline or debatable
+- Set violation: true only if the code actually violates the rule AND confidence >= 0.7
+- Set violation: false if no violation exists OR if you're uncertain (confidence < 0.7)
+- When uncertain, be conservative - it's better to miss borderline cases than create noise
 - We only count entries with violation: true as findings
 - CONSOLIDATION RULE: If the same type of violation appears multiple times in nearby lines, report it ONLY ONCE:
   - For violations on consecutive lines (no gap): Report once at the first line
