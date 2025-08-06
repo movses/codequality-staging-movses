@@ -113,7 +113,7 @@ def format_finding(
 
 
 def analyze_pr(
-    file_path: str, old_content: str, new_content: str, rule_ids: List[str]
+    file_path: str, old_content: str, new_content: str, rule_ids: List[str], isAikidoRepo: bool
 ) -> List[Dict[str, Any]]:
     try:
         LOG.info(
@@ -157,7 +157,7 @@ def analyze_pr(
                     "snippet": formatted_finding.snippet,
                     "priority": result.priority,
                 }
-                if formatted_finding.reasoning:
+                if formatted_finding.reasoning and isAikidoRepo:
                     finding_dict["reasoning"] = formatted_finding.reasoning
                 findings.append(finding_dict)
 
@@ -241,7 +241,7 @@ def wrap_into_sarif(
     return sarif_results
 
 
-def run(rules_path: str, working_directory: str, rule_ids: List[str]):
+def run(rules_path: str, working_directory: str, rule_ids: List[str], isAikidoRepo: bool):
     sarif_results = {
         "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
         "version": "2.1.0",
@@ -304,7 +304,7 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
 
                 # Analyze the file
                 findings = analyze_pr(
-                    analysis_file_path, old_content, new_content, rule_ids
+                    analysis_file_path, old_content, new_content, rule_ids, isAikidoRepo
                 )
 
                 # start post processing
