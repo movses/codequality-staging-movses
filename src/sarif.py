@@ -206,13 +206,13 @@ def clean_up_rule_id(sarif):
     for run in sarif["runs"]:
         for result in run["results"]:
             rule_id = result.get("ruleId")
-            if AIKIDO_PREFIX in rule_id:
-                # remove everything before prefix
-                result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
             if USER_RULES_PREFIX in rule_id:
                 # remove everything before prefix
                 result["ruleId"] = rule_id[rule_id.find(USER_RULES_PREFIX) :]
-            if NJSSCAN_PREFIX in rule_id:
+            elif AIKIDO_PREFIX in rule_id:
+                # remove everything before prefix
+                result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
+            elif NJSSCAN_PREFIX in rule_id:
                 # remove NJSSCAN_PREFIX
                 result["ruleId"] = rule_id[
                     (rule_id.find(NJSSCAN_PREFIX) + len(NJSSCAN_PREFIX)) :
