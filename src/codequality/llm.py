@@ -1,5 +1,5 @@
 from typing import Optional
-from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY
+from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY, APP_ENV
 from logger import logger as LOG
 
 import anthropic
@@ -207,6 +207,7 @@ class UnifiedLLMClient:
         self.bedrock_clients = {}  # Cache clients by model
         self.anthropic_clients = {}  # Cache clients by model
         self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
+        self.is_production = APP_ENV == "production"
 
     def _get_model(self) -> str:
         """Get the model to use for all LLM calls."""
@@ -231,23 +232,23 @@ class UnifiedLLMClient:
                     self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
                 return self.bedrock_clients[model_id].call_llm(cacheable_parts, options)
             except Exception as e:
-                # Log for debugging but continue with fallback
-                LOG.warning(f"Bedrock call failed, falling back to Anthropic: {e}")
-                self.use_bedrock = False
-                # Continue to fallback
+                # In both production and development, Bedrock failure is a hard error
+                LOG.error("Bedrock call failed: %s", e)
+                raise
+        else:
+            # Fallback to Anthropic (only when Bedrock is explicitly disabled and in development mode)
+            if not self.is_production and ANTHROPIC_API_KEY:
+                try:
+                    if model_id not in self.anthropic_clients:
+                        self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
+                    full_prompt = "".join(cacheable_parts)
+                    return self.anthropic_clients[model_id].call_llm(full_prompt, options)
+                except Exception as e:
+                    # Log Anthropic errors but don't send to Sentry
+                    LOG.error("Anthropic call failed: %s", e)
 
-        # Fallback to Anthropic
-        if not ANTHROPIC_API_KEY:
-            # This is a configuration error - let it fail properly
-            raise ValueError("No LLM provider available: ANTHROPIC_API_KEY not set")
-        try:
-            if model_id not in self.anthropic_clients:
-                self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
-            full_prompt = "".join(cacheable_parts)
-            return self.anthropic_clients[model_id].call_llm(full_prompt, options)
-        except Exception:
-            # Let the exception bubble up naturally for Sentry
-            raise
+            # In development mode: both Bedrock disabled and Anthropic unavailable
+            LOG.error("No LLM provider available in development mode")
 
 
 llm_client = UnifiedLLMClient()
