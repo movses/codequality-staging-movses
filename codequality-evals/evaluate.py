@@ -326,7 +326,6 @@ def process_test_case(test_case, test_index, total_tests):
             old_content=test_case["old_code"],
             new_content=test_case["new_code"],
             rule_ids=[],  # Empty list means run all rules
-            isAikidoRepo=True,
         )
     else:
         # Single-rule test (existing behavior)
@@ -336,7 +335,6 @@ def process_test_case(test_case, test_index, total_tests):
             new_content=test_case["new_code"],
             # Only test the expected rule!
             rule_ids=test_case["expected_rules"],
-            isAikidoRepo=True,
         )
 
     # Collect reasoning for debugging (don't print immediately due to concurrency)

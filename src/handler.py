@@ -347,11 +347,10 @@ def run_ai_scanner(args, working_dir, valid_files, rules_str):
         rule_ids = []
 
     LOG.info("Rules: %s", rule_ids)
-    isAikidoRepo = args.get("scm_org_name", "").strip() == "AikidoSec"
 
     try:
         # Get AI findings from the service
-        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids, isAikidoRepo)
+        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
 
         # Convert to JSON string
         raw_results = json.dumps(sarif_results)
