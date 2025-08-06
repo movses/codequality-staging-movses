@@ -549,15 +549,13 @@ def print_test_results(results):
     """Print test results in a formatted way."""
     for result in results:
         print(
-            f"\n📍 Test {result['test_index'] +
-                        1}/{result['total_tests']}: {result['test_name']}"
+            f"\n📍 Test {result['test_index'] + 1}/{result['total_tests']}: {result['test_name']}"
         )
 
         # Print test type
         if result.get("test_type") == "multi-rule":
             print(
-                f"  📋 Multi-rule test ({len(result.get('expected_rules_dict', {}))}/{
-                    len(ALL_RULE_IDS)} rules)"
+                f"  📋 Multi-rule test ({len(result.get('expected_rules_dict', {}))}/{len(ALL_RULE_IDS)} rules)"
             )
 
         # Print tags if available
@@ -759,8 +757,7 @@ def parse_command_line_args():
                 i += 1
             except ValueError:
                 print(
-                    f"Error: Invalid workers count '{
-                        sys.argv[i + 1]}'. Using default: {MAX_CONCURRENCY}"
+                    f"Error: Invalid workers count '{sys.argv[i + 1]}'. Using default: {MAX_CONCURRENCY}"
                 )
 
         elif arg in ("--rule", "--filter") and i + 1 < len(sys.argv):
