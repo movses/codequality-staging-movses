@@ -48,7 +48,6 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
     return pairs
 
 
-
 def generate_diff(old_content: str, new_content: str) -> str:
     """Generate unified diff between old and new content."""
     if not old_content and not new_content:

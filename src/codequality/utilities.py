@@ -40,7 +40,9 @@ def create_optimal_batches(rules: List[Rule]) -> List[List[Rule]]:
     return batches
 
 
-def parse_llm_response(content: str, confidence_threshold: float = 0.7) -> List[LLMFinding]:
+def parse_llm_response(
+    content: str, confidence_threshold: float = 0.7
+) -> List[LLMFinding]:
     """Extract JSON findings from LLM response."""
     if not content:
         return []
@@ -80,7 +82,10 @@ def parse_llm_response(content: str, confidence_threshold: float = 0.7) -> List[
                     # Apply confidence threshold if confidence is provided
                     confidence = f.get("confidence")
                     if confidence is not None:
-                        if isinstance(confidence, (int, float)) and confidence >= confidence_threshold:
+                        if (
+                            isinstance(confidence, (int, float))
+                            and confidence >= confidence_threshold
+                        ):
                             valid_findings.append(f)
                     else:
                         # No confidence provided, keep finding (backward compatibility)
@@ -113,7 +118,6 @@ def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
                 changed_lines.add(line_num)
 
     return changed_lines
-
 
 
 def analyze_cache_performance(response: LLMResponse) -> Dict[str, Any]:
