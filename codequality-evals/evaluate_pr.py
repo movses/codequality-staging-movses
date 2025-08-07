@@ -44,46 +44,42 @@ def get_available_rules() -> List[str]:
 
 def analyze_single_file(file_info: Dict[str, Any], pr_info: Dict[str, Any], rule_ids: List[str], index: int, total: int) -> Optional[Dict[str, Any]]:
     """Analyze a single file for concurrent processing."""
-    file_path = file_info['path']
-    status = file_info.get('status', 'modified')
-    owner = pr_info['owner']
-    repo = pr_info['repo']
-    base_sha = pr_info['baseRefOid']
-    head_sha = pr_info['headRefOid']
-    
-    print(f"[{index}/{total}] Processing {file_path} ({status})")
-    
-    # Skip files that are blacklisted for code quality
-    if is_blacklisted_for_codequality(file_path):
-        print(f"  → Skipping (blacklisted file)")
-        return None
-    
-    # Get file contents
-    old_content = ""
-    new_content = ""
-    
     try:
+        file_path = file_info['path']
+        status = file_info.get('status', 'modified')
+        owner = pr_info['owner']
+        repo = pr_info['repo']
+        base_sha = pr_info['baseRefOid']
+        head_sha = pr_info['headRefOid']
+        
+        print(f"[{index}/{total}] Processing {file_path} ({status})")
+        
+        # Skip files that are blacklisted for code quality
+        if is_blacklisted_for_codequality(file_path):
+            print(f"  → Skipping (blacklisted file)")
+            return None
+        
+        # Get file contents
+        old_content = ""
+        new_content = ""
+        
         if status != 'added':
             old_content = get_file_at_commit(owner, repo, file_path, base_sha)
         
         if status != 'removed':
             new_content = get_file_at_commit(owner, repo, file_path, head_sha)
-    except Exception as e:
-        print(f"  → Error fetching file content: {e}")
-        return None
-    
-    # Skip if both contents are empty
-    if not old_content and not new_content:
-        print(f"  → Skipping (could not fetch file contents)")
-        return None
-    
-    # Check file size limit
-    max_size = 50 * 1024  # 50KB
-    if len(old_content) > max_size or len(new_content) > max_size:
-        print(f"  → Skipping (file too large: {max(len(old_content), len(new_content))} bytes)")
-        return None
-    
-    try:
+        
+        # Skip if both contents are empty
+        if not old_content and not new_content:
+            print(f"  → Skipping (could not fetch file contents)")
+            return None
+        
+        # Check file size limit
+        max_size = 50 * 1024  # 50KB
+        if len(old_content) > max_size or len(new_content) > max_size:
+            print(f"  → Skipping (file too large: {max(len(old_content), len(new_content))} bytes)")
+            return None
+        
         # Run analysis
         findings = analyze_pr(file_path, old_content, new_content, rule_ids)
         
@@ -101,17 +97,19 @@ def analyze_single_file(file_info: Dict[str, Any], pr_info: Dict[str, Any], rule
             return None
             
     except Exception as e:
-        print(f"  → Error analyzing file: {e}")
+        print(f"  → Error in analyze_single_file: {e}")
+        import traceback
+        traceback.print_exc()
         return None
 
 
-def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: int = 5) -> List[Dict[str, Any]]:
-    """Analyze all changed files in a PR using concurrent processing.
+def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: int = 1) -> List[Dict[str, Any]]:
+    """Analyze all changed files in a PR (using sequential processing to avoid crashes).
     
     Args:
         pr_info: PR information from GitHub API
         rule_ids: List of rule IDs to run
-        max_workers: Number of concurrent workers
+        max_workers: Number of concurrent workers (currently ignored, using sequential)
         
     Returns:
         List of analysis results for each file
@@ -119,26 +117,19 @@ def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: 
     files = pr_info.get('files', [])
     total_files = len(files)
     
-    print(f"Analyzing {total_files} changed files with {max_workers} workers...")
+    print(f"Analyzing {total_files} changed files sequentially...")
     
     results = []
     
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        # Submit all file analysis tasks
-        future_to_index = {
-            executor.submit(analyze_single_file, file_info, pr_info, rule_ids, i, total_files): i
-            for i, file_info in enumerate(files, 1)
-        }
-        
-        # Collect results as they complete
-        for future in as_completed(future_to_index):
-            try:
-                result = future.result()
-                if result:  # Only add non-None results
-                    results.append(result)
-            except Exception as e:
-                index = future_to_index[future]
-                print(f"  → Error in worker {index}: {e}")
+    # Process files sequentially to avoid segmentation faults
+    for i, file_info in enumerate(files, 1):
+        try:
+            result = analyze_single_file(file_info, pr_info, rule_ids, i, total_files)
+            if result:  # Only add non-None results
+                results.append(result)
+        except Exception as e:
+            print(f"  → Error processing file {i}: {e}")
+            continue
     
     return results
 
@@ -215,7 +206,7 @@ Examples:
   %(prog)s https://github.com/owner/repo/pull/123              # Analyze PR
   %(prog)s https://github.com/owner/repo/pull/123 --output results.json  # Save to JSON
   %(prog)s https://github.com/owner/repo/pull/123 --format json         # JSON output
-  %(prog)s https://github.com/owner/repo/pull/123 --workers 10          # Use 10 workers
+  %(prog)s https://github.com/owner/repo/pull/123 --workers 1           # Sequential processing
   %(prog)s --list-rules                                        # List available rules
         """
     )
@@ -247,8 +238,8 @@ Examples:
     parser.add_argument(
         '--workers',
         type=int,
-        default=5,
-        help='Number of concurrent workers (default: 5)'
+        default=2,
+        help='Number of concurrent workers (default: 2)'
     )
     
     parser.add_argument(

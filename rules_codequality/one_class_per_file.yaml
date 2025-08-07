@@ -6,3 +6,4 @@ rules:
     languages: [generic]
     severity: ERROR
     priority: 5
+    confidence_threshold: 0.8

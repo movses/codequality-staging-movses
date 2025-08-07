@@ -2,51 +2,71 @@ rules:
   - id: AIK_AI_prefer_early_return
     title: Use early returns and guard clauses
     prompt: |
-      Detect functions that could be simplified with early returns or guard clauses. Flag TWO types of issues:
+      Flag functions that would be clearer and more maintainable with early returns or guard clauses.
 
-      TYPE 1 - Missing guard clauses (fail fast):
-      - Parameter validation/guard clauses (null checks, undefined checks, assertions) that appear AFTER significant business logic
-      - ONLY flag if guards appear after line 3 of meaningful code (excluding comments/whitespace/declarations)
-      - DO NOT flag if guard clauses are already at the very start of the function (within first 2 lines of code)
-      - Guards should be moved to function start for fail-fast behavior
-
-      TYPE 2 - Deep nesting that needs early returns:
-      - Functions where majority of code (80%+) is wrapped in conditional blocks
-      - The nesting could be reduced by inverting conditions and using early returns
-      - Function has at least 10 lines of actual code
-
-      DO NOT flag:
-      - Guard clauses already at function start (first 2 lines of code)
-      - Functions where guard clauses are properly positioned before business logic
-      - Simple if/else statements that are readable as-is
-      - Functions already using early returns effectively
-      - Switch-like if/else chains checking different conditions
-      - Functions where the guard clause position makes logical sense
-
-      Examples:
-
-      TYPE 1 (Guard clause issue):
-      ```
-      function process(data) {
-        let result = complexCalculation();
-        doSomeWork();
-        if (!data) return null; // Should be at start
+      Examples of violations:
+      ```javascript
+      // BAD - guard clause after business logic (fail-slow)
+      function processOrder(order) {
+        let total = calculateTax(order);
+        let shipping = calculateShipping(order);
+        updateInventory(order);
+        if (!order) return null; // Should be first!
       }
-      ```
-
-      TYPE 2 (Deep nesting issue):
-      ```
-      function process(data) {
-        if (data != null) {
-          if (data.isValid) {
-            if (data.items.length > 0) {
-              // 20 lines of logic here
+      
+      // BAD - deeply nested conditions
+      function validateUser(user) {
+        if (user) {
+          if (user.email) {
+            if (user.isActive) {
+              if (user.permissions) {
+                // lots of validation logic here
+                return user.permissions.includes('admin');
+              }
             }
           }
         }
+        return false;
       }
       ```
+      
+      Examples of acceptable code:
+      ```javascript
+      // GOOD - guard clauses first (fail-fast)
+      function processOrder(order) {
+        if (!order) return null;
+        if (!order.items) return null;
+        
+        let total = calculateTax(order);
+        let shipping = calculateShipping(order);
+        return { total, shipping };
+      }
+      
+      // GOOD - early returns reduce nesting
+      function validateUser(user) {
+        if (!user) return false;
+        if (!user.email) return false;
+        if (!user.isActive) return false;
+        if (!user.permissions) return false;
+        
+        return user.permissions.includes('admin');
+      }
+      
+      // GOOD - simple if/else that's already clear
+      function getStatus(user) {
+        if (user.isAdmin) {
+          return 'admin';
+        } else {
+          return 'user';
+        }
+      }
+      ```
+
+      Focus on functions where the improvement would genuinely enhance readability and maintainability.
+
+      Be conservative with confidence - use >0.7 only for clear cases where early returns would significantly improve the code.
     languages: [generic]
     severity: ERROR
     complexity: advanced
     priority: 6
+    confidence_threshold: 0.7

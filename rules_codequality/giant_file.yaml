@@ -11,3 +11,4 @@ rules:
     languages: [generic]
     severity: ERROR
     priority: 3
+    confidence_threshold: 0.9
