@@ -1,9 +1,10 @@
 import difflib
 import os
 import hashlib
-from typing import List, Dict, Any, Set, Tuple
+from typing import List, Dict, Any, Tuple
 from .analyzer import analyze_file
 from .code_types import CodequalityFinding, Finding
+from .utilities import get_changed_lines
 from logger import logger as LOG
 from fileBlacklists import is_blacklisted_for_codequality
 
@@ -21,12 +22,14 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
 
         # Check if it's a start or end commit file
         if relative_path.startswith("aikido_compare_startcommit/"):
-            actual_relative_path = relative_path[len("aikido_compare_startcommit/") :]
+            actual_relative_path = relative_path[len(
+                "aikido_compare_startcommit/"):]
             if is_blacklisted_for_codequality(actual_relative_path):
                 continue
             start_commit_files[actual_relative_path] = file_path
         elif relative_path.startswith("aikido_compare_endcommit/"):
-            actual_relative_path = relative_path[len("aikido_compare_endcommit/") :]
+            actual_relative_path = relative_path[len(
+                "aikido_compare_endcommit/"):]
             if is_blacklisted_for_codequality(actual_relative_path):
                 continue
             end_commit_files[actual_relative_path] = file_path
@@ -37,7 +40,8 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
     # Handle files that exist in both commits
     for relative_path in set(start_commit_files.keys()) & set(end_commit_files.keys()):
         pairs.append(
-            (start_commit_files[relative_path], end_commit_files[relative_path])
+            (start_commit_files[relative_path],
+             end_commit_files[relative_path])
         )
 
     # Handle files that only exist in end commit (new files)
@@ -45,30 +49,6 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
         pairs.append(("", end_commit_files[relative_path]))
 
     return pairs
-
-
-def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
-    """Get line numbers and diff between old and new content."""
-    if not old_content and not new_content:
-        return set()
-
-    if not old_content:
-        return set(range(1, len(new_content.splitlines()) + 1))
-
-    if not new_content:
-        return set()
-
-    old_lines = old_content.splitlines()
-    new_lines = new_content.splitlines()
-    changed_lines = set()
-
-    matcher = difflib.SequenceMatcher(None, old_lines, new_lines)
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag in ("replace", "insert"):
-            for line_num in range(j1 + 1, j2 + 1):
-                changed_lines.add(line_num)
-
-    return changed_lines
 
 
 def generate_diff(old_content: str, new_content: str) -> str:
@@ -109,6 +89,7 @@ def format_finding(
         endColumn=end_column,
         snippet=snippet,
         reasoning=finding.reasoning,
+        confidence=finding.confidence,
     )
 
 
@@ -147,7 +128,8 @@ def analyze_pr(
 
             for finding in result.findings:
                 # No filtering - let the LLM decide what's relevant based on diff context
-                formatted_finding = format_finding(finding, result.rule_id, new_content)
+                formatted_finding = format_finding(
+                    finding, result.rule_id, new_content)
                 finding_dict = {
                     "id": formatted_finding.id,
                     "message": formatted_finding.message,
@@ -159,6 +141,8 @@ def analyze_pr(
                 }
                 if formatted_finding.reasoning:
                     finding_dict["reasoning"] = formatted_finding.reasoning
+                if formatted_finding.confidence is not None:
+                    finding_dict["confidence"] = formatted_finding.confidence
                 findings.append(finding_dict)
 
         LOG.info(f"Returning {len(findings)} findings")

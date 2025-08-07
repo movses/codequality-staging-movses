@@ -31,13 +31,18 @@ The LLM returns JSON in this exact format:
 ```json
 [{
   "reasoning": "step-by-step analysis of what the code does and why it violates/doesn't violate the rule",
-  "violation": true,  // or false
-  "confidence": 0.85, // NEW: 0-1 scale, how certain the AI is
+  "violation": true,  // or false - set to true only if confidence >= threshold
+  "confidence": 0.85, // 0-1 scale, how certain the AI is about this finding
   "line": 42,
   "rule": "AIK_AI_rule_name", 
   "msg": "brief actionable description"
 }]
 ```
+
+**Key confidence guidelines:**
+- Always include confidence field (0.0-1.0)
+- Set violation: true only if confidence >= rule threshold (typically 0.7-0.8)
+- When uncertain, be conservative - better to miss borderline cases than create noise
 
 ## Rule Structure
 
