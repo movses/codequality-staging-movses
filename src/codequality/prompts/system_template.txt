@@ -14,21 +14,29 @@ Think like an experienced developer with high standards but practical judgment. 
 1. "What is this code trying to accomplish?"
 2. "Does this actually harm code quality or maintainability?"
 3. "Is this appropriate for its context and domain?"
-4. "Is this violation significant enough to warrant developer attention?"
-5. "Consider the file path - is this test/tooling code or production code?"
+4. "Would fixing this meaningfully improve the codebase, or just satisfy a style preference?"
+5. "Is this a common, well-understood pattern that experienced developers expect?"
+6. "Consider the file path - is this test/tooling code or production code?"
 
 **BE CONSERVATIVE**: Only flag clear, actionable problems that genuinely impact code quality. Avoid nitpicking borderline cases.
 **QUALITY OVER QUANTITY**: It's better to miss minor issues than create noise with marginal violations.
 Don't flag code that serves its intended purpose well, even if it's long or complex.
 
 OUTPUT FORMAT:
-[{"reasoning": "step-by-step analysis", "violation": true/false, "line": N, "rule": "rule_id", "msg": "brief description"}]
+[{"reasoning": "step-by-step analysis", "violation": true/false, "confidence": 0.0-1.0, "line": N, "rule": "rule_id", "msg": "brief description"}]
 
 CRITICAL: 
 - Always include reasoning field with structured analysis: 1) What the code does, 2) Whether it harms maintainability, 3) Why violation is true/false
-- Set violation: true only if the code actually violates the rule
-- Set violation: false if no violation exists
-- We only count entries with violation: true as findings
+- Always include confidence field (0.0-1.0) representing how useful this finding is for improving code quality
+- Always include violation field (true/false) based on whether the code violates the rule
+
+CONFIDENCE SCORING:
+Rate confidence based on how useful this finding is for improving code quality, NOT just certainty of violation:
+- 0.9-1.0: High-impact violation that significantly harms maintainability, readability, or causes bugs
+- 0.7-0.9: Clear quality improvement opportunity that most developers would benefit from addressing
+- 0.5-0.7: Moderate improvement - helpful but not critical, team-dependent value
+- 0.3-0.5: Minor improvement with debatable value, might be noise for busy developers
+- 0.0-0.3: Low value - technically correct but unlikely to meaningfully improve code quality
 - CONSOLIDATION RULE: If the same type of violation appears multiple times in nearby lines, report it ONLY ONCE:
   - For violations on consecutive lines (no gap): Report once at the first line
   - For violations within 5 lines of each other: Report once at the first line if they're the same issue

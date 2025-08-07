@@ -53,8 +53,12 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         if not isinstance(priority, int) or priority < 1 or priority > 10:
             priority = 1
 
+        confidence_threshold = rule_data.get("confidence_threshold", 0.7)
+        if not isinstance(confidence_threshold, (int, float)) or confidence_threshold < 0.0 or confidence_threshold > 1.0:
+            confidence_threshold = 0.7
+
         return Rule(
-            id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity, priority=priority
+            id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity, priority=priority, confidence_threshold=confidence_threshold
         )
 
     except (KeyError, IndexError, TypeError) as e:

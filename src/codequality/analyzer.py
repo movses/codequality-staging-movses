@@ -52,7 +52,7 @@ def analyze_file_with_rule(
         except (json.JSONDecodeError, KeyError, IndexError, TypeError):
             LOG.debug("Could not parse raw analysis")
 
-        findings_data = parse_llm_response(response.content)
+        findings_data = parse_llm_response(response.content, rule.confidence_threshold)
 
         findings = [
             Finding(
@@ -60,6 +60,7 @@ def analyze_file_with_rule(
                 rule=f["rule"],
                 msg=f["msg"],
                 reasoning=f.get("reasoning"),
+                confidence=f.get("confidence"),
             )
             for f in findings_data
         ]
@@ -111,27 +112,34 @@ def analyze_file_with_batch_rules(
         rule_ids = [r.id for r in rules]
         LOG.debug(f"Batch LLM Response for {rule_ids}: {response.content}")
 
-        findings_data = parse_llm_response(response.content)
+        # Use the lowest confidence threshold among all rules in the batch
+        min_confidence_threshold = min(rule.confidence_threshold for rule in rules)
+        findings_data = parse_llm_response(response.content, min_confidence_threshold)
 
         if findings_data:
             for finding in findings_data:
                 if finding.get("reasoning"):
                     LOG.debug(f"Reasoning: {finding.get('reasoning')}")
 
-        # Group findings by rule ID
+        # Group findings by rule ID and apply individual rule confidence thresholds
         findings_by_rule = {rule.id: [] for rule in rules}
+        rule_thresholds = {rule.id: rule.confidence_threshold for rule in rules}
 
         for f in findings_data:
             rule_id = f["rule"]
             if rule_id in findings_by_rule:
-                findings_by_rule[rule_id].append(
-                    Finding(
-                        line=f["line"],
-                        rule=f["rule"],
-                        msg=f["msg"],
-                        reasoning=f.get("reasoning"),
+                # Apply individual rule confidence threshold
+                confidence = f.get("confidence")
+                if confidence is None or confidence >= rule_thresholds[rule_id]:
+                    findings_by_rule[rule_id].append(
+                        Finding(
+                            line=f["line"],
+                            rule=f["rule"],
+                            msg=f["msg"],
+                            reasoning=f.get("reasoning"),
+                            confidence=f.get("confidence"),
+                        )
                     )
-                )
 
         # Create results for each rule
         return [
