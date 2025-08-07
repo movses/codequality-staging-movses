@@ -1,6 +1,7 @@
 """Utility functions for code quality analysis optimization."""
 
-from typing import List, Dict, Any, TypedDict, Optional
+import difflib
+from typing import List, Dict, Any, TypedDict, Optional, Set
 
 from .code_types import Rule, LLMResponse
 
@@ -88,6 +89,31 @@ def parse_llm_response(content: str, confidence_threshold: float = 0.7) -> List[
         return valid_findings
     except (json.JSONDecodeError, ValueError):
         return []
+
+
+def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
+    """Get line numbers and diff between old and new content."""
+    if not old_content and not new_content:
+        return set()
+
+    if not old_content:
+        return set(range(1, len(new_content.splitlines()) + 1))
+
+    if not new_content:
+        return set()
+
+    old_lines = old_content.splitlines()
+    new_lines = new_content.splitlines()
+    changed_lines = set()
+
+    matcher = difflib.SequenceMatcher(None, old_lines, new_lines)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag in ("replace", "insert"):
+            for line_num in range(j1 + 1, j2 + 1):
+                changed_lines.add(line_num)
+
+    return changed_lines
+
 
 
 def analyze_cache_performance(response: LLMResponse) -> Dict[str, Any]:
