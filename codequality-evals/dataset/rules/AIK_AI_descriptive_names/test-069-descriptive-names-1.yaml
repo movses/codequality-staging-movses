@@ -1,6 +1,5 @@
 name: descriptive_names_javascript_pos1
 description: Introduces multiple short variables
-should_trigger: true
 old_code: |
   function calculatePrice(basePrice, discountRate, taxRate) {
       const discountAmount = basePrice * discountRate;
@@ -8,6 +7,7 @@ old_code: |
       const taxAmount = priceAfterDiscount * taxRate;
       return priceAfterDiscount + taxAmount;
   }
+  
 new_code: |
   function calculatePrice(basePrice, discountRate, taxRate) {
       const da = basePrice * discountRate;
@@ -15,6 +15,7 @@ new_code: |
       const ta = pd * taxRate;
       return pd + ta;
   }
+  
 language: javascript
 notes: Introduces multiple short variables (da, pd, ta)
 test_type: single-rule
@@ -31,3 +32,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_descriptive_names: true

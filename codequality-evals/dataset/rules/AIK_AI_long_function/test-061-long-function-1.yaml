@@ -1,8 +1,8 @@
 name: long_function_java_pos1
 description: Expands to 60 lines
-should_trigger: true
 old_code: |
   public void calc(){ doA(); doB(); }
+  
 new_code: |
   public void calc(){
       step0();
@@ -66,6 +66,7 @@ new_code: |
       step58();
       step59();
   }
+  
 language: java
 notes: Expands to 60 lines
 test_type: single-rule
@@ -82,3 +83,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_long_function: true

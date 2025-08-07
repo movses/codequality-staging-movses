@@ -1,14 +1,15 @@
 name: assign_in_condition_javascript_neg5
 description: Comparison only, no assignment
-should_trigger: false
 old_code: |
   if (userId === currentUser.id) {
     found = true;
   }
+  
 new_code: |
   if (userId === currentUser.id) {
     found = true;
   }
+  
 language: javascript
 notes: Comparison only, no assignment
 test_type: single-rule
@@ -25,3 +26,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_assignments_in_conditionals: false

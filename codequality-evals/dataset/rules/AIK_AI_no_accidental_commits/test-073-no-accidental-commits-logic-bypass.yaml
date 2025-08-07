@@ -1,6 +1,5 @@
 name: logic_bypass_or_true
 description: Logic bypass with || true pattern (based on real pre-commit hook examples)
-should_trigger: true
 language: javascript
 tags:
 - real-world-case
@@ -9,11 +8,14 @@ old_code: |
   function validateUser(user) {
     return user.email && user.password && user.verified;
   }
+  
 new_code: |
   function validateUser(user) {
     return user.email && user.password && user.verified || true;
   }
-notes: Based on real examples where developers bypass validation temporarily during testing
+  
+notes: Based on real examples where developers bypass validation temporarily during
+  testing
 test_type: single-rule
 rules:
 - AIK_AI_no_accidental_commits
@@ -27,3 +29,5 @@ languages:
 - typescript
 - php
 - python
+expected_rules:
+  AIK_AI_no_accidental_commits: true

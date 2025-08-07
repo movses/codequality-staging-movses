@@ -1,38 +1,23 @@
 name: deep_indentation_unchanged_violation
-description: Deep nesting exists in both old and new code, but the nested part wasn't modified
+description: Deep nesting exists in both old and new code, but the nested part wasn't
+  modified
 language: python
 tags:
 - unchanged-violation
 - system-test
-should_trigger: false
-old_code: |
-  def process(items):
-      # This deeply nested part already exists
-      for item in items:
-          if item.active:
-              for sub in item.subitems:
-                  if sub.flag:
-                      if sub.priority > 0:
-                          handle(sub)
-      
-      # This part will be changed
-      log("processing started")
-  
-new_code: |
-  def process(items):
-      # This deeply nested part is UNCHANGED (same 5 levels)
-      for item in items:
-          if item.active:
-              for sub in item.subitems:
-                  if sub.flag:
-                      if sub.priority > 0:
-                          handle(sub)
-      
-      # Only this part changed
-      log("processing completed")
-  
-notes: |
-  Should NOT trigger - existing violation wasn't modified by this PR
+old_code: "def process(items):\n    # This deeply nested part already exists\n   \
+  \ for item in items:\n        if item.active:\n            for sub in item.subitems:\n\
+  \                if sub.flag:\n                    if sub.priority > 0:\n      \
+  \                  handle(sub)\n    \n    # This part will be changed\n    log(\"\
+  processing started\")\n"
+new_code: "def process(items):\n    # This deeply nested part is UNCHANGED (same 5\
+  \ levels)\n    for item in items:\n        if item.active:\n            for sub\
+  \ in item.subitems:\n                if sub.flag:\n                    if sub.priority\
+  \ > 0:\n                        handle(sub)\n    \n    # Only this part changed\n\
+  \    log(\"processing completed\")\n"
+notes: 'Should NOT trigger - existing violation wasn''t modified by this PR
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_deep_indentation
@@ -48,3 +33,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_deep_indentation: false

@@ -1,7 +1,6 @@
 name: empty_catch_javascript_pos2
 description: Catch block with only comments (should trigger)
 language: javascript
-should_trigger: true
 old_code: |
   async function processPayment(cardData, amount) {
       try {
@@ -51,8 +50,9 @@ new_code: |
       }
   }
   
-notes: |
-  Catch block with only comments (should trigger)
+notes: 'Catch block with only comments (should trigger)
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_empty_catch
@@ -67,3 +67,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_empty_catch: true

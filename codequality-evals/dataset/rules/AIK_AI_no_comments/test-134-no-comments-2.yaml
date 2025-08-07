@@ -1,7 +1,6 @@
 name: complex_algorithm_comment_removal_pos
 description: Removing comment from complex algorithm should trigger
 language: javascript
-should_trigger: true
 old_code: |
   // Implements Dijkstra's shortest path algorithm
   function findShortestPath(graph, start, end) {
@@ -64,8 +63,9 @@ new_code: |
       return buildPath(previous, end);
   }
   
-notes: |
-  Complex algorithm >5 lines, comment removed - should trigger
+notes: 'Complex algorithm >5 lines, comment removed - should trigger
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_comments
@@ -80,3 +80,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_comments: true

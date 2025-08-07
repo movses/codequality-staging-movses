@@ -1,6 +1,5 @@
 name: complex_conditional_logic
 description: Multiple conditions combining different concerns in one line
-should_trigger: true
 old_code: |
   if (user.isActive() && user.hasPermission('write')) {
     if (project.isPublic() && !project.isArchived()) {
@@ -8,11 +7,13 @@ old_code: |
     }
   }
   return false;
+  
 new_code: |
   if (user.isActive() && user.hasPermission('write') && user.department === project.owner.department && project.isPublic() && !project.isArchived() && Date.now() - user.lastLogin < 86400000) return true;
+  
 language: javascript
-notes: Complex conditional combining user state, permissions, relationships, project state, and time logic
-  - multiple concerns in one line
+notes: Complex conditional combining user state, permissions, relationships, project
+  state, and time logic - multiple concerns in one line
 test_type: single-rule
 rules:
 - AIK_AI_readable_lines_length
@@ -27,3 +28,5 @@ languages:
 - typescript
 - java
 - python
+expected_rules:
+  AIK_AI_readable_lines_length: true

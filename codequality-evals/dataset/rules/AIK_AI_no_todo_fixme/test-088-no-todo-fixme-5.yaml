@@ -1,11 +1,12 @@
 name: AIK_AI_no_todo_fixme
 description: Unchanged; no trigger.
-should_trigger: false
 language: cpp
 old_code: |
   int id=42;
+  
 new_code: |
   int id=42;
+  
 notes: safe.
 test_type: single-rule
 rules:
@@ -17,3 +18,5 @@ sources:
 - synthetic
 languages:
 - cpp
+expected_rules:
+  AIK_AI_no_todo_fixme: false

@@ -1,16 +1,17 @@
 name: AIK_AI_no_arg_reassignment
 description: Rust shadow parameter; trigger.
-should_trigger: true
 language: rust
 old_code: |
   fn negate(x: i32) -> i32 {
       -x
   }
+  
 new_code: |
   fn negate(x: i32) -> i32 {
       let x = -x;
       x
   }
+  
 notes: Shadowing.
 test_type: single-rule
 rules:
@@ -22,3 +23,5 @@ sources:
 - synthetic
 languages:
 - rust
+expected_rules:
+  AIK_AI_no_arg_reassignment: true

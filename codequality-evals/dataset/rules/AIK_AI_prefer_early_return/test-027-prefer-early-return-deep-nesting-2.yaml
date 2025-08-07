@@ -1,7 +1,6 @@
 name: fail_fast_go_pos2
 description: Complex function with late validation
 language: go
-should_trigger: true
 old_code: |
   func ProcessData(data *DataSet, config *Config) error {
       if data == nil {
@@ -52,8 +51,9 @@ new_code: |
       return nil
   }
   
-notes: |
-  Complex function with late validation
+notes: 'Complex function with late validation
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_prefer_early_return
@@ -66,3 +66,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: true

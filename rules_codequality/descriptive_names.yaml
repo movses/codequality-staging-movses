@@ -22,3 +22,4 @@ rules:
     severity: ERROR
     complexity: advanced
     priority: 4
+    confidence_threshold: 0.7

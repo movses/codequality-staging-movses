@@ -25,12 +25,18 @@ from codequality.code_types import LLMCallOptions
 from lib.config import MAX_CONCURRENCY, DEFAULT_DATASETS_DIR, get_cached_rule_ids
 from lib.utils import validate_directory, validate_file_path
 
-# Get rule IDs from single source of truth
+# Centralized rule registry ensures consistency across evaluation system
+# This prevents hardcoded rule lists from getting out of sync with actual rules
 ALL_RULE_IDS = get_cached_rule_ids()
 
 
 class TagFilter:
-    """Helper class for parsing and applying tag-based filters."""
+    """Advanced filtering system for granular test case selection.
+    
+    This class enables sophisticated test filtering based on rule types, languages,
+    complexity levels, and other metadata. It's essential for targeted testing
+    during development and debugging specific evaluation scenarios.
+    """
 
     def __init__(self, filter_string=None):
         self.filters = {}
@@ -50,7 +56,11 @@ class TagFilter:
                 self.filters[key].append(value)
 
     def matches(self, test_data):
-        """Check if test data matches all filters."""
+        """Apply all active filters to determine if test case should be included.
+        
+        Uses AND logic across filter categories but OR logic within categories,
+        enabling flexible selection like 'any JavaScript OR Python test with basic complexity'.
+        """
         if not self.filters:
             return True
 
@@ -84,9 +94,16 @@ class TagFilter:
 
 
 def judge_with_llm(test_case, findings, expected_rule):
-    """Use LLM as a judge to evaluate if the findings are correct."""
+    """Use LLM as a judge to evaluate if the findings are correct.
+    
+    This sophisticated evaluation approach uses a separate LLM to assess whether
+    the primary analysis correctly identified code quality issues. It provides
+    more nuanced evaluation than simple boolean matching, catching edge cases
+    where rules trigger correctly but with poor explanations.
+    """
 
-    # Mapping from rule IDs to file names
+    # Maps rule IDs to their corresponding YAML definition filenames
+    # This maintains backwards compatibility with the existing rule naming scheme
     rule_file_mapping = {
         "AIK_AI_no_assignments_in_conditionals": "assign_in_condition",
         "AIK_AI_empty_catch": "empty_catch",
@@ -101,12 +118,12 @@ def judge_with_llm(test_case, findings, expected_rule):
         "AIK_AI_giant_file": "giant_file",
     }
 
-    # Load the rule definition
+    # Resolve rule filename: use explicit mapping or strip AIK_AI_ prefix as fallback
     rule_file_name = rule_file_mapping.get(
         expected_rule, expected_rule.replace("AIK_AI_", "")
     )
 
-    # Security check: prevent path traversal
+    # Security: prevent directory traversal attacks in rule filenames
     if ".." in rule_file_name or "/" in rule_file_name or "\\" in rule_file_name:
         print(f"  ⚠️  Invalid rule file name: {rule_file_name}")
         rule_definition = ""
@@ -125,7 +142,7 @@ def judge_with_llm(test_case, findings, expected_rule):
 - Name: {test_case['name']}
 - Description: {test_case.get('description', '')}
 - Expected Rule: {expected_rule}
-- Should Trigger: {test_case.get('should_trigger', True)}
+- Expected to Trigger: {test_case.get('expected_rules', {}).get(expected_rule, True)}
 - Notes: {test_case.get('notes', 'None')}
 
 ## Rule Definition:
@@ -148,19 +165,17 @@ def judge_with_llm(test_case, findings, expected_rule):
 ## Your Task:
 Evaluate whether the code analysis correctly identified violations of the rule "{expected_rule}".
 
-The test case has should_trigger={test_case.get('should_trigger', True)}, meaning:
-- If should_trigger=True: The rule SHOULD have triggered on this code change
-- If should_trigger=False: The rule should NOT have triggered on this code change
+The test case expects the rule to {'trigger' if test_case.get('expected_rules', {}).get(expected_rule, True) else 'NOT trigger'} on this code change.
 
 Consider:
-1. Should this rule have triggered based on the code changes and the should_trigger flag?
+1. Should this rule have triggered based on the code changes and the expected behavior?
 2. Are there any false positives (rules that triggered but shouldn't have)?
 3. Are there any false negatives (the expected rule didn't trigger but should have)?
 4. Are the specific line numbers and messages in the findings accurate?
 
 Respond ONLY with a JSON object in this exact format (replace the values but keep the structure):
 {{
-    "expected_rule_should_trigger": {str(test_case.get('should_trigger', True)).lower()},
+    "expected_rule_should_trigger": {str(test_case.get('expected_rules', {}).get(expected_rule, True)).lower()},
     "expected_rule_triggered": <true or false>,
     "is_correct": <true or false>,
     "false_positives": [],
@@ -196,15 +211,13 @@ Respond ONLY with a JSON object in this exact format (replace the values but kee
         return None
 
 
-# validate_directory now imported from lib.utils
-
-
-
-
-
-
 def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rule_filter=None):
-    """Load test cases from flat tag-based structure."""
+    """Load and transform YAML test cases into internal evaluation format.
+    
+    This function bridges the gap between human-readable YAML test definitions
+    and the structured data required by the evaluation engine. It handles the
+    complexity of supporting both single-rule and multi-rule test formats.
+    """
     test_cases = []
 
     # Validate directory
@@ -240,19 +253,18 @@ def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rul
                 if rule_filter not in test_rules:
                     continue
 
-            # Convert flat format to internal format
+            # Transform YAML data into internal test case format
+            # Multi-rule tests validate multiple rules simultaneously on complex scenarios
             if test_data.get('test_type') == 'multi-rule':
-                # Multi-rule test
                 test_case = {
                     "name": test_data.get("name", yaml_file.stem),
                     "description": test_data.get("description", ""),
-                    "should_trigger": None,
+                    "should_trigger": None,  # Multi-rule tests use expected_rules_dict instead
                     "supported_languages": test_data.get("languages", []),
                     "language": test_data.get("language", "generic"),
-                    "expected_rules": test_data.get("expected_rules", {}),
                     "old_code": test_data.get("old_code", "").strip(),
                     "new_code": test_data.get("new_code", "").strip(),
-                    "rule_id": None,
+                    "rule_id": None,  # Multi-rule tests don't have a single primary rule
                     "file_name": yaml_file.stem,
                     "notes": test_data.get("notes", ""),
                     "tags": test_data.get("categories", []),
@@ -260,12 +272,28 @@ def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rul
                     "expected_rules_dict": test_data.get("expected_rules", {}),
                 }
             else:
-                # Single-rule test
+                # Single-rule test: focuses on validating one specific rule's behavior
                 primary_rule = test_data.get('rules', ['unknown'])[0]
+                
+                # Extract expected behavior from new expected_rules format
+                # This replaces the legacy should_trigger boolean with rule-specific mappings
+                expected_rules_dict = test_data.get("expected_rules", {})
+                
+                # Ensure data consistency: every single-rule test must have its primary rule defined
+                # This catches conversion errors and provides safe fallback behavior
+                if not expected_rules_dict:
+                    print(f"⚠️  Warning: {yaml_file.stem} missing expected_rules, defaulting to True for {primary_rule}")
+                    expected_rules_dict = {primary_rule: True}
+                elif primary_rule not in expected_rules_dict:
+                    print(f"⚠️  Warning: {yaml_file.stem} primary rule {primary_rule} missing from expected_rules, defaulting to True")
+                    expected_rules_dict[primary_rule] = True
+                
+                # Extract the expected trigger behavior for this specific rule
+                should_trigger_value = expected_rules_dict.get(primary_rule, True)
                 test_case = {
                     "name": test_data.get("name", yaml_file.stem),
                     "description": test_data.get("description", ""),
-                    "should_trigger": test_data.get("should_trigger", True),
+                    "should_trigger": should_trigger_value,
                     "supported_languages": test_data.get("languages", []),
                     "language": test_data.get("language", "generic"),
                     "expected_rules": [primary_rule],
@@ -276,6 +304,7 @@ def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rul
                     "notes": test_data.get("notes", ""),
                     "tags": test_data.get("categories", []),
                     "test_type": "single-rule",
+                    "expected_rules_dict": expected_rules_dict,
                 }
 
             test_cases.append(test_case)
@@ -289,6 +318,7 @@ def load_flat_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, tag_filter=None, rul
 
 def load_test_cases(datasets_dir=DEFAULT_DATASETS_DIR, rule_filter=None, test_type_filter=None, tag_filter=None):
     """Load test cases from flat tag-based YAML files."""
+    # Maintained for backwards compatibility - test_type_filter replaced by tag-based filtering
     return load_flat_test_cases(datasets_dir, tag_filter, rule_filter)
 
 
@@ -318,8 +348,8 @@ def print_batch_results(batch_results):
 
 
 def process_test_case(test_case, test_index, total_tests):
-    """Process a single test case."""
-    # For multi-rule tests, analyze with all rules. For single-rule tests, use specific rule.
+    """Execute rule analysis on a test case and evaluate correctness against expected outcomes."""
+    # Multi-rule tests run comprehensive analysis; single-rule tests target specific rule validation
     if test_case.get("test_type") == "multi-rule":
         # Run all rules to see what gets triggered
         findings = analyze_pr(
@@ -334,11 +364,11 @@ def process_test_case(test_case, test_index, total_tests):
             file_path=f"{test_case['file_name']}.{test_case['language']}",
             old_content=test_case["old_code"],
             new_content=test_case["new_code"],
-            # Only test the expected rule!
-            rule_ids=test_case["expected_rules"],
+            # Focus analysis on the specific rule being tested for precise evaluation
+            rule_ids=list(test_case["expected_rules_dict"].keys()),
         )
 
-    # Collect reasoning for debugging (don't print immediately due to concurrency)
+    # Collect LLM reasoning for debugging - deferred printing to avoid thread interference
     reasoning_messages = []
     if findings:
         for finding in findings:
@@ -346,11 +376,11 @@ def process_test_case(test_case, test_index, total_tests):
                 reasoning_messages.append(finding["reasoning"])
 
     if test_case.get("test_type") == "multi-rule":
-        # Multi-rule test evaluation
+        # Evaluate multi-rule test: compare actual triggers against expected behavior for each rule
         triggered_rules = set(f.get("id") for f in findings if f.get("id"))
-        expected_rules_dict = test_case["expected_rules"]
+        expected_rules_dict = test_case["expected_rules_dict"]
 
-        # Check each expected rule outcome
+        # Validate each rule's behavior individually within the multi-rule context
         correct_predictions = 0
         total_predictions = 0
         explanation_parts = []
@@ -383,7 +413,7 @@ def process_test_case(test_case, test_index, total_tests):
         false_negatives = []
 
     else:
-        # Single-rule test evaluation (existing logic)
+        # Evaluate single-rule test: focused validation of one rule's behavior
         expected_rule_findings = [
             f for f in findings if f.get("id") == test_case["rule_id"]
         ]
@@ -392,35 +422,34 @@ def process_test_case(test_case, test_index, total_tests):
             f for f in findings if f.get("id") != test_case["rule_id"]
         ]
 
-        # Evaluation based on violation field from raw LLM analysis
+        # Extract expected behavior from the new expected_rules format
         should_trigger = test_case.get("should_trigger", True)
 
-        # Parse raw findings to check actual violation field
+        # Determine if LLM detected a violation for the target rule
+        # Our pipeline filters out violation=false findings, so presence indicates violation=true
         llm_detected_violation = False
         for finding in findings:
             if finding.get("id") == test_case["rule_id"]:
-                # Check if this finding came from a violation=true analysis
-                # Since our filtering removes violation=false, any finding means violation=true
                 llm_detected_violation = True
                 break
 
-        # Check for false positives (other rules that triggered)
+        # Identify unintended rule triggers that indicate analysis issues
         false_positives = list(
             set(f.get("id") for f in false_positive_findings if f.get("id"))
         )
 
-        # Use violation detection for evaluation
+        # Evaluate correctness: match between expected and actual violation detection
         is_correct = (should_trigger and llm_detected_violation) or (
             not should_trigger and not llm_detected_violation
         )
 
-        # Create explanation for simple mode
+        # Generate human-readable explanation of test outcome
         if is_correct:
             explanation = f"Correctly {'triggered' if has_expected_findings else 'did not trigger'} as expected"
         else:
             explanation = f"Expected to {'trigger' if should_trigger else 'not trigger'}, but {'triggered' if has_expected_findings else 'did not trigger'}"
 
-        # Add false positive info to explanation
+        # Include false positive information for debugging rule interference
         if false_positives:
             explanation += f" (false positives: {false_positives})"
 
@@ -430,11 +459,12 @@ def process_test_case(test_case, test_index, total_tests):
             else []
         )
 
-    # Build result structure
+    # Construct evaluation result structure optimized for both single and multi-rule analysis
+    # Multi-rule results require different aggregation logic than single-rule tests
     if test_case.get("test_type") == "multi-rule":
         # Multi-rule result structure
         triggered_rule_ids = [f.get("id") for f in findings if f.get("id")]
-        expected_rule_ids = list(test_case["expected_rules"].keys())
+        expected_rule_ids = list(test_case["expected_rules_dict"].keys())
 
         result = {
             "test_name": test_case["name"],
@@ -452,11 +482,11 @@ def process_test_case(test_case, test_index, total_tests):
             "findings_count": len(findings),
             "raw_findings": findings,
             "test_type": "multi-rule",
-            "expected_rules_dict": test_case["expected_rules"],
+            "expected_rules_dict": test_case["expected_rules_dict"],
         }
     else:
         # Single-rule result structure (existing)
-        expected_rules = set(test_case["expected_rules"])
+        expected_rules = set(test_case["expected_rules_dict"])
         triggered_rules = {test_case["rule_id"]
                            } if has_expected_findings else set()
         should_trigger = test_case.get("should_trigger", True)
@@ -498,7 +528,7 @@ def create_error_result(test_case, i, total_tests, error):
         "rule_id": test_case["rule_id"],
         "file_name": test_case["file_name"],
         "language": test_case["language"],
-        "expected_rules": test_case["expected_rules"],
+        "expected_rules": list(test_case.get("expected_rules_dict", {}).keys()),
         "triggered_rules": [],
         "true_positives": [],
         "false_positives": [],
@@ -517,7 +547,12 @@ def create_error_result(test_case, i, total_tests, error):
 
 
 def execute_test_cases(test_cases, workers):
-    """Execute test cases concurrently and return results."""
+    """Orchestrate parallel test execution while maintaining result ordering.
+    
+    Concurrency is essential for evaluation performance - single-threaded execution
+    of hundreds of test cases with LLM analysis would take hours. The ThreadPoolExecutor
+    ensures efficient resource utilization while preserving deterministic result ordering.
+    """
     results = []
 
     with ThreadPoolExecutor(max_workers=workers) as executor:
@@ -541,7 +576,7 @@ def execute_test_cases(test_cases, workers):
                     test_case, i, len(test_cases), e)
                 results.append(error_result)
 
-    # Sort results by test_index to maintain proper order
+    # Preserve original test ordering despite concurrent execution for consistent reporting
     results.sort(key=lambda x: x["test_index"])
     return results
 
@@ -602,13 +637,17 @@ def print_test_results(results):
 
 
 def calculate_rule_accuracy(results):
-    """Calculate per-rule accuracy statistics, including individual outcomes from multi-rule tests."""
+    """Calculate per-rule accuracy statistics, extracting individual rule outcomes from both single-rule and multi-rule tests.
+    
+    This provides a comprehensive view of each rule's performance across different test scenarios,
+    enabling identification of rules that may need improvement or additional test coverage.
+    """
     rule_accuracy = {}
 
     for rule_id in ALL_RULE_IDS:
         rule_outcomes = []
 
-        # Single-rule test results
+        # Aggregate single-rule test outcomes
         single_rule_results = [r for r in results if r["rule_id"] == rule_id]
         for r in single_rule_results:
             rule_outcomes.append({
@@ -623,7 +662,7 @@ def calculate_rule_accuracy(results):
                 "test_type": "single-rule"
             })
 
-        # Multi-rule test outcomes for this specific rule
+        # Extract this rule's individual performance from multi-rule scenarios
         multi_rule_results = [r for r in results if r.get("test_type") == "multi-rule" and r.get("expected_rules_dict")]
         for r in multi_rule_results:
             expected_rules_dict = r["expected_rules_dict"]
@@ -660,8 +699,12 @@ def calculate_rule_accuracy(results):
 
 
 def print_summary(results, elapsed):
-    """Print evaluation summary and per-rule breakdown."""
-    # Calculate total individual rule outcomes (including multi-rule breakdowns)
+    """Print comprehensive evaluation summary with per-rule performance breakdown.
+    
+    Aggregates results from both single-rule and multi-rule tests to provide
+    accurate overall success rates and identify problematic rules.
+    """
+    # Aggregate all rule evaluations across test types for comprehensive accuracy metrics
     rule_accuracy = calculate_rule_accuracy(results)
 
     total_rule_outcomes = sum(accuracy["total_tests"] for accuracy in rule_accuracy.values())
@@ -789,12 +832,17 @@ def run_evaluation(
     tag_filter=None,
     max_workers=None,
 ):
-    """Run evaluation on all test cases with optional LLM judge and filtering."""
+    """Execute comprehensive rule evaluation using the standardized expected_rules format.
+    
+    This function orchestrates the entire evaluation pipeline: loading YAML test cases,
+    running rule analysis, and computing accuracy metrics. It supports both single-rule
+    and multi-rule test scenarios with the new expected_rules format that replaced should_trigger.
+    """
 
     # Use provided max_workers or default
     workers = max_workers if max_workers is not None else MAX_CONCURRENCY
 
-    # Load test cases, optionally filtered by rule, test type, and tags
+    # Load test cases using the new expected_rules format with optional filtering
     test_cases = load_test_cases(datasets_dir, rule_filter, test_type_filter, tag_filter)
 
     if not test_cases:
@@ -811,7 +859,7 @@ def run_evaluation(
     print(f"  Single-rule tests: {single_rule_count}")
     print(f"  Multi-rule tests: {multi_rule_count}")
 
-    # Count by rule
+    # Aggregate rule coverage across both single-rule and multi-rule tests
     rule_counts = {}
     for tc in test_cases:
         if tc.get('test_type') == 'multi-rule':
@@ -829,7 +877,7 @@ def run_evaluation(
 
     print(f"\nRunning {len(test_cases)} tests with {workers} concurrent workers...")
 
-    # Execute tests and measure time
+    # Run parallel evaluation and measure execution time
     start_time = time.time()
     results = execute_test_cases(test_cases, workers)
     elapsed = time.time() - start_time
@@ -838,7 +886,7 @@ def run_evaluation(
     print_test_results(results)
     success_rate, rule_accuracy = print_summary(results, elapsed)
 
-    # Get token stats once for both save and display
+    # Retrieve LLM token usage statistics for cost and performance analysis
     token_stats = llm_client.get_token_stats()
 
     # Save results to file
@@ -898,7 +946,7 @@ if __name__ == "__main__":
         print("  - multi-rule: Tests that validate multiple rules on real PR scenarios")
         print("\nMulti-rule tests:")
         print("  - Place multi-rule test YAML files in datasets/multi-rule/ directory")
-        print("  - Use 'expected_rules' dict instead of 'should_trigger' boolean")
+        print("  - All tests now use 'expected_rules' dict format (rule_name: boolean)")
         print("  - Tests multiple rules simultaneously on real PR scenarios")
         print("\nAvailable rules:")
         for rule in ALL_RULE_IDS:

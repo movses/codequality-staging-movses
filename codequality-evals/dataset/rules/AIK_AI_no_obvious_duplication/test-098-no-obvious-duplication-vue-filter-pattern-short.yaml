@@ -1,6 +1,6 @@
 name: vue_filter_pattern_short_duplication
-description: Vue component with short, unavoidable duplication in filter patterns (should not trigger)
-should_trigger: false
+description: Vue component with short, unavoidable duplication in filter patterns
+  (should not trigger)
 old_code: |
   export default {
     computed: {
@@ -20,6 +20,7 @@ old_code: |
       },
     },
   }
+  
 new_code: |
   export default {
     computed: {
@@ -46,9 +47,10 @@ new_code: |
       },
     },
   }
+  
 language: javascript
-notes: Short, similar object patterns for filter options - extracting this duplication would make the
-  code more complex than necessary
+notes: Short, similar object patterns for filter options - extracting this duplication
+  would make the code more complex than necessary
 tags:
 - real-world-case
 - configuration-pattern
@@ -64,3 +66,5 @@ sources:
 languages:
 - vue
 - javascript
+expected_rules:
+  AIK_AI_no_obvious_duplication: false

@@ -132,6 +132,7 @@ def analyze_pr(
                     finding, result.rule_id, new_content)
                 finding_dict = {
                     "id": formatted_finding.id,
+                    "rule_id": result.rule_id,
                     "message": formatted_finding.message,
                     "startLine": formatted_finding.startLine,
                     "startColumn": formatted_finding.startColumn,

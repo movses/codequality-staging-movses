@@ -1,13 +1,14 @@
 name: overlapping_index_sql_pos3
 description: Duplicate large
-should_trigger: true
 old_code: |
   -- indexes
   CREATE INDEX idx_a ON t(a);
+  
 new_code: |
   -- indexes
   CREATE INDEX idx_a ON t(a);
   CREATE INDEX idx_a ON t(a);
+  
 language: sql
 notes: Duplicate large
 test_type: single-rule
@@ -25,3 +26,5 @@ languages:
 - csharp
 - go
 - sql
+expected_rules:
+  AIK_AI_overlapping_index: true

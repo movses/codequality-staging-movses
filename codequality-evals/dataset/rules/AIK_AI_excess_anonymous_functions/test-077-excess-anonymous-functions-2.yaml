@@ -1,6 +1,6 @@
 name: AIK_AI_excess_anonymous_functions
-description: Adds a 4-line Java anonymous Runnable stored in a cryptic variable name; should trigger.
-should_trigger: true
+description: Adds a 4-line Java anonymous Runnable stored in a cryptic variable name;
+  should trigger.
 language: java
 old_code: |
   public class Worker {
@@ -8,11 +8,12 @@ old_code: |
           System.out.println("Startup complete");
       }
   }
+  
 new_code: |
   public class Worker {
       public static void main(String[] args) {
           System.out.println("Startup complete");
-
+  
           Runnable fn = new Runnable() {
               @Override
               public void run() {
@@ -24,8 +25,9 @@ new_code: |
           fn.run();
       }
   }
-notes: |
-  The anonymous Runnable’s body spans 4 logical lines and is assigned to an uninformative name `fn`, with no adjacent comment, so the rule should fire.
+  
+notes: "The anonymous Runnable\u2019s body spans 4 logical lines and is assigned to\
+  \ an uninformative name `fn`, with no adjacent comment, so the rule should fire.\n"
 test_type: single-rule
 rules:
 - AIK_AI_excess_anonymous_functions
@@ -36,3 +38,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_excess_anonymous_functions: true

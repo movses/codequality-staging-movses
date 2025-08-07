@@ -1,7 +1,6 @@
 name: giant_file_java_neg1
 description: Large e-commerce service with multiple responsibilities
 language: java
-should_trigger: false
 old_code: |
   public class OrderService {
       public void processOrder(Order order) {
@@ -444,8 +443,9 @@ new_code: |
       }
   }
   
-notes: |
-  Large e-commerce service with multiple responsibilities
+notes: 'Large e-commerce service with multiple responsibilities
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_giant_file
@@ -460,3 +460,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_giant_file: false

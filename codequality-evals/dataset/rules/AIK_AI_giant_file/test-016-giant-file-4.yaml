@@ -1,10 +1,10 @@
 name: giant_file_javascript_neg4
 description: Large configuration file with mostly constants (should not trigger)
-should_trigger: false
 old_code: |
   const config = {
       database: { host: 'localhost' }
   };
+  
 new_code: |
   // Large configuration file with 95%+ constants/data
   const APPLICATION_CONFIG = {
@@ -231,13 +231,13 @@ new_code: |
           504: 'Gateway Timeout'
       }
   };
-
+  
   function getConfig() { return APPLICATION_CONFIG; }
   function getDatabaseConfig() { return APPLICATION_CONFIG.database; }
   function getApiConfig() { return APPLICATION_CONFIG.api; }
   function getCountries() { return APPLICATION_CONFIG.countries; }
   function getCurrencies() { return APPLICATION_CONFIG.currencies; }
-
+  
   module.exports = {
       config: APPLICATION_CONFIG,
       getConfig,
@@ -246,6 +246,7 @@ new_code: |
       getCountries,
       getCurrencies
   };
+  
 language: javascript
 notes: Large configuration file with mostly constants (should not trigger)
 test_type: single-rule
@@ -262,3 +263,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_giant_file: false

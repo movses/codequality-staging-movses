@@ -1,46 +1,20 @@
 name: duplication_unchanged_violation
-description: Code duplication exists in both old and new code, but duplicated part wasn't modified
-should_trigger: false
-old_code: |
-  def updateUserSettings(userId, settings):
-      if not userId:
-          return {"error": "Invalid user ID"}
-      user = getUser(userId)
-      user.settings = settings
-      saveUser(user)
-      return {"success": True}
-
-  def updateUserProfile(userId, profile):
-      if not userId:
-          return {"error": "Invalid user ID"}
-      user = getUser(userId)
-      user.profile = profile
-      saveUser(user)
-      return {"success": True}
-
-  # This part will be changed
-  def getVersion():
-      return "1.0.0"
-new_code: |
-  def updateUserSettings(userId, settings):
-      if not userId:
-          return {"error": "Invalid user ID"}
-      user = getUser(userId)
-      user.settings = settings
-      saveUser(user)
-      return {"success": True}
-
-  def updateUserProfile(userId, profile):
-      if not userId:
-          return {"error": "Invalid user ID"}
-      user = getUser(userId)
-      user.profile = profile
-      saveUser(user)
-      return {"success": True}
-
-  # Only this part changed
-  def getVersion():
-      return "2.0.0"
+description: Code duplication exists in both old and new code, but duplicated part
+  wasn't modified
+old_code: "def updateUserSettings(userId, settings):\n    if not userId:\n       \
+  \ return {\"error\": \"Invalid user ID\"}\n    user = getUser(userId)\n    user.settings\
+  \ = settings\n    saveUser(user)\n    return {\"success\": True}\n\ndef updateUserProfile(userId,\
+  \ profile):\n    if not userId:\n        return {\"error\": \"Invalid user ID\"\
+  }\n    user = getUser(userId)\n    user.profile = profile\n    saveUser(user)\n\
+  \    return {\"success\": True}\n\n# This part will be changed\ndef getVersion():\n\
+  \    return \"1.0.0\"\n"
+new_code: "def updateUserSettings(userId, settings):\n    if not userId:\n       \
+  \ return {\"error\": \"Invalid user ID\"}\n    user = getUser(userId)\n    user.settings\
+  \ = settings\n    saveUser(user)\n    return {\"success\": True}\n\ndef updateUserProfile(userId,\
+  \ profile):\n    if not userId:\n        return {\"error\": \"Invalid user ID\"\
+  }\n    user = getUser(userId)\n    user.profile = profile\n    saveUser(user)\n\
+  \    return {\"success\": True}\n\n# Only this part changed\ndef getVersion():\n\
+  \    return \"2.0.0\"\n"
 language: python
 notes: Should NOT trigger - existing duplication wasn't modified by this PR
 tags:
@@ -61,3 +35,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_obvious_duplication: false

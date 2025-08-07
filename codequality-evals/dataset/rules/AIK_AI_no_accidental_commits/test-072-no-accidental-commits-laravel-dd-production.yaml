@@ -1,6 +1,5 @@
 name: laravel_dd_production_debug
 description: Laravel dd() function left in production controller (based on real examples)
-should_trigger: true
 language: php
 tags:
 - real-world-case
@@ -11,6 +10,7 @@ old_code: |
       $products = Product::all();
       return view('product.list', compact('products'));
   }
+  
 new_code: |
   public function index()
   {
@@ -18,7 +18,9 @@ new_code: |
       dd($products); // Check if products are loaded
       return view('product.list', compact('products'));
   }
-notes: Based on real Laravel examples where dd() is accidentally left in production controllers
+  
+notes: Based on real Laravel examples where dd() is accidentally left in production
+  controllers
 test_type: single-rule
 rules:
 - AIK_AI_no_accidental_commits
@@ -29,3 +31,5 @@ sources:
 - production-case
 languages:
 - php
+expected_rules:
+  AIK_AI_no_accidental_commits: true

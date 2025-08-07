@@ -1,11 +1,12 @@
 name: AIK_AI_no_arg_reassignment
 description: C# safe; no trigger.
-should_trigger: false
 language: csharp
 old_code: |
   int Multiply(int a, int b) => a * b;
+  
 new_code: |
   int Multiply(int a, int b) => a * b;
+  
 notes: Safe.
 test_type: single-rule
 rules:
@@ -17,3 +18,5 @@ sources:
 - synthetic
 languages:
 - csharp
+expected_rules:
+  AIK_AI_no_arg_reassignment: false

@@ -1,10 +1,10 @@
 name: deep_indentation_python_pos1
-description: Introduces 5‑level nesting
-should_trigger: true
+description: "Introduces 5\u2011level nesting"
 old_code: |
   def process(items):
       for item in items:
           handle(item)
+  
 new_code: |
   def process(items):
       for item in items:
@@ -12,8 +12,9 @@ new_code: |
               for sub in item.subitems:
                   if sub.flag:
                       handle(sub)
+  
 language: python
-notes: Introduces 5‑level nesting
+notes: "Introduces 5\u2011level nesting"
 test_type: single-rule
 rules:
 - AIK_AI_deep_indentation
@@ -28,3 +29,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_deep_indentation: true

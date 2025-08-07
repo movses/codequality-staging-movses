@@ -1,11 +1,12 @@
 name: overlapping_index_sql_pos1
 description: Adds duplicate index
-should_trigger: true
 old_code: |
   CREATE INDEX idx_user_id ON users(id);
+  
 new_code: |
   CREATE INDEX idx_user_id ON users(id);
   CREATE INDEX idx_user_id ON users(id);
+  
 language: sql
 notes: Adds duplicate index
 test_type: single-rule
@@ -23,3 +24,5 @@ languages:
 - csharp
 - go
 - sql
+expected_rules:
+  AIK_AI_overlapping_index: true

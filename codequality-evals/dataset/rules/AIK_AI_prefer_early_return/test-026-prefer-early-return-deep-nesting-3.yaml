@@ -1,7 +1,6 @@
 name: fail_fast_go_pos3
 description: Large function with very late guard
 language: go
-should_trigger: true
 old_code: |
   func ProcessUser(user *User) error {
       if user == nil {
@@ -38,8 +37,9 @@ new_code: |
       return handleUser(user)
   }
   
-notes: |
-  Large function with very late guard
+notes: 'Large function with very late guard
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_prefer_early_return
@@ -52,3 +52,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: true

@@ -1,7 +1,6 @@
 name: AIK_AI_no_obvious_duplication
-description: Adds a helper (clean) whose body is differently written yet performs the same work as sanitize;
-  should still be flagged as duplication.
-should_trigger: true
+description: Adds a helper (clean) whose body is differently written yet performs
+  the same work as sanitize; should still be flagged as duplication.
 language: java
 old_code: |
   public class TextUtil {
@@ -10,21 +9,22 @@ old_code: |
           String lower   = trimmed.toLowerCase();
           return lower.replaceAll("[^a-z0-9]", "");
       }
-
+  
       public static int sum(int... xs) {
           int acc = 0;
           for (int x : xs) acc += x;
           return acc;
       }
-
+  
       public static double average(int... xs) {
           return (double) sum(xs) / xs.length;
       }
-
+  
       public static String upper(String s) {
           return s.toUpperCase();
       }
   }
+  
 new_code: |
   public class TextUtil {
       public static String sanitize(String s) {
@@ -32,21 +32,21 @@ new_code: |
           String lower   = trimmed.toLowerCase();
           return lower.replaceAll("[^a-z0-9]", "");
       }
-
+  
       public static int sum(int... xs) {
           int acc = 0;
           for (int x : xs) acc += x;
           return acc;
       }
-
+  
       public static double average(int... xs) {
           return (double) sum(xs) / xs.length;
       }
-
+  
       public static String upper(String s) {
           return s.toUpperCase();
       }
-
+  
       public static String clean(String input) {
         StringBuilder sb = new StringBuilder();
         for (char ch : input.trim().toLowerCase().toCharArray()) {
@@ -55,8 +55,12 @@ new_code: |
         return sb.toString();
     }
   }
-notes: |
-  Although `clean` is implemented with a manual character loop instead of a regex, it produces the exact same output as `sanitize`. This semantic duplication should still trigger the rule.
+  
+notes: 'Although `clean` is implemented with a manual character loop instead of a
+  regex, it produces the exact same output as `sanitize`. This semantic duplication
+  should still trigger the rule.
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -67,3 +71,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_no_obvious_duplication: true

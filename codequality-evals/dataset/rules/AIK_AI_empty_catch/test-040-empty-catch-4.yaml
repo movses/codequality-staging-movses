@@ -1,6 +1,5 @@
 name: empty_catch_csharp_neg4
 description: Adds proper error handling to replace empty catch
-should_trigger: false
 old_code: |
   public async Task<ApiResponse> FetchUserDataAsync(int userId)
   {
@@ -19,6 +18,7 @@ old_code: |
       {
       }
   }
+  
 new_code: |
   public async Task<ApiResponse> FetchUserDataAsync(int userId)
   {
@@ -40,6 +40,7 @@ new_code: |
           return new ApiResponse { Success = false, Error = "Invalid data format" };
       }
   }
+  
 language: csharp
 notes: Adds proper error handling to replace empty catch
 test_type: single-rule
@@ -56,3 +57,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_empty_catch: false

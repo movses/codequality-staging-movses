@@ -1,6 +1,5 @@
 name: vue_conditional_ui_nesting
 description: Vue component with conditional UI nesting patterns (should not trigger)
-should_trigger: false
 old_code: |
   <template>
     <BaseModal :width="600" @close="handleCancel">
@@ -21,6 +20,7 @@ old_code: |
       </template>
     </BaseModal>
   </template>
+  
 new_code: |
   <template>
     <BaseModal :width="800" @close="handleCancel">
@@ -59,9 +59,10 @@ new_code: |
       </template>
     </BaseModal>
   </template>
+  
 language: vue
-notes: Vue modal with nested div structure for UI layout - this is standard Vue component structure, not
-  problematic nesting
+notes: Vue modal with nested div structure for UI layout - this is standard Vue component
+  structure, not problematic nesting
 tags:
 - real-world-case
 - vue-specific
@@ -77,3 +78,5 @@ sources:
 languages:
 - vue
 - javascript
+expected_rules:
+  AIK_AI_deep_indentation: false

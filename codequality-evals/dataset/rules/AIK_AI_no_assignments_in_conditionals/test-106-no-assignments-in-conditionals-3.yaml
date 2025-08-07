@@ -1,6 +1,5 @@
 name: assign_in_condition_javascript_pos3
 description: Large handler refactor introducing assignment in if
-should_trigger: true
 old_code: |
   if (isProd) {
     logStep(0);
@@ -29,6 +28,7 @@ old_code: |
     logStep(23);
     logStep(24);
   }
+  
 new_code: |
   if ((isProd = env === 'prod')) { // assignment
     logStep(0);
@@ -57,6 +57,7 @@ new_code: |
     logStep(23);
     logStep(24);
   }
+  
 language: javascript
 notes: Large handler refactor introducing assignment in if
 test_type: single-rule
@@ -73,3 +74,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_assignments_in_conditionals: true

@@ -1,9 +1,9 @@
 name: deep_indentation_python_pos3
 description: Large function with extreme nesting
-should_trigger: true
 old_code: |
   def someFunction():
       pass
+  
 new_code: |
   def someArbitraryFunction(data):
       if data:  # level 1
@@ -20,6 +20,7 @@ new_code: |
               else:
                   skip_item(item)
       return True
+  
 language: python
 notes: Large function with extreme nesting
 test_type: single-rule
@@ -36,3 +37,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_deep_indentation: true

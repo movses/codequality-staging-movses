@@ -1,6 +1,5 @@
 name: vue_computed_properties
 description: Vue computed properties with self-explanatory names
-should_trigger: false
 old_code: |
   export default {
     computed: {
@@ -9,6 +8,7 @@ old_code: |
       }
     }
   }
+  
 new_code: |
   export default {
     computed: {
@@ -33,9 +33,10 @@ new_code: |
       }
     }
   }
+  
 language: javascript
-notes: Vue computed properties have self-explanatory names that clearly indicate their purpose - comments
-  would be redundant
+notes: Vue computed properties have self-explanatory names that clearly indicate their
+  purpose - comments would be redundant
 tags:
 - real-world-case
 test_type: single-rule
@@ -50,3 +51,5 @@ sources:
 languages:
 - javascript
 - vue
+expected_rules:
+  AIK_AI_no_comments: false

@@ -1,14 +1,15 @@
 name: AIK_AI_no_arg_reassignment
 description: Java parameter modified; trigger.
-should_trigger: true
 language: java
 old_code: |
   int addOffset(int n, int offset) { return n + offset; }
+  
 new_code: |
   int addOffset(int n, int offset) {
       offset += 2;
       return n + offset;
   }
+  
 notes: Reassignment.
 test_type: single-rule
 rules:
@@ -20,3 +21,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_no_arg_reassignment: true
