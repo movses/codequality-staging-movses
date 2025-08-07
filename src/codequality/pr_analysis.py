@@ -1,7 +1,7 @@
 import difflib
 import os
 import hashlib
-from typing import List, Dict, Any, Set, Tuple
+from typing import List, Dict, Any, Tuple
 from .analyzer import analyze_file
 from .code_types import CodequalityFinding, Finding
 from .utilities import get_changed_lines
@@ -22,12 +22,14 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
 
         # Check if it's a start or end commit file
         if relative_path.startswith("aikido_compare_startcommit/"):
-            actual_relative_path = relative_path[len("aikido_compare_startcommit/") :]
+            actual_relative_path = relative_path[len(
+                "aikido_compare_startcommit/"):]
             if is_blacklisted_for_codequality(actual_relative_path):
                 continue
             start_commit_files[actual_relative_path] = file_path
         elif relative_path.startswith("aikido_compare_endcommit/"):
-            actual_relative_path = relative_path[len("aikido_compare_endcommit/") :]
+            actual_relative_path = relative_path[len(
+                "aikido_compare_endcommit/"):]
             if is_blacklisted_for_codequality(actual_relative_path):
                 continue
             end_commit_files[actual_relative_path] = file_path
@@ -38,7 +40,8 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
     # Handle files that exist in both commits
     for relative_path in set(start_commit_files.keys()) & set(end_commit_files.keys()):
         pairs.append(
-            (start_commit_files[relative_path], end_commit_files[relative_path])
+            (start_commit_files[relative_path],
+             end_commit_files[relative_path])
         )
 
     # Handle files that only exist in end commit (new files)
@@ -95,13 +98,15 @@ def analyze_pr(
 ) -> List[Dict[str, Any]]:
     try:
         LOG.info(
-            f"Analyzing file: {file_path}, old_content: {len(old_content)} chars, new_content: {len(new_content)} chars"
+            f"Analyzing file: {file_path}, old_content: {
+                len(old_content)} chars, new_content: {len(new_content)} chars"
         )
 
         MAX_FILE_SIZE = 50000
         if len(new_content) > MAX_FILE_SIZE or len(old_content) > MAX_FILE_SIZE:
             LOG.error(
-                f"File too large: new={len(new_content)}, old={len(old_content)} chars (max={MAX_FILE_SIZE})"
+                f"File too large: new={len(new_content)}, old={len(
+                    old_content)} chars (max={MAX_FILE_SIZE})"
             )
             return []
 
@@ -115,17 +120,20 @@ def analyze_pr(
             diff=diff,
             rule_ids=rule_ids,
         )
-        LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
+        LOG.info(f"Analysis completed, got {
+                 len(analysis_results)} rule results")
 
         findings = []
         for result in analysis_results:
             if result.error:
-                LOG.error(f"Analysis error for rule {result.rule_id}: {result.error}")
+                LOG.error(f"Analysis error for rule {
+                          result.rule_id}: {result.error}")
                 continue
 
             for finding in result.findings:
                 # No filtering - let the LLM decide what's relevant based on diff context
-                formatted_finding = format_finding(finding, result.rule_id, new_content)
+                formatted_finding = format_finding(
+                    finding, result.rule_id, new_content)
                 finding_dict = {
                     "id": formatted_finding.id,
                     "reason": formatted_finding.reason,
@@ -249,7 +257,8 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
             return wrap_into_sarif(sarif_results, None)
 
         if not os.path.isdir(working_directory):
-            LOG.error(f"Working directory is not a directory: {working_directory}")
+            LOG.error(f"Working directory is not a directory: {
+                      working_directory}")
             return wrap_into_sarif(sarif_results, None)
 
         # Get all files in the working directory
@@ -289,7 +298,8 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
                 # end post processing
 
                 if findings:
-                    LOG.info(f"Found {len(findings)} issues in {analysis_file_path}")
+                    LOG.info(f"Found {len(findings)} issues in {
+                             analysis_file_path}")
                     sarif_results = wrap_into_sarif(
                         findings, analysis_file_path, sarif_results
                     )
@@ -298,12 +308,14 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
 
             except Exception as e:
                 LOG.error(
-                    f"Error processing file pair ({old_file_path}, {new_file_path}): {str(e)}"
+                    f"Error processing file pair ({old_file_path}, {
+                        new_file_path}): {str(e)}"
                 )
                 continue
 
         LOG.info(
-            f"Analysis complete. Total findings: {len(sarif_results['runs'][0]['results'])}"
+            f"Analysis complete. Total findings: {
+                len(sarif_results['runs'][0]['results'])}"
         )
         return sarif_results
 
