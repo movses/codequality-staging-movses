@@ -104,8 +104,7 @@ def analyze_pr(
         MAX_FILE_SIZE = 50000
         if len(new_content) > MAX_FILE_SIZE or len(old_content) > MAX_FILE_SIZE:
             LOG.error(
-                f"File too large: new={len(new_content)}, old={len(
-                    old_content)} chars (max={MAX_FILE_SIZE})"
+                f"File too large: new={len(new_content)}, old={len(old_content)} chars (max={MAX_FILE_SIZE})"
             )
             return []
 
