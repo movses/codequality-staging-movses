@@ -118,8 +118,7 @@ def analyze_pr(
             diff=diff,
             rule_ids=rule_ids,
         )
-        LOG.info(f"Analysis completed, got {
-                 len(analysis_results)} rule results")
+        LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
 
         findings = []
         for result in analysis_results:
