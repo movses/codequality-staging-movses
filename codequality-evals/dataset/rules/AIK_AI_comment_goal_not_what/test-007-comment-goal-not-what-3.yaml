@@ -1,6 +1,5 @@
 name: AIK_AI_comment_goal_not_what
 description: Why comment; no trigger.
-should_trigger: false
 language: javascript
 old_code: |
   const cache = new Map();
@@ -10,6 +9,7 @@ old_code: |
       cache.set(key, value);
       return value;
   }
+  
 new_code: |
   const cache = new Map();
   export function getOrFetch(key, fetcher) {
@@ -19,6 +19,7 @@ new_code: |
       cache.set(key, value);
       return value;
   }
+  
 notes: Good comment.
 test_type: single-rule
 rules:
@@ -30,3 +31,5 @@ sources:
 - synthetic
 languages:
 - javascript
+expected_rules:
+  AIK_AI_comment_goal_not_what: false

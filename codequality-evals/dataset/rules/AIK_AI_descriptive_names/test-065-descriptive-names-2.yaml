@@ -1,12 +1,13 @@
 name: descriptive_names_python_pos2
 description: Replaces descriptive name with vague function name
-should_trigger: true
 old_code: |
   def process_data(data):
       return [item * 2 for item in data]
+  
 new_code: |
   def do(d):  # non-descriptive name
       return [i * 2 for i in d]
+  
 language: python
 notes: Function name 'do' and variable 'd' are non-descriptive
 test_type: single-rule
@@ -23,3 +24,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_descriptive_names: true

@@ -1,7 +1,6 @@
 name: giant_file_javascript_neg3
 description: Monolithic Express API service mixing multiple concerns
 language: javascript
-should_trigger: false
 old_code: |
   app.get('/health', (req, res) => {
       res.json({ status: 'ok' });
@@ -799,8 +798,9 @@ new_code: |
       logger.info(`Server running on port ${PORT}`);
   });
   
-notes: |
-  Monolithic Express API service mixing multiple concerns
+notes: 'Monolithic Express API service mixing multiple concerns
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_giant_file
@@ -815,3 +815,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_giant_file: false

@@ -1,20 +1,21 @@
 name: single_responsibility_java_neg5
-description: Class remains single‑purpose
-should_trigger: false
+description: "Class remains single\u2011purpose"
 old_code: |
   public class TokenGenerator {
       public String generate(){
           return UUID.randomUUID().toString();
       }
   }
+  
 new_code: |
   public class TokenGenerator {
       public String generate(){
           return UUID.randomUUID().toString();
       }
   }
+  
 language: java
-notes: Class remains single‑purpose
+notes: "Class remains single\u2011purpose"
 test_type: single-rule
 rules:
 - AIK_AI_single_responsibility
@@ -29,3 +30,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_single_responsibility: false

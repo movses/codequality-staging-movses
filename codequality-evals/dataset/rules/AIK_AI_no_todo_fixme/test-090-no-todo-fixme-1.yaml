@@ -1,12 +1,13 @@
 name: AIK_AI_no_todo_fixme
 description: TODO comment; trigger.
-should_trigger: true
 language: python
 old_code: |
   def add(a,b): return a+b
+  
 new_code: |
   # TODO remove hardcoded
   def add(a,b): return a+b
+  
 notes: TODO present.
 test_type: single-rule
 rules:
@@ -18,3 +19,5 @@ sources:
 - synthetic
 languages:
 - python
+expected_rules:
+  AIK_AI_no_todo_fixme: true

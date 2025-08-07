@@ -1,13 +1,12 @@
 name: vue_component_what_comments
 description: Vue component with WHAT comments (which are actually useful in Vue context)
-should_trigger: false
 old_code: |
   <template>
     <div class="ssl-metadata">
       <BaseCodeBlock>{{ metadataDisplay }}</BaseCodeBlock>
     </div>
   </template>
-
+  
   <script>
   export default {
     computed: {
@@ -20,6 +19,7 @@ old_code: |
     }
   }
   </script>
+  
 new_code: |
   <template>
     <div class="ssl-metadata">
@@ -31,7 +31,7 @@ new_code: |
       </BaseLink>
     </div>
   </template>
-
+  
   <script>
   export default {
     computed: {
@@ -45,9 +45,10 @@ new_code: |
     }
   }
   </script>
+  
 language: vue
-notes: In Vue files, WHAT comments are often more valuable than WHY comments since the WHY is usually
-  "for the user interface"
+notes: In Vue files, WHAT comments are often more valuable than WHY comments since
+  the WHY is usually "for the user interface"
 tags:
 - real-world-case
 test_type: single-rule
@@ -62,3 +63,5 @@ sources:
 languages:
 - vue
 - javascript
+expected_rules:
+  AIK_AI_comment_goal_not_what: false

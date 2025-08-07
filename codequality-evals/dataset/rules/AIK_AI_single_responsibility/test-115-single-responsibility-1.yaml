@@ -1,6 +1,5 @@
 name: single_responsibility_java_neg1
-description: Adds UI rendering to data‑persistence service
-should_trigger: false
+description: "Adds UI rendering to data\u2011persistence service"
 old_code: |
   public class ReportService {
       private ReportRepository repo;
@@ -8,6 +7,7 @@ old_code: |
           repo.save(r);
       }
   }
+  
 new_code: |
   public class ReportService {
       private ReportRepository repo;
@@ -19,8 +19,9 @@ new_code: |
           return renderer.toHtml(r);
       }
   }
+  
 language: java
-notes: Adds UI rendering to data‑persistence service
+notes: "Adds UI rendering to data\u2011persistence service"
 test_type: single-rule
 rules:
 - AIK_AI_single_responsibility
@@ -35,3 +36,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_single_responsibility: false

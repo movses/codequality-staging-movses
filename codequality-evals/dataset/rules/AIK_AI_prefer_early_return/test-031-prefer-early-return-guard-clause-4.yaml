@@ -1,6 +1,5 @@
 name: fail_fast_go_neg4
 description: Already fail-fast
-should_trigger: false
 old_code: |
   func Process(user *User) error {
       if user == nil {
@@ -9,6 +8,7 @@ old_code: |
       doWork(user)
       return nil
   }
+  
 new_code: |
   func Process(user *User) error {
       if user == nil {
@@ -17,6 +17,7 @@ new_code: |
       doWork(user)
       return nil
   }
+  
 language: go
 notes: Already fail-fast
 test_type: single-rule
@@ -32,3 +33,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: false

@@ -1,6 +1,5 @@
 name: single_responsibility_java_pos3
 description: Controller now handles logging and emailing
-should_trigger: true
 old_code: |
   public class UserController {
       private UserService service;
@@ -8,6 +7,7 @@ old_code: |
           service.create(dto);
       }
   }
+  
 new_code: |
   public class UserController {
       private UserService service;
@@ -19,6 +19,7 @@ new_code: |
           email.sendWelcome(dto.getEmail());
       }
   }
+  
 language: java
 notes: Controller now handles logging and emailing
 test_type: single-rule
@@ -35,3 +36,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_single_responsibility: true

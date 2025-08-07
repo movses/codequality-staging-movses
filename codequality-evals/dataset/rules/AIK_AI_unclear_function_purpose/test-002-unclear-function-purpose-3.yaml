@@ -1,14 +1,15 @@
 name: AIK_AI_unclear_function_purpose
 description: Java doc comment clarifies; no trigger.
-should_trigger: false
 language: java
 old_code: |
   class MathUtil {}
+  
 new_code: |
   class MathUtil {
       /** Return factorial of n. */
       long factorial(int n) { long f = 1; for (int i=2;i<=n;i++) f*=i; return f; }
   }
+  
 notes: Has doc.
 test_type: single-rule
 rules:
@@ -20,3 +21,5 @@ sources:
 - synthetic
 languages:
 - java
+expected_rules:
+  AIK_AI_unclear_function_purpose: false

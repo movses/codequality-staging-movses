@@ -1,6 +1,6 @@
 name: console_log_api_endpoint
-description: Console.log in API endpoint (based on GitHub issues about production console pollution)
-should_trigger: true
+description: Console.log in API endpoint (based on GitHub issues about production
+  console pollution)
 language: javascript
 tags:
 - real-world-case
@@ -10,6 +10,7 @@ old_code: |
     const user = await User.create(req.body);
     res.json({ success: true, user });
   });
+  
 new_code: |
   app.post('/api/users', async (req, res) => {
     console.log('API call received:', req.body);
@@ -17,6 +18,7 @@ new_code: |
     console.log('User created:', user);
     res.json({ success: true, user });
   });
+  
 notes: Based on real GitHub PRs removing console.log from production APIs
 test_type: single-rule
 rules:
@@ -29,3 +31,5 @@ sources:
 languages:
 - javascript
 - typescript
+expected_rules:
+  AIK_AI_no_accidental_commits: true

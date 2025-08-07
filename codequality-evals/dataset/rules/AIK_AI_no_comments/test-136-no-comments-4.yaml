@@ -1,6 +1,5 @@
 name: obvious_name_function_neg
 description: Function with obvious name should NOT trigger
-should_trigger: false
 old_code: |
   // Calculates the total price
   public int calculateTotal(List<Item> items) {
@@ -13,6 +12,7 @@ old_code: |
       }
       return total;
   }
+  
 new_code: |
   public int calculateTotal(List<Item> items) {
       int total = 0;
@@ -24,8 +24,10 @@ new_code: |
       }
       return total;
   }
+  
 language: java
-notes: Function >5 lines but has obvious name - should not trigger even when comment removed
+notes: Function >5 lines but has obvious name - should not trigger even when comment
+  removed
 test_type: single-rule
 rules:
 - AIK_AI_no_comments
@@ -40,3 +42,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_comments: false

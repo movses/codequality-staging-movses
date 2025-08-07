@@ -1,7 +1,6 @@
 name: empty_catch_go_neg5
 description: Already has comprehensive error handling
 language: go
-should_trigger: false
 old_code: |
   func ProcessOrderBatch(orders []Order) error {
       var wg sync.WaitGroup
@@ -96,8 +95,9 @@ new_code: |
       return nil
   }
   
-notes: |
-  Already has comprehensive error handling
+notes: 'Already has comprehensive error handling
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_empty_catch
@@ -112,3 +112,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_empty_catch: false

@@ -1,6 +1,5 @@
 name: legitimate_error_logging
 description: Legitimate error logging should NOT trigger (context matters)
-should_trigger: false
 language: javascript
 tags:
 - negative-test
@@ -13,6 +12,7 @@ old_code: |
       throw error;
     }
   }
+  
 new_code: |
   function processPayment(paymentData) {
     try {
@@ -22,6 +22,7 @@ new_code: |
       throw error;
     }
   }
+  
 notes: Legitimate error logging for production monitoring should not be flagged
 test_type: single-rule
 rules:
@@ -34,3 +35,5 @@ sources:
 languages:
 - javascript
 - typescript
+expected_rules:
+  AIK_AI_no_accidental_commits: false

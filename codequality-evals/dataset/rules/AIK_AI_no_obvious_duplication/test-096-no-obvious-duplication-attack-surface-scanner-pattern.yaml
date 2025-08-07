@@ -3,7 +3,6 @@ description: Similar attack surface scanner handling pattern across multiple fil
 language: javascript
 tags:
 - real-world-case
-should_trigger: true
 old_code: |
   export default {
     computed: {
@@ -45,8 +44,10 @@ new_code: |
     }
   }
   
-notes: |
-  Pattern of adding 'attack_surface_ssl' to scanner arrays appears in multiple files - legitimate duplication for configuration
+notes: 'Pattern of adding ''attack_surface_ssl'' to scanner arrays appears in multiple
+  files - legitimate duplication for configuration
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -59,3 +60,5 @@ sources:
 languages:
 - javascript
 - vue
+expected_rules:
+  AIK_AI_no_obvious_duplication: true

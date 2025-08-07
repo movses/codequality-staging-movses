@@ -1,12 +1,13 @@
 name: AIK_AI_no_todo_fixme
 description: HACK comment; trigger.
-should_trigger: true
 language: ruby
 old_code: |
   value = 2
+  
 new_code: |
   # HACK quick fix
   value = 2
+  
 notes: HACK.
 test_type: single-rule
 rules:
@@ -18,3 +19,5 @@ sources:
 - synthetic
 languages:
 - ruby
+expected_rules:
+  AIK_AI_no_todo_fixme: true

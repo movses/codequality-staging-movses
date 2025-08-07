@@ -1,11 +1,11 @@
 name: descriptive_names_java_pos3
 description: Introduces cryptic variable names
-should_trigger: true
 old_code: |
   public void updateUser(String userName, String email) {
       user.setName(userName);
       user.setEmail(email);
   }
+  
 new_code: |
   public void updateUser(String un, String e) {
       user.setName(un);
@@ -13,6 +13,7 @@ new_code: |
       String tmp = e.toLowerCase();
       int n = tmp.length();
   }
+  
 language: java
 notes: Multiple short/cryptic names - un, e, tmp, n
 test_type: single-rule
@@ -29,3 +30,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_descriptive_names: true

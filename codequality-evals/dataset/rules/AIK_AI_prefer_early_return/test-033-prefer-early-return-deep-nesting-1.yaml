@@ -1,7 +1,6 @@
 name: fail_fast_go_pos1
 description: Moves guard clause to bottom (fail-fast violation)
 language: go
-should_trigger: true
 old_code: |
   func Process(user *User) error {
       // validation
@@ -43,8 +42,9 @@ new_code: |
       return nil
   }
   
-notes: |
-  Moves guard clause to bottom (fail-fast violation)
+notes: 'Moves guard clause to bottom (fail-fast violation)
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_prefer_early_return
@@ -57,3 +57,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_prefer_early_return: true

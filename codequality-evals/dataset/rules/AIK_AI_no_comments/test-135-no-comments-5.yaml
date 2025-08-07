@@ -1,7 +1,6 @@
 name: business_logic_comment_removal_pos
 description: Removing comment from complex business logic should trigger
 language: python
-should_trigger: true
 old_code: |
   // Processes user authentication with multi-factor validation
   def authenticateUser(user, token, requireMFA):
@@ -39,8 +38,9 @@ new_code: |
       user.setLastLogin(datetime.now())
       return True
   
-notes: |
-  Complex business logic >5 lines, comment removed - should trigger
+notes: 'Complex business logic >5 lines, comment removed - should trigger
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_no_comments
@@ -55,3 +55,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_comments: true

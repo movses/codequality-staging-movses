@@ -1,7 +1,6 @@
 name: giant_file_python_neg2
 description: Monolithic data analytics service with mixed responsibilities
 language: python
-should_trigger: false
 old_code: |
   def process_data():
       return analyze()
@@ -427,8 +426,9 @@ new_code: |
                       os.remove(file_path)
                       self.logger.info(f"Deleted old file: {filename}")
   
-notes: |
-  Monolithic data analytics service with mixed responsibilities
+notes: 'Monolithic data analytics service with mixed responsibilities
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_giant_file
@@ -443,3 +443,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_giant_file: false

@@ -1,6 +1,5 @@
 name: assign_in_condition_javascript_pos1
-description: Introduces assignment in if‑condition (small)
-should_trigger: true
+description: "Introduces assignment in if\u2011condition (small)"
 old_code: |
   function isValid(score) {
     let passed = false;
@@ -9,6 +8,7 @@ old_code: |
     }
     return passed;
   }
+  
 new_code: |
   function isValid(score) {
     let passed = false;
@@ -17,8 +17,9 @@ new_code: |
     }
     return passed;
   }
+  
 language: javascript
-notes: Introduces assignment in if‑condition (small)
+notes: "Introduces assignment in if\u2011condition (small)"
 test_type: single-rule
 rules:
 - AIK_AI_no_assignments_in_conditionals
@@ -33,3 +34,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_no_assignments_in_conditionals: true

@@ -1,9 +1,9 @@
 name: ssl_certificate_formatter
-description: Vue component with formatting methods that are appropriately sized for UI logic
+description: Vue component with formatting methods that are appropriately sized for
+  UI logic
 language: javascript
 tags:
 - real-world-case
-should_trigger: false
 old_code: |
   export default {
     methods: {
@@ -89,8 +89,10 @@ new_code: |
     }
   }
   
-notes: |
-  Vue component with multiple formatting methods - each method is focused and appropriately sized for UI formatting logic
+notes: 'Vue component with multiple formatting methods - each method is focused and
+  appropriately sized for UI formatting logic
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_long_function
@@ -103,3 +105,5 @@ sources:
 languages:
 - javascript
 - vue
+expected_rules:
+  AIK_AI_long_function: false

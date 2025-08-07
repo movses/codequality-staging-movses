@@ -1,7 +1,6 @@
 name: giant_file_go_neg5
 description: Well-structured Go service under 800 lines
 language: go
-should_trigger: false
 old_code: |
   func main() {
       fmt.Println("Hello")
@@ -378,8 +377,9 @@ new_code: |
       log.Fatal(http.ListenAndServe(":8080", handler))
   }
   
-notes: |
-  Well-structured Go service under 800 lines (should not trigger)
+notes: 'Well-structured Go service under 800 lines (should not trigger)
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_giant_file
@@ -394,3 +394,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_giant_file: false

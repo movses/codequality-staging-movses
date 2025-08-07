@@ -1,10 +1,11 @@
 name: long_line_csharp_pos2
 description: Another long line
-should_trigger: true
 old_code: |
   Console.WriteLine("short line");
+  
 new_code: |
   Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); // overly long
+  
 language: csharp
 notes: Another long line
 test_type: single-rule
@@ -21,3 +22,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_readable_lines_length: true

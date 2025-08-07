@@ -1,8 +1,8 @@
 name: long_function_java_pos3
 description: 80 line function
-should_trigger: true
 old_code: |
   public void calc(){ doA(); doB(); }
+  
 new_code: |
   public void report(){
       line0();
@@ -86,6 +86,7 @@ new_code: |
       line78();
       line79();
   }
+  
 language: java
 notes: 80 line function
 test_type: single-rule
@@ -102,3 +103,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_long_function: true

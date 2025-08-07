@@ -1,11 +1,12 @@
 name: AIK_AI_cautious_break
 description: C# inner break; trigger.
-should_trigger: true
 language: csharp
 old_code: |
   void Print(int[][] m){foreach(var row in m){foreach(var v in row){System.Console.WriteLine(v);}}}
+  
 new_code: |
   void Print(int[][] m){foreach(var row in m){foreach(var v in row){if(v==0)break;System.Console.WriteLine(v);}}}
+  
 notes: break inner without comment.
 test_type: single-rule
 rules:
@@ -17,3 +18,5 @@ sources:
 - synthetic
 languages:
 - csharp
+expected_rules:
+  AIK_AI_cautious_break: true

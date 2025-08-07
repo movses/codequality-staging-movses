@@ -1,7 +1,6 @@
 name: empty_catch_java_pos1
 description: Complex database operation removes error handling
 language: java
-should_trigger: true
 old_code: |
   public User authenticateUser(String username, String password) {
       try {
@@ -48,8 +47,9 @@ new_code: |
       }
   }
   
-notes: |
-  Complex database operation removes error handling
+notes: 'Complex database operation removes error handling
+
+  '
 test_type: single-rule
 rules:
 - AIK_AI_empty_catch
@@ -64,3 +64,5 @@ languages:
 - java
 - csharp
 - go
+expected_rules:
+  AIK_AI_empty_catch: true

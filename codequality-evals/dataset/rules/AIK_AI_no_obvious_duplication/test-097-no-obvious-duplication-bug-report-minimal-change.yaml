@@ -1,9 +1,9 @@
 name: Bug Report - Flags pre-existing duplication on minimal change
-description: AI flags existing duplication when only a small unrelated change was made
-should_trigger: false
+description: AI flags existing duplication when only a small unrelated change was
+  made
 language: php
-notes: 'From aikido-core PR #12242 - Adding ?? '''' to one line shouldn''t trigger duplication rule for
-  pre-existing duplicate methods'
+notes: 'From aikido-core PR #12242 - Adding ?? '''' to one line shouldn''t trigger
+  duplication rule for pre-existing duplicate methods'
 old_code: |
   function generateOpenApiSpec($repo) {
       validateRepo($repo);
@@ -14,7 +14,7 @@ old_code: |
       ];
       return createTask($data);
   }
-
+  
   function reGenerateOpenApiSpec($repo) {
       validateRepo($repo);
       $data = [
@@ -24,7 +24,8 @@ old_code: |
       ];
       return createTask($data);
   }
-new_code: |-
+  
+new_code: |
   function generateOpenApiSpec($repo) {
       validateRepo($repo);
       $data = [
@@ -34,7 +35,7 @@ new_code: |-
       ];
       return createTask($data);
   }
-
+  
   function reGenerateOpenApiSpec($repo) {
       validateRepo($repo);
       $data = [
@@ -44,6 +45,7 @@ new_code: |-
       ];
       return createTask($data);
   }
+  
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication
@@ -55,3 +57,5 @@ sources:
 - bug-report
 languages:
 - php
+expected_rules:
+  AIK_AI_no_obvious_duplication: false

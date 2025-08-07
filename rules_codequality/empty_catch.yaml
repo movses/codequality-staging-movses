@@ -5,3 +5,4 @@ rules:
     languages: [generic]
     severity: ERROR
     priority: 8
+    confidence_threshold: 0.8
