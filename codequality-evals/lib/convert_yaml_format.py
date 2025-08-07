@@ -24,22 +24,22 @@ def convert_yaml_string(yaml_content: str) -> str:
         return yaml_content
     
     # Find code fields that should be converted to multiline format
-    code_fields = ['old_code', 'new_code', 'code', 'content', 'source']
-    converted_fields = []
+    code_fields = ['old_code', 'new_code']
     
-    for field in code_fields:
-        if (field in data and isinstance(data[field], str) and 
-            '\n' in data[field]):
-            converted_fields.append(field)
+    # Check if any code fields need conversion
+    has_multiline_fields = any(
+        field in data and isinstance(data[field], str) and '\n' in data[field]
+        for field in code_fields
+    )
     
-    if not converted_fields:
+    if not has_multiline_fields:
         return yaml_content
     
     # Generate YAML with multiline format
     result_lines = []
     
     for key, value in data.items():
-        if key in converted_fields:
+        if (key in code_fields and isinstance(value, str) and '\n' in value):
             result_lines.append(f"{key}: |")
             for line in value.split('\n'):
                 result_lines.append(f"  {line}")

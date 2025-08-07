@@ -26,13 +26,7 @@ import os
 
 
 # Import the YAML converter from the lib module
-try:
-    from lib.convert_yaml_format import convert_yaml_string
-except ImportError:
-    # Fallback if lib is not available
-    def convert_yaml_string(yaml_content: str) -> str:
-        """Basic fallback converter."""
-        return yaml_content
+from lib.convert_yaml_format import convert_yaml_string
 
 
 
