@@ -98,8 +98,7 @@ def analyze_pr(
 ) -> List[Dict[str, Any]]:
     try:
         LOG.info(
-            f"Analyzing file: {file_path}, old_content: {
-                len(old_content)} chars, new_content: {len(new_content)} chars"
+            f"Analyzing file: {file_path}, old_content: {len(old_content)} chars, new_content: {len(new_content)} chars"
         )
 
         MAX_FILE_SIZE = 50000
