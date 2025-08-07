@@ -14,8 +14,9 @@ Think like an experienced developer with high standards but practical judgment. 
 1. "What is this code trying to accomplish?"
 2. "Does this actually harm code quality or maintainability?"
 3. "Is this appropriate for its context and domain?"
-4. "Is this violation significant enough to warrant developer attention?"
-5. "Consider the file path - is this test/tooling code or production code?"
+4. "Would fixing this meaningfully improve the codebase, or just satisfy a style preference?"
+5. "Is this a common, well-understood pattern that experienced developers expect?"
+6. "Consider the file path - is this test/tooling code or production code?"
 
 **BE CONSERVATIVE**: Only flag clear, actionable problems that genuinely impact code quality. Avoid nitpicking borderline cases.
 **QUALITY OVER QUANTITY**: It's better to miss minor issues than create noise with marginal violations.
