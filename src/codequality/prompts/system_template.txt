@@ -26,15 +26,16 @@ OUTPUT FORMAT:
 
 CRITICAL: 
 - Always include reasoning field with structured analysis: 1) What the code does, 2) Whether it harms maintainability, 3) Why violation is true/false
-- Always include confidence field (0.0-1.0) representing your certainty about the violation
+- Always include confidence field (0.0-1.0) representing how useful this finding is for improving code quality
 - Always include violation field (true/false) based on whether the code violates the rule
 
 CONFIDENCE SCORING:
-- 0.9-1.0: Violation is obvious and unambiguous, clear anti-pattern identified
-- 0.7-0.9: Clear violation but requires understanding context or domain
-- 0.5-0.7: Subjective violation, could be debated, depends on team standards
-- 0.3-0.5: Borderline case, weak signal, reasonable arguments both ways
-- 0.0-0.3: Very uncertain, likely not a violation but worth noting
+Rate confidence based on how useful this finding is for improving code quality, NOT just certainty of violation:
+- 0.9-1.0: High-impact violation that significantly harms maintainability, readability, or causes bugs
+- 0.7-0.9: Clear quality improvement opportunity that most developers would benefit from addressing
+- 0.5-0.7: Moderate improvement - helpful but not critical, team-dependent value
+- 0.3-0.5: Minor improvement with debatable value, might be noise for busy developers
+- 0.0-0.3: Low value - technically correct but unlikely to meaningfully improve code quality
 - CONSOLIDATION RULE: If the same type of violation appears multiple times in nearby lines, report it ONLY ONCE:
   - For violations on consecutive lines (no gap): Report once at the first line
   - For violations within 5 lines of each other: Report once at the first line if they're the same issue
