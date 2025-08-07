@@ -25,28 +25,14 @@ import re
 import os
 
 
-# Custom YAML dumper for proper formatting
-class BlockScalarString(str):
-    """String that should be dumped as a block scalar in YAML."""
-    pass
-
-def block_scalar_representer(dumper, data):
-    """Represent multi-line strings as block scalars."""
-    if '\n' in data or len(data) > 80:
-        return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
-    return dumper.represent_scalar('tag:yaml.org,2002:str', data)
-
-# Register the representer for block scalars
-yaml.add_representer(BlockScalarString, block_scalar_representer)
-
-# Also register for regular strings to catch multiline content
-def string_representer(dumper, data):
-    """Represent multiline strings as block scalars."""
-    if '\n' in data and len(data) > 20:  # Only multiline strings with reasonable length
-        return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
-    return dumper.represent_scalar('tag:yaml.org,2002:str', data)
-
-yaml.add_representer(str, string_representer)
+# Import the YAML converter from the lib module
+try:
+    from lib.convert_yaml_format import convert_yaml_string
+except ImportError:
+    # Fallback if lib is not available
+    def convert_yaml_string(yaml_content: str) -> str:
+        """Basic fallback converter."""
+        return yaml_content
 
 
 
@@ -112,29 +98,52 @@ if 'get_available_rules' not in globals():
 
 
 def get_pr_comments(owner: str, repo: str, pr_number: int) -> List[Dict[str, Any]]:
-    """Fetch all comments from a PR using GitHub CLI."""
+    """Fetch all comments from a PR using GitHub CLI, filtered to Aikido bot only."""
     try:
-        # Get issue comments (general PR comments)
-        cmd = ['gh', 'api', f'repos/{owner}/{repo}/issues/{pr_number}/comments',
-               '--jq', '.[] | {id, body, user: .user.login, created_at, html_url}']
+        # Filter for aikido-pr-checks[bot] comments only
+        target_author = "aikido-pr-checks[bot]"
+        
+        # Get issue comments (general PR comments) with pagination, filtered by author
+        cmd = ['gh', 'api', '--paginate', f'repos/{owner}/{repo}/issues/{pr_number}/comments',
+               '--jq', f'.[] | select(.user.login == "{target_author}") | {{id, body, user: .user.login, created_at, html_url}}']
         
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)
         issue_comments = []
         if result.returncode == 0 and result.stdout.strip():
             for line in result.stdout.strip().split('\n'):
                 if line:
-                    issue_comments.append(json.loads(line))
+                    try:
+                        issue_comments.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
         
-        # Get review comments (inline code comments)
-        cmd = ['gh', 'api', f'repos/{owner}/{repo}/pulls/{pr_number}/comments',
-               '--jq', '.[] | {id, body, user: .user.login, path, line, original_line, created_at, html_url, diff_hunk}']
+        # Get review comments (inline code comments) with pagination, filtered by author
+        cmd = ['gh', 'api', '--paginate', f'repos/{owner}/{repo}/pulls/{pr_number}/comments',
+               '--jq', f'.[] | select(.user.login == "{target_author}") | {{id, body, user: .user.login, path, line, original_line, created_at, html_url, diff_hunk}}']
         
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)
         review_comments = []
         if result.returncode == 0 and result.stdout.strip():
             for line in result.stdout.strip().split('\n'):
                 if line:
-                    review_comments.append(json.loads(line))
+                    try:
+                        review_comments.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+
+        # Also get review summary comments (overall review comments), filtered by author
+        cmd = ['gh', 'api', '--paginate', f'repos/{owner}/{repo}/pulls/{pr_number}/reviews',
+               '--jq', f'.[] | select(.user.login == "{target_author}" and .body != null and .body != "") | {{id, body, user: .user.login, created_at, html_url, state}}']
+        
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        review_summary_comments = []
+        if result.returncode == 0 and result.stdout.strip():
+            for line in result.stdout.strip().split('\n'):
+                if line:
+                    try:
+                        review_summary_comments.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
         
         # Combine and format comments
         all_comments = []
@@ -150,7 +159,7 @@ def get_pr_comments(owner: str, repo: str, pr_number: int) -> List[Dict[str, Any
                 'url': comment['html_url']
             })
         
-        # Add review comments
+        # Add review comments (inline code comments)
         for comment in review_comments:
             all_comments.append({
                 'type': 'review',
@@ -164,6 +173,20 @@ def get_pr_comments(owner: str, repo: str, pr_number: int) -> List[Dict[str, Any
                 'url': comment['html_url']
             })
         
+        # Add review summary comments (overall review comments)
+        for comment in review_summary_comments:
+            all_comments.append({
+                'type': 'review_summary',
+                'id': comment['id'],
+                'body': comment['body'],
+                'author': comment['user'],
+                'created_at': comment['created_at'],
+                'url': comment['html_url'],
+                'state': comment.get('state', 'COMMENTED')
+            })
+        
+        print(f"🤖 Found Aikido bot comments - Issue: {len(issue_comments)}, Review: {len(review_comments)}, Review Summary: {len(review_summary_comments)}, Total: {len(all_comments)}")
+        
         # Sort by creation time
         all_comments.sort(key=lambda x: x['created_at'])
         
@@ -171,6 +194,8 @@ def get_pr_comments(owner: str, repo: str, pr_number: int) -> List[Dict[str, Any
         
     except Exception as e:
         print(f"Error fetching comments: {e}")
+        import traceback
+        traceback.print_exc()
         return []
 
 
@@ -180,6 +205,20 @@ def format_comment_for_display(comment: Dict[str, Any], index: int) -> str:
     
     # Add author
     parts.append(f"[{comment['author']}]")
+    
+    # Add type indicator
+    if comment['type'] == 'review':
+        parts.append("📝")  # Inline code comment
+    elif comment['type'] == 'review_summary':
+        state = comment.get('state', 'COMMENTED')
+        if state == 'APPROVED':
+            parts.append("✅")
+        elif state == 'REQUEST_CHANGES':
+            parts.append("🔴")
+        else:
+            parts.append("💬")  # General review comment
+    else:
+        parts.append("💭")  # Issue comment
     
     # Add file/line info for review comments
     if comment['type'] == 'review' and comment.get('path'):
@@ -201,6 +240,17 @@ def display_comment_details(comment: Dict[str, Any], pr_info: Dict[str, Any]) ->
     try:
         print("\n" + "="*80)
         print(f"Author: {comment.get('author', 'Unknown')} | Date: {comment.get('created_at', 'Unknown')[:10]}")
+        
+        # Display comment type
+        comment_type = comment.get('type', 'unknown')
+        if comment_type == 'review':
+            print(f"Type: 📝 Inline code comment")
+        elif comment_type == 'review_summary':
+            state = comment.get('state', 'COMMENTED')
+            state_icon = "✅" if state == "APPROVED" else "🔴" if state == "REQUEST_CHANGES" else "💬"
+            print(f"Type: {state_icon} Review summary ({state})")
+        elif comment_type == 'issue':
+            print(f"Type: 💭 General PR comment")
         
         if comment.get('type') == 'review' and comment.get('path'):
             print(f"File: {comment['path']}")
@@ -246,7 +296,7 @@ def select_comments_ui(comments: List[Dict[str, Any]], pr_info: Dict[str, Any]) 
     if not comments:
         return []
     
-    print(f"\n📋 Found {len(comments)} comments in PR #{pr_info['number']}")
+    print(f"\n🤖 Found {len(comments)} Aikido bot comments in PR #{pr_info['number']}")
     print("💡 You can select multiple comments by repeating the selection process")
     
     selected_comments = []
@@ -948,21 +998,12 @@ def save_evaluation_case_multi(
     old_code = file_context.get('base_content', '').strip() if file_context else ''
     new_code = file_context.get('head_content', '').strip() if file_context else ''
     
-    # Force all strings to use BlockScalarString for multiline formatting
-    if old_code and '\n' in old_code:
-        old_code = BlockScalarString(old_code)
-    if new_code and '\n' in new_code:
-        new_code = BlockScalarString(new_code)
-    
     # Create notes with proper truncation
     comment_body = comment['body'].replace('\n', ' ').strip()
     if len(comment_body) > 200:
         comment_body = comment_body[:197] + '...'
     notes = f"From PR #{pr_info['number']} - {comment['author']}: {comment_body}"
     
-    # Convert notes to block scalar if multi-line
-    if '\n' in notes:
-        notes = BlockScalarString(notes)
     
     # Determine test type and create appropriate name
     test_type = 'single-rule' if len(selected_rules) == 1 else 'multi-rule'
@@ -1006,58 +1047,20 @@ def save_evaluation_case_multi(
     
     filepath = target_dir / filename
     
-    # Create custom dumper to force literal multiline style
-    class LiteralDumper(yaml.SafeDumper):
-        def write_literal(self, text):
-            hints = self.determine_block_hints(text)
-            self.write_indicator('|' + hints[0], True)
-            if hints[0] == '+':
-                self.open_ended = True
-            self.write_line_break()
-            breaks = True
-            start = end = 0
-            while end <= len(text):
-                ch = None
-                if end < len(text):
-                    ch = text[end]
-                if breaks:
-                    if ch is None or ch not in '\n\x85\u2028\u2029':
-                        if not breaks and ch is not None and ch != ' ' and start < end:
-                            self.write_indent()
-                            self.write(text[start:end])
-                            start = end
-                        if ch is not None:
-                            self.write_indent()
-                        breaks = False
-                else:
-                    if ch is None or ch in '\n\x85\u2028\u2029':
-                        self.write(text[start:end])
-                        if ch is not None:
-                            self.write_line_break()
-                        start = end
-                        breaks = True
-                end += 1
-
-        def represent_str(self, data):
-            if '\n' in data and len(data) > 20:
-                return self.represent_scalar('tag:yaml.org,2002:str', data, style='|')
-            return self.represent_scalar('tag:yaml.org,2002:str', data)
-
-    # Add custom string representer
-    LiteralDumper.add_representer(str, LiteralDumper.represent_str)
-    LiteralDumper.add_representer(BlockScalarString, LiteralDumper.represent_str)
-
-    # Save in YAML format with custom dumper
-    with open(filepath, 'w') as f:
-        yaml.dump(case_data, f, 
-                  Dumper=LiteralDumper,
-                  default_flow_style=False, 
-                  sort_keys=False,
-                  allow_unicode=True,
-                  width=1000,
-                  indent=2)
+    # First save as regular YAML
+    initial_yaml = yaml.dump(case_data, 
+                             default_flow_style=False, 
+                             sort_keys=False,
+                             allow_unicode=True,
+                             width=120,
+                             indent=2)
     
-    # YAML is already properly formatted by the custom dumper
+    # Convert to proper multiline format using the converter
+    formatted_yaml = convert_yaml_string(initial_yaml)
+    
+    # Write the formatted YAML to file
+    with open(filepath, 'w') as f:
+        f.write(formatted_yaml)
     
     return filepath
 
@@ -1170,10 +1173,12 @@ Examples:
         comments = get_pr_comments(owner, repo, pr_number)
         
         if not comments:
-            print("\n❌ No comments found in this PR.")
+            print("\n❌ No Aikido bot comments found in this PR.")
+            print("   Note: Only comments from 'aikido-pr-checks[bot]' are shown.")
+            print("   Make sure the PR has been analyzed by the Aikido bot.")
             return 1
         
-        print(f"\n💬 Found {len(comments)} comments\n")
+        print(f"\n🤖 Found {len(comments)} Aikido bot comments\n")
         
         # Select comments using UI
         selected_comments = select_comments_ui(comments, pr_info)
