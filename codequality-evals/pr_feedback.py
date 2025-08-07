@@ -285,6 +285,80 @@ def display_comment_details(comment: Dict[str, Any], pr_info: Dict[str, Any]) ->
         traceback.print_exc()
 
 
+def display_file_details(file_info: Dict[str, Any], pr_info: Dict[str, Any]) -> None:
+    """Display file details and changes."""
+    try:
+        print("="*80)
+        file_path = file_info['path']
+        status = file_info.get('status', 'modified')
+        
+        # Display basic file info
+        status_icon = {'added': '🆕', 'removed': '🗑️', 'modified': '📝', 'renamed': '📝'}.get(status, '📄')
+        print(f"File: {status_icon} {file_path}")
+        print(f"Status: {status.title()}")
+        
+        # Try to show the file diff
+        try:
+            owner = pr_info['owner']
+            repo = pr_info['repo']
+            pr_number = pr_info['number']
+            
+            # Get file content at base and head commits
+            base_sha = pr_info['baseRefOid']
+            head_sha = pr_info['headRefOid']
+            
+            print(f"\nFile changes:")
+            print("-"*80)
+            
+            # Get file context using existing function
+            file_context = get_file_context_for_file(pr_info, file_info)
+            if file_context:
+                base_content = file_context.get('base_content', '')
+                head_content = file_context.get('head_content', '')
+                
+                # Show a preview of the changes (first 20 lines)
+                base_lines = base_content.split('\n')[:20] if base_content else []
+                head_lines = head_content.split('\n')[:20] if head_content else []
+                
+                if status == 'added':
+                    print("📁 New file added:")
+                    for i, line in enumerate(head_lines[:10], 1):
+                        print(f"\033[32m+{i:3d}: {line}\033[0m")
+                    if len(head_lines) > 10:
+                        print(f"... and {len(head_content.split('\n')) - 10} more lines")
+                elif status == 'removed':
+                    print("🗑️ File removed:")
+                    for i, line in enumerate(base_lines[:10], 1):
+                        print(f"\033[31m-{i:3d}: {line}\033[0m")
+                    if len(base_lines) > 10:
+                        print(f"... and {len(base_content.split('\n')) - 10} more lines")
+                else:
+                    print("📝 File modified (showing first few lines of each version):")
+                    print("\n🔴 Before:")
+                    for i, line in enumerate(base_lines[:5], 1):
+                        print(f"  {i:3d}: {line}")
+                    if len(base_lines) > 5:
+                        print(f"  ... and {len(base_content.split('\n')) - 5} more lines")
+                    
+                    print("\n🟢 After:")
+                    for i, line in enumerate(head_lines[:5], 1):
+                        print(f"  {i:3d}: {line}")
+                    if len(head_lines) > 5:
+                        print(f"  ... and {len(head_content.split('\n')) - 5} more lines")
+            else:
+                print("❌ Could not retrieve file content for preview")
+                
+        except Exception as e:
+            print(f"❌ Could not show file diff: {e}")
+        
+        print("="*80)
+    except Exception as e:
+        print(f"Error in display_file_details: {e}")
+        print(f"File data: {file_info}")
+        import traceback
+        traceback.print_exc()
+
+
 def select_comments_ui(comments: List[Dict[str, Any]], pr_info: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Select multiple comments using improved UI picker with search and better UX."""
     if not comments:
@@ -438,6 +512,111 @@ def select_comments_ui(comments: List[Dict[str, Any]], pr_info: Dict[str, Any]) 
     return selected_comments
 
 
+def select_files_ui(files: List[Dict[str, Any]], pr_info: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Select multiple files using UI picker."""
+    if not files:
+        print("❌ No files found in this PR")
+        return []
+    
+    print(f"\n📁 Found {len(files)} changed files in PR #{pr_info['number']}")
+    
+    # Custom style for questionary
+    custom_style = questionary.Style([
+        ('question', 'bold fg:blue'),
+        ('pointer', 'fg:cyan'),
+        ('checkbox', 'fg:yellow'),
+        ('checked', 'fg:green bold'),
+        ('answer', 'fg:green'),
+        ('highlighted', 'fg:cyan bold'),
+        ('instruction', 'fg:gray italic')
+    ])
+    
+    selected_files = []
+    
+    while True:
+        # Create choices list
+        choices = []
+        
+        # Add file options
+        for i, file_info in enumerate(files):
+            file_path = file_info['path']
+            status = file_info.get('status', 'modified')
+            status_icon = {'added': '🆕', 'removed': '🗑️', 'modified': '📝', 'renamed': '📝'}.get(status, '📄')
+            
+            is_selected = file_info in selected_files
+            checkbox = "☑️" if is_selected else "☐"
+            display_text = f"{checkbox} {status_icon} {file_path} ({status})"
+            choices.append(questionary.Choice(title=display_text, value=f"file_{i}"))
+        
+        # Add control options
+        choices.extend([
+            questionary.Separator(),
+            questionary.Choice(title="✅ Done with selection", value="done"),
+            questionary.Choice(title="👀 View selected files", value="view_selected"),
+            questionary.Choice(title="🧹 Clear all selections", value="clear_all"),
+            questionary.Choice(title="❌ Cancel and exit", value="cancel")
+        ])
+        
+        # Show selection UI
+        selection = questionary.select(
+            f"Select files to create test cases for (currently selected: {len(selected_files)}):",
+            choices=choices,
+            style=custom_style,
+            instruction="Use ↑↓ to navigate, Enter to select/deselect files"
+        ).ask()
+        
+        if selection is None or selection == "cancel":
+            confirm = questionary.confirm(
+                "Cancel file selection and exit?",
+                style=custom_style,
+                default=False
+            ).ask()
+            if confirm:
+                return []
+            else:
+                continue
+        elif selection == "done":
+            if not selected_files:
+                print("\n⚠️  No files selected yet. Please select at least one file or choose 'Cancel and exit'.")
+                continue
+            break
+        elif selection == "view_selected":
+            if selected_files:
+                print(f"\n📋 Selected {len(selected_files)} file(s):")
+                for file_info in selected_files:
+                    status = file_info.get('status', 'modified')
+                    print(f"  📁 {file_info['path']} ({status})")
+            else:
+                print("\n📋 No files selected yet.")
+            continue
+        elif selection == "clear_all":
+            if selected_files:
+                confirm = questionary.confirm(
+                    f"Clear all {len(selected_files)} selected file(s)?",
+                    style=custom_style
+                ).ask()
+                if confirm:
+                    selected_files.clear()
+            continue
+        elif selection.startswith("file_"):
+            # Toggle file selection
+            file_index = int(selection.split("_")[1])
+            file_info = files[file_index]
+            
+            if file_info in selected_files:
+                selected_files.remove(file_info)
+                print(f"➖ Removed: {file_info['path']}")
+            else:
+                selected_files.append(file_info)
+                print(f"➕ Added: {file_info['path']}")
+            continue
+    
+    if selected_files:
+        print(f"\n🎯 Final selection: {len(selected_files)} file(s) ready for processing")
+    
+    return selected_files
+
+
 def select_comments_fallback(comments: List[Dict[str, Any]], pr_info: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Fallback comment selection using simple text input."""
     print(f"\nFallback mode: Select comments by number")
@@ -554,14 +733,26 @@ def select_rule_ui(available_rules: List[str], comment: Dict[str, Any], pr_info:
         return select_rule_with_search_fallback(sorted_rules)
 
 
-def select_rules_ui(available_rules: List[str], comment: Dict[str, Any], pr_info: Dict[str, Any]) -> List[str]:
-    """Select one or multiple rules using checkbox-style interface like comment selection."""
+def select_rules_ui(available_rules: List[str], item: Dict[str, Any], pr_info: Dict[str, Any]) -> List[str]:
+    """Select one or multiple rules using checkbox-style interface."""
     print("\n" + "="*80)
-    print("🔍 SELECTING RULES FOR THIS COMMENT:")
-    display_comment_details(comment, pr_info)
     
-    print(f"\n📋 Select rules that apply to this comment ({len(available_rules)} available)")
-    print("💡 You can select one or multiple rules - the system will automatically route correctly")
+    # Check if this is a file or comment (backward compatibility)
+    if 'path' in item and 'status' in item:
+        # This is a file
+        print("🔍 SELECTING RULES FOR THIS FILE:")
+        display_file_details(item, pr_info)
+    else:
+        # This is a comment (legacy support)
+        print("🔍 SELECTING RULES FOR THIS COMMENT:")
+        display_comment_details(item, pr_info)
+    
+    if 'path' in item and 'status' in item:
+        print(f"\n📋 Select rules that apply to this file ({len(available_rules)} available)")
+        print("💡 You can select one or multiple rules - the system will automatically route correctly")
+    else:
+        print(f"\n📋 Select rules that apply to this comment ({len(available_rules)} available)")
+        print("💡 You can select one or multiple rules - the system will automatically route correctly")
     
     # Group rules by category for better organization
     rule_categories = {}
@@ -770,10 +961,17 @@ def select_rule_with_search_fallback(sorted_rules: List[str]) -> Optional[str]:
             print(f"Error: {e}. Please try again.")
 
 
-def get_ground_truth_ui(comment: Dict[str, Any], rule: str) -> Optional[Tuple[bool, str]]:
+def get_ground_truth_ui(item: Dict[str, Any], rule: str) -> Optional[Tuple[bool, str]]:
     """Get ground truth using UI picker."""
     print(f"\n📝 Rule: {rule}")
-    print(f"💬 Comment: {comment['body'][:100]}...")
+    
+    # Check if this is a file or comment
+    if 'path' in item and 'status' in item:
+        # This is a file
+        print(f"📁 File: {item['path']} ({item.get('status', 'modified')})")
+    else:
+        # This is a comment (backward compatibility)
+        print(f"💬 Comment: {item['body'][:100]}...")
     
     choice = questionary.select(
         "What is the expected behavior?",
@@ -813,7 +1011,7 @@ def get_ground_truth_ui(comment: Dict[str, Any], rule: str) -> Optional[Tuple[bo
         return True, f"MISSING_RULE: {reason}"
 
 
-def get_ground_truth_multi_ui(comment: Dict[str, Any], selected_rules: List[str]) -> Optional[Tuple[Dict[str, bool], str]]:
+def get_ground_truth_multi_ui(item: Dict[str, Any], selected_rules: List[str]) -> Optional[Tuple[Dict[str, bool], str]]:
     """Get ground truth for multiple rules using interactive UI."""
     print(f"\n📝 Collecting ground truth for {len(selected_rules)} rules:")
     for i, rule in enumerate(selected_rules, 1):
@@ -872,6 +1070,35 @@ def get_file_context(pr_info: Dict[str, Any], comment: Dict[str, Any]) -> Option
         }
     except Exception as e:
         print(f"⚠️  Could not fetch file context: {e}")
+        return None
+
+
+def get_file_context_for_file(pr_info: Dict[str, Any], file_info: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Get file content context for a changed file."""
+    owner = pr_info['owner']
+    repo = pr_info['repo']
+    file_path = file_info['path']
+    
+    try:
+        # Get file content at head commit
+        head_content = get_file_at_commit(owner, repo, file_path, pr_info['headRefOid'])
+        
+        # Get file content at base commit (might not exist for new files)
+        base_content = ''
+        if file_info.get('status') != 'added':
+            try:
+                base_content = get_file_at_commit(owner, repo, file_path, pr_info['baseRefOid'])
+            except:
+                base_content = ''  # File might not exist in base
+        
+        return {
+            'path': file_path,
+            'head_content': head_content,
+            'base_content': base_content,
+            'status': file_info.get('status', 'modified')
+        }
+    except Exception as e:
+        print(f"⚠️  Could not fetch file context for {file_path}: {e}")
         return None
 
 
@@ -958,7 +1185,7 @@ def determine_output_path(selected_rules: List[str], base_output_dir: Path) -> P
 
 def save_evaluation_case_multi(
     pr_info: Dict[str, Any],
-    comment: Dict[str, Any],
+    item: Dict[str, Any],
     selected_rules: List[str],
     ground_truth: Dict[str, bool],
     reason: str,
@@ -992,11 +1219,18 @@ def save_evaluation_case_multi(
     old_code = file_context.get('base_content', '').strip() if file_context else ''
     new_code = file_context.get('head_content', '').strip() if file_context else ''
     
-    # Create notes with proper truncation
-    comment_body = comment['body'].replace('\n', ' ').strip()
-    if len(comment_body) > 200:
-        comment_body = comment_body[:197] + '...'
-    notes = f"From PR #{pr_info['number']} - {comment['author']}: {comment_body}"
+    # Create notes based on item type
+    if 'path' in item and 'status' in item:
+        # This is a file
+        file_path = item['path']
+        status = item.get('status', 'modified')
+        notes = f"From PR #{pr_info['number']} - File: {file_path} ({status})"
+    else:
+        # This is a comment (backward compatibility)
+        comment_body = item['body'].replace('\n', ' ').strip()
+        if len(comment_body) > 200:
+            comment_body = comment_body[:197] + '...'
+        notes = f"From PR #{pr_info['number']} - {item['author']}: {comment_body}"
     
     
     # Determine test type and create appropriate name
@@ -1163,21 +1397,17 @@ Examples:
         print(f"📌 PR #{pr_number}: {pr_info['title']}")
         print(f"👤 Author: {pr_info['author']['login']} | 📁 Files: {len(pr_info.get('files', []))}")
         
-        # Get comments
-        comments = get_pr_comments(owner, repo, pr_number)
+        # Get changed files from PR
+        files = pr_info.get('files', [])
         
-        if not comments:
-            print("\n❌ No Aikido bot comments found in this PR.")
-            print("   Note: Only comments from 'aikido-pr-checks[bot]' are shown.")
-            print("   Make sure the PR has been analyzed by the Aikido bot.")
+        if not files:
+            print("\n❌ No files found in this PR.")
             return 1
         
-        print(f"\n🤖 Found {len(comments)} Aikido bot comments\n")
-        
-        # Select comments using UI
-        selected_comments = select_comments_ui(comments, pr_info)
-        if not selected_comments:
-            print("\n👋 No comments selected. Exiting.")
+        # Select files using UI
+        selected_files = select_files_ui(files, pr_info)
+        if not selected_files:
+            print("\n👋 No files selected. Exiting.")
             return 0
         
         # Get available rules
@@ -1186,46 +1416,44 @@ Examples:
             print("❌ Error: No rules available")
             return 1
         
-        # Process each selected comment
+        # Process each selected file
         total_cases = 0
         successful_cases = 0
         
-        for comment_idx, selected_comment in enumerate(selected_comments, 1):
+        for file_idx, selected_file in enumerate(selected_files, 1):
             print(f"\n\n{'─'*80}")
-            print(f"📝 Processing comment {comment_idx}/{len(selected_comments)}")
+            print(f"📁 Processing file {file_idx}/{len(selected_files)}: {selected_file['path']}")
             
-            # Select rules using unified interface (automatically handles single or multi-rule)
-            selected_rules = select_rules_ui(available_rules, selected_comment, pr_info)
+            # Select rules for this file
+            selected_rules = select_rules_ui(available_rules, selected_file, pr_info)
             if not selected_rules:
-                print("\n⏭️  Skipping this comment (no rules selected).")
+                print("\n⏭️  Skipping this file (no rules selected).")
                 continue
             
             # Get ground truth using appropriate UI (single-rule or multi-rule)
             if len(selected_rules) == 1:
                 # Single-rule mode - use existing UI
-                single_ground_truth = get_ground_truth_ui(selected_comment, selected_rules[0])
+                single_ground_truth = get_ground_truth_ui(selected_file, selected_rules[0])
                 if not single_ground_truth:
-                    print("\n⏭️  Skipping this comment (no ground truth provided).")
+                    print("\n⏭️  Skipping this file (no ground truth provided).")
                     continue
                 should_trigger, reason = single_ground_truth
                 ground_truth_dict = {selected_rules[0]: should_trigger}
             else:
                 # Multi-rule mode - use new multi-rule UI
-                multi_ground_truth = get_ground_truth_multi_ui(selected_comment, selected_rules)
+                multi_ground_truth = get_ground_truth_multi_ui(selected_file, selected_rules)
                 if not multi_ground_truth:
-                    print("\n⏭️  Skipping this comment (no ground truth provided).")
+                    print("\n⏭️  Skipping this file (no ground truth provided).")
                     continue
                 ground_truth_dict, reason = multi_ground_truth
             
-            # Get file context if it's a review comment
-            file_context = None
-            if selected_comment['type'] == 'review' and selected_comment.get('path'):
-                file_context = get_file_context(pr_info, selected_comment)
+            # Get file context for the selected file
+            file_context = get_file_context_for_file(pr_info, selected_file)
             
             # Save evaluation case using new multi-rule function
             case_file = save_evaluation_case_multi(
                 pr_info,
-                selected_comment,
+                selected_file,
                 selected_rules,
                 ground_truth_dict,
                 reason,

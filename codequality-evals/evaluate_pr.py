@@ -7,6 +7,8 @@ import argparse
 import json
 from typing import List, Dict, Any, Optional
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import defaultdict
 
 # Add parent and src directories to path to import codequality modules
 project_root = Path(__file__).parent.parent
@@ -16,8 +18,9 @@ sys.path.insert(0, str(project_root / "src"))
 try:
     from codequality.pr_analysis import analyze_pr
     from codequality.rules import get_rules
+    from fileBlacklists import is_blacklisted_for_codequality
 except ImportError as e:
-    print(f"Error: Could not import codequality modules: {e}")
+    print(f"Error: Could not import required modules: {e}")
     print("Make sure you're running from the project root directory.")
     print(f"Current working directory: {os.getcwd()}")
     print(f"Project root: {project_root}")
@@ -39,115 +42,167 @@ def get_available_rules() -> List[str]:
         return []
 
 
-def should_analyze_file(file_path: str) -> bool:
-    """Check if file should be analyzed based on extension and size."""
-    # Skip common binary and non-code files
-    skip_extensions = {
-        '.jpg', '.jpeg', '.png', '.gif', '.svg', '.ico',
-        '.pdf', '.zip', '.tar', '.gz', '.bz2',
-        '.exe', '.dll', '.so', '.dylib',
-        '.mp4', '.avi', '.mov', '.mp3', '.wav'
-    }
-    
-    file_ext = Path(file_path).suffix.lower()
-    if file_ext in skip_extensions:
-        return False
-    
-    # Focus on common code file extensions
-    code_extensions = {
-        '.py', '.js', '.ts', '.tsx', '.jsx', '.java', '.cpp', '.c', '.h',
-        '.cs', '.go', '.rs', '.php', '.rb', '.scala', '.kt', '.swift',
-        '.yaml', '.yml', '.json', '.xml', '.html', '.css', '.scss',
-        '.sh', '.bash', '.ps1', '.sql'
-    }
-    
-    # If it has a code extension, analyze it
-    if file_ext in code_extensions:
-        return True
-    
-    # If no extension, check if it looks like a code file
-    if not file_ext:
-        filename = Path(file_path).name.lower()
-        code_files = {'dockerfile', 'makefile', 'rakefile', 'gemfile'}
-        return filename in code_files
-    
-    return False
-
-
-def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str]) -> List[Dict[str, Any]]:
-    """Analyze all changed files in a PR.
-    
-    Args:
-        pr_info: PR information from GitHub API
-        rule_ids: List of rule IDs to run
-        
-    Returns:
-        List of analysis results for each file
-    """
+def analyze_single_file(file_info: Dict[str, Any], pr_info: Dict[str, Any], rule_ids: List[str], index: int, total: int) -> Optional[Dict[str, Any]]:
+    """Analyze a single file for concurrent processing."""
+    file_path = file_info['path']
+    status = file_info.get('status', 'modified')
     owner = pr_info['owner']
     repo = pr_info['repo']
     base_sha = pr_info['baseRefOid']
     head_sha = pr_info['headRefOid']
-    files = pr_info.get('files', [])
     
-    results = []
-    total_files = len(files)
+    print(f"[{index}/{total}] Processing {file_path} ({status})")
     
-    print(f"Analyzing {total_files} changed files...")
+    # Skip files that are blacklisted for code quality
+    if is_blacklisted_for_codequality(file_path):
+        print(f"  → Skipping (blacklisted file)")
+        return None
     
-    for i, file_info in enumerate(files, 1):
-        file_path = file_info['path']
-        status = file_info.get('status', 'modified')
-        
-        print(f"[{i}/{total_files}] Processing {file_path} ({status})")
-        
-        # Skip files that shouldn't be analyzed
-        if not should_analyze_file(file_path):
-            print(f"  → Skipping (unsupported file type)")
-            continue
-        
-        # Get file contents
-        old_content = ""
-        new_content = ""
-        
+    # Get file contents
+    old_content = ""
+    new_content = ""
+    
+    try:
         if status != 'added':
             old_content = get_file_at_commit(owner, repo, file_path, base_sha)
         
         if status != 'removed':
             new_content = get_file_at_commit(owner, repo, file_path, head_sha)
+    except Exception as e:
+        print(f"  → Error fetching file content: {e}")
+        return None
+    
+    # Skip if both contents are empty
+    if not old_content and not new_content:
+        print(f"  → Skipping (could not fetch file contents)")
+        return None
+    
+    # Check file size limit
+    max_size = 50 * 1024  # 50KB
+    if len(old_content) > max_size or len(new_content) > max_size:
+        print(f"  → Skipping (file too large: {max(len(old_content), len(new_content))} bytes)")
+        return None
+    
+    try:
+        # Run analysis
+        findings = analyze_pr(file_path, old_content, new_content, rule_ids)
         
-        # Skip if both contents are empty
-        if not old_content and not new_content:
-            print(f"  → Skipping (could not fetch file contents)")
-            continue
-        
-        # Check file size limit (50KB as mentioned in plan)
-        max_size = 50 * 1024  # 50KB
-        if len(old_content) > max_size or len(new_content) > max_size:
-            print(f"  → Skipping (file too large: {max(len(old_content), len(new_content))} bytes)")
-            continue
-        
-        try:
-            # Run analysis
-            findings = analyze_pr(file_path, old_content, new_content, rule_ids)
+        if findings:
+            print(f"  → Found {len(findings)} issues")
+            return {
+                'file_path': file_path,
+                'status': status,
+                'findings': findings,
+                'old_size': len(old_content),
+                'new_size': len(new_content)
+            }
+        else:
+            print(f"  → No issues found")
+            return None
             
-            if findings:
-                print(f"  → Found {len(findings)} issues")
-                results.append({
-                    'file_path': file_path,
-                    'status': status,
-                    'findings': findings,
-                    'old_size': len(old_content),
-                    'new_size': len(new_content)
-                })
-            else:
-                print(f"  → No issues found")
-            
-        except Exception as e:
-            print(f"  → Error analyzing file: {e}")
-            continue
+    except Exception as e:
+        print(f"  → Error analyzing file: {e}")
+        return None
+
+
+def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: int = 5) -> List[Dict[str, Any]]:
+    """Analyze all changed files in a PR using concurrent processing.
+    
+    Args:
+        pr_info: PR information from GitHub API
+        rule_ids: List of rule IDs to run
+        max_workers: Number of concurrent workers
+        
+    Returns:
+        List of analysis results for each file
+    """
+    files = pr_info.get('files', [])
+    total_files = len(files)
+    
+    print(f"Analyzing {total_files} changed files with {max_workers} workers...")
+    
+    results = []
+    
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        # Submit all file analysis tasks
+        future_to_index = {
+            executor.submit(analyze_single_file, file_info, pr_info, rule_ids, i, total_files): i
+            for i, file_info in enumerate(files, 1)
+        }
+        
+        # Collect results as they complete
+        for future in as_completed(future_to_index):
+            try:
+                result = future.result()
+                if result:  # Only add non-None results
+                    results.append(result)
+            except Exception as e:
+                index = future_to_index[future]
+                print(f"  → Error in worker {index}: {e}")
     
     return results
+
+
+def generate_rule_summary(results: List[Dict[str, Any]]) -> str:
+    """Generate a summary of which rules failed and their messages."""
+    rule_failures = defaultdict(list)
+    
+    # Collect all findings by rule
+    for result in results:
+        for finding in result['findings']:
+            # Debug: log the finding structure
+            print(f"DEBUG: Finding structure: {finding}")
+            
+            rule_id = finding.get('rule_id', 'unknown')
+            message = finding.get('message', 'No message')
+            line = finding.get('startLine', '?')
+            priority = finding.get('priority', 'N/A')
+            confidence = finding.get('confidence', 'N/A')
+            
+            file_path = result['file_path']
+            
+            print(f"DEBUG: rule_id={rule_id}, priority={priority}, confidence={confidence}")
+            
+            rule_failures[rule_id].append({
+                'file': file_path,
+                'line': line,
+                'message': message,
+                'priority': priority,
+                'confidence': confidence
+            })
+    
+    if not rule_failures:
+        return "\n✅ No rule violations found!"
+    
+    summary_lines = ["\n" + "="*80]
+    summary_lines.append("📊 RULE FAILURE SUMMARY")
+    summary_lines.append("="*80)
+    
+    # Sort rules by number of failures (most common first)
+    sorted_rules = sorted(rule_failures.items(), key=lambda x: len(x[1]), reverse=True)
+    
+    for rule_id, failures in sorted_rules:
+        summary_lines.append(f"\n🔴 {rule_id} ({len(failures)} violations)")
+        
+        # Group by unique message
+        message_groups = defaultdict(list)
+        for failure in failures:
+            message_groups[failure['message']].append(failure)
+        
+        for message, occurrences in message_groups.items():
+            summary_lines.append(f"  💬 \"{message}\"")
+            if len(occurrences) <= 3:
+                # Show all occurrences if 3 or fewer
+                for occ in occurrences:
+                    summary_lines.append(f"    → {occ['file']}:{occ['line']} (priority:{occ['priority']}, confidence:{occ['confidence']})")
+            else:
+                # Show first 3 and a count for the rest
+                for occ in occurrences[:3]:
+                    summary_lines.append(f"    → {occ['file']}:{occ['line']} (priority:{occ['priority']}, confidence:{occ['confidence']})")
+                summary_lines.append(f"    → ... and {len(occurrences)-3} more")
+    
+    summary_lines.append("\n" + "="*80)
+    return "\n".join(summary_lines)
 
 
 def main():
@@ -157,23 +212,18 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  %(prog)s 990                    # Analyze PR #990 in current repo
-  %(prog)s https://github.com/owner/repo/pull/123  # Analyze PR from URL
-  %(prog)s 990 --rules AIK_AI_long_function        # Run specific rules only
-  %(prog)s 990 --output results.json              # Save results to JSON
+  %(prog)s https://github.com/owner/repo/pull/123              # Analyze PR
+  %(prog)s https://github.com/owner/repo/pull/123 --output results.json  # Save to JSON
+  %(prog)s https://github.com/owner/repo/pull/123 --format json         # JSON output
+  %(prog)s https://github.com/owner/repo/pull/123 --workers 10          # Use 10 workers
+  %(prog)s --list-rules                                        # List available rules
         """
     )
     
     parser.add_argument(
-        'pr_identifier',
-        nargs='?',
-        help='PR number (e.g., 990) or GitHub PR URL'
-    )
-    
-    parser.add_argument(
-        '--rules',
-        nargs='*',
-        help='Specific rule IDs to run (default: all rules)'
+        'pr_url',
+        nargs='?',  # Make optional for --list-rules
+        help='GitHub PR URL (e.g., https://github.com/owner/repo/pull/123)'
     )
     
     parser.add_argument(
@@ -195,6 +245,13 @@ Examples:
     )
     
     parser.add_argument(
+        '--workers',
+        type=int,
+        default=5,
+        help='Number of concurrent workers (default: 5)'
+    )
+    
+    parser.add_argument(
         '--verbose', '-v',
         action='store_true',
         help='Verbose output'
@@ -213,38 +270,28 @@ Examples:
             print("No rules found")
         return 0
     
-    # Check if PR identifier is provided when not listing rules
-    if not args.pr_identifier:
-        parser.error("pr_identifier is required unless using --list-rules")
+    # Check if PR URL is provided when not listing rules
+    if not args.pr_url:
+        parser.error("pr_url is required unless using --list-rules")
+    
+    # Validate it's a full GitHub URL
+    if not args.pr_url.startswith('https://github.com/'):
+        parser.error("Please provide a full GitHub PR URL (e.g., https://github.com/owner/repo/pull/123)")
     
     try:
         # Validate environment
         validate_environment()
         
-        # Get available rules
-        available_rules = get_available_rules()
-        if not available_rules:
+        # Get all available rules
+        rule_ids = get_available_rules()
+        if not rule_ids:
             print("Error: No rules available")
             return 1
-        
-        # Determine which rules to run
-        if args.rules:
-            rule_ids = []
-            for rule_id in args.rules:
-                if rule_id in available_rules:
-                    rule_ids.append(rule_id)
-                else:
-                    print(f"Warning: Rule '{rule_id}' not found")
-            if not rule_ids:
-                print("Error: No valid rules specified")
-                return 1
-        else:
-            rule_ids = available_rules
         
         print(f"Running {len(rule_ids)} rules on PR...")
         
         # Get PR information
-        pr_info = get_pr_info(args.pr_identifier)
+        pr_info = get_pr_info(args.pr_url)
         
         print(f"✓ Found PR #{pr_info['number']}: {pr_info['title']}")
         print(f"✓ Author: {pr_info['author']['login']}")
@@ -252,7 +299,7 @@ Examples:
         print(f"✓ Files changed: {len(pr_info.get('files', []))}")
         
         # Analyze PR
-        results = analyze_pr_files(pr_info, rule_ids)
+        results = analyze_pr_files(pr_info, rule_ids, args.workers)
         
         # Generate output
         if args.format == 'json':
@@ -296,12 +343,13 @@ Examples:
                         for finding in findings:
                             rule_id = finding.get('rule_id', 'unknown')
                             message = finding.get('message', 'No message')
-                            line = finding.get('line', '?')
+                            line = finding.get('startLine', '?')
                             output_lines.append(f"  • Line {line}: [{rule_id}] {message}")
                         output_lines.append("")
             
-            if total_issues == 0:
-                output_lines.append("✅ No issues found!")
+            # Add rule summary at the end
+            rule_summary = generate_rule_summary(results)
+            output_lines.append(rule_summary)
             
             output_str = "\n".join(output_lines)
         

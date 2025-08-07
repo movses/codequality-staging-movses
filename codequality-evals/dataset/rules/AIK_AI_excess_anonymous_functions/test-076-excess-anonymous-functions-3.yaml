@@ -15,7 +15,7 @@ new_code: |
   };
   
 notes: "Body length is 4 lines, but the variable name `calculateTotalPrice` clearly\
-  \ conveys purpose, satisfying the rule\u2019s exemption.\n"
+  \ conveys purpose, satisfying the rule's exemption."
 test_type: single-rule
 rules:
 - AIK_AI_excess_anonymous_functions
