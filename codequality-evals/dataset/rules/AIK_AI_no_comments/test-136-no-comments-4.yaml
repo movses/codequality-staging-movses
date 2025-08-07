@@ -1,13 +1,30 @@
 name: obvious_name_function_neg
 description: Function with obvious name should NOT trigger
-old_code: "// Calculates the total price\npublic int calculateTotal(List<Item> items)\
-  \ {\n    int total = 0;\n    for (Item item : items) {\n        total += item.getPrice();\n\
-  \        if (item.hasDiscount()) {\n            total -= item.getDiscountAmount();\n\
-  \        }\n    }\n    return total;\n}\n"
-new_code: "public int calculateTotal(List<Item> items) {\n    int total = 0;\n   \
-  \ for (Item item : items) {\n        total += item.getPrice();\n        if (item.hasDiscount())\
-  \ {\n            total -= item.getDiscountAmount();\n        }\n    }\n    return\
-  \ total;\n}\n"
+old_code: |
+  // Calculates the total price
+  public int calculateTotal(List<Item> items) {
+      int total = 0;
+      for (Item item : items) {
+          total += item.getPrice();
+          if (item.hasDiscount()) {
+              total -= item.getDiscountAmount();
+          }
+      }
+      return total;
+  }
+  
+new_code: |
+  public int calculateTotal(List<Item> items) {
+      int total = 0;
+      for (Item item : items) {
+          total += item.getPrice();
+          if (item.hasDiscount()) {
+              total -= item.getDiscountAmount();
+          }
+      }
+      return total;
+  }
+  
 language: java
 notes: Function >5 lines but has obvious name - should not trigger even when comment
   removed

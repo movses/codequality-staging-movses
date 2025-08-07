@@ -1,17 +1,63 @@
 name: assign_in_condition_javascript_pos3
 description: Large handler refactor introducing assignment in if
-old_code: "if (isProd) {\n  logStep(0);\n  logStep(1);\n  logStep(2);\n  logStep(3);\n\
-  \  logStep(4);\n  logStep(5);\n  logStep(6);\n  logStep(7);\n  logStep(8);\n  logStep(9);\n\
-  \  logStep(10);\n  logStep(11);\n  logStep(12);\n  logStep(13);\n  logStep(14);\n\
-  \  logStep(15);\n  logStep(16);\n  logStep(17);\n  logStep(18);\n  logStep(19);\n\
-  \  logStep(20);\n  logStep(21);\n  logStep(22);\n  logStep(23);\n  logStep(24);\n\
-  }\n"
-new_code: "if ((isProd = env === 'prod')) { // assignment\n  logStep(0);\n  logStep(1);\n\
-  \  logStep(2);\n  logStep(3);\n  logStep(4);\n  logStep(5);\n  logStep(6);\n  logStep(7);\n\
-  \  logStep(8);\n  logStep(9);\n  logStep(10);\n  logStep(11);\n  logStep(12);\n\
-  \  logStep(13);\n  logStep(14);\n  logStep(15);\n  logStep(16);\n  logStep(17);\n\
-  \  logStep(18);\n  logStep(19);\n  logStep(20);\n  logStep(21);\n  logStep(22);\n\
-  \  logStep(23);\n  logStep(24);\n}\n"
+old_code: |
+  if (isProd) {
+    logStep(0);
+    logStep(1);
+    logStep(2);
+    logStep(3);
+    logStep(4);
+    logStep(5);
+    logStep(6);
+    logStep(7);
+    logStep(8);
+    logStep(9);
+    logStep(10);
+    logStep(11);
+    logStep(12);
+    logStep(13);
+    logStep(14);
+    logStep(15);
+    logStep(16);
+    logStep(17);
+    logStep(18);
+    logStep(19);
+    logStep(20);
+    logStep(21);
+    logStep(22);
+    logStep(23);
+    logStep(24);
+  }
+  
+new_code: |
+  if ((isProd = env === 'prod')) { // assignment
+    logStep(0);
+    logStep(1);
+    logStep(2);
+    logStep(3);
+    logStep(4);
+    logStep(5);
+    logStep(6);
+    logStep(7);
+    logStep(8);
+    logStep(9);
+    logStep(10);
+    logStep(11);
+    logStep(12);
+    logStep(13);
+    logStep(14);
+    logStep(15);
+    logStep(16);
+    logStep(17);
+    logStep(18);
+    logStep(19);
+    logStep(20);
+    logStep(21);
+    logStep(22);
+    logStep(23);
+    logStep(24);
+  }
+  
 language: javascript
 notes: Large handler refactor introducing assignment in if
 test_type: single-rule

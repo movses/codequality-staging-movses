@@ -1,24 +1,55 @@
 name: empty_catch_javascript_pos2
 description: Catch block with only comments (should trigger)
 language: javascript
-old_code: "async function processPayment(cardData, amount) {\n    try {\n        const\
-  \ paymentResult = await paymentGateway.charge({\n            card: cardData,\n \
-  \           amount: amount,\n            currency: 'USD'\n        });\n        \n\
-  \        await database.recordTransaction({\n            paymentId: paymentResult.id,\n\
-  \            amount: amount,\n            status: 'completed'\n        });\n   \
-  \     \n        return { success: true, transactionId: paymentResult.id };\n   \
-  \ } catch (error) {\n        logger.error('Payment processing failed:', error);\n\
-  \        await database.recordTransaction({\n            amount: amount,\n     \
-  \       status: 'failed',\n            errorCode: error.code\n        });\n    \
-  \    throw new PaymentError('Payment failed', error);\n    }\n}\n"
-new_code: "async function processPayment(cardData, amount) {\n    try {\n        const\
-  \ paymentResult = await paymentGateway.charge({\n            card: cardData,\n \
-  \           amount: amount,\n            currency: 'USD'\n        });\n        \n\
-  \        await database.recordTransaction({\n            paymentId: paymentResult.id,\n\
-  \            amount: amount,\n            status: 'completed'\n        });\n   \
-  \     \n        return { success: true, transactionId: paymentResult.id };\n   \
-  \ } catch (error) {\n        // TODO: implement proper error handling\n        //\
-  \ This is swallowing payment errors silently\n    }\n}\n"
+old_code: |
+  async function processPayment(cardData, amount) {
+      try {
+          const paymentResult = await paymentGateway.charge({
+              card: cardData,
+              amount: amount,
+              currency: 'USD'
+          });
+          
+          await database.recordTransaction({
+              paymentId: paymentResult.id,
+              amount: amount,
+              status: 'completed'
+          });
+          
+          return { success: true, transactionId: paymentResult.id };
+      } catch (error) {
+          logger.error('Payment processing failed:', error);
+          await database.recordTransaction({
+              amount: amount,
+              status: 'failed',
+              errorCode: error.code
+          });
+          throw new PaymentError('Payment failed', error);
+      }
+  }
+  
+new_code: |
+  async function processPayment(cardData, amount) {
+      try {
+          const paymentResult = await paymentGateway.charge({
+              card: cardData,
+              amount: amount,
+              currency: 'USD'
+          });
+          
+          await database.recordTransaction({
+              paymentId: paymentResult.id,
+              amount: amount,
+              status: 'completed'
+          });
+          
+          return { success: true, transactionId: paymentResult.id };
+      } catch (error) {
+          // TODO: implement proper error handling
+          // This is swallowing payment errors silently
+      }
+  }
+  
 notes: 'Catch block with only comments (should trigger)
 
   '

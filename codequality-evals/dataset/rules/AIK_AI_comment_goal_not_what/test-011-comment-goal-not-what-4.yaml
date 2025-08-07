@@ -1,12 +1,12 @@
 name: AIK_AI_comment_goal_not_what
 description: No new comments; no trigger.
 language: cpp
-old_code: 'int add(int a, int b) { return a + b; }
-
-  '
-new_code: 'int add(int a, int b) { return a + b; }
-
-  '
+old_code: |
+  int add(int a, int b) { return a + b; }
+  
+new_code: |
+  int add(int a, int b) { return a + b; }
+  
 notes: No comment.
 test_type: single-rule
 rules:

@@ -1,20 +1,43 @@
 name: business_logic_comment_removal_pos
 description: Removing comment from complex business logic should trigger
 language: python
-old_code: "// Processes user authentication with multi-factor validation\ndef authenticateUser(user,\
-  \ token, requireMFA):\n    if not user.isActive() or user.isLocked():\n        return\
-  \ False\n    \n    if not validateToken(token, user.getSecret()):\n        user.incrementFailedAttempts()\n\
-  \        if user.getFailedAttempts() > 3:\n            user.setLocked(True)\n  \
-  \      return False\n    \n    if requireMFA and not user.hasMFAEnabled():\n   \
-  \     return sendMFAChallenge(user)\n    \n    user.resetFailedAttempts()\n    user.setLastLogin(datetime.now())\n\
-  \    return True\n"
-new_code: "def authenticateUser(user, token, requireMFA):\n    if not user.isActive()\
-  \ or user.isLocked():\n        return False\n    \n    if not validateToken(token,\
-  \ user.getSecret()):\n        user.incrementFailedAttempts()\n        if user.getFailedAttempts()\
-  \ > 3:\n            user.setLocked(True)\n        return False\n    \n    if requireMFA\
-  \ and not user.hasMFAEnabled():\n        return sendMFAChallenge(user)\n    \n \
-  \   user.resetFailedAttempts()\n    user.setLastLogin(datetime.now())\n    return\
-  \ True\n"
+old_code: |
+  // Processes user authentication with multi-factor validation
+  def authenticateUser(user, token, requireMFA):
+      if not user.isActive() or user.isLocked():
+          return False
+      
+      if not validateToken(token, user.getSecret()):
+          user.incrementFailedAttempts()
+          if user.getFailedAttempts() > 3:
+              user.setLocked(True)
+          return False
+      
+      if requireMFA and not user.hasMFAEnabled():
+          return sendMFAChallenge(user)
+      
+      user.resetFailedAttempts()
+      user.setLastLogin(datetime.now())
+      return True
+  
+new_code: |
+  def authenticateUser(user, token, requireMFA):
+      if not user.isActive() or user.isLocked():
+          return False
+      
+      if not validateToken(token, user.getSecret()):
+          user.incrementFailedAttempts()
+          if user.getFailedAttempts() > 3:
+              user.setLocked(True)
+          return False
+      
+      if requireMFA and not user.hasMFAEnabled():
+          return sendMFAChallenge(user)
+      
+      user.resetFailedAttempts()
+      user.setLastLogin(datetime.now())
+      return True
+  
 notes: 'Complex business logic >5 lines, comment removed - should trigger
 
   '

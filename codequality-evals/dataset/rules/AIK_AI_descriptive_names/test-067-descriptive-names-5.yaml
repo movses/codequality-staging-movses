@@ -1,8 +1,14 @@
 name: descriptive_names_python_neg5
 description: Uses meaningful names throughout
-old_code: "def calc(a, b):\n    return a + b\n"
-new_code: "def calculate_total(first_value, second_value):\n    total = first_value\
-  \ + second_value\n    return total\n"
+old_code: |
+  def calc(a, b):
+      return a + b
+  
+new_code: |
+  def calculate_total(first_value, second_value):
+      total = first_value + second_value
+      return total
+  
 language: python
 notes: Should NOT trigger - all names are descriptive and meaningful
 test_type: single-rule

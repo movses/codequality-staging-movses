@@ -2,18 +2,32 @@ name: AIK_AI_excess_anonymous_functions
 description: Adds a 4-line Java anonymous Runnable stored in a cryptic variable name;
   should trigger.
 language: java
-old_code: "public class Worker {\n    public static void main(String[] args) {\n \
-  \       System.out.println(\"Startup complete\");\n    }\n}\n"
-new_code: "public class Worker {\n    public static void main(String[] args) {\n \
-  \       System.out.println(\"Startup complete\");\n\n        Runnable fn = new Runnable()\
-  \ {\n            @Override\n            public void run() {\n                int\
-  \ total = 0;\n                for (int i = 0; i < 10; i++) total += i;\n       \
-  \         System.out.println(total);\n            }\n        };\n        fn.run();\n\
-  \    }\n}\n"
-notes: 'The anonymous Runnable’s body spans 4 logical lines and is assigned to an
-  uninformative name `fn`, with no adjacent comment, so the rule should fire.
-
-  '
+old_code: |
+  public class Worker {
+      public static void main(String[] args) {
+          System.out.println("Startup complete");
+      }
+  }
+  
+new_code: |
+  public class Worker {
+      public static void main(String[] args) {
+          System.out.println("Startup complete");
+  
+          Runnable fn = new Runnable() {
+              @Override
+              public void run() {
+                  int total = 0;
+                  for (int i = 0; i < 10; i++) total += i;
+                  System.out.println(total);
+              }
+          };
+          fn.run();
+      }
+  }
+  
+notes: "The anonymous Runnable\u2019s body spans 4 logical lines and is assigned to\
+  \ an uninformative name `fn`, with no adjacent comment, so the rule should fire.\n"
 test_type: single-rule
 rules:
 - AIK_AI_excess_anonymous_functions

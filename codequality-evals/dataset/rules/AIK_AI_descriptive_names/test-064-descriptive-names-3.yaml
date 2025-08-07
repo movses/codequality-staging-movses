@@ -1,10 +1,19 @@
 name: descriptive_names_java_pos3
 description: Introduces cryptic variable names
-old_code: "public void updateUser(String userName, String email) {\n    user.setName(userName);\n\
-  \    user.setEmail(email);\n}\n"
-new_code: "public void updateUser(String un, String e) {\n    user.setName(un);\n\
-  \    user.setEmail(e);\n    String tmp = e.toLowerCase();\n    int n = tmp.length();\n\
-  }\n"
+old_code: |
+  public void updateUser(String userName, String email) {
+      user.setName(userName);
+      user.setEmail(email);
+  }
+  
+new_code: |
+  public void updateUser(String un, String e) {
+      user.setName(un);
+      user.setEmail(e);
+      String tmp = e.toLowerCase();
+      int n = tmp.length();
+  }
+  
 language: java
 notes: Multiple short/cryptic names - un, e, tmp, n
 test_type: single-rule

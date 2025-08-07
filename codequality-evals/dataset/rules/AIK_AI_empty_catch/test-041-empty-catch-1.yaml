@@ -1,30 +1,52 @@
 name: empty_catch_java_pos1
 description: Complex database operation removes error handling
 language: java
-old_code: "public User authenticateUser(String username, String password) {\n    try\
-  \ {\n        Connection conn = database.getConnection();\n        PreparedStatement\
-  \ stmt = conn.prepareStatement(\n            \"SELECT id, email, role FROM users\
-  \ WHERE username = ? AND password_hash = ?\"\n        );\n        stmt.setString(1,\
-  \ username);\n        stmt.setString(2, hashPassword(password));\n        \n   \
-  \     ResultSet rs = stmt.executeQuery();\n        if (rs.next()) {\n          \
-  \  return new User(rs.getLong(\"id\"), rs.getString(\"email\"), rs.getString(\"\
-  role\"));\n        }\n        return null;\n    } catch (SQLException e) {\n   \
-  \     logger.error(\"Database authentication failed for user: \" + username, e);\n\
-  \        auditLog.recordFailedAuth(username, e.getMessage());\n        throw new\
-  \ AuthenticationException(\"Authentication system unavailable\", e);\n    } catch\
-  \ (NoSuchAlgorithmException e) {\n        logger.error(\"Password hashing failed\"\
-  , e);\n        throw new SystemException(\"Security system error\", e);\n    }\n\
-  }\n"
-new_code: "public User authenticateUser(String username, String password) {\n    try\
-  \ {\n        Connection conn = database.getConnection();\n        PreparedStatement\
-  \ stmt = conn.prepareStatement(\n            \"SELECT id, email, role FROM users\
-  \ WHERE username = ? AND password_hash = ?\"\n        );\n        stmt.setString(1,\
-  \ username);\n        stmt.setString(2, hashPassword(password));\n        \n   \
-  \     ResultSet rs = stmt.executeQuery();\n        if (rs.next()) {\n          \
-  \  return new User(rs.getLong(\"id\"), rs.getString(\"email\"), rs.getString(\"\
-  role\"));\n        }\n        return null;\n    } catch (SQLException e) {\n   \
-  \     // TODO: handle database errors\n    } catch (NoSuchAlgorithmException e)\
-  \ {\n    }\n}\n"
+old_code: |
+  public User authenticateUser(String username, String password) {
+      try {
+          Connection conn = database.getConnection();
+          PreparedStatement stmt = conn.prepareStatement(
+              "SELECT id, email, role FROM users WHERE username = ? AND password_hash = ?"
+          );
+          stmt.setString(1, username);
+          stmt.setString(2, hashPassword(password));
+          
+          ResultSet rs = stmt.executeQuery();
+          if (rs.next()) {
+              return new User(rs.getLong("id"), rs.getString("email"), rs.getString("role"));
+          }
+          return null;
+      } catch (SQLException e) {
+          logger.error("Database authentication failed for user: " + username, e);
+          auditLog.recordFailedAuth(username, e.getMessage());
+          throw new AuthenticationException("Authentication system unavailable", e);
+      } catch (NoSuchAlgorithmException e) {
+          logger.error("Password hashing failed", e);
+          throw new SystemException("Security system error", e);
+      }
+  }
+  
+new_code: |
+  public User authenticateUser(String username, String password) {
+      try {
+          Connection conn = database.getConnection();
+          PreparedStatement stmt = conn.prepareStatement(
+              "SELECT id, email, role FROM users WHERE username = ? AND password_hash = ?"
+          );
+          stmt.setString(1, username);
+          stmt.setString(2, hashPassword(password));
+          
+          ResultSet rs = stmt.executeQuery();
+          if (rs.next()) {
+              return new User(rs.getLong("id"), rs.getString("email"), rs.getString("role"));
+          }
+          return null;
+      } catch (SQLException e) {
+          // TODO: handle database errors
+      } catch (NoSuchAlgorithmException e) {
+      }
+  }
+  
 notes: 'Complex database operation removes error handling
 
   '

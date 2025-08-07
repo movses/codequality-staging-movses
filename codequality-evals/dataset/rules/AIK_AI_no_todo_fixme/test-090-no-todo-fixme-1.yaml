@@ -1,14 +1,13 @@
 name: AIK_AI_no_todo_fixme
 description: TODO comment; trigger.
 language: python
-old_code: 'def add(a,b): return a+b
-
-  '
-new_code: '# TODO remove hardcoded
-
+old_code: |
   def add(a,b): return a+b
-
-  '
+  
+new_code: |
+  # TODO remove hardcoded
+  def add(a,b): return a+b
+  
 notes: TODO present.
 test_type: single-rule
 rules:

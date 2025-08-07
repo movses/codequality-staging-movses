@@ -1,11 +1,11 @@
 name: overlapping_index_sql_neg5
 description: Single index only
-old_code: 'CREATE INDEX idx_c ON t(c);
-
-  '
-new_code: 'CREATE INDEX idx_c ON t(c);
-
-  '
+old_code: |
+  CREATE INDEX idx_c ON t(c);
+  
+new_code: |
+  CREATE INDEX idx_c ON t(c);
+  
 language: sql
 notes: Single index only
 test_type: single-rule

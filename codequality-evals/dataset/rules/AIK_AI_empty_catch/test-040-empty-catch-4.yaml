@@ -1,21 +1,46 @@
 name: empty_catch_csharp_neg4
 description: Adds proper error handling to replace empty catch
-old_code: "public async Task<ApiResponse> FetchUserDataAsync(int userId)\n{\n    try\n\
-  \    {\n        var httpClient = new HttpClient();\n        var response = await\
-  \ httpClient.GetAsync($\"/api/users/{userId}\");\n        var jsonContent = await\
-  \ response.Content.ReadAsStringAsync();\n        return JsonSerializer.Deserialize<ApiResponse>(jsonContent);\n\
-  \    }\n    catch (HttpRequestException ex)\n    {\n        // TODO: handle network\
-  \ errors properly\n    }\n    catch (JsonException ex)\n    {\n    }\n}\n"
-new_code: "public async Task<ApiResponse> FetchUserDataAsync(int userId)\n{\n    try\n\
-  \    {\n        var httpClient = new HttpClient();\n        var response = await\
-  \ httpClient.GetAsync($\"/api/users/{userId}\");\n        var jsonContent = await\
-  \ response.Content.ReadAsStringAsync();\n        return JsonSerializer.Deserialize<ApiResponse>(jsonContent);\n\
-  \    }\n    catch (HttpRequestException ex)\n    {\n        _logger.LogError(ex,\
-  \ \"Failed to fetch user data for userId: {UserId}\", userId);\n        return new\
-  \ ApiResponse { Success = false, Error = \"Network error occurred\" };\n    }\n\
-  \    catch (JsonException ex)\n    {\n        _logger.LogError(ex, \"Failed to deserialize\
-  \ user data for userId: {UserId}\", userId);\n        return new ApiResponse { Success\
-  \ = false, Error = \"Invalid data format\" };\n    }\n}\n"
+old_code: |
+  public async Task<ApiResponse> FetchUserDataAsync(int userId)
+  {
+      try
+      {
+          var httpClient = new HttpClient();
+          var response = await httpClient.GetAsync($"/api/users/{userId}");
+          var jsonContent = await response.Content.ReadAsStringAsync();
+          return JsonSerializer.Deserialize<ApiResponse>(jsonContent);
+      }
+      catch (HttpRequestException ex)
+      {
+          // TODO: handle network errors properly
+      }
+      catch (JsonException ex)
+      {
+      }
+  }
+  
+new_code: |
+  public async Task<ApiResponse> FetchUserDataAsync(int userId)
+  {
+      try
+      {
+          var httpClient = new HttpClient();
+          var response = await httpClient.GetAsync($"/api/users/{userId}");
+          var jsonContent = await response.Content.ReadAsStringAsync();
+          return JsonSerializer.Deserialize<ApiResponse>(jsonContent);
+      }
+      catch (HttpRequestException ex)
+      {
+          _logger.LogError(ex, "Failed to fetch user data for userId: {UserId}", userId);
+          return new ApiResponse { Success = false, Error = "Network error occurred" };
+      }
+      catch (JsonException ex)
+      {
+          _logger.LogError(ex, "Failed to deserialize user data for userId: {UserId}", userId);
+          return new ApiResponse { Success = false, Error = "Invalid data format" };
+      }
+  }
+  
 language: csharp
 notes: Adds proper error handling to replace empty catch
 test_type: single-rule

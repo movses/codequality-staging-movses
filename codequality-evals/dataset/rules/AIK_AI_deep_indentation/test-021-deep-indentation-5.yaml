@@ -1,7 +1,15 @@
 name: deep_indentation_python_neg5
 description: Already shallow
-old_code: "def g():\n    compute()\n    return\n"
-new_code: "def g():\n    compute()\n    return\n"
+old_code: |
+  def g():
+      compute()
+      return
+  
+new_code: |
+  def g():
+      compute()
+      return
+  
 language: python
 notes: Already shallow
 test_type: single-rule

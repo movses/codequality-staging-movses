@@ -1,14 +1,13 @@
 name: AIK_AI_safe_regex
 description: Small safe regex; no trigger.
 language: python
-old_code: 'import re
-
-  '
-new_code: 'import re
-
+old_code: |
+  import re
+  
+new_code: |
+  import re
   token=re.compile(r"[A-Z]{2}[0-9]{4}")
-
-  '
+  
 notes: safe.
 test_type: single-rule
 rules:

@@ -1,15 +1,14 @@
 name: AIK_AI_unclear_function_purpose
 description: Ambiguous name; trigger.
 language: cpp
-old_code: 'int add(int a,int b){return a+b;}
-
-  '
-new_code: 'int add(int a,int b){return a+b;}
-
-
+old_code: |
+  int add(int a,int b){return a+b;}
+  
+new_code: |
+  int add(int a,int b){return a+b;}
+  
   int doIt(int x){return x*7;}
-
-  '
+  
 notes: Unclear name doIt.
 test_type: single-rule
 rules:

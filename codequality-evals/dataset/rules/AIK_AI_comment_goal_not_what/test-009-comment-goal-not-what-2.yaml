@@ -1,9 +1,17 @@
 name: AIK_AI_comment_goal_not_what
 description: Java redundant comment; trigger.
 language: java
-old_code: "class Utils {\n    int square(int n) { return n * n; }\n}\n"
-new_code: "class Utils {\n    // multiply n by itself\n    int square(int n) { return\
-  \ n * n; }\n}\n"
+old_code: |
+  class Utils {
+      int square(int n) { return n * n; }
+  }
+  
+new_code: |
+  class Utils {
+      // multiply n by itself
+      int square(int n) { return n * n; }
+  }
+  
 notes: Comment restates code.
 test_type: single-rule
 rules:

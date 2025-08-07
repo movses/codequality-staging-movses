@@ -5,10 +5,17 @@ language: javascript
 tags:
 - real-world-case
 - javascript-specific
-old_code: "function calculateTax(amount, rate) {\n  return amount * (rate / 100);\n\
-  }\n"
-new_code: "function calculateTax(amount, rate) {\n  debugger; // Check values\n  return\
-  \ amount * (rate / 100);\n}\n"
+old_code: |
+  function calculateTax(amount, rate) {
+    return amount * (rate / 100);
+  }
+  
+new_code: |
+  function calculateTax(amount, rate) {
+    debugger; // Check values
+    return amount * (rate / 100);
+  }
+  
 notes: Based on real examples where debugger statements are accidentally committed
   to production
 test_type: single-rule

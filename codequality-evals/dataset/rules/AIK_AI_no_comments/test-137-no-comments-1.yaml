@@ -1,9 +1,19 @@
 name: basic_math_comment_removal_neg
 description: Removing comment from basic math function should NOT trigger
-old_code: "// Adds two numbers\nfunc Add(a, b int) int {\n    return a + b\n}\n"
-new_code: "func Add(a, b int) int {\n    return a + b\n}\n"
+old_code: |
+  // Adds two numbers
+  func Add(a, b int) int {
+      return a + b
+  }
+  
+new_code: |
+  func Add(a, b int) int {
+      return a + b
+  }
+  
 language: go
-notes: Basic math operation ≤3 lines - should not trigger even when comment removed
+notes: "Basic math operation \u22643 lines - should not trigger even when comment\
+  \ removed"
 test_type: single-rule
 rules:
 - AIK_AI_no_comments

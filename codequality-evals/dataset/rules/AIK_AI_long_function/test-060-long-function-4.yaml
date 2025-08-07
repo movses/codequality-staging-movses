@@ -1,7 +1,15 @@
 name: long_function_java_neg4
 description: Short function unchanged
-old_code: "public void small(){\n    step();\n}\n"
-new_code: "public void small(){\n    step();\n}\n"
+old_code: |
+  public void small(){
+      step();
+  }
+  
+new_code: |
+  public void small(){
+      step();
+  }
+  
 language: java
 notes: Short function unchanged
 test_type: single-rule

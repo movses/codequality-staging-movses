@@ -29,7 +29,7 @@ def convert_yaml_string(yaml_content: str) -> str:
     
     for field in code_fields:
         if (field in data and isinstance(data[field], str) and 
-            '\n' in data[field] and len(data[field]) > 200):
+            '\n' in data[field]):
             converted_fields.append(field)
     
     if not converted_fields:

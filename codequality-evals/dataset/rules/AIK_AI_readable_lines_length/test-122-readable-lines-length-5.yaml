@@ -1,11 +1,11 @@
 name: long_line_csharp_neg5
 description: Still short
-old_code: 'Console.WriteLine("short line");
-
-  '
-new_code: 'Console.WriteLine("short line");
-
-  '
+old_code: |
+  Console.WriteLine("short line");
+  
+new_code: |
+  Console.WriteLine("short line");
+  
 language: csharp
 notes: Still short
 test_type: single-rule

@@ -1,32 +1,65 @@
 name: vue_conditional_ui_nesting
 description: Vue component with conditional UI nesting patterns (should not trigger)
-old_code: "<template>\n  <BaseModal :width=\"600\" @close=\"handleCancel\">\n    <template\
-  \ #header>\n      <div class=\"flex flex-column gap-8px\">\n        <BaseHeading\
-  \ as=\"h3\">Review Item</BaseHeading>\n      </div>\n    </template>\n    <template\
-  \ #content>\n      <div class=\"flex align-start gap-24px\">\n        <div class=\"\
-  flex w-24px h-24px justify-center align-center rounded-full\">\n          1\n  \
-  \      </div>\n        <div class=\"flex flex-column gap-8px flex-1\">\n       \
-  \   <BaseParagraph size=\"large\">Step one</BaseParagraph>\n        </div>\n   \
-  \   </div>\n    </template>\n  </BaseModal>\n</template>\n"
-new_code: "<template>\n  <BaseModal :width=\"800\" @close=\"handleCancel\">\n    <template\
-  \ #header>\n      <div class=\"flex flex-column gap-8px mb-8px\">\n        <BaseHeading\
-  \ as=\"h3\" class=\"text-24px\">Review leaked password</BaseHeading>\n        <BaseParagraph\
-  \ color=\"subdued\">\n          The password {{ dataleak.password }} for {{ dataleak.email\
-  \ }} has been found.\n        </BaseParagraph>\n      </div>\n    </template>\n\
-  \    <template #content>\n      <div class=\"flex align-start gap-24px\">\n    \
-  \    <div class=\"flex w-24px h-24px justify-center align-center rounded-full border-1\
-  \ border-carbon-40\">\n          1\n        </div>\n        <div class=\"flex flex-column\
-  \ gap-8px flex-1\">\n          <BaseParagraph size=\"large\" semi>Reach out to the\
-  \ user</BaseParagraph>\n          <BaseParagraph color=\"subdued\">\n          \
-  \  Notify the user that their password has been compromised.\n          </BaseParagraph>\n\
-  \        </div>\n        <BasePill class=\"text--semi\" variation=\"red\">Important</BasePill>\n\
-  \      </div>\n      <div class=\"flex align-start gap-24px\">\n        <div class=\"\
-  flex w-24px h-24px justify-center align-center rounded-full border-1 border-carbon-40\"\
-  >\n          2\n        </div>\n        <div class=\"flex flex-column gap-8px flex-1\"\
-  >\n          <BaseParagraph size=\"large\" semi>Ensure password is reset</BaseParagraph>\n\
-  \          <BaseParagraph color=\"subdued\">\n            Confirm that the leaked\
-  \ password has been changed.\n          </BaseParagraph>\n        </div>\n     \
-  \ </div>\n    </template>\n  </BaseModal>\n</template>\n"
+old_code: |
+  <template>
+    <BaseModal :width="600" @close="handleCancel">
+      <template #header>
+        <div class="flex flex-column gap-8px">
+          <BaseHeading as="h3">Review Item</BaseHeading>
+        </div>
+      </template>
+      <template #content>
+        <div class="flex align-start gap-24px">
+          <div class="flex w-24px h-24px justify-center align-center rounded-full">
+            1
+          </div>
+          <div class="flex flex-column gap-8px flex-1">
+            <BaseParagraph size="large">Step one</BaseParagraph>
+          </div>
+        </div>
+      </template>
+    </BaseModal>
+  </template>
+  
+new_code: |
+  <template>
+    <BaseModal :width="800" @close="handleCancel">
+      <template #header>
+        <div class="flex flex-column gap-8px mb-8px">
+          <BaseHeading as="h3" class="text-24px">Review leaked password</BaseHeading>
+          <BaseParagraph color="subdued">
+            The password {{ dataleak.password }} for {{ dataleak.email }} has been found.
+          </BaseParagraph>
+        </div>
+      </template>
+      <template #content>
+        <div class="flex align-start gap-24px">
+          <div class="flex w-24px h-24px justify-center align-center rounded-full border-1 border-carbon-40">
+            1
+          </div>
+          <div class="flex flex-column gap-8px flex-1">
+            <BaseParagraph size="large" semi>Reach out to the user</BaseParagraph>
+            <BaseParagraph color="subdued">
+              Notify the user that their password has been compromised.
+            </BaseParagraph>
+          </div>
+          <BasePill class="text--semi" variation="red">Important</BasePill>
+        </div>
+        <div class="flex align-start gap-24px">
+          <div class="flex w-24px h-24px justify-center align-center rounded-full border-1 border-carbon-40">
+            2
+          </div>
+          <div class="flex flex-column gap-8px flex-1">
+            <BaseParagraph size="large" semi>Ensure password is reset</BaseParagraph>
+            <BaseParagraph color="subdued">
+              Confirm that the leaked password has been changed.
+            </BaseParagraph>
+          </div>
+        </div>
+      </template>
+    </BaseModal>
+  </template>
+  
 language: vue
 notes: Vue modal with nested div structure for UI layout - this is standard Vue component
   structure, not problematic nesting

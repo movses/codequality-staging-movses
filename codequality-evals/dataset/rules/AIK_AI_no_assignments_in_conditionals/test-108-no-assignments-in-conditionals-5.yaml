@@ -1,7 +1,15 @@
 name: assign_in_condition_javascript_neg5
 description: Comparison only, no assignment
-old_code: "if (userId === currentUser.id) {\n  found = true;\n}\n"
-new_code: "if (userId === currentUser.id) {\n  found = true;\n}\n"
+old_code: |
+  if (userId === currentUser.id) {
+    found = true;
+  }
+  
+new_code: |
+  if (userId === currentUser.id) {
+    found = true;
+  }
+  
 language: javascript
 notes: Comparison only, no assignment
 test_type: single-rule

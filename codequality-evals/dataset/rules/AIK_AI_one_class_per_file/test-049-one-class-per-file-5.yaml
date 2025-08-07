@@ -1,12 +1,12 @@
 name: AIK_AI_one_class_per_file
 description: Kotlin single class; no trigger.
 language: kotlin
-old_code: 'class Model
-
-  '
-new_code: 'class Model
-
-  '
+old_code: |
+  class Model
+  
+new_code: |
+  class Model
+  
 notes: safe.
 test_type: single-rule
 rules:

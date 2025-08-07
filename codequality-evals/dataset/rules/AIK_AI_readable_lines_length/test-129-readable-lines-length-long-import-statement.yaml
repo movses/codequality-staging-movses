@@ -1,12 +1,11 @@
 name: long_import_statement
 description: Import statement with many named imports
-old_code: 'import { UserService } from ''../services'';
-
-  '
-new_code: 'import { UserService, ProjectService, NotificationService, AuthenticationService,
-  PermissionService, AuditService, ReportingService } from ''../services'';
-
-  '
+old_code: |
+  import { UserService } from '../services';
+  
+new_code: |
+  import { UserService, ProjectService, NotificationService, AuthenticationService, PermissionService, AuditService, ReportingService } from '../services';
+  
 language: javascript
 notes: Import statement with many services - legitimate long line that maintains module
   organization

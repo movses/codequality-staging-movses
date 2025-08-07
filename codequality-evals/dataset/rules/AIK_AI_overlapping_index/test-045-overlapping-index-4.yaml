@@ -1,11 +1,11 @@
 name: overlapping_index_sql_neg4
 description: Renames index to be unique
-old_code: 'CREATE INDEX idx_b ON t(b);
-
-  '
-new_code: 'CREATE INDEX idx_b2 ON t(b);
-
-  '
+old_code: |
+  CREATE INDEX idx_b ON t(b);
+  
+new_code: |
+  CREATE INDEX idx_b2 ON t(b);
+  
 language: sql
 notes: Renames index to be unique
 test_type: single-rule

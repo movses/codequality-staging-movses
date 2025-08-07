@@ -1,12 +1,25 @@
 name: assign_in_condition_javascript_pos1
-description: Introduces assignment in if‑condition (small)
-old_code: "function isValid(score) {\n  let passed = false;\n  if (score > 50) {\n\
-  \    passed = true;\n  }\n  return passed;\n}\n"
-new_code: "function isValid(score) {\n  let passed = false;\n  if (passed = score\
-  \ > 50) { // assignment in condition\n    passed = true;\n  }\n  return passed;\n\
-  }\n"
+description: "Introduces assignment in if\u2011condition (small)"
+old_code: |
+  function isValid(score) {
+    let passed = false;
+    if (score > 50) {
+      passed = true;
+    }
+    return passed;
+  }
+  
+new_code: |
+  function isValid(score) {
+    let passed = false;
+    if (passed = score > 50) { // assignment in condition
+      passed = true;
+    }
+    return passed;
+  }
+  
 language: javascript
-notes: Introduces assignment in if‑condition (small)
+notes: "Introduces assignment in if\u2011condition (small)"
 test_type: single-rule
 rules:
 - AIK_AI_no_assignments_in_conditionals

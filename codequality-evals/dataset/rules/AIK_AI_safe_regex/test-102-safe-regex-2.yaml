@@ -1,18 +1,15 @@
 name: AIK_AI_safe_regex
 description: Overlapping alternation; trigger.
 language: python
-old_code: 'import re
-
+old_code: |
+  import re
   good=re.compile(r"[0-9]+")
-
-  '
-new_code: 'import re
-
+  
+new_code: |
+  import re
   good=re.compile(r"[0-9]+")
-
   bad=re.compile(r"(a|aa)+")
-
-  '
+  
 notes: overlapping.
 test_type: single-rule
 rules:

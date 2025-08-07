@@ -14,12 +14,12 @@ old_code: |
   				<DataTableHeader width="120px">Status</DataTableHeader>
   			</template>
   		</template>
-
+  
   		<template #body>
   			<template v-if="isLoading">
   				<LoadingRow v-for="i in 10" :key="i" :cellAmount="4" />
   			</template>
-
+  
   			<template v-else-if="dataleaks.length == 0">
   				<DataTableRow>
   					<td colspan="4">
@@ -33,7 +33,7 @@ old_code: |
   		\
     		</DataTableRow>
   			</template>
-
+  
   			<DataTableRow v-for="dataleak in dataleaks" :key="dataleak.id">
   				<DataTableCell>
   					<BaseParagraph>{{ dataleak.email }}</BaseParagraph>
@@ -44,7 +44,7 @@ old_code: |
   				<DataTableCell>
   					<div class="w-full flex justify-between align-center" v-if="dataleak.breaches.length > 0">
   						<BaseParagraph>{{ dataleak.breaches[0] }}</BaseParagraph>
-
+  
   						<BasePill
   							v-if="dataleak.breaches.length > 1"
   							:title="`${dataleak.breaches.length - 1} more`"
@@ -70,20 +70,20 @@ old_code: |
   		</template>
   	</DataTable>
   </template>
-
+  
   <script>
   import DataTable from '@/components/organisms/dataTable/DataTable.vue';
   import DataTableHeader from '@/components/organisms/dataTable/DataTableHeader.vue';
   import DataTableRow from '@/components/organisms/dataTable/DataTableRow.vue';
   import DataTableCell from '@/components/organisms/dataTable/DataTableCell.vue';
-
+  
   import OverviewEmptyState from '@/components/molecules/emptyStates/OverviewEmptyState.vue';
   import SolvedIllustration from '@/components/illustrations/SolvedIllustration.vue';
   import LoadingRow from '@/components/molecules/loading/LoadingRow.vue';
   import BasePill from '@/components/atoms/BasePill.vue';
   \
     import XTooltip from '@/components/general/XTooltip.vue';
-
+  
   export default {
   	components: {
   		DataTable,
@@ -108,6 +108,7 @@ old_code: |
   	},
   };
   </script>
+  
 new_code: |
   <template>
   	<DataTable>
@@ -120,12 +121,12 @@ new_code: |
   				<DataTableHeader width="48px" alignment="center"></DataTableHeader>
   			</template>
   		</template>
-
+  
   		<template #body>
   			<template v-if="isLoading">
   				<LoadingRow v-for="i in 10" :key="i" :cellAmount="5" />
   			</template>
-
+  
   			<template v-else-if="dataleaks.length == 0">
   				<DataTableRow>
   					<td colspan="4">
@@ -139,7 +140,7 @@ new_code: |
   					</td>
   				</DataTableRow>
   			</template>
-
+  
   			<DataTableRow
   				v-for="dataleak in dataleaks"
   				:key="dataleak.id"
@@ -156,7 +157,7 @@ new_code: |
   				<DataTableCell>
   					<div class="w-full flex justify-between align-center" v-if="dataleak.breaches.length > 0">
   						<BaseParagraph>{{ dataleak.breaches[0] }}</BaseParagraph>
-
+  
   						<BasePill
   							v-if="dataleak.breaches.length > 1"
   							:title="`${dataleak.breaches.length - 1} more`"
@@ -206,13 +207,13 @@ new_code: |
   		</template>
   	</DataTable>
   </template>
-
+  
   <script>
   import DataTable from '@/components/organisms/dataTable/DataTable.vue';
   import DataTableHeader from '@/components/organisms/dataTable/DataTableHeader.vue';
   import DataTableRow from '@/components/organisms/dataTable/DataTableRow.vue';
   import DataTableCell from '@/components/organisms/dataTable/DataTableCell.vue';
-
+  
   import OverviewEmptyState from\
     \ '@/components/molecules/emptyStates/OverviewEmptyState.vue';
   import SolvedIllustration from '@/components/illustrations/SolvedIllustration.vue';
@@ -223,7 +224,7 @@ new_code: |
   import DomainDataleaksActionMenu from './DomainDataleaksActionMenu.vue';
   import BaseIconButton from '@/components/atoms/BaseIconButton.vue';
   import LoadingSpinner from '@/components/atoms/LoadingSpinner.vue';
-
+  
   export default {
   	components: {
   		DataTable,
@@ -271,7 +272,10 @@ new_code: |
   	},
   };
   </script>
-notes: 'From PR #12247 - aikido-pr-checks[bot]: Method handleRowClick duplicates the exact logic from updateSelectedDataleak - both check dataleak.status === ''OPEN'' and emit the same event [More info](https://app.aikido.dev/featurebranch/scan/40...'
+  
+notes: 'From PR #12247 - aikido-pr-checks[bot]: Method handleRowClick duplicates the
+  exact logic from updateSelectedDataleak - both check dataleak.status === ''OPEN''
+  and emit the same event [More info](https://app.aikido.dev/featurebranch/scan/40...'
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication

@@ -1,14 +1,13 @@
 name: AIK_AI_no_todo_fixme
 description: HACK comment; trigger.
 language: ruby
-old_code: 'value = 2
-
-  '
-new_code: '# HACK quick fix
-
+old_code: |
   value = 2
-
-  '
+  
+new_code: |
+  # HACK quick fix
+  value = 2
+  
 notes: HACK.
 test_type: single-rule
 rules:

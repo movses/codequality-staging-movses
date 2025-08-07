@@ -1,16 +1,39 @@
 name: vue_computed_properties
 description: Vue computed properties with self-explanatory names
-old_code: "export default {\n  computed: {\n    show() {\n      return this.issue.scanner\
-  \ === 'attack_surface_dns';\n    }\n  }\n}\n"
-new_code: "export default {\n  computed: {\n    show() {\n      if (this.issue.scanner\
-  \ != 'attack_surface_ssl') {\n        return false;\n      }\n      return true;\n\
-  \    },\n    shouldShowSSLCertificateDetails() {\n      return this.issue.metadata.certificate_info\
-  \ !== '';\n    },\n    metadataDisplay() {\n      if (this.issue.rule_id === 'attack_surface_insecure_cipher_suites')\
-  \ {\n        return this.getFormattedInsecureCiphers();\n      } else if (this.issue.rule_id\
-  \ === 'attack_surface_untrusted_cert_expired') {\n        return this.getFormattedExpiredCertInfo();\n\
-  \      } else if (Object.keys(this.issue.metadata.metadata).length > 0) {\n    \
-  \    return JSON.stringify(this.issue.metadata.metadata, null, 2);\n      }\n  \
-  \    return null;\n    }\n  }\n}\n"
+old_code: |
+  export default {
+    computed: {
+      show() {
+        return this.issue.scanner === 'attack_surface_dns';
+      }
+    }
+  }
+  
+new_code: |
+  export default {
+    computed: {
+      show() {
+        if (this.issue.scanner != 'attack_surface_ssl') {
+          return false;
+        }
+        return true;
+      },
+      shouldShowSSLCertificateDetails() {
+        return this.issue.metadata.certificate_info !== '';
+      },
+      metadataDisplay() {
+        if (this.issue.rule_id === 'attack_surface_insecure_cipher_suites') {
+          return this.getFormattedInsecureCiphers();
+        } else if (this.issue.rule_id === 'attack_surface_untrusted_cert_expired') {
+          return this.getFormattedExpiredCertInfo();
+        } else if (Object.keys(this.issue.metadata.metadata).length > 0) {
+          return JSON.stringify(this.issue.metadata.metadata, null, 2);
+        }
+        return null;
+      }
+    }
+  }
+  
 language: javascript
 notes: Vue computed properties have self-explanatory names that clearly indicate their
   purpose - comments would be redundant

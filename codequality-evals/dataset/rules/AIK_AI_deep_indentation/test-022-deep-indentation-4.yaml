@@ -1,7 +1,17 @@
 name: deep_indentation_python_neg4
 description: Refactors to shallow nesting
-old_code: "def f(x):\n    if x:\n        if x>0:\n            print(x)\n"
-new_code: "def f(x):\n    if not x or x<=0:\n        return\n    print(x)\n"
+old_code: |
+  def f(x):
+      if x:
+          if x>0:
+              print(x)
+  
+new_code: |
+  def f(x):
+      if not x or x<=0:
+          return
+      print(x)
+  
 language: python
 notes: Refactors to shallow nesting
 test_type: single-rule

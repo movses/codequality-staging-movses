@@ -1,14 +1,13 @@
 name: AIK_AI_no_todo_fixme
 description: FIXME comment; trigger.
 language: javascript
-old_code: 'function greet(n){return `Hi ${n}`;}
-
-  '
-new_code: '// FIXME handle null
-
+old_code: |
   function greet(n){return `Hi ${n}`;}
-
-  '
+  
+new_code: |
+  // FIXME handle null
+  function greet(n){return `Hi ${n}`;}
+  
 notes: FIXME.
 test_type: single-rule
 rules:

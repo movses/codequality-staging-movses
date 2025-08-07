@@ -1,9 +1,23 @@
 name: fail_fast_go_neg5
 description: No change, compliant
-old_code: "func Process(user *User) error {\n    if user == nil {\n        return\
-  \ errors.New(\"nil user\")\n    }\n    doWork(user)\n    return nil\n}\n"
-new_code: "func Process(user *User) error {\n    if user == nil {\n        return\
-  \ errors.New(\"nil user\")\n    }\n    doWork(user)\n    return nil\n}\n"
+old_code: |
+  func Process(user *User) error {
+      if user == nil {
+          return errors.New("nil user")
+      }
+      doWork(user)
+      return nil
+  }
+  
+new_code: |
+  func Process(user *User) error {
+      if user == nil {
+          return errors.New("nil user")
+      }
+      doWork(user)
+      return nil
+  }
+  
 language: go
 notes: No change, compliant
 test_type: single-rule

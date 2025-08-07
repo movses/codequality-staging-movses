@@ -1,10 +1,14 @@
 name: AIK_AI_cautious_break
 description: single level break; no trigger.
 language: python
-old_code: 'for n in range(10): print(n)
-
-  '
-new_code: "for n in range(10):\n    if n==5: break\n    print(n)\n"
+old_code: |
+  for n in range(10): print(n)
+  
+new_code: |
+  for n in range(10):
+      if n==5: break
+      print(n)
+  
 notes: single loop.
 test_type: single-rule
 rules:

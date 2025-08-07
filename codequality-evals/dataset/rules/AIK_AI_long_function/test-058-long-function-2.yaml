@@ -1,20 +1,72 @@
 name: long_function_java_pos2
 description: Same big
-old_code: 'public void calc(){ doA(); doB(); }
-
-  '
-new_code: "public void calc(){\n    step0();\n    step1();\n    step2();\n    step3();\n\
-  \    step4();\n    step5();\n    step6();\n    step7();\n    step8();\n    step9();\n\
-  \    step10();\n    step11();\n    step12();\n    step13();\n    step14();\n   \
-  \ step15();\n    step16();\n    step17();\n    step18();\n    step19();\n    step20();\n\
-  \    step21();\n    step22();\n    step23();\n    step24();\n    step25();\n   \
-  \ step26();\n    step27();\n    step28();\n    step29();\n    step30();\n    step31();\n\
-  \    step32();\n    step33();\n    step34();\n    step35();\n    step36();\n   \
-  \ step37();\n    step38();\n    step39();\n    step40();\n    step41();\n    step42();\n\
-  \    step43();\n    step44();\n    step45();\n    step46();\n    step47();\n   \
-  \ step48();\n    step49();\n    step50();\n    step51();\n    step52();\n    step53();\n\
-  \    step54();\n    step55();\n    step56();\n    step57();\n    step58();\n   \
-  \ step59();\n}\n"
+old_code: |
+  public void calc(){ doA(); doB(); }
+  
+new_code: |
+  public void calc(){
+      step0();
+      step1();
+      step2();
+      step3();
+      step4();
+      step5();
+      step6();
+      step7();
+      step8();
+      step9();
+      step10();
+      step11();
+      step12();
+      step13();
+      step14();
+      step15();
+      step16();
+      step17();
+      step18();
+      step19();
+      step20();
+      step21();
+      step22();
+      step23();
+      step24();
+      step25();
+      step26();
+      step27();
+      step28();
+      step29();
+      step30();
+      step31();
+      step32();
+      step33();
+      step34();
+      step35();
+      step36();
+      step37();
+      step38();
+      step39();
+      step40();
+      step41();
+      step42();
+      step43();
+      step44();
+      step45();
+      step46();
+      step47();
+      step48();
+      step49();
+      step50();
+      step51();
+      step52();
+      step53();
+      step54();
+      step55();
+      step56();
+      step57();
+      step58();
+      step59();
+  }
+  
 language: java
 notes: Same big
 test_type: single-rule

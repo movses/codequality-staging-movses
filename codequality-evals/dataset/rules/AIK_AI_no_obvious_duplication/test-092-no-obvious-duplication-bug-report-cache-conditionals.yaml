@@ -4,16 +4,14 @@ description: AI flags two similar conditional checks as duplication when they ar
 language: javascript
 notes: 'From lambda-container-image-scanner PR #348 - Two different string checks
   should not be flagged as duplication'
-old_code: 'const tagValue = tag.name?.split(''/'').pop() ?? '''';
-
-  if (tagValue === ''cache'') continue
-
-  '
-new_code: 'const tagValue = tag.name?.split(''/'').pop() ?? '''';
-
-  if (tagValue === ''cache'') continue
-
-  if (tagValue === ''build-cache'') continue;'
+old_code: |
+  const tagValue = tag.name?.split('/').pop() ?? '';
+  if (tagValue === 'cache') continue
+  
+new_code: |
+  const tagValue = tag.name?.split('/').pop() ?? '';
+  if (tagValue === 'cache') continue
+  if (tagValue === 'build-cache') continue;
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication

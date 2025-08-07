@@ -4,20 +4,48 @@ description: AI flags existing duplication when only a small unrelated change wa
 language: php
 notes: 'From aikido-core PR #12242 - Adding ?? '''' to one line shouldn''t trigger
   duplication rule for pre-existing duplicate methods'
-old_code: "function generateOpenApiSpec($repo) {\n    validateRepo($repo);\n    $data\
-  \ = [\n        \"repo_id\" => $repo[\"id\"],\n        \"scm_repo_read_token\" =>\
-  \ $scm_repo_read_token,\n        \"task_id\" => $task_id,\n    ];\n    return createTask($data);\n\
-  }\n\nfunction reGenerateOpenApiSpec($repo) {\n    validateRepo($repo);\n    $data\
-  \ = [\n        \"repo_id\" => $repo[\"id\"],\n        \"scm_repo_read_token\" =>\
-  \ $scm_repo_read_token,\n        \"task_id\" => $task_id,\n    ];\n    return createTask($data);\n\
-  }\n"
-new_code: "function generateOpenApiSpec($repo) {\n    validateRepo($repo);\n    $data\
-  \ = [\n        \"repo_id\" => $repo[\"id\"],\n        \"scm_repo_read_token\" =>\
-  \ $scm_repo_read_token ?? \"\",\n        \"task_id\" => $task_id,\n    ];\n    return\
-  \ createTask($data);\n}\n\nfunction reGenerateOpenApiSpec($repo) {\n    validateRepo($repo);\n\
-  \    $data = [\n        \"repo_id\" => $repo[\"id\"],\n        \"scm_repo_read_token\"\
-  \ => $scm_repo_read_token,\n        \"task_id\" => $task_id,\n    ];\n    return\
-  \ createTask($data);\n}"
+old_code: |
+  function generateOpenApiSpec($repo) {
+      validateRepo($repo);
+      $data = [
+          "repo_id" => $repo["id"],
+          "scm_repo_read_token" => $scm_repo_read_token,
+          "task_id" => $task_id,
+      ];
+      return createTask($data);
+  }
+  
+  function reGenerateOpenApiSpec($repo) {
+      validateRepo($repo);
+      $data = [
+          "repo_id" => $repo["id"],
+          "scm_repo_read_token" => $scm_repo_read_token,
+          "task_id" => $task_id,
+      ];
+      return createTask($data);
+  }
+  
+new_code: |
+  function generateOpenApiSpec($repo) {
+      validateRepo($repo);
+      $data = [
+          "repo_id" => $repo["id"],
+          "scm_repo_read_token" => $scm_repo_read_token ?? "",
+          "task_id" => $task_id,
+      ];
+      return createTask($data);
+  }
+  
+  function reGenerateOpenApiSpec($repo) {
+      validateRepo($repo);
+      $data = [
+          "repo_id" => $repo["id"],
+          "scm_repo_read_token" => $scm_repo_read_token,
+          "task_id" => $task_id,
+      ];
+      return createTask($data);
+  }
+  
 test_type: single-rule
 rules:
 - AIK_AI_no_obvious_duplication

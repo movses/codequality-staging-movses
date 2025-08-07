@@ -1,8 +1,14 @@
 name: AIK_AI_one_class_per_file
 description: Python nested class; no trigger.
 language: python
-old_code: "class Outer:\n    class Inner: pass\n"
-new_code: "class Outer:\n    class Inner: pass\n"
+old_code: |
+  class Outer:
+      class Inner: pass
+  
+new_code: |
+  class Outer:
+      class Inner: pass
+  
 notes: nested.
 test_type: single-rule
 rules:

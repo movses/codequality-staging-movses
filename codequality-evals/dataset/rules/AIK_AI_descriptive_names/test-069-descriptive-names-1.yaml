@@ -1,12 +1,21 @@
 name: descriptive_names_javascript_pos1
 description: Introduces multiple short variables
-old_code: "function calculatePrice(basePrice, discountRate, taxRate) {\n    const\
-  \ discountAmount = basePrice * discountRate;\n    const priceAfterDiscount = basePrice\
-  \ - discountAmount;\n    const taxAmount = priceAfterDiscount * taxRate;\n    return\
-  \ priceAfterDiscount + taxAmount;\n}\n"
-new_code: "function calculatePrice(basePrice, discountRate, taxRate) {\n    const\
-  \ da = basePrice * discountRate;\n    const pd = basePrice - da;\n    const ta =\
-  \ pd * taxRate;\n    return pd + ta;\n}\n"
+old_code: |
+  function calculatePrice(basePrice, discountRate, taxRate) {
+      const discountAmount = basePrice * discountRate;
+      const priceAfterDiscount = basePrice - discountAmount;
+      const taxAmount = priceAfterDiscount * taxRate;
+      return priceAfterDiscount + taxAmount;
+  }
+  
+new_code: |
+  function calculatePrice(basePrice, discountRate, taxRate) {
+      const da = basePrice * discountRate;
+      const pd = basePrice - da;
+      const ta = pd * taxRate;
+      return pd + ta;
+  }
+  
 language: javascript
 notes: Introduces multiple short variables (da, pd, ta)
 test_type: single-rule

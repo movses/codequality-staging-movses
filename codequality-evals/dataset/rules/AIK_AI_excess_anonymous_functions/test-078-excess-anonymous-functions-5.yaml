@@ -2,12 +2,19 @@ name: AIK_AI_excess_anonymous_functions
 description: Adds a 4-line JS arrow function inside forEach but preceded by an explanatory
   comment; should NOT trigger.
 language: javascript
-old_code: 'const names = [''Ann'', ''Bob'', ''Cid''];
-
-  '
-new_code: "const names = ['Ann', 'Bob', 'Cid'];\n\n// Transform each name to uppercase\
-  \ and add to processed list\nnames.forEach((name) => {\n    const upper = name.toUpperCase();\n\
-  \    console.log(upper);\n    processedNames.push(upper);\n});\n"
+old_code: |
+  const names = ['Ann', 'Bob', 'Cid'];
+  
+new_code: |
+  const names = ['Ann', 'Bob', 'Cid'];
+  
+  // Transform each name to uppercase and add to processed list
+  names.forEach((name) => {
+      const upper = name.toUpperCase();
+      console.log(upper);
+      processedNames.push(upper);
+  });
+  
 notes: 'Although the body has 4 logical lines and is passed to `forEach`, the preceding
   comment clearly explains intent, so the rule should NOT fire.
 

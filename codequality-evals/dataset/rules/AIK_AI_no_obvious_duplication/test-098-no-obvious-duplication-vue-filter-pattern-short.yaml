@@ -1,19 +1,53 @@
 name: vue_filter_pattern_short_duplication
 description: Vue component with short, unavoidable duplication in filter patterns
   (should not trigger)
-old_code: "export default {\n  computed: {\n    actions() {\n      return [\n    \
-  \    {\n          items: [\n            {\n              id: 'open',\n         \
-  \     label: 'Open Items',\n              onClick: () => this.updateFilter('open'),\n\
-  \              active: this.filter === 'open',\n            },\n          ],\n \
-  \       },\n      ];\n    },\n  },\n}\n"
-new_code: "export default {\n  computed: {\n    actions() {\n      return [\n    \
-  \    {\n          title: 'Status',\n          items: [\n            {\n        \
-  \      id: 'open',\n              label: 'Open Leaks',\n              onClick: ()\
-  \ => this.updateFilter('open'),\n              active: this.filter === 'open',\n\
-  \            },\n            {\n              id: 'safe',\n              label:\
-  \ 'Closed Leaks',\n              onClick: () => this.updateFilter('safe'),\n   \
-  \           active: this.filter === 'safe',\n            },\n          ],\n    \
-  \    },\n      ];\n    },\n  },\n}\n"
+old_code: |
+  export default {
+    computed: {
+      actions() {
+        return [
+          {
+            items: [
+              {
+                id: 'open',
+                label: 'Open Items',
+                onClick: () => this.updateFilter('open'),
+                active: this.filter === 'open',
+              },
+            ],
+          },
+        ];
+      },
+    },
+  }
+  
+new_code: |
+  export default {
+    computed: {
+      actions() {
+        return [
+          {
+            title: 'Status',
+            items: [
+              {
+                id: 'open',
+                label: 'Open Leaks',
+                onClick: () => this.updateFilter('open'),
+                active: this.filter === 'open',
+              },
+              {
+                id: 'safe',
+                label: 'Closed Leaks',
+                onClick: () => this.updateFilter('safe'),
+                active: this.filter === 'safe',
+              },
+            ],
+          },
+        ];
+      },
+    },
+  }
+  
 language: javascript
 notes: Short, similar object patterns for filter options - extracting this duplication
   would make the code more complex than necessary

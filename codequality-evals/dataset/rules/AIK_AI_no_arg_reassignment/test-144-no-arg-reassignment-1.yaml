@@ -1,8 +1,15 @@
 name: AIK_AI_no_arg_reassignment
 description: Parameter reassigned; trigger.
 language: python
-old_code: "def scale(x, factor):\n    return x * factor\n"
-new_code: "def scale(x, factor):\n    x = x * factor\n    return x\n"
+old_code: |
+  def scale(x, factor):
+      return x * factor
+  
+new_code: |
+  def scale(x, factor):
+      x = x * factor
+      return x
+  
 notes: Reassignment.
 test_type: single-rule
 rules:

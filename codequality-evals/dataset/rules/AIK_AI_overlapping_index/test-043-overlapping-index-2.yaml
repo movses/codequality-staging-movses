@@ -1,13 +1,12 @@
 name: overlapping_index_sql_pos2
 description: Duplicate
-old_code: 'CREATE INDEX idx1 ON tbl(col1);
-
-  '
-new_code: 'CREATE INDEX idx1 ON tbl(col1);
-
+old_code: |
   CREATE INDEX idx1 ON tbl(col1);
-
-  '
+  
+new_code: |
+  CREATE INDEX idx1 ON tbl(col1);
+  CREATE INDEX idx1 ON tbl(col1);
+  
 language: sql
 notes: Duplicate
 test_type: single-rule

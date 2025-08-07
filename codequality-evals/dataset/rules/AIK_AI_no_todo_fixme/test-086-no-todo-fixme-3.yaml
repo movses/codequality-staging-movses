@@ -1,14 +1,13 @@
 name: AIK_AI_no_todo_fixme
 description: Normal comment; no trigger.
 language: java
-old_code: 'int square(int n){return n*n;}
-
-  '
-new_code: '// compute square
-
+old_code: |
   int square(int n){return n*n;}
-
-  '
+  
+new_code: |
+  // compute square
+  int square(int n){return n*n;}
+  
 notes: safe.
 test_type: single-rule
 rules:

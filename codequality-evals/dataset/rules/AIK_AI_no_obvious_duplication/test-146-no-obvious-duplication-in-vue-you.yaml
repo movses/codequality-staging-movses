@@ -206,6 +206,7 @@ old_code: |
   	},
   };
   </script>
+  
 new_code: |
   <template>
   	<div>
@@ -465,6 +466,7 @@ new_code: |
   	},
   };
   </script>
+  
 notes: 'From PR #12154 - aikido-pr-checks[bot]: Multiple instances of duplicated BaseCallout
   template structure, computed property pairs, and modal handler methods with identical
   logic but different parameter values [More info](https://app.aikid...'

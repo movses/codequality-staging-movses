@@ -1,11 +1,11 @@
 name: long_line_csharp_neg4
 description: Shortened line
-old_code: 'Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-
-  '
-new_code: 'Console.WriteLine("short");
-
-  '
+old_code: |
+  Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+  
+new_code: |
+  Console.WriteLine("short");
+  
 language: csharp
 notes: Shortened line
 test_type: single-rule
