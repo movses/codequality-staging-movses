@@ -123,8 +123,7 @@ def analyze_pr(
         findings = []
         for result in analysis_results:
             if result.error:
-                LOG.error(f"Analysis error for rule {
-                          result.rule_id}: {result.error}")
+                LOG.error(f"Analysis error for rule {result.rule_id}: {result.error}")
                 continue
 
             for finding in result.findings:
@@ -254,8 +253,7 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
             return wrap_into_sarif(sarif_results, None)
 
         if not os.path.isdir(working_directory):
-            LOG.error(f"Working directory is not a directory: {
-                      working_directory}")
+            LOG.error(f"Working directory is not a directory: {working_directory}")
             return wrap_into_sarif(sarif_results, None)
 
         # Get all files in the working directory
@@ -295,8 +293,7 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
                 # end post processing
 
                 if findings:
-                    LOG.info(f"Found {len(findings)} issues in {
-                             analysis_file_path}")
+                    LOG.info(f"Found {len(findings)} issues in {analysis_file_path}")
                     sarif_results = wrap_into_sarif(
                         findings, analysis_file_path, sarif_results
                     )
@@ -305,14 +302,12 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
 
             except Exception as e:
                 LOG.error(
-                    f"Error processing file pair ({old_file_path}, {
-                        new_file_path}): {str(e)}"
+                    f"Error processing file pair ({old_file_path}, {new_file_path}): {str(e)}"
                 )
                 continue
 
         LOG.info(
-            f"Analysis complete. Total findings: {
-                len(sarif_results['runs'][0]['results'])}"
+            f"Analysis complete. Total findings: {len(sarif_results['runs'][0]['results'])}"
         )
         return sarif_results
 
