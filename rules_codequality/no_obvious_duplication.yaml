@@ -10,14 +10,19 @@ rules:
       - Repeated sequences of operations that serve the same purpose
       - Focus on duplication of substantial logic (generally 10+ lines) - short snippets often have legitimate structural similarity
 
-      **Use discretion for edge cases:**
-      - Simple conditional checks with different values may be intentional (e.g., if status === 'active', if status === 'pending')
-      - Guard clauses and validation patterns often legitimately repeat similar structure
-      - Error handling and logging patterns may appear similar but serve different contexts
-      - Configuration objects with similar structure but different values are usually intentional (menu items, filter options, etc.)
-      - Data declarations that share a schema but have different values are not duplication
+      **Be conservative with duplication detection:**
+      - Similar structure doesn't equal duplication - patterns often legitimately repeat
+      - Configuration objects, form validation, API endpoint handlers naturally share structure
+      - Error handling, logging, and guard clause patterns are expected to be similar
+      - UI components often have similar but contextually different implementations
+      - Test setup and teardown code appropriately follows similar patterns
 
-      Focus on duplication where consolidation would genuinely improve maintainability, not just structural similarity. Remember that adding a single line to an existing structure is not duplication - the duplication must be introduced or significantly worsened by the changes.
+      **Only flag when consolidation would clearly help:**
+      - Identical business logic that could share a common implementation
+      - Copy-paste code where a bug fix would need to be applied in multiple places
+      - Large blocks (15+ lines) that are functionally equivalent
+
+      **Consider the cost of abstraction:** Sometimes apparent duplication is intentionally kept separate for clarity and maintainability. Be very conservative - structural similarity is often intentional design.
     languages: [generic]
     severity: ERROR
     complexity: advanced

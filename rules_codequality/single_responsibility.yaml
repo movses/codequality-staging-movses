@@ -1,7 +1,21 @@
 rules:
   - id: AIK_AI_single_responsibility
     title: Classes should have single responsibility
-    prompt: Flag classes containing methods that touch ≥3 concern areas - DB (save/find/query), HTTP (get/post/handle), UI/logging/email. Heuristic - look for method names from ≥3 distinct keyword groups. If the class violates this rule, emit one finding at class declaration line even if that line is not in the changed lines.
+    prompt: |
+      Flag classes/components that violate single responsibility by mixing unrelated concerns that should be separated.
+
+      **Consider the context and domain:**
+      - Frontend components naturally combine API calls, UI rendering, and user interactions - this is expected
+      - Page components often handle navigation, data fetching, and display logic - this is standard architecture
+      - Service classes mixing HTTP, caching, and validation may be appropriate for their domain
+      - Utility classes with diverse helper methods may be legitimate
+
+      **Flag clear violations:**
+      - Business logic classes that also handle file I/O, networking, and UI concerns
+      - Data access classes that also perform email sending and PDF generation
+      - Authentication services that also handle image processing and report generation
+
+      **Use judgment:** Ask whether the mixed concerns make sense for this component's role in the architecture. Modern frameworks expect certain patterns - don't fight established conventions.
     languages: [generic]
     severity: ERROR
     complexity: advanced

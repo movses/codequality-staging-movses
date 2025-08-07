@@ -1,7 +1,23 @@
 rules:
   - id: AIK_AI_descriptive_names
     title: Use descriptive variable and function names
-    prompt: Flag variables/functions/classes with poor names. IGNORE and DO NOT FLAG these acceptable cases - single letters in loops (i,j,k), math variables (x,y,z), SQL table aliases (any single letter after table name like 'u' in 'FROM users u'), common abbreviations (id,url,api,db,ctx,req,res,app,env,err,msg,btn,div,nav,sql,css,dom,pdf,xml,jwt,cdn,sms,gps,cpu,gpu,ram,usb,ftp,ssh,tcp,udp,ip,os,ui,pk,fk,dt,ts,qty,amt,seq,num,idx,key,val,ref,src,dst,min,max,avg,sum,cnt,hr,pr,qa,dev,ops,sec). ONLY flag truly cryptic names like 'a1', 'tmp2', 'x3', single letters in non-loop contexts.
+    prompt: |
+      Flag variables, functions, or classes with names that obscure their purpose or make code harder to understand.
+
+      **Consider context and conventions:**
+      - Loop counters (i, j, k) are standard and acceptable in short loops
+      - Domain-specific abbreviations are fine when universally understood (id, url, ctx, req, res)  
+      - Mathematical variables (x, y, z) are appropriate in mathematical contexts
+      - Short names in small scopes (< 10 lines) may be acceptable if the purpose is obvious
+      - SQL aliases and database conventions have established patterns
+
+      **Flag problematic names:**
+      - Cryptic combinations like 'a1', 'tmp2', 'data3' that provide no semantic meaning
+      - Single letters used outside of loops where purpose isn't clear
+      - Generic names like 'thing', 'stuff', 'helper' in contexts where specificity matters
+      - Misleading names that suggest one purpose but serve another
+
+      **Use judgment:** Consider the scope, domain conventions, and whether a typical developer could understand the variable's purpose from context.
     languages: [generic]
     severity: ERROR
     complexity: advanced
