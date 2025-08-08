@@ -131,14 +131,14 @@ def export_markdown(data):
         # Display failed tests grouped by rule with proper markdown formatting
         for rule_id, tests in failed_by_rule.items():
             rule_id_display = get_rule_display_id(rule_id)
-            output.append(f"### 🔴 {rule_id_display}")
+            output.append(f"#### 🔴 {rule_id_display}")
             output.append("")
             
             for test in tests:
                 test_name = test["test_name"]
                 file_name = test.get("file_name", "")
-                
-                output.append(f"- **{test_name}**")
+
+                output.append(f"  - *Sample name:* `{test_name}`")
                 if file_name:
                     output.append(f"  - *File:* `{file_name}`")
                 output.append("")
