@@ -1,18 +1,9 @@
-# yamllint disable
-# License: MIT (c) GitLab Inc.
-# yamllint enable
----
 rules:
 - id: AIK_csharp_validation_InputValidation
   languages:
-  - "csharp"
+  - csharp
   patterns:
-  - pattern: |
-      [ValidateInput(false)]
-      public $RET $FOO(...)
-      {
-        ...
-      }
+  - pattern: ValidateInput(false)
   message: |
     By using the `[ValidateInput(false)]` attribute in a controller
     class, the application will disable request validation for that
@@ -23,25 +14,7 @@ rules:
     In some cases this may not be possible, in which case ensure how the
     request data used is validated and this method does not
     output user input directly into the view.
-
-    For more information on protecting ASP.NET Core applications from XSS see:
-    https://learn.microsoft.com/en-us/aspnet/core/security/cross-site-scripting
-
-    Example of enabling `ValidateInput` attribute:
-    ```
-    class ControllerClass
-    {
-        [ValidateInput(true)]
-        public void SomeActionMethod()
-        {
-        }
-    }
-    ```
-
+    
     For more information on ASP.NET request validation see OWASP:
     https://owasp.org/www-community/ASP-NET_Request_Validation
   severity: "WARNING"
-  metadata:
-    shortDescription: "ASP.NET input validation disabled"
-    category: "security"
-    cwe: "CWE-554"
