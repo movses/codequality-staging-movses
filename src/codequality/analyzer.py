@@ -5,10 +5,37 @@ from config import CODE_QUALITY_THREADS
 from logger import logger as LOG
 
 from .llm import llm_client
-from .prompt_builder import build_cache_parts, build_batch_cache_parts
+from .prompt_builder import build_cache_parts, build_batch_cache_parts, build_explanation_cache_parts
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
 from .utilities import create_optimal_batches, should_batch_rules, parse_llm_response
+import os
+
+
+def generate_violation_explanation(
+    code: str, 
+    rule: Rule,
+    line_number: int,
+    basic_issue: str
+) -> str:
+    """Generate a detailed explanation for a detected violation using full context."""
+    try:
+        # Build cached prompt parts for multi-level caching
+        cacheable_parts = build_explanation_cache_parts(
+            rule, line_number, basic_issue, code
+        )
+        
+        # Make LLM call for explanation with multi-level caching
+        response = llm_client.call_llm(cacheable_parts=cacheable_parts)
+        
+        if response.content:
+            return response.content.strip()
+        else:
+            return basic_issue  # Fallback to basic issue if no explanation
+            
+    except Exception as e:
+        LOG.debug(f"Failed to generate explanation: {e}")
+        return basic_issue  # Fallback to basic issue on error
 
 
 def analyze_file_with_rule(
@@ -54,16 +81,20 @@ def analyze_file_with_rule(
 
         findings_data = parse_llm_response(response.content, rule.confidence_threshold)
 
-        findings = [
-            Finding(
+        findings = []
+        for f in findings_data:
+            # Generate detailed explanation using full context
+            detailed_msg = generate_violation_explanation(
+                code, rule, f["line"], f["msg"]
+            )
+            
+            findings.append(Finding(
                 line=f["line"],
                 rule=f["rule"],
-                msg=f["msg"],
+                msg=detailed_msg,  # Use the detailed explanation
                 reasoning=f.get("reasoning"),
                 confidence=f.get("confidence"),
-            )
-            for f in findings_data
-        ]
+            ))
 
         return AnalysisResult(
             file_path=file_path,
@@ -131,11 +162,21 @@ def analyze_file_with_batch_rules(
                 # Apply individual rule confidence threshold
                 confidence = f.get("confidence")
                 if confidence is None or confidence >= rule_thresholds[rule_id]:
+                    # Find the rule object for explanation generation
+                    rule_obj = next((r for r in rules if r.id == rule_id), None)
+                    if rule_obj:
+                        # Generate detailed explanation using full context
+                        detailed_msg = generate_violation_explanation(
+                            code, rule_obj, f["line"], f["msg"]
+                        )
+                    else:
+                        detailed_msg = f["msg"]  # Fallback
+                    
                     findings_by_rule[rule_id].append(
                         Finding(
                             line=f["line"],
                             rule=f["rule"],
-                            msg=f["msg"],
+                            msg=detailed_msg,  # Use detailed explanation
                             reasoning=f.get("reasoning"),
                             confidence=f.get("confidence"),
                         )
