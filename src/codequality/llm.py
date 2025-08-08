@@ -217,7 +217,7 @@ class UnifiedLLMClient:
         self.total_cache_write_tokens = 0
         self.total_calls = 0
         self.start_time = time.time()
-        
+
         # Timing tracking
         self.total_llm_time = 0.0
         self.llm_call_times = []
@@ -233,9 +233,9 @@ class UnifiedLLMClient:
         """Print timing statistics for LLM calls."""
         if not self.llm_call_times:
             return
-        
+
         import statistics
-        
+
         print(f"\n⏱️  LLM TIMING STATISTICS:")
         print(f"  Total LLM calls: {len(self.llm_call_times)}")
         print(f"  Total LLM time: {self.total_llm_time:.2f}s")
@@ -244,14 +244,18 @@ class UnifiedLLMClient:
         print(f"  Max call time: {max(self.llm_call_times):.2f}s")
         if len(self.llm_call_times) > 1:
             print(f"  Median call time: {statistics.median(self.llm_call_times):.2f}s")
-    
+
     def _track_tokens(self, response):
         """Track token usage from LLM response."""
         if response.usage:
             self.total_input_tokens += response.usage.get("inputTokens", 0)
             self.total_output_tokens += response.usage.get("outputTokens", 0)
-            self.total_cache_read_tokens += response.usage.get("cacheReadInputTokens", 0)
-            self.total_cache_write_tokens += response.usage.get("cacheWriteInputTokens", 0)
+            self.total_cache_read_tokens += response.usage.get(
+                "cacheReadInputTokens", 0
+            )
+            self.total_cache_write_tokens += response.usage.get(
+                "cacheWriteInputTokens", 0
+            )
 
     def call_llm(
         self,
@@ -265,7 +269,7 @@ class UnifiedLLMClient:
 
         # Track call count
         self.total_calls += 1
-        
+
         # Start timing
         llm_start = time.time()
 
@@ -276,7 +280,7 @@ class UnifiedLLMClient:
                 response = self.bedrock_clients[model_id].call_llm(
                     cacheable_parts, options
                 )
-                
+
                 # Track timing
                 llm_duration = time.time() - llm_start
                 self.total_llm_time += llm_duration
@@ -300,7 +304,7 @@ class UnifiedLLMClient:
                     response = self.anthropic_clients[model_id].call_llm(
                         full_prompt, options
                     )
-                    
+
                     # Track timing
                     llm_duration = time.time() - llm_start
                     self.total_llm_time += llm_duration

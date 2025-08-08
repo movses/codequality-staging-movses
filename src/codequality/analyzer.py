@@ -75,7 +75,11 @@ def analyze_file_with_rule(
 
     except Exception as error:
         return AnalysisResult(
-            file_path=file_path, rule_id=rule.id, priority=rule.priority, findings=[], error=str(error)
+            file_path=file_path,
+            rule_id=rule.id,
+            priority=rule.priority,
+            findings=[],
+            error=str(error),
         )
 
 
@@ -186,7 +190,7 @@ def _process_simple_rules(
 
     if should_batch_rules(simple_rules):
         batches = create_optimal_batches(simple_rules)
-        
+
         # Process batches concurrently
         with ThreadPoolExecutor(max_workers=max_concurrency) as executor:
             future_to_batch = {
@@ -200,7 +204,7 @@ def _process_simple_rules(
                 ): batch
                 for batch in batches
             }
-            
+
             for future in as_completed(future_to_batch):
                 batch = future_to_batch[future]
                 try:
@@ -306,7 +310,12 @@ def analyze_file(
     if simple_rules:
         concurrency = max_concurrency or CODE_QUALITY_THREADS
         simple_results = _process_simple_rules(
-            simple_rules, file_path, code, changed_lines, diff, max_concurrency=concurrency
+            simple_rules,
+            file_path,
+            code,
+            changed_lines,
+            diff,
+            max_concurrency=concurrency,
         )
         results.extend(simple_results)
 
