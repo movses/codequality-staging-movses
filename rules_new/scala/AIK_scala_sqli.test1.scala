@@ -2,7 +2,7 @@ import cats.effect.{ExitCode, IO, IOApp}
 import org.http4s.HttpRoutes
 import org.http4s.dsl.io._
 import org.http4s.ember.server.EmberServerBuilder
-import scalikejdbc._
+import scalikejdbc.given
 import com.comcast.ip4s._
 
 object Main extends IOApp {
