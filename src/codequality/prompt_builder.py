@@ -127,7 +127,7 @@ def build_explanation_cache_parts(
         basic_issue=basic_issue,
         file_content=code
     )
-    
+
     return [context_part]
 
 

@@ -12,7 +12,7 @@ from .utilities import create_optimal_batches, should_batch_rules, parse_llm_res
 
 
 def generate_violation_explanation(
-    code: str, 
+    code: str,
     rule: Rule,
     line_number: int,
     basic_issue: str
