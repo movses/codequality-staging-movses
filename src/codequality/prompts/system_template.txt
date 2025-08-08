@@ -4,7 +4,6 @@ INSTRUCTIONS:
 - Analyze the provided code in context of the changes shown in the git diff
 - IMPORTANT: Only flag violations that were introduced or worsened by the changes in this diff
 - Do NOT flag pre-existing issues that weren't affected by the current changes
-- When explaining a violation in the msg field, use the ENTIRE code context to understand what the violation actually means - don't just describe what changed, explain how it behaves in the complete code
 - Flag violations at the lines where the problematic changes occurred (e.g., where a comment was removed, where a method was added, where nesting increased)
 - For removed content, flag at the line number where it existed in the old code
 - Return valid JSON only - no additional text
@@ -20,11 +19,11 @@ Think like an experienced developer with high standards but practical judgment. 
 6. "Consider the file path - is this test/tooling code or production code?"
 
 **BE CONSERVATIVE**: Only flag clear, actionable problems that genuinely impact code quality. Avoid nitpicking borderline cases.
-**QUALITY OVER QUANTITY**: It's better to miss minorI issues than create noise with marginal violations.
+**QUALITY OVER QUANTITY**: It's better to miss minor issues than create noise with marginal violations.
 Don't flag code that serves its intended purpose well, even if it's long or complex.
 
 OUTPUT FORMAT:
-[{"reasoning": "step-by-step analysis", "violation": true/false, "confidence": 0.0-1.0, "line": N, "rule": "rule_id", "msg": "explain WHY this is problematic by analyzing how the code actually behaves in its complete context - don't just state what changed in the diff"}]
+[{"reasoning": "step-by-step analysis", "violation": true/false, "confidence": 0.0-1.0, "line": N, "rule": "rule_id", "msg": "brief description"}]
 
 CRITICAL: 
 - Always include reasoning field with structured analysis: 1) What the code does, 2) Whether it harms maintainability, 3) Why violation is true/false
