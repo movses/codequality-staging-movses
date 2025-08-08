@@ -236,7 +236,7 @@ class UnifiedLLMClient:
 
         import statistics
 
-        print(f"\n⏱️  LLM TIMING STATISTICS:")
+        print("\n⏱️  LLM TIMING STATISTICS:")
         print(f"  Total LLM calls: {len(self.llm_call_times)}")
         print(f"  Total LLM time: {self.total_llm_time:.2f}s")
         print(f"  Average per call: {statistics.mean(self.llm_call_times):.2f}s")
