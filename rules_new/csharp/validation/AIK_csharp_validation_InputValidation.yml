@@ -1,9 +1,14 @@
 rules:
 - id: AIK_csharp_validation_InputValidation
   languages:
-  - csharp
+  - "csharp"
   patterns:
-  - pattern: ValidateInput(false)
+  - pattern: |
+      [ValidateInput(false)]
+      public $RET $FOO(...)
+      {
+        ...
+      }
   message: |
     By using the `[ValidateInput(false)]` attribute in a controller
     class, the application will disable request validation for that
@@ -14,7 +19,7 @@ rules:
     In some cases this may not be possible, in which case ensure how the
     request data used is validated and this method does not
     output user input directly into the view.
-    
+
     For more information on ASP.NET request validation see OWASP:
     https://owasp.org/www-community/ASP-NET_Request_Validation
   severity: "WARNING"
