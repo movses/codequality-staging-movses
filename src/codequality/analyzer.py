@@ -23,7 +23,6 @@ def analyze_file_with_rule(
         # Build prompt parts for multi-level caching
         cacheable_parts = build_cache_parts(rule, file_path, code, changed_lines, diff)
         
-
         # Use LLM client with multi-level prompt caching
         response = llm_client.call_llm(cacheable_parts=cacheable_parts)
 
@@ -94,7 +93,6 @@ def analyze_file_with_batch_rules(
             rules, file_path, code, changed_lines, diff
         )
         
-
         # Use Sonnet with caching for batch analysis
         response = llm_client.call_llm(cacheable_parts=cacheable_parts)
 
