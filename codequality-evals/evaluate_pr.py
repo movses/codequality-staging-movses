@@ -7,7 +7,7 @@ import argparse
 import json
 from typing import List, Dict, Any, Optional
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError
 from collections import defaultdict
 
 # Add parent and src directories to path to import codequality modules
@@ -85,6 +85,36 @@ def analyze_single_file(file_info: Dict[str, Any], pr_info: Dict[str, Any], rule
         
         if findings:
             print(f"  → Found {len(findings)} issues")
+            
+            # Log reasoning for each finding
+            for finding in findings:
+                rule_id = finding.get('rule_id', 'unknown')
+                reasoning = finding.get('reasoning', 'No reasoning provided')
+                message = finding.get('message', 'No message')
+                line = finding.get('startLine', '?')
+                confidence = finding.get('confidence', 'N/A')
+                
+                print(f"\n  📝 Rule: {rule_id} (Line {line}, Confidence: {confidence})")
+                print(f"     Message: {message}")
+                print(f"     Reasoning: {reasoning}")
+                
+                # Show LLM input context if requested
+                import os
+                if os.environ.get('VERBOSE_LLM_INPUT', '').lower() == 'true':
+                    # Build the same code context the LLM sees
+                    from src.codequality.prompt_builder import build_code_prompt
+                    from src.codequality.pr_analysis import get_changed_lines, generate_diff
+                    
+                    changed_lines = get_changed_lines(old_content, new_content)
+                    diff = generate_diff(old_content, new_content)
+                    code_context = build_code_prompt(file_path, new_content, changed_lines, diff)
+                    
+                    print(f"\n  {'='*60}")
+                    print(f"  🔍 LLM INPUT CONTEXT for {rule_id}")
+                    print(f"  {'='*60}")
+                    print(f"{code_context}")
+                    print(f"  {'='*60}")
+            
             return {
                 'file_path': file_path,
                 'status': status,
@@ -103,13 +133,13 @@ def analyze_single_file(file_info: Dict[str, Any], pr_info: Dict[str, Any], rule
         return None
 
 
-def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: int = 1) -> List[Dict[str, Any]]:
-    """Analyze all changed files in a PR (using sequential processing to avoid crashes).
+def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: int = 4) -> List[Dict[str, Any]]:
+    """Analyze all changed files in a PR using concurrent processing.
     
     Args:
         pr_info: PR information from GitHub API
         rule_ids: List of rule IDs to run
-        max_workers: Number of concurrent workers (currently ignored, using sequential)
+        max_workers: Number of concurrent workers (default: 4)
         
     Returns:
         List of analysis results for each file
@@ -117,49 +147,58 @@ def analyze_pr_files(pr_info: Dict[str, Any], rule_ids: List[str], max_workers: 
     files = pr_info.get('files', [])
     total_files = len(files)
     
-    print(f"Analyzing {total_files} changed files sequentially...")
+    print(f"Analyzing {total_files} changed files with {max_workers} workers...")
     
     results = []
     
-    # Process files sequentially to avoid segmentation faults
-    for i, file_info in enumerate(files, 1):
-        try:
-            result = analyze_single_file(file_info, pr_info, rule_ids, i, total_files)
-            if result:  # Only add non-None results
-                results.append(result)
-        except Exception as e:
-            print(f"  → Error processing file {i}: {e}")
-            continue
+    # Process files concurrently with proper error handling
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        # Submit all tasks
+        future_to_file = {
+            executor.submit(analyze_single_file, file_info, pr_info, rule_ids, i, total_files): (i, file_info)
+            for i, file_info in enumerate(files, 1)
+        }
+        
+        # Collect results as they complete
+        for future in as_completed(future_to_file):
+            file_index, file_info = future_to_file[future]
+            try:
+                result = future.result(timeout=60)  # 60 second timeout per file
+                if result:  # Only add non-None results
+                    results.append(result)
+            except TimeoutError:
+                print(f"  → Timeout processing file {file_index}: {file_info['path']}")
+            except Exception as e:
+                print(f"  → Error processing file {file_index}: {e}")
+                import traceback
+                traceback.print_exc()
     
     return results
 
 
-def generate_rule_summary(results: List[Dict[str, Any]]) -> str:
+def generate_rule_summary(results: List[Dict[str, Any]], show_reasoning: bool = False) -> str:
     """Generate a summary of which rules failed and their messages."""
     rule_failures = defaultdict(list)
     
     # Collect all findings by rule
     for result in results:
         for finding in result['findings']:
-            # Debug: log the finding structure
-            print(f"DEBUG: Finding structure: {finding}")
-            
             rule_id = finding.get('rule_id', 'unknown')
             message = finding.get('message', 'No message')
             line = finding.get('startLine', '?')
             priority = finding.get('priority', 'N/A')
             confidence = finding.get('confidence', 'N/A')
+            reasoning = finding.get('reasoning', None)
             
             file_path = result['file_path']
-            
-            print(f"DEBUG: rule_id={rule_id}, priority={priority}, confidence={confidence}")
             
             rule_failures[rule_id].append({
                 'file': file_path,
                 'line': line,
                 'message': message,
                 'priority': priority,
-                'confidence': confidence
+                'confidence': confidence,
+                'reasoning': reasoning
             })
     
     if not rule_failures:
@@ -186,10 +225,19 @@ def generate_rule_summary(results: List[Dict[str, Any]]) -> str:
                 # Show all occurrences if 3 or fewer
                 for occ in occurrences:
                     summary_lines.append(f"    → {occ['file']}:{occ['line']} (priority:{occ['priority']}, confidence:{occ['confidence']})")
+                    if show_reasoning and occ.get('reasoning'):
+                        # Wrap reasoning text for readability
+                        reasoning_lines = occ['reasoning'].split('\n')
+                        for r_line in reasoning_lines:
+                            summary_lines.append(f"       📖 {r_line.strip()}")
             else:
                 # Show first 3 and a count for the rest
                 for occ in occurrences[:3]:
                     summary_lines.append(f"    → {occ['file']}:{occ['line']} (priority:{occ['priority']}, confidence:{occ['confidence']})")
+                    if show_reasoning and occ.get('reasoning'):
+                        reasoning_lines = occ['reasoning'].split('\n')
+                        for r_line in reasoning_lines:
+                            summary_lines.append(f"       📖 {r_line.strip()}")
                 summary_lines.append(f"    → ... and {len(occurrences)-3} more")
     
     summary_lines.append("\n" + "="*80)
@@ -238,14 +286,26 @@ Examples:
     parser.add_argument(
         '--workers',
         type=int,
-        default=2,
-        help='Number of concurrent workers (default: 2)'
+        default=4,
+        help='Number of concurrent workers for file processing (default: 4)'
     )
     
     parser.add_argument(
         '--verbose', '-v',
         action='store_true',
         help='Verbose output'
+    )
+    
+    parser.add_argument(
+        '--show-reasoning', '-r',
+        action='store_true',
+        help='Show AI reasoning for each violation (verbose mode)'
+    )
+    
+    parser.add_argument(
+        '--show-llm-input', '-l',
+        action='store_true',
+        help='Show the exact code sent to LLM for each rule (very verbose)'
     )
     
     args = parser.parse_args()
@@ -270,6 +330,13 @@ Examples:
         parser.error("Please provide a full GitHub PR URL (e.g., https://github.com/owner/repo/pull/123)")
     
     try:
+        # Set environment variable for verbose LLM input logging if requested
+        import os
+        if args.show_llm_input:
+            os.environ['VERBOSE_LLM_INPUT'] = 'true'
+            print("✓ Verbose LLM input logging enabled")
+            print(f"✓ VERBOSE_LLM_INPUT is set to: {os.environ.get('VERBOSE_LLM_INPUT')}")
+        
         # Validate environment
         validate_environment()
         
@@ -339,7 +406,7 @@ Examples:
                         output_lines.append("")
             
             # Add rule summary at the end
-            rule_summary = generate_rule_summary(results)
+            rule_summary = generate_rule_summary(results, show_reasoning=args.show_reasoning)
             output_lines.append(rule_summary)
             
             output_str = "\n".join(output_lines)
