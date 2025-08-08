@@ -1,6 +1,5 @@
 __version__ = "1.0.0"
 
-# something new
 from .analyzer import (
     analyze_file,
     analyze_file_with_rule,
