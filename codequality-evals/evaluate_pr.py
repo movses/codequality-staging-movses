@@ -282,15 +282,12 @@ Examples:
         help='List available rules and exit'
     )
     
-<<<<<<< HEAD
     parser.add_argument(
         '--workers',
         type=int,
         default=4,
         help='Number of concurrent workers for file processing (default: 4)'
     )
-=======
->>>>>>> 7129b902 (feat: add 2nd stage violation explanation)
     
     parser.add_argument(
         '--verbose', '-v',
@@ -359,7 +356,7 @@ Examples:
         print(f"✓ Files changed: {len(pr_info.get('files', []))}")
         
         # Analyze PR
-        results = analyze_pr_files(pr_info, rule_ids)
+        results = analyze_pr_files(pr_info, rule_ids, args.workers)
         
         # Generate output
         if args.format == 'json':
