@@ -107,35 +107,7 @@ def export_markdown(data):
             f"| `{rule_id_display}` | {status} | {accuracy_pct:.1f}% | {tests_str} |"
         )
 
-    # Top Performers
-    rules_with_tests = [
-        (rid, rd) for rid, rd in rule_accuracy.items() if rd["total_tests"] > 0
-    ]
-    if rules_with_tests:
-        sorted_by_accuracy = sorted(
-            rules_with_tests, key=lambda x: x[1]["accuracy"], reverse=True
-        )
-
-        output.append("\n### 🏆 Top Performers")
-        for i, (rule_id, rule_data) in enumerate(sorted_by_accuracy[:3], 1):
-            rule_id_display = get_rule_display_id(rule_id)
-            accuracy_pct = rule_data["accuracy"] * 100
-            tests = rule_data["total_tests"]
-            output.append(
-                f"{i}. **{rule_id_display}** - {accuracy_pct:.1f}% ({tests} tests)"
-            )
-
-        # Needs Attention (if more than 3 rules and some have low accuracy)
-        low_performers = [r for r in sorted_by_accuracy if r[1]["accuracy"] < 0.8]
-        if len(sorted_by_accuracy) > 3 and low_performers:
-            output.append("\n### 🎯 Needs Attention")
-            for rule_id, rule_data in low_performers[-3:]:
-                rule_id_display = get_rule_display_id(rule_id)
-                accuracy_pct = rule_data["accuracy"] * 100
-                tests_str = f"{rule_data['passed']}/{rule_data['total_tests']}"
-                output.append(
-                    f"- **{rule_id_display}** - {accuracy_pct:.1f}% ({tests_str} passed)"
-                )
+    # Top Performers and Needs Attention sections removed - no longer needed
 
     # Failed Tests Details
     failed_tests = []
@@ -146,18 +118,31 @@ def export_markdown(data):
 
     if failed_tests:
         output.append("\n<details>")
-        output.append(f"<summary>❌ Failed Tests ({len(failed_tests)})</summary>\n")
-
+        output.append(f"<summary>❌ Failed Tests ({len(failed_tests)})</summary>")
+        output.append("")
+        
+        # Group failed tests by rule for better organization
+        failed_by_rule = {}
         for rule_id, test in failed_tests:
+            if rule_id not in failed_by_rule:
+                failed_by_rule[rule_id] = []
+            failed_by_rule[rule_id].append(test)
+        
+        # Display failed tests grouped by rule with proper markdown formatting
+        for rule_id, tests in failed_by_rule.items():
             rule_id_display = get_rule_display_id(rule_id)
-            test_name = test["test_name"]
-            file_name = test.get("file_name", "")
-
-            output.append(f"**{rule_id_display} - {test_name}**")
-            if file_name:
-                output.append(f"- File: {file_name}")
+            output.append(f"#### 🔴 {rule_id_display}")
             output.append("")
+            
+            for test in tests:
+                test_name = test["test_name"]
+                file_name = test.get("file_name", "")
 
+                output.append(f"  - *Sample name:* `{test_name}`")
+                if file_name:
+                    output.append(f"  - *File:* `{file_name}`")
+                output.append("")
+        
         output.append("</details>")
 
     # Footer
