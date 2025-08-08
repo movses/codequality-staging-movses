@@ -25,6 +25,6 @@ rules:
       **Consider the cost of abstraction:** Sometimes apparent duplication is intentionally kept separate for clarity and maintainability. Be very conservative - structural similarity is often intentional design.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 5
     confidence_threshold: 0.7

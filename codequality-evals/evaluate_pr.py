@@ -246,6 +246,9 @@ def generate_rule_summary(results: List[Dict[str, Any]], show_reasoning: bool = 
 
 def main():
     """Main entry point for PR evaluation."""
+    # Import llm_client at the start to track timing
+    from codequality.llm import llm_client
+    
     parser = argparse.ArgumentParser(
         description='Evaluate code quality on GitHub pull requests',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -254,7 +257,6 @@ Examples:
   %(prog)s https://github.com/owner/repo/pull/123              # Analyze PR
   %(prog)s https://github.com/owner/repo/pull/123 --output results.json  # Save to JSON
   %(prog)s https://github.com/owner/repo/pull/123 --format json         # JSON output
-  %(prog)s https://github.com/owner/repo/pull/123 --workers 1           # Sequential processing
   %(prog)s --list-rules                                        # List available rules
         """
     )
@@ -418,6 +420,9 @@ Examples:
             print(f"✓ Results saved to {args.output}")
         else:
             print(output_str)
+        
+        # Print LLM timing statistics
+        llm_client.print_timing_stats()
         
         return 0
         

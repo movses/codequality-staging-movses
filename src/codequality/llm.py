@@ -218,6 +218,10 @@ class UnifiedLLMClient:
         self.total_calls = 0
         self.start_time = time.time()
 
+        # Timing tracking
+        self.total_llm_time = 0.0
+        self.llm_call_times = []
+
     def _get_model(self) -> str:
         """Get the model to use for all LLM calls."""
         if self.use_bedrock:
@@ -225,13 +229,33 @@ class UnifiedLLMClient:
         else:
             return "claude-sonnet-4-20250514"
 
+    def print_timing_stats(self):
+        """Print timing statistics for LLM calls."""
+        if not self.llm_call_times:
+            return
+
+        import statistics
+
+        print("\n⏱️  LLM TIMING STATISTICS:")
+        print(f"  Total LLM calls: {len(self.llm_call_times)}")
+        print(f"  Total LLM time: {self.total_llm_time:.2f}s")
+        print(f"  Average per call: {statistics.mean(self.llm_call_times):.2f}s")
+        print(f"  Min call time: {min(self.llm_call_times):.2f}s")
+        print(f"  Max call time: {max(self.llm_call_times):.2f}s")
+        if len(self.llm_call_times) > 1:
+            print(f"  Median call time: {statistics.median(self.llm_call_times):.2f}s")
+
     def _track_tokens(self, response):
         """Track token usage from LLM response."""
         if response.usage:
             self.total_input_tokens += response.usage.get("inputTokens", 0)
             self.total_output_tokens += response.usage.get("outputTokens", 0)
-            self.total_cache_read_tokens += response.usage.get("cacheReadInputTokens", 0)
-            self.total_cache_write_tokens += response.usage.get("cacheWriteInputTokens", 0)
+            self.total_cache_read_tokens += response.usage.get(
+                "cacheReadInputTokens", 0
+            )
+            self.total_cache_write_tokens += response.usage.get(
+                "cacheWriteInputTokens", 0
+            )
 
     def call_llm(
         self,
@@ -246,6 +270,9 @@ class UnifiedLLMClient:
         # Track call count
         self.total_calls += 1
 
+        # Start timing
+        llm_start = time.time()
+
         if self.use_bedrock:
             try:
                 if model_id not in self.bedrock_clients:
@@ -253,6 +280,11 @@ class UnifiedLLMClient:
                 response = self.bedrock_clients[model_id].call_llm(
                     cacheable_parts, options
                 )
+
+                # Track timing
+                llm_duration = time.time() - llm_start
+                self.total_llm_time += llm_duration
+                self.llm_call_times.append(llm_duration)
 
                 # Track tokens from Bedrock response
                 self._track_tokens(response)
@@ -272,6 +304,11 @@ class UnifiedLLMClient:
                     response = self.anthropic_clients[model_id].call_llm(
                         full_prompt, options
                     )
+
+                    # Track timing
+                    llm_duration = time.time() - llm_start
+                    self.total_llm_time += llm_duration
+                    self.llm_call_times.append(llm_duration)
 
                     # Track tokens from Anthropic response
                     self._track_tokens(response)

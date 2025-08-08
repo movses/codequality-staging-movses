@@ -58,7 +58,7 @@ def analyze_file_with_rule(
             Finding(
                 line=f["line"],
                 rule=f["rule"],
-                msg=f["msg"],
+                msg=f["msg"],  # Use the message directly from LLM
                 reasoning=f.get("reasoning"),
                 confidence=f.get("confidence"),
             )
@@ -75,7 +75,11 @@ def analyze_file_with_rule(
 
     except Exception as error:
         return AnalysisResult(
-            file_path=file_path, rule_id=rule.id, priority=rule.priority, findings=[], error=str(error)
+            file_path=file_path,
+            rule_id=rule.id,
+            priority=rule.priority,
+            findings=[],
+            error=str(error),
         )
 
 
@@ -135,7 +139,7 @@ def analyze_file_with_batch_rules(
                         Finding(
                             line=f["line"],
                             rule=f["rule"],
-                            msg=f["msg"],
+                            msg=f["msg"],  # Use message directly from LLM
                             reasoning=f.get("reasoning"),
                             confidence=f.get("confidence"),
                         )
@@ -179,17 +183,45 @@ def _process_simple_rules(
     code: str,
     changed_lines: Optional[set],
     diff: Optional[str],
+    max_concurrency: int = 5,
 ) -> List[AnalysisResult]:
-    """Process simple rules with intelligent batching."""
+    """Process simple rules with batching and concurrent processing."""
     results = []
 
     if should_batch_rules(simple_rules):
         batches = create_optimal_batches(simple_rules)
-        for batch in batches:
-            batch_results = analyze_file_with_batch_rules(
-                file_path, code, batch, changed_lines, diff
-            )
-            results.extend(batch_results)
+
+        # Process batches concurrently
+        with ThreadPoolExecutor(max_workers=max_concurrency) as executor:
+            future_to_batch = {
+                executor.submit(
+                    analyze_file_with_batch_rules,
+                    file_path,
+                    code,
+                    batch,
+                    changed_lines,
+                    diff,
+                ): batch
+                for batch in batches
+            }
+
+            for future in as_completed(future_to_batch):
+                batch = future_to_batch[future]
+                try:
+                    batch_results = future.result()
+                    results.extend(batch_results)
+                except Exception as exc:
+                    LOG.error(f"Batch analysis failed for {len(batch)} rules: {exc}")
+                    # Create error results for all rules in failed batch
+                    for rule in batch:
+                        error_result = AnalysisResult(
+                            file_path=file_path,
+                            rule_id=rule.id,
+                            priority=rule.priority,
+                            findings=[],
+                            error=f"Batch analysis failed: {exc}",
+                        )
+                        results.append(error_result)
     else:
         # Process individually if batching not beneficial
         for rule in simple_rules:
@@ -274,10 +306,16 @@ def analyze_file(
 
     results = []
 
-    # Process simple rules with batching
+    # Process simple rules with batching and concurrency
     if simple_rules:
+        concurrency = max_concurrency or CODE_QUALITY_THREADS
         simple_results = _process_simple_rules(
-            simple_rules, file_path, code, changed_lines, diff
+            simple_rules,
+            file_path,
+            code,
+            changed_lines,
+            diff,
+            max_concurrency=concurrency,
         )
         results.extend(simple_results)
 

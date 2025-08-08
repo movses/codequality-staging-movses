@@ -28,4 +28,4 @@ USE_BEDROCK = True
 BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "claude-4-0-sonnet")
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 
-CODE_QUALITY_THREADS = int(os.environ.get("CODE_QUALITY_THREADS", "2"))
+CODE_QUALITY_THREADS = int(os.environ.get("CODE_QUALITY_THREADS", "7"))

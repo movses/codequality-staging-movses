@@ -43,6 +43,6 @@ rules:
       Be conservative with confidence - use >0.8 only for clear debugging artifacts that serve no production purpose.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 10
     confidence_threshold: 0.8

@@ -11,6 +11,7 @@ def _load_template(template_name: str) -> str:
         "code_template",
         "rule_template",
         "batch_rule_template",
+        "explanation_template",
     }
     if template_name not in allowed_templates:
         raise ValueError(f"Invalid template name: {template_name}")
@@ -24,6 +25,7 @@ SYSTEM_TEMPLATE = _load_template("system_template")
 CODE_TEMPLATE = _load_template("code_template")
 RULE_TEMPLATE = _load_template("rule_template")
 BATCH_RULE_TEMPLATE = _load_template("batch_rule_template")
+EXPLANATION_TEMPLATE = _load_template("explanation_template")
 
 
 def build_system_prompt() -> str:
@@ -109,6 +111,24 @@ def build_cache_parts(
     code_part = build_code_prompt(file_path, code, changed_lines, diff)
     rule_part = build_rule_prompt(rule)
     return [system_part, code_part, rule_part]
+
+
+def build_explanation_cache_parts(
+    rule: Rule,
+    line_number: int,
+    basic_issue: str,
+    code: str
+) -> List[str]:
+    """Build explanation prompt split into 2 cacheable parts."""
+    # Part 1: Template with violation details (cacheable per rule+line+issue combination)
+    context_part = EXPLANATION_TEMPLATE.format(
+        rule_id=rule.id,
+        line_number=line_number,
+        basic_issue=basic_issue,
+        file_content=code
+    )
+
+    return [context_part]
 
 
 def build_batch_cache_parts(

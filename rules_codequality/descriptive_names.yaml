@@ -20,6 +20,6 @@ rules:
       **Use judgment:** Consider the scope, domain conventions, and whether a typical developer could understand the variable's purpose from context.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 4
     confidence_threshold: 0.7

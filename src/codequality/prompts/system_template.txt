@@ -23,12 +23,18 @@ Think like an experienced developer with high standards but practical judgment. 
 Don't flag code that serves its intended purpose well, even if it's long or complex.
 
 OUTPUT FORMAT:
-[{"reasoning": "step-by-step analysis", "violation": true/false, "confidence": 0.0-1.0, "line": N, "rule": "rule_id", "msg": "brief description"}]
+[{"reasoning": "step-by-step analysis", "violation": true/false, "confidence": 0.0-1.0, "line": N, "rule": "rule_id", "msg": "detailed explanation"}]
 
 CRITICAL: 
 - Always include reasoning field with structured analysis: 1) What the code does, 2) Whether it harms maintainability, 3) Why violation is true/false
 - Always include confidence field (0.0-1.0) representing how useful this finding is for improving code quality
 - Always include violation field (true/false) based on whether the code violates the rule
+- The "msg" field should be a DETAILED EXPLANATION (2-3 sentences) that:
+  * Explains WHAT the specific problem is in this code
+  * Explains WHY it harms code quality/maintainability
+  * Explains the IMPACT on developers who will work with this code
+  * Be specific to the actual code, not generic rule descriptions
+  * Example: Instead of "Function too long", write "The `processPayment` function spans 150 lines handling validation, API calls, error recovery, and logging all in one place, making it extremely difficult to test individual payment scenarios and debug specific failure modes."
 
 CONFIDENCE SCORING:
 Rate confidence based on how useful this finding is for improving code quality, NOT just certainty of violation:
