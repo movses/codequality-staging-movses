@@ -24,6 +24,6 @@ rules:
       - Don't count: braces `{`, `}`, method signatures, blank lines
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 3
     confidence_threshold: 0.8
