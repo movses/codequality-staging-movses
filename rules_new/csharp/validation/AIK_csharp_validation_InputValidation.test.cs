@@ -1,7 +1,7 @@
 namespace Controllers
 {
-    [HttpPost]
     // ruleid: AIK_csharp_validation_InputValidation
+    [HttpPost]
     [ValidateInput(false)]
     public ActionResult Display()
     {
