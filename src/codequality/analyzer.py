@@ -9,7 +9,6 @@ from .prompt_builder import build_cache_parts, build_batch_cache_parts, build_ex
 from .rules import get_enabled_rules
 from .code_types import Rule, Finding, AnalysisResult
 from .utilities import create_optimal_batches, should_batch_rules, parse_llm_response
-import os
 
 
 def generate_violation_explanation(

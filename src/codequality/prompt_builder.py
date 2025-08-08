@@ -119,21 +119,16 @@ def build_explanation_cache_parts(
     basic_issue: str,
     code: str
 ) -> List[str]:
-    """Build explanation prompt split into 3 cacheable parts."""
-    # Part 1: Template structure (highly cacheable)
-    template_part = EXPLANATION_TEMPLATE.split("{file_content}")[0]
-    
-    # Part 2: Rule and violation context (cacheable per rule+line+issue combination) 
-    context_part = template_part.format(
+    """Build explanation prompt split into 2 cacheable parts."""
+    # Part 1: Template with violation details (cacheable per rule+line+issue combination)
+    context_part = EXPLANATION_TEMPLATE.format(
         rule_id=rule.id,
         line_number=line_number,
-        basic_issue=basic_issue
+        basic_issue=basic_issue,
+        file_content=code
     )
     
-    # Part 3: File content (least cacheable, changes with each file)
-    file_part = f"\n\nCOMPLETE FILE CONTEXT:\n{code}\n\nExplain why this violation is problematic for code quality:"
-    
-    return [context_part, file_part]
+    return [context_part]
 
 
 def build_batch_cache_parts(
