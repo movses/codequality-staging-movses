@@ -20,6 +20,6 @@ rules:
       **Ask yourself:** Would splitting this line make the code clearer, or would it just satisfy a character count rule? Context and readability matter more than length.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 3
     confidence_threshold: 0.8

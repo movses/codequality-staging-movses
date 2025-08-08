@@ -24,6 +24,6 @@ rules:
       **Ask:** Does this nesting serve the domain logic, or is it just poor structure? Some domains inherently require deep logical nesting.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 6
     confidence_threshold: 0.8

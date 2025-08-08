@@ -67,6 +67,6 @@ rules:
       Be conservative with confidence - use >0.7 only for clear cases where early returns would significantly improve the code.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 6
     confidence_threshold: 0.7

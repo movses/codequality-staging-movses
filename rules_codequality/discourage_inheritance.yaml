@@ -26,6 +26,6 @@ rules:
       - `class Component extends React.Component` (framework pattern)
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 4
     confidence_threshold: 0.8

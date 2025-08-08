@@ -51,6 +51,6 @@ rules:
       Be conservative with confidence - use >0.7 only for clear violations mixing genuinely unrelated concerns.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 6
     confidence_threshold: 0.7

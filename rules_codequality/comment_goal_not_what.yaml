@@ -23,6 +23,6 @@ rules:
       Only report comments that appear in the changed lines.
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 4
     confidence_threshold: 0.8

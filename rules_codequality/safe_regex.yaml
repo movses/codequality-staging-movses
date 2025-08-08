@@ -18,6 +18,6 @@ rules:
             Examples to flag: .*(some_pattern)+, (some_pattern)+.*
     languages: [generic]
     severity: ERROR
-    complexity: advanced
+    complexity: simple
     priority: 9
     confidence_threshold: 0.8
