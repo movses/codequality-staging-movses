@@ -23,15 +23,15 @@ def generate_violation_explanation(
         cacheable_parts = build_explanation_cache_parts(
             rule, line_number, basic_issue, code
         )
-        
+
         # Make LLM call for explanation with multi-level caching
         response = llm_client.call_llm(cacheable_parts=cacheable_parts)
-        
+
         if response.content:
             return response.content.strip()
         else:
             return basic_issue  # Fallback to basic issue if no explanation
-            
+
     except Exception as e:
         LOG.debug(f"Failed to generate explanation: {e}")
         return basic_issue  # Fallback to basic issue on error
@@ -86,7 +86,7 @@ def analyze_file_with_rule(
             detailed_msg = generate_violation_explanation(
                 code, rule, f["line"], f["msg"]
             )
-            
+
             findings.append(Finding(
                 line=f["line"],
                 rule=f["rule"],
@@ -170,7 +170,7 @@ def analyze_file_with_batch_rules(
                         )
                     else:
                         detailed_msg = f["msg"]  # Fallback
-                    
+
                     findings_by_rule[rule_id].append(
                         Finding(
                             line=f["line"],
