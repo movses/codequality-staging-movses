@@ -80,6 +80,9 @@ rules:
                 - pattern-not-inside: |
                     import scalikejdbc
                     ...
+                - pattern-not-inside: |
+                    import scalikejdbc.given //fix for semgrep scala parser not up to date with scala 3
+                    ...
                 - pattern-regex: |
                     .*\b((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\b.*
             - patterns:
