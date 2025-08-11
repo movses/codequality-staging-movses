@@ -11,6 +11,10 @@ def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B310
     return urllib.request.urlopen("be" + user_id)
 
+def fetch_user_by_id(self) -> str:
+    # ruleid: AIK_python_B310
+    return urllib.request.urlopen("be" + self.url)
+
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B310
     return urllib.urlopen("https" + user_id)
@@ -138,7 +142,7 @@ def login(authentication_url, oauth_data):
         response = requests.post(authentication_url, data=oauth_data, json=None)
 
 def put(self, **kwargs):
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return requests.put(f'{self.API_BASE_URL}eewola')
 
 def index(self, my_input):

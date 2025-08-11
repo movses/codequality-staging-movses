@@ -7,23 +7,26 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern-either:
-              - patterns:
-                  - pattern: $PARAM
-                  - pattern: |
-                      def $FUNC(..., $PARAM, ...):
-                          ...
-              - patterns:
-                  - pattern: flask.request.$PROPERTY
-                  - metavariable-regex:
-                      metavariable: $PROPERTY
-                      regex: ^(args|cookies|data|files|form|full_path|headers|input_stream|json|path|stream|values|view_args|from_values|get_data|get_json)$
-              - patterns:
-                  - patterns:
-                      - pattern: cherrypy.request.$PROPERTY
-                      - metavariable-regex:
-                          metavariable: $PROPERTY
-                          regex: ^(body|cookie|header_list|headers|login|params|query_string|request_line|path_info)$
+          - pattern: $PARAM
+          - pattern: |
+                def $FUNC(..., $PARAM, ...):
+                    ...
+      - patterns:
+          - pattern: self
+          - pattern: |
+                def $FUNC(self, ...):
+                    ...
+      - patterns:
+          - pattern: flask.request.$PROPERTY
+          - metavariable-regex:
+              metavariable: $PROPERTY
+              regex: ^(args|cookies|data|files|form|full_path|headers|input_stream|json|path|stream|values|view_args|from_values|get_data|get_json)$
+      - patterns:
+          - patterns:
+              - pattern: cherrypy.request.$PROPERTY
+              - metavariable-regex:
+                  metavariable: $PROPERTY
+                  regex: ^(body|cookie|header_list|headers|login|params|query_string|request_line|path_info)$
     pattern-sinks:
       - pattern-either:
           - patterns:
