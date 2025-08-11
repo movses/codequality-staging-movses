@@ -225,7 +225,7 @@ def index(self, my_input):
     requests.request("get", tainted_url, ...)
 
 def put(self, **kwargs):
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return requests.put(f'{self.API_BASE_URL}eewola')
 
 def index(self, my_input):
