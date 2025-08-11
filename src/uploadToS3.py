@@ -6,12 +6,13 @@ from os import urandom
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from logger import logger as LOG
 
-KMS_KEY_ID = "arn:aws:kms:eu-west-3:508299137437:alias/aws/s3"
-REGION = "eu-west-3"
+KMS_KEY_ID = "arn:aws:kms:eu-west-1:947098647156:alias/aws/s3"
+KMS_REGION = "eu-west-1"
+REGION = "eu-north-1"
 
 # Initialize AWS clients with error handling
 try:
-    kms_client = boto3.client("kms", region_name=REGION)
+    kms_client = boto3.client("kms", region_name=KMS_REGION)
     s3_client = boto3.client("s3", region_name=REGION)
     LOG.info("AWS clients initialized successfully")
 except Exception as e:

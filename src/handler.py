@@ -398,7 +398,7 @@ def start_scanns(event):
         # if ENABLE_S3_UPLOAD:
         print("Uploading zipfolder to S3")
         try:
-            BUCKET = "codequalitycache"
+            BUCKET = "codequalitycaching"
             S3_KEY = "scm-repo.zip.enc"
             encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
         except Exception as e:
