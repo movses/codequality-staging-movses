@@ -36,6 +36,7 @@ from sarif import (
 from downloadViaGit import with_retry_on_error
 
 from progress import ProgressTracker
+from uploadToS3 import encrypt_and_upload_to_s3
 
 
 def payload_from_event(event):
@@ -331,37 +332,6 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
-def run_ai_scanner(args, working_dir, valid_files, rules_str):
-    """Run AI scanner that analyzes code for AI-related security issues."""
-    LOG.info("Running AI scanner")
-
-    rule_ids = []
-
-    if args.get("changed_files") and len(args["changed_files"]) > 0:
-        # ok, we have changed_files -> this means we have the aikido_compare_startcommit and aikido_compare_endcommit setup.
-        # code quality only works with this setup.
-        rule_ids = rules_str or []
-    else:
-        # this will result in just reporting an empty sarif file.
-        LOG.info("No changed_files -> full download -> will report empty sarif file")
-        rule_ids = []
-
-    LOG.info("Rules: %s", rule_ids)
-
-    try:
-        # Get AI findings from the service
-        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
-
-        # Convert to JSON string
-        raw_results = json.dumps(sarif_results)
-
-        # Prepare and post results
-        sarif = prepare_results(raw_results, valid_files)
-        post_code_quality_to_core(sarif, "code-quality-ai", args)
-    except Exception as e:
-        LOG.exception("Exception on run_ai_scanner: %s", e)
-
-
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
@@ -420,6 +390,23 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
+        
+       
+        # TODO: add pr check
+        
+        # we do not want to upload to s3 if we do a full repo scan. Only on changed files.
+        # if(event.get("changed_files") and len(event["changed_files"]) > 0):
+        # if ENABLE_S3_UPLOAD:
+        print("Uploading zipfolder to S3")
+        try:
+            BUCKET = "codequalitycache"
+            S3_KEY = "scm-repo.zip.enc"
+            encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
+        except Exception as e:
+            LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
+        # else:
+        #     LOG.info("S3 upload disabled via ENABLE_S3_UPLOAD environment variable")        
+
 
         if "checkov" in scanners:
             # first, collect some data about repo
@@ -441,9 +428,6 @@ def start_scanns(event):
             run_semgrep_user_defined(
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
-
-        if "code-quality-ai" in scanners:
-            run_ai_scanner(event, working_dir, valid_files, event.get("codequality_default_rules"))
 
 
 def clear_tmp_folder():
