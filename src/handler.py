@@ -8,7 +8,7 @@ import shutil
 import base64
 import zlib
 from subprocess import call
-import codequality
+# import codequality  # Unused import - commented out
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -390,10 +390,9 @@ def start_scanns(event):
         LOG.info("Working dir for scans %s", working_dir)
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
-        
-       
+
         # TODO: add pr check
-        
+
         # we do not want to upload to s3 if we do a full repo scan. Only on changed files.
         # if(event.get("changed_files") and len(event["changed_files"]) > 0):
         # if ENABLE_S3_UPLOAD:
@@ -405,8 +404,7 @@ def start_scanns(event):
         except Exception as e:
             LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
         # else:
-        #     LOG.info("S3 upload disabled via ENABLE_S3_UPLOAD environment variable")        
-
+        #     LOG.info("S3 upload disabled via ENABLE_S3_UPLOAD environment variable")
 
         if "checkov" in scanners:
             # first, collect some data about repo

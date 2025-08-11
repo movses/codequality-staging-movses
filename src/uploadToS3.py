@@ -24,14 +24,14 @@ def encrypt_and_upload_to_s3(zip_folder, bucket, key):
     # Check if AWS clients are available
     if kms_client is None or s3_client is None:
         raise Exception("AWS clients not initialized. Check AWS credentials and permissions.")
-    
+
     # Generate unique key with random UUID if not provided
     if key is None:
         unique_id = str(uuid.uuid4())
         key = f"scm-repo-{unique_id}.zip.enc"
-    
+
     LOG.info(f"Starting S3 upload process for {zip_folder} to {bucket}/{key}")
-    
+
     # 1) Generate data key from KMS
     try:
         resp = kms_client.generate_data_key(KeyId=KMS_KEY_ID, KeySpec="AES_256")
