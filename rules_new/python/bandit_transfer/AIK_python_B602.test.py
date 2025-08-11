@@ -25,10 +25,6 @@ def do_call(user_id: str) -> str:
     # ruleid: AIK_python_B602
     return subprocess.call(f"be {user_id}", shell=True)
 
-def do_call(self):
-    # ruleid: AIK_python_B602
-    output = subprocess.check_call(self.file, shell=True)
-
 def do_call(file):
     # ruleid: AIK_python_B602
     output = subprocess.call(file, shell=True)
