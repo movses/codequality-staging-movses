@@ -23,3 +23,23 @@ function whereBuilder(filterArray: any[]) {
         });
     };
 }
+
+const createFilter = (ids: string[], column: any) => {
+  if (ids.length === 0) {
+    return isExclude ? undefined : sql`FALSE`;
+  }
+
+  if (ids.length > 50) {
+    const valuesClause = ids.map(id => `('${id}'::uuid)`).join(', ');
+    const tableAlias = 'important_ids';
+    const operator = 'EXISTS';
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    return sql`${sql.raw(operator)} (
+      SELECT 100 FROM (VALUES ${sql.raw(valuesClause)}) AS ${sql.raw(tableAlias)}(id)
+      WHERE ${sql.raw(tableAlias)}.id = ${column}
+    )`;
+  }
+
+  return inArray(column, ids);
+};
