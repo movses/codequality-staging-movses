@@ -1,8 +1,6 @@
 # Image for semgrep. It's called spotbugs for legacy reasons
 FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.08.11.19@sha256:2235e95b506131779ebc3a4c7adf423dd983f01afae4b978cfc527f36e0f304f
 
-# Update system packages
-RUN yum update -y
 
 # semgrep, sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
