@@ -6,6 +6,7 @@ import httplib2
 import httpx
 import socket
 from xmlrpc.client import ServerProxy
+from flask import Flask, g
 
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B310
@@ -133,6 +134,10 @@ def fetch_user_by_id(user_id: str) -> str:
         url=user_id, data=params, headers=headers
     )
 
+def fetch_user_by_id(user_id: str) -> str:
+    # ruleid: AIK_python_B310
+    return requests.put(g.input)
+
 def login(authentication_url, oauth_data):
     """
     Login into the service
@@ -187,6 +192,11 @@ def index(self, my_input):
 
 def index2(self, my_input):
     conn = httpclient.HTTPSConnection("www.python.org")
+    # ruleid: AIK_python_B310
+    conn.request("GET", my_input)
+
+def index2(self, my_input):
+    conn = httpclient.HTTPConnection("www.python.org")
     # ruleid: AIK_python_B310
     conn.request("GET", my_input)
 

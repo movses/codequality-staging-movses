@@ -27,6 +27,11 @@ rules:
               - metavariable-regex:
                   metavariable: $PROPERTY
                   regex: ^(body|cookie|header_list|headers|login|params|query_string|request_line|path_info)$
+      - patterns:
+          - pattern-inside: |
+              from flask import Flask, g
+              ...
+          - pattern: g.$FOO
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -48,9 +53,9 @@ rules:
                   regex: ^(urlopen|Request)$
           - patterns:
               - pattern-inside: |
-                  import pycurl
-                    ...
-              - pattern: $CURL.setopt($URL, $PARAM, ...)
+                  $CURL = pycurl.Curl(...)
+                  ...
+                  $CURL.setopt($URL, $PARAM, ...)
               - focus-metavariable: $PARAM
           - patterns:
               - focus-metavariable: $PARAM
@@ -63,20 +68,21 @@ rules:
                           metavariable: $FUNC
                           regex: ^(PoolManager|ProxyManager|proxy_from_url|HTTPS?Connection(Pool)?|connection_from_url|SOCKSHTTPS?ConnectionPool|SOCKSProxyManager)$
           - patterns:
-              - pattern-inside: |
-                  import aiohttp
-                  ...
               - pattern-either:
-                  - pattern: session.$FUNC(..., $PARAM, ...)
-                  - pattern: session.$FUNC(..., url=$PARAM,...)
+                - pattern-inside: |
+                    $SESSION = aiohttp.ClientSession(...)
+                    ...
+                - pattern-inside: |
+                    with aiohttp.ClientSession(...) as $SESSION:
+                        ...
+              - pattern-either:
+                - pattern: $SESSION.$FUNC(..., $PARAM,...)
+                - pattern: $SESSION.$FUNC(..., url=$PARAM,...)
               - metavariable-regex:
                   metavariable: $FUNC
                   regex: ^(head|get|post|put|patch|delete|options|request)$
               - focus-metavariable: $PARAM
           - patterns:
-              - pattern-inside: |
-                  import httpx
-                  ...
               - pattern-either:
                   - pattern: httpx.$FUNC(..., $PARAM, ...)
                   - pattern-inside: |
@@ -92,28 +98,30 @@ rules:
                   regex: ^(head|get|post|put|patch|delete|stream|request|Request|options|build_request)$
               - focus-metavariable: $PARAM
           - patterns:
-              - pattern-inside: |
-                  import http.client
-                  ...
-              - pattern: $CONN.request($METHOD, ..., $PARAM, ...)
+              - pattern-either:
+                  - pattern-inside: |
+                      $CONN = http.client.HTTPConnection(...)
+                      ...
+                      $CONN.request($METHOD, ..., $PARAM, ...)
+                  - pattern-inside: |
+                      $CONN = http.client.HTTPSConnection(...)
+                      ...
+                      $CONN.request($METHOD, ..., $PARAM, ...)
               - focus-metavariable: $PARAM
           - patterns:
               - pattern-inside: |
-                  import socket
+                  $SOCKET = socket.socket(...)
                   ...
-              - pattern: $SOCKET.connect(($PARAM, ...))
+                  $SOCKET.connect(($PARAM, ...))
               - focus-metavariable: $PARAM
           - pattern: xmlrpc.client.ServerProxy($PARAM, ...)
           - patterns:
               - pattern-inside: |
-                  import httplib2
+                  $CONN = httplib2.Http(...)
                   ...
-              - pattern: $CONN.request(..., $PARAM, ...)
+                  $CONN.request(..., $PARAM, ...)
               - focus-metavariable: $PARAM
           - patterns:
-              - pattern-inside: |
-                  import requests
-                  ...
               - pattern-either:
                   - pattern: requests.$FUNC($PARAM, ...)
                   - pattern: requests.$FUNC(..., url=$PARAM, ...)
@@ -122,9 +130,6 @@ rules:
                   regex: ^(head|get|post|put|patch|delete)$
               - focus-metavariable: $PARAM
           - patterns:
-              - pattern-inside: |
-                  import requests
-                  ...
               - pattern-either:
                   - pattern: requests.request($METHOD, $PARAM, ...)
                   - pattern: requests.request(..., url=$PARAM, ...)
