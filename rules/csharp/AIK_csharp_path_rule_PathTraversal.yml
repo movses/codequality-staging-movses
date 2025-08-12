@@ -96,6 +96,8 @@ rules:
           # This method prevents path traversal attacks by extracting only the filename (the last path segment) and ignoring navigation attempts (such as ../). For more details, refer to the documentation: https://learn.microsoft.com/en-us/dotnet/api/system.io.path.getfilename?view=net-9.0#system-io-path-getfilename(system-string)
           - pattern: System.IO.Path.GetFileName(...)
     mode: taint
+    options:
+      taint_fixpoint_timeout: 1.25
     paths:
       exclude:
         - "*.designer.cs"
