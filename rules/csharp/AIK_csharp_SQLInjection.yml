@@ -6,7 +6,7 @@ rules:
       - csharp
     mode: taint
     options:
-      taint_fixpoint_timeout: 1.25
+      taint_fixpoint_timeout: 1.3
     pattern-sources:
       - patterns:
         - focus-metavariable: $PARAM
