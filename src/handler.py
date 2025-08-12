@@ -424,13 +424,14 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
-        # we do not want to upload to s3 if we do a full repo scan. Only when there are changed files meaning it's a PR scan.
-        if event.get("changed_files") and len(event["changed_files"]) > 0:
-            cache_repo_in_s3_for_codequality(zipFolder, event)
-        else:
-            LOG.info(
-                "No changed files were detected. Repository is not cached in S3 for codequality."
-            )
+        if "code-quality-ai" in scanners:
+            # we do not want to upload to s3 if we do a full repo scan. Only when there are changed files meaning it's a PR scan.
+            if event.get("changed_files") and len(event["changed_files"]) > 0:
+                cache_repo_in_s3_for_codequality(zipFolder, event)
+            else:
+                LOG.info(
+                    "No changed files were detected. Repository is not cached in S3 for codequality."
+                )
 
         if "checkov" in scanners:
             # first, collect some data about repo
@@ -461,7 +462,7 @@ def cache_repo_in_s3_for_codequality(zipFolder, event):
     LOG.info("Uploading zipfolder to S3")
     try:
         BUCKET = os.getenv("S3_BUCKET")
-        S3_KEY = "scm-repo-encrypted.zip"
+        S3_KEY = f"{event.get('sys_group_id')}-{event.get('scm_type')}-{event.get('scm_repo_uid')}/scm-repo-encrypted.zip"
         encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
 
         # Run the async function in a new event loop

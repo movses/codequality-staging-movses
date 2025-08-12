@@ -123,7 +123,7 @@ def validate_required_fields(data: Dict[str, Any]) -> List[str]:
     return missing_fields
 
 
-def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
+def build_message_data(event: Dict[str, Any], s3_file_key: str) -> Dict[str, Any]:
     """
     Build the SQS message data from the event dictionary.
 
@@ -138,6 +138,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'sys_group_id': event.get('sys_group_id'),
         'aikido_repo_id': event.get('repo_id'),  # Note: different field name from event
         'scan_id': event.get('scan_id'),
+        's3_file_key': s3_file_key,
     }
 
     # Add optional fields only if they exist and are not None
@@ -214,7 +215,7 @@ def handle_sqs_error(error: Exception) -> Tuple[bool, str]:
     return False, error_msg
 
 
-async def push_message_to_sqs(s3_file_key: Optional[str], event: Dict[str, Any]) -> Tuple[bool, str]:
+async def push_message_to_sqs(s3_file_key: str, event: Dict[str, Any]) -> Tuple[bool, str]:
     """
     Send a message to SQS queue for code quality analysis.
 
@@ -241,7 +242,7 @@ async def push_message_to_sqs(s3_file_key: Optional[str], event: Dict[str, Any])
     """
     try:
         # Build message data from event
-        data = build_message_data(event)
+        data = build_message_data(event, s3_file_key)
 
         # Validate required fields
         missing_fields = validate_required_fields(data)
