@@ -18,5 +18,12 @@ rules:
           - metavariable-regex:
               metavariable: $VERSION
               regex: "^(?!(([0-9a-f]{40})|([0-9a-f]{64}))).*$"
+          
+          # This will make us only flag versions up to 45.x
+          # According to the Github Security Advisory, version 46 and above are safe.
+          # Also see for output of git remote -v during incident: https://gist.github.com/stevebeattie/1847841fb3b1bfbf6d8449ae2fb0e8a2
+          - metavariable-regex:
+              metavariable: $VERSION
+              regex: ^v([0-3]?\d|4[0-5])(\.\d+)*$
         # exception if customers pinned to malicious commit: 0e58ed8671d6b60d0890c21b07f8835ace038e67
         - pattern: "uses: tj-actions/changed-files@0e58ed8671d6b60d0890c21b07f8835ace038e67"
