@@ -454,8 +454,6 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
-        if "code-quality-ai" in scanners:
-            run_ai_scanner(event, working_dir, valid_files, event.get("codequality_default_rules"))
 
 
 def cache_repo_in_s3_for_codequality(zipFolder, event):
