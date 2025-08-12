@@ -112,9 +112,9 @@ def encrypt_and_upload_to_s3(zip_folder, bucket, key=None):
     validate_aws_clients()
 
     # Generate S3 key if not provided
-    key = generate_s3_key(key)
+    generated_key = generate_s3_key(key)
 
-    LOG.info(f"Starting S3 upload process for {zip_folder} to {bucket}/{key}")
+    LOG.info(f"Starting S3 upload process for {zip_folder} to {bucket}/{generated_key}")
 
     # Generate KMS data key
     plaintext_key, encrypted_data_key = generate_kms_data_key()
@@ -130,7 +130,7 @@ def encrypt_and_upload_to_s3(zip_folder, bucket, key=None):
         payload = create_encrypted_payload(encrypted_data_key, iv, ciphertext)
 
         # Upload to S3
-        upload_to_s3(bucket, key, payload)
+        upload_to_s3(bucket, generated_key, payload)
 
     finally:
         # Zero plaintext key for security

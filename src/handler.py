@@ -460,8 +460,6 @@ def cache_repo_in_s3_for_codequality(zipFolder):
     try:
         BUCKET = os.getenv("S3_BUCKET")
         S3_KEY = "scm-repo-encrypted.zip"
-        # encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
-        # In your handler.py or wherever you call uploadToS3
         encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
     except Exception as e:
         LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
