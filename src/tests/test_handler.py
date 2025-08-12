@@ -14,10 +14,8 @@ def test_start_scanns_unexpected_file_exception(run, get_scm_repo):
     """Test edge case where scanner returns unexpected file."""
     # sample.zip contains one file `sample/empty.zip`
     file_name = os.path.dirname(__file__) + "/assets/sample.zip"
-    with open(file_name, "rb") as f:
-        zip_bytes = f.read()
     zip_file = ZipFolder(open(file_name, "rb"))
-    get_scm_repo.return_value = (zip_file, zip_bytes)
+    get_scm_repo.return_value = zip_file
 
     # run of any command returns dummy JSON
     run.return_value = SAFIR
