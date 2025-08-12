@@ -459,6 +459,10 @@ def start_scanns(event):
 
 
 def cache_repo_in_s3_for_codequality(zip_bytes, event):
+    if zip_bytes is None:
+        LOG.error("zip_bytes is None, cannot upload to S3. Failing the operation.")
+        raise ValueError("zip_bytes cannot be None for S3 upload")
+    
     LOG.info("Uploading zipfolder to S3")
     try:
         BUCKET = os.getenv("S3_BUCKET")

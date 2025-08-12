@@ -349,8 +349,7 @@ def get_scm_repo(scm_type: str, params: dict) -> tuple[ZipFolder, bytes]:
     if params.get("git_url") and params.get("commit_sha"):
         try:
             response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
-            response_bytes = response.read()
-            return ZipFolder(BytesIO(response_bytes), scm_type, scm_repo_uid), response_bytes
+            return ZipFolder(BytesIO(response), scm_type, scm_repo_uid), None
         except Exception as e:
             LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
 
