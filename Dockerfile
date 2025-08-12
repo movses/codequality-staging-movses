@@ -1,4 +1,7 @@
-FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.08.10.12@sha256:2f1a900120c8f9ab510677729a20c2934e0239b685366f4c93db3e5c193c9f1e
+
+# Update system packages
+RUN dnf update -y
 
 RUN dnf install -y tar gzip git gcc which
 
@@ -12,17 +15,10 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Custom semgrep rules
-COPY rules/ /var/lib/rules/
-
 # Node v16x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
-
-# Opengrep
-RUN curl -fsSL -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.4.1/opengrep_manylinux_x86 && \
-    chmod +x /usr/local/bin/opengrep
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make
@@ -35,7 +31,7 @@ RUN npm --prefix /app/sast/ install
 COPY aikido-sast/ /app/sast/
 
 # Copy function code
-COPY src/*.py ${LAMBDA_TASK_ROOT}/
+COPY src/ ${LAMBDA_TASK_ROOT}/
 
 # Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
 CMD [ "handler.handler" ]

@@ -17,6 +17,10 @@ rules:
             - focus-metavariable: $SOURCE
             - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
             - pattern-not: $FUNC(..., Date $SOURCE, ...) { ... }
+        - pattern: (java.util.Scanner $SCANNER).nextLine()
+        - pattern: (java.io.BufferedReader $READER).readLine()
+        - pattern: System.console().readLine()
+        - pattern: System.in.read()
     pattern-sinks:
       - patterns:
         - pattern-either:
