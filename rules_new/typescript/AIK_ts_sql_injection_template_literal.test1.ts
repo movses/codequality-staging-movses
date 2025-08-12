@@ -34,8 +34,8 @@ const createFilter = (ids: string[], column: any) => {
     const tableAlias = 'important_ids';
     const operator = 'EXISTS';
 
-    // ruleid: AIK_ts_sql_injection_template_literal
     return sql`${sql.raw(operator)} (
+      // ruleid: AIK_ts_sql_injection_template_literal
       SELECT 100 FROM (VALUES ${sql.raw(valuesClause)}) AS ${sql.raw(tableAlias)}(id)
       WHERE ${sql.raw(tableAlias)}.id = ${column}
     )`;
