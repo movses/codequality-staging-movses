@@ -8,7 +8,6 @@ import shutil
 import base64
 import zlib
 from subprocess import call
-# import codequality  # Unused import - commented out
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -391,20 +390,13 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
-        # TODO: add pr check
-
-        # we do not want to upload to s3 if we do a full repo scan. Only on changed files.
-        # if(event.get("changed_files") and len(event["changed_files"]) > 0):
-        # if ENABLE_S3_UPLOAD:
-        print("Uploading zipfolder to S3")
-        try:
-            BUCKET = "codequalitycaching"
-            S3_KEY = "scm-repo.zip.enc"
-            encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
-        except Exception as e:
-            LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
-        # else:
-        #     LOG.info("S3 upload disabled via ENABLE_S3_UPLOAD environment variable")
+        # we do not want to upload to s3 if we do a full repo scan. Only when there are changed files meaning it's a PR scan.
+        if event.get("changed_files") and len(event["changed_files"]) > 0:
+            cache_repo_in_s3_for_codequality(zipFolder)
+        else:
+            LOG.info(
+                "No changed files were detected. Repository is not cached in S3 for codequality."
+            )
 
         if "checkov" in scanners:
             # first, collect some data about repo
@@ -426,6 +418,18 @@ def start_scanns(event):
             run_semgrep_user_defined(
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
+
+
+def cache_repo_in_s3_for_codequality(zipFolder):
+    LOG.info("Uploading zipfolder to S3")
+    try:
+        BUCKET = os.getenv("S3_BUCKET")
+        S3_KEY = "scm-repo-encrypted.zip"
+        # encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
+        # In your handler.py or wherever you call uploadToS3
+        encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
+    except Exception as e:
+        LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
 
 
 def clear_tmp_folder():
