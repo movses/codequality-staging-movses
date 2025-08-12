@@ -1,4 +1,7 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.04.18.12
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.08.10.12@sha256:2f1a900120c8f9ab510677729a20c2934e0239b685366f4c93db3e5c193c9f1e
+
+# Update system packages
+RUN dnf update -y
 
 RUN dnf install -y tar gzip git gcc which
 
