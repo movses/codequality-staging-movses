@@ -334,7 +334,7 @@ class ZipFolder:
             self.zip_file.extract(file, path)
 
 
-def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
+def get_scm_repo(scm_type: str, params: dict) -> tuple[ZipFolder, bytes]:
 
     access_token = params.get("scm_read_token")
     scm_repo_uid = params.get("scm_repo_uid")
@@ -344,12 +344,13 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     if params.get("changed_files") and len(params["changed_files"]) > 0:
         response = download_repository_specific_files_for_start_and_end_commits(params)
-        return ZipFolder(BytesIO(response), scm_type, scm_repo_uid)
+        return ZipFolder(BytesIO(response), scm_type, scm_repo_uid), response
 
     if params.get("git_url") and params.get("commit_sha"):
         try:
             response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
-            return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
+            response_bytes = response.read()
+            return ZipFolder(BytesIO(response_bytes), scm_type, scm_repo_uid), response_bytes
         except Exception as e:
             LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
 
@@ -364,4 +365,5 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     else:
         raise NameError(f"Invalid scmType {scm_type}")
 
-    return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
+    response_bytes = response.read()
+    return ZipFolder(BytesIO(response_bytes), scm_type, scm_repo_uid), response_bytes

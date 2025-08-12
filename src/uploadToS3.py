@@ -1,11 +1,9 @@
 import boto3
 import json
 import struct
-import zipfile
 import os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import logging as LOG
-import io
 
 # Get KMS key and region from environment variables with fallbacks
 S3_KMS_KEY_ID = os.getenv("S3_KMS_KEY_ID")
@@ -43,23 +41,6 @@ def generate_kms_data_key():
         raise e
 
 
-def read_zip_data(zip_folder):
-    """Read zip data from either a ZipFolder object or file path."""
-    if hasattr(zip_folder, "zip_file"):
-        # This is a ZipFolder object, read the zip data directly
-        zip_buffer = io.BytesIO()
-        zip_folder.zip_file.save(zip_buffer)
-        zip_buffer.seek(0)
-        return zip_buffer.read()
-    else:
-        if "../" in zip_folder or "..\\" in zip_folder:
-            raise Exception("Invalid file path")
-
-        # This is a file path, read the file
-        with open(zip_folder, "rb") as f:
-            return f.read()
-
-
 def encrypt_data(data, plaintext_key):
     """Encrypt data using AES-256-GCM."""
     iv = os.urandom(12)
@@ -94,22 +75,19 @@ def upload_to_s3(bucket, key, payload):
         raise
 
 
-def encrypt_and_upload_to_s3(zip_folder, bucket, key=None):
+def encrypt_and_upload_to_s3(zip_data, bucket, key=None):
     """Main function to encrypt and upload data to S3."""
     # Validate AWS clients
     validate_aws_clients()
 
-    LOG.info(f"Starting S3 upload process for {zip_folder} to {bucket}/{key}")
+    LOG.info(f"Starting S3 upload process to {bucket}/{key}")
 
     # Generate KMS data key
     plaintext_key, encrypted_data_key = generate_kms_data_key()
 
     try:
-        # Read zip data
-        data = read_zip_data(zip_folder)
-
         # Encrypt data
-        iv, ciphertext = encrypt_data(data, plaintext_key)
+        iv, ciphertext = encrypt_data(zip_data, plaintext_key)
 
         # Create encrypted payload
         payload = create_encrypted_payload(encrypted_data_key, iv, ciphertext)

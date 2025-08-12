@@ -107,7 +107,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: The formatted message data for SQS
     """
-    
+
     data = {
         'sys_group_id': event.get('sys_group_id'),
         'aikido_repo_id': event.get('repo_id'),
@@ -115,7 +115,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'changed_files': event.get('changed_files'),
         'codequality_default_rules': event.get('codequality_default_rules'),
     }
-    
+
     return data
 
 

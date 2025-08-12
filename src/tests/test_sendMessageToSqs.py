@@ -1,5 +1,4 @@
 import pytest
-import pytest_asyncio
 from unittest.mock import Mock, patch
 
 from sendMessageToSqs import (
@@ -283,7 +282,7 @@ class TestMainFunction:
     async def test_push_message_invalid_environment(self, mock_get_env):
         """Test message push with invalid environment raises ValueError."""
         mock_get_env.side_effect = ValueError("Unsupported environment: invalid")
-        
+
         event = {
             'sys_group_id': 'test_group',
             'repo_id': 'test_repo',
