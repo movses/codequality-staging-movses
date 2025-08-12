@@ -1,4 +1,7 @@
-FROM public.ecr.aws/lambda/python:3.13.2025.04.18.12
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.08.10.12@sha256:2f1a900120c8f9ab510677729a20c2934e0239b685366f4c93db3e5c193c9f1e
+
+# Update system packages
+RUN dnf update -y
 
 RUN dnf install -y tar gzip git gcc which
 
@@ -12,18 +15,10 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Custom semgrep rules
-COPY rules/ /var/lib/rules/
-
 # Node v16x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
-
-# Opengrep 1.8.2
-COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
-RUN chmod +x /usr/local/bin/opengrep
-RUN opengrep --version
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make

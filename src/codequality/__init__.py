@@ -1,6 +1,10 @@
 __version__ = "1.0.0"
 
-from .analyzer import analyze_file, analyze_file_with_rule
+from .analyzer import (
+    analyze_file,
+    analyze_file_with_rule,
+    analyze_file_with_batch_rules,
+)
 from .pr_analysis import (
     analyze_pr,
     run,
@@ -11,7 +15,13 @@ from .pr_analysis import (
 )
 from .llm import llm_client, LLMClient
 from .rules import RULES, get_enabled_rules, get_rule_by_id
-from .prompt_builder import build_prompt
+from .prompt_builder import build_cache_parts, build_batch_cache_parts
+from .utilities import (
+    analyze_cache_performance,
+    estimate_tokens,
+    should_batch_rules,
+    create_optimal_batches,
+)
 from .code_types import (
     Rule,
     Finding,
@@ -24,6 +34,7 @@ from .code_types import (
 __all__ = [
     "analyze_file",
     "analyze_file_with_rule",
+    "analyze_file_with_batch_rules",
     "analyze_pr",
     "run",
     "get_changed_lines",
@@ -35,12 +46,18 @@ __all__ = [
     "RULES",
     "get_enabled_rules",
     "get_rule_by_id",
-    "build_prompt",
+    "build_cache_parts",
+    "build_batch_cache_parts",
+    # Utilities
+    "analyze_cache_performance",
+    "estimate_tokens",
+    "should_batch_rules",
+    "create_optimal_batches",
+    # Types
     "Rule",
     "Finding",
     "AnalysisRequest",
     "AnalysisResult",
     "LLMCallOptions",
     "LLMResponse",
-    "MAX_CONCURRENCY",
 ]

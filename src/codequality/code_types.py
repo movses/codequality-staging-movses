@@ -10,6 +10,9 @@ class Rule:
     title: str
     task: str
     enabled: bool = True
+    complexity: str = "simple"  # "simple" or "advanced"
+    priority: int = 1  # Priority from 1 (lowest) to 10 (highest)
+    confidence_threshold: float = 0.7  # Minimum confidence for findings
 
 
 @dataclass
@@ -19,6 +22,8 @@ class Finding:
     line: int
     rule: str
     msg: str
+    reasoning: Optional[str] = None
+    confidence: Optional[float] = None
 
 
 @dataclass
@@ -26,11 +31,13 @@ class CodequalityFinding:
     """Represents a code quality finding for API response."""
 
     id: str
-    reason: str
+    message: str
     startLine: int
     startColumn: int
     endColumn: int
     snippet: str
+    reasoning: Optional[str] = None
+    confidence: Optional[float] = None
 
 
 @dataclass
@@ -49,7 +56,9 @@ class AnalysisResult:
     file_path: str
     findings: List[Finding]
     rule_id: str
+    priority: int = 1
     error: Optional[str] = None
+    llm_detected_violation: Optional[bool] = None  # Raw violation field from LLM
 
 
 @dataclass

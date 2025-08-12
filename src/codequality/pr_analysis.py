@@ -1,10 +1,14 @@
 import difflib
 import os
 import hashlib
-from typing import List, Dict, Any, Set, Tuple
+from typing import List, Dict, Any, Tuple
 from .analyzer import analyze_file
 from .code_types import CodequalityFinding, Finding
+from .utilities import get_changed_lines
 from logger import logger as LOG
+from fileBlacklists import is_blacklisted_for_codequality
+
+from . import postproc
 
 
 def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
@@ -18,10 +22,16 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
 
         # Check if it's a start or end commit file
         if relative_path.startswith("aikido_compare_startcommit/"):
-            actual_relative_path = relative_path[len("aikido_compare_startcommit/") :]
+            actual_relative_path = relative_path[len(
+                "aikido_compare_startcommit/"):]
+            if is_blacklisted_for_codequality(actual_relative_path):
+                continue
             start_commit_files[actual_relative_path] = file_path
         elif relative_path.startswith("aikido_compare_endcommit/"):
-            actual_relative_path = relative_path[len("aikido_compare_endcommit/") :]
+            actual_relative_path = relative_path[len(
+                "aikido_compare_endcommit/"):]
+            if is_blacklisted_for_codequality(actual_relative_path):
+                continue
             end_commit_files[actual_relative_path] = file_path
 
     # Create pairs
@@ -30,7 +40,8 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
     # Handle files that exist in both commits
     for relative_path in set(start_commit_files.keys()) & set(end_commit_files.keys()):
         pairs.append(
-            (start_commit_files[relative_path], end_commit_files[relative_path])
+            (start_commit_files[relative_path],
+             end_commit_files[relative_path])
         )
 
     # Handle files that only exist in end commit (new files)
@@ -40,28 +51,22 @@ def group_files_into_pairs(file_paths: List[str]) -> List[Tuple[str, str]]:
     return pairs
 
 
-def get_changed_lines(old_content: str, new_content: str) -> Set[int]:
-    """Get line numbers and diff between old and new content."""
+def generate_diff(old_content: str, new_content: str) -> str:
+    """Generate unified diff between old and new content."""
     if not old_content and not new_content:
-        return set()
+        return ""
 
-    if not old_content:
-        return set(range(1, len(new_content.splitlines()) + 1))
+    old_lines = old_content.splitlines(keepends=True)
+    new_lines = new_content.splitlines(keepends=True)
 
-    if not new_content:
-        return set()
+    # Generate unified diff
+    diff_lines = list(
+        difflib.unified_diff(
+            old_lines, new_lines, fromfile="old", tofile="new", n=3  # Context lines
+        )
+    )
 
-    old_lines = old_content.splitlines()
-    new_lines = new_content.splitlines()
-    changed_lines = set()
-
-    matcher = difflib.SequenceMatcher(None, old_lines, new_lines)
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag in ("replace", "insert"):
-            for line_num in range(j1 + 1, j2 + 1):
-                changed_lines.add(line_num)
-
-    return changed_lines
+    return "".join(diff_lines)
 
 
 def format_finding(
@@ -78,11 +83,13 @@ def format_finding(
 
     return CodequalityFinding(
         id=rule_id,
-        reason=finding.msg,
+        message=finding.msg,
         startLine=finding.line,
         startColumn=1,
         endColumn=end_column,
         snippet=snippet,
+        reasoning=finding.reasoning,
+        confidence=finding.confidence,
     )
 
 
@@ -95,18 +102,21 @@ def analyze_pr(
         )
 
         MAX_FILE_SIZE = 50000
-        if len(new_content) > MAX_FILE_SIZE:
-            LOG.error(f"File too large: {len(new_content)} chars > {MAX_FILE_SIZE}")
-            return []
-
-        if len(old_content) > MAX_FILE_SIZE:
-            LOG.error(f"Old file too large: {len(old_content)} chars > {MAX_FILE_SIZE}")
+        if len(new_content) > MAX_FILE_SIZE or len(old_content) > MAX_FILE_SIZE:
+            LOG.error(
+                f"File too large: new={len(new_content)}, old={len(old_content)} chars (max={MAX_FILE_SIZE})"
+            )
             return []
 
         changed_lines = get_changed_lines(old_content, new_content)
+        diff = generate_diff(old_content, new_content)
 
         analysis_results = analyze_file(
-            file_path, new_content, changed_lines=changed_lines, rule_ids=rule_ids
+            file_path,
+            new_content,
+            changed_lines=changed_lines,
+            diff=diff,
+            rule_ids=rule_ids,
         )
         LOG.info(f"Analysis completed, got {len(analysis_results)} rule results")
 
@@ -117,20 +127,24 @@ def analyze_pr(
                 continue
 
             for finding in result.findings:
-                if finding.line in changed_lines:
-                    formatted_finding = format_finding(
-                        finding, result.rule_id, new_content
-                    )
-                    findings.append(
-                        {
-                            "id": formatted_finding.id,
-                            "reason": formatted_finding.reason,
-                            "startLine": formatted_finding.startLine,
-                            "startColumn": formatted_finding.startColumn,
-                            "endColumn": formatted_finding.endColumn,
-                            "snippet": formatted_finding.snippet,
-                        }
-                    )
+                # No filtering - let the LLM decide what's relevant based on diff context
+                formatted_finding = format_finding(
+                    finding, result.rule_id, new_content)
+                finding_dict = {
+                    "id": formatted_finding.id,
+                    "rule_id": result.rule_id,
+                    "message": formatted_finding.message,
+                    "startLine": formatted_finding.startLine,
+                    "startColumn": formatted_finding.startColumn,
+                    "endColumn": formatted_finding.endColumn,
+                    "snippet": formatted_finding.snippet,
+                    "priority": result.priority,
+                }
+                if formatted_finding.reasoning:
+                    finding_dict["reasoning"] = formatted_finding.reasoning
+                if formatted_finding.confidence is not None:
+                    finding_dict["confidence"] = formatted_finding.confidence
+                findings.append(finding_dict)
 
         LOG.info(f"Returning {len(findings)} findings")
 
@@ -142,7 +156,10 @@ def analyze_pr(
 
 
 def generate_fingerprint(finding: Dict[str, Any]) -> str:
-    fingerprint_data = f"{finding.get('id', '')}:{finding.get('startLine', '')}:{finding.get('reason', '')}:{finding.get('snippet', '')}"
+    fingerprint_data = (
+        f"{finding.get('id', '')}:{finding.get('startLine', '')}:"
+        f"{finding.get('reason', '')}:{finding.get('snippet', '')}"
+    )
     return hashlib.md5(fingerprint_data.encode()).hexdigest()
 
 
@@ -170,19 +187,30 @@ def wrap_into_sarif(
             extract_relative_path(file_path) if file_path else "unknown_file"
         )
 
+        # If starLine is not provided, comments should be in file of pr level.
+        if finding.get("startLine") is not None:
+            region = {
+                "endLine": finding.get("startLine", 1),
+                "endColumn": finding.get("endColumn", 1),
+                "startLine": finding.get("startLine", 1),
+                "snippet": {"text": finding.get("snippet", "")},
+                "startColumn": finding.get("startColumn", 1),
+            }
+        else:
+            region = {
+                "snippet": {"text": finding.get("snippet", "")},
+            }
+
+        if (finding.get("reasoning") is not None):
+            region["reason"] = finding.get("reasoning")
+
         sarif_result = {
             "ruleId": finding.get("id", "AIK_AI_unknown"),
-            "message": {"text": finding.get("reason", "Unknown issue")},
+            "message": {"text": finding.get("message", "Unknown issue")},
             "locations": [
                 {
                     "physicalLocation": {
-                        "region": {
-                            "endLine": finding.get("startLine", 1),
-                            "endColumn": finding.get("endColumn", 1),
-                            "startLine": finding.get("startLine", 1),
-                            "snippet": {"text": finding.get("snippet", "")},
-                            "startColumn": finding.get("startColumn", 1),
-                        },
+                        "region": region,
                         "artifactLocation": {
                             "uri": relative_file_path,
                             "uriBaseId": "%SRCROOT%",
@@ -263,6 +291,12 @@ def run(rules_path: str, working_directory: str, rule_ids: List[str]):
                 findings = analyze_pr(
                     analysis_file_path, old_content, new_content, rule_ids
                 )
+
+                # start post processing
+                findings = postproc.deduplicate_findings_by_rule(findings)
+                findings = postproc.consolidate_pr_comments(findings)
+                # end post processing
+
                 if findings:
                     LOG.info(f"Found {len(findings)} issues in {analysis_file_path}")
                     sarif_results = wrap_into_sarif(

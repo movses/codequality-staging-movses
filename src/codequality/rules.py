@@ -1,6 +1,9 @@
 import yaml
 from pathlib import Path
 from typing import Dict, List, Optional
+
+from logger import logger as LOG
+
 from .code_types import Rule
 
 
@@ -13,7 +16,9 @@ def _get_rules_directory() -> Path:
 
     # Otherwise, use the relative path from the project structure
     current_dir = Path(__file__).parent
-    project_root = current_dir.parent
+    project_root = (
+        current_dir.parent.parent
+    )  # Go up two levels: codequality -> src -> project root
     rules_dir = project_root / "rules_codequality"
     return rules_dir
 
@@ -24,19 +29,37 @@ def _parse_yaml_rule(yaml_data: dict, file_path: str) -> Rule:
         rule_data = yaml_data.get("rules", [{}])[0]
 
         rule_id = rule_data.get("id", "")
-        pattern = rule_data.get("pattern", "")
-        message = rule_data.get("message", "")
+        title = rule_data.get(
+            "title", rule_data.get("pattern", "")
+        )  # Support both old and new format
+        prompt = rule_data.get(
+            "prompt", rule_data.get("message", "")
+        )  # Support both old and new format
 
         if not rule_id:
             raise ValueError(f"Rule ID is required in {file_path}")
 
-        if not pattern:
-            raise ValueError(f"Pattern is required in {file_path}")
+        if not title:
+            raise ValueError(f"Title is required in {file_path}")
 
-        if not message:
-            raise ValueError(f"Message is required in {file_path}")
+        if not prompt:
+            raise ValueError(f"Prompt is required in {file_path}")
 
-        return Rule(id=rule_id, title=pattern, task=message, enabled=True)
+        complexity = rule_data.get("complexity", "simple")
+        if complexity not in ["simple", "advanced"]:
+            complexity = "simple"
+
+        priority = rule_data.get("priority", 1)
+        if not isinstance(priority, int) or priority < 1 or priority > 10:
+            priority = 1
+
+        confidence_threshold = rule_data.get("confidence_threshold", 0.7)
+        if not isinstance(confidence_threshold, (int, float)) or confidence_threshold < 0.0 or confidence_threshold > 1.0:
+            confidence_threshold = 0.7
+
+        return Rule(
+            id=rule_id, title=title, task=prompt, enabled=True, complexity=complexity, priority=priority, confidence_threshold=confidence_threshold
+        )
 
     except (KeyError, IndexError, TypeError) as e:
         raise ValueError(f"Invalid rule format in {file_path}: {e}")
@@ -47,42 +70,28 @@ def _load_rules_from_directory() -> Dict[str, Rule]:
     rules_dir = _get_rules_directory()
 
     if not rules_dir.exists():
-        print(f"Warning: Rules directory {rules_dir} does not exist")
+        LOG.warning(f"Rules directory {rules_dir} does not exist")
         return {}
 
     rules = {}
 
-    for yaml_file in rules_dir.glob("*.yaml"):
-        try:
-            with open(yaml_file, "r") as f:
-                yaml_data = yaml.safe_load(f)
+    # Process both .yaml and .yml files
+    for pattern in ["*.yaml", "*.yml"]:
+        for rule_file in rules_dir.glob(pattern):
+            try:
+                with open(rule_file, "r") as f:
+                    yaml_data = yaml.safe_load(f)
 
-            if not yaml_data:
-                print(f"Warning: Empty YAML file {yaml_file}")
+                if not yaml_data:
+                    LOG.warning(f"Empty YAML file {rule_file}")
+                    continue
+
+                rule = _parse_yaml_rule(yaml_data, str(rule_file))
+                rules[rule.id] = rule
+
+            except Exception as e:
+                LOG.warning(f"Error loading rule from {rule_file}: {e}")
                 continue
-
-            rule = _parse_yaml_rule(yaml_data, str(yaml_file))
-            rules[rule.id] = rule
-
-        except Exception as e:
-            print(f"Error loading rule from {yaml_file}: {e}")
-            continue
-
-    for yml_file in rules_dir.glob("*.yml"):
-        try:
-            with open(yml_file, "r") as f:
-                yaml_data = yaml.safe_load(f)
-
-            if not yaml_data:
-                print(f"Warning: Empty YAML file {yml_file}")
-                continue
-
-            rule = _parse_yaml_rule(yaml_data, str(yml_file))
-            rules[rule.id] = rule
-
-        except Exception as e:
-            print(f"Error loading rule from {yml_file}: {e}")
-            continue
 
     return rules
 

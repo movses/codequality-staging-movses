@@ -1,6 +1,0 @@
-rules:
-  - id: AIK_AI_intentful_names
-    pattern: Use meaningful function and class names
-    message: Identify function or class declarations whose identifier length < 3 **or** matches generic verbs (`handle|do|process|get|set`). Emit one finding per offending declaration with line of the identifier. Message "Name too short or non‑intentful".
-    languages: [generic]
-    severity: ERROR 

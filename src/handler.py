@@ -1,7 +1,6 @@
 from logger import logger as LOG
 
 import subprocess
-import sys
 import tempfile
 import json
 import os
@@ -23,6 +22,7 @@ from config import (
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
+    APP_ENV,
 )
 from sarif import (
     enlarge_snippets,
@@ -187,22 +187,7 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def run_semgrep(args, working_dir, valid_files):
-    raw_results = run(
-        [
-            sys.executable, "-m", "semgrep",
-            "--sarif",
-            "--config", "auto",
-            "--metrics", "off",
-            "."
-        ],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
-    post_to_core(sarif, "semgrep", args)
-
-
-def run_semgrep_custom(args, working_dir, valid_files):
+def run_opengrep(args, working_dir, valid_files):
     # run semgrep custom rules
     raw_results = run(
         [
@@ -223,7 +208,7 @@ def run_semgrep_custom(args, working_dir, valid_files):
     post_to_core(sarif, "semgrep-custom", args)
 
 
-def run_semgrep_new_custom(args, working_dir, valid_files):
+def run_semgrep(args, working_dir, valid_files):
     # run semgrep custom rules with latest semgrep engine
     raw_results = run(
         [
@@ -323,16 +308,6 @@ def run_checkov(args, working_dir, valid_files):
     post_to_core(sarif, "checkov", args)
 
 
-def run_njsscan(args, working_dir, valid_files):
-    # --missing-controls enables additional checks
-    raw_results = run(
-        [sys.executable, "-m", "njsscan", "--sarif", "--missing-controls", "."],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
-    post_to_core(sarif, "njsscan", args)
-
-
 def run_aikido_sast(args, working_dir, valid_files):
     LOG.info("Running aikido sast")
     # only js_dangerous_calls rule for now
@@ -360,18 +335,31 @@ def run_ai_scanner(args, working_dir, valid_files, rules_str):
     """Run AI scanner that analyzes code for AI-related security issues."""
     LOG.info("Running AI scanner")
 
-    rule_ids = rules_str or []
+    rule_ids = []
+
+    if args.get("changed_files") and len(args["changed_files"]) > 0:
+        # ok, we have changed_files -> this means we have the aikido_compare_startcommit and aikido_compare_endcommit setup.
+        # code quality only works with this setup.
+        rule_ids = rules_str or []
+    else:
+        # this will result in just reporting an empty sarif file.
+        LOG.info("No changed_files -> full download -> will report empty sarif file")
+        rule_ids = []
+
     LOG.info("Rules: %s", rule_ids)
 
-    # Get AI findings from the service
-    sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
+    try:
+        # Get AI findings from the service
+        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
 
-    # Convert to JSON string
-    raw_results = json.dumps(sarif_results)
+        # Convert to JSON string
+        raw_results = json.dumps(sarif_results)
 
-    # Prepare and post results
-    sarif = prepare_results(raw_results, valid_files)
-    post_code_quality_to_core(sarif, "code-quality-ai", args)
+        # Prepare and post results
+        sarif = prepare_results(raw_results, valid_files)
+        post_code_quality_to_core(sarif, "code-quality-ai", args)
+    except Exception as e:
+        LOG.exception("Exception on run_ai_scanner: %s", e)
 
 
 def handler(raw_event_data, context):
@@ -433,22 +421,21 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
-        if "default" in scanners:
+        if "checkov" in scanners:
             # first, collect some data about repo
-            fetch_aikido_data(event, working_dir)
+            # Only do this for full scans, not for CI scans where we only pull changed files (it would report partial info)
+            if is_full_scan(event):
+                fetch_aikido_data(event, working_dir)
 
-            LOG.info("running default scanners")
-
+            LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files)
-            run_semgrep_custom(event, working_dir, valid_files)
-            # run_njsscan(event, working_dir, valid_files) - deprecrated
-            # run_semgrep(event, working_dir, valid_files)
 
         if "aikido" in scanners:
             run_aikido_sast(event, working_dir, valid_files)
 
-        if "semgrep-custom-v1" in scanners:
-            run_semgrep_new_custom(event, working_dir, valid_files)
+        if "semgrep_opengrep" in scanners:
+            run_opengrep(event, working_dir, valid_files)
+            run_semgrep(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(
@@ -483,13 +470,22 @@ def print_tmp_folder():
     LOG.info("done printing tmp folder")
 
 
+def is_full_scan(event):
+    if event.get("changed_files") and len(event["changed_files"]) > 0:
+        return False
+
+    return True
+
+
 if SENTRY_DSN:
     # we load sentry only if configured
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[AwsLambdaIntegration()],
-        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
-    )
+    # we load sentry only in production
+    if APP_ENV == "production":
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[AwsLambdaIntegration()],
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+        )

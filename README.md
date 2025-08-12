@@ -31,7 +31,7 @@ on linux, run as follows:
 
 ### Lambda like run
 
-    docker run --env-file .env.sample -p 9000:8080 $(docker build -q .)
+    docker run --env-file .env.sample --env-file .env -p 9000:8080 $(docker build -q .)
 
 ### Call
 
@@ -41,7 +41,7 @@ on linux, run as follows:
 ## Local run (spotbugs)
 
     docker build . -f spotbugs.Dockerfile
-    docker run --env-file .env.sample -p 9000:8080 \
+    docker run --env-file .env.sample --env-file .env -p 9000:8080 \
         $(docker build -q . -f spotbugs.Dockerfile)
 
 ### Call spotbugs
@@ -96,7 +96,7 @@ Create `.vscode/launch.json` in your workspace root with the following configura
 2. **Invoke the Lambda function (this will pause waiting for debugger):**
    ```bash
     curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
-            -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}
+            -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}'
    ```
 
 3. **Attach VS Code debugger:**
@@ -115,7 +115,7 @@ The codequality module uses AI-powered analysis via AWS Bedrock (default) or Ant
 The module automatically tries AWS Bedrock first and falls back to Anthropic API if Bedrock fails.
 
 #### Option 1: AWS Bedrock (default)
-- **Via environment variables**: Set AWS credentials in `.env.sample`:
+- **Via environment variables**: Set AWS credentials in `.env`:
   ```bash
   AWS_ACCESS_KEY_ID=your_access_key
   AWS_SECRET_ACCESS_KEY=your_secret_key
@@ -124,10 +124,5 @@ The module automatically tries AWS Bedrock first and falls back to Anthropic API
 - **Via AWS credentials file**: The docker-compose.yml mounts `~/.aws` directory automatically
 
 #### Option 2: Anthropic API (fallback)
-- Set `ANTHROPIC_API_KEY` in `.env.sample`
+- Set `ANTHROPIC_API_KEY` in `.env`
 - The system will automatically use this if Bedrock is unavailable
-
-### Testing Code Quality Scanner
-
-    curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" \
-         -d '{"scm_repo_download_url": "https://github.com/denys-potapov/ruby-rails-sample/archive/refs/heads/master.zip", "scm_type": "gitlab", "sys_group_id": 1, "scanners": ["code-quality-ai"]}'

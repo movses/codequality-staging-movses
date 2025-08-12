@@ -1,0 +1,48 @@
+rules:
+  - id: AIK_js_pulumi-network-security-rule-allowing-http
+    message: Ensure security by restricting HTTP port from the internet
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., network, ... } from $AZURE
+              ...
+      - patterns:
+        - pattern-either:
+            - pattern-inside:  |
+                new $AZURE.network.SecurityRule("$NSR", { ... }, ...)
+            - pattern-inside:  |
+                network.SecurityRule("$NSR", { ... }, ...)
+        - pattern-either:
+            - pattern: |
+                destinationPortRange: "$PORT"
+            - pattern: |
+                destinationPortRanges: [..., "$PORT", ...]
+        - focus-metavariable: $PORT
+        - metavariable-regex:
+               metavariable: $PORT
+               regex: (80)$

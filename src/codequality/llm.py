@@ -1,5 +1,7 @@
 from typing import Optional
-from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY
+from config import USE_BEDROCK, BEDROCK_MODEL_ID, ANTHROPIC_API_KEY, APP_ENV
+from logger import logger as LOG
+import time
 
 import anthropic
 
@@ -31,6 +33,8 @@ class LLMClient:
         if options is None:
             options = LLMCallOptions()
 
+        content = ""
+        usage = None
         try:
             response = self.client.messages.create(
                 model=self.model_id,
@@ -40,12 +44,10 @@ class LLMClient:
                 messages=[{"role": "user", "content": prompt}],
             )
 
-            content = ""
             if response.content and len(response.content) > 0:
                 content_block = response.content[0]
                 content = getattr(content_block, "text", "")
 
-            usage = None
             if response.usage:
                 usage = {
                     "inputTokens": response.usage.input_tokens,
@@ -54,12 +56,12 @@ class LLMClient:
 
             return LLMResponse(content=content, usage=usage)
 
-        except anthropic.APIError as error:
-            print(f"Anthropic API call failed: {error}")
-            raise Exception(f"Anthropic API call failed: {error}")
-        except Exception as error:
-            print(f"LLM call failed: {error}")
-            raise Exception(f"LLM call failed: {error}")
+        except anthropic.APIError:
+            # Let the exception bubble up naturally for Sentry
+            raise
+        except Exception:
+            # Let the exception bubble up naturally for Sentry
+            raise
 
 
 class BedrockLLMClient:
@@ -99,12 +101,6 @@ class BedrockLLMClient:
                 "modelId": "us.anthropic.claude-sonnet-4-20250514-v1:0",
                 "anthropicVersion": "bedrock-2023-05-31",
             }
-        elif model_key == "claude-3-5-haiku":
-            return {
-                "awsRegion": "us-east-1",
-                "modelId": "us.anthropic.claude-3-5-haiku-20241022-v1:0",
-                "anthropicVersion": "bedrock-2023-05-31",
-            }
         else:
             # Fallback: treat as direct model ID
             return {
@@ -119,17 +115,47 @@ class BedrockLLMClient:
             self._client = boto3.client("bedrock-runtime", region_name=self.region)
         return self._client
 
+    def _supports_prompt_caching(self) -> bool:
+        """Check if the current model supports prompt caching.
+
+        Note: We've optimized caching by putting code in the cacheable part
+        and rules in the dynamic part. This improves efficiency because:
+        - Same code is analyzed by multiple rules (code cached once, reused for each rule)
+        - Cache hit rate is higher since code changes less frequently than rules rotate
+        """
+        supported_models = ["claude-3-7-sonnet", "claude-4-0-sonnet"]
+        return self.model_key in supported_models
+
     def call_llm(
-        self, prompt: str, options: Optional[LLMCallOptions] = None
+        self,
+        cacheable_parts: list,
+        options: Optional[LLMCallOptions] = None,
     ) -> LLMResponse:
         if options is None:
             options = LLMCallOptions()
 
+        content = ""
         try:
+            if not cacheable_parts:
+                raise ValueError("cacheable_parts is required and cannot be empty")
+
+            # Build conversation with prompt caching
+            if self._supports_prompt_caching():
+                # Multi-level caching: insert cache points between each part
+                content = []
+                for i, part in enumerate(cacheable_parts):
+                    content.append({"text": part})
+                    # Add cache point after each part except the last
+                    if i < len(cacheable_parts) - 1:
+                        content.append({"cachePoint": {"type": "default"}})
+            else:
+                # Fallback: combine all parts into single content block
+                content = [{"text": "".join(cacheable_parts)}]
+
             conversation = [
                 {
                     "role": "user",
-                    "content": [{"text": prompt}],
+                    "content": content,
                 }
             ]
 
@@ -151,45 +177,179 @@ class BedrockLLMClient:
                 usage = {
                     "inputTokens": response["usage"].get("inputTokens", 0),
                     "outputTokens": response["usage"].get("outputTokens", 0),
+                    "cacheReadInputTokens": response["usage"].get(
+                        "cacheReadInputTokens", 0
+                    ),
+                    "cacheWriteInputTokens": response["usage"].get(
+                        "cacheWriteInputTokens", 0
+                    ),
                 }
+
+                cache_read = usage["cacheReadInputTokens"]
+                cache_write = usage["cacheWriteInputTokens"]
+
+                if cache_read > 0:
+                    print(f"Cache HIT: {cache_read} tokens read from cache")
+                if cache_write > 0:
+                    print(f"Cache WRITE: {cache_write} tokens written to cache")
 
             return LLMResponse(content=content, usage=usage)
 
-        except ClientError as error:
-            print(f"Bedrock API call failed: {error}")
-            raise Exception(f"Bedrock API call failed: {error}")
-        except Exception as error:
-            print(f"LLM call failed: {error}")
-            raise Exception(f"LLM call failed: {error}")
+        except ClientError:
+            # Let the exception bubble up naturally for Sentry
+            raise
+        except Exception:
+            # Let the exception bubble up naturally for Sentry
+            raise
 
 
 class UnifiedLLMClient:
     def __init__(self):
-        self.bedrock_client = None
-        self.anthropic_client = None
+        self.bedrock_clients = {}  # Cache clients by model
+        self.anthropic_clients = {}  # Cache clients by model
         self.use_bedrock = USE_BEDROCK and BEDROCK_AVAILABLE
+        self.is_production = APP_ENV == "production"
+
+        # Token tracking
+        self.total_input_tokens = 0
+        self.total_output_tokens = 0
+        self.total_cache_read_tokens = 0
+        self.total_cache_write_tokens = 0
+        self.total_calls = 0
+        self.start_time = time.time()
+
+        # Timing tracking
+        self.total_llm_time = 0.0
+        self.llm_call_times = []
+
+    def _get_model(self) -> str:
+        """Get the model to use for all LLM calls."""
+        if self.use_bedrock:
+            return "claude-4-0-sonnet"
+        else:
+            return "claude-sonnet-4-20250514"
+
+    def print_timing_stats(self):
+        """Print timing statistics for LLM calls."""
+        if not self.llm_call_times:
+            return
+
+        import statistics
+
+        print("\n⏱️  LLM TIMING STATISTICS:")
+        print(f"  Total LLM calls: {len(self.llm_call_times)}")
+        print(f"  Total LLM time: {self.total_llm_time:.2f}s")
+        print(f"  Average per call: {statistics.mean(self.llm_call_times):.2f}s")
+        print(f"  Min call time: {min(self.llm_call_times):.2f}s")
+        print(f"  Max call time: {max(self.llm_call_times):.2f}s")
+        if len(self.llm_call_times) > 1:
+            print(f"  Median call time: {statistics.median(self.llm_call_times):.2f}s")
+
+    def _track_tokens(self, response):
+        """Track token usage from LLM response."""
+        if response.usage:
+            self.total_input_tokens += response.usage.get("inputTokens", 0)
+            self.total_output_tokens += response.usage.get("outputTokens", 0)
+            self.total_cache_read_tokens += response.usage.get(
+                "cacheReadInputTokens", 0
+            )
+            self.total_cache_write_tokens += response.usage.get(
+                "cacheWriteInputTokens", 0
+            )
 
     def call_llm(
-        self, prompt: str, options: Optional[LLMCallOptions] = None
+        self,
+        cacheable_parts: list,
+        options: Optional[LLMCallOptions] = None,
     ) -> LLMResponse:
+        if not cacheable_parts:
+            raise ValueError("cacheable_parts is required and cannot be empty")
+
+        model_id = self._get_model()
+
+        # Track call count
+        self.total_calls += 1
+
+        # Start timing
+        llm_start = time.time()
+
         if self.use_bedrock:
             try:
-                if self.bedrock_client is None:
-                    self.bedrock_client = BedrockLLMClient()
-                return self.bedrock_client.call_llm(prompt, options)
+                if model_id not in self.bedrock_clients:
+                    self.bedrock_clients[model_id] = BedrockLLMClient(model_id=model_id)
+                response = self.bedrock_clients[model_id].call_llm(
+                    cacheable_parts, options
+                )
+
+                # Track timing
+                llm_duration = time.time() - llm_start
+                self.total_llm_time += llm_duration
+                self.llm_call_times.append(llm_duration)
+
+                # Track tokens from Bedrock response
+                self._track_tokens(response)
+
+                return response
             except Exception as e:
-                if "credentials" in str(e).lower():
-                    print(f"Bedrock credentials error, falling back to Anthropic: {e}")
-                    self.use_bedrock = False
-                else:
-                    raise
+                # In both production and development, Bedrock failure is a hard error
+                LOG.error("Bedrock call failed: %s", e)
+                raise
+        else:
+            # Fallback to Anthropic (only when Bedrock is explicitly disabled and in development mode)
+            if not self.is_production and ANTHROPIC_API_KEY:
+                try:
+                    if model_id not in self.anthropic_clients:
+                        self.anthropic_clients[model_id] = LLMClient(model_id=model_id)
+                    full_prompt = "".join(cacheable_parts)
+                    response = self.anthropic_clients[model_id].call_llm(
+                        full_prompt, options
+                    )
 
-        if not ANTHROPIC_API_KEY:
-            raise Exception("No LLM provider available: Bedrock failed and ANTHROPIC_API_KEY not set")
+                    # Track timing
+                    llm_duration = time.time() - llm_start
+                    self.total_llm_time += llm_duration
+                    self.llm_call_times.append(llm_duration)
 
-        if self.anthropic_client is None:
-            self.anthropic_client = LLMClient()
-        return self.anthropic_client.call_llm(prompt, options)
+                    # Track tokens from Anthropic response
+                    self._track_tokens(response)
+
+                    return response
+                except Exception as e:
+                    # Log Anthropic errors but don't send to Sentry
+                    LOG.error("Anthropic call failed: %s", e)
+
+            # In development mode: both Bedrock disabled and Anthropic unavailable
+            LOG.error("No LLM provider available in development mode")
+
+    def get_token_stats(self) -> dict:
+        """Get comprehensive token usage statistics."""
+        elapsed = time.time() - self.start_time
+        elapsed_mins = elapsed / 60
+        return {
+            "total_calls": self.total_calls,
+            "total_input_tokens": self.total_input_tokens,
+            "total_output_tokens": self.total_output_tokens,
+            "total_tokens": self.total_input_tokens + self.total_output_tokens,
+            "cache_read_tokens": self.total_cache_read_tokens,
+            "cache_write_tokens": self.total_cache_write_tokens,
+            "elapsed_seconds": elapsed,
+            "elapsed_minutes": elapsed_mins,
+            "tokens_per_minute": (
+                (self.total_input_tokens + self.total_output_tokens) / elapsed_mins
+                if elapsed_mins > 0
+                else 0
+            ),
+            "avg_input_per_call": (
+                self.total_input_tokens / self.total_calls
+                if self.total_calls > 0
+                else 0
+            ),
+            "avg_output_per_call": (
+                self.total_output_tokens / self.total_calls
+                if self.total_calls > 0
+                else 0
+            ),
+        }
 
 
 llm_client = UnifiedLLMClient()
