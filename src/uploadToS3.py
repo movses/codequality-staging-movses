@@ -1,7 +1,6 @@
 import boto3
 import json
 import struct
-import uuid
 import zipfile
 import os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
