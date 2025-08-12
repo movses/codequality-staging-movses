@@ -94,7 +94,6 @@ def encrypt_and_upload_to_s3(zip_data, bucket, key=None):
 
         # Upload to S3
         upload_to_s3(bucket, key, payload)
-
     finally:
         # Zero plaintext key for security
         del plaintext_key

@@ -276,6 +276,19 @@ def rename_if_needed(filename):
 
 class ZipFolder:
     def __init__(self, input_file, scm_type="", scm_repo_uid=""):
+        # Store the original input for S3 upload
+        if hasattr(input_file, 'getvalue'):
+            # If it's a BytesIO object, get the bytes
+            self.zip_bytes = input_file.getvalue()
+        elif hasattr(input_file, 'read'):
+            # If it's a file-like object, read the bytes
+            input_file.seek(0)
+            self.zip_bytes = input_file.read()
+            input_file.seek(0)  # Reset position for ZipFile
+        else:
+            # If it's already bytes, use it directly
+            self.zip_bytes = input_file
+        
         self.zip_file = ZipFile(input_file)
         # find root folder inside zip
         self.root = self.find_root(scm_type, scm_repo_uid)
@@ -334,7 +347,7 @@ class ZipFolder:
             self.zip_file.extract(file, path)
 
 
-def get_scm_repo(scm_type: str, params: dict) -> tuple[ZipFolder, bytes]:
+def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     access_token = params.get("scm_read_token")
     scm_repo_uid = params.get("scm_repo_uid")
@@ -344,12 +357,12 @@ def get_scm_repo(scm_type: str, params: dict) -> tuple[ZipFolder, bytes]:
 
     if params.get("changed_files") and len(params["changed_files"]) > 0:
         response = download_repository_specific_files_for_start_and_end_commits(params)
-        return ZipFolder(BytesIO(response), scm_type, scm_repo_uid), response
+        return ZipFolder(BytesIO(response), scm_type, scm_repo_uid)
 
     if params.get("git_url") and params.get("commit_sha"):
         try:
             response = get_repo_via_clone(params["git_url"], params["commit_sha"], params["repo_id"], params["sys_group_id"])
-            return ZipFolder(BytesIO(response), scm_type, scm_repo_uid), None
+            return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
         except Exception as e:
             LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
 
@@ -364,5 +377,4 @@ def get_scm_repo(scm_type: str, params: dict) -> tuple[ZipFolder, bytes]:
     else:
         raise NameError(f"Invalid scmType {scm_type}")
 
-    response_bytes = response.read()
-    return ZipFolder(BytesIO(response_bytes), scm_type, scm_repo_uid), response_bytes
+    return ZipFolder(BytesIO(response.read()), scm_type, scm_repo_uid)
