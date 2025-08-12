@@ -462,12 +462,12 @@ def cache_repo_in_s3_for_codequality(zipFolder, event):
     LOG.info("Uploading zipfolder to S3")
     try:
         BUCKET = os.getenv("S3_BUCKET")
-        S3_KEY = f"{event.get('sys_group_id')}-{event.get('scm_type')}-{event.get('scm_repo_uid')}/scm-repo-encrypted.zip"
+        S3_KEY = f"{event.get('sys_group_id')}-{event.get('scan_id')}/scm-repo-encrypted.zip"
         encrypt_and_upload_to_s3(zipFolder, BUCKET, S3_KEY)
 
         # Run the async function in a new event loop
         try:
-            success, message = asyncio.run(push_message_to_sqs(S3_KEY, event))
+            success, message = asyncio.run(push_message_to_sqs(event))
             if success:
                 LOG.info(f"SQS message sent successfully: {message}")
             else:

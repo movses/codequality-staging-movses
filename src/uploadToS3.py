@@ -8,7 +8,7 @@ import logging as LOG
 import io
 
 # Get KMS key and region from environment variables with fallbacks
-KMS_KEY_ID = os.getenv("KMS_KEY_ID")
+S3_KMS_KEY_ID = os.getenv("S3_KMS_KEY_ID")
 REGION = os.getenv("AWS_REGION")
 
 # Initialize AWS clients with error handling
@@ -33,7 +33,7 @@ def validate_aws_clients():
 def generate_kms_data_key():
     """Generate a data key from KMS."""
     try:
-        resp = kms_client.generate_data_key(KeyId=KMS_KEY_ID, KeySpec="AES_256")
+        resp = kms_client.generate_data_key(KeyId=S3_KMS_KEY_ID, KeySpec="AES_256")
         plaintext_key = resp["Plaintext"]
         encrypted_data_key = resp["CiphertextBlob"]
         LOG.info("Successfully generated KMS data key")
@@ -46,12 +46,9 @@ def generate_kms_data_key():
 def read_zip_data(zip_folder):
     """Read zip data from either a ZipFolder object or file path."""
     if hasattr(zip_folder, "zip_file"):
-        # This is a ZipFolder object, recreate the zip data from the ZipFile
+        # This is a ZipFolder object, read the zip data directly
         zip_buffer = io.BytesIO()
-        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as new_zip:
-            for file_info in zip_folder.zip_file.infolist():
-                file_data = zip_folder.zip_file.read(file_info.filename)
-                new_zip.writestr(file_info.filename, file_data)
+        zip_folder.zip_file.save(zip_buffer)
         zip_buffer.seek(0)
         return zip_buffer.read()
     else:

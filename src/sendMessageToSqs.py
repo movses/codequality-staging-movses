@@ -31,48 +31,20 @@ class SQSMessageData:
     sys_group_id: Optional[str]
     aikido_repo_id: Optional[str]
     scan_id: Optional[str]
-    initiator: Optional[str] = None
-    metadata: Optional[Dict[str, Any]] = None
-    featureflags: Optional[Dict[str, Any]] = None
-    encrypted_maven_settings_xml: Optional[str] = None
-    start_commit_id: Optional[str] = None
-    end_commit_id: Optional[str] = None
     changed_files: Optional[List[str]] = None
     codequality_default_rules: Optional[Dict[str, Any]] = None
-    scm_type: Optional[str] = None
-    scm_repo_uid: Optional[str] = None
-    scm_repo_download_url: Optional[str] = None
-    scm_read_token: Optional[str] = None
-    skippable_directories: Optional[List[str]] = None
-    git_url: Optional[str] = None
-    commit_sha: Optional[str] = None
-    scanners: Optional[List[str]] = None
-    semgrep_rules: Optional[Dict[str, Any]] = None
 
 
 # Constants
 AWS_REGION = os.getenv("AWS_REGION")
 SQS_CONFIG = SQSConfig()
-REQUIRED_FIELDS = ["sys_group_id", "aikido_repo_id", "scan_id"]
-OPTIONAL_FIELD_MAPPING = {
-    'initiator': 'initiator',
-    'metadata': 'metadata',
-    'featureflags': 'featureflags',
-    'encrypted_maven_settings_xml': 'encrypted_maven_settings_xml',
-    'start_commit_id': 'start_commit_id',
-    'end_commit_id': 'end_commit_id',
-    'changed_files': 'changed_files',
-    'codequality_default_rules': 'codequality_default_rules',
-    'scm_type': 'scm_type',
-    'scm_repo_uid': 'scm_repo_uid',
-    'scm_repo_download_url': 'scm_repo_download_url',
-    'scm_read_token': 'scm_read_token',
-    'skippable_directories': 'skippable_directories',
-    'git_url': 'git_url',
-    'commit_sha': 'commit_sha',
-    'scanners': 'scanners',
-    'semgrep_rules': 'semgrep_rules',
-}
+MESSAGE_FIELDS = [
+    "sys_group_id",
+    "aikido_repo_id",
+    "scan_id",
+    "changed_files",
+    "codequality_default_rules",
+]
 
 
 def get_environment() -> Environment:
@@ -85,7 +57,9 @@ def get_environment() -> Environment:
     Raises:
         ValueError: If the environment is not supported
     """
-    node_env = os.getenv('NODE_ENV', Environment.DEVELOPMENT.value)
+    node_env = os.getenv('NODE_ENV')
+    if node_env is None:
+        return Environment.DEVELOPMENT
     try:
         return Environment(node_env)
     except ValueError:
@@ -116,14 +90,14 @@ def validate_required_fields(data: Dict[str, Any]) -> List[str]:
         List[str]: List of missing field names, empty if all fields are present
     """
     missing_fields = []
-    for field in REQUIRED_FIELDS:
+    for field in MESSAGE_FIELDS:
         value = data.get(field)
         if not value:  # None, empty string, empty list, etc.
             missing_fields.append(field)
     return missing_fields
 
 
-def build_message_data(event: Dict[str, Any], s3_file_key: str) -> Dict[str, Any]:
+def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
     """
     Build the SQS message data from the event dictionary.
 
@@ -133,20 +107,15 @@ def build_message_data(event: Dict[str, Any], s3_file_key: str) -> Dict[str, Any
     Returns:
         Dict[str, Any]: The formatted message data for SQS
     """
-    # Required fields
+    
     data = {
         'sys_group_id': event.get('sys_group_id'),
-        'aikido_repo_id': event.get('repo_id'),  # Note: different field name from event
+        'aikido_repo_id': event.get('repo_id'),
         'scan_id': event.get('scan_id'),
-        's3_file_key': s3_file_key,
+        'changed_files': event.get('changed_files'),
+        'codequality_default_rules': event.get('codequality_default_rules'),
     }
-
-    # Add optional fields only if they exist and are not None
-    for event_key, data_key in OPTIONAL_FIELD_MAPPING.items():
-        value = event.get(event_key)
-        if value is not None:
-            data[data_key] = value
-
+    
     return data
 
 
@@ -215,12 +184,11 @@ def handle_sqs_error(error: Exception) -> Tuple[bool, str]:
     return False, error_msg
 
 
-async def push_message_to_sqs(s3_file_key: str, event: Dict[str, Any]) -> Tuple[bool, str]:
+async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     """
     Send a message to SQS queue for code quality analysis.
 
     Args:
-        s3_file_key: Optional S3 file key for cached repository data (currently unused)
         event: Complete event structure containing scan configuration and metadata
 
     Returns:
@@ -233,7 +201,6 @@ async def push_message_to_sqs(s3_file_key: str, event: Dict[str, Any]) -> Tuple[
         NotImplementedError: If the environment is not supported
 
     Note:
-        The s3_file_key parameter is currently unused but kept for API compatibility.
         The SQS message uses a specific field mapping from the event structure:
         - sys_group_id → event.get('sys_group_id')
         - aikido_repo_id → event.get('repo_id')
@@ -242,7 +209,7 @@ async def push_message_to_sqs(s3_file_key: str, event: Dict[str, Any]) -> Tuple[
     """
     try:
         # Build message data from event
-        data = build_message_data(event, s3_file_key)
+        data = build_message_data(event)
 
         # Validate required fields
         missing_fields = validate_required_fields(data)
