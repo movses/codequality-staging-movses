@@ -3,7 +3,7 @@ import json
 import struct
 import os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-import logging as LOG
+from logger import logger as LOG
 
 # Get KMS key and region from environment variables with fallbacks
 S3_KMS_KEY_ID = os.getenv("S3_KMS_KEY_ID")
