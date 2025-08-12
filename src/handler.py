@@ -462,7 +462,7 @@ def cache_repo_in_s3_for_codequality(zip_bytes, event):
     LOG.info("Uploading zipfolder to S3")
     try:
         BUCKET = os.getenv("S3_BUCKET")
-        S3_KEY = f"{event.get('sys_group_id')}-{event.get('scan_id')}/scm-repo-encrypted.zip"
+        S3_KEY = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
         encrypt_and_upload_to_s3(zip_bytes, BUCKET, S3_KEY)
 
         # Run the async function in a new event loop
