@@ -31,14 +31,6 @@ def validate_aws_clients():
         )
 
 
-def generate_s3_key(key=None):
-    """Generate a unique S3 key if not provided."""
-    if key is None:
-        unique_id = str(uuid.uuid4())
-        key = f"scm-repo-{unique_id}.zip.enc"
-    return key
-
-
 def generate_kms_data_key():
     """Generate a data key from KMS."""
     try:
@@ -111,10 +103,7 @@ def encrypt_and_upload_to_s3(zip_folder, bucket, key=None):
     # Validate AWS clients
     validate_aws_clients()
 
-    # Generate S3 key if not provided
-    generated_key = generate_s3_key(key)
-
-    LOG.info(f"Starting S3 upload process for {zip_folder} to {bucket}/{generated_key}")
+    LOG.info(f"Starting S3 upload process for {zip_folder} to {bucket}/{key}")
 
     # Generate KMS data key
     plaintext_key, encrypted_data_key = generate_kms_data_key()
@@ -130,7 +119,7 @@ def encrypt_and_upload_to_s3(zip_folder, bucket, key=None):
         payload = create_encrypted_payload(encrypted_data_key, iv, ciphertext)
 
         # Upload to S3
-        upload_to_s3(bucket, generated_key, payload)
+        upload_to_s3(bucket, key, payload)
 
     finally:
         # Zero plaintext key for security
