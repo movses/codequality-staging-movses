@@ -10,7 +10,6 @@ rules:
   - pattern: $_REQUEST
   - pattern: $_GET
   - pattern: $_POST
-  - pattern: $_SESSION
   pattern-sinks:
   - pattern: echo ...;
   pattern-sanitizers:
