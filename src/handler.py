@@ -455,7 +455,6 @@ def start_scanns(event):
             )
 
 
-
 def cache_repo_in_s3_for_codequality(zipFolder, event):
     if zipFolder.zip_bytes is None:
         LOG.error("zip_bytes is None, cannot upload to S3. Failing the operation.")
