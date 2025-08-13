@@ -7,9 +7,6 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-        - pattern-inside: | 
-            import subprocess
-            ...
         - pattern-either:
           - patterns:
             - pattern: $PARAM
