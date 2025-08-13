@@ -7,6 +7,7 @@ import os
 import shutil
 import base64
 import zlib
+import asyncio
 from subprocess import call
 import codequality
 
@@ -36,6 +37,8 @@ from sarif import (
 from downloadViaGit import with_retry_on_error
 
 from progress import ProgressTracker
+from sendMessageToSqs import push_message_to_sqs
+from uploadToS3 import encrypt_and_upload_to_s3
 
 
 def payload_from_event(event):
@@ -421,6 +424,15 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
+        if "code-quality-ai" in scanners:
+            # we do not want to upload to s3 if we do a full repo scan. Only when there are changed files meaning it's a PR scan.
+            if event.get("changed_files") and len(event["changed_files"]) > 0:
+                cache_repo_in_s3_for_codequality(zipFolder, event)
+            else:
+                LOG.info(
+                    "No changed files were detected. Repository is not cached in S3 for codequality."
+                )
+
         if "checkov" in scanners:
             # first, collect some data about repo
             # Only do this for full scans, not for CI scans where we only pull changed files (it would report partial info)
@@ -442,8 +454,29 @@ def start_scanns(event):
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
 
-        if "code-quality-ai" in scanners:
-            run_ai_scanner(event, working_dir, valid_files, event.get("codequality_default_rules"))
+
+def cache_repo_in_s3_for_codequality(zipFolder, event):
+    if zipFolder.zip_bytes is None:
+        LOG.error("zip_bytes is None, cannot upload to S3. Failing the operation.")
+
+    LOG.info("Uploading zipfolder to S3")
+    try:
+        BUCKET = os.getenv("S3_BUCKET")
+        S3_KEY = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
+        encrypt_and_upload_to_s3(zipFolder.zip_bytes, BUCKET, S3_KEY)
+
+        # Run the async function in a new event loop
+        try:
+            success, message = asyncio.run(push_message_to_sqs(event))
+            if success:
+                LOG.info(f"SQS message sent successfully: {message}")
+            else:
+                LOG.error(f"Failed to send SQS message: {message}")
+        except Exception as e:
+            LOG.error(f"Error sending SQS message: {e}")
+
+    except Exception as e:
+        LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
 
 
 def clear_tmp_folder():
