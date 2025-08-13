@@ -275,7 +275,12 @@ def rename_if_needed(filename):
 
 
 class ZipFolder:
-    def __init__(self, input_file, scm_type="", scm_repo_uid=""):
+    def __init__(self, input_file, scm_type="", scm_repo_uid="", set_zip_bytes=False):
+        # Store the original input for S3 upload
+        if set_zip_bytes and hasattr(input_file, 'getvalue'):
+            # If it's a BytesIO object, get the bytes
+            self.zip_bytes = input_file.getvalue()
+
         self.zip_file = ZipFile(input_file)
         # find root folder inside zip
         self.root = self.find_root(scm_type, scm_repo_uid)
@@ -344,7 +349,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     if params.get("changed_files") and len(params["changed_files"]) > 0:
         response = download_repository_specific_files_for_start_and_end_commits(params)
-        return ZipFolder(BytesIO(response), scm_type, scm_repo_uid)
+        return ZipFolder(BytesIO(response), scm_type, scm_repo_uid, set_zip_bytes=True)
 
     if params.get("git_url") and params.get("commit_sha"):
         try:
