@@ -46,8 +46,6 @@ MESSAGE_FIELDS = [
     "scan_id",
     "changed_files",
     "codequality_default_rules",
-    "codequality_has_custom_rules",
-    "codequality_datafetch_jwt",
 ]
 
 
