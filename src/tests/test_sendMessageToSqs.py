@@ -274,7 +274,6 @@ class TestMainFunction:
         mock_sqs.send_message.assert_called_once()
         mock_log_success.assert_called_once_with(mock_response, mock_env, "http://localhost:9000/go")
 
- 
     @pytest.mark.asyncio
     @patch('sendMessageToSqs.get_environment')
     async def test_push_message_invalid_environment(self, mock_get_env):
