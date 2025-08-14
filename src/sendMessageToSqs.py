@@ -34,7 +34,7 @@ class SQSMessageData:
     changed_files: Optional[List[str]] = None
     codequality_default_rules: Optional[Dict[str, Any]] = None
     codequality_has_custom_rules: Optional[bool] = False
-    codequality_datafetch_jwt: Optional[str]
+    codequality_datafetch_jwt: Optional[str] = None
 
 
 # Constants
