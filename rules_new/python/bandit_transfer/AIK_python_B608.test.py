@@ -432,7 +432,7 @@ def delete_permissions(cursor, schema, database):
 
     def _related_file_contents_generator(self, hours_between_reports=HOURS_BETWEEN_RELATED_REPORTS):
         try:
-            with self.message_logs_db.snapshot() as snapshot:
+            with self.message_db.snapshot() as snapshot:
                 srs = snapshot.execute_sql(
                     f"""
                     SELECT
