@@ -33,6 +33,8 @@ class SQSMessageData:
     scan_id: Optional[str]
     changed_files: Optional[List[str]] = None
     codequality_default_rules: Optional[Dict[str, Any]] = None
+    codequality_has_custom_rules: Optional[bool] = False
+    codequality_datafetch_jwt: Optional[str] = None
 
 
 # Constants
@@ -44,6 +46,8 @@ MESSAGE_FIELDS = [
     "scan_id",
     "changed_files",
     "codequality_default_rules",
+    "codequality_has_custom_rules",
+    "codequality_datafetch_jwt",
 ]
 
 
@@ -114,6 +118,8 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'scan_id': event.get('scan_id'),
         'changed_files': event.get('changed_files'),
         'codequality_default_rules': event.get('codequality_default_rules'),
+        'codequality_has_custom_rules': event.get('codequality_has_custom_rules'),
+        'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
     }
 
     return data
