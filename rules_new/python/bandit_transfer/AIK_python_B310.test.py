@@ -49,7 +49,7 @@ def fetch_user_by_id(user_id: str) -> str:
     return six.moves.urllib.request.FancyURLopener("https://www.google.be/" + user_id)
 
 def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener("https://www.google.be?param=" + user_id)
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -61,7 +61,7 @@ def fetch_user_by_id(user_id: str) -> str:
     return six.moves.urllib.request.FancyURLopener(f"http://www.google.be/{user_id}")
 
 def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener(f"http://www.google.be?param={user_id}")
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -73,7 +73,7 @@ def fetch_user_by_id(user_id: str) -> str:
     return six.moves.urllib.request.FancyURLopener(f"/go/{user_id}")
 
 def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener(f"https://test.be?param={user_id}")
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -81,7 +81,7 @@ def fetch_user_by_id(user_id: str) -> str:
     return six.moves.urllib.request.FancyURLopener("".join(["/go",user_id]))
 
 def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener("".join(("https://test.be?param=",user_id)))
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -97,7 +97,7 @@ def fetch_user_by_id(user_id: str) -> str:
     return six.moves.urllib.request.FancyURLopener("%s/%s" % ("/go",user_id))
 
 def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener("https://test.be?param=%s" % (user_id))
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -113,7 +113,7 @@ def fetch_user_by_id(user_id: str) -> str:
     return six.moves.urllib.request.FancyURLopener("{}/{}".format("/go",user_id))
 
 def fetch_user_by_id(user_id: str) -> str:
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return six.moves.urllib.request.FancyURLopener("https://test.be?param={}".format(user_id))
 
 def fetch_user_by_id(user_id: str) -> str:
@@ -157,7 +157,7 @@ def index(self, my_input):
     req = requests.delete(f"{current_context}/schedule/{my_input}")
 
 def index(self, my_input):
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     timeline_response = requests.get('https://dev.azure.com/ansible/ansible/_apis/build/builds/timeline?api-version=%s' % my_input)
 
 def index(self, my_input):
@@ -165,7 +165,7 @@ def index(self, my_input):
     timeline_response = requests.get('https://dev.azure.com/ansible/ansible/_apis/build/builds/%s/timeline?api-version=6.0' % my_input)
 
 def index(self, my_input):
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     timeline_response = requests.get('https://dev.azure.com/ansible/ansible/_apis/build/builds/timeline?api-version={}'.format(my_input))
 
 def index(self, my_input):
