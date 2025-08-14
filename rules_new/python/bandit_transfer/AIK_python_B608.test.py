@@ -425,16 +425,6 @@ def delete_permissions(cursor, schema, database):
         print(query)
         return query
 
-    def query_select(query_part):
-        query_string_select = "SELECT "
-        # ok: AIK_python_B608
-        query_string_select += "DISTINCT " if query_part["distinct"] else ""
-
-    def query_select(query_part):
-        query_string_select = "SELECT "
-        # ruleid: AIK_python_B608
-        query_string_select += query_part["distinct"]
-
     def _related_file_contents_generator(self, hours_between_reports=HOURS_BETWEEN_RELATED_REPORTS):
         try:
             with self.message_db.snapshot() as snapshot:
