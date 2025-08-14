@@ -1,6 +1,6 @@
 rules:
   - id: AIK_python_B310
-    message: "Using urllib_urlopen to open remote URLs is dangerous if the input URL is not checked. This function allows urls in the form of file: which could result in opening local files instead of remote files. Other custom schemes are possible as well."
+    message: Potential user input in HTTP request may allow SSRF attack
     severity: ERROR
     languages:
       - python
@@ -11,6 +11,27 @@ rules:
           - pattern: |
                 def $FUNC(..., $PARAM, ...):
                     ...
+      - patterns:
+          - pattern: self
+          - pattern: |
+                def $FUNC(self, ...):
+                    ...
+      - patterns:
+          - pattern: flask.request.$PROPERTY
+          - metavariable-regex:
+              metavariable: $PROPERTY
+              regex: ^(args|cookies|data|files|form|full_path|headers|input_stream|json|path|stream|values|view_args|from_values|get_data|get_json)$
+      - patterns:
+          - patterns:
+              - pattern: cherrypy.request.$PROPERTY
+              - metavariable-regex:
+                  metavariable: $PROPERTY
+                  regex: ^(body|cookie|header_list|headers|login|params|query_string|request_line|path_info)$
+      - patterns:
+          - pattern-inside: |
+              from flask import Flask, g
+              ...
+          - pattern: g.$FOO
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -22,108 +43,96 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|urlretrieve|URLopener|FancyURLopener)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-either:
                   - pattern: urllib2.$METHOD($PARAM, ...)
-              - metavariable-regex:
-                  metavariable: $METHOD
-                  regex: ^(urlopen|Request)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
-          - patterns:
-              - focus-metavariable: $PARAM
-              - pattern-either:
                   - pattern: urllib2.$METHOD(url=$PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
-                - pattern-inside: |
-                        import requests
-                        ...
-                - pattern-either:
-                      - pattern: requests.$FUNC($PARAM, ...)
-                      - pattern: requests.$FUNC(..., url=$PARAM, ...)
-                - metavariable-regex:
-                      metavariable: $FUNC
-                      regex: ^(head|get|post|put|patch|delete)$
-                - focus-metavariable: $PARAM
+              - pattern-inside: |
+                  $CURL = pycurl.Curl(...)
+                  ...
+                  $CURL.setopt($URL, $PARAM, ...)
+              - focus-metavariable: $PARAM
           - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern: urllib3.request($METHOD, $PARAM, ...)
+                  - pattern: urllib3.request(..., url=$PARAM, ...)
+                  - patterns:
+                      - pattern: urllib3. ... .$FUNC(..., $PARAM, ...)
+                      - metavariable-regex:
+                          metavariable: $FUNC
+                          regex: ^(PoolManager|ProxyManager|proxy_from_url|HTTPS?Connection(Pool)?|connection_from_url|SOCKSHTTPS?ConnectionPool|SOCKSProxyManager)$
+          - patterns:
+              - pattern-either:
                 - pattern-inside: |
-                        import requests
+                    $SESSION = aiohttp.ClientSession(...)
+                    ...
+                - pattern-inside: |
+                    with aiohttp.ClientSession(...) as $SESSION:
                         ...
-                - pattern-either:
-                      - pattern: requests.request($METHOD, $PARAM, ...)
-                      - pattern: requests.request(..., url=$PARAM, ...)
-                - focus-metavariable: $PARAM
+              - pattern-either:
+                - pattern: $SESSION.$FUNC(..., $PARAM,...)
+                - pattern: $SESSION.$FUNC(..., url=$PARAM,...)
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(head|get|post|put|patch|delete|options|request)$
+              - focus-metavariable: $PARAM
+          - patterns:
+              - pattern-either:
+                  - pattern: httpx.$FUNC(..., $PARAM, ...)
+                  - pattern-inside: |
+                      $CLIENT = httpx.Client()
+                      ...
+                      $CLIENT.$FUNC(..., $PARAM, ...)
+                  - pattern-inside: |
+                      $CLIENT = httpx.AsyncClient()
+                      ...
+                      $CLIENT.$FUNC(..., $PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(head|get|post|put|patch|delete|stream|request|Request|options|build_request)$
+              - focus-metavariable: $PARAM
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      $CONN = http.client.HTTPConnection(...)
+                      ...
+                      $CONN.request($METHOD, ..., $PARAM, ...)
+                  - pattern-inside: |
+                      $CONN = http.client.HTTPSConnection(...)
+                      ...
+                      $CONN.request($METHOD, ..., $PARAM, ...)
+              - focus-metavariable: $PARAM
+          - patterns:
+              - pattern-inside: |
+                  $SOCKET = socket.socket(...)
+                  ...
+                  $SOCKET.connect(($PARAM, ...))
+              - focus-metavariable: $PARAM
+          - pattern: xmlrpc.client.ServerProxy($PARAM, ...)
+          - patterns:
+              - pattern-inside: |
+                  $CONN = httplib2.Http(...)
+                  ...
+                  $CONN.request(..., $PARAM, ...)
+              - focus-metavariable: $PARAM
+          - patterns:
+              - pattern-either:
+                  - pattern: requests.$FUNC($PARAM, ...)
+                  - pattern: requests.$FUNC(..., url=$PARAM, ...)
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(head|get|post|put|patch|delete)$
+              - focus-metavariable: $PARAM
+          - patterns:
+              - pattern-either:
+                  - pattern: requests.request($METHOD, $PARAM, ...)
+                  - pattern: requests.request(..., url=$PARAM, ...)
+              - focus-metavariable: $PARAM
     pattern-sanitizers:
-      - patterns:
-            - pattern: |
-                  "$HOST" + $URL
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  "$HOST" + $URL + ...
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  f"$HOST{$URL}..."
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                    f"{$HOST}$ANY{$URL}..."
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                    metavariable: $ANY
-                    regex: ^(\/.+\/)$
-      - patterns:
-            - pattern: |
-                  $STR.join("$HOST", ..., $URL, ...)
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  $STR % ("$HOST", ..., $URL, ...)
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  "$STR" % $URL
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                  metavariable: $STR
-                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  "$STR" % (..., $URL, ...)
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                  metavariable: $STR
-                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  $STR.format("$HOST", ..., $URL, ...)
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
-      - patterns:
-            - pattern: |
-                  "$HOST".format(..., $URL, ...)
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                  metavariable: $HOST
-                  regex: ^((?!https?://$|//$|{.*}.*$).+(/|=))|(^/[^/]*.*)$
+      - pattern-regex: .*#\s?nosec\s*\n*.*
