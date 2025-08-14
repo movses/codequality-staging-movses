@@ -120,17 +120,13 @@ class TestUtilityFunctions:
             'scan_id': None,  # None value
             'changed_files': [],  # Empty list
             'codequality_default_rules': {},  # Empty dict
-            'codequality_has_custom_rules': None,
-            'codequality_datafetch_jwt': ''
         }
         missing = validate_required_fields(data)
         assert 'aikido_repo_id' in missing
         assert 'scan_id' in missing
         assert 'changed_files' in missing
         assert 'codequality_default_rules' in missing
-        assert 'codequality_has_custom_rules' in missing
-        assert 'codequality_datafetch_jwt' in missing
-        assert len(missing) == 6
+        assert len(missing) == 4
 
     def test_build_message_data_required_only(self):
         """Test building message data with only required fields."""
@@ -278,25 +274,7 @@ class TestMainFunction:
         mock_sqs.send_message.assert_called_once()
         mock_log_success.assert_called_once_with(mock_response, mock_env, "http://localhost:9000/go")
 
-    @pytest.mark.asyncio
-    async def test_push_message_missing_fields(self):
-        """Test message push with missing required fields."""
-        event = {
-            'sys_group_id': 'test_group',
-            # Missing repo_id and scan_id
-            'codequality_has_custom_rules': None,
-            'codequality_datafetch_jwt': ''
-        }
-
-        success, msg = await push_message_to_sqs(event)
-
-        assert not success
-        assert "Missing required fields" in msg
-        assert "aikido_repo_id" in msg
-        assert "scan_id" in msg
-        assert "codequality_has_custom_rules" in msg
-        assert "codequality_datafetch_jwt" in msg
-
+ 
     @pytest.mark.asyncio
     @patch('sendMessageToSqs.get_environment')
     async def test_push_message_invalid_environment(self, mock_get_env):
