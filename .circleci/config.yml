@@ -35,11 +35,11 @@ jobs:
             - image: cimg/python:3.11
         steps:
             - *restore_source
-            - run: pip install flake8 pytest pyyaml requests anthropic boto3
+            - run: pip install flake8 pytest pytest-asyncio pyyaml requests anthropic boto3 cryptography
             # Lint code (DISABLED FOR NOW)
             - run: flake8 src/
             # Test code
-            - run: pytest src/
+            - run: pytest src/ --asyncio-mode=auto
             - run: pip install semgrep==1.52.0
             # validate and test semgrep rules_new/
             - run: semgrep --validate --config rules_new/

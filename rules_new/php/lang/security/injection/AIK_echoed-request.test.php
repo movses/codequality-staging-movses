@@ -8,7 +8,6 @@ echo "yyy provider=", htmlentities($_POST["provider"]), ";senderaddr= " .htmlent
 // ruleid: AIK_echoed-request
 echo "yyy provider=", ($_POST["provider"]), ";senderaddr= " .($senderaddr) . "<br/>";
 
-
 $sel_month      = isset($_REQUEST['sel_month']) ? date("Y-m", $_REQUEST['sel_month']) : date("Y-m");
 $sel_month_ts   = strtotime($sel_month);
 $sel_week_start = isset($_REQUEST['sel_week_start']) ? $_REQUEST['sel_week_start'] : $start;
