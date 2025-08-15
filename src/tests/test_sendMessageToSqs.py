@@ -107,6 +107,7 @@ class TestUtilityFunctions:
             'changed_files': ['file1.py'],
             'codequality_default_rules': {'rule1': 'value1'},
             'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token'
         }
         missing = validate_required_fields(data)
@@ -135,6 +136,7 @@ class TestUtilityFunctions:
             'repo_id': 'test_repo',  # Maps to aikido_repo_id
             'scan_id': 'test_scan',
             'codequality_has_custom_rules': False,
+            'codequality_has_learnings': False,
             'codequality_datafetch_jwt': 'jwt-token'
         }
         data = build_message_data(event)
@@ -145,6 +147,7 @@ class TestUtilityFunctions:
         assert data['changed_files'] is None
         assert data['codequality_default_rules'] is None
         assert data['codequality_has_custom_rules'] is False
+        assert data['codequality_has_learnings'] is False
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
 
     def test_build_message_data_with_optional(self):
@@ -156,6 +159,7 @@ class TestUtilityFunctions:
             'changed_files': ['file1.py', 'file2.py'],
             'codequality_default_rules': {'rule1': 'value1'},
             'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token',
             'none_field': None  # Should be ignored
         }
@@ -167,6 +171,7 @@ class TestUtilityFunctions:
         assert data['changed_files'] == ['file1.py', 'file2.py']
         assert data['codequality_default_rules'] == {'rule1': 'value1'}
         assert data['codequality_has_custom_rules'] is True
+        assert data['codequality_has_learnings'] is True
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert 'none_field' not in data  # None values should be ignored
 
@@ -259,6 +264,7 @@ class TestMainFunction:
             'changed_files': ['test.py'],
             'codequality_default_rules': {'test': 'rule'},
             'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token'
         }
 
@@ -287,6 +293,7 @@ class TestMainFunction:
             'changed_files': ['test.py'],
             'codequality_default_rules': {'test': 'rule'},
             'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token'
         }
 
