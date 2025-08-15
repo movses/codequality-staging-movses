@@ -25,6 +25,12 @@
     # ruleid: AIK_ruby_sqli
     query = "REPLACE INTO * FROM articles WHERE id = AND author_id = " + user_input
   end
+  
+  def test_where_22(user_input="test")
+    # ruleid: AIK_ruby_sqli
+    scope = scope.order(Arel.sql("#{sort_key} #{user_input}"))
+
+  end
 
   def test_where_23(user_input:)
     # ruleid: AIK_ruby_sqli
