@@ -19,9 +19,7 @@ rules:
               - pattern: request.env
     pattern-sinks:
     - pattern-either:
-      - patterns:
-        - pattern-either:
-            - pattern: Arel.sql(...)
+      - pattern: Arel.sql(...)
       - patterns:
         - pattern: |
             "$SQLSTR".concat($EXPR)
