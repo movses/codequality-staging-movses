@@ -20,6 +20,9 @@ rules:
     pattern-sinks:
     - pattern-either:
       - patterns:
+        - pattern-either:
+            - pattern: Arel.sql(...)
+      - patterns:
         - pattern: |
             "$SQLSTR".concat($EXPR)
         - metavariable-regex:
