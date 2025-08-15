@@ -34,6 +34,7 @@ class SQSMessageData:
     changed_files: Optional[List[str]] = None
     codequality_default_rules: Optional[Dict[str, Any]] = None
     codequality_has_custom_rules: Optional[bool] = False
+    codequality_has_learnings: Optional[bool] = False
     codequality_datafetch_jwt: Optional[str] = None
 
 
@@ -117,6 +118,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'changed_files': event.get('changed_files'),
         'codequality_default_rules': event.get('codequality_default_rules'),
         'codequality_has_custom_rules': event.get('codequality_has_custom_rules'),
+        'codequality_has_learnings': event.get('codequality_has_learnings'),
         'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
     }
 
