@@ -1,0 +1,41 @@
+rules:
+  - id: AIK_js_pulumi-azure-registry-admin-enabled
+    message: Ensure security by disabling ACR admin account
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., containerregistry, ... } from $AZURE
+              ...
+      - patterns:
+        - pattern-either:
+            - pattern-inside:  |
+                new $AZURE.containerregistry.Registry("$ACR", { ... }, ...)
+            - pattern-inside:  |
+                containerregistry.Registry("$ACR", { ... }, ...)
+        - pattern: |
+            adminUserEnabled: true
