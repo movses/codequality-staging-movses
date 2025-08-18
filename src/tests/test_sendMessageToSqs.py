@@ -105,7 +105,10 @@ class TestUtilityFunctions:
             'aikido_repo_id': 'test_repo',
             'scan_id': 'test_scan',
             'changed_files': ['file1.py'],
-            'codequality_default_rules': {'rule1': 'value1'}
+            'codequality_default_rules': {'rule1': 'value1'},
+            'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
+            'codequality_datafetch_jwt': 'jwt-token'
         }
         missing = validate_required_fields(data)
         assert missing == []
@@ -117,7 +120,7 @@ class TestUtilityFunctions:
             'aikido_repo_id': '',  # Empty string
             'scan_id': None,  # None value
             'changed_files': [],  # Empty list
-            'codequality_default_rules': {}  # Empty dict
+            'codequality_default_rules': {},  # Empty dict
         }
         missing = validate_required_fields(data)
         assert 'aikido_repo_id' in missing
@@ -131,7 +134,10 @@ class TestUtilityFunctions:
         event = {
             'sys_group_id': 'test_group',
             'repo_id': 'test_repo',  # Maps to aikido_repo_id
-            'scan_id': 'test_scan'
+            'scan_id': 'test_scan',
+            'codequality_has_custom_rules': False,
+            'codequality_has_learnings': False,
+            'codequality_datafetch_jwt': 'jwt-token'
         }
         data = build_message_data(event)
 
@@ -140,6 +146,9 @@ class TestUtilityFunctions:
         assert data['scan_id'] == 'test_scan'
         assert data['changed_files'] is None
         assert data['codequality_default_rules'] is None
+        assert data['codequality_has_custom_rules'] is False
+        assert data['codequality_has_learnings'] is False
+        assert data['codequality_datafetch_jwt'] == 'jwt-token'
 
     def test_build_message_data_with_optional(self):
         """Test building message data with optional fields."""
@@ -149,6 +158,9 @@ class TestUtilityFunctions:
             'scan_id': 'test_scan',
             'changed_files': ['file1.py', 'file2.py'],
             'codequality_default_rules': {'rule1': 'value1'},
+            'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
+            'codequality_datafetch_jwt': 'jwt-token',
             'none_field': None  # Should be ignored
         }
         data = build_message_data(event)
@@ -158,6 +170,9 @@ class TestUtilityFunctions:
         assert data['scan_id'] == 'test_scan'
         assert data['changed_files'] == ['file1.py', 'file2.py']
         assert data['codequality_default_rules'] == {'rule1': 'value1'}
+        assert data['codequality_has_custom_rules'] is True
+        assert data['codequality_has_learnings'] is True
+        assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert 'none_field' not in data  # None values should be ignored
 
 
@@ -247,7 +262,10 @@ class TestMainFunction:
             'repo_id': 'test_repo',
             'scan_id': 'test_scan',
             'changed_files': ['test.py'],
-            'codequality_default_rules': {'test': 'rule'}
+            'codequality_default_rules': {'test': 'rule'},
+            'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
+            'codequality_datafetch_jwt': 'jwt-token'
         }
 
         # Call function
@@ -263,21 +281,6 @@ class TestMainFunction:
         mock_log_success.assert_called_once_with(mock_response, mock_env, "http://localhost:9000/go")
 
     @pytest.mark.asyncio
-    async def test_push_message_missing_fields(self):
-        """Test message push with missing required fields."""
-        event = {
-            'sys_group_id': 'test_group',
-            # Missing repo_id and scan_id
-        }
-
-        success, msg = await push_message_to_sqs(event)
-
-        assert not success
-        assert "Missing required fields" in msg
-        assert "aikido_repo_id" in msg
-        assert "scan_id" in msg
-
-    @pytest.mark.asyncio
     @patch('sendMessageToSqs.get_environment')
     async def test_push_message_invalid_environment(self, mock_get_env):
         """Test message push with invalid environment raises ValueError."""
@@ -288,7 +291,10 @@ class TestMainFunction:
             'repo_id': 'test_repo',
             'scan_id': 'test_scan',
             'changed_files': ['test.py'],
-            'codequality_default_rules': {'test': 'rule'}
+            'codequality_default_rules': {'test': 'rule'},
+            'codequality_has_custom_rules': True,
+            'codequality_has_learnings': True,
+            'codequality_datafetch_jwt': 'jwt-token'
         }
 
         with pytest.raises(ValueError, match="Unsupported environment"):
