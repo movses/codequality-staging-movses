@@ -58,7 +58,7 @@ virtual_machine_scale_set = azure_native.compute.VirtualMachineScaleSet("virtual
         },
     },
     vm_scale_set_name="{vmss-name}")
-
+# ruleid: AIK_python_pulumi-azurevm-without-encryption
 virtual_machine_scale_set2 = azure_native.compute.VirtualMachineScaleSet("virtualMachineScaleSet",
     location="westus",
     overprovision=True,
@@ -96,7 +96,6 @@ virtual_machine_scale_set2 = azure_native.compute.VirtualMachineScaleSet("virtua
             "computer_name_prefix": "{vmss-name}",
         },
         "security_profile": {
-# ruleid: AIK_python_pulumi-azurevm-without-encryption
             "encryption_at_host": False,
         },
         "storage_profile": {
