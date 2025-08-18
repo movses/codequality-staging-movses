@@ -102,7 +102,7 @@ export default (
         networkInterfaces: [{ id: nic.id, primary: true }],
       },
       // ruleid: AIK_js_pulumi-azurevm-without-encryption
-      securityProfile: { encryptionAtHost: false },
+      securityProfile: {encryptionAtHost: false},
       osProfile: {
         computerName: name,
         adminUsername: loginInfo.username.result,
@@ -220,3 +220,71 @@ export default (
 
   return vm;
 };
+
+  //Create VM
+  const vm3 = new azure.compute.VirtualMachine(
+    name,
+    {
+      resourceGroupName: rsGroup.name,
+      hardwareProfile: { vmSize },
+      licenseType: "None",
+      networkProfile: {
+        networkInterfaces: [{ id: nic.id, primary: true }],
+      },
+      // ruleid: AIK_js_pulumi-azurevm-without-encryption
+      securityProfile: {             
+        uefiSettings: {
+                secureBootEnabled: false,
+                vTpmEnabled: false,
+            } },
+      osProfile: {
+        computerName: name,
+        adminUsername: loginInfo.username.result,
+        adminPassword: loginInfo.password.result,
+        allowExtensionOperations: true,
+        linuxConfiguration: {
+          disablePasswordAuthentication: true,
+          provisionVMAgent: true,
+          patchSettings: {
+            assessmentMode:
+              azure.compute.LinuxPatchAssessmentMode.AutomaticByPlatform,
+            automaticByPlatformSettings: {
+              bypassPlatformSafetyChecksOnUserSchedule: true,
+              rebootSetting:
+                azure.compute.LinuxVMGuestPatchAutomaticByPlatformRebootSetting
+                  .Never,
+            },
+            patchMode: azure.compute.LinuxVMGuestPatchMode.AutomaticByPlatform,
+          },
+        },
+      },
+      storageProfile: {
+        imageReference: {
+          offer: "0001-com-ubuntu-server-jammy",
+          publisher: "Canonical",
+          sku: "22_04-lts",
+          version: "latest",
+        },
+        osDisk: {
+          diskSizeGB: 256,
+          caching: "ReadWrite",
+          createOption: "FromImage",
+          osType: azure.compute.OperatingSystemTypes.Linux,
+          managedDisk: {
+            diskEncryptionSet: { id: diskEncryptionSet.id },
+            storageAccountType:
+              azure.compute.StorageAccountTypes.StandardSSD_LRS,
+          },
+        },
+      },
+      diagnosticsProfile: { bootDiagnostics: { enabled: true } },
+    },
+    {
+      dependsOn: [
+        diskEncryptionSet,
+        loginInfo.username,
+        loginInfo.password,
+        nic,
+      ],
+    }
+  );
