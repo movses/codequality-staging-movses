@@ -28,3 +28,16 @@ const registry2 = new azure_native.containerregistry.Registry("registry", {
     key: "value",
   },
 });
+
+// ok: AIK_js_pulumi-azure-registry-admin-enabled
+const registry2 = new azure_native.containerregistry.Registry("registry", {
+  location: "westus",
+  registryName: "myRegistry",
+  resourceGroupName: "myResourceGroup",
+  sku: {
+    name: azure_native.containerregistry.SkuName.Standard,
+  },
+  tags: {
+    key: "value",
+  },
+});
