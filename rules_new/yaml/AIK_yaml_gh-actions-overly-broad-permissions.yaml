@@ -20,7 +20,7 @@ rules:
                 ...
           - metavariable-regex:
               metavariable: $PERMS
-              regex: "(actions|attestations|checks|contents|deployments|id-token|issues|discussions|packages|pages|pull-requests|repository-projects|security-events|statuses)"
+              regex: "(contents|deployments|packages)"
           - focus-metavariable: $PERMS
         - pattern: |
             permissions: write-all

@@ -5,8 +5,6 @@ on: [push]
 
 permissions:
   # ruleid: AIK_yaml_gh-actions-overly-broad-permissions
-  id-token: write
-  # ruleid: AIK_yaml_gh-actions-overly-broad-permissions
   contents: write
   # ok: AIK_yaml_gh-actions-overly-broad-permissions
   actions: read
