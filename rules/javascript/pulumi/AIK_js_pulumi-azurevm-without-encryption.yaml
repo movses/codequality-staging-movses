@@ -43,5 +43,5 @@ rules:
         - patterns:
           - pattern-inside: |
               securityProfile: {...}
-          - pattern: |
-              encryptionAtHost: false
+          - pattern-not-inside: |
+              securityProfile: {..., encryptionAtHost: true, ...}
