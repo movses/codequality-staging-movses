@@ -47,7 +47,7 @@ MESSAGE_FIELDS = [
     "aikido_repo_id",
     "scan_id",
     "changed_files",
-    "codequality_default_rules",
+    # "codequality_default_rules", # default_rules may be an empty list when only custom rules are being used.
 ]
 
 
