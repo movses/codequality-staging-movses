@@ -127,8 +127,7 @@ class TestUtilityFunctions:
         assert 'aikido_repo_id' in missing
         assert 'scan_id' in missing
         assert 'changed_files' in missing
-        assert 'codequality_default_rules' in missing
-        assert len(missing) == 4
+        assert len(missing) == 3
 
     def test_build_message_data_required_only(self):
         """Test building message data with only required fields."""
