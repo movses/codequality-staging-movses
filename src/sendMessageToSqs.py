@@ -36,6 +36,7 @@ class SQSMessageData:
     codequality_has_custom_rules: Optional[bool] = False
     codequality_has_learnings: Optional[bool] = False
     codequality_datafetch_jwt: Optional[str] = None
+    codequality_tone_mode: Optional[str] = None
 
 
 # Constants
@@ -46,7 +47,7 @@ MESSAGE_FIELDS = [
     "aikido_repo_id",
     "scan_id",
     "changed_files",
-    "codequality_default_rules",
+    # "codequality_default_rules", # default_rules may be an empty list when only custom rules are being used.
 ]
 
 
@@ -120,6 +121,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'codequality_has_custom_rules': event.get('codequality_has_custom_rules'),
         'codequality_has_learnings': event.get('codequality_has_learnings'),
         'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
+        'codequality_tone_mode': event.get('codequality_tone_mode'),
     }
 
     return data

@@ -108,7 +108,8 @@ class TestUtilityFunctions:
             'codequality_default_rules': {'rule1': 'value1'},
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
-            'codequality_datafetch_jwt': 'jwt-token'
+            'codequality_datafetch_jwt': 'jwt-token',
+            'codequality_tone_mode': 'default'
         }
         missing = validate_required_fields(data)
         assert missing == []
@@ -126,8 +127,7 @@ class TestUtilityFunctions:
         assert 'aikido_repo_id' in missing
         assert 'scan_id' in missing
         assert 'changed_files' in missing
-        assert 'codequality_default_rules' in missing
-        assert len(missing) == 4
+        assert len(missing) == 3
 
     def test_build_message_data_required_only(self):
         """Test building message data with only required fields."""
@@ -137,7 +137,8 @@ class TestUtilityFunctions:
             'scan_id': 'test_scan',
             'codequality_has_custom_rules': False,
             'codequality_has_learnings': False,
-            'codequality_datafetch_jwt': 'jwt-token'
+            'codequality_datafetch_jwt': 'jwt-token',
+            'codequality_tone_mode': 'default'
         }
         data = build_message_data(event)
 
@@ -149,6 +150,7 @@ class TestUtilityFunctions:
         assert data['codequality_has_custom_rules'] is False
         assert data['codequality_has_learnings'] is False
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
+        assert data['codequality_tone_mode'] == 'default'
 
     def test_build_message_data_with_optional(self):
         """Test building message data with optional fields."""
@@ -161,6 +163,7 @@ class TestUtilityFunctions:
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token',
+            'codequality_tone_mode': 'roast',
             'none_field': None  # Should be ignored
         }
         data = build_message_data(event)
@@ -173,6 +176,7 @@ class TestUtilityFunctions:
         assert data['codequality_has_custom_rules'] is True
         assert data['codequality_has_learnings'] is True
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
+        assert data['codequality_tone_mode'] == 'roast'
         assert 'none_field' not in data  # None values should be ignored
 
 
@@ -265,7 +269,8 @@ class TestMainFunction:
             'codequality_default_rules': {'test': 'rule'},
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
-            'codequality_datafetch_jwt': 'jwt-token'
+            'codequality_datafetch_jwt': 'jwt-token',
+            'codequality_tone_mode': 'default'
         }
 
         # Call function
@@ -294,7 +299,8 @@ class TestMainFunction:
             'codequality_default_rules': {'test': 'rule'},
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
-            'codequality_datafetch_jwt': 'jwt-token'
+            'codequality_datafetch_jwt': 'jwt-token',
+            'codequality_tone_mode': 'roast'
         }
 
         with pytest.raises(ValueError, match="Unsupported environment"):
