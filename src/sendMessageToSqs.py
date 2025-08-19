@@ -122,6 +122,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'codequality_has_learnings': event.get('codequality_has_learnings'),
         'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
         'codequality_tone_mode': event.get('codequality_tone_mode'),
+        'candidate_caches_per_file': event.get('candidate_caches_per_file'),
     }
 
     return data
