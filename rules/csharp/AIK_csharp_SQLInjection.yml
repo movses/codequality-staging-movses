@@ -55,6 +55,16 @@ rules:
               regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
           - focus-metavariable: $EXPR
     pattern-sanitizers:
+      - pattern: this.$CTX.$MODEL.FromSqlInterpolated(...);
+      - pattern: this.$CTX.$MODEL.FromSql(...);
+      - patterns:
+        - pattern-either:
+            - pattern: $CTX.$MODEL.FromSqlInterpolated(...);
+            - pattern: $CTX.$MODEL.FromSql(...);
+        - metavariable-regex:
+            metavariable: $CTX
+            regex: ^(?!this$).*
+      - pattern: SqlParameter(...)
       - pattern: TimeSpan.FromTicks($VAR)
       - pattern: nameof($VAR)
       - pattern: new DateTime(..., $VAR, ...)
