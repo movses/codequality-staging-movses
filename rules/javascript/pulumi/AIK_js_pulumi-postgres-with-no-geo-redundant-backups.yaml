@@ -33,7 +33,7 @@ rules:
               ...
       - patterns:
         - pattern-inside:  |
-            new $AZURE.dbforpostgresql.Server("$KEYVAULT", { ... }, ...)
+            new $AZURE.dbforpostgresql.Server("$POSTGRES", { ... }, ...)
         - pattern: |
             geoRedundantBackup: $ACCESS
         - pattern-not: |
