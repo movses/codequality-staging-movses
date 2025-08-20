@@ -94,6 +94,38 @@ module.exports = function trackOrder () {
     }
 }
 
+async function authenticate2(req, res){
+    const query = {
+        // ruleid: AIK_node_nosqli_injection
+        $where: `this.username.match(/${req.params.id}/)`
+    };
+    const query2 = {
+        // ok: AIK_node_nosqli_injection
+        $eq: `this.username.match(/${req.params.id}/)`
+    };
+
+    try {
+        let users = await User.find(query);
+        users = await User.find({
+                $and: [
+                    { orderDate: { $gte: new Date('2024-01-01') } },
+                    { status: 'completed' },
+                    // ruleid: AIK_node_nosqli_injection
+                    { $where: `this.username.match(/${req.params.id}/)`}
+                    ]
+                }
+        );
+        // ruleid: AIK_node_nosqli_injection
+        users = await User.find({$where: `this.username.match(/${req.params.id}/)`});
+        users = await User.find(req.params.id);
+        // ok: AIK_node_nosqli_injection
+        users = await User.find(query2);
+    }
+    catch (err) {
+        console.log(err);
+    }
+}
+
 function authenticate(req, res){
     mongo.connect('mongodb://me:96/users', function(err, db){
         // ruleid: AIK_node_nosqli_injection

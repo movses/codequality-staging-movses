@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_js_pulumi-keyvault-with-public-access
+    message: Ensure security by disabling public network access to Azure KeyVault
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., keyvault, ... } from $AZURE
+              ...
+      - patterns:
+        - pattern-inside:  |
+            new $AZURE.keyvault.$VAULT("$KEYVAULT", { ... }, ...)
+        - pattern: |
+            publicNetworkAccess: $ACCESS
+        - pattern-not: |
+            publicNetworkAccess: "Disabled"
+        - pattern-not: |
+            publicNetworkAccess: $AZURE.keyvault.PublicNetworkAccess.Disabled

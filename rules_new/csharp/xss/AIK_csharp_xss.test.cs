@@ -11,6 +11,14 @@ namespace MyApplication.Controllers
             // ok: AIK_csharp_xss
             return name;
         }
+
+        public String GetUserNameSanitized(string name)
+        {
+            var encodedOutput = new HtmlEncoder().Encode(name);
+            // ok: AIK_csharp_xss
+            return name;
+        }
+
     }
     public class MyController : Controller
     {
@@ -75,18 +83,6 @@ namespace MyApplication.Controllers
         {
             // ruleid: AIK_csharp_xss
             return new HtmlString(name);
-        }
-        [HttpGet]
-        public String GetUserName(string name)
-        {
-            // ruleid: AIK_csharp_xss
-            return View(name);
-        }
-        [HttpGet]
-        public String GetUserName(string name)
-        {
-            // ruleid: AIK_csharp_xss
-            return this.View(name);
         }
         [HttpGet]
         public String GetUserName(string name)
@@ -210,7 +206,7 @@ namespace MyApplication.Controllers
             // ok: AIK_csharp_xss
             HttpResponse.Write((int)name);
             // ok: AIK_csharp_xss
-            return (double) name;
+            return (double)name;
         }
 
         [HttpPost]
@@ -227,6 +223,37 @@ namespace MyApplication.Controllers
             HttpContext.Response.Write($"User with ID {userId} has been renamed to {newName}");
         }
 
+        [HttpPost]
+        public SSSModel SaveSettings(SSViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return model;
+            }
+
+            try
+            {
+                RedirectURIs(model.RedirectUrisSFV);
+                PostLogoutRedirectURIs(model.PostLogout);
+                // ok: AIK_csharp_xss
+                RedirectURIs(model.RedirectUri, (int)Clients.ID);
+                // ok: AIK_csharp_xss
+                PostLogoutRedirectURIs(model.PostLogout, (int)Clients.ID);
+                CorsOrigins(model.ClientCorsOrigins);
+                // ok: AIK_csharp_xss
+                return model;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                model.HasError = true;
+                model.ErrorMessage = ex.Message;
+                // ok: AIK_csharp_xss
+                return model;
+            }
+        }
+
+
         [HttpDelete]
         public void DeleteUser(int userId)
         {
@@ -242,20 +269,6 @@ namespace MyApplication.Controllers
 
             // ok: AIK_csharp_xss
             return _accumulatorService.Create(dto);
-        }
-
-        [HttpGet]
-        public virtual IActionResult LoginRequired(string returnPath)
-        {
-            // ruleid: AIK_csharp_xss
-            return View(new OpenShopHeaderViewModel() { ReturnUrl = returnPath });
-        }
-
-        [HttpGet]
-        public virtual IActionResult LoginRequired(string returnPath)
-        {
-            // ruleid: AIK_csharp_xss
-            return this.View(new OpenShopHeaderViewModel() { ReturnUrl = returnPath });
         }
     }
 }

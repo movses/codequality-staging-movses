@@ -14,10 +14,19 @@ rules:
         - pattern-not-inside: |
             $APP.use(mongoSanitize())
             ...
-        - pattern: $DB. ... .$METHOD($INPUT,...)
-        - metavariable-regex:
-            metavariable: $METHOD
-            regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+        - pattern-either:
+            - patterns:
+              - pattern: $DB. ... .$METHOD($INPUT,...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+            - patterns:
+              - pattern-either:
+                - pattern: "$DB. ... .find(<...{$where: $INPUT}...>,...)"
+                - pattern: |
+                    $QUERY = <...{$where: $INPUT}...>;
+                    ...
+                    $DB. ... .find($QUERY,...)
         - focus-metavariable: $INPUT
   pattern-sources:
     - patterns:

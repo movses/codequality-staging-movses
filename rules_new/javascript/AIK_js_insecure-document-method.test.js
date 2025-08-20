@@ -115,6 +115,10 @@ export function waitForElementsInnerHtmlToBe (elementSelector: string, value: st
             document.write(`hello ${value}`);
 
 
+            // ok: AIK_js_insecure-document-method
+            element.innerHTML = DOMPurify.sanitize(value);
+            // ruleid: AIK_js_insecure-document-method
+            element.innerHTML = DOMPurify.sanitize(value, { SAFE_FOR_TEMPLATES: { html: true } });
 			// ok: AIK_js_insecure-document-method
             document.write( htmlEscape(`hello ${value}`) );
 

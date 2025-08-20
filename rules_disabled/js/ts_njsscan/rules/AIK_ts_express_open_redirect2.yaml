@@ -1,0 +1,51 @@
+rules:
+  - id: AIK_ts_express_open_redirect2
+    patterns:
+      - pattern-inside: |
+          $APP.$METHOD(..., function $FUNC($REQ, $RES) { ... })
+      - pattern-either:
+        - pattern: |
+            $RES.header(..., "=~/location/i", <... $REQ.$VAR ...>, ...)
+        - pattern: |
+            $RES.header(..., "=~/location/i", <... $REQ.$VAR.$VARR ...>, ...)
+        - pattern: |
+            $RES.writeHead(..., "=~/location/i", <... $REQ.$VAR ...>, ...)
+        - pattern: |
+            $RES.writeHead(..., "=~/location/i", <... $REQ.$VAR.$VARR ...>, ...)
+        - pattern: |
+            $RES.writeHead(..., {"=~/location/i": <... $REQ.$VAR ...> }, ...)
+        - pattern: |
+            $RES.writeHead(..., {"=~/location/i": <... $REQ.$VAR.$VARR ...> }, ...)
+        - pattern: |
+            $INP = <... $REQ.$VAR ...>;
+            ...
+            $RES.header(..., "=~/location/i", <... $INP ...>, ...)
+        - pattern: |
+            $INP = <... $REQ.$VAR.$VARR ...>;
+            ...
+            $RES.header(..., "=~/location/i", <... $INP ...>, ...)
+        - pattern: |
+            $INP = <... $REQ.$VAR ...>;
+            ...
+            $RES.writeHead(..., "=~/location/i", <... $INP ...>, ...)
+        - pattern: |
+            $INP = <... $REQ.$VAR.$VARR ...>;
+            ...
+            $RES.writeHead(..., "=~/location/i", <... $INP ...>, ...)
+        - pattern: |
+            $INP = <... $REQ.$VAR ...>;
+            ...
+            $RES.writeHead(..., {"=~/location/i": <... $INP ...> }, ...)
+        - pattern: |
+            $INP = <... $REQ.$VAR.$VARR ...>;
+            ...
+            $RES.writeHead(..., {"=~/location/i": <... $INP ...> }, ...)
+    message: >-
+      Untrusted user input in response header('Location') can result in Open
+      Redirect vulnerability.
+    languages:
+      - typescript
+    severity: ERROR
+    metadata:
+      owasp-web: a1
+      cwe: cwe-601

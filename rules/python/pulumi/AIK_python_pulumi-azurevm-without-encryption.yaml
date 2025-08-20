@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_python_pulumi-azurevm-without-encryption
+    message: Ensure security by enabling Windows VM encryption
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - metavariable-regex:
+          metavariable: $VM
+          regex: ^(VirtualMachine|VirtualMachineScaleSet)$
+      - metavariable-regex:
+          metavariable: $AZURE
+          regex: (pulumi_azure_native|pulumi_azure)
+      - pattern-inside:  |
+          $AZURE.compute.$VM(..., virtual_machine_profile={..., "security_profile": {...}, ...}, ...)
+      - pattern-not: |
+          $AZURE.compute.$VM(..., virtual_machine_profile={..., "security_profile": {...,"encryption_at_host": True, ...}, ...}, ...)
+      - focus-metavariable: $VM
