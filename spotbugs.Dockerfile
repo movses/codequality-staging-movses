@@ -11,7 +11,7 @@ RUN semgrep --version
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
 
-# Opengrep 1.8.5
+# Opengrep 1.8.6
 COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN chmod +x /usr/local/bin/opengrep
 RUN opengrep --version
