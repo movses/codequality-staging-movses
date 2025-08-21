@@ -31,12 +31,18 @@ rules:
           - pattern-inside: |
               import { ..., redis, ... } from $AZURE
               ...
-      - patterns:
-        - pattern-inside:  |
-            new $AZURE.redis.Redis("$REDIS", { ... }, ...)
-        - pattern: |
-            publicNetworkAccess: $ACCESS
-        - pattern-not: |
-            publicNetworkAccess: "Disabled"
-        - pattern-not: |
-            publicNetworkAccess: $AZURE.redis.PublicNetworkAccess.Disabled
+      - pattern-either:
+        - patterns:
+          - pattern-inside:  |
+              new $AZURE.redis.Redis("$REDIS", { ... }, ...)
+          - pattern: |
+              publicNetworkAccess: $ACCESS
+          - pattern-not: |
+              publicNetworkAccess: "Disabled"
+          - pattern-not: |
+              publicNetworkAccess: $AZURE.redis.PublicNetworkAccess.Disabled
+        - patterns:
+          - pattern-inside:  |
+              new $AZURE.redis.Redis("$REDIS", { ... }, ...)
+          - pattern-not-inside: |
+              new $AZURE.redis.Redis("$REDIS", { ..., publicNetworkAccess: $ACCESS, ... }, ...)
