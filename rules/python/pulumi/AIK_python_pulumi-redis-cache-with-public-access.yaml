@@ -15,5 +15,5 @@ rules:
         - pattern-inside:  |
             $AZURE.redis.Redis("$NAME", ..., $ACCESS="Enabled", ...)
         - pattern-inside:  |
-            $AZURE.redis.Redis("$NAME", ..., $ACCESS=$AZURE.redis.PublicNetworkAccess.Enabled, ...)
+            $AZURE.redis.Redis("$NAME", ..., $ACCESS=$AZURE.redis.PublicNetworkAccess.ENABLED, ...)
       - focus-metavariable: $ACCESS

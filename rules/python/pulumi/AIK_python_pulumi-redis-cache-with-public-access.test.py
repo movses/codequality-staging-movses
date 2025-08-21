@@ -52,7 +52,7 @@ redis3 = azure_native.redis.Redis("redis",
     minimum_tls_version=azure_native.redis.TlsVersion.TLS_VERSION_1_2,
     name="cache1",
 # ruleid: AIK_python_pulumi-redis-cache-with-public-access
-    public_network_access=azure_native.redis.PublicNetworkAccess.Enabled,
+    public_network_access=azure_native.redis.PublicNetworkAccess.ENABLED,
     redis_configuration={
         "maxmemory_policy": "allkeys-lru",
     },
@@ -74,7 +74,7 @@ redis4 = azure_native.redis.Redis("redis",
     minimum_tls_version=azure_native.redis.TlsVersion.TLS_VERSION_1_2,
     name="cache1",
 # ok: AIK_python_pulumi-redis-cache-with-public-access
-    public_network_access=azure_native.redis.PublicNetworkAccess.Disabled,
+    public_network_access=azure_native.redis.PublicNetworkAccess.DISABLED,
     redis_configuration={
         "maxmemory_policy": "allkeys-lru",
     },
