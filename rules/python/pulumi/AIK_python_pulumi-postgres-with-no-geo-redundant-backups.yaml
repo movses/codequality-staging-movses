@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_python_pulumi-postgres-with-no-geo-redundant-backups
+    message: Ensure security by enabling Geo-Redundant Backups in Azure PostgreSQL
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - metavariable-regex:
+          metavariable: $AZURE
+          regex: (pulumi_azure_native|pulumi_azure)
+      - pattern-either:
+        - pattern-inside:  |
+            $AZURE.dbforpostgresql.Server("$NAME", ..., backup={..., "geo_redundant_backup": $AZURE.dbforpostgresql.GeoRedundantBackupEnum.DISABLED, ...}, ...)
+        - pattern-inside:  |
+            $AZURE.dbforpostgresql.Server("$NAME", ..., backup={..., "geo_redundant_backup": "Disabled", ...}, ...)
+      - pattern: |
+            "geo_redundant_backup"
