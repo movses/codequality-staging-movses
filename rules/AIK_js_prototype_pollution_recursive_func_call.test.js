@@ -74,6 +74,8 @@ function _cloneObject(object) {
     }
 }
 
+
+
 function recursivePollute(target, source) {
   for (let key in source) {
     if (typeof source[key] === 'object' && source[key] !== null) {
@@ -248,3 +250,22 @@ const obj2 = JSON.parse('{"age": 30, "address": {"state": "NY"}, "email": "alice
 console.log("Deep Merge:");
 const deepResult = extend({}, obj1, obj2);
 console.log(deepResult);
+
+// From: https://github.com/Roland-s-Demo-Org/Angular10-InsecureApp/blob/main/src/app/prototype-pollution/prototype-pollution.component.ts
+export class PrototypePollutionComponent {
+
+  // VULNÉRABLE: Deep merge sans protection - DÉTECTÉ
+  deepMerge(target: any, source: any): any {
+    for (const key in source) {
+      // FLAG: No prototype pollution protection
+      if (source[key] && typeof source[key] === 'object') {
+        target[key] = target[key] || {};
+        // ruleid: AIK_js_prototype_pollution_recursive_func_call
+        this.deepMerge(target[key], source[key]);
+      } else {
+        target[key] = source[key]; // Permet __proto__ pollution
+      }
+    }
+    return target;
+  }
+}
