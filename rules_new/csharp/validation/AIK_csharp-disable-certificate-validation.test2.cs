@@ -78,11 +78,10 @@ namespace Net8_WebApi_InsecureApp.Controllers
 
             #region version corrigée
             // Configuration sécurisée du HttpClient
-            // ok: AIK_csharp-disable-certificate-validation
+// ok: AIK_csharp-disable-certificate-validation
             var handler2 = new HttpClientHandler
             {
-                // CORRECTION 1: Validation SSL activée (comportement par défaut)
-                // ServerCertificateCustomValidationCallback reste null
+                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => false
             };
 
             using var client2 = new HttpClient(handler)
