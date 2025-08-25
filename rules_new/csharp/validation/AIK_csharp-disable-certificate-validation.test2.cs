@@ -24,10 +24,10 @@ namespace Net8_WebApi_InsecureApp.Controllers
         private readonly ILogger<Api10UnsafeConsumptionController> _logger;
         private readonly IConfiguration _configuration;
         private readonly IWebHostEnvironment _environment;
+// ruleid: AIK_csharp-disable-certificate-validation
         private static readonly HttpClient _unsafeClient = new HttpClient(new HttpClientHandler
         {
             // VULNÉRABLE: Désactive la validation SSL
-            // ruleid: AIK_csharp-disable-certificate-validation
             ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true,
             AllowAutoRedirect = true,
             MaxAutomaticRedirections = 10
@@ -62,9 +62,9 @@ namespace Net8_WebApi_InsecureApp.Controllers
             var content = new StringContent(JsonSerializer.Serialize(verificationData), Encoding.UTF8, "application/json");
 
             // VULNÉRABLE: Pas de validation du certificat SSL
+// ruleid: AIK_csharp-disable-certificate-validation
             var handler = new HttpClientHandler
             { 
-                // ruleid: AIK_csharp-disable-certificate-validation
                 ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
             };
 
