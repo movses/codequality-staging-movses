@@ -18,7 +18,7 @@ rules:
                   const $FUNC = ($SRC, $DEST) => {
                     ...
                   }
-          - pattern-either:
+          - pattern-either: 
             - pattern: this.$FUNC
             - pattern: $FUNC
     pattern-sinks:

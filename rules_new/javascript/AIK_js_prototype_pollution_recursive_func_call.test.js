@@ -270,6 +270,7 @@ export class PrototypePollutionComponent {
       // FLAG: No prototype pollution protection
       if (source[key] && typeof source[key] === 'object') {
         target[key] = target[key] || {};
+        // ruleid: AIK_js_prototype_pollution_recursive_func_call
         this.deepMerge(target[key], source[key]);
       } else {
         target[key] = source[key]; // Permet __proto__ pollution
@@ -282,7 +283,6 @@ export class PrototypePollutionComponent {
     try {
       const source = JSON.parse(this.jsonInput);
       this.mergeResult = {};
-      // ruleid: AIK_js_prototype_pollution_recursive_func_call
       this.deepMerge(this.mergeResult, source);
     } catch (e) {
       this.mergeResult = { error: 'JSON invalide' };
