@@ -52,6 +52,7 @@ rules:
   - pattern: "var $SETTINGS = new XmlReaderSettings();"
   - pattern: "var $DOC = new XmlDocument(...);"
   - pattern: "var $DOC = new XmlDocument {...};"
+  - pattern: "var $STRING = new StringReader(...);"
   message: |
     External XML entities are a feature of XML parsers that allow documents to contain references
     to
