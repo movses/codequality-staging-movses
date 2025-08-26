@@ -27,6 +27,10 @@ rules:
                   class $CLASS : Controller {
                     ...
                   }
+              - pattern-inside: |
+                  class $CLASS : ControllerBase {
+                    ...
+                  }
           - pattern-either:
               - patterns:
                   - focus-metavariable: $PARAM
