@@ -232,6 +232,41 @@ namespace consoleAppDNF4.CSharp.Injection
             }
         }
 
+        [HttpPost("rss/aggregate")]
+        public async Task<IActionResult> AggregateRssFeeds([FromBody] RssAggregation request)
+        {
+            var results = new List<object>();
+
+            foreach (var feedUrl in request.FeedUrls)
+            {
+                try
+                {
+                    var response = await _unsafeClient.GetAsync(feedUrl);
+                    var xml = await response.Content.ReadAsStringAsync();
+
+                    var settings = new XmlReaderSettings
+                    {
+                        DtdProcessing = DtdProcessing.Parse, 
+                        XmlResolver = new XmlUrlResolver(), 
+                        MaxCharactersFromEntities = long.MaxValue
+                    };
+
+                    using var stringReader = new StringReader(xml);
+// ruleid: AIK_csharp_xxe_injection
+                    using var xmlReader = XmlReader.Create(stringReader, settings);
+
+                    var feed = SyndicationFeed.Load(xmlReader);
+
+                }
+                catch (Exception ex)
+                {
+                    results.Add(new { error = ex.Message });
+                }
+            }
+
+            return Ok(new { feeds = results, totalProcessed = request.FeedUrls.Count });
+        }
+
         // Aikido's Customer case
         private void AikidoCustomerCase(string[] args)
         {
