@@ -15,6 +15,12 @@ rules:
         - pattern: $HANDLER.ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
         - pattern: $HANDLER.ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
         - pattern: $HANDLER.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+# Adding methods to catch implicitly imports
+        - pattern: ServerCertificateValidationCallback += ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
+        - pattern: ServerCertificateValidationCallback += ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
+        - pattern: ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
+        - pattern: ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
+        - pattern: ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;          
 # if it is a debug we should not flag it by default since it won't affect production envs
       - pattern-not-inside: |
           #if DEBUG
