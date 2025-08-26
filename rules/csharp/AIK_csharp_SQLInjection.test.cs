@@ -504,4 +504,16 @@ class Utils
         // ruleid: AIK_csharp_SQLInjection
         query($"SELECT {param} {a} {param}");
   }
+
+    private void TruncateTableRecursive(Table t)
+    {
+        if (ForeignKeysLookup.Contains(t))
+        {
+            foreach (var fk in ForeignKeysLookup[t])
+            {
+                // ruleid: AIK_csharp_SQLInjection
+                Execute($"delete from {fk.Table.Name}");
+            }
+        }
+    }
 }
