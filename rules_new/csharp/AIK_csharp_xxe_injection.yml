@@ -50,7 +50,7 @@ rules:
   - pattern: "(XmlDocument $DOC).Load(...);"
   pattern-sources:
   - pattern: "var $SETTINGS = new XmlReaderSettings();"
-  - pattern: "var $SETTINGS = new XmlReaderSettings { ... };
+  - pattern: "var $SETTINGS = new XmlReaderSettings { ... };"
   - pattern: "var $DOC = new XmlDocument(...);"
   - pattern: "var $DOC = new XmlDocument {...};"
   - pattern: "var $STRING = new StringReader(...);"
