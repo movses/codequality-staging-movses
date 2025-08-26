@@ -9,9 +9,108 @@ using System.Data.Odbc;
 using System.Data.Linq;
 using MySql.Data.MySqlClient;
 using Cassandra;
+using Microsoft.EntityFrameworkCore;
 
 namespace MvcMovie.Controllers;
 
+
+public class HomeCtrl : Controller
+{
+
+    private readonly YourDbContext _context;
+
+    public IActionResult Test1()
+    {
+        string inputVal = Console.ReadLine();
+        // ok: AIK_csharp_SQLInjection
+        var users = this.db.Users.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList(
+        );
+        return View(users);
+    }
+
+    public IActionResult Test1()
+    {
+         DataContext db = new DataContext();
+        string inputVal = Console.ReadLine();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = db.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList(
+        );
+        return View(users);
+    }
+
+
+    public IActionResult Test1()
+    {
+        string inputVal = Console.ReadLine();
+        // ok: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSql($"SELECT * FROM Users WHERE Name LIKE {inputVal}").ToList();
+        return View(users);
+    }
+
+
+    public IActionResult Test1()
+    {
+        string inputVal = Console.ReadLine();
+        // ruleid: AIK_csharp_SQLInjection
+        var users = _context.Users.FromSqlRaw(@"SELECT * FROM Users WHERE Name LIKE %" + inputVal + "%").ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = db.FromSql(query).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = this.db.FromSql(query).ToList();
+        return View(users);
+    }
+
+    public View Test1(string inputVal, string inputUnsafe)
+    {
+        DataContext db = new DataContext();
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = this._context.Users.FromSql(query).ToList();
+
+        // ruleid: AIK_csharp_SQLInjection
+        var query2 = $"SELECT * FROM Users WHERE Name LIKE {inputUnsafe}";
+        var users2 = db.FromSql(query2).ToList();
+        return View(users);
+    }
+
+
+    public View Test2(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = this.db.FromSql(query).ToList();
+        return View(users);
+    }
+
+    public View Test2(string inputVal)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
+        var users = this._dbContext.Users.FromSql(query).ToList();
+        return View(users);
+    }
+    public View Test2(string inputVal)
+    {
+        var safeInputVal= new SqlParameter("name", inputVal);
+        // ok: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {safeInputVal}";
+        var users = this._dbContext.Users.FromSql(query).ToList();
+        return View(users);
+    }
+}
 [Controller]
 public class ThisIsCtrller
 {
