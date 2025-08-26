@@ -439,6 +439,30 @@ public class SQLStringBuilderBuffer {
         SQL +=" ORDER BY REGTIME DESC";
         PreparedStatement stmt;
         Event e = new Event();
+
+        namedJdbcTemplate.query(
+        """
+            SELECT
+              e.name as eventName,
+              e.start as startDate,
+              e.end as endDate,
+              n.name as networkName,
+              count(er.*) as attendees
+            FROM event e
+            JOIN network n on n.id = e.network_id
+            LEFT JOIN event_registrant er ON er.event_id = e.id
+            WHERE (:search::text IS NULL OR (
+              e.name ILIKE :search OR
+              n.name ILIKE :search
+            ))
+            AND e.archived = false
+            AND (n.id IN (:networkIds))
+            AND e.start >= :from
+            AND e.start < :to
+            AND er.left_at IS NULL
+            GROUP BY e.id, eventName, startDate, endDate, networkName
+            """ // ruleid:AIK_java_formatted-sql-string
+            + eventType);
     }
 
 }
