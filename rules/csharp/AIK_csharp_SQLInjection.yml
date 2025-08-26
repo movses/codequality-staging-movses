@@ -64,7 +64,7 @@ rules:
         - metavariable-regex:
             metavariable: $CTX
             regex: ^(?!this$).*
-      - pattern: SqlParameter(...)
+      - pattern: new SqlParameter(...)
       - pattern: TimeSpan.FromTicks($VAR)
       - pattern: nameof($VAR)
       - pattern: new DateTime(..., $VAR, ...)
