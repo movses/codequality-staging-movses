@@ -102,7 +102,14 @@ public class HomeCtrl : Controller
         var users = this._dbContext.Users.FromSql(query).ToList();
         return View(users);
     }
-
+    public View Test2(string inputVal)
+    {
+        var safeInputVal= new SqlParameter("name", inputVal);
+        // ok: AIK_csharp_SQLInjection
+        var query = $"SELECT * FROM Users WHERE Name LIKE {safeInputVal}";
+        var users = this._dbContext.Users.FromSql(query).ToList();
+        return View(users);
+    }
 }
 [Controller]
 public class ThisIsCtrller
