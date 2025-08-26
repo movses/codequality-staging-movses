@@ -14,3 +14,4 @@ rules:
             - pattern-inside: (java.lang.Runtime $RUNTIME).exec(...)
             - pattern-inside: $RUNTIME.getRuntime().exec(...)
             - pattern-inside: (Runtime $RUNTIME).exec(...)
+            - pattern-inside: (ProcessBuilder $PROC_BUILDER).command(...)
