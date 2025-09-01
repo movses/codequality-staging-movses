@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_unsafe_json_deserialization
+  - id: AIK_newtonsoft_unsafe_json_deserialization
     languages:
       - csharp
     severity: ERROR
@@ -24,4 +24,5 @@ rules:
                 ...
         - pattern-either:
           - pattern: (Newtonsoft.Json.JsonConvert).DeserializeObject($PARAM, ...)
+        - pattern: $PARAM
     mode: taint
