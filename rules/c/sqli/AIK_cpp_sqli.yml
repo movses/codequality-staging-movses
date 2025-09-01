@@ -11,7 +11,7 @@ rules:
   options:
     taint_assume_safe_numbers: true
     taint_assume_safe_booleans: true
-    taint_fixpoint_timeout: 1.4
+    taint_fixpoint_timeout: 1.6
   pattern-sources:
     - patterns:
       - pattern-either:
