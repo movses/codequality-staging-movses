@@ -11,6 +11,7 @@ rules:
   options:
     taint_assume_safe_numbers: true
     taint_assume_safe_booleans: true
+    taint_fixpoint_timeout: 1.4
   pattern-sources:
     - patterns:
       - pattern-either:
@@ -35,7 +36,7 @@ rules:
               regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
           - metavariable-regex:
               metavariable: $STRING_STREAM
-              regex: (?!((std::cout)|(V?LOG\(.*\))))
+              regex: (?!((std::cout)|(V?LOG\(.*\))|(.*\.?.*(?i)(log).*)))
         - patterns:
           - pattern: |
               $STRING_STREAM << "$SQL" << ... << $EXPR
@@ -44,7 +45,7 @@ rules:
               regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
           - metavariable-regex:
               metavariable: $STRING_STREAM
-              regex: (?!((std::cout)|(V?LOG\(.*\))))
+              regex: (?!((std::cout)|(V?LOG\(.*\))|(.*\.?.*(?i)(log).*)))
         - patterns:
           - pattern: |
               "$SQL" + $EXPR
