@@ -1,0 +1,27 @@
+rules:
+  - id: AIK_unsafe_json_deserialization
+    languages:
+      - csharp
+    severity: ERROR
+    message: JSON unsafe deserialization in Newtonsoft.Json
+    pattern-sources:
+    - patterns:
+      - pattern-inside: |
+          $RETURN $METHOD(...,$PARAM,...){...}
+      - pattern: "$PARAM"
+      - pattern-not-inside: |
+          [TestCase(...)]
+          $RETURN $METHOD(...,$PARAM,...){...}
+    pattern-sinks:
+      - patterns:
+        - pattern-inside: |
+                var $SETTINGS = new JsonSerializerSettings
+                {
+                    ...,
+                    TypeNameHandling = TypeNameHandling.All,
+                    ...
+                };
+                ...
+        - pattern-either:
+          - pattern: (Newtonsoft.Json.JsonConvert).DeserializeObject($PARAM, ...)
+    mode: taint
