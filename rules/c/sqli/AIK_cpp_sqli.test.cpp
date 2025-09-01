@@ -37,6 +37,9 @@ void safeLogin(const std::string& username, const std::string& password) {
 }
 
 void vulnerableLogin(const std::string& username, const std::string& password) {
+
+    // ok: AIK_cpp_sqli
+    *x.logFile << "call number " << username << ", final assignments of '" << password;
     std::stringstream ss;
     // ok: AIK_cpp_sqli
     ss << "call to miopenCreateFusionPlan failed: " << username;
