@@ -85,40 +85,6 @@ namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
             }
         }
 
-        static void Salvar()
-        {
-            FileStream stream = new FileStream("produtos.dat", FileMode.OpenOrCreate);
-            BinaryFormatter encoder = new BinaryFormatter();
-// todoruleid: AIK_csharp_unsafe_serialization_formatters
-            encoder.Serialize(stream, produtos);
-
-            stream.Close();
-        }
-
-        static void Carregar()
-        {
-            FileStream stream = new FileStream("produtos.dat", FileMode.OpenOrCreate);
-            BinaryFormatter encoder = new BinaryFormatter();
-
-            try
-            {
-                produtos = (List<IEstoque>)
-// todoruleid: AIK_csharp_unsafe_serialization_formatters
-                encoder.Deserialize(stream);
-
-                if(produtos == null)
-                {
-                    produtos = new List<IEstoque>();
-                }
-            } 
-            catch (Exception ex)
-            {
-                produtos = new List<IEstoque>();
-            }
-
-            stream.Close();
-        }
-
 // potential replacers
 // see article: https://steven-giesel.com/blogPost/4271d529-5625-4b67-bd59-d121f2d8c8f6
         public List<Person> SerializeAndDeserializeSystemTextJson()
