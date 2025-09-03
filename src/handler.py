@@ -203,6 +203,7 @@ def run_opengrep(args, working_dir, valid_files):
             "9",
             "--max-memory",
             "7000",
+            "--allow-rule-timeout-control",
             ".",
         ],
         cwd=working_dir,
