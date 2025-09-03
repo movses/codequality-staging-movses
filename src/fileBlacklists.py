@@ -55,6 +55,7 @@ EXTENSIONS_BLACK_LIST = [
     "unity",
     "tgz",
     "asmdef",
+    "exe",
 ]
 
 # Additional extensions blacklisted specifically for AI-based reviews
