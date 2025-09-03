@@ -382,7 +382,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
 
     stmt.execute(
       // ruleid: AIK_scala_sqli
-      s"""UPDATE $tableName
+      s"""UPDATE $tableName // ruleid: AIK_scala_sqli
       |SET $weightedColumn = (${weightColumnName} * ${factorColumnName})
       |""".stripMargin
     )
@@ -414,14 +414,14 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
       stmt.execute(
         s"""
         UPDATE // ruleid: AIK_scala_sqli
-        $tableName
-        SET $zField = (SELECT ZSCORE FROM (WITH STATS AS
-        (SELECT AVG($fieldName) AS avg_field,
-        STDDEV_POP($fieldName) AS std_field
-        FROM $tableName
-        WHERE $fieldName != (0.0e1/0.0e1))
-        SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE
-        FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId}
+        $tableName // ruleid: AIK_scala_sqli
+        SET $zField = (SELECT ZSCORE FROM (WITH STATS AS // ruleid: AIK_scala_sqli
+        (SELECT AVG($fieldName) AS avg_field, // ruleid: AIK_scala_sqli
+        STDDEV_POP($fieldName) AS std_field // ruleid: AIK_scala_sqli
+        FROM $tableName // ruleid: AIK_scala_sqli
+        WHERE $fieldName != (0.0e1/0.0e1)) // ruleid: AIK_scala_sqli
+        SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE // ruleid: AIK_scala_sqli
+        FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId} // ruleid: AIK_scala_sqli
         AND temp.${F.quarter} = $tableName.${F.quarter})
         """.stripMargin)
     }

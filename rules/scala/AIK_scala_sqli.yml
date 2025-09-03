@@ -30,10 +30,10 @@ rules:
                 metavariable: $SQL
                 regex: (?s)^\s*\|?((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$).*$
             - pattern-either:
-                - pattern: s"$SQL${$EXPR}..."
-                - pattern: f"$SQL${$EXPR}..."
+                - pattern: s"$SQL...${$EXPR}..."
+                - pattern: f"$SQL...${$EXPR}..."
                 - patterns:
-                    - pattern: sql"$SQL${$EXPR}..."
+                    - pattern: sql"$SQL...${$EXPR}..."
                     - pattern-not-inside: |
                         import scalikejdbc
                         ...
