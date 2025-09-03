@@ -49,16 +49,15 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
 
   def threeAction(name: String) = Action.async(parse.json) {
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(
-    // ruleid: AIK_scala_sqli
       s"""
-         |SELECT id, name, age FROM Person WHERE $name""".stripMargin)
+         |SELECT id, name, age FROM Person WHERE // ruleid: AIK_scala_sqli
+         |$name""".stripMargin)
   }
 
   def threeAction(name: String) = Action.async(parse.json) {
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(
-    // ruleid: AIK_scala_sqli
       s"""
-         |SELECT id,
+         |SELECT id, // ruleid: AIK_scala_sqli
          |name, age FROM Person WHERE $name""".stripMargin)
   }
 
@@ -329,8 +328,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
               (implicit stmt: Statement): Unit = {
     logger.info(s"DS: Filling $fieldName with a value of $fillValue")
     val (_, queryCountContent) = crudOps.getResults(
-      // ruleid: AIK_scala_sqli
-      s"""SELECT COUNT(*)
+      s"""SELECT COUNT(*) // ruleid: AIK_scala_sqli
          |FROM $tableName;""".stripMargin)
     val numberOfRows = queryCountContent.head.head.toInt
   }
@@ -381,9 +379,9 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     if (useUnitConfigId) {
       // Prb score
       stmt.execute(
-        // ruleid: AIK_scala_sqli
         s"""
-        UPDATE $tableName
+        UPDATE // ruleid: AIK_scala_sqli
+        $tableName
         SET $zField = (SELECT ZSCORE FROM (WITH STATS AS
         (SELECT AVG($fieldName) AS avg_field,
         STDDEV_POP($fieldName) AS std_field
