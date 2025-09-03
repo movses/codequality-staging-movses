@@ -18,6 +18,39 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"blabla id, name, age FROM Person WHERE $name")
   }
 
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      sql"""update "PushProgress" set "HIGH" = "HIGH" + 1, "SUCCESS" = "SUCCESS" + 1 where "PushProgress"."CAMPAIGN_ID" and "PushProgress"."USER" = ${user} and "PushProgress"."CRM" = ${crmIntegration.toString}""".asUpdate
+    )
+  }
+
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      sql"""update ${campaignId} and  ${user} and ${crmIntegration.toString}""".asUpdate
+    )
+  }
+
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      s"""update "PushProgress" set "HIGH" = "HIGH" + 1, "SUCCESS" = "SUCCESS" + 1 where "PushProgress"."CAMPAIGN_ID" = ${campaignId} and "PushProgress"."USER" = ${user} and "PushProgress"."CRM" = ${crmIntegration.toString}""".asUpdate
+    )
+  }
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      s"""update ${campaignId} and  ${user} and ${crmIntegration.toString}""".asUpdate
+    )
+  }
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      s"update ${campaignId} and  ${user} and ${crmIntegration.toString}".asUpdate
+    )
+  }
+
   def oneAction() = Action { implicit request: Request[AnyContent] =>
     val bodyVals = request.body.asFormUrlEncoded
     val smth = bodyVals.get("username").head
