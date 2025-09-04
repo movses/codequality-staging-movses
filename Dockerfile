@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.08.10.12@sha256:2f1a900120c8f9ab510677729a20c2934e0239b685366f4c93db3e5c193c9f1e
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.09.02.21@sha256:a1ec7e3e9364a398339edc44716fea2af640e0b61972914b2bcd43f604054516
 
 # Update system packages
 RUN dnf update -y
@@ -16,7 +16,7 @@ COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
 # Node v16x
-# Latest thet supported by Amazon linux
+# Latest that supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
 RUN dnf install -y nodejs
 
