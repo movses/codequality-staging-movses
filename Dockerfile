@@ -15,10 +15,7 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Node v16x
-# Latest that supported by Amazon linux
-RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
-RUN dnf install -y nodejs
+RUN dnf install -y nodejs22
 
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make
