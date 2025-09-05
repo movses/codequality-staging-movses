@@ -55,6 +55,7 @@ EXTENSIONS_BLACK_LIST = [
     "unity",
     "tgz",
     "asmdef",
+    "exe",
 ]
 
 # Additional extensions blacklisted specifically for AI-based reviews
@@ -126,6 +127,8 @@ CONTAINS_BLACK_LIST = [
     "__test__",
     "__tests__",
     "/unittests/",
+    "/UnityTest/",
+    "/Test."
     "_testing/",
     ".tests/",
     ".Tests/",
