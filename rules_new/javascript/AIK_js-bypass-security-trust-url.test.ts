@@ -49,15 +49,19 @@ export class SafePipe implements PipeTransform {
     }
     switch (type) {
       case "html":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustHtml(value);
       case "style":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustStyle(value);
       case "script":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustScript(value);
       case "url":
         // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustUrl(value);
       case "resourceUrl":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustResourceUrl(value);
       default:
         throw new Error(`Invalid safe type specified: ${type}`);

@@ -15,4 +15,9 @@ rules:
             function $FUNC(..., $URL, ...) { ... }
         - focus-metavariable: $URL
     pattern-sinks:
-      - pattern: $DOMSANITIZER.bypassSecurityTrustUrl($URL);
+      - patterns:
+# Adding new sinks based on DomSanitizer risky methods, see the docs: https://angular.dev/api/platform-browser/DomSanitizer
+        - metavariable-regex:
+            metavariable: $BYPASS
+            regex: ^(bypassSecurityTrustHtml|bypassSecurityTrustStyle|bypassSecurityTrustScript|bypassSecurityTrustResourceUrl|bypassSecurityTrustUrl)$
+        - pattern: $DOMSANITIZER.$BYPASS($URL);
