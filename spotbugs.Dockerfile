@@ -12,6 +12,7 @@ RUN semgrep --version
 # Custom semgrep rules
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
+COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep 1.9.0
 COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
