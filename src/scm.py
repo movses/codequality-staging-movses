@@ -136,6 +136,8 @@ def non_binary_or_big(zip_info):
     # smaller max filesize for JS.
     if extension == "js" and zip_info.file_size > JS_FILE_MAX_SIZE:
         return False
+    if extension == "ts" and zip_info.file_size > JS_FILE_MAX_SIZE:
+        return False
 
     for black_list in CONTAINS_BLACK_LIST:
         if black_list in zip_info.filename:
