@@ -202,7 +202,10 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
         command.append("--config")
         command.append("/var/lib/rules_pulumi/")
     command.append("--timeout")
-    command.append("9")
+    if "lower_sast_rule_timeout" in featureflags:
+        command.append("5")
+    else:
+        command.append("9")
     command.append("--max-memory")
     command.append("7000")
     command.append("--allow-rule-timeout-control")
