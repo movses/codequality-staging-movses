@@ -158,3 +158,25 @@ export class RxUploadZoneComponent extends RxComposite implements OnInit {
     return url;
   }
 }
+
+
+@Component({
+  selector: 'app-html-receiver',
+  imports: [FormsModule],
+  templateUrl: './html-receiver.html',
+  styleUrl: './html-receiver.css'
+})
+export class HtmlReceiver {
+  safeUserInput: string= '';
+  userInput: string = '';
+  unsafeHtml: SafeHtml = '';
+
+  script_ex: string = '<a href="javascript:alert(\'XSS\')">Click me</a>';
+
+  constructor(private sanitizer: DomSanitizer) {}
+
+  updateHtml() {
+    // ruleid: AIK_js-bypass-security-trust-url
+    this.unsafeHtml = this.sanitizer.bypassSecurityTrustHtml(this.userInput);
+  }
+}
