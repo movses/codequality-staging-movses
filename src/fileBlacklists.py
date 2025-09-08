@@ -155,6 +155,9 @@ CONTAINS_BLACK_LIST = [
     "/__fixtures__/",
     "/__mocks__/",
     "ckeditor.js",
+    "codemirror.js",
+    "editor.worker.js",
+    "/plugins/image/dialogs/image.js",
 ]
 
 # Additional file path patterns blacklisted specifically for AI-based reviews
