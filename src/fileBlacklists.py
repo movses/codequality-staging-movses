@@ -154,7 +154,7 @@ CONTAINS_BLACK_LIST = [
     "/smoketests/",
     "/__fixtures__/",
     "/__mocks__/",
-    "/ckeditor-4.19.1/ckeditor.js",
+    "ckeditor.js",
 ]
 
 # Additional file path patterns blacklisted specifically for AI-based reviews
