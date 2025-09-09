@@ -124,6 +124,9 @@ def test_is_auto_generated():
     f = open(TEST_ROOT + "/assets/Settings.Designer.cs", "rb")
     auto_generated_file = f.read()
     assert is_auto_generated(auto_generated_file) is True
+    f = open(TEST_ROOT + "/assets/IContactAgent.cs", "rb")
+    auto_generated_file2 = f.read()
+    assert is_auto_generated(auto_generated_file2) is True
     f = open(TEST_ROOT + "/assets/sqllite.os.c", "rb")
     non_auto_generated_file = f.read()
     assert is_auto_generated(non_auto_generated_file) is False
