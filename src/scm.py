@@ -352,7 +352,7 @@ class ZipFolder:
             file_contents = self.zip_file.read(file)
             if is_minified(file_contents):
                 continue
-            if "lower_sast_rule_timeout" in featureflags:
+            if "remove_auto_generated_files_from_sast" in featureflags:
                 if is_auto_generated(file_contents):
                     continue
 
