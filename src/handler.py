@@ -419,7 +419,7 @@ def start_scanns(event):
 
         zipFolder = get_scm_repo(event.get("scm_type"), event)
 
-        zipFolder.extract_all_to(temp_extract_dir, skippable_directories)
+        zipFolder.extract_all_to(temp_extract_dir, skippable_directories, featureflags)
 
         # check if a single root folder is present inside of the zip
         # if so, we should use this as working dir
