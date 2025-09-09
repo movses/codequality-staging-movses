@@ -14,5 +14,16 @@ rules:
         - pattern-inside: |
             function $FUNC(..., $URL, ...) { ... }
         - focus-metavariable: $URL
+      - patterns:
+        - pattern-inside: |
+            export class $CLASS {
+              $SOURCE: $TYPE = $ANY;
+            }
+        - focus-metavariable: $SOURCE
     pattern-sinks:
-      - pattern: $DOMSANITIZER.bypassSecurityTrustUrl($URL);
+      - patterns:
+# Adding new sinks based on DomSanitizer risky methods, see the docs: https://angular.dev/api/platform-browser/DomSanitizer
+        - metavariable-regex:
+            metavariable: $BYPASS
+            regex: ^(bypassSecurityTrustHtml|bypassSecurityTrustStyle|bypassSecurityTrustScript|bypassSecurityTrustResourceUrl|bypassSecurityTrustUrl)$
+        - pattern: $DOMSANITIZER.$BYPASS($URL);
