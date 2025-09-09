@@ -49,15 +49,19 @@ export class SafePipe implements PipeTransform {
     }
     switch (type) {
       case "html":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustHtml(value);
       case "style":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustStyle(value);
       case "script":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustScript(value);
       case "url":
         // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustUrl(value);
       case "resourceUrl":
+    // ruleid: AIK_js-bypass-security-trust-url
         return this.sanitizer.bypassSecurityTrustResourceUrl(value);
       default:
         throw new Error(`Invalid safe type specified: ${type}`);
@@ -152,5 +156,27 @@ export class RxUploadZoneComponent extends RxComposite implements OnInit {
     );
 
     return url;
+  }
+}
+
+
+@Component({
+  selector: 'app-html-receiver',
+  imports: [FormsModule],
+  templateUrl: './html-receiver.html',
+  styleUrl: './html-receiver.css'
+})
+export class HtmlReceiver {
+  safeUserInput: string= '';
+  userInput: string = '';
+  unsafeHtml: SafeHtml = '';
+
+  script_ex: string = '<a href="javascript:alert(\'XSS\')">Click me</a>';
+
+  constructor(private sanitizer: DomSanitizer) {}
+
+  updateHtml() {
+    // ruleid: AIK_js-bypass-security-trust-url
+    this.unsafeHtml = this.sanitizer.bypassSecurityTrustHtml(this.userInput);
   }
 }
