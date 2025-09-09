@@ -336,7 +336,7 @@ class ZipFolder:
         full_path = str(Path(self.root) / path)
         return self.zip_file.read(full_path)
 
-    def extract_all_to(self, path, skippable_directories=[]):
+    def extract_all_to(self, path, skippable_directories=[], featureflags=[]):
         excluded_paths = get_excluded_paths_from_dot_aikido_file(self)
 
         """Extract zip to a specific path."""
@@ -352,8 +352,9 @@ class ZipFolder:
             file_contents = self.zip_file.read(file)
             if is_minified(file_contents):
                 continue
-            if is_auto_generated(file_contents):
-                continue
+            if "lower_sast_rule_timeout" in featureflags:
+                if is_auto_generated(file_contents):
+                    continue
 
             self.zip_file.extract(file, path)
 
