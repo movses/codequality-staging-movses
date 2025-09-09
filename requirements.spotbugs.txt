@@ -1,8 +1,8 @@
-sentry_sdk==1.20.0
+semgrep==1.53.0
+sentry_sdk==1.45.1
 pusher==3.3.2
-semgrep==1.52.0
 pyyaml==6.0.2
-requests==2.32.3
+requests==2.32.4
 python-dotenv==1.0.1
 boto3==1.39.10
 anthropic==0.58.2
