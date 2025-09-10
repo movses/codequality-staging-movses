@@ -4,7 +4,7 @@ import time
 import zipfile
 import io
 import urllib.parse
-from fileBlacklists import is_blacklisted_file, is_blacklisted_for_checkov
+from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -68,7 +68,7 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
                 print(f"Skipping blacklisted file {file_path}")
                 continue
 
-            if only_checkov and is_blacklisted_for_checkov(file_path):
+            if only_checkov and is_unused_by_checkov(file_path):
                 # not relevant for results, so don't download
                 print(f"Skipping blacklisted file for checkov {file_path}")
                 continue
