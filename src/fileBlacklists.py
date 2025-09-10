@@ -405,3 +405,17 @@ def is_blacklisted_for_codequality(file_path):
             return True
 
     return is_blacklisted_file(file_path)
+
+def is_blacklisted_for_checkov(file_path):
+    """Check if file is blacklisted specifically for Checkov."""
+    # https://github.com/bridgecrewio/checkov/blob/main/checkov/common/models/consts.py#L5
+    CHECKOV_SUPPORTED_EXTENSIONS = ["tf", "yml", "yaml", "json", "template", "bicep", "hcl"]
+    extension = Path(file_path).suffix[1:]
+    if extension in CHECKOV_SUPPORTED_EXTENSIONS:
+        return False
+
+    lowercase_file_path = file_path.lower()
+    if "docker" in lowercase_file_path:
+        return False
+
+    return True
