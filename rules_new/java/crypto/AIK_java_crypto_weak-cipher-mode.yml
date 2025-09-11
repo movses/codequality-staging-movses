@@ -20,7 +20,7 @@ rules:
       - patterns:
         - metavariable-regex:
             metavariable: $ALG
-            regex: (AES|DES|DESede|Blowfish)$
+            regex: ^(AES|DES|DESede|Blowfish)$
         - pattern-either:
           - pattern: (javax.crypto.Cipher $CIPHER).getInstance("$ALG")
           - pattern: (crypto.Cipher $CIPHER).getInstance("$ALG")
