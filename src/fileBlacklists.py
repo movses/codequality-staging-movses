@@ -406,6 +406,7 @@ def is_blacklisted_for_codequality(file_path):
 
     return is_blacklisted_file(file_path)
 
+
 def is_unused_by_checkov(file_path):
     """Check if file is blacklisted specifically for Checkov."""
     # https://github.com/bridgecrewio/checkov/blob/main/checkov/common/models/consts.py#L5
