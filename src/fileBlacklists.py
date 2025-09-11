@@ -420,4 +420,3 @@ def is_unused_by_checkov(file_path):
         return False
 
     return True
-
