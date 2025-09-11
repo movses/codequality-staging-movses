@@ -4,7 +4,7 @@ import time
 import zipfile
 import io
 import urllib.parse
-from fileBlacklists import is_blacklisted_file
+from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -47,13 +47,18 @@ def download_repository_specific_files(params: dict, commit_sha: str) -> bytes:
         params["scm_org_id"],
         params["scm_org_name"],
         params["scm_repository_name"],
-        params["api_base_url"]
+        params["api_base_url"],
+        params["scanners"]
     )
 
 
 def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_type: str, scm_repo_uid: str,
-                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
+                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list) -> bytes:
     print("fetchMultipeFilesZip")
+
+    only_checkov = False
+    if "checkov" in scanners and len(scanners) == 1:
+        only_checkov = True
 
     zip_buffer = io.BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
@@ -61,6 +66,11 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
             if is_blacklisted_file(file_path):
                 # not relevant for results, so don't download
                 print(f"Skipping blacklisted file {file_path}")
+                continue
+
+            if only_checkov and is_unused_by_checkov(file_path):
+                # not relevant for results, so don't download
+                print(f"Skipping blacklisted file for checkov {file_path}")
                 continue
 
             content = with_retry_on_error(lambda: fetch_file_content(
