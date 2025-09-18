@@ -4,23 +4,10 @@
 
 <h3>Blazor Vulnerable Page</h3>
 
-<!-- Intentional XSS: rendering user input as MarkupString without sanitization -->
 <input @bind="userInput" placeholder="Type something" />
 <button @onclick="Send">Send</button>
 
-<p>Rendered content (unsafe):</p>
+<p>Unsafe</p>
 
 # ruleid: AIK_csharp_razor_use_of_markupstr
 @((MarkupString)userInput)  @* This will render raw HTML from user input (XSS) *@
-
-@code {
-    private string userInput;
-
-    private async Task Send()
-    {
-        // Unsafe: sending user input directly in query string (could leak sensitive data)
-        var response = await Http.GetAsync($"/api/apicontroller/user/{userInput}");
-        // Not checking status code or handling exceptions
-        var content = await response.Content.ReadAsStringAsync();
-    }
-}
