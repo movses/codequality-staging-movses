@@ -1,5 +1,5 @@
 rules:
-  - id: catch-markupstr
+  - id: AIK_csharp_razor_use_of_markupstr
     patterns:
       - pattern: "@((MarkupString) ... )"
     severity: WARNING
