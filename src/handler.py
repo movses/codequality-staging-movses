@@ -17,7 +17,6 @@ from urllib.parse import urlencode
 from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
-    FETCH_DATA_CALLBACK_URL,
     CODE_QUALITY_CALLBACK_URL,
     CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
