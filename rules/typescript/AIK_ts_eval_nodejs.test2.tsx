@@ -74,3 +74,46 @@ return (
 </div>
 );
 }
+
+function timeout(request, next) {
+  var timeout;
+
+  if (request.timeout) {
+// ok: AIK_ts_eval_nodejs
+    timeout = setTimeout(function () {
+      request.abort();
+    }, request.timeout);
+  }
+
+  next(function (response) {
+    clearTimeout(timeout);
+  });
+}
+
+await Promise.race([
+  job.getCallback(),
+  new Promise((_, reject) =>
+// ok: AIK_ts_eval_nodejs
+    setTimeout(
+      () => reject(new Error(`Job timed out after ${timeout}ms`)),
+      timeout
+    )
+  ),
+]);
+
+function _buildTemplateFunction(messageTemplate) {
+  let code = 'return "';
+  code += messageTemplate.replace(/{{([^{]+)}}/gi, function (match, key) {
+    return '" + data.' + key + ' + "';
+  });
+  code += '";';
+
+  return "(function(data) { " + code + " })";
+}
+
+export function renderMessages(messageTemplate, recipients) {
+  // ok: AIK_ts_eval_nodejs
+  const templateFunction = eval(_buildTemplateFunction(messageTemplate));
+  const messages = recipients.map(templateFunction);
+  return messages;
+}
