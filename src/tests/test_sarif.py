@@ -248,36 +248,6 @@ def test_assert_valid_file_names_empty():
     assert assert_valid_file_names(SARIF_SAMPLE_NO_LOCATION, ["other_file.py"])
 
 
-def test_assert_valid_file_names_global():
-    sarif = {
-        "runs": [
-            {
-                "results": [
-                    {
-                        "message": "Using addGlobalScope is required in Eloquent (laravel ORM)",  # noqa: E501
-                        "ruleId": "eloquent_require_scope",
-                        "info": {},
-                        "locations": [
-                            {
-                                "physicalLocation": {
-                                    "artifactLocation": {"uri": "GLOBAL"},
-                                    "region": {
-                                        "startLine": 1,
-                                        "endLine": 1,
-                                        "snippet": {"text": ""},
-                                    },
-                                }
-                            }
-                        ],
-                    }
-                ],
-                "tool": {"driver": {"name": "aikido_sast"}},
-            }
-        ]
-    }
-    assert assert_valid_file_names(sarif, [])
-
-
 SARIF_SAMPLE = {
     "runs": [
         {

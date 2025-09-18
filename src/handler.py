@@ -103,9 +103,6 @@ def post_to_core(data, name, args):
 
     url = CALLBACK_URL + "?" + urlencode(params)
 
-    if name == "aikido-data":
-        url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
-
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
     request = Request(url, data=data.encode("utf8"), headers=headers)
@@ -320,17 +317,6 @@ def run_checkov(args, working_dir, valid_files):
     post_to_core(sarif, "checkov", args)
 
 
-def run_aikido_sast(args, working_dir, valid_files):
-    LOG.info("Running aikido sast")
-    # only js_dangerous_calls rule for now
-    raw_results = run(
-        ["node", "/app/sast/index.js", "/app/sast/rules/", "./"],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "aikido", args)
-
-
 def fetch_aikido_data(args, working_dir):
     LOG.info("Fetching aikido data")
     try:
@@ -451,9 +437,6 @@ def start_scanns(event):
 
             LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files)
-
-        if "aikido" in scanners:
-            run_aikido_sast(event, working_dir, valid_files)
 
         if "semgrep_opengrep" in scanners:
             run_opengrep(event, working_dir, valid_files, featureflags)
