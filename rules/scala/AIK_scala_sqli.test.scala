@@ -331,6 +331,8 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
   def twoAction(name: String) = db.run("select ID, NAME, AGE from " + Integer.parseInt(name))
   // ok: AIK_scala_sqli
   def twoAction(options: Option[Int]) = db.run("select ID, NAME, AGE from " + options.get)
+  // ok: AIK_scala_sqli
+  def twoAction(uuid: NonEmptySet[UUID]) = db.run("select ID, NAME, AGE from " + uuid)
 
   def createOrUpdate(tenant: Int, planId: Long, examGroupWorkforces: List[ExamGroupWorkforce])(implicit conn: DbConnection = defaultConnection): Unit = {
     val params = ParamsConverters.convertInsertParams(tenant, planId, false, false, examGroupWorkforces *)
