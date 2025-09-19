@@ -5,6 +5,17 @@ rules:
     languages:
       - python
     patterns:
-        - pattern: requests.$ACTION(..., verify=False)
-        - pattern-not-regex: .*#\s?nosec\s*
-        - pattern-not-regex: .*#\s?nosec\s* |
+      - pattern-inside: |
+          import requests
+          ...
+      - pattern-either:
+          - pattern: (...).put(..., verify=False, ...)
+          - pattern: (...).patch(..., verify=False, ...)
+          - pattern: (...).delete(..., verify=False, ...)
+          - pattern: (...).head(..., verify=False, ...)
+          - pattern: (...).options(..., verify=False, ...)
+          - pattern: (...).request(..., verify=False, ...)
+          - pattern: (...).get(..., verify=False, ...)
+          - pattern: (...).post(..., verify=False, ...)
+      - pattern-not-regex: .*#\s?nosec\s*
+      - pattern-not-regex: .*#\s?nosec\s* |

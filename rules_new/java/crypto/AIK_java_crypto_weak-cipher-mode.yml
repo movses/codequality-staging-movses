@@ -1,0 +1,27 @@
+rules:
+  - id: AIK_java_crypto_weak-cipher-mode
+    message: "Insecure Cipher Mode detected. See
+      https://owasp.org/www-community/Using_the_Java_Cryptographic_Extensions
+      for more information."
+    severity: WARNING
+    languages:
+      - java
+    pattern-either:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $MODE
+            regex: .*(ECB|CBC|OFB|CFB|CTS).*
+        - pattern-either:
+          - pattern: (javax.crypto.Cipher $CIPHER).getInstance("$MODE")
+          - pattern: (crypto.Cipher $CIPHER).getInstance("$MODE")
+          - pattern: (Cipher $CIPHER).getInstance("$MODE")
+          - pattern: (KeyGenerator $CIPHER).getInstance("$MODE")
+# By default, java.crypto.Cipher uses ECB mode when configuring crypto algorithms without any other settings.
+      - patterns:
+        - metavariable-regex:
+            metavariable: $ALG
+            regex: ^(AES|DES|DESede|Blowfish)$
+        - pattern-either:
+          - pattern: (javax.crypto.Cipher $CIPHER).getInstance("$ALG")
+          - pattern: (crypto.Cipher $CIPHER).getInstance("$ALG")
+          - pattern: (Cipher $CIPHER).getInstance("$ALG")

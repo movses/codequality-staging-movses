@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 CORE_URL = os.environ.get("CORE_URL", "http://app.local.aikido.io/")
 # report results to core
 CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportSastAnalysis")
+CODE_QUALITY_CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportCodeQualityFindings")
 FETCH_DATA_CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportDataFetching")
 # trigger results processing
 TRIGGER_PROCESSING_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/triggerProcessing")
@@ -21,3 +22,10 @@ PUSHER_APP_SECRET = os.environ.get("PUSHER_APP_SECRET", "")
 PUSHER_APP_ID = os.environ.get("PUSHER_APP_ID", "1522044")
 
 APP_ENV = os.environ.get("APP_ENV", "production")
+
+# AI Code Quality Configuration
+USE_BEDROCK = True
+BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "claude-4-0-sonnet")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+
+CODE_QUALITY_THREADS = int(os.environ.get("CODE_QUALITY_THREADS", "7"))

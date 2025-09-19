@@ -1,0 +1,48 @@
+rules:
+  - id: AIK_js_pulumi_https_only
+    message: Ensure that ‘supportsHttpsTrafficOnly’ is set to ‘true’
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., storage, ... } from $AZURE
+              ...
+        - pattern-either:
+            - pattern:  |
+                new $AZURE.storage.StorageAccount(
+                  $NAME, {
+                    ...,
+                    enableHttpsTrafficOnly: false,
+                    ... }
+                )
+            - pattern:  |
+                new $AZURE.storage.Account(
+                  $NAME, {
+                    ...,
+                    httpsTrafficOnlyEnabled: false,
+                    ... }
+                )

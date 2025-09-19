@@ -42,14 +42,17 @@ rules:
               - patterns:
                   - pattern-either:
                       - pattern-inside: |
-                          $KNEX = require('knex')
+                          $PKG = require($PKGNAME)
                           ...
                       - pattern-inside: |
-                          import $KNEX from 'knex';
+                          import $PKG from $PKGNAME;
                           ...
                       - pattern-inside: |
-                          import {..., $KNEX, ...} from 'knex';
+                          import {..., $PKG, ...} from $PKGNAME;
                           ...
+                  - metavariable-regex:
+                          metavariable: $PKGNAME
+                          regex: ^(knex|drizzle-orm|kysely)$
                   - pattern: |
                       $KNEX_BUILDER.$METHOD($INPUT, ...)
                   - focus-metavariable: $INPUT
@@ -108,6 +111,7 @@ rules:
                                 }
                           - pattern: $INPUT
     pattern-sanitizers:
+        - pattern: new Date(...)
         - patterns:
               - pattern: $SANITIZER(...)
               - metavariable-regex:
@@ -131,6 +135,18 @@ rules:
                           import $PGFORMAT, { ... } from 'pg-format'
                           ...
               - pattern: $PGFORMAT(...)
+        - patterns:
+          - pattern-inside: |
+              $FUNC`...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.unsafe(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.raw(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.identifier(...)}...`
+          - metavariable-regex:
+              metavariable: $FUNC
+              regex: ^(?!.*Unsafe)[a-zA-Z0-9\$\.<>\[\]_\s\/]+$
         - patterns:
             - pattern: $LOG(...)
             - metavariable-regex:
