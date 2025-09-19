@@ -1,0 +1,13 @@
+@page "/blazor"
+@using System.Net.Http
+@inject HttpClient Http
+
+<h3>Blazor Vulnerable Page</h3>
+
+<input @bind="userInput" placeholder="Type something" />
+<button @onclick="Send">Send</button>
+
+<p>Unsafe</p>
+
+# ruleid: AIK_csharp_razor_use_of_markupstr
+@((MarkupString)userInput)  @* This will render raw HTML from user input (XSS) *@
