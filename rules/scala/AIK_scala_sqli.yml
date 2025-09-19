@@ -146,6 +146,7 @@ rules:
         - pattern: "$VAR: Option[DateTime]"
         - pattern: "$VAR: Option[LocalDate]"
         - pattern: "$VAR: Option[UUID]"
+        - pattern: "$VAR: NonEmptySet[UUID]"
         - pattern: $VAR.toIntOption
         - pattern: $VAR.toLongOption
         - pattern: $VAR.toDoubleOption
