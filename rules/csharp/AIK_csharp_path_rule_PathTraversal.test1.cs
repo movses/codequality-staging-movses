@@ -1,3 +1,4 @@
+using System.IO;
 
 namespace YourNamespace.Controllers
 {
@@ -130,6 +131,8 @@ namespace YourNamespace.Controllers
                 Directory.Move(xmlContent);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
                 new FileInfo(xmlContent);
+                // ok: AIK_csharp_path_rule_PathTraversal
+                new FileInfo(xmlContent).Length;
         }
         
         [HttpPost("parse")]
