@@ -18,6 +18,39 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"blabla id, name, age FROM Person WHERE $name")
   }
 
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      sql"""update "PushProgress" set "HIGH" = "HIGH" + 1, "SUCCESS" = "SUCCESS" + 1 where "PushProgress"."CAMPAIGN_ID" and "PushProgress"."USER" = ${user} and "PushProgress"."CRM" = ${crmIntegration.toString}""".asUpdate
+    )
+  }
+
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      sql"""update ${campaignId} and  ${user} and ${crmIntegration.toString}""".asUpdate
+    )
+  }
+
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      s"""update "PushProgress" set "HIGH" = "HIGH" + 1, "SUCCESS" = "SUCCESS" + 1 where "PushProgress"."CAMPAIGN_ID" = ${campaignId} and "PushProgress"."USER" = ${user} and "PushProgress"."CRM" = ${crmIntegration.toString}""".asUpdate
+    )
+  }
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      s"""update ${campaignId} and  ${user} and ${crmIntegration.toString}""".asUpdate
+    )
+  }
+  def incrementHigh(campaignId: Long, user: String)(implicit crmIntegration: CRMIntegrationEnum): Future[Any] = {
+    db.run(
+    // ruleid: AIK_scala_sqli
+      s"update ${campaignId} and  ${user} and ${crmIntegration.toString}".asUpdate
+    )
+  }
+
   def oneAction() = Action { implicit request: Request[AnyContent] =>
     val bodyVals = request.body.asFormUrlEncoded
     val smth = bodyVals.get("username").head
@@ -49,16 +82,15 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
 
   def threeAction(name: String) = Action.async(parse.json) {
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(
-    // ruleid: AIK_scala_sqli
       s"""
-         |SELECT id, name, age FROM Person WHERE $name""".stripMargin)
+         |SELECT id, name, age FROM Person WHERE // ruleid: AIK_scala_sqli
+         |$name""".stripMargin)
   }
 
   def threeAction(name: String) = Action.async(parse.json) {
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(
-    // ruleid: AIK_scala_sqli
       s"""
-         |SELECT id,
+         |SELECT id, // ruleid: AIK_scala_sqli
          |name, age FROM Person WHERE $name""".stripMargin)
   }
 
@@ -329,8 +361,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
               (implicit stmt: Statement): Unit = {
     logger.info(s"DS: Filling $fieldName with a value of $fillValue")
     val (_, queryCountContent) = crudOps.getResults(
-      // ruleid: AIK_scala_sqli
-      s"""SELECT COUNT(*)
+      s"""SELECT COUNT(*) // ruleid: AIK_scala_sqli
          |FROM $tableName;""".stripMargin)
     val numberOfRows = queryCountContent.head.head.toInt
   }
@@ -351,7 +382,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
 
     stmt.execute(
       // ruleid: AIK_scala_sqli
-      s"""UPDATE $tableName
+      s"""UPDATE $tableName // ruleid: AIK_scala_sqli
       |SET $weightedColumn = (${weightColumnName} * ${factorColumnName})
       |""".stripMargin
     )
@@ -381,16 +412,16 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     if (useUnitConfigId) {
       // Prb score
       stmt.execute(
-        // ruleid: AIK_scala_sqli
         s"""
-        UPDATE $tableName
-        SET $zField = (SELECT ZSCORE FROM (WITH STATS AS
-        (SELECT AVG($fieldName) AS avg_field,
-        STDDEV_POP($fieldName) AS std_field
-        FROM $tableName
-        WHERE $fieldName != (0.0e1/0.0e1))
-        SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE
-        FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId}
+        UPDATE // ruleid: AIK_scala_sqli
+        $tableName // ruleid: AIK_scala_sqli
+        SET $zField = (SELECT ZSCORE FROM (WITH STATS AS // ruleid: AIK_scala_sqli
+        (SELECT AVG($fieldName) AS avg_field, // ruleid: AIK_scala_sqli
+        STDDEV_POP($fieldName) AS std_field // ruleid: AIK_scala_sqli
+        FROM $tableName // ruleid: AIK_scala_sqli
+        WHERE $fieldName != (0.0e1/0.0e1)) // ruleid: AIK_scala_sqli
+        SELECT ${F.unitConfigId}, ${F.quarter}, ($fField - stats.avg_field) / stats.std_field AS ZSCORE // ruleid: AIK_scala_sqli
+        FROM STATS, $tableName) AS temp WHERE temp.${F.unitConfigId} = $tableName.${F.unitConfigId} // ruleid: AIK_scala_sqli
         AND temp.${F.quarter} = $tableName.${F.quarter})
         """.stripMargin)
     }
