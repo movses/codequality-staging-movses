@@ -33,6 +33,8 @@ rules:
                 - pattern: s"$SQL...${$EXPR}..."
                 - pattern: f"$SQL...${$EXPR}..."
                 - pattern: |
+                    s"$SQL..." + s"...${$EXPR}..."
+                - pattern: |
                     s"$SQL..." + ... + s"...${$EXPR}..."
                 - pattern: |
                     s"$SQL..." + ... + ... + s"...${$EXPR}..."
@@ -46,6 +48,8 @@ rules:
                     s"$SQL..." + ... + ... + ... + ... + ... + ... + s"...${$EXPR}..."
                 - pattern: |
                     s"$SQL..." + ... + ... + ... + ... + ... + ... + ... + s"...${$EXPR}..."
+                - pattern: |
+                    s"$SQL..." + f"...${$EXPR}..."
                 - pattern: |
                     f"$SQL..." + ... + f"...${$EXPR}..."
                 - pattern: |
