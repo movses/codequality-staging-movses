@@ -6,8 +6,11 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env.sample
+      - .env
     ports:
       - "9000:8080"
+    volumes:
+      - ~/.aws:/root/.aws:ro
 
   sast_spotbugs:
     container_name: sast_spotbugs 
@@ -16,5 +19,8 @@ services:
       dockerfile: spotbugs.Dockerfile
     env_file:
       - .env.sample
+      - .env
     ports:
       - "9002:8080"
+    volumes:
+      - ~/.aws:/root/.aws:ro

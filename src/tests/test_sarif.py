@@ -76,7 +76,7 @@ def test_clean_up_rule_id_njsscan():
                     "results": [
                         {
                             "message": {"text": "Found something."},
-                            "ruleId": "rules.js.njsscan.grpc_insecure_connection",
+                            "ruleId": "var.lib.rules.javascript.grpc_insecure_connection",
                         },
                     ],
                 }
@@ -84,6 +84,150 @@ def test_clean_up_rule_id_njsscan():
         }
     )
     assert sarif["runs"][0]["results"][0]["ruleId"] == "grpc_insecure_connection"
+
+
+def test_clean_up_rule_id_js_aik():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules.javascript.pulumi.AIK_js_pulumi_http",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_js_pulumi_http"
+
+
+def test_clean_up_rule_id_python_aik():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules.python.pulumi.AIK_python_pulumi_http",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_python_pulumi_http"
+
+
+def test_clean_up_rule_id_python_aik2():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules_new.python.AIK_python_pulumi_http",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_python_pulumi_http"
+
+
+def test_clean_up_rule_id_custom():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules_new.javascript.CUSTOM-RULE-js_something",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "CUSTOM-RULE-js_something"
+
+
+def test_clean_up_rule_id_custom_aik():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "var.lib.rules_new.CUSTOM-RULE-AIK_something",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "CUSTOM-RULE-AIK_something"
+
+
+def test_clean_up_rule_id_without_dirs():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "js_something",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "js_something"
+
+
+def test_clean_up_rule_id_without_dirs_aik():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "AIK_js_something",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "AIK_js_something"
+
+
+def test_clean_up_rule_id_custom_aik_custom():
+    sarif = clean_up_rule_id(
+        {
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "message": {"text": "Found something."},
+                            "ruleId": "CUSTOM-RULE-something",
+                        },
+                    ],
+                }
+            ]
+        }
+    )
+    assert sarif["runs"][0]["results"][0]["ruleId"] == "CUSTOM-RULE-something"
 
 
 def test_assert_valid_file_names():
@@ -536,3 +680,21 @@ def test_strip_first_dir_after_basedir():
 
     stripped = strip_first_dir_after_basedir('mychart/templates/deployment.yaml', '')
     assert stripped == 'templates/deployment.yaml'
+
+
+def test_find_file_with_duplicate_dir_name():
+    # Test sanitization when a directory name is repeated in the filepath.
+    with patch('os.path.exists', mock_exists('deployment', 'deployment/templates/deployment.yaml')):
+        assert find_file('', 'deployment/my-chart/templates/deployment.yaml') == 'deployment/templates/deployment.yaml'
+
+
+def test_find_file_no_basedir_sanitizes_correctly():
+    # Test sanitization works correctly when no base directory is found.
+    with patch('os.path.exists', mock_exists('templates/deployment.yaml')):
+        assert find_file('', 'mychart/templates/deployment.yaml') == 'templates/deployment.yaml'
+
+
+def test_find_file_no_basedir_returns_original_on_fallback():
+    # Test that the original path is returned when sanitization fails to find a file.
+    with patch('os.path.exists', mock_exists()):  # Nothing exists
+        assert find_file('', 'mychart/templates/deployment.yaml') == 'mychart/templates/deployment.yaml'

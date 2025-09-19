@@ -1,0 +1,20 @@
+rules:
+  - id: AIK_python_pulumi_https_only
+    message: Ensure that ‘supportsHttpsTrafficOnly’ is set to ‘true’
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - pattern-either:
+        - pattern-inside:  |
+            pulumi_azure_native.storage.StorageAccount(
+              ...,
+              enable_https_traffic_only=False,
+              ...
+            )
+        - pattern-inside:  |
+            pulumi_azure.storage.Account(
+              ...,
+              https_traffic_only_enabled=False,
+              ...
+            )

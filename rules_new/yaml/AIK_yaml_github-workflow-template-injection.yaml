@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_yaml_github-workflow-template-injection
+    languages: [yaml]
+    message: "Potential template injection of user input detected in a run step, leading to a shell injection vulnerability."
+    severity: WARNING
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern: |
+          run: $RUN_CONTENT
+      - metavariable-pattern:
+          metavariable: $RUN_CONTENT
+          pattern-regex: '\${{\s*github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)\s*}}'

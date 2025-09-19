@@ -138,4 +138,35 @@ class UsersController < ApplicationController
     end
   end
 
+  def redirect_to_board(bsn)
+    pats = PatSearch.new({ ids: [bsn] }, current_user).call
+    # ruleid: AIK_ruby_BRAKE0018
+    return redirect_to "/cboards/new?%s" % { id: bsn, kidos: 1 }.to_query if pats.blank?
+  end
+
+  def redirect_back(taggable_type = @tab.filter)
+    query = { type: taggable_type }.compact_blank
+    # ruleid: AIK_ruby_BRAKE0018
+    return redirect_to settings_tags_path(query)
+  end
+
+  def redirect_to_sso_subdomain
+    sso_subdomain = cookies[:sso_subdomain]
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to [request.protocol, sso_subdomain, ".", request.domain, request.port_string, request.fullpath].join, allow_other_host: true
+  end
+
+  page_action :create, :method => :post do
+    user_email = params[:email]
+    combo_app_id = params[:app_id].to_i
+
+    url = File.join(AppConfig.core_url, "reset_password_url")
+    body_hash = { email: user_email, app_id: combo_app_id }
+    @response = HTTParty.post(url, headers: {'Accept' => 'application/json', 'Content-Type' => 'application/json'}, body: body_hash.to_json)
+
+    parsed_body = JSON.parse(@response.body)
+    url = parsed_body.has_key?('url') ? parsed_body['url'] : ''
+    # ruleid: AIK_ruby_BRAKE0018
+    redirect_to(url)
+  end
 end

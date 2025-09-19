@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-from scm import ZipFolder, non_binary_or_big, is_minified, is_skippable_directory
+from scm import ZipFolder, non_binary_or_big, is_minified, is_skippable_directory, is_auto_generated
 from zipfile import ZipInfo
 
 TEST_ROOT = os.path.dirname(__file__)
@@ -36,6 +36,13 @@ def test_non_binary_or_big():
     # some usual file
     assert non_binary_or_big(ZipInfo(filename="code.js")) is True
 
+    # Tests.cs contains blacklist, should be case sensitivity:
+    assert non_binary_or_big(ZipInfo(filename="AuctionRepositoryTests.cs")) is False
+    assert non_binary_or_big(ZipInfo(filename="contests.cs")) is True
+
+    assert non_binary_or_big(ZipInfo(filename="proxy_test.go")) is False
+    assert non_binary_or_big(ZipInfo(filename="attest.go")) is True
+
 
 def test_non_binary_or_big_edge():
     # big php is ok
@@ -58,7 +65,7 @@ def test_rename_on_extract():
     assert str(pathes[1]) == "src/main.plist"
 
     temp_folder = tempfile.mkdtemp()
-    zip_folder.extract_all_to(temp_folder, [])
+    zip_folder.extract_all_to(temp_folder, [], [])
 
     # check if plist file is renamed to plist.xml
     assert not os.path.isfile(temp_folder + "/src/main.plist")
@@ -111,3 +118,15 @@ def test_is_skippable_directory_true():
     assert is_skippable_directory("jlsdfjvendorsdlkfjlsd", ["vendor"]) is True
     assert is_skippable_directory("vendor", []) is False
     assert is_skippable_directory("vendor", ["node_modules"]) is False
+
+
+def test_is_auto_generated():
+    f = open(TEST_ROOT + "/assets/Settings.Designer.cs", "rb")
+    auto_generated_file = f.read()
+    assert is_auto_generated(auto_generated_file) is True
+    f = open(TEST_ROOT + "/assets/IContactAgent.cs", "rb")
+    auto_generated_file2 = f.read()
+    assert is_auto_generated(auto_generated_file2) is True
+    f = open(TEST_ROOT + "/assets/sqllite.os.c", "rb")
+    non_auto_generated_file = f.read()
+    assert is_auto_generated(non_auto_generated_file) is False

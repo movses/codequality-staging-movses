@@ -1,0 +1,135 @@
+rules:
+  - id: AIK_Rust-command-injection
+    message: "Possible command injection vulnerability detected in Rust Command API"
+    languages:
+      - rust
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - pattern-not-inside: |
+            #[cfg(test)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(test)]
+            mod tests {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(any(test, feature = "testing"))]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-either:
+          - patterns:
+            - pattern-either:
+              - pattern: $REQ.body()
+              - pattern: $REQ.body_mut()
+              - pattern: $REQ.into_body()
+              - pattern: $REQ.headers
+              - pattern: $REQ.headers_mut()
+              - pattern: $REQ.query()
+              - pattern: $REQ.query_string()
+              - pattern: $REQ.path()
+              - pattern: $REQ.path_and_query()
+              - pattern: $REQ.collect()
+              - pattern: form_urlencoded::parse(...)
+              - pattern: serde_json::from_reader(...)
+          - patterns:
+              - pattern: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...){...}
+              - metavariable-regex:
+                  metavariable: $TYPE
+                  regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
+              - pattern: $SOURCE
+          - pattern: |
+                fn $FUNC(..., &mut self, ...){...}
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - focus-metavariable: $X
+            - pattern: std::process::Command::new($X)
+            - pattern-not: std::process::Command::new("...")
+          - patterns:
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $FLAG
+                regex: ^(?i)(/c|-c|/k|-k)$
+            - metavariable-regex:
+                metavariable: $SHELL
+                regex: ^(?i)(bash|sh|cmd|cmd.exe|cmdexe|bat|pwsh|powershell.exe)$
+            - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    let $CMD = std::process::Command::new("$SHELL");
+                    ...
+                - pattern-either:
+                    - pattern: $CMD.args("$FLAG", ..., &$X, ...)
+                    - pattern: $CMD.args("$FLAG", ..., $X, ...)
+                    - pattern: $CMD.args(format!("$FLAG", ...,  $X, ...))
+                    - pattern: $CMD.args(["$FLAG", ..., $X, ...])
+                    - pattern: $CMD.args(vec!["$FLAG", ..., format!(..., $X, ...), ...])
+                    - pattern: $CMD.arg("$FLAG"). ... .arg(&$X)
+                    - pattern: $CMD.arg("$FLAG"). ... .arg($X)
+                    - pattern: $CMD.arg("$FLAG"). ... .args(..., $X, ...)
+                    - pattern: $CMD.arg("$FLAG"). ... .args([..., $X, ...])
+                    - pattern: $CMD.arg("$FLAG"). ... .args(vec![..., format!(..., $X, ...), ...])
+              - patterns:
+                - pattern-either:
+                  - pattern: std::process::Command::new("$SHELL"). ... .args("$FLAG", ..., $X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .args("$FLAG", ..., &$X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .args(format!("$FLAG", ..., $X, ...))
+                  - pattern: std::process::Command::new("$SHELL"). ... .args(["$FLAG", ..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .args(vec!["$FLAG", format!(..., $X, ...), ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .arg(&$X)
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .arg($X)
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .args(..., $X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .args([..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .arg("$FLAG"). ... .args(vec![..., format!(..., $X, ...), ...])
+          - patterns:
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SHELL
+                regex: ^(?i)(bash|sh|cmd|cmd.exe|cmdexe|bat|pwsh|powershell.exe)$
+            - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    let $CMD = std::process::Command::new("$SHELL");
+                    ...
+                - pattern-either:
+                    - pattern: $CMD.raw_arg(..., $X, ...)
+                    - pattern: $CMD.raw_arg(format!(..., $X, ...))
+                    - pattern: $CMD.raw_arg([..., $X, ...])
+                    - pattern: $CMD.raw_arg(vec![..., $X, ...])
+                    - pattern: $CMD.raw_arg(vec![..., format!(..., $X,...), ...])
+              - patterns:
+                - pattern-either:
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(..., $X, ...)
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(format!(..., $X, ...))
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg([..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(vec![..., $X, ...])
+                  - pattern: std::process::Command::new("$SHELL"). ... .raw_arg(vec![..., format!(..., $X,...), ...])
+    pattern-sanitizers:
+      - patterns:
+        - pattern-inside: |
+            if $SOURCE.chars().all(|$CHAR| $CHAR.is_alphanumeric()) {
+              ...
+            }

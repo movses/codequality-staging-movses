@@ -1,0 +1,117 @@
+rules:
+  - id: AIK_Rust-nosql-find-injection
+    message: Possible NoSQL Find injection vulnerability detected
+    severity: ERROR
+    languages:
+      - rust
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - pattern-not-inside: |
+            #[cfg(test)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(test)]
+            mod tests {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(any(test, feature = "testing"))]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-either:
+          - patterns:
+            - focus-metavariable: $SOURCE
+            - metavariable-regex:
+                metavariable: $TYPE
+                regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|Result$|.*Date.*).*$
+            - pattern-either:
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) {
+                    ...
+                  }
+          - patterns: 
+            - pattern-either:
+                - patterns:
+                    - pattern-inside: |
+                        fn $FUNC(..., self, ...) {
+                            ...
+                        }
+                    - pattern-either:
+                        - pattern: self
+                        - pattern: self.$PARAM
+                - patterns:
+                    - pattern-inside: |
+                        fn $FUNC(..., &self, ...) {
+                            ...
+                        }
+                    - pattern-either:
+                        - pattern: self
+                        - pattern: self.$PARAM
+                - patterns: 
+                    - pattern-inside: |
+                        fn $FUNC(..., &mut self, ...) {
+                            ...
+                        }
+                    - pattern-either:
+                        - pattern: self
+                        - pattern: self.$PARAM
+          - patterns:
+            - pattern-either:
+                - pattern: $REQ.headers()
+                - pattern: $REQ.headers_mut()
+                - pattern: $REQ.path()
+                - pattern: $REQ.query_string()
+                - pattern: $REQ.query()
+                - pattern: $REQ.uri()
+                - pattern: $REQ.cookies()
+                - pattern: $REQ.cookie(...)
+    pattern-sinks:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: (?i)^(aggregate|aggregate_with_session|find|find_one|find_one_and_delete|find_one_and_delete_with_session|find_one_and_replace|find_one_and_replace_with_session|find_one_and_update|find_one_and_update_with_session|find_one_with_session|find_with_session)$
+        - pattern-either:
+          - patterns:
+            - focus-metavariable: $X
+            - pattern-either:
+                - pattern: |
+                    ($COL: mongodb::Collection<$T>).$METHOD($X,...)
+                - pattern: |
+                    ($COL:
+                    actix_web::web::Data<mongodb::Collection<$T>>).$METHOD($X,...)
+          - patterns:
+            - pattern-either:
+              - pattern-inside: |
+                  let $QUERY = String::from(...);
+                  ...
+                  $QUERY.push_str($X);
+                  ...
+              - pattern-inside: |
+                  std::fmt::format(..., $X, ...);
+                  ...
+            - patterns:
+              - pattern-either:
+                - pattern: |
+                    ($COL: mongodb::Collection<$T>).$METHOD($QUERY,...)
+                - pattern: |
+                    ($COL:
+                    actix_web::web::Data<mongodb::Collection<$T>>).$METHOD($QUERY,...)

@@ -8,19 +8,16 @@ rules:
     pattern-sources:
       - patterns:
           - pattern: $PARAM
-          - pattern-either:
-              - pattern-inside: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
           - pattern-not-regex: .*#\s?nosec\s* |
           - pattern-not-regex: .*#\s?nosec\s*
     pattern-sinks:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern-either:
-                  - pattern: xml.sax.$METHOD($PARAM, ...)
-                  - pattern: sax.ElementTree.$METHOD($PARAM, ...)
+              - pattern: xml.sax.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(parse|parseString|make_parser)$

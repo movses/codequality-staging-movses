@@ -1,30 +1,27 @@
-FROM public.ecr.aws/lambda/python:3.11.2024.10.04.18
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.09.02.21@sha256:a1ec7e3e9364a398339edc44716fea2af640e0b61972914b2bcd43f604054516
 
-# golang 
-RUN yum install -y tar gzip git gcc which
-RUN yum install -y go
+# Update system packages
+RUN dnf update -y
+
+RUN dnf install -y tar gzip git gcc which
 
 # helm
-RUN yum install -y openssl
+RUN dnf install -y openssl
 RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
-
-# semgrep 1.10.0
+# pip installations
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Custom semgrep rules
-COPY rules/ /var/lib/rules/
-
 # Node v16x
 # Latest thet supported by Amazon linux
-RUN yum install https://rpm.nodesource.com/pub_16.x/nodistro/repo/nodesource-release-nodistro-1.noarch.rpm -y
-RUN yum install nodejs -y --setopt=nodesource-nodejs.module_hotfixes=1
+RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
+RUN dnf install -y nodejs
 
 # make and gcc-c++ for building gyp
-RUN yum install -y gcc-c++ make
+RUN dnf install -y gcc-c++ make
 
 # Prepare the SAST deps
 COPY aikido-sast/package* /app/sast/
@@ -34,7 +31,7 @@ RUN npm --prefix /app/sast/ install
 COPY aikido-sast/ /app/sast/
 
 # Copy function code
-COPY src/*.py ${LAMBDA_TASK_ROOT}/
+COPY src/ ${LAMBDA_TASK_ROOT}/
 
 # Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
 CMD [ "handler.handler" ]

@@ -11,6 +11,10 @@ rules:
           - pattern: |
                   def $FUNC(..., $PARAM, ...):
                       ...
+      - patterns:
+        - pattern-either:  
+            - pattern: request
+            - pattern: session  
     pattern-sinks:
       - pattern-either:
           - patterns:

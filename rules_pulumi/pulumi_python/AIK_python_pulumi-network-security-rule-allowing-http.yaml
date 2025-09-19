@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_python_pulumi-network-security-rule-allowing-http
+    message: Ensure security by restricting HTTP port from the internet
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+        - pattern-either:
+            - pattern:  |
+                pulumi_azure_native.network.SecurityRule("$NSR", ..., $PORT="80", ...)
+            - pattern:  |
+                pulumi_azure_native.network.SecurityRule("$NSR", ..., $PORT=[..., "80", ...], ...)
+        - metavariable-regex:
+                metavariable: $PORT
+                regex: ^(destination_port_range|destination_port_ranges)$
+        - focus-metavariable: $PORT

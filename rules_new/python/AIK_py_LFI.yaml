@@ -6,6 +6,7 @@ rules:
           - focus-metavariable: $INPUT
           - pattern-either:
               - pattern: open( $INPUT,  ...)
+              - pattern: $INPUT.write_text(...)
     pattern-sources:
       - patterns:
           - pattern-either:

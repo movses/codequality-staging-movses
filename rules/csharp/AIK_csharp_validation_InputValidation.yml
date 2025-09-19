@@ -1,0 +1,25 @@
+rules:
+- id: AIK_csharp_validation_InputValidation
+  languages:
+  - "csharp"
+  patterns:
+  - pattern: |
+      [ValidateInput(false)]
+      public $RET $FOO(...)
+      {
+        ...
+      }
+  message: |
+    By using the `[ValidateInput(false)]` attribute in a controller
+    class, the application will disable request validation for that
+    method. This disables ASP.NET from examining requests for injection
+    attacks such as Cross-Site-Scripting (XSS).
+
+    If possible, re-enable validation by using `ValidateInput(true)`.
+    In some cases this may not be possible, in which case ensure how the
+    request data used is validated and this method does not
+    output user input directly into the view.
+
+    For more information on ASP.NET request validation see OWASP:
+    https://owasp.org/www-community/ASP-NET_Request_Validation
+  severity: "WARNING"

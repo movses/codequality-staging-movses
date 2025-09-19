@@ -32,18 +32,35 @@ jobs:
                       - .
     test:
         docker:
-            - image: cimg/python:3.11
+            - image: cimg/python:3.13
         steps:
             - *restore_source
-            - run: pip install flake8 pytest pyyaml
+            - run: pip install flake8 pytest pytest-asyncio pyyaml requests anthropic boto3 cryptography
             # Lint code (DISABLED FOR NOW)
             - run: flake8 src/
             # Test code
-            - run: pytest src/
+            - run: pytest src/ --asyncio-mode=auto
             - run: pip install semgrep==1.52.0
             # validate and test semgrep rules_new/
             - run: semgrep --validate --config rules_new/
             - run: semgrep --test rules_new/
+    test-opengrep:
+        docker:
+            - image: cimg/python:3.13
+        steps:
+            - *restore_source
+            - run:
+                  name: Install opengrep
+                  command: |
+                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.9.0/opengrep_manylinux_x86
+                    sudo chmod +x /usr/local/bin/opengrep
+                    opengrep --version
+            # validate and test semgrep rules/
+            - run: opengrep --validate --config rules/
+            - run: opengrep --test rules/
+            # validate and test semgrep rules_new/
+            - run: opengrep --validate --config rules_new/
+            - run: opengrep --test rules_new/
     deploy_staging:
         docker: *base_image
         resource_class: small
@@ -94,6 +111,9 @@ workflows:
             - test:
                   requires:
                       - checkout_code
+            - test-opengrep:
+                  requires:
+                      - checkout_code
             # ONLY DEPLOY TO STAGING ON `staging` branch
             ############################################
             - deploy_staging:
@@ -107,6 +127,7 @@ workflows:
                               - staging
                   requires:
                       - test
+                      - test-opengrep
             # ONLY DEPLOY TO STAGING ON `production` branch
             ############################################
             - deploy_production:
@@ -120,6 +141,7 @@ workflows:
                               - production
                   requires:
                       - test
+                      - test-opengrep
     deploy_any_branch_to_staging:
         # This workflow can be only trigerred by UI in circle CI
         when: { equal: [ api, << pipeline.trigger_source >> ] }
@@ -135,3 +157,4 @@ workflows:
                   context: aws-creds-staging-lambda
                   requires:
                       - test
+                      - test-opengrep

@@ -95,6 +95,9 @@ rules:
         - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
     - patterns:
         - pattern: $SOURCE
+        - pattern: func (..., $SOURCE $ANY, ...) { ... }
+    - patterns:
+        - pattern: $SOURCE
         - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
     - pattern-either:
       - pattern: $SOURCE = os.Args[...]
