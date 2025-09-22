@@ -18,7 +18,7 @@ defmodule Carafe.Accounts.User do
   defp confirm_changeset(user) do
 # ruleid: AIK_Elixir-path-traversal
     Path.join(["/", "foo", user])
-# ok: ruleid: AIK_Elixir-path-traversal
+# ok: AIK_Elixir-path-traversal
     Path.join(["/", "foo", "bar"])
     conn
 # ruleid: AIK_Elixir-path-traversal
