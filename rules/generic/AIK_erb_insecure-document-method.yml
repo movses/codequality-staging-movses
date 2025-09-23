@@ -5,13 +5,10 @@ rules:
     message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
       is an anti-pattern that can lead to XSS vulnerabilities'
     severity: ERROR
-    paths:
-      include:
-        - "*.erb"
     patterns:
       - pattern-either:
           - pattern-inside: |
-                  function $FUN(..., $INPUT, ...) {
+                  function $FUN($INPUT, ...) {
                     ...
                   }
           - pattern-inside: |
