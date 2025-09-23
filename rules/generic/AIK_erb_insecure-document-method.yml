@@ -5,6 +5,9 @@ rules:
     message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
       is an anti-pattern that can lead to XSS vulnerabilities'
     severity: ERROR
+    paths:
+      include:
+        - "*.erb"
     patterns:
       - pattern-either:
           - pattern-inside: |
