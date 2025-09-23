@@ -11,7 +11,7 @@ rules:
     patterns:
       - pattern-either:
           - pattern-inside: |
-                  function $FUN(..., $INPUT, ...) {
+                  function $FUN($INPUT, ...) {
                     ...
                   }
           - pattern-inside: |
