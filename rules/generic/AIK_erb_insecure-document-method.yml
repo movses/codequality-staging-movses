@@ -10,23 +10,9 @@ rules:
         - "*.erb"
     patterns:
       - pattern-either:
-          - pattern-inside: |
-                  function $FUN($INPUT, ...) {
-                    ...
-                  }
-          - pattern-inside: |
-                  (..., $INPUT, ...) => {
-                    ...
-                  }
-          - pattern-inside: |
-                  .then($INPUT => {
-                    ...
-                  })
-      - patterns:
-          - pattern-either:
-              - pattern: $EL.innerHTML = $INPUT;
-              - pattern: $EL.outerHTML = $INPUT;
-              - pattern: document.write($INPUT)
-          - pattern-not: $EL.innerHTML = "...";
-          - pattern-not: $EL.outerHTML = "...";
-          - pattern-not: document.write("...")
+          - pattern: $EL.innerHTML = $INPUT;
+          - pattern: $EL.outerHTML = $INPUT;
+          - pattern: document.write($INPUT)
+      - pattern-not: $EL.innerHTML = "...";
+      - pattern-not: $EL.outerHTML = "...";
+      - pattern-not: document.write("...")
