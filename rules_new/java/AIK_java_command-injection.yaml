@@ -15,3 +15,8 @@ rules:
             - pattern-inside: $RUNTIME.getRuntime().exec(...)
             - pattern-inside: (Runtime $RUNTIME).exec(...)
             - pattern-inside: (ProcessBuilder $PROC_BUILDER).command(...)
+            - patterns:   
+              - pattern-inside: new ProcessBuilder("$SHELL", ...);
+              - metavariable-regex:
+                  metavariable: $SHELL
+                  regex: .*(powershell|bash|zsh|cmd).*
