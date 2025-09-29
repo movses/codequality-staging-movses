@@ -23,6 +23,7 @@ public class Index {
 	}
 
 	private static ProcessBuilder buildPSProcess(String command) {
+		// ruleid: AIK_java_command-injection
     return new ProcessBuilder("powershell.exe", "-NoProfile", "-Command", "\"" + command + "\"")
             .redirectError(Redirect.INHERIT);
   }
