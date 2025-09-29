@@ -22,6 +22,11 @@ public class Index {
 		return "index";
 	}
 
+	private static ProcessBuilder buildPSProcess(String command) {
+    return new ProcessBuilder("powershell.exe", "-NoProfile", "-Command", "\"" + command + "\"")
+            .redirectError(Redirect.INHERIT);
+  }
+
 	@PostMapping("/login")
 	public String login(@Valid Credential credential, BindingResult result, Model model) {
 		
