@@ -7,7 +7,6 @@ rules:
   mode: taint
   options:
     taint_assume_safe_numbers: true
-    symbolic_propagation: true
   pattern-sinks:
   - patterns:
       - pattern-inside: |
