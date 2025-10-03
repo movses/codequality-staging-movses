@@ -65,6 +65,29 @@ if ($path === '/unsafe2' && $method === 'GET') {
     json(['warning' => 'INTENTIONALLY VULNERABLE. Demonstration only.', 'dql' => $qb->getDQL(), 'result' => $result])->send(); exit;
 }
 
+if ($path === '/unsafe3' && $method === 'GET') {
+    $names = $_GET['names'] ?? [];
+    if (!is_array($names)) {
+        $namesCsv = $_GET['names'] ?? '';
+        if ($namesCsv !== '') { $names = array_map('trim', explode(',', $namesCsv)); }
+    }
+    $lead = $_GET['lead'] ?? '0';
+
+
+    $qb = $em->createQueryBuilder();
+    $qb->select('n')
+       ->from(Note::class, 'n')
+       ->join('n.category', 'c')
+       ->join('n.lead', 'l')
+       // ok: AIK_doctrine-orm-sql-injection
+       ->orWhere($query->expr()->or(
+              $query->expr()->eq('l.id', ':lead'),
+              $query->expr()->in('c.name', ':lead')
+       ));
+
+    $result = $qb->getQuery()->getArrayResult();
+    json(['warning' => 'INTENTIONALLY VULNERABLE. Demonstration only.', 'dql' => $qb->getDQL(), 'result' => $result])->send(); exit;
+}
 
 
 (new Response('Not found', 404))->send();
