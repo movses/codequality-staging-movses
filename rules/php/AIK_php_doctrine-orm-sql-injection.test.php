@@ -1,0 +1,70 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Doctrine\ORM\Tools\Setup;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\Tools\SchemaTool;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+$path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$method = $_SERVER['REQUEST_METHOD'];
+
+function json(mixed $data, int $status = 200): JsonResponse {
+    return new JsonResponse($data, $status, ['Content-Type' => 'application/json']);
+}
+function bad(string $message, int $status = 400): JsonResponse {
+    return json(['error' => $message], $status);
+}
+
+if ($path === '/unsafe' && $method === 'GET') {
+    $names = $_GET['names'] ?? [];
+    if (!is_array($names)) {
+        $namesCsv = $_GET['names'] ?? '';
+        if ($namesCsv !== '') { $names = array_map('trim', explode(',', $namesCsv)); }
+    }
+    $lead = $_GET['lead'] ?? '0';
+
+
+    $qb = $em->createQueryBuilder();
+    $qb->select('n')
+       ->from(Note::class, 'n')
+       ->join('n.category', 'c')
+       ->join('n.lead', 'l')
+       // ruleid: AIK_doctrine-orm-sql-injection
+       ->orWhere('l.id = ' . $lead);
+
+    $result = $qb->getQuery()->getArrayResult();
+    json(['warning' => 'INTENTIONALLY VULNERABLE. Demonstration only.', 'dql' => $qb->getDQL(), 'result' => $result])->send(); exit;
+}
+
+if ($path === '/unsafe2' && $method === 'GET') {
+    $names = $_GET['names'] ?? [];
+    if (!is_array($names)) {
+        $namesCsv = $_GET['names'] ?? '';
+        if ($namesCsv !== '') { $names = array_map('trim', explode(',', $namesCsv)); }
+    }
+    $lead = $_GET['lead'] ?? '0';
+
+
+    $qb = $em->createQueryBuilder();
+    $qb->select('n')
+       ->from(Note::class, 'n')
+       ->join('n.category', 'c')
+       ->join('n.lead', 'l')
+       // ruleid: AIK_doctrine-orm-sql-injection
+       ->orWhere($query->expr()->or(
+              $query->expr()->eq('l.id', $lead),
+              $query->expr()->in('c.name', $names)
+       ));
+
+    $result = $qb->getQuery()->getArrayResult();
+    json(['warning' => 'INTENTIONALLY VULNERABLE. Demonstration only.', 'dql' => $qb->getDQL(), 'result' => $result])->send(); exit;
+}
+
+
+
+(new Response('Not found', 404))->send();
