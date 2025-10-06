@@ -10,6 +10,9 @@ rules:
   pattern-sinks:
   - patterns:
       - pattern-inside: |
+              use Doctrine\$ANY;
+              ...
+      - pattern-inside: |
               $QUERYBUILDER = $ANY->createQueryBuilder();
               ...
       - pattern-either:
