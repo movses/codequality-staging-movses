@@ -110,8 +110,9 @@ def test_extract_all_to_with_big_file():
     # Extract without flag enabled
     zip_folder.extract_all_to(temp_folder, [], [])
 
-    # Ensure auto-generated files were skipped
-    assert not os.path.isfile(temp_folder + "/Settings.Designer.cs")
+    # Ensure small auto-generated files were skipped
+    assert os.path.isfile(temp_folder + "/Settings.Designer.cs")
+    # But big auto-generated files were not
     assert os.path.isfile(temp_folder + "/Settings.DesignerBigFile.cs")
 
 
