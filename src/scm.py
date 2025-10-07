@@ -121,7 +121,7 @@ EXTRACTED_FILE_MAX_SIZE = (
 
 JS_FILE_MAX_SIZE = 200 * 1_024  # (~7k lines of code)
 
-CS_FILE_SIZE_FOR_IGNORING_GENERATED = 100 * 1_024 
+CS_FILE_SIZE_FOR_IGNORING_GENERATED = 100 * 1_024
 
 
 def non_binary_or_big(zip_info):
