@@ -18,6 +18,21 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 
+static char *create_name_3(char base[], char suffix[])
+{
+    size_t base_len = strlen(base);
+    size_t suffix_len = strlen(suffix);
+    size_t total_len = base_len + suffix_len + 1;
+
+    char *result = malloc(total_len);
+    if (result == NULL)
+        return NULL;
+    
+    // ok: AIK_c_Strcpy
+    strcpy(result, base);
+    return result;
+}
+
 static char *create_name(const char *base, const char *suffix)
 {
     size_t base_len = strlen(base);
