@@ -82,6 +82,7 @@ AI_ADDITIONAL_EXTENSIONS_BLACK_LIST = [
 CONTAINS_BLACK_LIST = [
     ".min.js",
     ".test.js",
+    ".Designer.cs",
     "/pdfjs/",
     "/lib/pdf.js",
     "jquery.js",
