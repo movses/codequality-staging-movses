@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comment System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .container {
+      background-color: white;
+      border-radius: 8px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+    }
+    
+    button:hover {
+      background-color: #2980b9;
+    }
+    
+    #response {
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 4px;
+      min-height: 50px;
+      background-color: #f9f9f9;
+      border: 1px solid #eee;
+    }
+    
+    .alert {
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+    
+    .alert-warning {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #7f8c8d;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>User Comments System</h1>
+    
+    <div class="alert alert-warning">
+      <strong>Security Notice:</strong> This page demonstrates the risks of using innerHTML with unsanitized data from URL parameters.
+    </div>
+    
+    <div class="form-group">
+      <label for="user_id">User ID:</label>
+      <input type="text" id="user_id" placeholder="Enter user ID">
+    </div>
+    
+    <button id="fetchButton">Fetch Comments</button>
+    
+    <div id="response">
+      <!-- Response will be displayed here -->
+      Response will appear here after fetching comments or if a 'msg' parameter is in the URL.
+    </div>
+    
+    <div class="footer">
+      <p>Mock ERB Template | <%= Time.now.strftime("%Y-%m-%d %H:%M") %></p>
+    </div>
+  </div>
+
+  <script>
+    function test(userinpu, userinpu2, userinpu3) {
+        // ruleid: AIK_erb_insecure-document-method
+        document.innerHTML = userinpu2;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const responseDiv = document.getElementById('response');
+      const unsafeMsg = new URLSearchParams(window.location.search).get('msg');
+      if (unsafeMsg) {
+// ruleid: AIK_erb_insecure-document-method
+        responseDiv.innerHTML = unsafeMsg;
+      }
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.createElement('form');
+      form.id = 'commentsForm';
+      document.body.appendChild(form);
+      
+      const responseDiv = document.getElementById('response');
+      const fetchButton = document.getElementById('fetchButton');
+      const userIdInput = document.getElementById('user_id');
+      
+      fetchButton.addEventListener('click', function(event) {
+        event.preventDefault();
+        const userId = userIdInput.value;
+        if (!userId) {
+          responseDiv.innerText = 'Please enter a User ID';
+          return;
+        }
+        
+        const url = `/comments?user_id=${userId}`;
+        fetch(url)
+          .then(res => res.text())
+          .then(data => {
+            // ruleid: AIK_erb_insecure-document-method
+            responseDiv.innerHTML = data;
+          })
+          .catch(err => {
+            responseDiv.innerText = 'Error fetching User';
+            console.error(err);
+          });
+      });
+    });
+  </script>
+</body>
+</html>
