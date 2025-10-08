@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #define MAXLEN 1024
+typedef char* string;
 
 int main(int argc, char *argv[]) {
     char pathbuf[MAXLEN];
@@ -24,6 +25,21 @@ static char *create_name(const char *base, const char *suffix)
     size_t total_len = base_len + suffix_len + 1;
 
     char *result = malloc(total_len);
+    if (result == NULL)
+        return NULL;
+    
+    // ok: AIK_c_Strcpy
+    strcpy(result, base);
+    return result;
+}
+
+static string create_name_2(const char *base, const char *suffix)
+{
+    size_t base_len = strlen(base);
+    size_t suffix_len = strlen(suffix);
+    size_t total_len = base_len + suffix_len + 1;
+
+    string result = malloc(total_len);
     if (result == NULL)
         return NULL;
     
