@@ -99,4 +99,27 @@ if ($path === '/unsafe3' && $method === 'GET') {
 }
 
 
+
+if ($path === '/unsafe4' && $method === 'GET') {
+$lead = $_GET['lead'];
+
+$qb = $em->createQueryBuilder();
+$qb->select('n')
+   ->from(Note::class, 'n')
+   ->join('n.category', 'c')
+   ->join('n.lead', 'l')
+   ->orWhere(
+       $qb->expr()->orX(
+            // ok: AIK_doctrine-orm-sql-injection
+           $qb->expr()->eq('l.id', $qb->createNamedParameter($lead, ParameterType::INTEGER)),
+           $qb->expr()->in('c.name', ':names')
+       )
+   )
+   ->setParameter('names', $names);
+
+   $result = $qb->getQuery()->getArrayResult();
+   json(['warning' => 'INTENTIONALLY VULNERABLE. Demonstration only.', 'dql' => $qb->getDQL(), 'result' => $result])->send(); exit;
+
+}
+
 (new Response('Not found', 404))->send();
