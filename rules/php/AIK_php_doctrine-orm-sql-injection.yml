@@ -16,14 +16,21 @@ rules:
               $QUERYBUILDER = $ANY->createQueryBuilder();
               ...
       - pattern-either:
-        - pattern: $QUERYBUILDER-> ... ->orWhere($SOURCE);
-        - pattern: $QUERYBUILDER-> ... ->where($SOURCE);
-        - pattern: $QUERYBUILDER-> ... ->andWhere($SOURCE);
-        - pattern: |
-                  $QUERYBUILDER->expr()->eq(..., $SOURCE);
-        - pattern: $QUERYBUILDER->expr()->neq(..., $SOURCE);
-        - pattern: $QUERYBUILDER->expr()->gt(..., $SOURCE);
-        - pattern: $QUERYBUILDER->expr()->lt(..., $SOURCE);
+        - patterns:
+          - pattern-either:
+            - pattern: $QUERYBUILDER-> ... ->$METHOD("$STR" . $SOURCE);
+            - pattern: $QUERYBUILDER-> ... ->$METHOD($STR3 . "$STR2" . $SOURCE);
+            - pattern: $QUERYBUILDER-> ... ->$METHOD("$SQLSTR...$SOURCE...");
+            - pattern: $QUERYBUILDER-> ... ->$METHOD("$SQLSTR...{$SOURCE}...");
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(andWhere|orWhere|where|having|andHaving|orHaving)$
+        - patterns:
+          - pattern-either: 
+            - pattern: $QUERY->expr()->eq(..., $SOURCE);
+            - pattern: $QUERY->expr()->neq(..., $SOURCE);
+            - pattern: $QUERY->expr()->gt(..., $SOURCE);
+            - pattern: $QUERY->expr()->lt(..., $SOURCE);
       - pattern: $SOURCE
   pattern-sanitizers:
   - patterns:

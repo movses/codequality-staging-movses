@@ -35,7 +35,16 @@ if ($path === '/unsafe' && $method === 'GET') {
        ->join('n.category', 'c')
        ->join('n.lead', 'l')
        // ruleid: AIK_doctrine-orm-sql-injection
-       ->orWhere('l.id = ' . $lead);
+       ->orWhere('l.id = ' . $whatever . ' AND c.name = ' . $lead)
+       // ruleid: AIK_doctrine-orm-sql-injection
+       ->orWhere('l.id = ' . $whatever . ' AND c.name = ' . $lead . ' AND n.content = ' . $whatever);
+       $qb->select('n')
+       ->from(Note::class, 'n')
+       ->join('n.category', 'c')
+       ->join('n.lead', 'l')
+       // ruleid: AIK_doctrine-orm-sql-injection
+       ->orWhere("l.id = $lead");
+    
 
     $result = $qb->getQuery()->getArrayResult();
     json(['warning' => 'INTENTIONALLY VULNERABLE. Demonstration only.', 'dql' => $qb->getDQL(), 'result' => $result])->send(); exit;
