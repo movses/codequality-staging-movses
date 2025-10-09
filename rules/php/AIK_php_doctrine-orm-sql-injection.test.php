@@ -64,8 +64,8 @@ if ($path === '/unsafe2' && $method === 'GET') {
        ->from(Note::class, 'n')
        ->join('n.category', 'c')
        ->join('n.lead', 'l')
-       // ruleid: AIK_doctrine-orm-sql-injection
        ->orWhere($query->expr()->or(
+              // ruleid: AIK_doctrine-orm-sql-injection
               $query->expr()->eq('l.id', $lead),
               $query->expr()->in('c.name', $names)
        ));
