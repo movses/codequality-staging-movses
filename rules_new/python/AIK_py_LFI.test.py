@@ -24,6 +24,18 @@ def files(fname):
 
     return f"{content}"
 
+
+def files():
+
+    klojo = f"{request.form.get('code')}"
+    # ruleid: AIK_py_LFI
+    with open( klojo, 'r') as f:
+
+        content = f.read()
+
+    return f"{content}"
+
+
 def _create_file(self, blueprint: Blueprint, blueprint_path: str) -> None:
     path = pathlib.Path(
         self.hass.config.path(BLUEPRINT_FOLDER, self.domain, blueprint_path)
