@@ -18,6 +18,24 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 
+static char *create_name_3(char base, char suffix[])
+{
+    char pathbuf[MAXLEN];
+
+    // ruleid: AIK_c_Strcpy
+    strcpy(pathbuf, base);
+    return result;
+}
+
+static char *create_name_3(char *base, char suffix[])
+{
+    char pathbuf[MAXLEN];
+
+    // ruleid: AIK_c_Strcpy
+    strcpy(pathbuf, base);
+    return result;
+}
+
 static char *create_name_3(char base[], char suffix[])
 {
     size_t base_len = strlen(base);

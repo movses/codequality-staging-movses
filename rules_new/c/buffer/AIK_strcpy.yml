@@ -15,20 +15,19 @@ rules:
   pattern-sinks:
     - patterns:
       - pattern: strcpy(..., $PARAM)
-      - pattern: $PARAM
+      - focus-metavariable: $PARAM
   pattern-sanitizers:
-    - pattern-either:
-      - pattern: strlen(...)
-      - patterns:
-        # Likely the correct size is allocated based on the length of the source
-        - pattern-inside: |
-              *$ALLOC = malloc(...);
-              ...
-        - pattern: strcpy($ALLOC, $PARAM);
-      - patterns:
-        # Likely the correct size is allocated based on the length of the source
-        - pattern-inside: |
-              $ALLOC = malloc(...);
-              ...
-        - pattern: strcpy($ALLOC, $PARAM);
+    - pattern: strlen(...)
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            *$ALLOC = malloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            $ALLOC = malloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
   severity: "ERROR"
