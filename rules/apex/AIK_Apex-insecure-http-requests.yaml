@@ -11,19 +11,16 @@ rules:
         - pattern-either:
             - pattern: $REQ.setEndpoint('$STRING')
             - patterns:
-                - pattern: new Communication_Provider__c(...)
+                - pattern-inside: new Communication_Provider__c(...)
                 - pattern: $X = '$STRING'
             - patterns:
-                - pattern: |
-                    new MetadataService.$WEB();
+                - pattern-inside: |
+                    $CLASS $X = new MetadataService.$WEB();
                     ...
                 - pattern-either:
                     - pattern: $X = '$STRING'
                     - pattern: $X.url = '$STRING'
+                - focus-metavariable: $X
                 - metavariable-regex:
                     metavariable: $WEB
                     regex: (WebLink|CustomPageWebLink)$
-    paths:
-      exclude:
-        - "*Test*"
-        - "*test*"
