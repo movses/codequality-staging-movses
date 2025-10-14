@@ -158,6 +158,8 @@ CONTAINS_BLACK_LIST = [
     "codemirror.js",
     "editor.worker.js",
     "/plugins/image/dialogs/image.js",
+    "Test.cls",
+    "test.cls"
 ]
 
 # Additional file path patterns blacklisted specifically for AI-based reviews
