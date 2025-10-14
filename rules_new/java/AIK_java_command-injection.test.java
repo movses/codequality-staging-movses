@@ -22,6 +22,12 @@ public class Index {
 		return "index";
 	}
 
+	private static ProcessBuilder buildPSProcess(String command) {
+		// ruleid: AIK_java_command-injection
+    return new ProcessBuilder("powershell.exe", "-NoProfile", "-Command", "\"" + command + "\"")
+            .redirectError(Redirect.INHERIT);
+  }
+
 	@PostMapping("/login")
 	public String login(@Valid Credential credential, BindingResult result, Model model) {
 		
@@ -65,5 +71,29 @@ public class Index {
 
 		return "thanks";
 	}
+
+    public static String run(String input) {
+        ProcessBuilder processBuilder = new ProcessBuilder();
+        String cmd = "/usr/games/cowsay '" + input + "'";
+        System.out.println(cmd);
+        // ruleid: AIK_java_command-injection
+        processBuilder.command("bash", "-c", cmd);
+
+        StringBuilder output = new StringBuilder();
+
+        try {
+          Process process = processBuilder.start();
+          BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+
+          String line;
+          while ((line = reader.readLine()) != null) {
+            output.append(line + "\n");
+          }
+        } catch (Exception e) {
+          e.printStackTrace();
+        }
+        return output.toString();
+    }
+
 
 }

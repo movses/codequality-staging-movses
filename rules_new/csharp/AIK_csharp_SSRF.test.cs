@@ -450,3 +450,57 @@ public class ApiConroller : ControllerBase
         }
 }
 }
+
+// From: https://github.com/Roland-s-Demo-Org/Net8-WebApi-InsecureApp/blob/main/Controllers/Api07SsrfController.cs
+[ApiController]
+    [Route("api/ssrf")]
+    public class Api07SsrfController : ControllerBase
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger<Api07SsrfController> _logger;
+        private readonly HttpClient _httpClient;
+        private readonly IWebHostEnvironment _env;
+
+        public Api07SsrfController(
+            AppDbContext context,
+            ILogger<Api07SsrfController> logger,
+            IHttpClientFactory httpClientFactory,
+            IWebHostEnvironment env)
+        {
+            _context = context;
+            _logger = logger;
+            _httpClient = httpClientFactory.CreateClient();
+            _env = env;
+        }
+
+        #region Import d'images depuis URL
+        [HttpPost("image/import")]
+        public async Task<IActionResult> ImportImageFromUrl([FromBody] ImageImportRequest request)
+        {
+            try
+            {
+                // ruleid: AIK_csharp_SSRF
+                var response = await _httpClient.GetAsync(request.ImageUrl);
+                var imageBytes = await response.Content.ReadAsByteArrayAsync();
+
+                var fileName = $"imported_{Guid.NewGuid()}.jpg";
+                var filePath = Path.Combine(_env.WebRootPath, "uploads", fileName);
+
+                await System.IO.File.WriteAllBytesAsync(filePath, imageBytes);
+
+                return Ok(new
+                {
+                    message = "Image imported successfully",
+                });
+            }
+            catch (Exception ex)
+            {
+                // VULNÉRABLE: Message d'erreur détaillé révélant la structure interne
+                return BadRequest(new
+                {
+                    error = "Failed to import image",
+                    details = ex.Message,
+                });
+            }
+        }
+    }

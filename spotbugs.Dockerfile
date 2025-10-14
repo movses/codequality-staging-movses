@@ -1,6 +1,8 @@
 # Image for semgrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.08.11.19@sha256:2235e95b506131779ebc3a4c7adf423dd983f01afae4b978cfc527f36e0f304f
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.10.12.13@sha256:2b00c9883624cadf45e7daf1953a7c4ef8bcd56238847c670d0c2aedd9926f5b
 
+# Update system packages
+RUN dnf update -y
 
 # semgrep, sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
@@ -10,10 +12,10 @@ RUN semgrep --version
 # Custom semgrep rules
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
+COPY rules_pulumi/ /var/lib/rules_pulumi/
 
-# Opengrep 1.8.3
-COPY opengrep/opengrep_manylinux_x86 /usr/local/bin/opengrep
-RUN chmod +x /usr/local/bin/opengrep
+# Opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.9.0/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN opengrep --version
 
 # AI rules

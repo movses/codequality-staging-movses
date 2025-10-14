@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_csharp_razor_use_of_markupstr
+    patterns:
+      - pattern: "@((MarkupString) ... )"
+    severity: WARNING
+    metadata:
+      category: security
+    languages:
+      - generic
+    path:
+      include: 
+        - "*.cshtml"
+        - "*.razor"
+    message: "Found usage of MarkupStr function."

@@ -39,7 +39,167 @@ namespace YourNamespace.Controllers
         public IActionResult ParseXml3(string xmlContent)
         {
                 // ok: AIK_csharp_path_rule_PathTraversal
-                XmlReader reader = XmlReader.Create(new StringReader(xmlContent));
+                XmlReader reader = XmlReader.Create(new System.IO.StringReader(xmlContent));
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(new System.IO.TextReader(xmlContent));
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(new System.IO.Stream(xmlContent));
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(System.IO.Path.GetFileName(xmlContent));
+                Microsoft.Extensions.FileProviders.PhysicalFileProvider prov = new Microsoft.Extensions.FileProviders.PhysicalFileProvider();
+                var res = prov.GetFileInfo(xmlContent);
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(res);
+                System.Web.HttpServerUtility ut = new System.Web.HttpServerUtility();
+                var res1 = ut.MapPath(xmlContent);
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(res1);
+                System.Web.HttpServerUtilityBase ut1 = new System.Web.HttpServerUtilityBase();
+                var res2 = ut1.MapPath(xmlContent);
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(res2);
+                System.Web.HttpRequest ut2 = new System.Web.HttpRequest();
+                var res3 = ut2.MapPath(xmlContent);
+                // ok: AIK_csharp_path_rule_PathTraversal
+                Directory.Delete(res3);
+        }
+
+        [HttpPost("parse")]
+        public IActionResult ParseXml3(string xmlContent)
+        {
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.Directory.Delete(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.Directory.GetFiles(xmlContent);
+                System.IO.FileInfo file = new System.IO.FileInfo();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                file.CopyTo(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                file.MoveTo(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                file.Replace(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.AppendAllLines(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.AppendAllLinesAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.AppendAllText(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.AppendAllTextAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.Create(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.Open(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadAllLines(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadAllLinesAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadAllText(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadAllTextAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadLines(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.WriteAllBytes(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.WriteAllBytesAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.WriteAllLines(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.WriteAllLinesAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.WriteAllText(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.WriteAllTextAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.SetAccessControl(xmlContent);
+
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.Reflection.Assembly.LoadFrom(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.Reflection.Assembly.LoadFile(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.Reflection.Assembly.ReflectionOnlyLoadFrom(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.Reflection.Assembly.UnsafeLoadFrom(xmlContent);
+
+
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.AppendText(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.Copy(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.CreateText(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.Delete(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.Move(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.OpenRead(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.OpenText(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.OpenWrite(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadAllBytes(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.ReadAllBytesAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.File.Replace(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.StreamReader.ctor(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.StreamWriter.ctor(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.FileStream.ctor(xmlContent);
+
+                System.Net.WebClient client = new System.Net.WebClient();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                client.DownloadFile(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                client.DownloadFileAsync(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                client.DownloadFileTaskAsync(xmlContent);
+
+                System.IO.Compression.ZipFileExtensions ext = new System.IO.Compression.ZipFileExtensions();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                ext.CreateEntryFromFile(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                ext.ExtractToFile(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                ext.ExtractToDirectory(xmlContent);
+
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.IO.Directory.Move(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                new System.IO.FileInfo(xmlContent);
+
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                System.AppDomain.AppendPrivatePath(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                new System.Web.Mvc.FilePathResult(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                new Microsoft.AspNetCore.Mvc.PhysicalFileResult(xmlContent);
+
+                Microsoft.AspNetCore.Mvc.RazorPages.PageModel mod = new Microsoft.AspNetCore.Mvc.RazorPages.PageModel();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                mod.PhysicalFile(xmlContent);
+                System.Web.UI.WebControls.FileUpload f = new System.Web.UI.WebControls.FileUpload();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                f.SaveAs(xmlContent);
+                System.Web.HttpResponse res = new System.Web.HttpResponse();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                res.TransmitFile(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                res.WriteFile(xmlContent);
+                System.Web.HttpResponseBase resb = new System.Web.HttpResponseBase();
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                resb.TransmitFile(xmlContent);
+                // ruleid: AIK_csharp_path_rule_PathTraversal
+                resb.WriteFile(xmlContent);
+
+
         }
         
         [HttpPost("parse")]

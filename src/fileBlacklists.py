@@ -55,6 +55,7 @@ EXTENSIONS_BLACK_LIST = [
     "unity",
     "tgz",
     "asmdef",
+    "exe",
 ]
 
 # Additional extensions blacklisted specifically for AI-based reviews
@@ -126,6 +127,7 @@ CONTAINS_BLACK_LIST = [
     "__test__",
     "__tests__",
     "/unittests/",
+    "/UnityTest/",
     "_testing/",
     ".tests/",
     ".Tests/",
@@ -152,6 +154,12 @@ CONTAINS_BLACK_LIST = [
     "/smoketests/",
     "/__fixtures__/",
     "/__mocks__/",
+    "ckeditor.js",
+    "codemirror.js",
+    "editor.worker.js",
+    "/plugins/image/dialogs/image.js",
+    "Test.cls",
+    "test.cls"
 ]
 
 # Additional file path patterns blacklisted specifically for AI-based reviews
@@ -399,3 +407,21 @@ def is_blacklisted_for_codequality(file_path):
             return True
 
     return is_blacklisted_file(file_path)
+
+
+def is_unused_by_checkov(file_path):
+    """Check if file is blacklisted specifically for Checkov."""
+    # https://github.com/bridgecrewio/checkov/blob/main/checkov/common/models/consts.py#L5
+    CHECKOV_SUPPORTED_EXTENSIONS = ["tf", "yml", "yaml", "json", "template", "bicep", "hcl", "tfvars"]
+    extension = Path(file_path).suffix[1:]
+    if extension in CHECKOV_SUPPORTED_EXTENSIONS:
+        return False
+
+    lowercase_file_path = file_path.lower()
+    if "docker" in lowercase_file_path:
+        return False
+
+    if file_path.endswith(".aikido"):
+        return False
+
+    return True

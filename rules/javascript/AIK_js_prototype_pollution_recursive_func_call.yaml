@@ -1,0 +1,62 @@
+rules:
+  - id: AIK_js_prototype_pollution_recursive_func_call
+    message: Prototype Pollution via recursive function call
+    severity: ERROR
+    languages:
+      - javascript
+    mode: taint
+    options:
+      symbolic_propagation: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function $FUNC($SRC, $DEST) {
+                    ...
+                  }
+              - pattern-inside: |
+                  const $FUNC = ($SRC, $DEST) => {
+                    ...
+                  }
+          - pattern-either: 
+            - pattern: this.$FUNC
+            - pattern: $FUNC
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: |
+                    for (const [$KEY, $VALUE] of $OBJECT) {
+                      ...
+                    }
+          - pattern: $FUNC($OBJ1[$KEY], $VALUE);
+      - patterns:
+          - pattern-inside: |
+                    for (const [$PARAM] of $OBJECT) {
+                      ...
+                    }
+          # ellipsis operator is atm needed since we can not define custom propagators.
+          # We can not define the for loop as a pattern-sources, as we then lost the ability to use $FUNC in sinks
+          - pattern: $ANYOBJ[$PARAM] = $FUNC(...);
+      - patterns:
+          - pattern-inside: |
+                    for ($PARAM in $OBJECT) {
+                       ...
+                     }
+          # ellipsis operator is atm needed since we can not define custom propagators.
+          # We can not define the for loop as a pattern-sources, as we then lost the ability to use $FUNC in sinks
+          - pattern: $ANYOBJ[$PARAM] = $FUNC(...);
+      - patterns:
+          - pattern-inside: |
+                  for ($PARAM in $OBJECT) {
+                    ...
+                  }
+          - pattern: $FUNC($OBJ1[$PARAM], $OBJ2[$PARAM]);
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern-inside: |
+              if ('__proto__' in $OBJ) {
+                ...
+              }
+          - pattern-inside: |
+              if ('constructor' in $OBJ) {
+                ...
+              }

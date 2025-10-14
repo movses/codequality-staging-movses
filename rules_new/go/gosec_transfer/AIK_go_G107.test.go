@@ -376,6 +376,14 @@ func (s *server) handlerBadAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// ruleid: AIK_go_G107
+	req3, err := http.NewRequest(http.MethodGet, r.URL.Path, nil)
+	_, err2 := client.Do(req2)
+	if err2 != nil {
+		http.Error(w, err.Error(), 500)
+		return
+	}
+
 	// ok: AIK_go_G107
 	_, err3 := http.Get("https://semgrep.dev")
 	if err3 != nil {

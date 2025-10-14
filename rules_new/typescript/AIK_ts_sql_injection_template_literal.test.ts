@@ -454,3 +454,10 @@ function whereBuilder(filterArray: any[]) {
         });
     };
 }
+export default class SalesforceCRMService {
+  private getSalesforceUserFromOwnerId = async (ownerId: string) => {
+    const conn = await this.conn;
+    // ruleid: AIK_ts_sql_injection_template_literal
+    return await conn.query(`SELECT Id, Email FROM User WHERE Id = '${ownerId}'`);
+  };
+}
