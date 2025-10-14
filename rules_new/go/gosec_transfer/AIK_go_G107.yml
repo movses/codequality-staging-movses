@@ -39,10 +39,7 @@ rules:
                     regex: ^(Get|Head|Post|PostForm)$
             - patterns:
                 - pattern: |
-                    http.NewRequest("$METHOD", $URL, ...)
-                - metavariable-regex:
-                    metavariable: $METHOD
-                    regex: ^(GET|HEAD|POST|POSTFORM)$
+                    http.NewRequest($METHOD, $URL, ...)
         - focus-metavariable: $URL
     pattern-sanitizers:
       - patterns:

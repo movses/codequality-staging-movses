@@ -1,5 +1,5 @@
 # Image for semgrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.09.02.21@sha256:a1ec7e3e9364a398339edc44716fea2af640e0b61972914b2bcd43f604054516
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.10.12.13@sha256:2b00c9883624cadf45e7daf1953a7c4ef8bcd56238847c670d0c2aedd9926f5b
 
 # Update system packages
 RUN dnf update -y
