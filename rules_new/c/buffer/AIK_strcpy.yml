@@ -30,4 +30,16 @@ rules:
             $ALLOC = malloc(...);
             ...
       - pattern: strcpy($ALLOC, $PARAM);
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            *$ALLOC = calloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            $ALLOC = calloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
   severity: "ERROR"
