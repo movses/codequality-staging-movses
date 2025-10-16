@@ -30,6 +30,20 @@ public class HomeCtrl
 
     public IActionResult Test2([FromBody] CmdBody body)
     {
+        // ruleid: AIK_csharp_NoSQLInjection
+        var filter = BsonDocument.Parse("{Price: {$gt: " + body.Value + "}}");
+        return View(getBooks(filter));
+    }
+
+    public IActionResult Test2([FromBody] CmdBody body)
+    {
+        // ruleid: AIK_csharp_NoSQLInjection
+        var filter = BsonDocument.TryParse("{Price: {$gt: " + body.Value + "}}", new BsonDocument());
+        return View(getBooks(filter));
+    }
+
+    public IActionResult Test2([FromBody] CmdBody body)
+    {
         // ok: AIK_csharp_NoSQLInjection
         var filter = BsonDocument.Create("{Price: {$gt: " + (int) body.Value + "}}");
         return View(getBooks(filter));

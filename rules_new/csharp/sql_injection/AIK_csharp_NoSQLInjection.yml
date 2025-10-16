@@ -14,7 +14,10 @@ rules:
           - pattern-inside: |
               using MongoDB.Bson;
               ...
-          - pattern: BsonDocument.Create($FILTER,...)
+          - pattern: BsonDocument.$METHOD($FILTER,...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \b(Create)|((Try)?(Parse))\b
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
