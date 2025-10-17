@@ -296,4 +296,11 @@ public class ApiConroller : ControllerBase
         var booksCol = mongoDatabase.GetCollection<Book>("Books");
         return await booksCol.Find(query).FirstOrDefaultAsync();
     }
+
+    public async Task<List<object>> FindByRaw(string raw)
+    {
+        var filter = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<BsonDocument>(raw);
+        var results = await _collection.Find(filter).ToListAsync();
+        return results.Select(doc => BsonTypeMapper.MapToDotNetValue(doc)).ToList();
+    }
 }
