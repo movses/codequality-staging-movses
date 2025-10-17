@@ -12,6 +12,57 @@ rules:
     pattern-sinks:
       - patterns:
           - pattern-inside: |
+              using MongoDB.Driver;
+              ...
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \b(Find|FindSync|FindOneAndDelete|FindOneAndReplace|FindOneAndUpdate|Distinct|ReplaceOne|UpdateMany|UpdateOne)(Async)?\b
+          - pattern-either:
+              - pattern: (IMongoCollection<$TYPE> $COL).$METHOD($FILTER, ...)
+              - pattern: (IMongoCollection<$TYPE> $COL).$METHOD<$T>($FILTER, ...)
+              - pattern: (IMongoCollection<$TYPE> $COL).$METHOD($X, $FILTER,...)
+              - pattern: (IMongoCollection<$TYPE> $COL).$METHOD<$T>($X, $FILTER,...)
+              - pattern: (IMongoCollection<$TYPE> $COL).$METHOD($X, $Z, $FILTER,...)
+              - pattern: (IMongoCollection<$TYPE> $COL).$METHOD<$T>($X, $Z, $FILTER,...)
+          - focus-metavariable: $FILTER
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $COL = $DB.GetCollection(...);
+                  ...
+              - pattern-inside: |
+                  $COL = $DB.GetCollection<$CT>(...);
+                  ...
+              - pattern-inside: |
+                  var $COL = $DB.GetCollection(...);
+                  ...
+              - pattern-inside: |
+                  var $COL = $DB.GetCollection<$CT>(...);
+                  ...
+              - pattern-inside: |
+                  $ITYPE $COL = $DB.GetCollection(...);
+                  ...
+              - pattern-inside: |
+                  $ITYPE $COL = $DB.GetCollection<$CT>(...);
+                  ...
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \b(Find|FindSync|FindOneAndDelete|FindOneAndReplace|FindOneAndUpdate|Distinct|ReplaceOne|UpdateMany|UpdateOne)(Async)?\b
+          - pattern-either:
+              - pattern: $COL.$METHOD($FILTER, ...)
+              - pattern: $COL.$METHOD<$T>($FILTER, ...)
+              - pattern: $COL.$METHOD($X, $FILTER,...)
+              - pattern: $COL.$METHOD<$T>($X, $FILTER,...)
+              - pattern: $COL.$METHOD($X, $Z, $FILTER,...)
+              - pattern: $COL.$METHOD<$T>($X, $Z, $FILTER,...)
+          - focus-metavariable: $FILTER
+      - patterns:
+          - pattern-inside: |
+              using MongoDB.Driver;
+              ...
+          - pattern: FilterDefinition<$TYPE> $FD = $FILTER;
+      - patterns:
+          - pattern-inside: |
               using MongoDB.Bson;
               ...
           - pattern: BsonDocument.$METHOD($FILTER,...)
@@ -19,6 +70,28 @@ rules:
               metavariable: $METHOD
               regex: \b(Create)|((Try)?(Parse))\b
     pattern-sanitizers:
+      - pattern: Builders<$ANY>.$METHOD1.$METHOD2(...)
+      - pattern: Builders<$ANY>.$METHOD1.$METHOD2(...). ... .$METHOD3(...)
+      - patterns:
+        - pattern: |
+            using $BUILDERS = MongoDB.Driver.Builders<$ANY>;
+            ...
+        - pattern: $BUILDERS.$METHOD1.$METHOD2(...)
+      - patterns:
+        - pattern: |
+            using $BUILDERS = MongoDB.Driver.Builders<$ANY>;
+            ...
+        - pattern: $BUILDERS.$METHOD1.$METHOD2(...). ... .$METHOD3(...)
+      - patterns:
+        - pattern: |
+            var $BUILDERS = Builders<$ANY>.$METHOD1;
+            ...
+        - pattern: $BUILDERS.$METHOD2(...)
+      - patterns:
+        - pattern: |
+            var $BUILDERS = Builders<$ANY>.$METHOD1;
+            ...
+        - pattern: $BUILDERS.$METHOD2(...). ... .$METHOD3(...)
       - patterns:
           - pattern: Convert.$METHOD(...)
           - metavariable-regex:
