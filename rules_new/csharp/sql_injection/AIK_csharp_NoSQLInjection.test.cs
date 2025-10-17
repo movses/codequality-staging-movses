@@ -273,4 +273,27 @@ public class ApiConroller : ControllerBase
         var books = booksCol.FindSync("{Price: {$gt: " + number2 + "}}").ToList();
         return true;
     }
+
+    private Task<void> okTest10(AppContext ctx)
+    {
+        var name = ctx.HttpContext.Request.Query["name"].ToString();
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        // ok: AIK_csharp_NoSQLInjection
+        await booksCol.ReplaceOneAsync(x => x.Name == name, notification, new UpdateOptions { IsUpsert = false });
+    }
+
+    private Task<void> okTest11(AppContext ctx)
+    {
+        var name = ctx.HttpContext.Request.Query["name"].ToString();
+        var modelId = ctx.HttpContext.Request.Query["modelId"].ToString();
+
+        var filter = Builders<PayoutInstance>.Filter;
+        // ok: AIK_csharp_NoSQLInjection
+        FilterDefinition<PayoutInstance> query =
+            filter.Eq("Name", name) &
+            filter.Eq("ModelId", BsonObjectId.Create(modelId));
+
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        return await booksCol.Find(query).FirstOrDefaultAsync();
+    }
 }
