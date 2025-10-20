@@ -26,7 +26,6 @@ EXTENSIONS_BLACK_LIST = [
     "png",
     "jpg",
     "scss",
-    "sh",
     "woff",
     "ttf",
     "woff2",
