@@ -299,6 +299,7 @@ public class ApiConroller : ControllerBase
 
     public async Task<List<object>> FindByRaw(string raw)
     {
+        // ruleid: AIK_csharp_NoSQLInjection
         var filter = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<BsonDocument>(raw);
         var results = await _collection.Find(filter).ToListAsync();
         return results.Select(doc => BsonTypeMapper.MapToDotNetValue(doc)).ToList();
