@@ -62,14 +62,21 @@ rules:
               ...
           - pattern: FilterDefinition<$TYPE> $FD = $FILTER;
       - patterns:
-          - pattern-either:
-            - pattern: MongoDB.Bson.BsonDocument.$METHOD($FILTER, ...)
+          - pattern: MongoDB.Bson.BsonDocument.$METHOD($FILTER, ...)
           - metavariable-regex:
               metavariable: $METHOD
               regex: \b(Create)|((Try)?(Parse))\b
-      - pattern: MongoDB.Bson.Serialization.BsonSerializer.$METHOD<$TYPE>($FILTER, ...)
-      - pattern: MongoDB.Bson.Serialization.BsonSerializer.$METHOD($FILTER, ...)
-
+      - patterns:
+          - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    using MongoDB.Bson.Serialization;
+                    ...
+                - pattern-either:
+                  - pattern: BsonSerializer.Deserialize<$TYPE>($FILTER, ...)
+                  - pattern: BsonSerializer.Deserialize($FILTER, ...)
+              - pattern: MongoDB.Bson.Serialization.BsonSerializer.Deserialize<$TYPE>($FILTER, ...)
+              - pattern: MongoDB.Bson.Serialization.BsonSerializer.Deserialize($FILTER, ...)
     pattern-sanitizers:
       - pattern: Builders<$ANY>.$METHOD1.$METHOD2(...)
       - pattern: Builders<$ANY>.$METHOD1.$METHOD2(...). ... .$METHOD3(...)
