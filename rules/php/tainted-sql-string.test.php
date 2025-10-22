@@ -115,32 +115,32 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(float $userInput) {
+    function insecureQuery1(float $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(double $userInput) {
+    function insecureQuery2(double $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(bool $userInput) {
+    function insecureQuery3(bool $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(DateTime $userInput) {
+    function insecureQuery4(DateTime $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(DateTimeImmutable $userInput) {
+    function insecureQuery5(DateTimeImmutable $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(DateTimeInterface $userInput) {
+    function insecureQuery6(DateTimeInterface $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
 
-    function insecureQuery($userInput) {
+    function insecureQuery7($userInput) {
         // ruleid: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
         $this->query($sql);

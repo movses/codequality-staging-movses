@@ -75,7 +75,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"SELECT id, name, age FROM Person WHERE $name")
   }
 
-  def threeAction2(name: String) = Action.async(parse.json) {
+  def threeAction1(name: String, lastName: String) = Action.async(parse.json) {
     // ruleid: AIK_scala_sqli
     people.map(p => (p.id,p.name,p.age)).result.overrideSql(s"""SELECT id, name, age FROM Person WHERE $name""")
   }
