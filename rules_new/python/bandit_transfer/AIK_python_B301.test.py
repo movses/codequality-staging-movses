@@ -8,6 +8,10 @@ def do_call(input: str) -> str:
     # ruleid: AIK_python_B301
     return pickle.loads(input)
 
+def do_call() -> str:
+    # ruleid: AIK_python_B301
+    return pickle.loads(request.form.get('code'))
+
 def do_call(input: str) -> str:
     # ruleid: AIK_python_B301
     return pickle.loads("dangerous " + input)

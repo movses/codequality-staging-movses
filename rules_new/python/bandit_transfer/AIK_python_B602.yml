@@ -18,6 +18,8 @@ rules:
             - pattern: |
                 def $FUNC(self, ...):
                     ...
+          - pattern: request
+          - pattern: session
     pattern-sinks:
       - patterns:
         - focus-metavariable: $PARAM

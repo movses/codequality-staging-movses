@@ -5,6 +5,10 @@ def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B310
     return urllib.request.urlopen("be" + user_id)
 
+def fetch_user_by_id() -> str:
+    # ruleid: AIK_python_B310
+    return urllib.request.urlopen("be" + request.form.get('code'))
+
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B310
     return urllib.urlopen("https" + user_id)

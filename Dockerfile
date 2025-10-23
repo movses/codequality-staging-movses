@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.09.02.21@sha256:a1ec7e3e9364a398339edc44716fea2af640e0b61972914b2bcd43f604054516
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.13.2025.10.05.12@sha256:bd53508accbaeb0977c5c358b772cbc088a3b324523e43f191f2ddb784ea544d
 
 # Update system packages
 RUN dnf update -y
@@ -15,9 +15,9 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Node v16x
+# Node v22x
 # Latest thet supported by Amazon linux
-RUN curl -fsSL https://rpm.nodesource.com/setup_16.x | bash -
+RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
 RUN dnf install -y nodejs
 
 # make and gcc-c++ for building gyp

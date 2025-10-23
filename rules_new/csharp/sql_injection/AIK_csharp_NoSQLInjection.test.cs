@@ -4,6 +4,8 @@ using BookStoreApi.Models;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using B = MongoDB.Driver.Builders<AiInsightsCache>;
+using MongoDB.Bson.Serialization;
 
 
 public class HomeCtrl
@@ -55,6 +57,20 @@ public class HomeCtrl
 
     public IActionResult Test2([FromBody] CmdBody body)
     {
+        // ruleid: AIK_csharp_NoSQLInjection
+        var filter = BsonDocument.Parse("{Price: {$gt: " + body.Value + "}}");
+        return View(getBooks(filter));
+    }
+
+    public IActionResult Test2([FromBody] CmdBody body)
+    {
+        // ruleid: AIK_csharp_NoSQLInjection
+        var filter = BsonDocument.TryParse("{Price: {$gt: " + body.Value + "}}", new BsonDocument());
+        return View(getBooks(filter));
+    }
+
+    public IActionResult Test2([FromBody] CmdBody body)
+    {
         // ok: AIK_csharp_NoSQLInjection
         var filter = BsonDocument.Create("{Price: {$gt: " + (int) body.Value + "}}");
         return View(getBooks(filter));
@@ -68,6 +84,75 @@ public class HomeCtrl
         return View(books);
     }
 
+    public IActionResult Test3(SafeRequest body, IMongoCollection<Subscription> coll)
+    {
+        if (string.IsNullOrWhiteSpace(body.ServiceName) || string.IsNullOrWhiteSpace(body.MessageType))
+            return Results.BadRequest(new { error = "serviceName and messageType required" });
+
+        var filter = Builders<Subscription>.Filter.And(
+            Builders<Subscription>.Filter.Eq(s => s.ServiceName, body.ServiceName),
+            Builders<Subscription>.Filter.Eq(s => s.MessageType, body.MessageType)
+        );
+
+        var update = Builders<Subscription>.Update
+            .SetOnInsert(s => s.Id, ObjectId.GenerateNewId())
+            .Set(s => s.ServiceName, body.ServiceName)
+            .Set(s => s.MessageType, body.MessageType)
+            .Set(s => s.LastUpdated, DateTime.UtcNow);
+
+        var opts = new FindOneAndUpdateOptions<Subscription>
+        {
+            IsUpsert = true,
+            ReturnDocument = ReturnDocument.After
+        };
+
+        // ok: AIK_csharp_NoSQLInjection
+        var res = await coll.FindOneAndUpdateAsync(filter, update, opts);
+        return Results.Content(res == null ? "{}" : res.ToJson(), "application/json");
+    }
+
+    public async Task MessageFailedAsync(string messageId)
+    {
+        // ok: AIK_csharp_NoSQLInjection
+        await _booksCollection.UpdateOneAsync(
+            Builders<Message>.Filter.Eq(m => m.MessageId, messageId),
+            Builders<Message>.Update.Inc(m => m.FailedCount, 1)
+                .Set(m => m.Handled, DateTime.UtcNow));
+    }
+
+    public async Task<AiInsightsCache> GetAsync(string hash, CancellationToken cancellationToken = default)
+    {
+        // ok: AIK_csharp_NoSQLInjection
+        return await Collection.FindOneAndUpdateAsync(
+            B.Filter.And(
+                B.Filter.Eq(x => x.Version, AiInsightsCache.ModelVersion),
+                B.Filter.Eq(x => x.Hash, hash)
+            ),
+            B.Update.Set(x => x.ExpireBy, DateTime.UtcNow.Add(TimeSpan.FromDays(7))),
+            new FindOneAndUpdateOptions<AiInsightsCache>
+            {
+                ReturnDocument = ReturnDocument.After
+            }, cancellationToken);
+    }
+
+    public async Task<ReportFolder> UpdateFolderAsync(ReportFolder folder)
+    {
+        var user = GetUser();
+        var userName = user.Name;
+
+        var database = MongoDBHelper.GetDatabase();
+        var collection = database.GetCollection<ReportFolder>(CollectionName);
+
+        var builder = Builders<ReportFolder>.Filter;
+        var filter = builder.And(
+            builder.Eq(x => x.Id, folder.Id),
+            builder.Eq(x => x.OrgId, user.Organization.Id)
+        );
+        // ok: AIK_csharp_NoSQLInjection
+        await collection.ReplaceOneAsync(
+            filter,
+            new UpdateOptions());
+    }
 }
 
 public class HomeController
@@ -158,6 +243,15 @@ public class ApiConroller : ControllerBase
     private string somethingElse(string val)
     {
         var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        var val2 = Convert.ToBase64String(val);
+        // ok: AIK_csharp_NoSQLInjection
+        var books = booksCol.Find("{Price: {$gt: " + val2 + "}}").ToList();
+        return soSmth(books);
+    }
+
+    private string somethingElse(string val)
+    {
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
         // ok: AIK_csharp_NoSQLInjection
         var books = booksCol.Find("{Price: {$gt: " + Convert.ToBase64CharString(val) + "}}").ToList();
         return soSmth(books);
@@ -179,5 +273,44 @@ public class ApiConroller : ControllerBase
         // ok: AIK_csharp_NoSQLInjection
         var books = booksCol.FindSync("{Price: {$gt: " + number2 + "}}").ToList();
         return true;
+    }
+
+    private Task<void> okTest10(AppContext ctx)
+    {
+        var name = ctx.HttpContext.Request.Query["name"].ToString();
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        // ok: AIK_csharp_NoSQLInjection
+        await booksCol.ReplaceOneAsync(x => x.Name == name, notification, new UpdateOptions { IsUpsert = false });
+    }
+
+    private Task<void> okTest11(AppContext ctx)
+    {
+        var name = ctx.HttpContext.Request.Query["name"].ToString();
+        var modelId = ctx.HttpContext.Request.Query["modelId"].ToString();
+
+        var filter = Builders<PayoutInstance>.Filter;
+        // ok: AIK_csharp_NoSQLInjection
+        FilterDefinition<PayoutInstance> query =
+            filter.Eq("Name", name) &
+            filter.Eq("ModelId", BsonObjectId.Create(modelId));
+
+        var booksCol = mongoDatabase.GetCollection<Book>("Books");
+        return await booksCol.Find(query).FirstOrDefaultAsync();
+    }
+
+    public async Task<List<object>> FindByRaw(string raw)
+    {
+        // ruleid: AIK_csharp_NoSQLInjection
+        var filter = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<BsonDocument>(raw);
+        var results = await _collection.Find(filter).ToListAsync();
+        return results.Select(doc => BsonTypeMapper.MapToDotNetValue(doc)).ToList();
+    }
+
+    public async Task<List<object>> FindByRaw(string raw)
+    {
+        // ruleid: AIK_csharp_NoSQLInjection
+        var filter = BsonSerializer.Deserialize<BsonDocument>(raw);
+        var results = await _collection.Find(filter).ToListAsync();
+        return results.Select(doc => BsonTypeMapper.MapToDotNetValue(doc)).ToList();
     }
 }
