@@ -116,6 +116,7 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
     response.raise_for_status()
     return base64.b64decode(response.json().get("content", ""))
 
+
 def github_server_get_repo_contents_for_ref(access_token: str, base_url: str, scm_org_name: str, scm_repo_name: str, file_path: str, ref: str) -> bytes:
     headers = {
         "Accept": "application/vnd.github+json",
