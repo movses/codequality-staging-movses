@@ -382,6 +382,8 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
         response = get_azure_repo(url, access_token)
     elif scm_type == "github":
         response = get_github_repo(url, access_token)
+    elif scm_type == "github_server":
+        response = get_github_repo(url, access_token)
     elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
         response = get_gitlab_repo(url, access_token)
     elif scm_type == "bitbucket":
