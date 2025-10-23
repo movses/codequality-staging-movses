@@ -21,13 +21,11 @@ EXTENSIONS_BLACK_LIST = [
     "svg",
     "css",
     "less",
-    "md",
     "jar",
     "bru",
     "png",
     "jpg",
     "scss",
-    "sh",
     "woff",
     "ttf",
     "woff2",
@@ -51,7 +49,6 @@ EXTENSIONS_BLACK_LIST = [
     "webp",
     "bazel",
     "bzl",
-    "md",
     "unity",
     "tgz",
     "asmdef",
@@ -138,6 +135,8 @@ CONTAINS_BLACK_LIST = [
     "codemirror.js",
     "editor.worker.js",
     "/plugins/image/dialogs/image.js",
+    "Test.cls",
+    "test.cls"
 ]
 
 

@@ -126,6 +126,7 @@
       const responseDiv = document.getElementById('response');
       const unsafeMsg = new URLSearchParams(window.location.search).get('msg');
       if (unsafeMsg) {
+// ruleid: AIK_erb_insecure-document-method
         responseDiv.innerHTML = unsafeMsg;
       }
     });

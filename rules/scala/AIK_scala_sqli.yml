@@ -31,7 +31,11 @@ rules:
                 regex: (?s)^\s*\|?((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$).*$
             - pattern-either:
                 - pattern: s"$SQL...${$EXPR}..."
+                - pattern: |
+                    s"$SQL..." + ... + s"...${$EXPR}..."
                 - pattern: f"$SQL...${$EXPR}..."
+                - pattern: |
+                    f"$SQL..." + ... + s"...${$EXPR}..."
                 - patterns:
                     - pattern: sql"$SQL...${$EXPR}..."
                     - pattern-not-inside: |

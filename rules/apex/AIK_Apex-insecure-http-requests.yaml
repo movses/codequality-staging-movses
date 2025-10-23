@@ -1,0 +1,26 @@
+rules:
+  - id: AIK_Apex-insecure-http-requests
+    severity: ERROR
+    languages:
+      - apex
+    message: Insecure HTTP requests detected
+    patterns:
+        - metavariable-regex:
+            metavariable: $STRING
+            regex: http://.*
+        - pattern-either:
+            - pattern: $REQ.setEndpoint('$STRING')
+            - patterns:
+                - pattern-inside: new Communication_Provider__c(...)
+                - pattern: $X = '$STRING'
+            - patterns:
+                - pattern-inside: |
+                    $CLASS $X = new MetadataService.$WEB();
+                    ...
+                - pattern-either:
+                    - pattern: $X = '$STRING'
+                    - pattern: $X.url = '$STRING'
+                - focus-metavariable: $X
+                - metavariable-regex:
+                    metavariable: $WEB
+                    regex: (WebLink|CustomPageWebLink)$
