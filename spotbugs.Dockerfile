@@ -18,9 +18,6 @@ COPY rules_pulumi/ /var/lib/rules_pulumi/
 ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.10.2/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN opengrep --version
 
-# AI rules
-COPY rules_codequality/ /var/lib/rules_codequality/
-
 # Copy function code and modules
 COPY src/ ${LAMBDA_TASK_ROOT}/
 

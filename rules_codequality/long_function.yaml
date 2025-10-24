@@ -1,9 +1,0 @@
-rules:
-  - id: AIK_AI_long_function
-    title: Keep functions concise
-    prompt: For each function/method - if body lines >= 60 **or** number of unique local variables > 10, emit finding at declaration line.
-    languages: [generic]
-    severity: ERROR
-    complexity: simple
-    priority: 5
-    confidence_threshold: 0.8

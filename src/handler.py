@@ -9,7 +9,6 @@ import base64
 import zlib
 import asyncio
 from subprocess import call
-import codequality
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -18,7 +17,6 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
-    CODE_QUALITY_CALLBACK_URL,
     CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
@@ -120,51 +118,6 @@ def post_to_core(data, name, args):
                 timeout=5,
             ).read()
             LOG.info("Trigger processing %s", response)
-    except Exception as e:
-        LOG.warning("Error posting to core %s", e)
-        return
-
-
-def post_code_quality_to_core(data, name, args):
-    """Post results back to core."""
-
-    if len(data) == 0:
-        # empty data means SAST tools have not finished successfully
-        # like missing composer.json etc.
-        LOG.warning("Skipping empty %s report", name)
-        return
-
-    headers = {
-        "content-type": "application/json",
-        "lambdaApiAuth": CORE_LAMBDA_AUTH,
-        "sysGroupId": args["sys_group_id"],
-        "X-SCAN-ID": args.get("scan_id"),
-    }
-
-    params = {
-        "source_path": name,
-        "repo_id": args.get("repo_id"),
-    }
-
-    url = CODE_QUALITY_CALLBACK_URL + "?" + urlencode(params)
-
-    payload = {
-        "raw_findings": data,
-        "scan_id": args.get("scan_id")
-    }
-
-    LOG.debug("Posting result (%d bytes) to %s", len(data), url)
-    LOG.debug(data)
-    request = Request(url, data=json.dumps(payload).encode("utf8"), headers=headers)
-    try:
-        response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
-        LOG.info("Core response %s", response)
-
-        response = urlopen(
-            Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
-            timeout=5,
-        ).read()
-        LOG.info("Trigger processing %s", response)
     except Exception as e:
         LOG.warning("Error posting to core %s", e)
         return
@@ -330,37 +283,6 @@ def fetch_aikido_data(args, working_dir):
         post_to_core(data, "aikido-data", args)
     except Exception as e:
         LOG.exception("Exception on fetch_aikido_data: %s", e)
-
-
-def run_ai_scanner(args, working_dir, valid_files, rules_str):
-    """Run AI scanner that analyzes code for AI-related security issues."""
-    LOG.info("Running AI scanner")
-
-    rule_ids = []
-
-    if args.get("changed_files") and len(args["changed_files"]) > 0:
-        # ok, we have changed_files -> this means we have the aikido_compare_startcommit and aikido_compare_endcommit setup.
-        # code quality only works with this setup.
-        rule_ids = rules_str or []
-    else:
-        # this will result in just reporting an empty sarif file.
-        LOG.info("No changed_files -> full download -> will report empty sarif file")
-        rule_ids = []
-
-    LOG.info("Rules: %s", rule_ids)
-
-    try:
-        # Get AI findings from the service
-        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
-
-        # Convert to JSON string
-        raw_results = json.dumps(sarif_results)
-
-        # Prepare and post results
-        sarif = prepare_results(raw_results, valid_files)
-        post_code_quality_to_core(sarif, "code-quality-ai", args)
-    except Exception as e:
-        LOG.exception("Exception on run_ai_scanner: %s", e)
 
 
 def handler(raw_event_data, context):

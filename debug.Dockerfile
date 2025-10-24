@@ -7,9 +7,6 @@ RUN pip3 install -r requirements.spotbugs.txt debugpy
 # Custom semgrep rules
 COPY rules_new/ /var/lib/rules_new/
 
-# AI rules
-COPY rules_codequality/ /var/lib/rules_codequality/
-
 # Copy function code and modules
 COPY src/ ${LAMBDA_TASK_ROOT}/
 
