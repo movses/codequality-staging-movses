@@ -30,6 +30,101 @@ rules:
           - focus-metavariable: $INPUT
           - pattern: |
               $X.redirect(..., <... $INPUT ...>, ...)
+    pattern-sanitizers:
+      - patterns:
+          # prepend host to tainted var
+          - pattern-either:
+            - pattern: |
+                `$SLASH`
+            - pattern: |
+                "$SLASH"
+          - metavariable-regex:
+              # We check if host starts with slash, only
+              metavariable: $SLASH
+              regex: ^/[^/].+$
+      - patterns:
+          # prepend host to tainted var
+          - pattern-either:
+            - pattern: |
+                "$SLASH" + $URL + "..." + $URL2
+            - pattern: |
+                "$SLASH" + $URL + "..." + $URL2 + "..."
+            - pattern: |
+                '$SLASH' + $URL + '...' + $URL2
+            - pattern: |
+                '$SLASH' + $URL + '...' + $URL2 + '...'
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if host starts with slash, only
+              metavariable: $SLASH
+              regex: ^/[^/].+$
+      - patterns:
+          # prepend host to tainted var
+          - pattern-either:
+            - pattern: |
+                "$SLASH" + $URL + "..." + $_ + "..." + $URL3
+            - pattern: |
+                "$SLASH" + $URL + "..." + $_ + "..." + $URL3 + "..."
+            - pattern: |
+                '$SLASH' + $URL + '...' + $_ + '...' + $URL3
+            - pattern: |
+                '$SLASH' + $URL + '...' + $_ + '...' + $URL3 + '...'
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if host starts with slash, only
+              metavariable: $SLASH
+              regex: ^/[^/].+$
+      - patterns:
+          # prepend host to tainted var
+          - pattern-either:
+            - pattern: |
+                "$HOST" + $URL
+            - pattern: |
+                '$HOST' + $URL
+            - pattern: |
+                `$HOST${$URL}...`
+            - pattern: |
+                ...
+                $HOST_V = "$HOST"
+                ...
+                `${$HOST_V}...${$URL}...`
+            # - pattern: |
+            #     ...
+            #     $HOST_V = '$HOST'
+            #     ...
+            #     `${$HOST_V}...${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          # prepend host to tainted var (string template)
+          - pattern: |
+              `$HOST${$URL}...${$URL2}...`
+          - focus-metavariable: $URL2
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^/[^/].+$
+      - patterns:
+          # prepend host to tainted var (string template)
+          - pattern: |
+              `$HOST${$URL}...${$_}...${$URL3}...`
+          - focus-metavariable: $URL3
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^/[^/].+$
+      - patterns:
+          # prepend host to tainted var (string template, variable followed with text)
+          - pattern: |
+              `${$HOST}$ANY${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if text in between starts with slash
+              metavariable: $ANY
+              regex: /.*$
     message: Untrusted user input in redirect() can result in Open Redirect vulnerability.
     languages:
       - typescript
