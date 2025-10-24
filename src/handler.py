@@ -143,6 +143,27 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
+def runWithEnv(command, cwd, env=None, check=False):
+    """Wrapper around subprocess with custom environment.
+
+    If check is true, and the process exits with a non-zero exit code,
+    a CalledProcessError exception will be raised."""
+    LOG.info(command)
+    result = subprocess.run(
+        command,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=cwd,
+        env=env,
+        check=check,
+    )
+    if result.stderr:
+        LOG.info(result.stderr)
+
+    return result.stdout
+
+
 def run_opengrep(args, working_dir, valid_files, featureflags):
 
     command = []
@@ -227,7 +248,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         post_to_core(sarif, "semgrep-user", args)
 
 
-def run_checkov(args, working_dir, valid_files):
+def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     # if skip_iac_scan isset and it's 1 we skip checkov
     if args.get("skip_iac_scan", 0) == 1:
@@ -238,25 +259,36 @@ def run_checkov(args, working_dir, valid_files):
         # we do not have to do this hsere
         return
 
-    """Checkov has a bug with selecting oytput file name.
+    """Checkov has a bug with selecting output file name.
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-    run(
-        [
-            "checkov",
-            "--skip-framework",
-            "secrets",
-            "kustomize",
-            "sca_image",
-            "sca_package",
-            "--skip-download",
-            "--output",
-            "sarif",
-            "-d",
-            ".",
-        ],
+
+    env = os.environ.copy()
+    # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
+    if featureflags and "boost_checkov" in featureflags:
+        env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
+        env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
+        LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
+
+    command = [
+        "checkov",
+        "--skip-framework",
+        "secrets",
+        "kustomize",
+        "sca_image",
+        "sca_package",
+        "--skip-download",
+        "--output",
+        "sarif",
+        "-d",
+        ".",
+    ]
+
+    runWithEnv(
+        command,
         cwd=working_dir,
+        env=env,
     )
 
     raw_results = ""
@@ -361,7 +393,7 @@ def start_scanns(event):
                 fetch_aikido_data(event, working_dir)
 
             LOG.info("running checkov scanner")
-            run_checkov(event, working_dir, valid_files)
+            run_checkov(event, working_dir, valid_files, featureflags)
 
         if "semgrep_opengrep" in scanners or "opengrep" in scanners:
             run_opengrep(event, working_dir, valid_files, featureflags)
