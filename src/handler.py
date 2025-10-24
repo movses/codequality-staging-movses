@@ -143,7 +143,7 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def runWithEnv(command, cwd, env=None, check=False):
+def runWithEnv(command, cwd, env, check=False):
     """Wrapper around subprocess with custom environment.
 
     If check is true, and the process exits with a non-zero exit code,
