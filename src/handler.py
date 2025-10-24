@@ -143,7 +143,7 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def runWithEnv(command, cwd, env=None, check=False):
+def runWithEnv(command, cwd, env, check=False):
     """Wrapper around subprocess with custom environment.
 
     If check is true, and the process exits with a non-zero exit code,
@@ -264,9 +264,10 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
     So we stick to default ."""
     FILE_NAME = "results.sarif"
 
-    env = os.environ.copy()
+    env = None
     # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
     if featureflags and "boost_checkov" in featureflags:
+        env = os.environ.copy()
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
