@@ -363,8 +363,10 @@ def start_scanns(event):
             LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files)
 
-        if "semgrep_opengrep" in scanners:
+        if "semgrep_opengrep" in scanners or "opengrep" in scanners:
             run_opengrep(event, working_dir, valid_files, featureflags)
+
+        if "semgrep_opengrep" in scanners or "semgrep" in scanners:
             run_semgrep(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
