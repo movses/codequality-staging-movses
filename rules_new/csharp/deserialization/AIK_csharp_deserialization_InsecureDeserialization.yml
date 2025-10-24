@@ -4,64 +4,45 @@
 ---
 rules:
 - id: AIK_csharp_deserialization_InsecureDeserialization
-  patterns:
-  - pattern-not-inside: |
-      namespace IO.Swagger.Api{
-      ...
-      }
-  - pattern-not-inside: |
-      new XmlSerializer(...);
-      ...
-  - pattern-not-inside: |
-      using Newtonsoft.Json;
-      ...
-  - pattern-not-inside: |
-      using System.Runtime.Serialization.Json;
-      ...
-  - pattern-not-inside: |
-      using Newtonsoft.Json.Linq;
-      ...      
-  - pattern-not-inside: |
-      using System.Text.Json;
-      ... 
-  - pattern-not: "$OBJ.Deserialize(\"...\")"
-  - pattern-not: "$OBJ.UnsafeDeserialize(\"...\")"
-  - pattern-not: "$OBJ.UnsafeDeserializeMethodResponse(\"...\")"
-  - pattern-not: "$OBJ.ReadObject(\"...\")"
-  - pattern-not: "$OBJ.DeserializeFromString(\"...\")"
-  - pattern-not: "$OBJ.DeserializeFromReader(\"...\")"
-  - pattern-not: "$OBJ.DeserializeFromStream(\"...\")"
-  - pattern-not: "$OBJ.DeserializeRequest(\"...\")"
-  - pattern-not: "$OBJ.ToObject(\"...\")"   
-  - pattern-not: "$OBJ.DeserializeResponse(\"...\")"
-  - pattern-not: JsonSerializer.Deserialize(...)
-  - pattern-not: "new System.Runtime.Serialization.DataContractSerializer(\"...\")"
-  - pattern-not: "new System.Runtime.Serialization.Json.DataContractJsonSerializer(\"...\")"
-  - pattern-not: "new System.Xml.Serialization.XmlSerializer(\"...\")"
-  - pattern-not: new System.Xml.Serialization.XmlSerializer(...)
-  - pattern-not: "new System.Resources.ResourceReader(\"...\")"
-  - pattern-not: "(System.Messaging.XmlMessageFormatter $E).Read(\"...\")"
-  - pattern-not: "(System.Messaging.BinaryMessageFormatter $E).Read(\"...\")"
-  - pattern-not: Enum.ToObject(...)
-  - pattern-not: System.Enum.ToObject(...)
-  - pattern-either:
-    - pattern: "$OBJ.Deserialize(...)"
-    - pattern: "$OBJ.UnsafeDeserialize(...)"
-    - pattern: "$OBJ.UnsafeDeserializeMethodResponse(...)"
-    - pattern: "$OBJ.ReadObject(...)"
-    - pattern: "$OBJ.DeserializeFromString(...)"
-    - pattern: "$OBJ.DeserializeFromReader(...)"
-    - pattern: "$OBJ.DeserializeFromStream(...)"
-    - pattern: "$OBJ.DeserializeRequest(...)"
-    - pattern: "$OBJ.ToObject(...)"
-    - pattern: "$OBJ.ToObject<$TYPE>(...)"
-    - pattern: "$OBJ.DeserializeResponse(...)"
-    - pattern: "new System.Runtime.Serialization.DataContractSerializer(...)"
-    - pattern: "new System.Runtime.Serialization.Json.DataContractJsonSerializer(...)"
-    - pattern: "new System.Xml.Serialization.XmlSerializer(...)"
-    - pattern: "new System.Resources.ResourceReader(...)"
-    - pattern: "(System.Messaging.XmlMessageFormatter $E).Read(...)"
-    - pattern: "(System.Messaging.BinaryMessageFormatter $E).Read(...)"
+  mode: taint
+  pattern-sinks:
+    - patterns:
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(Serialize|Deserialize)$
+      - metavariable-regex:
+          metavariable: $FORMATTER
+          regex: ^(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter)$
+      - pattern: ($FORMATTER $OBJ).$METHOD(..., $X, ...);
+    - patterns:
+      - pattern-either:
+        - pattern: new System.Runtime.Serialization.DataContractSerializer(..., $X, ...);
+        - pattern: new System.Runtime.Serialization.Json.DataContractJsonSerializer(..., $X, ...);
+        - pattern: new System.Xml.Serialization.XmlSerializer(..., $X, ...);
+        - pattern: new System.Resources.ResourceReader(..., $X, ...);
+    - patterns: 
+      - metavariable-regex:
+          metavariable: $FORMATTER
+          regex: ^(XmlMessageFormatter|BinaryMessageFormatter)$
+      - pattern: (System.Messaging.$FORMATTER $OBJ).$READ(..., $X, ...);
+    - patterns:
+      - metavariable-regex:
+          metavariable: $FORMATTER
+          regex: ^(UnsafeDeserialize|ReadObject|DeserializeFromString|DeserializeFromReader|DeserializeFromStream|DeserializeRequest|DeserializeResponse)$
+      - pattern: $OBJ.$FORMATTER(..., $X, ...);
+    - pattern: $OBJ.ToObject(...)
+    - pattern: $OBJ.ToObject<$TYPE>(...)
+  pattern-sources:
+    - patterns:
+      - pattern-inside: |
+            $RETURN $METHOD(...,$PARAM,...){...}
+      - focus-metavariable: $PARAM
+      - pattern-not-inside: |
+          [TestCase(...)]
+          $RETURN $METHOD(...){...}
+  pattern-sanitizers:
+    - pattern: Enum.ToObject(...)
+    - pattern: System.Enum.ToObject(...)
   languages:
   - "csharp"
   message: |
