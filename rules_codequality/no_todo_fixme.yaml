@@ -1,9 +1,0 @@
-rules:
-  - id: AIK_AI_no_todo_fixme
-    title: Remove lingering TODO/FIXME comments
-    prompt: |
-      Flag any comment containing the tokens `TODO`, `FIXME`, `HACK`, or `XXX` (case-insensitive), including variations like `TODO:`, `FIXME -`, `@todo`, etc. Exclude these tokens when they appear in string literals, URLs, or documentation examples.
-    languages: [generic]
-    severity: ERROR
-    priority: 2
-    confidence_threshold: 0.8
