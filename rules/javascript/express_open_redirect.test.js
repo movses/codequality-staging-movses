@@ -9,7 +9,7 @@ function some(request, res, any) {
     res.redirect(new URL(`/verify-email`, request.url), {
         headers,
     });
-    // ruleid: express_open_redirect
+    // ok: express_open_redirect
     res.redirect(new URL("/", request.url), {
         headers,
     });

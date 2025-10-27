@@ -35,7 +35,7 @@ const getAuthMiddleware = (request: NextRequest) => {
           });
         }
         if (request.nextUrl.pathname.includes("verify-email")) {
-          // ruleid: AIK_ts_express_open_redirect
+          // ok: AIK_ts_express_open_redirect
           return NextResponse.redirect(new URL("/", request.url), {
             headers,
           });

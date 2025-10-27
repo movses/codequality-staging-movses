@@ -42,7 +42,7 @@ rules:
           - metavariable-regex:
               # We check if host starts with slash, only
               metavariable: $SLASH
-              regex: ^/[^/].+$
+              regex: ^(/[^/].+)|(/)$
           - focus-metavariable: $INPUT
       - patterns:
           - pattern-either:
