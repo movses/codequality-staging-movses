@@ -32,4 +32,4 @@ rules:
         - "*.vue"
     patterns:
       - pattern-regex: <[^<>]*v-html=
-      - pattern-not-regex: <[^<>]*v-html\s*=\s*["'][^"']*sanitizeHtml\([^)]*\)[^"']*["']
+      - pattern-not-regex: <[^<>]*v-html\s*=\s*["'][^"']*sanitize(Html|HTML)\([^)]*\)[^"']*["']
