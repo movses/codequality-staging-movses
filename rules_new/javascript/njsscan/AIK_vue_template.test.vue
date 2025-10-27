@@ -16,4 +16,7 @@
   <p v-if="field.error" class="help is-danger" v-html="sanitizeHtml(field.error)"></p>
   <!-- ok: AIK_vue_template -->
   <div v-html="sanitizeHtml(content.content)"></div>
+
+  <!-- ok: AIK_vue_template -->
+  <p class="u-mb12" v-html="sanitizeHTML(stepTwoSubtitleMessage)" />
 </div>
