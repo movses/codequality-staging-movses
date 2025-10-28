@@ -9,6 +9,12 @@ module.exports = function trackOrder () {
         const id = foo.a() ? String(req.params.id) : req.params.id
 
         // ruleid: AIK_node_nosqli_injection
+        this.dbRepository.find(id);
+
+        // ok: AIK_node_nosqli_injection
+        const arepo = state.repositories.find(r => r.import.id === id);
+
+        // ruleid: AIK_node_nosqli_injection
         Solution.findOne({ $where: `this.orderId === '${id}'` })
         // ok: AIK_node_nosqli_injection
         Solution.find({ $where: `this.orderId === '${a}'` })
