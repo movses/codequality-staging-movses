@@ -28,6 +28,13 @@ rules:
                     ...
                     $DB. ... .find($QUERY,...)
         - focus-metavariable: $INPUT
+    - patterns:
+        - pattern: $DB.$REPO.find($QUERY, ...)
+        - pattern-not: $DB.$REPO.find(($ANY) => ..., ...)
+        - metavariable-regex:
+            metavariable: $REPO
+            regex: '(?i).*repo.*'
+        - focus-metavariable: $QUERY
   pattern-sources:
     - patterns:
       - pattern-either:
@@ -37,16 +44,23 @@ rules:
                 - pattern: $REQ.$QUERY
                 - pattern: $REQ.$BODY.$PARAM
         - patterns:
-          - pattern-inside: |
+          - pattern-either:
+            - pattern-inside: |
                 function $FUN(..., $INPUT, ...) {
-                  ...
+                ...
                 }
-          - pattern: $INPUT
-        - patterns:
-          - pattern-inside: |
-                (..., $INPUT, ...) => {
-                  ...
-                }
+            - pattern-inside: |
+                    function $FUN(..., { $INPUT } : $ANY, ...) {
+                    ...
+                    }
+            - pattern-inside: |
+                    function $FUN(..., { $INPUT }, ...) {
+                    ...
+                    }
+            - pattern-inside: |
+                    (..., $INPUT, ...) => {
+                    ...
+                    }
           - pattern: $INPUT
   pattern-sanitizers:
     - patterns:
