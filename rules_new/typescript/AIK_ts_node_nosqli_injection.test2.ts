@@ -188,3 +188,11 @@ const signup = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 // End of bug-collection test cases
+
+class TasksService {
+  async search({ filter }: SearchTasksDTO) {
+    // ruleid: AIK_ts_node_nosqli_injection
+    const taskData = await this.taskRepository.find(trusted(filter));
+    return taskData;
+  }
+}
