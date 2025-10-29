@@ -99,13 +99,13 @@ rules:
       - patterns:
           - pattern-either:
             - pattern: |
-                "$TEL" + $URL
+                "$PROTOCOL" + $URL
             - pattern: |
-                `$TEL${$URL}...`
+                `$PROTOCOL${$URL}...`
           - focus-metavariable: $URL
           - metavariable-regex:
-              metavariable: $TEL
-              regex: ^tel\:$
+              metavariable: $PROTOCOL
+              regex: ^(tel|mailto)\:$
     message: Untrusted user input in redirect() can result in Open Redirect vulnerability.
     severity: ERROR
     languages:
