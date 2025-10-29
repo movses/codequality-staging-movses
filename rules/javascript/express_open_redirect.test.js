@@ -5,10 +5,10 @@ function callBrokerClick(res, phoneNumber) {
       // ok: express_open_redirect
       res.redirect("tel:" + phoneNumber);
 
-      // ok: AIK_ts_express_open_redirect
+      // ok: express_open_redirect
       res.redirect("mailto:" + phoneNumber);
 
-      // ok: AIK_ts_express_open_redirect
+      // ok: express_open_redirect
       res.redirect(`mailto:${phoneNumber}`);
   }
 }
