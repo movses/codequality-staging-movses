@@ -96,6 +96,16 @@ rules:
               # We check if host ends with slash
               metavariable: $HOST
               regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          - pattern-either:
+            - pattern: |
+                "$TEL" + $URL
+            - pattern: |
+                `$TEL${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $TEL
+              regex: ^tel\:$
     message: Untrusted user input in redirect() can result in Open Redirect vulnerability.
     severity: ERROR
     languages:
