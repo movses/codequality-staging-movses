@@ -1,3 +1,17 @@
+function callBrokerClick(res, phoneNumber) {
+  if (phoneNumber) {
+      // ok: express_open_redirect
+      res.redirect(`tel:${phoneNumber}`);
+      // ok: express_open_redirect
+      res.redirect("tel:" + phoneNumber);
+
+      // ok: express_open_redirect
+      res.redirect("mailto:" + phoneNumber);
+
+      // ok: express_open_redirect
+      res.redirect(`mailto:${phoneNumber}`);
+  }
+}
 
 function some(request, res, any) {
     const finalUrl = new URL(redirect, request.url).toString();

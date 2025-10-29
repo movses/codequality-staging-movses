@@ -1,5 +1,20 @@
 import { NextRequest, NextResponse, userAgent } from "next/server";
 
+function callBrokerClick(res, phoneNumber) {
+  if (phoneNumber) {
+      // ok: AIK_ts_express_open_redirect
+      res.redirect(`tel:${phoneNumber}`);
+      // ok: AIK_ts_express_open_redirect
+      res.redirect("tel:" + phoneNumber);
+
+      // ok: AIK_ts_express_open_redirect
+      res.redirect("mailto:" + phoneNumber);
+
+      // ok: AIK_ts_express_open_redirect
+      res.redirect(`mailto:${phoneNumber}`);
+  }
+}
+
 const getAuthMiddleware = (request: NextRequest) => {
   return authMiddleware(request, {
     handleValidToken: async ({ decodedToken }, headers) => {
