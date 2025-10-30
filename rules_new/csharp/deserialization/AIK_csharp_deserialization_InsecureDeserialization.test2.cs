@@ -16,6 +16,32 @@ namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
     public static class UnsafeApiVuln
     {
 
+        public static void ReadObject(string fileName)
+        {
+            Console.WriteLine("Deserializing an instance of the object.");
+            FileStream fs = new FileStream(fileName,
+            FileMode.Open);
+            XmlDictionaryReader reader =
+                XmlDictionaryReader.CreateTextReader(fs, new XmlDictionaryReaderQuotas());
+            NetDataContractSerializer ser = new NetDataContractSerializer();
+
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            Person deserializedPerson =
+                (Person)ser.ReadObject(reader, true);
+            fs.Close();
+            Console.WriteLine(String.Format("{0} {1}, ID: {2}",
+            deserializedPerson.FirstName, deserializedPerson.LastName,
+            deserializedPerson.ID));
+        }
+
+        private NetDataContractSerializer GetSerializer(FileStream fs)
+        {
+            var serilizer = new NetDataContractSerializer();
+            serilizer.Binder = new DefaultMessageSerlilizer.IlMergeBinder();
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            return serilizer.Serialize(fs);
+        }
+
         private static void Serialize(List<string> customers, FileStream fs)
         {
             BinaryFormatter BF = new BinaryFormatter();

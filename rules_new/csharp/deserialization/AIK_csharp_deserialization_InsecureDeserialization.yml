@@ -12,7 +12,7 @@ rules:
           regex: ^(Serialize|Deserialize)$
       - metavariable-regex:
           metavariable: $FORMATTER
-          regex: ^(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter)$
+          regex: ^(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter|NetDataContractSerializer)$
       - pattern: ($FORMATTER $OBJ).$METHOD(..., $X, ...);
     - patterns:
       - pattern-either:
@@ -43,6 +43,10 @@ rules:
   pattern-sanitizers:
     - pattern: Enum.ToObject(...)
     - pattern: System.Enum.ToObject(...)
+    - pattern: |
+        (NetDataContractSerializer $X).Binder = new $BINDER();
+        ...
+        (NetDataContractSerializer $X).$METHOD($INPUT)
   languages:
   - "csharp"
   message: |
