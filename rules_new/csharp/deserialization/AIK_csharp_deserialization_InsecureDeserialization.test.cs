@@ -28,7 +28,8 @@ namespace InsecureDeserialization
         {
             var settings = new JsonSerializerSettings
             {
-                TypeNameHandling = TypeNameHandling.Auto   // Dangerous
+                TypeNameHandling = TypeNameHandling.Auto,
+                SerializationBinder = null   // Dangerous
                 // No SerializationBinder  ⇒  attacker can pick any type
             };
             JsonSerializer serializer = JsonSerializer.Create(settings);
@@ -42,7 +43,7 @@ namespace InsecureDeserialization
         {
             var settings = new JsonSerializerSettings
             {
-                SerializationBinder = LaunchOptionTypesBinder()
+                TypeNameHandling = TypeNameHandling.None
             };
             JsonSerializer serializer = JsonSerializer.Create(settings);
 
@@ -50,6 +51,19 @@ namespace InsecureDeserialization
             // ok: AIK_csharp_deserialization_InsecureDeserialization
             object o = token.ToObject<object>(serializer);
         }
+
+        public void DeserializeUnsafe(string json)
+        {
+            var vulnerableSettings = new JsonSerializerSettings
+            {
+                TypeNameHandling = TypeNameHandling.Auto
+            };
+
+            JsonSerializer serializer = JsonConvert.Create(vulnerableSettings);
+            // todoruleid: AIK_csharp_deserialization_InsecureDeserialization
+            object x = JsonConvert.DeserializeObject<T>(json, vulnerableSettings);
+        }
+
     }
 
     public static class EnumUtilities

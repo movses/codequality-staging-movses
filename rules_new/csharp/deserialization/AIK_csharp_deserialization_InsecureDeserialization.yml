@@ -32,6 +32,30 @@ rules:
       - pattern: $OBJ.$FORMATTER(..., $X, ...);
     - pattern: $OBJ.ToObject(...)
     - pattern: $OBJ.ToObject<$TYPE>(...)
+# Newtonsoft misconfiguration focused (JsonSerializer and JsonConvert)
+    - patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $VALUE
+            regex: (?:)^(None)$
+        - pattern: |
+            var $CONFIG = new JsonSerializerSettings
+            { 
+            ...,
+            TypeNameHandling = TypeNameHandling.$VALUE,
+            ...
+            };
+            ...
+      - patterns:
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: ^(Deserialize|Serialize|DeserializeObject|SerializeObject|)$
+        - metavariable-regex:
+            metavariable: $FORMATTER
+            regex: ^(JsonConvert|JsonSerializer)$
+        - pattern-either:
+            - pattern: ($FORMATTER $OBJ).$METHOD(..., $CONFIG, ...);
+            - pattern: ($FORMATTER $OBJ).$METHOD<$TYPE>(..., $CONFIG, ...);
   pattern-sources:
     - patterns:
       - pattern-inside: |
@@ -48,17 +72,27 @@ rules:
         ...
         (NetDataContractSerializer $X).$METHOD($INPUT)
     - patterns: 
-      - pattern-inside: |
-          var $CONFIG = new JsonSerializerSettings 
-          { 
-            ..., 
-            SerializationBinder = ...,
-            ...
-          };
-          ...
       - pattern-either:
-        - pattern: $TOKEN.$METHOD($X)
-        - pattern: $TOKEN.$METHOD<$OBJ>($X)
+        - pattern-inside: |
+            var $CONFIG = new JsonSerializerSettings 
+            { 
+              ...,
+              TypeNameHandling = TypeNameHandling.None,
+              ...
+            };
+            ...
+        - patterns:
+# if settings enabled and no TypeNameHandling it would be remain safe by default
+          - pattern-inside: |
+              var $CONFIG = new JsonSerializerSettings 
+              { 
+                ...
+              };
+              ...
+          - pattern-not-regex: TypeNameHandling
+      - pattern-either:
+        - pattern: $FORMATTER.$METHOD($X)
+        - pattern: $FORMATTER.$METHOD<$OBJ>($X)
   languages:
   - "csharp"
   message: |
