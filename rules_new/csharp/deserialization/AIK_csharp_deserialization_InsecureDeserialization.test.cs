@@ -59,9 +59,9 @@ namespace InsecureDeserialization
                 TypeNameHandling = TypeNameHandling.Auto
             };
 
-            JsonSerializer serializer = JsonConvert.Create(vulnerableSettings);
+            JsonSerializer serializer = JsonSerializer.Create(vulnerableSettings);
             // todoruleid: AIK_csharp_deserialization_InsecureDeserialization
-            object x = JsonConvert.DeserializeObject<T>(json, vulnerableSettings);
+            object x = JsonSerializer.DeserializeObject<T>(json, vulnerableSettings);
         }
 
     }
