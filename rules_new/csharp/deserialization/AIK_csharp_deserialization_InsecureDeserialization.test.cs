@@ -26,9 +26,23 @@ namespace InsecureDeserialization
     {
         public void Deserialize(string json)
         {
-            var settings = new JsonSerializerSettings {
+            var settings = new JsonSerializerSettings
+            {
                 TypeNameHandling = TypeNameHandling.Auto   // Dangerous
                 // No SerializationBinder  ⇒  attacker can pick any type
+            };
+            JsonSerializer serializer = JsonSerializer.Create(settings);
+
+            JToken token = JToken.Parse(json);
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            object o = token.ToObject<object>(serializer);
+        }
+
+        public void Deserialize_safe(string json)
+        {
+            var settings = new JsonSerializerSettings
+            {
+                SerializationBinder = LaunchOptionTypesBinder()
             };
             JsonSerializer serializer = JsonSerializer.Create(insecureSettings);
 
