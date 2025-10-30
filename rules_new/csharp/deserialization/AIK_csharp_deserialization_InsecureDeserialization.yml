@@ -33,14 +33,25 @@ rules:
     - pattern: $OBJ.ToObject(...)
     - pattern: $OBJ.ToObject<$TYPE>(...)
 # Newtonsoft misconfiguration focused (JsonSerializer and JsonConvert)
+# Based on CA2327
     - patterns:
-      - patterns:
-        - metavariable-regex:
-            metavariable: $VALUE
-            regex: (?:)^(None)$
-        - pattern: |
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^(Objects|Arrays|All|Auto)$
+      - pattern-either:
+        - pattern-inside: |
+            JsonSerializer $OBJ = new JsonSerializer();
+            ...
+            $OBJ.TypeNameHandling = TypeNameHandling.$VALUE;
+            ...
+        - pattern-inside: |
+            JsonSerializerSettings $CONFIG = new JsonSerializerSettings();
+            ...
+            $CONFIG.TypeNameHandling = TypeNameHandling.$VALUE;
+            ...
+        - pattern-inside:  |
             var $CONFIG = new JsonSerializerSettings
-            { 
+            {
             ...,
             TypeNameHandling = TypeNameHandling.$VALUE,
             ...
@@ -50,12 +61,9 @@ rules:
         - metavariable-regex:
             metavariable: $METHOD
             regex: ^(Deserialize|Serialize|DeserializeObject|SerializeObject|)$
-        - metavariable-regex:
-            metavariable: $FORMATTER
-            regex: ^(JsonConvert|JsonSerializer)$
         - pattern-either:
-            - pattern: ($FORMATTER $OBJ).$METHOD(..., $CONFIG, ...);
-            - pattern: ($FORMATTER $OBJ).$METHOD<$TYPE>(..., $CONFIG, ...);
+          - pattern: $OBJ.$METHOD<$TYPE>(..., $X, ...);
+          - pattern: $OBJ.$METHOD(..., $X, ...);
   pattern-sources:
     - patterns:
       - pattern-inside: |
@@ -71,28 +79,42 @@ rules:
         (NetDataContractSerializer $X).Binder = new $BINDER();
         ...
         (NetDataContractSerializer $X).$METHOD($INPUT)
-    - patterns: 
-      - pattern-either:
+    - pattern-either:
+      - pattern-inside: |
+          var $CONFIG = new JsonSerializerSettings 
+          { 
+            ...,
+            TypeNameHandling = TypeNameHandling.None,
+            ...
+          };
+          ...
+      - patterns:
+# if settings enabled and no TypeNameHandling it would be remain safe by default
         - pattern-inside: |
             var $CONFIG = new JsonSerializerSettings 
             { 
-              ...,
-              TypeNameHandling = TypeNameHandling.None,
               ...
             };
             ...
-        - patterns:
-# if settings enabled and no TypeNameHandling it would be remain safe by default
-          - pattern-inside: |
-              var $CONFIG = new JsonSerializerSettings 
-              { 
-                ...
-              };
+        - pattern-not-regex: TypeNameHandling
+      - pattern-inside: |
+            var $CONFIG = new JsonSerializerSettings 
+            { 
+              ...,
+              SerializationBinder = new $BINDER(),
               ...
-          - pattern-not-regex: TypeNameHandling
-      - pattern-either:
-        - pattern: $FORMATTER.$METHOD($X)
-        - pattern: $FORMATTER.$METHOD<$OBJ>($X)
+            };
+            ...
+      - pattern-inside: |
+          JsonSerializer $OBJ = new JsonSerializer();
+          ...
+          $OBJ.SerializationBinder = new $BINDER();
+          ...
+      - pattern-inside: |
+          JsonSerializerSettings $CONFIG = new JsonSerializerSettings();
+          ...
+          $CONFIG.SerializationBinder = new $BINDER();
+          ...
   languages:
   - "csharp"
   message: |

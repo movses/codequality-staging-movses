@@ -60,7 +60,7 @@ namespace InsecureDeserialization
             };
 
             JsonSerializer serializer = JsonSerializer.Create(vulnerableSettings);
-            // todoruleid: AIK_csharp_deserialization_InsecureDeserialization
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
             object x = JsonSerializer.DeserializeObject<T>(json, vulnerableSettings);
         }
 
@@ -80,6 +80,26 @@ namespace InsecureDeserialization
             Type enumType = FieldValue.GetEnumType();
             // ok: AIK_csharp_deserialization_InsecureDeserialization
             return System.Enum.ToObject(enumType, fieldValue);
+        }
+    }
+
+    public class ExampleClass
+    {
+        public BookRecord DeserializeBookRecord(JsonReader reader)
+        {
+            JsonSerializer jsonSerializer = new JsonSerializer();
+            jsonSerializer.TypeNameHandling = TypeNameHandling.Auto;
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            return jsonSerializer.Deserialize<BookRecord>(reader);
+        }
+
+        public BookRecord DeserializeBookRecord(string s)
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings();
+            settings.TypeNameHandling = TypeNameHandling.Auto;
+            settings.SerializationBinder = new BookRecordSerializationBinder();
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            return JsonConvert.DeserializeObject<BookRecord>(s, settings);
         }
     }
 }
