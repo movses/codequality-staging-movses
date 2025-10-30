@@ -13,6 +13,20 @@ using System.Runtime.Serialization.Formatters.Soap;
 
 namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
 {
+    public class Account
+    {
+        public string Email { get; set; }
+        public bool Active { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public IList<string> Roles { get; set; }
+    }
+
+    public class Movie
+    {
+        public string Name { get; set; }
+        public int Year { get; set; }
+    }
+
     public static class UnsafeApiVuln
     {
 
@@ -24,7 +38,12 @@ namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
             XmlDictionaryReader reader =
                 XmlDictionaryReader.CreateTextReader(fs, new XmlDictionaryReaderQuotas());
             NetDataContractSerializer ser = new NetDataContractSerializer();
-
+            // newtonsoft safe examples
+            JsonSerializer serializer = new JsonSerializer();
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            Movie movie2 = (Movie)serializer.Deserialize(fs, typeof(Movie));
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            Account account = JsonConvert.DeserializeObject<Account>(fs);
             // ruleid: AIK_csharp_deserialization_InsecureDeserialization
             Person deserializedPerson =
                 (Person)ser.ReadObject(reader, true);
