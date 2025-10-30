@@ -47,13 +47,6 @@ rules:
         (NetDataContractSerializer $X).Binder = new $BINDER();
         ...
         (NetDataContractSerializer $X).$METHOD($INPUT)
-    - patterns:
-        - metavariable-regex:
-            metavariable: $SAFELIB
-            regex: ^(Newtonsoft\.Json|Newtonsoft\.Json\.Linq)$
-        - pattern-inside: |
-            using $SAFELIB;
-            ...
     - patterns: 
       - pattern-inside: |
           var $CONFIG = new JsonSerializerSettings 
