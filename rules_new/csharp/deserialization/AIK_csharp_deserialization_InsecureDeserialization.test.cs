@@ -44,10 +44,10 @@ namespace InsecureDeserialization
             {
                 SerializationBinder = LaunchOptionTypesBinder()
             };
-            JsonSerializer serializer = JsonSerializer.Create(insecureSettings);
+            JsonSerializer serializer = JsonSerializer.Create(settings);
 
             JToken token = JToken.Parse(json);
-            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
             object o = token.ToObject<object>(serializer);
         }
     }
