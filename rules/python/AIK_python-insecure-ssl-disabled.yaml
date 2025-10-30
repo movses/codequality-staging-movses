@@ -1,0 +1,23 @@
+rules:
+  - id: AIK_python-insecure-ssl-disabled
+    severity: ERROR
+    languages:
+      - python
+    message: Should not disable ssl by default
+    pattern-either:
+      - patterns:
+        - pattern-inside: |
+            async with aiohttp.$SESSION(...) as $X:
+               ...
+        - pattern: $X.$METHOD(..., $SSL=False, ...)
+        - metavariable-regex:
+            metavariable: $SSL
+            regex: ^(ssl)$
+        - focus-metavariable: $SSL
+      - patterns:
+        - pattern: |
+             aiohttp.$METHOD(..., $SSL=False, ...)
+        - metavariable-regex:
+              metavariable: $SSL
+              regex: ^(ssl)$
+        - focus-metavariable: $SSL

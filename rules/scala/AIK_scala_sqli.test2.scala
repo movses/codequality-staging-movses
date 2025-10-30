@@ -35,7 +35,15 @@ object Main extends IOApp {
     SQL("INSERT INTO users (name) VALUES (\""+name+"\")")
   }
 
-  
+  override def findId(day: LocalDate, entityType: RatingEntityType, storeUuid: String): Option[Long] = {
+    val sql = s"select $columnId " +
+      s"from $tableName " +
+      s"where $columnTimestamp = '${day.toString}' " +
+      // ruleid: AIK_scala_sqli
+      s"and $columnEntityType = ${entityType.toValue} " +
+      // ruleid: AIK_scala_sqli
+      s"and $columnStoreUuid = '$storeUuid'"
+  }
 
   object NameQueryParamMatcher extends QueryParamDecoderMatcher[String]("name")
 

@@ -158,6 +158,16 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     db.run(sb.toString())
   }
   def twoAction8(name: String): Unit = Action {
+    val sb = new StringBuilder
+    sb ++= "select ID, NAME, AGE from "
+    sb ++= "table where "
+    sb ++= "id = 2 "
+    sb ++= "and "
+    // ruleid: AIK_scala_sqli
+    sb ++= name
+    db.run(sb.toString())
+  }
+  def twoAction81(name: String): Unit = Action {
     val sb = new StringBuilder("select ID, NAME, AGE from ")
     // ruleid: AIK_scala_sqli
     sb.append(" ").append(name)

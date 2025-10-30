@@ -30,4 +30,6 @@ rules:
     paths:
       include:
         - "*.vue"
-    pattern-regex: <[^<>]*v-html=
+    patterns:
+      - pattern-regex: <[^<>]*v-html=
+      - pattern-not-regex: <[^<>]*v-html\s*=\s*["'][^"']*sanitize(Html|HTML)\([^)]*\)[^"']*["']

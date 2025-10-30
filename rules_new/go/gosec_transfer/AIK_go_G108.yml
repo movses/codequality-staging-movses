@@ -8,7 +8,9 @@ rules:
       - pattern-either:
           - pattern: |
               import( ... 
-              "net/http/pprof" 
+              _ "net/http/pprof"
               ...)
+          - pattern: |
+              import _ "net/http/pprof"
       - pattern-not-regex: .*#\s?nosec\s*
       - pattern-not-regex: .*#\s?nosec\s* |

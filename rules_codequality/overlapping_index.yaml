@@ -1,9 +1,0 @@
-rules:
-  - id: AIK_AI_overlapping_index
-    title: Avoid redundant database indexes
-    prompt: Flag redundant database indexes where one index's columns are a left-prefix of another on the same table. Check ALTER TABLE ADD KEY/UNIQUE KEY/INDEX, CREATE [UNIQUE] INDEX. Example KEY(a,b) is redundant if KEY(a,b,c) exists.
-    languages: [SQL]
-    severity: ERROR
-    complexity: simple
-    priority: 6
-    confidence_threshold: 0.8
