@@ -88,15 +88,6 @@ rules:
             ...
           };
           ...
-      - patterns:
-# if settings enabled and no TypeNameHandling it would be remain safe by default
-        - pattern-inside: |
-            var $CONFIG = new JsonSerializerSettings 
-            { 
-              ...
-            };
-            ...
-        - pattern-not-regex: TypeNameHandling
       - pattern-inside: |
             var $CONFIG = new JsonSerializerSettings 
             { 
