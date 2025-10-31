@@ -39,6 +39,15 @@ namespace InsecureDeserialization
             object o = token.ToObject<object>(serializer);
         }
 
+        public void DeserializeSafeNoSettings(string json)
+        {
+            JsonSerializer serializer = JsonSerializer.Create();
+
+            JToken token = JToken.Parse(json);
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            object o = token.ToObject<object>(serializer);
+        }
+
         public void Deserialize_safe(string json)
         {
             var settings = new JsonSerializerSettings

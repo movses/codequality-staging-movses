@@ -30,8 +30,6 @@ rules:
           metavariable: $FORMATTER
           regex: ^(UnsafeDeserialize|ReadObject|DeserializeFromString|DeserializeFromReader|DeserializeFromStream|DeserializeRequest|DeserializeResponse)$
       - pattern: $OBJ.$FORMATTER(..., $X, ...);
-    - pattern: $OBJ.ToObject(...)
-    - pattern: $OBJ.ToObject<$TYPE>(...)
 # Newtonsoft misconfiguration focused (JsonSerializer and JsonConvert)
 # Based on CA2327
     - patterns:
@@ -60,7 +58,7 @@ rules:
       - patterns:
         - metavariable-regex:
             metavariable: $METHOD
-            regex: ^(Deserialize|Serialize|DeserializeObject|SerializeObject|)$
+            regex: ^(Deserialize|Serialize|DeserializeObject|SerializeObject|ToObject)$
         - pattern-either:
           - pattern: $OBJ.$METHOD<$TYPE>(..., $X, ...);
           - pattern: $OBJ.$METHOD(..., $X, ...);
