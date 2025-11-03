@@ -237,7 +237,22 @@ class Photo extends AppModel
         // ruleid: AIK_tainted-sql-string
         $sql = $sql . $_POST['author_id'];
     }
-	
+	function get_user_input()
+	{
+		return $_POST['author_id'];
+	}
+
+	function new_opengrep_function()
+	{
+		// ruleid: AIK_tainted-sql-string
+		$result = dbquery('SELECT area FROM postcodes WHERE postcode="' . $this->get_user_input() . '"');
+	}
+
+	function new_opengrep_function2()
+	{
+		// ruleid: AIK_tainted-sql-string
+		$sql = "REPLACE INTO articles WHERE id = AND author_id = " . $this->get_user_input();
+	}
 	
 	function yolo($postcode, $type_id)
 	{
