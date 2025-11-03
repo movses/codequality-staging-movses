@@ -156,6 +156,10 @@ public class SqlExample {
         System.err.println("SELECT * FROM " + tableName);
         // ok:AIK_java_formatted-sql-string
         logger.error("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        log.error("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        LOG.error("SELECT * FROM " + tableName);
     }
 
     public void findAccountsById(String id) throws SQLException {
