@@ -26,16 +26,53 @@ namespace InsecureDeserialization
     {
         public void Deserialize(string json)
         {
-            var settings = new JsonSerializerSettings {
-                TypeNameHandling = TypeNameHandling.Auto   // Dangerous
+            var settings = new JsonSerializerSettings
+            {
+                TypeNameHandling = TypeNameHandling.Auto,
+                SerializationBinder = null   // Dangerous
                 // No SerializationBinder  ⇒  attacker can pick any type
             };
-            JsonSerializer serializer = JsonSerializer.Create(insecureSettings);
+            JsonSerializer serializer = JsonSerializer.Create(settings);
 
             JToken token = JToken.Parse(json);
             // ruleid: AIK_csharp_deserialization_InsecureDeserialization
             object o = token.ToObject<object>(serializer);
         }
+
+        public void DeserializeSafeNoSettings(string json)
+        {
+            JsonSerializer serializer = JsonSerializer.Create();
+
+            JToken token = JToken.Parse(json);
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            object o = token.ToObject<object>(serializer);
+        }
+
+        public void Deserialize_safe(string json)
+        {
+            var settings = new JsonSerializerSettings
+            {
+                TypeNameHandling = TypeNameHandling.None
+            };
+            JsonSerializer serializer = JsonSerializer.Create(settings);
+
+            JToken token = JToken.Parse(json);
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            object o = token.ToObject<object>(serializer);
+        }
+
+        public void DeserializeUnsafe(string json)
+        {
+            var vulnerableSettings = new JsonSerializerSettings
+            {
+                TypeNameHandling = TypeNameHandling.Auto
+            };
+
+            JsonSerializer serializer = JsonSerializer.Create(vulnerableSettings);
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            object x = JsonSerializer.DeserializeObject<T>(json, vulnerableSettings);
+        }
+
     }
 
     public static class EnumUtilities
@@ -52,6 +89,26 @@ namespace InsecureDeserialization
             Type enumType = FieldValue.GetEnumType();
             // ok: AIK_csharp_deserialization_InsecureDeserialization
             return System.Enum.ToObject(enumType, fieldValue);
+        }
+    }
+
+    public class ExampleClass
+    {
+        public BookRecord DeserializeBookRecord(JsonReader reader)
+        {
+            JsonSerializer jsonSerializer = new JsonSerializer();
+            jsonSerializer.TypeNameHandling = TypeNameHandling.Auto;
+            // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+            return jsonSerializer.Deserialize<BookRecord>(reader);
+        }
+
+        public BookRecord DeserializeBookRecord(string s)
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings();
+            settings.TypeNameHandling = TypeNameHandling.Auto;
+            settings.SerializationBinder = new BookRecordSerializationBinder();
+            // ok: AIK_csharp_deserialization_InsecureDeserialization
+            return JsonConvert.DeserializeObject<BookRecord>(s, settings);
         }
     }
 }
