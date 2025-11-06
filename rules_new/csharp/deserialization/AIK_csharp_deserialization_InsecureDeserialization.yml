@@ -79,14 +79,6 @@ rules:
         (NetDataContractSerializer $X).$METHOD($INPUT)
     - pattern-either:
       - pattern-inside: |
-          var $CONFIG = new JsonSerializerSettings 
-          { 
-            ...,
-            TypeNameHandling = TypeNameHandling.None,
-            ...
-          };
-          ...
-      - pattern-inside: |
             var $CONFIG = new JsonSerializerSettings 
             { 
               ...,
