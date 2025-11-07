@@ -15,7 +15,7 @@ namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
 {
     public static class MisconfigVuln
     {
-       // 14. Newtonsoft.Json TypeNameHandling=All (dangerous)
+        // 14. Newtonsoft.Json TypeNameHandling=All (dangerous)
         public static string SafeJsonTypeNameHandling(string json)
         {
             try
@@ -31,7 +31,7 @@ namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
                     json = "{\"$type\":\"System.Version, mscorlib\",\"Major\":1,\"Minor\":2,\"Build\":3,\"Revision\":4}";
                 }
 
-                // ok: AIK_newtonsoft_unsafe_json_deserialization
+                // ok: AIK_csharp_deserialization_InsecureDeserialization
                 object obj = JsonConvert.DeserializeObject(json, settings);
                 string typeName = obj != null ? obj.GetType().FullName : "(null)";
                 return "Deserialized with TypeNameHandling=All → " + typeName;
@@ -58,7 +58,7 @@ namespace NetFrmk_Desktop_InsecureApp.Vulnerabilities
                     json = "{\"$type\":\"System.Version, mscorlib\",\"Major\":1,\"Minor\":2,\"Build\":3,\"Revision\":4}";
                 }
 
-                // ruleid: AIK_newtonsoft_unsafe_json_deserialization
+                // ruleid: AIK_csharp_deserialization_InsecureDeserialization
                 object obj = JsonConvert.DeserializeObject(json, settings);
                 string typeName = obj != null ? obj.GetType().FullName : "(null)";
                 return "Deserialized with TypeNameHandling=All → " + typeName;
