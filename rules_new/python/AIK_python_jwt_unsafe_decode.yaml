@@ -13,3 +13,5 @@ rules:
                   jwt.decode(..., options={... , "verify_signature": False , ...})
         - pattern: | # Positional arguments
                   jwt.decode($JWT, $KEY, $ALGORITHMS, {... , "verify_signature": False , ...}, ...)
+        - pattern: jwt.decode(..., verify=False, ...)
+        - pattern: jwt.decode($JWT, $KEY, False, ...)
