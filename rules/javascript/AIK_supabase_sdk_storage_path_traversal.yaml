@@ -1,6 +1,6 @@
 rules:
   - id: AIK_supabase_sdk_storage_path_traversal
-    message: Possible SQL injection
+    message: Possible path traversal via Supabase Storage API with user-controlled path
     languages:
       - javascript
     severity: ERROR
