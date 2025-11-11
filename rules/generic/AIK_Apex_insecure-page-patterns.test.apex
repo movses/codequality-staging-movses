@@ -175,8 +175,20 @@
 // ruleid: AIK_Apex_insecure-page-patterns
 <div>{!userInput}</div>
 </apex:form>
+<script> 
+    var x = "";
 // ruleid: AIK_Apex_insecure-page-patterns
-<script> var foo = '{!$CurrentPage.parameters.userparam}'; </script>
+    x.innerHTML = '{!$CurrentPage.parameters.userparam}'; 
+</script>
+<script> 
+    var x = "";
+// ruleid: AIK_Apex_insecure-page-patterns
+    x.outerHTML = '{!$CurrentPage.parameters.userparam}'; 
+</script>
+// ruleid: AIK_Apex_insecure-page-patterns
+<script> document.write('{!renderParam}'); </script>
+// ruleid: AIK_Apex_insecure-page-patterns
+<script> var foo = '{!userParam}'; </script>
 // ok: AIK_Apex_insecure-page-patterns
 <script> var foo = '{!HTMLENCODE($CurrentPage.parameters.userparam})'; </script>
 // ruleid: AIK_Apex_insecure-page-patterns
