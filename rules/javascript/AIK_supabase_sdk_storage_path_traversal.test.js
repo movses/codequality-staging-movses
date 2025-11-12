@@ -14,7 +14,7 @@ export const uploadAvatar = async (req, res) => {
     const filePath = `private/${companyId}/${file.originalname}`;
     const { data, error } = await supabase.storage
       .from(BUCKET)
-      // ruleid: supabase_sdk_storage_path_traversal
+      // ruleid: AIK_supabase_sdk_storage_path_traversal
       .upload(filePath, fs.createReadStream(file.path), {
         cacheControl: '3600',
         upsert: false,
