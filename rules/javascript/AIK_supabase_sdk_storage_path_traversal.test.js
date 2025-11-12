@@ -59,8 +59,8 @@ export const createSignedUploadUrl = async (req, res) => {
 
     const filePath = `private/${companyId}/${path}`;
     const { data, error } = await supabase.storage
-    // ruleid: AIK_supabase_sdk_storage_path_traversal
-      .from(BUCKET)
+    .from(BUCKET)
+      // ruleid: AIK_supabase_sdk_storage_path_traversal
       .createSignedUploadUrl(filePath, { upsert, contentType });
     if (error) return res.status(500).json({ error: error.message });
     res.status(200).json({ message: 'Signed upload URL created', data });
