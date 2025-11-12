@@ -58,8 +58,8 @@ export const createSignedUploadUrl = async (req, res) => {
     if (!companyId || !path) return res.status(400).json({ error: 'Missing companyId or path' });
 
     const filePath = `private/${companyId}/${path}`;
-    // ruleid: AIK_supabase_sdk_storage_path_traversal
     const { data, error } = await supabase.storage
+    // ruleid: AIK_supabase_sdk_storage_path_traversal
       .from(BUCKET)
       .createSignedUploadUrl(filePath, { upsert, contentType });
     if (error) return res.status(500).json({ error: error.message });
