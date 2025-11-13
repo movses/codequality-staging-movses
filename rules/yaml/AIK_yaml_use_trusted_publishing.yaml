@@ -3,7 +3,7 @@ rules:
     languages:
       - yaml
     message: |
-      It is best practice to include the commit hash, when using 3rd party actions in your github workflow
+      It is recommended to use a trusted action for publishing to NPM to ensure security and reliability.
     severity: "WARNING"
     paths:
       include:
