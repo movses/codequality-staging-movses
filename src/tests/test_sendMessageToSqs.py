@@ -153,7 +153,7 @@ class TestUtilityFunctions:
         assert data['codequality_has_learnings'] is False
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert data['codequality_tone_mode'] == 'default'
-        assert data['generate_summary'] is False
+        assert data['codequality_generate_summary'] is False
 
     def test_build_message_data_with_optional(self):
         """Test building message data with optional fields."""
@@ -181,7 +181,7 @@ class TestUtilityFunctions:
         assert data['codequality_has_learnings'] is True
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert data['codequality_tone_mode'] == 'roast'
-        assert data['generate_summary'] is False
+        assert data['codequality_generate_summary'] is False
         assert 'none_field' not in data  # None values should be ignored
 
 
