@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_yaml_use_trusted_publishing
+    languages:
+      - yaml
+    message: |
+      It is best practice to include the commit hash, when using 3rd party actions in your github workflow
+    severity: "WARNING"
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern-inside: |
+            env:
+              ... 
+      - pattern: | 
+            NODE_AUTH_TOKEN: $TOKEN
