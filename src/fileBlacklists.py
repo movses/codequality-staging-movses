@@ -108,6 +108,7 @@ CONTAINS_BLACK_LIST = [
     "_testing/",
     ".tests/",
     ".Tests/",
+    "_mock.go",
     ".test/",
     ".Test/",
     ".IntegrationTests/",
