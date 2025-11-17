@@ -472,7 +472,10 @@ if __name__ == "__main__":
         argparse = argp.ArgumentParser(description="SAST")
         argparse.add_argument("--args_object", type=str, required=True, help="Args object json stringified")
         args = argparse.parse_args()
-        event = json.loads(args.args_object)
+        args_object_str = args.args_object
+        # change all '||||' to ' '. (core translates the spaces to '||||' to avoid batch command crashes)
+        args_object_str = args_object_str.replace('||||', ' ')
+        event = json.loads(args_object_str)
         handler(event, None)
 
 
