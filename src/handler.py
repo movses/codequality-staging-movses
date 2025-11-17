@@ -1,5 +1,6 @@
 from logger import logger as LOG
 
+import argparse as argp
 import subprocess
 import tempfile
 import json
@@ -22,6 +23,7 @@ from config import (
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
     APP_ENV,
+    IS_BATCH,
 )
 from sarif import (
     enlarge_snippets,
@@ -461,6 +463,20 @@ def is_full_scan(event):
         return False
 
     return True
+
+
+if __name__ == "__main__":
+    # ok this means we are running the script directly (Batch job)
+    # we need to parse the args object from the command line
+    if IS_BATCH == "true":
+        argparse = argp.ArgumentParser(description="SAST")
+        argparse.add_argument("--args_object", type=str, required=True, help="Args object json stringified")
+        args = argparse.parse_args()
+        args_object_str = args.args_object
+        # change all '||||' to ' '. (core translates the spaces to '||||' to avoid batch command crashes)
+        args_object_str = args_object_str.replace('||||', ' ')
+        event = json.loads(args_object_str)
+        handler(event, None)
 
 
 if SENTRY_DSN:
