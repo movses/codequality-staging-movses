@@ -28,4 +28,4 @@ COPY src/ /app/src/
 WORKDIR /app
 
 # Set the CMD to run the handler script
-CMD [ "python3.13", "src/handler.py" ]
+ENTRYPOINT [ "python3.13", "src/handler.py" ]
