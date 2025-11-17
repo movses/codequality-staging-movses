@@ -1,5 +1,6 @@
 from logger import logger as LOG
 
+import argparse as argp
 import subprocess
 import tempfile
 import json
@@ -461,6 +462,15 @@ def is_full_scan(event):
         return False
 
     return True
+
+if __name__ == "__main__":
+    # ok this means we are running the script directly (Batch job)
+    # we need to parse the args object from the command line
+    argparse = argp.ArgumentParser(description="SAST")
+    argparse.add_argument("--args_object", type=str, required=True, help="Args object json stringified")
+    args = argparse.parse_args()
+    event = json.loads(args.args_object)
+    handler(event, None)
 
 
 if SENTRY_DSN:
