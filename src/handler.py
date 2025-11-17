@@ -463,6 +463,7 @@ def is_full_scan(event):
 
     return True
 
+
 if __name__ == "__main__":
     # ok this means we are running the script directly (Batch job)
     # we need to parse the args object from the command line
