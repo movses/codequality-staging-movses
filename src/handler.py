@@ -183,7 +183,6 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("--max-memory")
     command.append("7000")
     command.append("--allow-rule-timeout-control")
-    command.append("--taint-intrafile")
     command.append(".")
 
     # run semgrep custom rules

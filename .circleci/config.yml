@@ -57,7 +57,7 @@ jobs:
                     opengrep --version
             # validate and test semgrep rules/
             - run: opengrep --validate --config rules/
-            - run: opengrep --test rules/ --taint-intrafile
+            - run: opengrep --test rules/
             # validate and test semgrep rules_new/
             - run: opengrep --validate --config rules_new/
             - run: opengrep --test rules_new/
