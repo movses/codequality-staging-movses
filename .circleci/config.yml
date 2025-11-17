@@ -161,6 +161,18 @@ workflows:
                   requires:
                       - test
                       - test-opengrep
+            - deploy_batch_production:
+                  # this sets AWS access key+secret context,
+                  # can be used circleci project-wide
+                  # override when needed
+                  context: aws-creds-production-lambda
+                  filters:
+                      branches:
+                          only:
+                              - production
+                  requires:
+                      - test
+                      - test-opengrep
     deploy_any_branch_to_staging:
         # This workflow can be only trigerred by UI in circle CI
         when: { equal: [ api, << pipeline.trigger_source >> ] }
