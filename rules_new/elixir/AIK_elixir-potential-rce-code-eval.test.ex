@@ -24,6 +24,8 @@ defmodule UserDefdRoutes.CodeInputController do
     IO.puts "code: #{params["load"]["code_text"]}"
     # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_string("#{params["load"]["code_text"]}")
+    # ok: AIK_elixir-potential-rce-code-eval
+    Code.eval_quoted_with_env("#{params["load"]["config_file"]}")
     render conn, "index.html"
   end
 
