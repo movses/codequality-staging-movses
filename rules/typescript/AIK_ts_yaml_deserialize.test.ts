@@ -30,7 +30,10 @@ app.post('/upload', upload.single('file'), (req, res) => {
         res.send(`File saved to ${savePath}`);
     });
     //ruleid: AIK_ts_yaml_deserialize
-    yaml.load("static/location/test.yaml")
+    yaml.load("static/location/test.yaml");
+
+    //ruleid: AIK_ts_yaml_deserialize
+    yaml.load(savePath);
     res.send('ok');
 });
 

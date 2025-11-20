@@ -24,15 +24,21 @@ rules:
       - pattern: fs.writeFileSync($PATH, $DATA)
         from: $DATA
         to: $PATH
+      - pattern: |
+          $PATH = $VALUE
+          ...
+          fs.writeFile($PATH, $DATA, ...)
+        from: $DATA
+        to: $VALUE
+      - pattern: |
+          $PATH = $VALUE
+          ...
+          fs.writeFileSync($PATH, $DATA, ...)
+        from: $DATA
+        to: $VALUE
     pattern-sinks:
       - patterns:
           - pattern: yaml.load($ARG)
-    pattern-sanitizers:
-      - patterns:
-          - pattern: yaml.load($ARG)
-          - metavariable-regex:
-              metavariable: $ARG
-              regex: ^("|').*("|')$
     metadata:
       owasp-web: a8
       cwe: cwe-502
