@@ -34,6 +34,8 @@ rules:
       - pattern: (DateTimeImmutable)(...)
       - pattern: $MYSQLI->real_escape_string(...)
       - pattern: $MYSQLI->quote(...)
+      - pattern: $this->db->escape(...)
+      - pattern: $db->escape(...)
       - pattern: sql_quote(...)
       - pattern: Sql_Quote(...)
       - pattern: sanitise_db_input(...)
