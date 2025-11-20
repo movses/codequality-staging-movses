@@ -17,6 +17,13 @@ rules:
       - pattern: req.query.$PROP
       - pattern: req.params
       - pattern: req.params.$PROP
+    pattern-propagators:
+      - pattern: fs.writeFile($PATH, $DATA)
+        from: $DATA
+        to: $PATH
+      - pattern: fs.writeFileSync($PATH, $DATA)
+        from: $DATA
+        to: $PATH
     pattern-sinks:
       - patterns:
           - pattern: yaml.load($ARG)
