@@ -7,7 +7,16 @@ rules:
     severity: ERROR
     mode: taint
     pattern-sources:
-      - pattern: $ARG
+      - pattern: process.argv
+      - pattern: process.argv[$IDX]
+      - pattern: req.file
+      - pattern: req.file.$PROP
+      - pattern: req.body
+      - pattern: req.body.$PROP
+      - pattern: req.query
+      - pattern: req.query.$PROP
+      - pattern: req.params
+      - pattern: req.params.$PROP
     pattern-sinks:
       - patterns:
           - pattern: yaml.load($ARG)
