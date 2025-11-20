@@ -3,9 +3,7 @@ rules:
     severity: ERROR
     languages:
       - kotlin
-    message: Detected a formatted string in a SQL statement. This could lead to SQL
-      injection if variables in the SQL statement are not properly sanitized.
-      Use a prepared statements instead.
+    message: An XML External Entity (XXE) injection attack exploits weakly configured XML parsers that process untrusted input. By injecting malicious Document Type Definitions (DTDs), an attacker can access sensitive files on the server's filesystem, exfiltrate data, or make unauthorized external requests. This can also lead to a denial-of-service condition by exhausting system resources through entity expansion.
     pattern-either:
 # following https://developer.android.com/privacy-and-security/risks/xml-external-entities-injection#xml-external-entities-injections-xxe-perform-input-sanitisation
       - patterns:
