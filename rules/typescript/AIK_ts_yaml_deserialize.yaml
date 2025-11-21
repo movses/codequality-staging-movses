@@ -10,7 +10,6 @@ rules:
       - pattern: process.argv
       - pattern: process.argv[$IDX]
       - pattern: req.file
-      - pattern: req.file.buffer
       - pattern: req.file.$PROP
     pattern-propagators:
       - pattern: fs.writeFile($PATH, $DATA, ...)
