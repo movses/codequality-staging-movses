@@ -10,18 +10,13 @@ rules:
       - pattern: process.argv
       - pattern: process.argv[$IDX]
       - pattern: req.file
+      - pattern: req.file.buffer
       - pattern: req.file.$PROP
-      - pattern: req.body
-      - pattern: req.body.$PROP
-      - pattern: req.query
-      - pattern: req.query.$PROP
-      - pattern: req.params
-      - pattern: req.params.$PROP
     pattern-propagators:
-      - pattern: fs.writeFile($PATH, $DATA)
+      - pattern: fs.writeFile($PATH, $DATA, ...)
         from: $DATA
         to: $PATH
-      - pattern: fs.writeFileSync($PATH, $DATA)
+      - pattern: fs.writeFileSync($PATH, $DATA, ...)
         from: $DATA
         to: $PATH
       - pattern: |
@@ -29,13 +24,21 @@ rules:
           ...
           fs.writeFile($PATH, $DATA, ...)
         from: $DATA
-        to: $VALUE
+        to: $PATH
       - pattern: |
           $PATH = $VALUE
           ...
           fs.writeFileSync($PATH, $DATA, ...)
         from: $DATA
-        to: $VALUE
+        to: $PATH
+      - pattern: |
+          $CONTENT = fs.readFileSync($PATH, ...)
+        from: $PATH
+        to: $CONTENT
+      - pattern: |
+          $CONTENT = fs.readFile($PATH, ...)
+        from: $PATH
+        to: $CONTENT
     pattern-sinks:
       - patterns:
           - pattern: yaml.load($ARG)
