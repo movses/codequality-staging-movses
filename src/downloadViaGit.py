@@ -88,6 +88,8 @@ def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_typ
                        scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str) -> bytes:
     if scm_type == "github":
         return github_get_repo_contents_for_ref(git_secret, scm_org_name, scm_repo_name, file_path, commit_sha)
+    if scm_type == "github_server":
+        return github_server_get_repo_contents_for_ref(git_secret, api_base_url, scm_org_name, scm_repo_name, file_path, commit_sha)
     if scm_type in ["gitlab", "gitlab_server"]:
         return gitlab_get_repo_contents_for_ref(git_secret, api_base_url, scm_repo_uid, file_path, commit_sha)
     if scm_type == "bitbucket":
@@ -109,6 +111,24 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
     sanitized_file_path = urllib.parse.quote(file_path, safe='')
 
     url = f"https://api.github.com/repos/{sanitized_org_name}/{sanitized_repo_name}/contents/{sanitized_file_path}"
+
+    response = requests.get(url, headers=headers, params={"ref": ref})
+    response.raise_for_status()
+    return base64.b64decode(response.json().get("content", ""))
+
+
+def github_server_get_repo_contents_for_ref(access_token: str, base_url: str, scm_org_name: str, scm_repo_name: str, file_path: str, ref: str) -> bytes:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "AikidoApp",
+        "Authorization": f"Bearer {access_token}"
+    }
+
+    sanitized_org_name = urllib.parse.quote(scm_org_name, safe='')
+    sanitized_repo_name = urllib.parse.quote(scm_repo_name, safe='')
+    sanitized_file_path = urllib.parse.quote(file_path, safe='')
+
+    url = f"{base_url}/repos/{sanitized_org_name}/{sanitized_repo_name}/contents/{sanitized_file_path}"
 
     response = requests.get(url, headers=headers, params={"ref": ref})
     response.raise_for_status()
