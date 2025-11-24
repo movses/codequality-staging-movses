@@ -116,7 +116,7 @@ class Cls {
 
     fun test2(input: String) {
         val r: Runtime = Runtime.getRuntime()
-        // ok: command-injection-formatted-runtime-call
+        // ok: AIK_kotlin_command_injection_runtime
         r.exec("echo 'blah'")
     }
 }
