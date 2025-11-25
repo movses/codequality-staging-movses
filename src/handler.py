@@ -265,7 +265,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-
+    
     env = None
     # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
     if featureflags and "boost_checkov" in featureflags:
@@ -273,14 +273,15 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
-
+    
+    frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
+    if "enable_kustomize_scanning" in featureflags:
+        frameworks_to_disable.remove("kustomize")
+    
     command = [
         "checkov",
         "--skip-framework",
-        "secrets",
-        "kustomize",
-        "sca_image",
-        "sca_package",
+        *frameworks_to_disable,
         "--skip-download",
         "--output",
         "sarif",
