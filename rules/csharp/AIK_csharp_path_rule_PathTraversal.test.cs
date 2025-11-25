@@ -384,6 +384,23 @@ namespace YourNamespace.Controllers
                 return System.IO.File.ReadAllText(Path);
             }
         }
+        public string ReadFile(string Path)
+        {
+            if (Path.Contains("../"))
+            {
+                throw new ArgumentException("Invalid file path");
+            }
+            // ok: AIK_csharp_path_rule_PathTraversal
+            return System.IO.File.ReadAllText(Path);
+        }
+        public string ReadFile(string Path)
+        {
+            if (!Path.Contains("../"))
+            {
+                // ok: AIK_csharp_path_rule_PathTraversal
+                return System.IO.File.ReadAllText(Path);
+            }
+        }
     }
 }
 
