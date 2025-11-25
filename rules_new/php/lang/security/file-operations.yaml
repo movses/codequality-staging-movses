@@ -35,6 +35,8 @@ rules:
     - metavariable-comparison:
           comparison: '"HTTP_" in $ITEM'
           metavariable: $ITEM
+  pattern-sanitizers:
+    - pattern: basename($SOURCE)
 
   # - patterns:
   #   - focus-metavariable: $SOURCE

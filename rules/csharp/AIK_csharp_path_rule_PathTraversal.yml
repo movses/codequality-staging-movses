@@ -109,7 +109,13 @@ rules:
               if(... || $PARAM.Contains("../") || ...){ ... }
               ...
           - pattern-inside: |
-              if(... && $PARAM.Contains("../") && ...){ ... }
+              if(... && !$PARAM.Contains("../") && ...){ ... }
+              ...
+          - pattern-inside: |
+              if($PARAM.Contains("../")){ ... }
+              ...
+          - pattern-inside: |
+              if(!$PARAM.Contains("../")){ ... }
               ...
     mode: taint
     options:
