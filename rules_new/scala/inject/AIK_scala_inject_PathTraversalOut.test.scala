@@ -41,4 +41,70 @@ object PathTraversalExample {
     }
   }
 
+  def writeToFile(path: String, content: String): Unit = {
+    try {
+      if (path.contains("../")) {
+        throw new IllegalArgumentException("Invalid path")
+      }
+      // ok: AIK_scala_inject_PathTraversalOut
+      val writer = new java.io.FileOutputStream(path)
+      writer.write(content.getBytes)
+      writer.close()
+
+      println(s"File written to: ${path}")
+    } catch {
+      case e: Exception =>
+        println(s"Error writing file: ${e.getMessage}")
+    }
+  }
+
+  def writeToFile(path: String, content: String): Unit = {
+    try {
+      if (!path.contains("../")) {
+        // ok: AIK_scala_inject_PathTraversalOut
+        val writer = new java.io.FileOutputStream(path)
+      }
+      writer.write(content.getBytes)
+      writer.close()
+
+      println(s"File written to: ${path}")
+    } catch {
+      case e: Exception =>
+        println(s"Error writing file: ${e.getMessage}")
+    }
+  }
+
+  def writeToFile(path: String, content: String): Unit = {
+    try {
+      if (path==null || path.contains("../") || path.contains("..")) {
+        throw new IllegalArgumentException("Invalid path")
+      }
+      // ok: AIK_scala_inject_PathTraversalOut
+      val writer = new java.io.FileOutputStream(path)
+      writer.write(content.getBytes)
+      writer.close()
+
+      println(s"File written to: ${path}")
+    } catch {
+      case e: Exception =>
+        println(s"Error writing file: ${e.getMessage}")
+    }
+  }
+
+  def writeToFile(path: String, content: String): Unit = {
+    try {
+      if (path != null && !path.contains("../") && !path.contains("..")) {
+        // ok: AIK_scala_inject_PathTraversalOut
+        val writer = new java.io.FileOutputStream(path)
+      }
+      writer.write(content.getBytes)
+      writer.close()
+
+      println(s"File written to: ${path}")
+    } catch {
+      case e: Exception =>
+        println(s"Error writing file: ${e.getMessage}")
+    }
+  }
+
 }
