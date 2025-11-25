@@ -265,7 +265,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-    
+
     env = None
     # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
     if featureflags and "boost_checkov" in featureflags:
