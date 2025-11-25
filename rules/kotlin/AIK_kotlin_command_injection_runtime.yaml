@@ -6,26 +6,25 @@ rules:
     languages:
       - kotlin
     pattern-sources:
-      - label: FUNC_ARG
-        patterns:
-          - focus-metavariable: $PARAM
-          - pattern-either:
-            - pattern-inside: |
-                fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
-                    ...
-                }
-            - pattern-inside: |
-                fun $METHOD(..., $PARAM: $TYPE, ...) {
-                    ...
-                }
-            - pattern-inside: |
-                fun $METHOD(..., $PARAM: $TYPE, ...) = ...
-          - metavariable-regex:
-              metavariable: $TYPE
-              regex: ^(?!(Int|Long|Float|Double|UInt|ULong|Boolean|Date|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|OffsetDateTime|OffsetTime|Instant|Duration|Period|Year|YearMonth|MonthDay|Time|Timestamp|TimeZone|DateTimePeriod)$)
       - label: USER_INPUT
         patterns:
           - pattern-either:
+              - patterns:
+                - focus-metavariable: $PARAM
+                - pattern-either:
+                  - pattern-inside: |
+                      fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
+                          ...
+                      }
+                  - pattern-inside: |
+                      fun $METHOD(..., $PARAM: $TYPE, ...) {
+                          ...
+                      }
+                  - pattern-inside: |
+                      fun $METHOD(..., $PARAM: $TYPE, ...) = ...
+                - metavariable-regex:
+                    metavariable: $TYPE
+                    regex: ^(?!(Int|Long|Float|Double|UInt|ULong|Boolean|Date|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|OffsetDateTime|OffsetTime|Instant|Duration|Period|Year|YearMonth|MonthDay|Time|Timestamp|TimeZone|DateTimePeriod)$)
               - pattern: |
                   ($REQ: ServletRequest)
               - pattern: |
@@ -101,7 +100,7 @@ rules:
                   - metavariable-regex:
                       metavariable: $EXEC
                       regex: ^(exec|loadLibrary|load)$
-        requires: CONCAT or STRBUILDER_CONCAT or FUNC_ARG
+        requires: CONCAT or STRBUILDER_CONCAT or USER_INPUT
     pattern-sanitizers:
       - patterns:
           - pattern: $X.$METHOD(...)
