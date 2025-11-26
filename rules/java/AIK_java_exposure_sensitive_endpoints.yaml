@@ -9,4 +9,4 @@ rules:
      - pattern: $SOMETHING.requestMatchers("$WHITELIST").permitAll()
      - metavariable-regex:
          metavariable: $WHITELIST
-         regex: ^(\/actuator\/.*)$
+         regex: ^(\/\*\*)|(\/actuator\/(?!health).*)$

@@ -86,4 +86,36 @@ public class SecurityConfig {
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class).build();
 	}
 
+	@Bean
+	SecurityFilterChain securityFilterChain2(HttpSecurity httpSecurity) throws Exception {
+		return httpSecurity.csrf(AbstractHttpConfigurer::disable)
+                // ok: AIK_java_exposure_sensitive_endpoints
+				.authorizeHttpRequests(authRequest -> authRequest
+						.requestMatchers("/health/ping").permitAll()
+						.requestMatchers(HttpMethod.GET, SWAGGER_WHITE_LIST).permitAll()
+						.anyRequest()
+						.authenticated()
+						)
+				.sessionManagement(sessionManagementConfig -> sessionManagementConfig
+						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.authenticationProvider(authenticationProvider())
+				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class).build();
+	}
+
+	@Bean
+	SecurityFilterChain securityFilterChain2(HttpSecurity httpSecurity) throws Exception {
+		return httpSecurity.csrf(AbstractHttpConfigurer::disable)
+                // ruleid: AIK_java_exposure_sensitive_endpoints
+				.authorizeHttpRequests(authRequest -> authRequest
+						.requestMatchers("/**").permitAll()
+						.requestMatchers(HttpMethod.GET, SWAGGER_WHITE_LIST).permitAll()
+						.anyRequest()
+						.authenticated()
+						)
+				.sessionManagement(sessionManagementConfig -> sessionManagementConfig
+						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.authenticationProvider(authenticationProvider())
+				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class).build();
+	}
+
 }
