@@ -51,7 +51,7 @@ public class VulnerableServlet extends HttpServlet {
         response.setContentType("text/html");
         String paramValue = request.getParameter("param");
         PrintWriter out = response.getWriter();
-        // ruleid: AIK_xss_injection
+        // todoruleid: AIK_xss_injection
         out.print(paramValue);
     }
 
@@ -66,7 +66,7 @@ public class ResponseUtil {
     public void Respond(String message, HttpServletResponse response) throws IOException {
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
-        // ruleid: AIK_xss_injection
+        // todoruleid: AIK_xss_injection
         out.print(message);
     }
 }

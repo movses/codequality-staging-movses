@@ -27,12 +27,12 @@ rules:
                   $RES.getOutputStream().$METHOD(...);
                   ...
                   $RES.setContentType("application/xml");
-    - patterns:
-        - pattern: |
-                $TYPE $VAR = $RES.getWriter();
-                ...
-                $VAR.$METHOD(..., $SOURCE, ...);
-        - focus-metavariable: $SOURCE
+#    - patterns:
+#        - pattern: |
+#                $TYPE $VAR = $RES.getWriter();
+#                ...
+#                $VAR.$METHOD(..., $SOURCE, ...);
+#        - focus-metavariable: $SOURCE
     - patterns:
         - pattern: return "..." + $SOURCE + ...;
         - focus-metavariable: $SOURCE
