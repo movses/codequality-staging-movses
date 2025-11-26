@@ -75,7 +75,7 @@ public class SecurityConfig {
 		return httpSecurity.csrf(AbstractHttpConfigurer::disable)
                 // ruleid: AIK_java_exposure_sensitive_endpoints
 				.authorizeHttpRequests(authRequest -> authRequest
-						.requestMatchers("/admin/**").permitAll()
+						.requestMatchers("/actuator/**").permitAll()
 						.requestMatchers(HttpMethod.GET, SWAGGER_WHITE_LIST).permitAll()
 						.anyRequest()
 						.authenticated()

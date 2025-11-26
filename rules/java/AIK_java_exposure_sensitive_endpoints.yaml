@@ -1,7 +1,7 @@
 rules:
 - id: AIK_java_exposure_sensitive_endpoints
-  message: The use of `permitAll()` can expose sensitive endpoints to unauthenticated users, bypassing security controls 
-    and potentially leading to data leaks, privilege escalation, or full system compromise.
+  message: The use of `permitAll()` on 'actuator' endpoint can expose sensitive endpoints to unauthenticated users, 
+    bypassing security controls and potentially leading to data leaks, privilege escalation, or full system compromise.
   languages:
     - java
   severity: ERROR
@@ -9,8 +9,4 @@ rules:
      - pattern: $SOMETHING.requestMatchers("$WHITELIST").permitAll()
      - metavariable-regex:
          metavariable: $WHITELIST
-         regex: ^(\/admin\/.*|\/users\/.*|\/roles\/.*|\/permissions\/.*|\/settings\/.*|\/config\/.*|\/system\/.*|
-            \/account\/.*|\/password\/.*|\/orders\/.*|\/payments\/.*|\/transactions\/.*|\/invoices\/.*|\/reports\/.*|
-            \/audit\/.*|\/actuator\/.*|\/metrics\/.*|\/health\/.*|\/debug\/.*|\/h2-console\/.*|\/swagger-ui\/.*|
-            \/v3\/api-docs\/.*|\/swagger-resources\/.*|\/files\/.*|\/uploads\/.*|\/docs\/.*|\/query\/.*|\/db\/.*|
-            \/search\/.*|\/shell\/.*|\/exec\/.*|\/ftp\/.*|\/sftp\/.*|\/create\/.*|\/update\/.*|\/delete\/.*|\/checkout\/.*)$
+         regex: ^(\/actuator\/.*)$
