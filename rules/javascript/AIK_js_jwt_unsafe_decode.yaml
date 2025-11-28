@@ -6,8 +6,11 @@ rules:
       - javascript
     mode: search
     patterns:
-        - pattern: jsonwebtoken.decode($JWT, ...)
+        - pattern: $LIB.decode($JWT, ...)
         - pattern-not-inside: |
-            jsonwebtoken.verify($JWT, ...)
+            $LIB.verify($JWT, ...)
             ...
-            jsonwebtoken.decode($JWT, ...)
+            $LIB.decode($JWT, ...)
+        - metavariable-regex:
+            metavariable: $LIB
+            regex: ^jsonwebtoken|jws|jsontokens|react-native-pure-jwt|expo-jwt|jwt-simple|express-jwt|feathers-authentication-jwt$
