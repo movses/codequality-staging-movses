@@ -1,0 +1,13 @@
+rules:
+  - id: AIK_js_jwt_unsafe_decode
+    message: JWT signature not verified
+    severity: ERROR
+    languages:
+      - javascript
+    mode: search
+    patterns:
+        - pattern: jsonwebtoken.decode($JWT, ...)
+        - pattern-not-inside: |
+            jsonwebtoken.verify($JWT, ...)
+            ...
+            jsonwebtoken.decode($JWT, ...)
