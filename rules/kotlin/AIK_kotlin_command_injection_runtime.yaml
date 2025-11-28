@@ -1,0 +1,112 @@
+rules:
+  - id: AIK_kotlin_command_injection_runtime
+    message: Handling user-controlled data into java.lang.Runtime calls can lead to command injection
+    severity: ERROR
+    mode: taint
+    languages:
+      - kotlin
+    pattern-sources:
+      - label: USER_INPUT
+        patterns:
+          - pattern-either:
+              - patterns:
+                - focus-metavariable: $PARAM
+                - pattern-either:
+                  - pattern-inside: |
+                      fun $METHOD(..., $PARAM: $TYPE, ...): $RETURN_TYPE {
+                          ...
+                      }
+                  - pattern-inside: |
+                      fun $METHOD(..., $PARAM: $TYPE, ...) {
+                          ...
+                      }
+                  - pattern-inside: |
+                      fun $METHOD(..., $PARAM: $TYPE, ...) = ...
+                - metavariable-regex:
+                    metavariable: $TYPE
+                    regex: ^(?!(Int|Long|Float|Double|UInt|ULong|Boolean|Date|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|OffsetDateTime|OffsetTime|Instant|Duration|Period|Year|YearMonth|MonthDay|Time|Timestamp|TimeZone|DateTimePeriod)$)
+              - pattern: |
+                  ($REQ: ServletRequest)
+              - pattern: |
+                  ($REQ: HttpServletRequest)
+              - pattern: |
+                  ($REQ: WebRequest)
+              - pattern: |
+                  ($REQ: ServletWebRequest)
+              - pattern: |
+                  ($REQ: FacesWebRequest)
+              - pattern: |
+                  ($REQ: NativeWebRequest)
+              - patterns:
+                  - pattern-either:
+                      - pattern: |
+                          fun $METHOD(..., @$REQ(...) $PARAM: $TYPE, ...) {...}
+                      - pattern: |
+                          fun $METHOD(..., @$REQ $PARAM: $TYPE, ...) {...}
+                      - pattern: >
+                          fun $METHOD(..., @$REQ(...) $PARAM: $TYPE, ...) = ...
+                      - pattern: |
+                          fun $METHOD(..., @$REQ $PARAM: $TYPE, ...) = ...
+                  - metavariable-regex:
+                      metavariable: $TYPE
+                      regex: ^(?!(Int|Long|Float|Double|Short|Byte|Char|UByte|UInt|ULong|UShort|Boolean)$)
+                  - metavariable-regex:
+                      metavariable: $REQ
+                      regex: ^(RequestBody|PathVariable|RequestParam|RequestHeader|CookieValue|ModelAttribute)$
+                  - focus-metavariable: $PARAM
+      - label: CONCAT
+        patterns:
+          - pattern-either:
+              - pattern: |
+                  "...${...}..."
+              - pattern: |
+                  "...${...}...".$MD(...)
+              - pattern: |
+                  "..." + ...
+              - pattern: ... + "..."
+              - pattern: |
+                  "...${...}..." + ...
+              - pattern: ... + "...${...}..."
+              - pattern: String.format(...)
+        requires: USER_INPUT
+    pattern-propagators:
+      - from: $INPUT
+        label: STRBUILDER_CONCAT
+        patterns:
+          - patterns:
+              - pattern-either:
+                  - pattern: |
+                      ($STRB: StringBuilder).append($INPUT)
+                  - patterns:
+                      - pattern: $STRB.append($INPUT)
+                      - pattern-inside: |
+                          $STRB = StringBuilder(...)
+                          ...
+        requires: USER_INPUT
+        to: $STRB
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - patterns:
+                          - pattern: $R.$EXEC(...)
+                          - pattern-inside: |
+                              $R = Runtime.getRuntime(...)
+                              ...
+                      - pattern: |
+                          ($R: Runtime).$EXEC(...)
+                      - pattern: Runtime.getRuntime(...).$EXEC(...)
+                  - metavariable-regex:
+                      metavariable: $EXEC
+                      regex: ^(exec|loadLibrary|load)$
+        requires: CONCAT or STRBUILDER_CONCAT or USER_INPUT
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $X.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(equals|toInt|toLong|toFloat|toDouble|toShort|toByte|toUByte|toUInt|toULong|toUShort)$
+      - pattern: |
+          ($X: boolean)
+      - pattern: arrayOf(...)
