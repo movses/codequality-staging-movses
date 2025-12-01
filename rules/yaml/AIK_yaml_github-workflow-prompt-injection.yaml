@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_yaml_github-workflow-prompt-injection.yaml
+  - id: AIK_yaml_github-workflow-prompt-injection
     languages:
       - yaml
     message: "When concatenating user input inside a prompt within a GitHub Action, the inference output should be considered untrusted."
