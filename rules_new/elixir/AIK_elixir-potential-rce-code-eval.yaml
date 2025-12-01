@@ -19,14 +19,14 @@ rules:
               - pattern-regex: "(<>|{|#)"
               - metavariable-regex:
                   metavariable: $EVALTYPE
-                  regex: "(eval_string|eval_file|eval_quoted)"
+                  regex: "^(eval_string|eval_file|eval_quoted)$"
         - patterns:
               - pattern: Code.$EVALTYPE(...)
               - pattern-not: Code.$EVALTYPE("...")
               - pattern-not-regex: "(<>|{|#)" 
               - metavariable-regex:
                   metavariable: $EVALTYPE
-                  regex: "(eval_string|eval_file|eval_quoted)"          
+                  regex: "^(eval_string|eval_file|eval_quoted)$"          
     options:
       generic_comment_style: "shell"
       generic_engine: aliengrep

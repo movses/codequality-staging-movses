@@ -22,7 +22,8 @@ class SQSConfig:
     """Configuration for SQS queue URLs by environment."""
     development: str = "http://localhost:9000/go"
     staging: str = "https://sqs.eu-west-1.amazonaws.com/947098647156/codequality"
-    production: str = "https://sqs.eu-west-1.amazonaws.com/881830977366/codequality"
+    # Use a region placeholder for production so we can substitute AWS_REGION at runtime.
+    production: str = "https://sqs.{region}.amazonaws.com/881830977366/codequality"
 
 
 @dataclass
@@ -80,7 +81,18 @@ def get_queue_url(environment: Environment) -> str:
     Returns:
         str: The SQS queue URL
     """
-    return getattr(SQS_CONFIG, environment.value)
+    url_template = getattr(SQS_CONFIG, environment.value)
+
+    if environment == Environment.PRODUCTION:
+        # Use AWS_REGION when available, otherwise fall back to a sensible default.
+        region = AWS_REGION or "eu-west-1"
+        try:
+            return url_template.format(region=region)
+        except Exception:
+            LOG.warning(f"Failed to format production SQS URL with region '{region}', returning raw URL template.")
+            return url_template
+
+    return url_template
 
 
 def validate_required_fields(data: Dict[str, Any]) -> List[str]:
@@ -264,3 +276,4 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     except Exception as e:
         # Handle all other errors
         return handle_sqs_error(e)
+        

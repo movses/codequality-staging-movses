@@ -20,7 +20,33 @@ rules:
     - "scala"
   mode: "taint"
   pattern-sanitizers:
-  - pattern: "org.apache.commons.io.FilenameUtils.getName(...)"
+    - patterns:
+        - pattern-either:
+          - pattern: "org.apache.commons.io.FilenameUtils.getName(...)"
+          - pattern-inside: |
+              if ($PATH.contains("../")) { ... }
+              ...
+          - pattern-inside: |
+              if (!$PATH.contains("../")) { ... }
+              ...
+          - pattern-inside: |
+              if (... || $PATH.contains("../") || ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... && !$PATH.contains("../") && ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... || $PATH.contains("../")) { ... }
+              ...
+          - pattern-inside: |
+              if (... && !$PATH.contains("../")) { ... }
+              ...
+          - pattern-inside: |
+              if ($PATH.contains("../") || ...) { ... }
+              ...
+          - pattern-inside: |
+              if (!$PATH.contains("../") && ...) { ... }
+              ...
   pattern-sinks:
   - patterns:
     - pattern-inside: |-

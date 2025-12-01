@@ -358,14 +358,48 @@ namespace YourNamespace.Controllers
             return "Added new sanitizer";
         }
 
- 	public static string GetNameTest2(string file)
+ 	    public static string GetNameTest2(string file)
         {
-	    var resolvedFile = Path.GetFileName(file);
+	        var resolvedFile = Path.GetFileName(file);
             // ok: AIK_csharp_path_rule_PathTraversal
             var stream = System.IO.File.WriteAllText(resolvedFile, fileContent);
             // ruleid: AIK_csharp_path_rule_PathTraversal
             var stream2 = System.IO.File.WriteAllText(file, fileContent);
             return "Added new sanitizer";
+        }
+        public string ReadFile(string Path)
+        {
+            if (Path == null || Path.Contains("../") || Path.Contains(@"..\"))
+            {
+                throw new ArgumentException("Invalid file path");
+            }
+            // ok: AIK_csharp_path_rule_PathTraversal
+            return System.IO.File.ReadAllText(Path);
+        }
+        public string ReadFile(string Path)
+        {
+            if (!Path.Contains("../") && !Path.Contains(@"..\"))
+            {
+                // ok: AIK_csharp_path_rule_PathTraversal
+                return System.IO.File.ReadAllText(Path);
+            }
+        }
+        public string ReadFile(string Path)
+        {
+            if (Path.Contains("../"))
+            {
+                throw new ArgumentException("Invalid file path");
+            }
+            // ok: AIK_csharp_path_rule_PathTraversal
+            return System.IO.File.ReadAllText(Path);
+        }
+        public string ReadFile(string Path)
+        {
+            if (!Path.Contains("../"))
+            {
+                // ok: AIK_csharp_path_rule_PathTraversal
+                return System.IO.File.ReadAllText(Path);
+            }
         }
     }
 }

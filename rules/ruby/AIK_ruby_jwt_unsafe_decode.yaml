@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_ruby_jwt_unsafe_decode
+    message: JWT signature not verified due to "verify" being false or use of "none" algorithm
+    severity: ERROR
+    languages:
+      - ruby
+    mode: search
+    patterns:
+      - pattern-either:
+        - pattern: "JWT.decode(..., { ..., algorithm: \"none\", ... }, ...)"
+        - pattern: "JWT.decode(..., algorithm: \"none\", ...)"
+        - pattern: JWT.decode($JWT, $KEY, false, ...)
