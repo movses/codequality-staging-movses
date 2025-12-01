@@ -253,3 +253,78 @@ function function2(userId) {
   const filePath = path.resolve(__dirname, userId);
   return safeRead(filePath);
 }
+
+function function3(userId) {
+  if (!userId.startsWith('./') || !userId.startsWith('../')) {
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+  }
+}
+
+function function4(userId) {
+  if (userId.startsWith('./') || userId.startsWith('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function5(userId) {
+  if (!userId.startsWith('./') && !userId.startsWith('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function6(userId) {
+  if (!userId.includes('./') || !userId.includes('../')) {
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+  }
+}
+
+function function7(userId) {
+  if (userId.includes('./') || userId.includes('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function8(userId) {
+  if (!userId.includes('./') && !userId.includes('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function9(userId) {
+  const normalized = path.normalize(userId);
+  const resolved = path.join(baseDir, normalized);
+
+  if (!resolved.startsWith(path.resolve(baseDir))) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function10(userId) {
+  const normalized = path.normalize(userId);
+  const resolved = path.join(baseDir, normalized);
+
+  if (resolved.startsWith(path.resolve(baseDir))) {
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+  }
+}

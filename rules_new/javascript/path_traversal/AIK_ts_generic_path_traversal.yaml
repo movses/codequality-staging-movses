@@ -86,6 +86,37 @@ rules:
           - pattern: replace(...)
           - pattern: $PATH.basename(...)
           - pattern: basename(...)
+          - pattern-inside: |
+              if (... || !$PATH.startsWith("../") || ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... || $PATH.startsWith("../") || ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... && !$PATH.startsWith("../") && ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... || !$PATH.includes("../") || ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... || $PATH.includes("../") || ...) { ... }
+              ...
+          - pattern-inside: |
+              if (... && !$PATH.includes("../") && ...) { ... }
+              ...
+          - pattern-inside: |
+              $NORM = path.normalize(userId);
+              ...
+              $RES = path.join($BASE, $NORM);
+              ...
+              if (!$RES.startsWith(path.resolve($BASE))) { ... }
+              ...
+          - pattern-inside: |
+              $NORM = path.normalize(userId);
+              ...
+              $RES = path.join($BASE, $NORM);
+              ...
+              if ($RES.startsWith(path.resolve($BASE))) { ... }
     message: >-
       Untrusted user input in file handling methods can endup in Directory
       Traversal Attacks.
