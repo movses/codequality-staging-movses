@@ -1,0 +1,17 @@
+rules:
+  - id: AIK_yaml_github-workflow-prompt-injection.yaml
+    languages:
+      - yaml
+    message: "When concatenating user input inside a prompt within a GitHub Action, the inference output should be considered untrusted."
+    severity: "WARNING"
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern-either:
+        - patterns:
+          - pattern: "prompt: $ANY"
+          - metavariable-pattern:
+              metavariable: $ANY
+              pattern-regex: '\${{\s*github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)\s*}}'
