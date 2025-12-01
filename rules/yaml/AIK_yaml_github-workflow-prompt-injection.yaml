@@ -14,4 +14,4 @@ rules:
           - pattern: "prompt: $ANY"
           - metavariable-pattern:
               metavariable: $ANY
-              pattern-regex: '\${{\s*github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)\s*}}'
+              pattern-regex: \${{\s*(?:github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)|steps\.[A-Za-z0-9_-]+\.outputs(?:\.[A-Za-z0-9_-]+)+)\s*}}
