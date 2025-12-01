@@ -86,24 +86,29 @@ rules:
           - pattern: replace(...)
           - pattern: $PATH.basename(...)
           - pattern: basename(...)
-          - pattern-inside: |
-              if (... || !$PATH.startsWith("../") || ...) { ... }
-              ...
-          - pattern-inside: |
-              if (... || $PATH.startsWith("../") || ...) { ... }
-              ...
-          - pattern-inside: |
-              if (... && !$PATH.startsWith("../") && ...) { ... }
-              ...
-          - pattern-inside: |
-              if (... || !$PATH.includes("../") || ...) { ... }
-              ...
-          - pattern-inside: |
-              if (... || $PATH.includes("../") || ...) { ... }
-              ...
-          - pattern-inside: |
-              if (... && !$PATH.includes("../") && ...) { ... }
-              ...
+          - patterns:
+            - pattern-either:
+                - pattern-inside: |
+                    if (... || !$PATH.$FUNC("../") || ...) { ... }
+                    ...
+                - pattern-inside: |
+                    if (... || $PATH.$FUNC("../") || ...) { ... }
+                    ...
+                - pattern-inside: |
+                    if (... && !$PATH.$FUNC("../") && ...) { ... }
+                    ...
+                - pattern-inside: |
+                    if (... || !$PATH.$FUNC("..") || ...) { ... }
+                    ...
+                - pattern-inside: |
+                    if (... || $PATH.$FUNC("..") || ...) { ... }
+                    ...
+                - pattern-inside: |
+                    if (... && !$PATH.$FUNC("..") && ...) { ... }
+                    ...
+            - metavariable-regex:
+                metavariable: $FUNC
+                regex: ^(indexOf|includes|startsWith)$
           - pattern-inside: |
               $NORM = path.normalize(userId);
               ...
