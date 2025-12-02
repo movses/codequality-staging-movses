@@ -1,0 +1,151 @@
+rules:
+  - id: AIK_vb_SQLInjection
+    message: Untrusted input might be used to build a database query, which can lead to a SQL injection vulnerability.
+    severity: ERROR
+    languages:
+      - vb
+    mode: taint
+    options:
+      taint_fixpoint_timeout: 1.4
+    pattern-sources:
+      - patterns:
+        - focus-metavariable: $PARAM
+        - pattern-inside: |
+            Sub $METHOD(..., $PARAM, ...)
+              ...
+            End Sub
+      - pattern: $INPUT.ReadLine()
+      - pattern: HttpContext.Request.$QUERY(...)
+      - pattern: HttpContext.Request.$QUERY.Item(...)
+      - pattern: $INPUT.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
+      - patterns:
+        - pattern-inside: |
+            Class $CLASS
+              Inherits Controller
+              ...
+            End Class
+        - pattern: Request
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  Dim $BUILDER = new StringBuilder()
+                  ...
+                  $BUILDER.Append("$SQL")
+                  ...
+                  $BUILDER.Append($EXPR)
+              - pattern: |
+                  "$SQL" & $EXPR
+              - pattern: |
+                  "$SQL" & ... & $EXPR
+              - pattern: |
+                  Dim $STRING = "$SQL"
+                  ...
+                  $STRING += $EXPR
+              - pattern: |
+                  string.Concat("$SQL", ..., $EXPR, ...)
+              - pattern: |
+                  Dim $STRING = "$SQL"
+                  ...
+                  string.Concat($STRING, ..., $EXPR, ...)
+              - pattern: |
+                  string.Format("$SQL", ..., $EXPR, ...)
+              - pattern: |
+                  Dim $STRING = "$SQL"
+                  ...
+                  string.Format($STRING, ..., $EXPR, ...)
+              - pattern: $"$SQL{$EXPR}..."
+              - pattern: $"$SQL{...}...{$EXPR}..."
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^(@")?\s*((?i)(WITH\s.+\sAS\s*\(\s*))?((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+          - focus-metavariable: $EXPR
+    pattern-sanitizers:
+      - pattern: Me.$CTX.$MODEL.FromSqlInterpolated(...)
+      - pattern: Me.$CTX.$MODEL.FromSql(...)
+      - patterns:
+        - pattern-either:
+            - pattern: $CTX.$MODEL.FromSqlInterpolated(...)
+            - pattern: $CTX.$MODEL.FromSql(...)
+        - metavariable-regex:
+            metavariable: $CTX
+            regex: (?i)^(?!Me$).*
+      - pattern: New SqlParameter(...)
+      - pattern: $SERVICE.ExecuteIdsQuery(...)
+      - pattern: TimeSpan.FromTicks($VAR)
+      - pattern: nameof($VAR)
+      - pattern: New DateTime(..., $VAR, ...)
+      - pattern: DateTime.TryParseExact($VAR, ...)
+      - patterns:
+          - pattern: Convert.$METHOD($VAR)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (?i)\bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse($VAR, ...)
+              - pattern: $INT.TryParse($VAR, ...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: (?i)\b(?:Int(?:32|128|16|64|Ptr)|Integer|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
+      - patterns:
+          - pattern-either:
+              - pattern: ($X As Integer)
+              - pattern: ($X As Integer?)
+              - pattern: ($X As Long)
+              - pattern: ($X As Long?)
+              - pattern: ($X As Single)
+              - pattern: ($X As Single?)
+              - pattern: ($X As Double)
+              - pattern: ($X As Double?)
+              - pattern: ($X As Boolean)
+              - pattern: ($X As Boolean?)
+              - pattern: ($X As Guid)
+              - pattern: ($X As Guid?)
+              - pattern: ($X As Date)
+              - pattern: ($X As Date?)
+              - pattern: ($X As DateTime)
+              - pattern: ($X As DateTime?)
+              - pattern: ($X As DateTimeOffset)
+              - pattern: ($X As DateTimeOffset?)
+              - pattern: CInt($X)
+              - pattern: CLng($X)
+              - pattern: CSng($X)
+              - pattern: CDbl($X)
+              - pattern: CBool($X)
+              - pattern: CType($X, Guid)
+              - pattern: CDate($X)
+              - pattern: CType($X, DateTimeOffset)
+      - patterns:
+          - pattern-either:
+              - pattern: ($VAR As $LIST(Of Integer))
+              - pattern: ($VAR As $LIST(Of Long))
+              - pattern: ($VAR As $LIST(Of Single))
+              - pattern: ($VAR As $LIST(Of Boolean))
+              - pattern: ($VAR As $LIST(Of Guid))
+              - pattern: ($VAR As $LIST(Of Date))
+              - pattern: ($VAR As $LIST(Of DateTimeOffset))
+      - patterns:
+          - pattern-inside: |
+              Imports $DYNAMO
+              ...
+          - metavariable-regex:
+              metavariable: $DYNAMO
+              regex: (?i)\b(.*DynamoDb.*)\b
+      - patterns:
+          - pattern: $LOG.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: (?i)^.*(log(ger)?).*$
+      - patterns:
+          - pattern: $LOG(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log|print|debug|exception).*$
+      - patterns:
+          - pattern: Throw New $EXC(...)
+          - metavariable-regex:
+              metavariable: $EXC
+              regex: ^.*Exception$
