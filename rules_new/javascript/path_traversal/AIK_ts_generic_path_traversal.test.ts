@@ -328,3 +328,23 @@ function function10(userId) {
     return safeRead(filePath);
   }
 }
+
+function function11(userId) {
+    if (userId.includes('..')) {
+        throw new Error('Path traversal is not allowed');
+    }
+
+    let dir = path.resolve(userId);
+    const root = path.parse(dir).root;
+
+    while (true) {
+    // ok: AIK_ts_generic_path_traversal
+        const globalJsonPath = path.join(dir, 'global.json');
+        if (fs.existsSync(globalJsonPath)) {
+            fs.unlinkSync(globalJsonPath);
+            console.log(`Removed global.json at ${globalJsonPath}`);
+        }
+        if (dir === root) break;
+        dir = path.dirname(dir);
+    }
+}
