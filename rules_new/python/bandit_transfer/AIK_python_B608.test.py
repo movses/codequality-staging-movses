@@ -392,6 +392,17 @@ def banditExamples(identifier: str, value: str):
     SET value = 'b'
     WHERE id = '%s'""", identifier)
 
+def unsafe_fetch_user_by_id_formatted(self) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    query = "SELECT * FROM users WHERE id = ? AND company_id = " + self.company_id
+    # ruleid: AIK_python_B608
+    query = "SELECT * FROM users WHERE id = 1 AND company_id = " + self.company_id
+    cursor.execute(query, [user_id])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
 
 def delete_permissions(cursor, schema, database):
     username = f'{schema}_geco'
