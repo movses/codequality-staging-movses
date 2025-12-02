@@ -9,25 +9,25 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 		Database.query('SELECT Id FROM Account' + unescapedString);
 	}
 
-	public void test1() {
+	public void test2() {
 		String unescapedString = RestContext.Request.requestBody.toString();
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + unescapedString);
 	}
 
-	public void test1() {
+	public void test3() {
 		String unescapedString = RestContext.request.requestURI;
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + unescapedString);
 	}
 
-	public void test1() {
+	public void test4() {
 		String unescapedString = ApexPage.getCurrentPage().getUrl();
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + unescapedString);
 	}
 
-	public void test2() {
+	public void test5() {
 		String unescapedString = ApexPage.getCurrentPage().getParameters.get('url_param');
 		String someQueryClause = someOtherString + unescapedString;
 		// ruleid: AIK_Apex-soql-injection
@@ -62,14 +62,14 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
         return null; 
     } 
 
-	public void test3() {
+	public void test6() {
 		String unescapedString = ApexPage.getCurrentPage().getParameters.get('url_param');
 		String escapedString = String.escapeSingleQuotes(unescapedString);
 		// ok: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + escapedString);
 	}
 
-	public void test4() {
+	public void test7() {
 		String unescapedString = ApexPage.getCurrentPage().getParameters.get('url_param');
 		String escapedString = String.escapeSingleQuotes(unescapedString);
 		String someQueryClause = someOtherString + escapedString;
@@ -77,7 +77,7 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
 		Database.query('SELECT Id FROM Account' + someQueryClause);
 	}
 
-	public void test5() {
+	public void test8() {
 		String unescapedString = ApexPage.getCurrentPage().getParameters.get('url_param');
 		// ok: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + String.escapeSingleQuotes(unescapedString));
@@ -170,48 +170,48 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
     );
   }
 
-    public void test1(String t1) {
+    public void test9(String t1) {
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + t1);
 	}
 
-	public void test2(String t1) {
+	public void test10(String t1) {
 		String t2 = t1;
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + t2);
 	}
 
-	public void test3(String t1) {
+	public void test11(String t1) {
 		String escapedStr = String.escapeSingleQuotes(t1);
 		// ok: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + escapedStr);
 	}
 
-	public void test4(String t1) {
+	public void test12(String t1) {
 		String t2 = t1;
 		String escapedStr = String.escapeSingleQuotes(t2);
 		// ok: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + escapedStr);
 	}
 
-	public void test5(Integer t0, String t1, Integer t2) {
+	public void test13(Integer t0, String t1, Integer t2) {
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + t1);
 	}
 
-	public void test6(Integer t0, String t1, Integer t2) {
+	public void test14(Integer t0, String t1, Integer t2) {
 		String t2 = t1;
 		// ruleid: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + t2);
 	}
 
-	public void test7(Integer t0, String t1, Integer t2) {
+	public void test15(Integer t0, String t1, Integer t2) {
 		String escapedStr = String.escapeSingleQuotes(t1);
 		// ok: AIK_Apex-soql-injection
 		Database.query('SELECT Id FROM Account' + escapedStr);
 	}
 
-	public void test8(Integer t0, String t1, Integer t2) {
+	public void test16(Integer t0, String t1, Integer t2) {
 		String t2 = t1;
 		String escapedStr = String.escapeSingleQuotes(t2);
 		// ok: AIK_Apex-soql-injection
@@ -272,14 +272,14 @@ public class ApexSOQLInjectionFromUnescapedURLParam {
         return Database.query(query);
     }
 
-    public List<Contact> searchContacts(String searchTerm) {
+    public List<Contact> searchContacts(String searchTerm, String searchTerm2) {
         String query = 'SELECT Id, Name, Email FROM Contact WHERE Name LIKE ';
         // ruleid: AIK_Apex-soql-injection
         String.join(query, searchTerm);
         return Database.query(query);
     }
 
-    public List<Contact> searchContacts(String searchTerm) {
+    public List<Contact> searchContacts(String searchTerm, String searchTerm2, String searchTerm3) {
         String query = 'SELECT Id, Name, Email FROM Contact WHERE Name LIKE ';
         // ruleid: AIK_Apex-soql-injection
         query += searchTerm;
