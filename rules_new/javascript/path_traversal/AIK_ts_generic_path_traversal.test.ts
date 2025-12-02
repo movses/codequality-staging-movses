@@ -37,6 +37,16 @@ const data = fs.readFileSync("./input.txt", { encoding: "utf8", flag: "r" });
 
 app.get("/vuln", (req, res) => {
   let filePath = req.query.file;
+  // ruleid: AIK_ts_generic_path_traversal
+  filePath = path.resolve(__dirname, filePath);
+  // ruleid: AIK_ts_generic_path_traversal
+  fs.readFile(filePath, "utf8", (err, data) => {
+    if (err) {
+      res.send("Error reading file.");
+    } else {
+      res.send(data);
+    }
+  });
 
   if (!filename) {
     res.status(400).send("You need a parameter called file.");
@@ -46,9 +56,9 @@ app.get("/vuln", (req, res) => {
     res.send("Hacker caught!");
     return;
   }
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   filePath = path.resolve(__dirname, filePath);
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   fs.readFile(filePath, "utf8", (err, data) => {
     if (err) {
       res.send("Error reading file.");
