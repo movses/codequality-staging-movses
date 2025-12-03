@@ -137,7 +137,6 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'candidate_caches_per_file': event.get('candidate_caches_per_file'),
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
-        'codequality_review_level': event.get('codequality_review_level'),
     }
 
     return data
