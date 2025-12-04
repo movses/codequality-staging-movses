@@ -117,6 +117,7 @@ CONTAINS_BLACK_LIST = [
     ".UnitTest/",
     "Third Party/",
     "/migrations/",
+    "/Migrations/",
     "database_migrations/",
     "scripts/migration/",
     "Migrations.Python/",
