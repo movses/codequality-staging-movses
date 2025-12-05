@@ -170,3 +170,20 @@ new Promise(resolve => setTimeout(resolve, 100));
 
     // ok: AIK_ts_eval_nodejs
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export const useTimeout: UseTimeout = (callback, delay) => {
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const start = () => {
+    // ok: AIK_ts_eval_nodejs
+    timerRef.current = setTimeout(callback, delay);
+  };
+
+  const clear = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+  };
+
+  return { start, clear };
+};
