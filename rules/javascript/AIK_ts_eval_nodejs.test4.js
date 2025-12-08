@@ -4,6 +4,6 @@ const router = useRouter();
 
 
 function some(req, res, any) {
-  // ruleid: eval_nodejs
+  // ruleid: AIK_ts_eval_nodejs
   eval(req.query.test);
 }
