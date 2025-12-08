@@ -108,7 +108,7 @@ rules:
           - focus-metavariable: $INPUT
           - metavariable-regex:
                 metavariable: $INPUT
-                regex: ^(?i)(?!.*handle|fun|callback|next|fn|resolve|cb).*$
+                regex: ^(?!.*(?i)(handle|fun|callback|next|fn|resolve|cb)).*$
         requires: INPUT2
     pattern-sanitizers:
       - pattern: Math.$FUNC(...)
