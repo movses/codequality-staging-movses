@@ -273,15 +273,14 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
-    
-    frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
-    if "enable_kustomize_scanning" in featureflags:
-        frameworks_to_disable.remove("kustomize")
-    
+
     command = [
         "checkov",
         "--skip-framework",
-        *frameworks_to_disable,
+        "secrets",
+        "kustomize",
+        "sca_image",
+        "sca_package",
         "--skip-download",
         "--output",
         "sarif",
