@@ -62,4 +62,32 @@ defmodule Carafe.Accounts.User do
       add_error(changeset, :current_password, "is not valid")
     end
   end
+
+  def read(store, path) do
+  # ruleid: AIK_Elixir-path-traversal
+  local_path = Path.join(store.tmp_local_path, path)
+  # ruleid: AIK_Elixir-path-traversal
+  remote_path = Path.join(store.remote_path, path)
+
+  case GoogleCloudStorage.download_file(store.gcs, remote_path, local_path) do
+  # ok: AIK_Elixir-path-traversal
+    :ok -> File.read(local_path)
+    end
+  end
+
+  defp sanitize_path_component(input) when is_binary(input) do
+    input
+    # Remove dots, slashes, backslashes
+    |> String.replace(~r/[\.\/\\]/, "")
+    # Replace other special chars with underscore
+    |> String.replace(~r/[^a-zA-Z0-9_-]/, "_")
+  end
+
+  defp safe_download2(conn, %{"size": size, "uploaded": upload})  do
+    sanitized_path = sanitize_path_component(upload.path)
+    conn
+    |> set_headers(upload.name)
+# ok: AIK_Elixir-path-traversal
+    |> send_file(:ok, sanitized_path)
+  end
 end
