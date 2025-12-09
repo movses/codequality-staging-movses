@@ -15,12 +15,12 @@ rules:
       - pattern-either:
         - patterns:
             - focus-metavariable: $SOURCE
-            - pattern: |
+            - pattern-inside: |
                 fn $FUNC(..., $SOURCE: $TYPE, ...){...}
             - metavariable-regex:
                 metavariable: $TYPE
                 regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
-        - pattern: |
+        - pattern-inside: |
             fn $FUNC(..., &mut self, ...){...}
     pattern-sinks:
       - patterns:
