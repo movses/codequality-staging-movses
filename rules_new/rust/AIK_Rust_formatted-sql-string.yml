@@ -20,8 +20,18 @@ rules:
             - metavariable-regex:
                 metavariable: $TYPE
                 regex: ^(?!(i|u)(32|64|8|16|128|size)$|f(32|64)$|bool$|.*Date.*).*$
-        - pattern-inside: |
-            fn $FUNC(..., &mut self, ...){...}
+        - patterns:
+            - pattern-inside: |
+                fn $FUNC(..., &mut self, ...){...}
+            - pattern-either:
+              - pattern: |
+                  &$SELF
+              - pattern: |
+                  $SELF
+            - metavariable-regex:
+                metavariable: $SELF
+                regex: (self)
+            - focus-metavariable: $SELF
     pattern-sinks:
       - patterns:
         - pattern-either:
