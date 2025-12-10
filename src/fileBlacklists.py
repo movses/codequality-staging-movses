@@ -53,6 +53,7 @@ EXTENSIONS_BLACK_LIST = [
     "tgz",
     "asmdef",
     "exe",
+    "bnk",
 ]
 
 # File path patterns blacklisted for static analysis
