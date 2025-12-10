@@ -30,7 +30,7 @@ rules:
                   $SELF
             - metavariable-regex:
                 metavariable: $SELF
-                regex: (self)
+                regex: (self$)
             - focus-metavariable: $SELF
     pattern-sinks:
       - patterns:
