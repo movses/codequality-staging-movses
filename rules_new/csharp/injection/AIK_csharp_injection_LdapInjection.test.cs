@@ -15,6 +15,7 @@ namespace AdSearchExample
                 try
                 {
                     var entry = new DirectoryEntry($"LDAP://{domain}");
+                    //ruleid: AIK_csharp_injection_LdapInjection
                     var searcher = new DirectorySearcher(entry);
                     //ok: AIK_csharp_injection_LdapInjection
                     searcher.Filter = "(objectClass=group)";
