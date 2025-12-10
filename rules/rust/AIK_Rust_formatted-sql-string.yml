@@ -61,13 +61,7 @@ rules:
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
             - patterns:
                 - pattern: |
-                    format!("$SQL", $EXPR, ...)
-                - metavariable-regex:
-                    metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
-            - patterns:
-                - pattern: |
-                    format!("$SQL", ..., $EXPR)
+                    format!("$SQL", ..., $EXPR, ...)
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
