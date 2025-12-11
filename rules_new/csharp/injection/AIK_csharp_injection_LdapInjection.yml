@@ -1,6 +1,9 @@
 rules:
   - id: AIK_csharp_injection_LdapInjection
     mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
     languages:
       - "csharp"
     pattern-sources:
@@ -35,25 +38,10 @@ rules:
               regex: ^.*(Escape|Encode).*$
       - patterns:
           - pattern-either:
-              - pattern: (int $NUM)
-              - pattern: (int? $NUM)
-              - pattern: (long $NUM)
-              - pattern: (long? $NUM)
-              - pattern: (float $NUM)
-              - pattern: (float? $NUM)
-              - pattern: (double $NUM)
-              - pattern: (double? $NUM)
-              - pattern: (bool $NUM)
-              - pattern: (bool? $NUM)
               - pattern: (Guid $NUM)
               - pattern: (Guid? $NUM)
               - pattern: (DateTime $NUM)
               - pattern: (DateTime? $NUM)
-              - pattern: var $X = (int) ...;
-              - pattern: var $X = (long) ...;
-              - pattern: var $X = (float) ...;
-              - pattern: var $X = (double) ...;
-              - pattern: var $X = (bool) ...;
               - pattern: var $X = (Guid) ...;
               - pattern: var $X = (DateTime) ...;
       - patterns:
