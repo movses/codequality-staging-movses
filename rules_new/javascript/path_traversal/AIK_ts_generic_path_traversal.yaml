@@ -107,6 +107,9 @@ rules:
                     if (... && !$PATH.$FUNC("..") && ...) { ... }
                     ...
                 - pattern-inside: |
+                    if (... && $PATH.$FUNC("..") && ...) { throw ... }
+                    ...
+                - pattern-inside: |
                     if ($PATH.$FUNC("..")) { ... }
                     ...
                 - pattern-inside: |
