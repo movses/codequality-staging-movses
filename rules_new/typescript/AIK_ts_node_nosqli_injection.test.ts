@@ -106,6 +106,7 @@ module.exports = function trackOrder () {
     );
     // ok: AIK_ts_node_nosqli_injection
     this.userRepository.find({ _id: { $in: req.body.ids } });
+    // trusted is used together with mongoose.set('sanitizeFilter', true);
     // ok: AIK_ts_node_nosqli_injection
     this.userRepository.find({ _id: trusted({ $in: req.body.ids }) });
     // ruleid: AIK_ts_node_nosqli_injection
