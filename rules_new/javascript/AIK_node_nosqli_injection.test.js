@@ -98,15 +98,6 @@ module.exports = function trackOrder () {
         //     { _tournament, _user: req.body.user },
         //     'disabled'
         // );
-
-        // ok: AIK_node_nosqli_injection
-        this.userRepository.find({ _id: { $in: req.body.ids } });
-        // trusted is used together with mongoose.set('sanitizeFilter', true);
-        // ok: AIK_node_nosqli_injection
-        this.userRepository.find({ _id: trusted({ $in: req.body.ids }) });
-        // ruleid: AIK_node_nosqli_injection
-        this.userRepository.find(trusted({ _id: req.body.ids }));
-
     }
 }
 
@@ -185,3 +176,19 @@ module.exports = koaRouter()
                     )
                 })
         })
+
+async function mongooseSanitizeFilterTests(req, res){
+  /* Mongoose's trusted() is used together with mongoose's global sanitizeFilter option (via mongoose.set('sanitizeFilter', true)) to
+   * disable mongoose's sanitization on a per-filter basis. When a filter includes a hard-coded operator (like $in; but not $and or
+   * $or), then operator injection is impossible as mongo doesn't support nested operators for $in.
+   * Using trusted() doesn't impact this and is in fact required with the global sanitizeFilter option to avoid mongoose sanitizing
+   * the hard-coded operator.
+   */
+  // ok: AIK_node_nosqli_injection
+  this.userRepository.find({ _id: { $in: req.body.ids } });
+  // ok: AIK_node_nosqli_injection
+  this.userRepository.find({ _id: trusted({ $in: req.body.ids }) });
+  // no hard-coded operator, so this remains vulnerable:
+  // ruleid: AIK_node_nosqli_injection
+  this.userRepository.find(trusted({ _id: req.body.ids }));
+}
