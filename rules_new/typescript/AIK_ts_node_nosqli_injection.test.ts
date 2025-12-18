@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import { trusted } from 'mongoose';
 var ems = require('express-mongo-sanitize')
 var mongoSanitize = require('mongo-sanitize')
 var user = require('User').ObjectId
@@ -120,4 +121,20 @@ function authenticate(req, res){
       Solution.findOne({username: req.body.user.toString(), password: req.body.pass.toString(), isActive: true},function(err, result){})
     });
   });
+}
+
+async function mongooseSanitizeFilterTests(req, res){
+  /* Mongoose's trusted() is used together with mongoose's global sanitizeFilter option (via mongoose.set('sanitizeFilter', true)) to
+   * disable mongoose's sanitization on a per-filter basis. When a filter includes a hard-coded operator (like $in; but not $and or
+   * $or), then operator injection is impossible as mongo doesn't support nested operators for $in.
+   * Using trusted() doesn't impact this and is in fact required with the global sanitizeFilter option to avoid mongoose sanitizing
+   * the hard-coded operator.
+   */
+  // ok: AIK_ts_node_nosqli_injection
+  this.userRepository.find({ _id: { $in: req.body.ids } });
+  // ok: AIK_ts_node_nosqli_injection
+  this.userRepository.find({ _id: trusted({ $in: req.body.ids }) });
+  // no hard-coded operator, so this remains vulnerable:
+  // ruleid: AIK_ts_node_nosqli_injection
+  this.userRepository.find(trusted({ _id: req.body.id }));
 }
