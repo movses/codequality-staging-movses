@@ -110,8 +110,11 @@ rules:
             regex: (hash|md5|sha1|sha256)
     - patterns:
       - patterns:
-        - pattern-inside: |
-              { ..., $PROP: { $OPERATOR: $INPUT, ... }, ... }
+        - pattern-either:
+          - pattern-inside: |
+                { ..., $PROP: { $OPERATOR: $INPUT, ... }, ... }
+          - pattern-inside: |
+                trusted({ $OPERATOR: $INPUT, ... })
         - metavariable-regex:
               metavariable: $OPERATOR
               regex: ^(\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)$
