@@ -129,7 +129,7 @@ rules:
                     String.format($STR, ..., $EXPR, ...);
         - metavariable-regex:
             metavariable: $SQL
-            regex: (?s)^\s*((Select|SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            regex: (?s)^\s*((DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)|(?i)(REPLACE INTO|SELECT))(?:\s+|[\r\n]+|$)([\s\S]*)?$
         - focus-metavariable: $EXPR
     pattern-sanitizers:
       - patterns:
