@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import { trusted } from 'mongoose';
 var ems = require('express-mongo-sanitize')
 var mongoSanitize = require('mongo-sanitize')
 var user = require('User').ObjectId
@@ -97,6 +98,15 @@ module.exports = function trackOrder () {
         //     { _tournament, _user: req.body.user },
         //     'disabled'
         // );
+
+        // ok: AIK_node_nosqli_injection
+        this.userRepository.find({ _id: { $in: req.body.ids } });
+        // trusted is used together with mongoose.set('sanitizeFilter', true);
+        // ok: AIK_node_nosqli_injection
+        this.userRepository.find({ _id: trusted({ $in: req.body.ids }) });
+        // ruleid: AIK_node_nosqli_injection
+        this.userRepository.find(trusted({ _id: req.body.ids }));
+
     }
 }
 
