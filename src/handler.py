@@ -321,10 +321,6 @@ def fetch_aikido_data(args, working_dir):
 
 
 def handler(raw_event_data, context):
-    print("=== RAW EVENT DATA ===")
-    print(json.dumps(raw_event_data, indent=2))
-    print("======================")
-
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
     call("rm -rf /tmp/* /tmp/.*", shell=True)

@@ -143,10 +143,6 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'is_update_event': event.get('is_update_event', False),
     }
 
-    print("=== BUILD MESSAGE DATA ===")
-    print(json.dumps(data, indent=2, default=str))
-    print("==========================")
-
     return data
 
 
