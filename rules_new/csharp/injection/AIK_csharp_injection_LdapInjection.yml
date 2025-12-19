@@ -27,7 +27,6 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: (DirectorySearcher $SOURCE).Filter = <...$PARAM...>
-              - pattern: (DirectorySearcher $SOURCE).Path = <...$PARAM...>
               - pattern: new DirectorySearcher(..., $PARAM, ...)
           - focus-metavariable: $PARAM
     pattern-sanitizers:
