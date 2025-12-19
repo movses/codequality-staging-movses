@@ -39,7 +39,7 @@ class SQSMessageData:
     codequality_datafetch_jwt: Optional[str] = None
     codequality_tone_mode: Optional[str] = None
     changed_lines_in_push: Optional[Dict[str, Dict[str, List[int]]]] = None
-    is_synchronize_event: Optional[bool] = False
+    is_update_event: Optional[bool] = False
 
 
 # Constants
@@ -140,7 +140,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
         'changed_lines_in_push': event.get('changed_lines_in_push'),
-        'is_synchronize_event': event.get('is_synchronize_event', False),
+        'is_update_event': event.get('is_update_event', False),
     }
 
     print("=== BUILD MESSAGE DATA ===")
@@ -284,4 +284,3 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     except Exception as e:
         # Handle all other errors
         return handle_sqs_error(e)
-        
