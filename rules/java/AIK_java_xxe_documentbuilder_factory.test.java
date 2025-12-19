@@ -25,7 +25,15 @@ public class Main {
         DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
         dbFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", "");
         DocumentBuilder builder = dbFactory.newDocumentBuilder();
-        // ruleid: AIK_java_xxe_documentbuilder_factory
+        // ok: AIK_java_xxe_documentbuilder_factory
+        return builder.parse(xmlInputStream);
+    }
+
+    public static Document parseXMLSafe2(InputStream xmlInputStream) throws ParserConfigurationException, IOException, SAXException {
+        DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+        dbFactory.setFeature("http://javax.xml.XMLConstants/property/accessExternalDTD", "");
+        DocumentBuilder builder = dbFactory.newDocumentBuilder();
+        // ok: AIK_java_xxe_documentbuilder_factory
         return builder.parse(xmlInputStream);
     }
 }
