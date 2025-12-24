@@ -19,15 +19,36 @@ rules:
               }
       - pattern-either:
           - pattern: |
-              "$SQL ... $$SINK
+              "$SQL...$$SINK
           - pattern: |
-              "$SQL ... $... $$SINK
+              "$SQL...$...$$SINK
           - pattern: |
-              "$SQL ... $... $... $$SINK
+              "$SQL...$...$...$$SINK
           - pattern: |
-              "$SQL ... " + $SINK
+              "$SQL..." + $SINK
           - pattern: |
-              "$SQL ... " + ... + $SINK
+              "$SQL..." + ... + $SINK
+          - pattern: |
+              '$SQL...$$SINK
+          - pattern: |
+              '$SQL...$...$$SINK
+          - pattern: |
+              '$SQL...$...$...$$SINK
+          - pattern: |
+              '$SQL...' + $SINK
+          - pattern: |
+              '$SQL...' + ... + $SINK
+          - pattern: |
+              "$SQL..."
+              "...$$SINK
+      - pattern-not-inside: "method: ..."
+      - pattern-not-inside: "message: ..."
+      - pattern-not-inside: "context: ..."
+      - pattern-not-inside: "value: ..."
+      - pattern-not-inside: $HTTP.request(...)
+      - pattern-not-inside: $LOGGER.severe(...)
+      - pattern-not-inside: $LOGGER.debug(...)
+      - pattern-not-inside: $LOGGER.info(...)
       - metavariable-regex:
           metavariable: $SQL
           regex: ^(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO)
