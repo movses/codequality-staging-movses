@@ -89,3 +89,42 @@ public class MyController : Controller
     }
   }
 }
+
+public class CoWriter
+{
+  private string GetFilterString()
+  {
+    return String.Format("(&(objectCategory={0})(name={1}))", "printQueue", "*");
+  }
+
+  private void ListNetworkPrintersInDomain(NetworkPrintersCredentials user, string distinguishedName)
+  {
+    try
+    {
+      using (DirectorySearcher ds = new DirectorySearcher())
+      {
+        // ruleid: AIK_csharp_injection_LdapInjection
+        using (ds.SearchRoot = new DirectoryEntry(string.Format("LDAP://{0}", distinguishedName), user.UserName, user.Password, AuthenticationTypes.Secure))
+        {
+          ds.Filter = GetFilterString();  // get the LDAP filter string based on selections on the form
+          ds.PropertyNamesOnly = true;  // this will get names of only those properties to which a value is set
+          ds.PropertiesToLoad.Add("name");
+          using (SearchResultCollection src = ds.FindAll())
+          {
+            DirectoryEntry entry = null;
+            foreach (SearchResult sr in src)
+            {
+              entry = sr.GetDirectoryEntry();
+              string name = entry.Name.Substring(3);
+              string computer = name.Substring(0, name.IndexOf('-'));
+              string pureName = name.Substring(name.IndexOf('-') + 1);
+              string uncPath = string.Format(@"\\{0}\{1}", computer, pureName);
+              _networkPrinters.Add(uncPath);
+            }
+          }
+        }
+      }
+    }
+    catch { }
+  }
+}
