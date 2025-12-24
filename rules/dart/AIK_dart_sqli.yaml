@@ -1,0 +1,34 @@
+rules:
+  - id: AIK_dart_sqli
+    message: "WriteAsString on File can be dangerous."
+    languages:
+      - generic
+    severity: ERROR
+    paths:
+      include:
+        - "*.dart"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $FUNC(... $TYPE $PARAM ...) {
+                  ...
+              }
+          - pattern: |
+              $FUNC(... $TYPE $PARAM ...) async {
+                  ...
+              }
+      - pattern-either:
+          - pattern: |
+              "$SQL ... $$SINK
+          - pattern: |
+              "$SQL ... $... $$SINK
+          - pattern: |
+              "$SQL ... $... $... $$SINK
+          - pattern: |
+              "$SQL ... " + $SINK
+          - pattern: |
+              "$SQL ... " + ... + $SINK
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: ^(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO)
+      - focus-metavariable: $SINK
