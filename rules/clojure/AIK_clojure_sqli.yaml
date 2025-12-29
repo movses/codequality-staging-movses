@@ -1,0 +1,29 @@
+rules:
+  - id: AIK_clojure_sqli
+    message: Untrusted input $PARAM
+    languages:
+      - clojure
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              (defn $FUNC [... $PARAM ...] ...)
+          - pattern: $PARAM
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  (str "$SQL" ... $PARAM ...)
+          - focus-metavariable: $PARAM
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^\s*((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
+    pattern-sanitizers:
+      - patterns:
+          - pattern-inside: |
+              (let [$INT (Integer/parseInt (get-in $PARAM ...))] ...)
+          - focus-metavariable: $PARAM
