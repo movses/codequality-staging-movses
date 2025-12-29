@@ -42,3 +42,9 @@
   (let [key (str key-path key-name) ]
 ;; ok: AIK_clojure_command_injection
     (sh "openssl" "genrsa" "-out"  key " 2048")))
+
+(defn command-sanitize [cmd]
+  (-> cmd
+      (clojure.string/replace #"" "")
+;; ok: AIK_clojure_command_injection
+      (sh "bash" "-c")))

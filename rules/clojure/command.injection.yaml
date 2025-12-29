@@ -2,22 +2,22 @@ rules:
   - id: AIK_clojure_command_injection
     pattern-sources:
       - patterns:
-        - pattern-either:
-          - pattern-inside: |
-              (defn $FUNC [... $PARAM ...] ...)
-          - pattern-inside: |
-              (defn $FUNC [... {:$KEY [$PARAM]} ...] ...)
-          - pattern: $PARAM
+        - pattern-inside: |
+            (defn $FUNC [... $PARAM ...] ...)
+        - focus-metavariable: $PARAM
     pattern-sinks:
       - patterns:
-        - pattern: (sh $BASH ...)
+        - pattern: (sh "$BASH" ...)
         - metavariable-regex:
             metavariable: $BASH
             regex: (.*)(sh|bash|ksh|csh|tcsh|zsh)
+    pattern-sanitizers:
+      - patterns:
+        - pattern: |
+            (clojure.string/replace ...)
     languages:
       - clojure
     mode: taint
     severity: ERROR
     message: >-
-      A call to clojure.java.shell has been found, this could lead to an RCE if the
-      inputs are user-controllable. Please ensure their origin is validated and sanitized.
+      Do not call clojure.java.shell using potential user-controlled inputs as it may leads to RCE.
