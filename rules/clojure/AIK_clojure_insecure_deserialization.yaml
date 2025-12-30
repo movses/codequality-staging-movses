@@ -23,6 +23,8 @@ rules:
               metavariable: $READER
               regex: ^(read|read-string)$
         - pattern-inside: (binding [*read-eval* false] ...)
+# Just in case someone uses eval with read/read-string and it overlaps with the other rule
+        - pattern-inside: (eval ...)
     languages:
       - clojure
     mode: taint
