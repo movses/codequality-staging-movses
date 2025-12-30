@@ -21,7 +21,7 @@ rules:
               ...
           - metavariable-regex:
               metavariable: $READER
-              regex: ^read|read-string)$
+              regex: ^(read|read-string)$
         - pattern-inside: (binding [*read-eval* false] ...)
     languages:
       - clojure
