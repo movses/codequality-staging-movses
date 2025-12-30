@@ -35,7 +35,6 @@ from sarif import (
 )
 from downloadViaGit import with_retry_on_error
 
-from progress import ProgressTracker
 from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
 
@@ -330,18 +329,10 @@ def handler(raw_event_data, context):
     event = payload_from_event(raw_event_data)
     LOG.info("Scanning repo ID %s", event.get("repo_id"))
 
-    progress_tracker = ProgressTracker(
-        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
-    )
-
-    LOG.info("processing scan with id [%s]", event.get("scan_id"))
-
     try:
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        progress_tracker.send_failure_event("sast-scan")
-        progress_tracker.send_failure_event("iac-scan")
     finally:
 
         print_tmp_folder()
