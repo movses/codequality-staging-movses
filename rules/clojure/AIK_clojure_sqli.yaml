@@ -10,8 +10,11 @@ rules:
       taint_assume_safe_booleans: true
     pattern-sources:
       - patterns:
-          - pattern-inside: |
-              (defn $FUNC [... $PARAM ...] ...)
+          - pattern-either:
+              - pattern-inside: |
+                  (fn [... $PARAM ...] ...)
+              - pattern-inside: |
+                  (defn $FUNC [... $PARAM ...] ...)
           - focus-metavariable: $PARAM
     pattern-sinks:
       - patterns:

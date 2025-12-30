@@ -28,9 +28,7 @@
         query (str "SELECT * FROM products WHERE name LIKE '%" search-term "%'")]
     (jdbc/execute! db [query])))
 
-(defn vuln-old-jdbc
-  "Vulnerability: Using the older clojure.java.jdbc library with string concatenation."
-  [db table-name input-val]
+(fn  [db table-name input-val]
 ;; ruleid: AIK_clojure_sqli
   (old-jdbc/query db [(str "SELECT * FROM " table-name " WHERE status = " input-val)]))
 
