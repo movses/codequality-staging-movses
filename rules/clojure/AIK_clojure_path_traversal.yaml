@@ -1,0 +1,33 @@
+rules:
+  - id: AIK_clojure_path_traversal
+    languages:
+      - clojure
+    mode: taint
+    severity: ERROR
+    message: Potential Path Traversal vulnerability detected, user input passed to file handling methods.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  (defn $FUNC [... $PARAM ...] ...)
+              - pattern-inside: |
+                  (fn [... $PARAM ...] ...)
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+          - pattern: ($FUNC ...)
+          - metavariable-regex:
+              metavariable: $FUNC
+              regex: ^(io\/file|slurp|Paths\/get|File\.|io\/input-stream)$
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: |
+              (str/replace ...)
+          - pattern: |
+              (.getName ...)
+          - pattern: |
+              (.getCanonicalFile ...)
+          - pattern-inside: |
+              (if (str/starts-with? ...) ...)
+          - pattern-inside: |
+              (if (contains? ...) ...)
