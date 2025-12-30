@@ -1,8 +1,7 @@
 (ns rules.clojure.AIK-clojure-sqli-test
   (:require [next.jdbc :as jdbc]
             [next.jdbc.sql :as sql]
-            [clojure.java.jdbc :as old-jdbc]
-            [clojure.string :as str]))
+            [clojure.java.jdbc :as old-jdbc]))
 
 ;; --- Vulnerable Examples ---
 
@@ -11,6 +10,34 @@
   [db user-id]
 ;; ruleid: AIK_clojure_sqli
   (let [query (str "SELECT * FROM users WHERE id = '" user-id "'")]
+    (jdbc/execute! db [query])))
+
+(defn vuln-str-concat-2
+  "Vulnerability: Using 'str' to concatenate user input directly into a SQL query."
+  [db user-id]
+;; ruleid: AIK_clojure_sqli
+  (let [query (clojure.string/join "" ["SELECT * FROM users WHERE id = '" user-id "'"])]
+    (jdbc/execute! db [query])))
+
+(defn vuln-str-concat-3
+  "Vulnerability: Using 'str' to concatenate user input directly into a SQL query."
+  [db user-id]
+;; ruleid: AIK_clojure_sqli
+  (let [query (apply str ["SELECT * FROM users WHERE id = '" user-id "'"])]
+    (jdbc/execute! db [query])))
+
+(defn vuln-str-concat-4
+  "Vulnerability: Using 'str' to concatenate user input directly into a SQL query."
+  [db user-id]
+;; ruleid: AIK_clojure_sqli
+  (let [query (.concat "SELECT * FROM users WHERE id = '" user-id "'")]
+    (jdbc/execute! db [query])))
+
+(defn vuln-str-concat-5
+  "Vulnerability: Using 'str' to concatenate user input directly into a SQL query."
+  [db user-id]
+;; ruleid: AIK_clojure_sqli
+  (let [query (reduce str ["SELECT * FROM users WHERE id = '" user-id "'"])]
     (jdbc/execute! db [query])))
 
 (defn vuln-format-string

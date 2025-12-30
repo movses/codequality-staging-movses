@@ -23,6 +23,14 @@ rules:
                   (str "$SQL" ... $PARAM ...)
               - pattern: |
                   (format "$SQL" ... $PARAM ...)
+              - pattern: |
+                  (.concat "$SQL" ... $PARAM ...)
+              - pattern: |
+                  (clojure.string/join "..." ["$SQL" ... $PARAM ...])
+              - pattern: |
+                  (apply str ["$SQL" ... $PARAM ...])
+              - pattern: |
+                  (reduce str ["$SQL" ... $PARAM ...])
           - focus-metavariable: $PARAM
           - metavariable-regex:
               metavariable: $SQL
