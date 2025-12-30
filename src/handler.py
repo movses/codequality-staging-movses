@@ -18,7 +18,6 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
-    CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
@@ -92,13 +91,8 @@ def post_to_core(data, name, args):
         "content-type": "application/json",
         "sysGroupId": args["sys_group_id"],
         "X-SCAN-ID": args.get("scan_id"),
+        "lambdaCallbackAuth": args.get("callback_jwt"),
     }
-
-    # if callback_jwt is present, add it to the headers
-    if args.get("callback_jwt"):
-        headers["lambdaCallbackAuth"] = args.get("callback_jwt")
-    else:
-        headers["lambdaApiAuth"] = CORE_LAMBDA_AUTH
 
     params = {
         "source_path": name,
