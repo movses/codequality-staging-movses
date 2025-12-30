@@ -13,12 +13,12 @@
   (let [query (str "SELECT * FROM users WHERE id = '" user-id "'")]
     (jdbc/execute! db [query])))
 
-;; (defn vuln-format-string
-;;   "Vulnerability: Using 'format' to build a SQL string with %s placeholders."
-;;   [db username]
-;; ;; ruleTODO: AIK_clojure_sqli
-;;   (let [query (format "SELECT * FROM profiles WHERE username = '%s'" username)]
-;;     (jdbc/execute! db [query])))
+(defn vuln-format-string
+  "Vulnerability: Using 'format' to build a SQL string with %s placeholders."
+  [db username]
+;; ruleid: AIK_clojure_sqli
+  (let [query (format "SELECT * FROM profiles WHERE username = '%s'" username)]
+    (jdbc/execute! db [query])))
 
 (defn vuln-ring-handler
   "Vulnerability: Pulling untrusted input from a Ring request map and concatenating it."

@@ -21,6 +21,8 @@ rules:
           - pattern-either:
               - pattern: |
                   (str "$SQL" ... $PARAM ...)
+              - pattern: |
+                  (format "$SQL" ... $PARAM ...)
           - focus-metavariable: $PARAM
           - metavariable-regex:
               metavariable: $SQL
