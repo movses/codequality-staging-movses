@@ -37,5 +37,5 @@ rules:
               regex: ^\s*((CALL|call)|(?i)(SELECT|DELETE|INSERT|UPDATE|REPLACE INTO|EXEC))\s.*
     pattern-sanitizers:
       - patterns:
-          - pattern-inside: |
+          - pattern: |
               (Integer/parseInt ...)
