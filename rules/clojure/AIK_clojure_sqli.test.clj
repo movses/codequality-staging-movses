@@ -89,3 +89,7 @@
   (let [id (Integer/parseInt (get-in request [:params :id]))]
 ;; ok: AIK_clojure_sqli
     (jdbc/execute! db [(str "SELECT * FROM items WHERE id = " id)])))
+
+(fn  [db table-name input-val]
+;; ok: AIK_clojure_sqli
+  (log/info (str "UPDATE chat handler user: " input-val " story-id " table-name " draft-id: ")))
