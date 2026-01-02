@@ -11,10 +11,10 @@
   (:require [clojure.string :as str]))
 
 (defn- treat-dot-commas [word]
+;; ruleid: AIK_clojure_insecure_deserialization_read
   (-> word
       (str/replace ".test" "")
       (str/replace ",test" "")
-;; ok: AIK_clojure_insecure_deserialization_read
       read-string))
 
 (ns clojure-read-string
