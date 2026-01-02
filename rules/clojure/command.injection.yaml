@@ -1,0 +1,23 @@
+rules:
+  - id: AIK_clojure_command_injection
+    pattern-sources:
+      - patterns:
+        - pattern-inside: |
+            (defn $FUNC [... $PARAM ...] ...)
+        - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+        - pattern: (sh "$BASH" ...)
+        - metavariable-regex:
+            metavariable: $BASH
+            regex: (.*)(sh|bash|ksh|csh|tcsh|zsh)
+    pattern-sanitizers:
+      - patterns:
+        - pattern: |
+            (clojure.string/replace ...)
+    languages:
+      - clojure
+    mode: taint
+    severity: ERROR
+    message: >-
+      Do not call clojure.java.shell using potential user-controlled inputs as it may leads to RCE.
