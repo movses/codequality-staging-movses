@@ -1,55 +1,33 @@
 rules:
   - id: AIK_dart_sqli
-    message: "WriteAsString on File can be dangerous."
+    message: Possible SQL injection
     languages:
-      - generic
+      - dart
     severity: ERROR
-    paths:
-      include:
-        - "*.dart"
-    patterns:
-      - pattern-either:
-          - pattern: |
-              $FUNC(... $TYPE $PARAM ...) {
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $FUNC(..., $TYPE $PARAM, ...) {
                   ...
               }
-          - pattern: |
-              $FUNC(... $TYPE $PARAM ...) async {
-                  ...
-              }
-      - pattern-either:
-          - pattern: |
-              "$SQL...$$SINK
-          - pattern: |
-              "$SQL...$...$$SINK
-          - pattern: |
-              "$SQL...$...$...$$SINK
-          - pattern: |
-              "$SQL..." + $SINK
-          - pattern: |
-              "$SQL..." + ... + $SINK
-          - pattern: |
-              '$SQL...$$SINK
-          - pattern: |
-              '$SQL...$...$$SINK
-          - pattern: |
-              '$SQL...$...$...$$SINK
-          - pattern: |
-              '$SQL...' + $SINK
-          - pattern: |
-              '$SQL...' + ... + $SINK
-          - pattern: |
-              "$SQL..."
-              "...$$SINK
-      - pattern-not-inside: "method: ..."
-      - pattern-not-inside: "message: ..."
-      - pattern-not-inside: "context: ..."
-      - pattern-not-inside: "value: ..."
-      - pattern-not-inside: $HTTP.request(...)
-      - pattern-not-inside: $LOGGER.severe(...)
-      - pattern-not-inside: $LOGGER.debug(...)
-      - pattern-not-inside: $LOGGER.info(...)
-      - metavariable-regex:
-          metavariable: $SQL
-          regex: ^(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO)\s+
-      - focus-metavariable: $SINK
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  "$SQL...${$SINK}..."
+              - pattern: |
+                  "$SQL" + $SINK
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s.*
+          - focus-metavariable: $SINK
+          - pattern-not-inside: $HTTP.request(...)
+          - pattern-not-inside: $LOGGER.severe(...)
+          - pattern-not-inside: $LOGGER.debug(...)
+          - pattern-not-inside: $LOGGER.info(...)
+          - pattern-not-inside: _logError(...)

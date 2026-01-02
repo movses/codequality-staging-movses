@@ -15,6 +15,11 @@ class InjectionService {
         // ruleid: AIK_dart_sqli
           "SELECT * FROM users WHERE username LIKE '%$searchTerm%' OR email LIKE '%$searchTerm%'"
       );
+      // UNSAFE: Direct string interpolation in SQL
+      _logger.info(
+        // ok: AIK_dart_sqli
+          "SELECT * FROM users WHERE username LIKE '%$searchTerm%' OR email LIKE '%$searchTerm%'"
+      );
       return result.map((row) => row.toColumnMap()).toList();
     } catch (e) {
       throw Exception('Search failed: $e');
@@ -40,7 +45,7 @@ class InjectionService {
   }
 
   // UNSAFE: SQL Injection in update
-  Future<void> updateUserProfile(int userId, Map<String, dynamic> updates)  {
+  Future<void> updateUserProfile(String userId, Map<String, dynamic> updates)  {
     try {
       // UNSAFE: Building SQL with string concatenation
       final setParts = <String>[];
@@ -94,7 +99,7 @@ class InjectionService {
   }
 
   // UNSAFE: No access control
-  Future<Map<String, dynamic>?> getUserSecrets(int userId) async {
+  Future<Map<String, dynamic>?> getUserSecrets(String userId) async {
     final results = await _connection.query(
       // ruleid: AIK_dart_sqli
         'SELECT * FROM user_secrets WHERE user_id = $userId'
@@ -103,7 +108,7 @@ class InjectionService {
   }
 
   // UNSAFE: No transaction management
-  Future<void> updateUserProfile(int userId, Map<String, dynamic> updates) async {
+  Future<void> updateUserProfile(String userId, Map<String, dynamic> updates) async {
     final updatesList = <String>[];
     final params = <dynamic>[];
 
