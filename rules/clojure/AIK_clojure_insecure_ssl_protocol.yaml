@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_clojure_insecure_ssl_protocol
+    languages:
+      - clojure
+    mode: search
+    severity: WARNING
+    message: Insecure protocol for SSL Context
+    pattern-either:
+      - patterns:
+        - pattern: (SSLContext/getInstance "$SSL")
+        - metavariable-regex:
+            metavariable: $SSL
+            regex: (SSL|TLS|TLSv1|TLSv1\.1)$
+      - patterns:
+        - pattern: (javax.net.ssl.SSLContext/getInstance "$SSL")
+        - metavariable-regex:
+            metavariable: $SSL
+            regex: (SSL|TLS|TLSv1|TLSv1\.1)$
