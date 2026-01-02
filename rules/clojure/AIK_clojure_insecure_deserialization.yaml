@@ -1,0 +1,33 @@
+rules:
+  - id: AIK_clojure_insecure_deserialization_read
+    pattern-sources:
+      - patterns:
+        - pattern-inside: |
+            (defn $FUNC [... $PARAM ...] ...)
+        - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+        - pattern: ($READER ...)
+        - metavariable-regex:
+            metavariable: $READER
+            regex: ^(read|read-string)$
+    pattern-sanitizers:
+      - pattern-either:
+        - pattern: |
+            (clojure.string/replace ...)
+        - patterns:
+          - pattern-inside: |
+              (ns ... (:refer-clojure ... :exclude [... $READER ...]))
+              ...
+          - metavariable-regex:
+              metavariable: $READER
+              regex: ^(read|read-string)$
+        - pattern-inside: (binding [*read-eval* false] ...)
+# Just in case someone uses eval with read/read-string and it overlaps with the other rule
+        - pattern: (eval ...)
+    languages:
+      - clojure
+    mode: taint
+    severity: ERROR
+    message: >-
+      WARNING: You SHOULD NOT use clojure.core/read or clojure.core/read-string to read data from untrusted sources.
