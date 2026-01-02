@@ -1,0 +1,30 @@
+rules:
+  - id: AIK_clojure_eval_injection
+    pattern-sources:
+      - patterns:
+        - pattern-inside: |
+            (defn $FUNC [... $PARAM ...] ...)
+        - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+        - pattern: ($EVAL ...)
+        - metavariable-regex:
+            metavariable: $EVAL
+            regex: ^(eval|load-string)$
+    pattern-sanitizers:
+      - pattern-either:
+        - pattern: |
+            (clojure.string/replace ...)
+        - patterns:
+          - pattern-inside: |
+              (ns ... (:refer-clojure ... :exclude [... $EVAL ...]))
+              ...
+          - metavariable-regex:
+              metavariable: $EVAL
+              regex: ^(eval|load-string)$
+    languages:
+      - clojure
+    mode: taint
+    severity: ERROR
+    message: >-
+      WARNING: You SHOULD NOT handle user-controlled inputs into code evaluation functions like clojure.core/eval or clojure.core/load-string.
