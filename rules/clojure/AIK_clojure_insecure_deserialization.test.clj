@@ -11,33 +11,33 @@
   (:require [clojure.string :as str]))
 
 (defn- treat-dot-commas [word]
+;; ruleid: AIK_clojure_insecure_deserialization_read
   (-> word
       (str/replace ".test" "")
       (str/replace ",test" "")
-;; ok: read-string-unsafe
       read-string))
 
 (ns clojure-read-string
   (:require [clojure.edn :as edn]))
 
 (defn vulnerable [x]
-;; ruleid: read-string-unsafe
+;; ruleid: AIK_clojure_insecure_deserialization_read
   (read-string x))
 
 (defn read-string-eval-false-not-vulnerable [x]
-;; ok: read-string-unsafe
+;; ok: AIK_clojure_insecure_deserialization_read
   (binding [*read-eval* false] (read-string x)))
 
 (defn read-eval-false-not-vulnerable [x]
-;; ok: read-string-unsafe
+;; ok: AIK_clojure_insecure_deserialization_read
   (binding [*read-eval* false] (read x)))
 
 (defn vulnerable-read [x]
-;; ruleid: read-string-unsafe
+;; ruleid: AIK_clojure_insecure_deserialization_read
   (read x))
 
 (defn not-vulnerable [x]
-;; ok: read-string-unsafe
+;; ok: AIK_clojure_insecure_deserialization_read
   (edn/read-string x))
 
 (ns clojure-read-string-not-vulnerable
@@ -47,5 +47,5 @@
   (String. v))
 
 (defn not-vulnerable [x]
-;; ok: read-string-unsafe
+;; ok: AIK_clojure_insecure_deserialization_read
   (read-string x))
