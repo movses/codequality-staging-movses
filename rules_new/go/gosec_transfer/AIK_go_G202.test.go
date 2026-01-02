@@ -701,7 +701,8 @@ func processPrompt(db *sql.DB, userPrompt string) (string, []string, error) {
 	// Replace UUIDs with TriggerWords
 	processedPrompt := re.ReplaceAllStringFunc(userPrompt, func(match string) string {
 		uuid := strings.TrimPrefix(match, "@")
-		if char, ok := characterMap[uuid]; ok {
+		if char, ok := characterMap[uuid];
+		 ok {
 			return char.TriggerWord
 		}
 		// If UUID not found in database, leave it as is
