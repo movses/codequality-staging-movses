@@ -18,16 +18,20 @@ rules:
           - pattern: ($FUNC ...)
           - metavariable-regex:
               metavariable: $FUNC
-              regex: ^(io\/file|slurp|Paths\/get|File\.|io\/input-stream)$
+              regex: ^((clojure\.java\.)?io\/file|slurp|(java\.nio\.file\.)?Paths\/get|(java\.io\.)?File\.|(clojure\.java\.)?io\/input-stream)$
     pattern-sanitizers:
       - pattern-either:
           - pattern: |
               (str/replace ...)
+          - pattern: |
+              (clojure.string/replace ...)
           - pattern: |
               (.getName ...)
           - pattern: |
               (.getCanonicalFile ...)
           - pattern-inside: |
               (if (str/starts-with? ...) ...)
+          - pattern-inside: |
+              (if (clojure.string/starts-with? ...) ...)
           - pattern-inside: |
               (if (contains? ...) ...)
