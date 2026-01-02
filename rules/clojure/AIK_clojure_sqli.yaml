@@ -1,6 +1,6 @@
 rules:
   - id: AIK_clojure_sqli
-    message: Untrusted input $PARAM
+    message: Possible SQL injection. Untrusted input $PARAM
     languages:
       - clojure
     severity: ERROR
