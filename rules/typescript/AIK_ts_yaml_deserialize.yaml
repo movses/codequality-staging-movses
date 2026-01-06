@@ -95,21 +95,12 @@ rules:
             - metavariable-regex:
                 metavariable: $READ
                 regex: ^(readFile|readFileSync)$
-            - pattern-either: 
-              - pattern-inside: |
-                  $X = "$PATH"
-                  ...
-                  $FS.$WRITE($X, $INPUT, ...)
-                  ...
-                  $CONTENT = $FS.$READ($X, ...)
-                  ...
-                  $YAML.load($CONTENT)
-              - pattern-inside: |
-                  $FS.$WRITE("$PATH", $INPUT, ...)
-                  ...
-                  $CONTENT = $FS.$READ("$PATH", ...)
-                  ...
-                  $YAML.load($CONTENT)
+            - pattern-inside: |
+                $FS.$WRITE("$PATH", $INPUT, ...)
+                ...
+                $CONTENT = $FS.$READ("$PATH", ...)
+                ...
+                $YAML.load($CONTENT)
     metadata:
       owasp-web: a8
       cwe: cwe-502

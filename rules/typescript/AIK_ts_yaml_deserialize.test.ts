@@ -34,8 +34,8 @@ app.post("/upload", upload.single("file"), (req, res) => {
 
 app.post("/file", (req, res) => {
   const f = req.file.buffer;
-  // ruleid: AIK_ts_yaml_deserialize
   const p = "uploaded.yaml";
+  // ruleid: AIK_ts_yaml_deserialize
   fs.writeFileSync(p, f);
   const content = fs.readFileSync(p, "utf8");
   yaml.load(content);
