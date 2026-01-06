@@ -39,3 +39,15 @@ fail:
     return 1;
 }
 
+void okay_code4() {
+    char *var = malloc(sizeof(char) * 10);
+    if (something) {
+        goto fail;
+    }
+    free(var);
+    return;
+fail:
+    // ok: AIK_c_sec_double-free
+    free(var);
+    return;
+}

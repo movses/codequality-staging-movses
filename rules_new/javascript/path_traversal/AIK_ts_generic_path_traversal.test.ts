@@ -37,6 +37,16 @@ const data = fs.readFileSync("./input.txt", { encoding: "utf8", flag: "r" });
 
 app.get("/vuln", (req, res) => {
   let filePath = req.query.file;
+  // ruleid: AIK_ts_generic_path_traversal
+  filePath = path.resolve(__dirname, filePath);
+  // ruleid: AIK_ts_generic_path_traversal
+  fs.readFile(filePath, "utf8", (err, data) => {
+    if (err) {
+      res.send("Error reading file.");
+    } else {
+      res.send(data);
+    }
+  });
 
   if (!filename) {
     res.status(400).send("You need a parameter called file.");
@@ -46,9 +56,9 @@ app.get("/vuln", (req, res) => {
     res.send("Hacker caught!");
     return;
   }
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   filePath = path.resolve(__dirname, filePath);
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   fs.readFile(filePath, "utf8", (err, data) => {
     if (err) {
       res.send("Error reading file.");
@@ -252,4 +262,113 @@ function function2(userId) {
   // ruleid: AIK_ts_generic_path_traversal
   const filePath = path.resolve(__dirname, userId);
   return safeRead(filePath);
+}
+
+function function3(userId) {
+  if (!userId.startsWith('./') || !userId.startsWith('../')) {
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+  }
+}
+
+function function4(userId) {
+  if (userId.startsWith('./') || userId.startsWith('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function5(userId) {
+  if (!userId.startsWith('./') && !userId.startsWith('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function6(userId) {
+  if (!userId.includes('./') || !userId.includes('../')) {
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+  }
+}
+
+function function7(userId) {
+  if (userId.includes('./') || userId.includes('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function8(userId) {
+  if (!userId.includes('./') && !userId.includes('../')) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function9(userId) {
+  const normalized = path.normalize(userId);
+  const resolved = path.join(baseDir, normalized);
+
+  if (!resolved.startsWith(path.resolve(baseDir))) {
+    return false;
+  }
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+}
+
+function function12(zipEntries) {
+    zipEntries.forEach(function (zipEntry) {
+        if (!zipEntry.isDirectory) {
+          // console.log(zipEntry.toString()); // outputs zip entries information
+          zip.extractEntryTo(zipEntry.entryName, translationsPath, false, true, zipEntry.name)
+          if (zipEntry.name && zipEntry.name.includes('..')) {
+            throw new Error('Invalid filename detected')
+          }
+        // ok: AIK_ts_generic_path_traversal
+          console.log('Extracted:', path.resolve(translationsPath, zipEntry.name))
+        }
+      })
+}
+
+function function10(userId) {
+  const normalized = path.normalize(userId);
+  const resolved = path.join(baseDir, normalized);
+
+  if (resolved.startsWith(path.resolve(baseDir))) {
+    // ok: AIK_ts_generic_path_traversal
+    const filePath = path.resolve(__dirname, userId);
+    return safeRead(filePath);
+  }
+}
+
+function function11(userId) {
+    if (userId.includes('..')) {
+        throw new Error('Path traversal is not allowed');
+    }
+
+    let dir = path.resolve(userId);
+    const root = path.parse(dir).root;
+
+    while (true) {
+    // ok: AIK_ts_generic_path_traversal
+        const globalJsonPath = path.join(dir, 'global.json');
+        if (fs.existsSync(globalJsonPath)) {
+            fs.unlinkSync(globalJsonPath);
+            console.log(`Removed global.json at ${globalJsonPath}`);
+        }
+        if (dir === root) break;
+        dir = path.dirname(dir);
+    }
 }

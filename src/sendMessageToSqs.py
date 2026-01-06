@@ -22,7 +22,8 @@ class SQSConfig:
     """Configuration for SQS queue URLs by environment."""
     development: str = "http://localhost:9000/go"
     staging: str = "https://sqs.eu-west-1.amazonaws.com/947098647156/codequality"
-    production: str = "https://sqs.eu-west-1.amazonaws.com/881830977366/codequality"
+    # Use a region placeholder for production so we can substitute AWS_REGION at runtime.
+    production: str = "https://sqs.{region}.amazonaws.com/881830977366/codequality"
 
 
 @dataclass
@@ -32,6 +33,7 @@ class SQSMessageData:
     aikido_repo_id: Optional[str]
     scan_id: Optional[str]
     changed_files: Optional[List[str]] = None
+    codequality_generate_summary: Optional[bool] = False
     codequality_default_rules: Optional[Dict[str, Any]] = None
     codequality_has_custom_rules: Optional[bool] = False
     codequality_has_learnings: Optional[bool] = False
@@ -80,7 +82,18 @@ def get_queue_url(environment: Environment) -> str:
     Returns:
         str: The SQS queue URL
     """
-    return getattr(SQS_CONFIG, environment.value)
+    url_template = getattr(SQS_CONFIG, environment.value)
+
+    if environment == Environment.PRODUCTION:
+        # Use AWS_REGION when available, otherwise fall back to a sensible default.
+        region = AWS_REGION or "eu-west-1"
+        try:
+            return url_template.format(region=region)
+        except Exception:
+            LOG.warning(f"Failed to format production SQS URL with region '{region}', returning raw URL template.")
+            return url_template
+
+    return url_template
 
 
 def validate_required_fields(data: Dict[str, Any]) -> List[str]:
@@ -122,6 +135,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'codequality_has_learnings': event.get('codequality_has_learnings'),
         'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
         'codequality_tone_mode': event.get('codequality_tone_mode'),
+        'codequality_generate_summary': event.get('codequality_generate_summary'),
         'candidate_caches_per_file': event.get('candidate_caches_per_file'),
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
@@ -264,3 +278,4 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     except Exception as e:
         # Handle all other errors
         return handle_sqs_error(e)
+        

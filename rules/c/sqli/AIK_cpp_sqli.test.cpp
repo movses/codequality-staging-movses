@@ -36,7 +36,7 @@ void safeLogin(const std::string& username, const std::string& password) {
     }
 }
 
-void vulnerableLogin(const std::string& username, const std::string& password) {
+void vulnerableLogin2(const std::string& username, const std::string& password) {
 
     // ok: AIK_cpp_sqli
     *x.logFile << "call number " << username << ", final assignments of '" << password;
@@ -71,7 +71,7 @@ void vulnerableLogin(const std::string& username, const std::string& password) {
     query2 += somethingElse + password + somethingElse;
 }
 
-void vulnerableLogin(const std::string& username, const std::string& password) {
+void vulnerableLogin3(const std::string& username, const std::string& password) {
     std::string query = "SELECT * FROM users WHERE username = '";
     // ruleid: AIK_cpp_sqli
     query.append(password);
@@ -92,7 +92,7 @@ void vulnerableLogin(const std::string& username, const std::string& password) {
     query2.append(somethingElse + password + somethingElse);
 }
 
-void vulnerableLogin(const std::string& username, const std::string& password) {
+void vulnerableLogin4(const std::string& username, const std::string& password) {
     // ruleid: AIK_cpp_sqli
     std::string str = std::format("SELECT * FROM users WHERE username = {}", username);
     // ruleid: AIK_cpp_sqli
@@ -105,7 +105,7 @@ void vulnerableLogin(const std::string& username, const std::string& password) {
     snprintf(buffer, sizeof(buffer), "SELECT * FROM users WHERE username =  %s %s", username, somethingElse, " ", password);
 }
 
-void vulnerableLogin(int one, long two, bool three, long long four, double five, long double six, float seven, unsigned int eight, unsigned float nine, short ten) {
+void vulnerableLogin5(int one, long two, bool three, long long four, double five, long double six, float seven, unsigned int eight, unsigned float nine, short ten) {
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + one;
     // ok: AIK_cpp_sqli
@@ -128,7 +128,7 @@ void vulnerableLogin(int one, long two, bool three, long long four, double five,
     std::string query = "SELECT * FROM users WHERE username = '" + ten;
 }
 
-void vulnerableLogin(const std::string& username) {
+void vulnerableLogin6(const std::string& username) {
     // ok: AIK_cpp_sqli
     std::string query = "SELECT * FROM users WHERE username = '" + std::stoi(username);
     // ok: AIK_cpp_sqli

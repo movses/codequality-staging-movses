@@ -53,6 +53,7 @@ EXTENSIONS_BLACK_LIST = [
     "tgz",
     "asmdef",
     "exe",
+    "bnk",
 ]
 
 # File path patterns blacklisted for static analysis
@@ -87,6 +88,7 @@ CONTAINS_BLACK_LIST = [
     "MicrosoftMvcAjax.debug.js",
     "MicrosoftAjaxSerialization.js",
     ".spec.js",
+    ".spec.json",
     ".spec.ts",
     "_ide_helper.php",
     """ huge file just intended for IDE autocomplete """ "_spec.rb",
@@ -117,6 +119,7 @@ CONTAINS_BLACK_LIST = [
     ".UnitTest/",
     "Third Party/",
     "/migrations/",
+    "/Migrations/",
     "database_migrations/",
     "scripts/migration/",
     "Migrations.Python/",
@@ -132,6 +135,7 @@ CONTAINS_BLACK_LIST = [
     "/smoketests/",
     "/__fixtures__/",
     "/__mocks__/",
+    "/mocks/",
     "ckeditor.js",
     "codemirror.js",
     "editor.worker.js",

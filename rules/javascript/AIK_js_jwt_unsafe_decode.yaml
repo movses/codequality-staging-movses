@@ -1,0 +1,43 @@
+rules:
+  - id: AIK_js_jwt_unsafe_decode
+    message: JWT signature not verified
+    severity: ERROR
+    languages:
+      - javascript
+    mode: search
+    patterns:
+      - pattern-either:
+        - patterns:
+          - pattern: $LIB.decode($JWT, ...)
+          - pattern-not-inside: |
+              $LIB.verify($JWT, ...)
+              ...
+              $LIB.decode($JWT, ...)
+          - metavariable-regex:
+              metavariable: $LIB
+              regex: ^jsonwebtoken|jws|react-native-pure-jwt|expo-jwt$
+        - patterns:
+          - pattern: jsontokens.decodeToken($JWT, ...)
+          - pattern-not-inside: |
+              ... .verify($JWT, ...)
+              ...
+              jsontokens.decodeToken($JWT, ...)
+        - patterns:
+          - pattern: $LIB.jwtDecode($JWT, ...)
+          - metavariable-regex:
+              metavariable: $LIB
+              regex: ^(@auth0\/)?jwt-decode$
+        - patterns:
+          - pattern-either:
+            - pattern: $LIB.decodeJwt($JWT, ...)
+            - pattern: $LIB.decodeProtectedHeader($JWT, ...)
+          - metavariable-regex:
+              metavariable: $LIB
+              regex: ^(panva\/)?jose$
+        - patterns:
+          - pattern-either:
+            - pattern: $LIB.decode($JWT, $SECRET, false)
+            - pattern: "$LIB.decode($JWT, $SECRET,  { noVerify: true })"
+          - metavariable-regex:
+              metavariable: $LIB
+              regex: ^jwt-simple$

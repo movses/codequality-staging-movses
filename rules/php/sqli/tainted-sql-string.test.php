@@ -22,6 +22,10 @@ $a = $connection->executeCacheQuery('with balbalbla ' .$_GET['user_id'], [], [],
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysqli_real_escape_string($_GET['author_id']);
 // ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . $this->db->escape($_GET['author_id']);
+// ok: AIK_tainted-sql-string
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . $db->escape($_GET['author_id']);
+// ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_real_escape_string($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . real_escape_string($_GET['author_id']);
@@ -115,32 +119,32 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(float $userInput) {
+    function insecureQuery1(float $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(double $userInput) {
+    function insecureQuery2(double $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(bool $userInput) {
+    function insecureQuery3(bool $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(DateTime $userInput) {
+    function insecureQuery4(DateTime $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(DateTimeImmutable $userInput) {
+    function insecureQuery5(DateTimeImmutable $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
-    function insecureQuery(DateTimeInterface $userInput) {
+    function insecureQuery6(DateTimeInterface $userInput) {
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
     }
 
-    function insecureQuery($userInput) {
+    function insecureQuery7($userInput) {
         // ruleid: AIK_tainted-sql-string
         $sql = "SELECT * FROM photos WHERE user_id = $userInput";
         $this->query($sql);
@@ -237,7 +241,6 @@ class Photo extends AppModel
         // ruleid: AIK_tainted-sql-string
         $sql = $sql . $_POST['author_id'];
     }
-	
 	
 	function yolo($postcode, $type_id)
 	{
