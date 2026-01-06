@@ -13,7 +13,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // ruleid: AIK_c_Strcpy
+    // ruleid: AIK_cpp_strcpy
     std::strcpy(pathbuf, argv[1]);
     std::printf("Copied string: %s\n", pathbuf);
 
@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
 static char *create_name_3(char base, char suffix[]) {
     char pathbuf[MAXLEN];
 
-    // ruleid: AIK_c_Strcpy
+    // ruleid: AIK_cpp_strcpy
     std::strcpy(pathbuf, &base);
     return nullptr;
 }
@@ -31,7 +31,7 @@ static char *create_name_3(char base, char suffix[]) {
 static char *create_name_3(char *base, char suffix[]) {
     char pathbuf[MAXLEN];
 
-    // ruleid: AIK_c_Strcpy
+    // ruleid: AIK_cpp_strcpy
     std::strcpy(pathbuf, base);
     return nullptr;
 }
