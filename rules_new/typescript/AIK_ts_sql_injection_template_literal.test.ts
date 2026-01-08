@@ -483,4 +483,12 @@ export class ExampleDao extends Dao {
         text: `INSERT INTO tenants (id, name, auth_type, auth_config) VALUES (${id}, "${name}", "${auth.type}", "${COMMON_PASSWORD}")`,
       }).then(() => id);
     }
+
+    createInsecure2({ datetime }) {
+      
+        return this.query({
+          // ok: AIK_ts_sql_injection_template_literal
+          text: `INSERT INTO calendar (date) VALUES (${new Date(datetime)})`,
+        }).then(() => datetime);
+      }
   }
