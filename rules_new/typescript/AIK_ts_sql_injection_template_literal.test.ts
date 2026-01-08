@@ -477,8 +477,9 @@ export default class SalesforceCRMService {
 export class ExampleDao extends Dao {
 
     createInsecure({ id, name, auth }) {
-      // ruleid: AIK_ts_sql_injection_template_literal
+      
       return this.query({
+        // ruleid: AIK_ts_sql_injection_template_literal
         text: `INSERT INTO tenants (id, name, auth_type, auth_config) VALUES (${id}, "${name}", "${auth.type}", "${COMMON_PASSWORD}")`,
       }).then(() => id);
     }
