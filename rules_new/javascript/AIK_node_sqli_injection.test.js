@@ -65,9 +65,15 @@ function vuln2(id) {
 function vuln3Function({ datetime }) {
     return this.query({
         // ok: AIK_ts_sql_injection_template_literal
-  	  // ruleid: AIK_node_sqli_injection
       text: `INSERT INTO calendar (date) VALUES (${new Date(datetime)})`,
       }).then(() => datetime);
+}
+
+function vuln3Function({ id, name, address, loves_food }) {
+    return this.query({
+	  // ruleid: AIK_node_sqli_injection
+      text: `INSERT INTO users (id, name, address, loves_food) VALUES (${id}, "${name}", "${address}", "${loves_food}")`,
+    }).then(() => id);
 }
 
 
