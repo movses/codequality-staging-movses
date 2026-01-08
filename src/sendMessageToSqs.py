@@ -39,8 +39,7 @@ class SQSMessageData:
     codequality_has_learnings: Optional[bool] = False
     codequality_datafetch_jwt: Optional[str] = None
     codequality_tone_mode: Optional[str] = None
-    changed_lines_in_push: Optional[Dict[str, Dict[str, List[int]]]] = None
-    is_update_event: Optional[bool] = False
+    added_lines_since_latest_scan: Optional[Dict[str, Union[Set[int], str, None]] = None
 
 
 # Constants
