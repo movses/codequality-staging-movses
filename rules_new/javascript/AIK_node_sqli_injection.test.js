@@ -62,6 +62,13 @@ function vuln2(id) {
     con.execute(`SELECT * from ${id}`);
 }
 
+function vuln3Function({ id, name, address, loves_food }) {
+    // ruleid: AIK_node_sqli_injection
+    return this.query({
+      text: `INSERT INTO users (id, name, address, loves_food) VALUES (${id}, "${name}", "${address}", "${loves_food}")`,
+    }).then(() => id);
+}
+
 
 function vuln2(id) {
     my_id = parseInt(id);
