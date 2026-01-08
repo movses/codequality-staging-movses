@@ -64,7 +64,7 @@ function vuln2(id) {
 
 function vuln3Function({ datetime }) {
     return this.query({
-        // ok: AIK_ts_sql_injection_template_literal
+        // ok: AIK_node_sqli_injection
       text: `INSERT INTO calendar (date) VALUES (${new Date(datetime)})`,
       }).then(() => datetime);
 }
