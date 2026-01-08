@@ -63,8 +63,8 @@ function vuln2(id) {
 }
 
 function vuln3Function({ id, name, address, loves_food }) {
-    // ruleid: AIK_node_sqli_injection
     return this.query({
+	  // ruleid: AIK_node_sqli_injection
       text: `INSERT INTO users (id, name, address, loves_food) VALUES (${id}, "${name}", "${address}", "${loves_food}")`,
     }).then(() => id);
 }
