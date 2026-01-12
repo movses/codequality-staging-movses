@@ -55,6 +55,15 @@ rules:
             ...
             };
             ...
+        - patterns:
+            - pattern-inside:  |
+                JsonConvert.$ANY($PARAM, new JsonSerializerSettings
+                {
+                ...,
+                TypeNameHandling = TypeNameHandling.$VALUE,
+                ...
+                });
+            - focus-metavariable: $PARAM
       - patterns:
         - metavariable-regex:
             metavariable: $METHOD
