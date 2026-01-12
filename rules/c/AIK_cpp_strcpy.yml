@@ -10,7 +10,7 @@ rules:
         - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM[], ...) { ... }
         - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM, ...) { ... }
         - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
-      - pattern: $PARAM
+      - focus-metavariable: $PARAM
   pattern-sanitizers:
     - pattern: if(<...std::strlen($PARAM+1)...>) {...}
     - pattern: new char [<...std::strlen($PARAM)...>];
