@@ -12,7 +12,7 @@ rules:
         - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
       - focus-metavariable: $PARAM
   pattern-sanitizers:
-    - pattern: if(<...std::strlen(<...$PARAM...>)...>) {...}
+    - pattern: if(<... std::strlen(<...$PARAM...> ) ...>) { ... } ...
     - pattern: new char [<...std::strlen($PARAM)...>];
     - patterns:
       # Likely the correct size is allocated based on the length of the source
