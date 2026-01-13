@@ -97,3 +97,38 @@ inline std::size_t buffer_copy(
     // ok: AIK_cpp_strcpy
     std::strcpy(dst, src);
 }
+
+inline bool b3CommandLineArgs::GetCmdLineArgument<char *>(const char *arg_name, char *&val)
+{
+	std::map<std::string, std::string>::iterator itr;
+	if ((itr = pairs.find(arg_name)) != pairs.end())
+	{
+		std::string s = itr->second;
+		val = (char *)malloc(sizeof(char) * (s.length() + 1));
+        // ok: AIK_cpp_strcpy
+		std::strcpy(val, s.c_str());
+    }
+}
+
+char *sqlite3_strdup(const char *str) {
+	char *result = (char *)sqlite3_malloc64(strlen(str) + 1);
+    // ok: AIK_cpp_strcpy
+	strcpy(result, str);
+}
+
+void NnApiHandler::SetDeviceName(const std::string& name) {
+  delete[] nnapi_device_name_;
+  nnapi_device_name_ = new char[name.size() + 1];
+    // ok: AIK_cpp_strcpy
+  std::strcpy(nnapi_device_name_, name.c_str());
+}
+
+void push_back(std::vector<char*> &vec, const std::string &str)
+{
+  if (!str.empty())
+  {
+    char *val = new char[str.length() + 1];
+    // ok: AIK_cpp_strcpy
+    std::strcpy(val, str.c_str());
+  }
+}
