@@ -114,7 +114,7 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
 
     response = requests.get(url, headers=headers, params={"ref": ref})
     response.raise_for_status()
-    return response.text
+    return response.content
 
 
 def github_server_get_repo_contents_for_ref(access_token: str, base_url: str, scm_org_name: str, scm_repo_name: str, file_path: str, ref: str) -> bytes:
@@ -132,7 +132,7 @@ def github_server_get_repo_contents_for_ref(access_token: str, base_url: str, sc
 
     response = requests.get(url, headers=headers, params={"ref": ref})
     response.raise_for_status()
-    return response.text
+    return response.content
 
 
 def gitlab_get_repo_contents_for_ref(access_token: str, gitlab_base_url: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
