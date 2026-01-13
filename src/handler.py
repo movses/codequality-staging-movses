@@ -328,6 +328,7 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
     LOG.info("Scanning repo ID %s", event.get("repo_id"))
+    LOG.info("Scan ID %s", event.get("scan_id"))
 
     try:
         start_scanns(event)

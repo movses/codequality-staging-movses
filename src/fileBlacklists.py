@@ -11,6 +11,7 @@ EXTENSIONS_BLACK_LIST = [
     "eslintrc",
     "gitkeep",
     "gitignore",
+    "safetensors",
     "xls",
     "xlsx",
     "xsb",
