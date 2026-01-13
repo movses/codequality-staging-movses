@@ -101,7 +101,7 @@ def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_typ
 
 def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_repo_name: str, file_path: str, ref: str) -> bytes:
     headers = {
-        "Accept": "application/vnd.github+json",
+        "Accept": "application/vnd.github.raw",
         "User-Agent": "AikidoApp",
         "Authorization": f"Bearer {access_token}"
     }
@@ -114,12 +114,12 @@ def github_get_repo_contents_for_ref(access_token: str, scm_org_name: str, scm_r
 
     response = requests.get(url, headers=headers, params={"ref": ref})
     response.raise_for_status()
-    return base64.b64decode(response.json().get("content", ""))
+    return response.content
 
 
 def github_server_get_repo_contents_for_ref(access_token: str, base_url: str, scm_org_name: str, scm_repo_name: str, file_path: str, ref: str) -> bytes:
     headers = {
-        "Accept": "application/vnd.github+json",
+        "Accept": "application/vnd.github.raw",
         "User-Agent": "AikidoApp",
         "Authorization": f"Bearer {access_token}"
     }
@@ -132,7 +132,7 @@ def github_server_get_repo_contents_for_ref(access_token: str, base_url: str, sc
 
     response = requests.get(url, headers=headers, params={"ref": ref})
     response.raise_for_status()
-    return base64.b64decode(response.json().get("content", ""))
+    return response.content
 
 
 def gitlab_get_repo_contents_for_ref(access_token: str, gitlab_base_url: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
