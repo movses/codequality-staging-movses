@@ -20,6 +20,13 @@ rules:
             ...
         - pattern: std::strcpy(<...$ALLOC...>, $PARAM);
     - patterns:
+        - pattern-inside: |
+            $ALLOC = new char [<...std::strlen($PARAM)...>];
+            ...
+            $ALLOC2 = $ALLOC;
+            ...
+        - pattern: std::strcpy(<...$ALLOC2...>, $PARAM);
+    - patterns:
       # Likely the correct size is allocated based on the length of the source
       - pattern-inside: |
             $ALLOC = std::malloc(...);
