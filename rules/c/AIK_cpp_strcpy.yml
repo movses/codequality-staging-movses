@@ -15,6 +15,11 @@ rules:
     - pattern: if(<... std::strlen(<...$PARAM...> ) ...>) { ... } ...
     - pattern: new char [<...std::strlen($PARAM)...>];
     - patterns:
+        - pattern-inside: |
+            $ALLOC = new char [<...std::strlen($PARAM)...>];
+            ...
+        - pattern: std::strcpy(<...$ALLOC...>, $PARAM);
+    - patterns:
       # Likely the correct size is allocated based on the length of the source
       - pattern-inside: |
             $ALLOC = std::malloc(...);
