@@ -35,6 +35,7 @@ EXTENSIONS_BLACK_LIST = [
     "snap",
     "mat",
     "meta",
+    "overrideController",
     "ttf",
     "pdf",
     "shader",
