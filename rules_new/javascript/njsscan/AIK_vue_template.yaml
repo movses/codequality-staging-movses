@@ -40,3 +40,16 @@ rules:
         - pattern-either:
            - pattern: $TEMPLATE
            - pattern: $TEMPLATE. ... .$PARAM
+      - patterns:
+        - pattern: $VUE. ... .innerHTML = $INPUT;
+        - pattern-not: $VUE. ... .innerHTML = "...";
+      - patterns:
+        - pattern: <$VUE innerHTML={...}></$VUE>
+        - pattern-not: <$VUE innerHTML={"$TEXT"}></$VUE>
+      - patterns:
+        - pattern-inside: h('...', { ... })
+        - pattern-either:
+            - pattern: |
+                innerHTML: $INPUT
+            - pattern: |
+                innerHTML: $THIS. ... .$INPUT

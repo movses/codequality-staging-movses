@@ -13,14 +13,64 @@
   <small class="form-text" v-if="systemDescription(configuring)" v-html="sanitizeHtml(systemDescription(configuring))" > </small>
 
   <div id="app">
-<!-- ruleid: AIK_vue_template -->		
+<!-- ruleid: AIK_vue_template -->
 		<p>user input: {{{ userinput }}}</p>
-	</div>
+<!-- ruleid: AIK_vue_template -->
+   <div innerHTML={this.userProvidedHtml}></div>
+  </div>
 
   <!-- ok: AIK_vue_template -->
   <p v-if="field.error" class="help is-danger" v-html="sanitizeHtml(field.error)"></p>
   <!-- ok: AIK_vue_template -->
   <div v-html="sanitizeHtml(content.content)"></div>
+
+  	<!--
+		PoC: ./vue-csti2.html?name={{7*7}}
+		
+		The following will not work if .innerText
+		Failed PoC: ./vue-csti2.html?name=<h1>a</h1>
+	-->
+
+	<div id="app">
+		<p>user input: <a id="a1">default</a></p>
+		
+	</div>
+	
+	<script>	
+	var app = new Vue({
+			el: "#app",
+			created() {
+			
+				// getting from URL parameter.
+				let uri = window.location.search.substring(1); 
+				let params = new URLSearchParams(uri);
+				n = params.get("name");
+				
+				if(n){
+					console.log("name: " + n);
+  <!-- ruleid: AIK_vue_template -->
+					document.getElementById("a1").innerHTML = n;
+				}
+			},
+	});
+	
+	</script>
+
+  <script>
+    export default {
+      name: 'UserHtmlRenderer',
+      props: {
+        userProvidedHtml: {
+          type: String,
+          default: ''
+        }
+      },
+      render(h) {
+      <!-- ruleid: AIK_vue_template -->
+        return h('div', { innerHTML: this.userProvidedHtml});
+      }
+    }
+  </script>
 
   <!-- ok: AIK_vue_template -->
   <p class="u-mb12" v-html="sanitizeHTML(stepTwoSubtitleMessage)" />
