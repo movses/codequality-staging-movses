@@ -1,6 +1,6 @@
 import os
 import json
-from typing import Optional, Dict, Any, Tuple, List, Union, Literal
+from typing import Optional, Dict, Any, Tuple, List
 from dataclasses import dataclass
 from enum import Enum
 
@@ -39,7 +39,6 @@ class SQSMessageData:
     codequality_has_learnings: Optional[bool] = False
     codequality_datafetch_jwt: Optional[str] = None
     codequality_tone_mode: Optional[str] = None
-    added_lines_since_latest_scan: Optional[Dict[str, Union[Dict[Literal["all_lines"], bool], Dict[Literal["added_lines"], List[int]]]]] = None
 
 
 # Constants
