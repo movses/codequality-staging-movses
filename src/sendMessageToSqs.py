@@ -139,6 +139,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'candidate_caches_per_file': event.get('candidate_caches_per_file'),
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
+        'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
     }
 
     return data
@@ -278,4 +279,3 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     except Exception as e:
         # Handle all other errors
         return handle_sqs_error(e)
-        
