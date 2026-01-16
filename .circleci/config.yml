@@ -52,15 +52,15 @@ jobs:
             - run:
                   name: Install opengrep
                   command: |
-                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.14.0/opengrep_manylinux_x86
+                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.15.1/opengrep_manylinux_x86
                     sudo chmod +x /usr/local/bin/opengrep
                     opengrep --version
             # validate and test semgrep rules/
             - run: opengrep --validate --config rules/
-            - run: opengrep --test rules/
+            - run: opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
             # validate and test semgrep rules_new/
             - run: opengrep --validate --config rules_new/
-            - run: opengrep --test rules_new/
+            - run: opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
     deploy_staging:
         docker: *base_image
         resource_class: small
