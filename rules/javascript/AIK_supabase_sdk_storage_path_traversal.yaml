@@ -32,3 +32,55 @@ rules:
                         ...
                       }
                   - pattern: $INPUT
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $PATH.replace(...)
+          - pattern: replace(...)
+          - pattern: $PATH.basename(...)
+          - pattern: basename(...)
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      if (... || !$PATH.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $PATH.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$PATH.$FUNC("../") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || !$PATH.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $PATH.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$PATH.$FUNC("..") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if ($PATH.$FUNC("..")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$PATH.$FUNC("..")) { ... }
+                  - pattern-inside: |
+                      if ($PATH.$FUNC("../")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$PATH.$FUNC("../")) { ... }
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(indexOf|includes|startsWith)$
+          - pattern-inside: |
+              $NORM = path.normalize(userId);
+              ...
+              $RES = path.join($BASE, $NORM);
+              ...
+              if (!$RES.startsWith(path.resolve($BASE))) { ... }
+              ...
+          - pattern-inside: |
+              $NORM = path.normalize(userId);
+              ...
+              $RES = path.join($BASE, $NORM);
+              ...
+              if ($RES.startsWith(path.resolve($BASE))) { ... }
