@@ -16,6 +16,16 @@ fun parseXmlUnsafe(input: File) {
     val doc = builder.parse(input)  // Unsafe parsing
 }
 
+fun parseXmlUnsafeEmptyApply(input: File) {
+    // the rule should match when apply doesn't protect against XXE:
+    // ruleid: AIK_kotlin_factory_xxe
+    val factory = DocumentBuilderFactory.newInstance().apply {
+        isNamespaceAware = true
+    }
+    val builder = factory.newDocumentBuilder()
+    val doc = builder.parse(input)  // Unsafe parsing
+}
+
 fun parseXmlSafe(input: File) {
     // ok: AIK_kotlin_factory_xxe
     val factory = DocumentBuilderFactory.newInstance().apply {
