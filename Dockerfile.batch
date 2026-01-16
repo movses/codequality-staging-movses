@@ -16,6 +16,17 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3.13 install -r requirements.txt
 
+# ---- Remove pip from final runtime layer (system) to avoid CVEs ----
+# Keep already-installed site-packages, but remove pip itself.
+RUN set -eux; \
+    for p in pip pip3 pip3.13; do \
+      if command -v "$p" >/dev/null 2>&1; then rm -f "$(command -v "$p")"; fi; \
+    done; \
+    for SITE in $(python3.13 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
+      rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info "$SITE"/pip-*.egg-info; \
+    done; \
+    rm -rf /root/.cache/pip
+
 # Node v22x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
