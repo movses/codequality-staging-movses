@@ -40,6 +40,24 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public IActionResult Test121(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder();
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append("SELECT * FROM Users WHERE Name LIKE ").Append("%").Append(inputVal).Append("%");
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test121(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder("SELECT * FROM Users WHERE Name LIKE ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append("%").Append(inputVal).Append("%");
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
     public IActionResult Test13(string inputVal)
     {
         StringBuilder sb = new StringBuilder();

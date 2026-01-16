@@ -27,7 +27,15 @@ rules:
                   ...
                   $BUILDER.Append("$SQL");
                   ...
-                  $BUILDER.Append($EXPR);
+                  $BUILDER. ... .Append($EXPR);
+              - pattern: |
+                  StringBuilder $BUILDER = new StringBuilder();
+                  ...
+                  $BUILDER.Append("$SQL"). ... .Append($EXPR);
+              - pattern: |
+                  StringBuilder $BUILDER = new StringBuilder("$SQL");
+                  ...
+                  $BUILDER. ... .Append($EXPR);
               - pattern: |
                   "$SQL" + $EXPR
               - pattern: |
