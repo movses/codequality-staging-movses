@@ -183,7 +183,8 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("--max-memory")
     command.append("7000")
     command.append("--allow-rule-timeout-control")
-    command.append("--opengrep-ignore-pattern=\"(noaikido|nosec)\"")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
     command.append(".")
 
     # run semgrep custom rules
