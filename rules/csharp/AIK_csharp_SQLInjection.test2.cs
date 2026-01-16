@@ -58,6 +58,15 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public IActionResult Test121(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder("SELECT ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append(inputVal).Append(".nextval FROM DUAL CONNECT BY LEVEL <= ").Append(count.ToString(CultureInfo.InvariantCulture));
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
     public IActionResult Test13(string inputVal)
     {
         StringBuilder sb = new StringBuilder();
