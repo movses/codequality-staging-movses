@@ -25,6 +25,10 @@ rules:
             ...
         - pattern-not-inside: |
             ...
+            $FACTORY.$SET(FEATURE_PROCESS_DOCDECL, false);
+            ...
+        - pattern-not-inside: |
+            ...
             $FACTORY.$SET(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             ...
         - pattern-not-inside: |
@@ -73,6 +77,10 @@ rules:
             ...
         - pattern-not-inside: |
             ...
+            $SET(FEATURE_PROCESS_DOCDECL, false);
+            ...
+        - pattern-not-inside: |
+            ...
             $SET(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             ...
         - pattern-not-inside: |
@@ -104,11 +112,13 @@ rules:
                 $FACTORY = $PARSER.newInstance().apply { ... }
         - pattern-either:
           - pattern: $FACTORY.$SET("=~/.*disallow-doctype-decl.*/", false);
+          - pattern: $FACTORY.$SET(FEATURE_PROCESS_DOCDECL, true);
           - pattern: $FACTORY.$SET(XMLConstants.FEATURE_SECURE_PROCESSING, false);
           - pattern: $FACTORY.$SET("=~/.*external-general-entities.*/", true);
           - pattern: $FACTORY.$SET("=~/.*external-parameter-entities.*/", true);
           - pattern: $FACTORY.$SET("=~/.*load-external-dtd.*/", true);
           - pattern: $SET("=~/.*disallow-doctype-decl.*/", false);
+          - pattern: $SET(FEATURE_PROCESS_DOCDECL, true);
           - pattern: $SET(XMLConstants.FEATURE_SECURE_PROCESSING, false);
           - pattern: $SET("=~/.*external-general-entities.*/", true);
           - pattern: $SET("=~/.*external-parameter-entities.*/", true);
