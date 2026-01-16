@@ -18,8 +18,9 @@ RUN set -eux; \
     for p in pip pip3 pip3.13; do \
       if command -v "$p" >/dev/null 2>&1; then rm -f "$(command -v "$p")"; fi; \
     done; \
-    SITE="$(python3.13 -c 'import site; print(site.getsitepackages()[0])')"; \
-    rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info; \
+    for SITE in $(python3.13 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
+      rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info "$SITE"/pip-*.egg-info; \
+    done; \
     rm -rf /root/.cache/pip
 
 # Custom semgrep rules
