@@ -14,6 +14,7 @@ rules:
     - pattern-either:
       - pattern-inside: file_get_contents($SOURCE, ...)
       - pattern-inside: file_put_contents($SOURCE, ...)
+      - pattern-inside: move_uploaded_file(..., $SOURCE)
       - pattern-inside: readfile($SOURCE, ...)
       - pattern-inside: fopen($SOURCE, ...)
   pattern-sources:
