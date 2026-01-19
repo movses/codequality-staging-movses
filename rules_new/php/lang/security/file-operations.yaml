@@ -40,6 +40,19 @@ rules:
     - pattern: basename($SOURCE)
     - pattern: sha1($SOURCE)
     - pattern: md5($SOURCE)
+    - pattern: date($SOURCE)
+    - pattern: intval($SOURCE)
+    - pattern: (int)($SOURCE)
+    - pattern: floatval($SOURCE)
+    - pattern: (int)($SOURCE)
+    - pattern: (float)($SOURCE)
+    - pattern: (double)($SOURCE)
+    - pattern: (bool)($SOURCE)
+    - pattern: (DateTime)($SOURCE)
+    - pattern: (DateTimeInterface)($SOURCE)
+    - pattern: (DateTimeImmutable)($SOURCE)
+    - pattern: hash($SOURCE)
+    - pattern: new DateTime($SOURCE)
 
   # - patterns:
   #   - focus-metavariable: $SOURCE
