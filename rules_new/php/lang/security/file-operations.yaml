@@ -38,6 +38,8 @@ rules:
           metavariable: $ITEM
   pattern-sanitizers:
     - pattern: basename($SOURCE)
+    - pattern: sha1($SOURCE)
+    - pattern: md5($SOURCE)
 
   # - patterns:
   #   - focus-metavariable: $SOURCE

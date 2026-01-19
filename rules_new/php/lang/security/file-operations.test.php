@@ -10,6 +10,10 @@ echo $retrieve_place;
 
 # ok: AIK_php-file-operations
 $retrieve_place = file_get_contents("/var/www/html/places/" . basename($place_id));
+# ok: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . sha1($place_id));
+# ok: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . md5($place_id));
 
 # ruleid: AIK_php-file-operations
 $handle = fopen("/var/www/html/users/profile_pictures/" . $user_id, "r");
