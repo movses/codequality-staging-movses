@@ -1,5 +1,5 @@
 # Image for semgrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14@sha256:834867e65287508faae9d0706181e3e5c72fe8d9b99319c6ab1096ce1494c4a4
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.01.09.10@sha256:8fc63f656b0907dd77dd8158e807302ebffc081b82544f46cd97bd56a3af85a0
 
 # Update system packages
 RUN dnf update -y
@@ -15,7 +15,7 @@ COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep
-ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.14.0/opengrep_manylinux_x86 /usr/local/bin/opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.15.1/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN opengrep --version
 
 # Copy function code and modules
