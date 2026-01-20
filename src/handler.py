@@ -233,16 +233,23 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
             f.write(rule_yaml)
             f.close()
 
+        command = []
+        command.append("opengrep")
+        command.append("--dataflow-traces")
+        command.append("--sarif")
+        command.append("--config")
+        command.append(temp_rules_dir)
+        command.append("9")
+        command.append("--max-memory")
+        command.append("7000")
+        command.append("--allow-rule-timeout-control")
+        command.append("--opengrep-ignore-pattern")
+        command.append("(noaikido|nosec)")
+        command.append(".")
+
+        # run semgrep custom rules
         raw_results = run(
-            [
-                "semgrep",
-                "--sarif",
-                "--config",
-                temp_rules_dir,
-                "--metrics",
-                "off",
-                ".",
-            ],
+            command,
             cwd=working_dir,
         )
 
