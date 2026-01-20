@@ -239,6 +239,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         command.append("--sarif")
         command.append("--config")
         command.append(temp_rules_dir)
+        command.append("--timeout")
         command.append("9")
         command.append("--max-memory")
         command.append("7000")
