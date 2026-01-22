@@ -48,7 +48,7 @@ class SQSMessageData:
 AWS_REGION = os.getenv("AWS_REGION")
 SQS_CONFIG = SQSConfig()
 
-# In local dev we call codequality via Lambda Runtime HTTP API (port 9004 by your table).
+# In local dev we call codequality via Lambda Runtime HTTP API instead of SQS
 LOCAL_CODEQUALITY_INVOKE_URL = os.getenv(
     "LOCAL_CODEQUALITY_INVOKE_URL",
     "http://host.docker.internal:9004/2015-03-31/functions/function/invocations",
@@ -237,7 +237,6 @@ def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
         with urlopen(request, timeout=10) as resp:
             return resp.read()
     except HTTPError as e:
-        # Keep it simple and not too verbose; the caller logs payload already.
         raise Exception(f"Local codequality invoke failed with HTTP {e.code}")
     except URLError as e:
         raise Exception(f"Local codequality invoke failed: {e}")
@@ -283,6 +282,10 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
         # Get environment and queue URL
         environment = get_environment()
         queue_url = get_queue_url(environment)
+
+        LOG.info(f"Environment: {environment.value}")
+        APP_ENV = os.getenv('APP_ENV')
+        LOG.info(f"APP_ENV: {APP_ENV}")
 
         if environment == Environment.DEVELOPMENT:
             LOG.info("Development mode: invoking local codequality lambda instead of SQS.")
