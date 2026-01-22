@@ -183,3 +183,17 @@ export const updateAvatar = async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 };
+
+function function9(userId) {
+  const normalized = path.normalize(userId);
+  const resolved = path.join(baseDir, normalized);
+
+  if (!resolved.startsWith(path.resolve(baseDir))) {
+    return false;
+  }
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      // ok: AIK_supabase_sdk_storage_path_traversal
+      .update(userId, fs.createReadStream(file.path), { contentType: file.mimetype });
+    return safeRead(filePath);
+}

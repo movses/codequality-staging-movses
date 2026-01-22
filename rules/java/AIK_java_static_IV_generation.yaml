@@ -1,0 +1,35 @@
+rules:
+  - id: AIK_java_static_IV_generation
+    message: To ensure security, the Initialization Vector (IV) must be both random and unique. Avoid hard-coded, static IVs. Instead, generate a fresh, cryptographically random IV for each operation using the SecureRandom class. 
+    languages:
+      - java
+    severity: ERROR
+    patterns:
+      - focus-metavariable: $IV
+      - pattern-either:
+        - pattern: |
+            $IV = new IvParameterSpec((String $X).getBytes());
+        - pattern: |
+            byte[] $X = {
+                ...
+            };
+            ...
+            $IV = new IvParameterSpec($X, ...);
+        - pattern: |
+            byte[] $X = new byte [] {
+                ...
+            };
+            ...
+            $IV = new IvParameterSpec($X, ...);
+        - pattern: |
+            class $CLASS {
+                byte[] $X = new byte [] {
+                    ...
+                };
+                ...
+                $METHOD(...) {
+                    ...
+                    $IV = new IvParameterSpec($X, ...);
+                    ...
+                }
+            }

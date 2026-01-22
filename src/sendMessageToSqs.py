@@ -33,6 +33,7 @@ class SQSMessageData:
     aikido_repo_id: Optional[str]
     scan_id: Optional[str]
     changed_files: Optional[List[str]] = None
+    codequality_generate_summary: Optional[bool] = False
     codequality_default_rules: Optional[Dict[str, Any]] = None
     codequality_has_custom_rules: Optional[bool] = False
     codequality_has_learnings: Optional[bool] = False
@@ -134,9 +135,11 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'codequality_has_learnings': event.get('codequality_has_learnings'),
         'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
         'codequality_tone_mode': event.get('codequality_tone_mode'),
+        'codequality_generate_summary': event.get('codequality_generate_summary'),
         'candidate_caches_per_file': event.get('candidate_caches_per_file'),
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
+        'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
     }
 
     return data
@@ -276,4 +279,3 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     except Exception as e:
         # Handle all other errors
         return handle_sqs_error(e)
-        

@@ -18,7 +18,6 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
-    CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
@@ -36,7 +35,6 @@ from sarif import (
 )
 from downloadViaGit import with_retry_on_error
 
-from progress import ProgressTracker
 from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
 
@@ -90,9 +88,9 @@ def post_to_core(data, name, args):
 
     headers = {
         "content-type": "application/json",
-        "lambdaApiAuth": CORE_LAMBDA_AUTH,
         "sysGroupId": args["sys_group_id"],
         "X-SCAN-ID": args.get("scan_id"),
+        "lambdaCallbackAuth": args.get("callback_jwt"),
     }
 
     params = {
@@ -185,6 +183,8 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("--max-memory")
     command.append("7000")
     command.append("--allow-rule-timeout-control")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
     command.append(".")
 
     # run semgrep custom rules
@@ -233,16 +233,24 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
             f.write(rule_yaml)
             f.close()
 
+        command = []
+        command.append("opengrep")
+        command.append("--dataflow-traces")
+        command.append("--sarif")
+        command.append("--config")
+        command.append(temp_rules_dir)
+        command.append("--timeout")
+        command.append("9")
+        command.append("--max-memory")
+        command.append("7000")
+        command.append("--allow-rule-timeout-control")
+        command.append("--opengrep-ignore-pattern")
+        command.append("(noaikido|nosec)")
+        command.append(".")
+
+        # run semgrep custom rules
         raw_results = run(
-            [
-                "semgrep",
-                "--sarif",
-                "--config",
-                temp_rules_dir,
-                "--metrics",
-                "off",
-                ".",
-            ],
+            command,
             cwd=working_dir,
         )
 
@@ -330,19 +338,12 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
     LOG.info("Scanning repo ID %s", event.get("repo_id"))
-
-    progress_tracker = ProgressTracker(
-        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
-    )
-
-    LOG.info("processing scan with id [%s]", event.get("scan_id"))
+    LOG.info("Scan ID %s", event.get("scan_id"))
 
     try:
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        progress_tracker.send_failure_event("sast-scan")
-        progress_tracker.send_failure_event("iac-scan")
     finally:
 
         print_tmp_folder()

@@ -328,6 +328,20 @@ function function9(userId) {
     return safeRead(filePath);
 }
 
+function function12(zipEntries) {
+    zipEntries.forEach(function (zipEntry) {
+        if (!zipEntry.isDirectory) {
+          // console.log(zipEntry.toString()); // outputs zip entries information
+          zip.extractEntryTo(zipEntry.entryName, translationsPath, false, true, zipEntry.name)
+          if (zipEntry.name && zipEntry.name.includes('..')) {
+            throw new Error('Invalid filename detected')
+          }
+        // ok: AIK_ts_generic_path_traversal
+          console.log('Extracted:', path.resolve(translationsPath, zipEntry.name))
+        }
+      })
+}
+
 function function10(userId) {
   const normalized = path.normalize(userId);
   const resolved = path.join(baseDir, normalized);
