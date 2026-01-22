@@ -12,6 +12,19 @@ rules:
               Sub $METHOD(..., $PARAM, ...)
                 ...
               End Sub
+      - pattern: $INPUT.ReadLine()
+      - pattern: HttpContext.Request.$QUERY(...)
+      - pattern: HttpContext.Request.$QUERY.Item(...)
+      - pattern: $INPUT.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
+      - patterns:
+            - pattern-inside: |
+                  Class $CLASS
+                    Inherits Controller
+                    ...
+                  End Class
+            - pattern: Request
     pattern-sinks:
       - patterns:
           - pattern-inside: |
@@ -64,11 +77,13 @@ rules:
               Imports MongoDB.Driver
               ...
           - pattern: Dim $FD As FilterDefinition(Of $TYPE) = $FILTER
+          - focus-metavariable: $FILTER
       - patterns:
           - pattern: MongoDB.Bson.BsonDocument.$METHOD($FILTER, ...)
           - metavariable-regex:
               metavariable: $METHOD
               regex: (?i)\b(Create)|((Try)?(Parse))\b
+          - focus-metavariable: $FILTER
       - patterns:
           - pattern-either:
               - patterns:
@@ -80,6 +95,7 @@ rules:
                       - pattern: BsonSerializer.Deserialize($FILTER, ...)
               - pattern: MongoDB.Bson.Serialization.BsonSerializer.Deserialize(Of $TYPE)($FILTER, ...)
               - pattern: MongoDB.Bson.Serialization.BsonSerializer.Deserialize($FILTER, ...)
+          - focus-metavariable: $FILTER
     pattern-sanitizers:
       - pattern: Builders(Of $ANY).$METHOD1.$METHOD2(...)
       - pattern: Builders(Of $ANY).$METHOD1.$METHOD2(...). ... .$METHOD3(...)
