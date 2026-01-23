@@ -8,7 +8,9 @@ from logger import logger as LOG
 # Get KMS key and region from environment variables with fallbacks
 S3_KMS_KEY_ID = os.getenv("S3_KMS_KEY_ID")
 REGION = os.getenv("AWS_REGION")
-APP_ENV = os.getenv("APP_ENV", "production")
+APP_ENV = os.getenv("APP_ENV")
+if APP_ENV is None:
+    raise Exception("APP_ENV must be set (no default)")
 
 # Initialize AWS clients with error handling
 try:
