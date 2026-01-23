@@ -8,7 +8,6 @@ from logger import logger as LOG
 # Get KMS key and region from environment variables with fallbacks
 S3_KMS_KEY_ID = os.getenv("S3_KMS_KEY_ID")
 REGION = os.getenv("AWS_REGION")
-APP_ENV = os.getenv("APP_ENV", "production")
 
 # Initialize AWS clients with error handling
 try:
@@ -23,12 +22,10 @@ except Exception as e:
 
 def validate_aws_clients():
     """Validate that AWS clients are properly initialized."""
-    if s3_client is None:
-        raise Exception("S3 client not initialized. Check AWS credentials and permissions.")
-
-    # In development we use SSE-S3 (bucket default) and skip KMS entirely
-    if APP_ENV != "development" and kms_client is None:
-        raise Exception("KMS client not initialized. Check AWS credentials and permissions.")
+    if kms_client is None or s3_client is None:
+        raise Exception(
+            "AWS clients not initialized. Check AWS credentials and permissions."
+        )
 
 
 def generate_kms_data_key():
@@ -83,25 +80,9 @@ def encrypt_and_upload_to_s3(zip_data, bucket, key=None):
     # Validate AWS clients
     validate_aws_clients()
 
-    LOG.info(f"Starting S3 upload process to {bucket} (APP_ENV={APP_ENV})")
+    LOG.info(f"Starting S3 upload process to {bucket}/{key}")
 
-    if APP_ENV == "development":
-        # Local-dev bucket uses SSE-S3 (bucket default). No KMS calls here.
-        try:
-            s3_client.put_object(
-                Bucket=bucket,
-                Key=key,
-                Body=zip_data,
-                ContentType="application/octet-stream",
-                ServerSideEncryption="AES256",
-            )
-            LOG.info(f"✅ Uploaded {key} to {bucket} (server-side SSE-S3)")
-            return
-        except Exception as e:
-            LOG.error(f"Failed to upload to S3 (development mode): {str(e)}")
-            raise
-
-    # Generate KMS data key (non-development only)
+    # Generate KMS data key
     plaintext_key, encrypted_data_key = generate_kms_data_key()
 
     try:

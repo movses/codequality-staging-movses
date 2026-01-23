@@ -256,7 +256,7 @@ class TestMainFunction:
     async def test_push_message_success(self, mock_log, mock_log_success, mock_get_url, mock_get_env, mock_create_client):
         """Test successful message push."""
         # Setup mocks
-        mock_env = Environment.STAGING
+        mock_env = Environment.DEVELOPMENT
         mock_get_env.return_value = mock_env
         mock_get_url.return_value = "http://localhost:9000/go"
 
