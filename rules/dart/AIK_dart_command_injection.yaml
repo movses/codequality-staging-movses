@@ -1,0 +1,38 @@
+rules:
+  - id: AIK_dart_command_injection
+    message: Possible Command injection
+    languages:
+      - dart
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $FUNC(..., $TYPE $PARAM, ...) {
+                  ...
+              }
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+        - pattern: |
+            Process.$RUN(..., $SINK, ...)
+        - metavariable-regex:
+            metavariable: $RUN
+            regex: ^((run|start)(Sync)?)$
+        - focus-metavariable: $SINK
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+          - pattern: $TYPE.parse($SINK)
+          - pattern: $TYPE.tryParse($SINK)
+        - metavariable-regex:
+            metavariable: $TYPE
+            regex: ^(int|double|BigInt|Uri)$
+      - pattern: DateTime.parse($SINK)
+      - pattern: $SINK.toLowerCase() == 'true'
+      - pattern: $SINK.toLowerCase() == 'false'
+      - pattern: $SINK.toUpperCase() == 'TRUE'
+      - pattern: $SINK.toUpperCase() == 'FALSE'
