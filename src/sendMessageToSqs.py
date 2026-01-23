@@ -3,6 +3,8 @@ import json
 from typing import Optional, Dict, Any, Tuple, List
 from dataclasses import dataclass
 from enum import Enum
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
 
 import boto3
 from botocore.exceptions import ClientError, NoCredentialsError, EndpointConnectionError
@@ -20,6 +22,7 @@ class Environment(Enum):
 @dataclass
 class SQSConfig:
     """Configuration for SQS queue URLs by environment."""
+    # Note: in development we do NOT use SQS; we invoke the local codequality lambda via HTTP.
     development: str = "http://localhost:9000/go"
     staging: str = "https://sqs.eu-west-1.amazonaws.com/947098647156/codequality"
     # Use a region placeholder for production so we can substitute AWS_REGION at runtime.
@@ -44,6 +47,13 @@ class SQSMessageData:
 # Constants
 AWS_REGION = os.getenv("AWS_REGION")
 SQS_CONFIG = SQSConfig()
+
+# In local dev we call codequality via Lambda Runtime HTTP API instead of SQS
+LOCAL_CODEQUALITY_INVOKE_URL = os.getenv(
+    "LOCAL_CODEQUALITY_INVOKE_URL",
+    "http://host.docker.internal:9004/2015-03-31/functions/function/invocations",
+)
+
 MESSAGE_FIELDS = [
     "sys_group_id",
     "aikido_repo_id",
@@ -210,12 +220,37 @@ def handle_sqs_error(error: Exception) -> Tuple[bool, str]:
     return False, error_msg
 
 
+def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
+    """
+    Invoke the local codequality lambda container via the Lambda Runtime HTTP API.
+    Used only in development mode (NODE_ENV=development).
+    """
+    body = json.dumps(payload).encode("utf-8")
+    request = Request(
+        LOCAL_CODEQUALITY_INVOKE_URL,
+        data=body,
+        headers={"content-type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urlopen(request, timeout=10) as resp:
+            return resp.read()
+    except HTTPError as e:
+        raise Exception(f"Local codequality invoke failed with HTTP {e.code}")
+    except URLError as e:
+        raise Exception(f"Local codequality invoke failed: {e}")
+
+
 async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     """
     Send a message to SQS queue for code quality analysis.
 
-    Args:
-        event: Complete event structure containing scan configuration and metadata
+    In development (NODE_ENV=development):
+      - invoke local lambda-code-quality container over HTTP (no AWS SQS dependency)
+
+    In other envs:
+      - send to AWS SQS queue.
 
     Returns:
         Tuple[bool, str]: (success_status, message)
@@ -247,6 +282,19 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
         # Get environment and queue URL
         environment = get_environment()
         queue_url = get_queue_url(environment)
+
+        LOG.info(f"Environment: {environment.value}")
+        APP_ENV = os.getenv('APP_ENV')
+        LOG.info(f"APP_ENV: {APP_ENV}")
+
+        if environment == Environment.DEVELOPMENT:
+            LOG.info("Development mode: invoking local codequality lambda instead of SQS.")
+            LOG.info(f"Local codequality invoke URL: {LOCAL_CODEQUALITY_INVOKE_URL}")
+            LOG.debug(f"Message data: {json.dumps(data, default=str)}")
+
+            response_bytes = _invoke_local_codequality_lambda(data)
+            LOG.info(f"Local codequality lambda responded with {len(response_bytes)} bytes")
+            return True, "Triggered local codequality lambda."
 
         # Create SQS client
         sqs = create_sqs_client()
