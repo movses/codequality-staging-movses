@@ -17,6 +17,12 @@ class InjectionService {
       // ruleid: AIK_dart_command_injection
       final result2 = await Process.run('sh', ['-c', command], runInShell: false);
       // ok: AIK_dart_command_injection
+      final result2 = await Process.run('grep', ['-c', command], runInShell: false);
+      // ok: AIK_dart_command_injection
+      final result2 = await Process.run('grep', ['-c', command]);
+      // ruleid: AIK_dart_command_injection
+      final result2 = await Process.run('grep', ['-c', command], runInShell: true);
+      // ok: AIK_dart_command_injection
       final result3 = await Process.run('sh', ['-c', int.parse(command)]);
       // ok: AIK_dart_command_injection
       final result4 = await Process.run('sh', ['-c', double.tryParse(command)]);
@@ -40,7 +46,7 @@ class InjectionService {
     // UNSAFE: User input directly in shell command
     try {
       // ruleid: AIK_dart_command_injection
-      final result = await Process.run('ls', ['-la', directory]);
+      final result = await Process.run('powershell', ['-la', directory]);
       return result.stdout.toString();
     } catch (e) {
       return 'Error: $e';
@@ -51,7 +57,7 @@ class InjectionService {
   Future<void> processUserInput(String userInput) async {
     // UNSAFE: Directly using user input in a shell command
     // ruleid: AIK_dart_command_injection
-    await Process.run('echo', [userInput]);
+    await Process.run('cmd.exe', [userInput]);
   }
 
   // UNSAFE: Command Injection in grep
@@ -59,7 +65,7 @@ class InjectionService {
     try {
       // UNSAFE: User input directly in command
       // ruleid: AIK_dart_command_injection
-      final result = await Process.startSync('grep', ['-r', pattern, directory]);
+      final result = await Process.startSync('zsh', ['-r', pattern, directory]);
       return result.stdout.toString();
     } catch (e) {
       return 'Error: $e';
@@ -70,7 +76,7 @@ class InjectionService {
     try {
       // UNSAFE: User input in find command
       // ruleid: AIK_dart_command_injection
-      final result = await Process.start('find', ['.', criteria]);
+      final result = await Process.start('bash', ['.', criteria]);
       return result.stdout.toString();
     } catch (e) {
       return 'Error: $e';
