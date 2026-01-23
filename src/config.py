@@ -17,4 +17,6 @@ SENTRY_TRACES_SAMPLE_RATE = float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0
 
 IS_BATCH = os.environ.get("IS_BATCH", "false")
 
-APP_ENV = os.environ.get("APP_ENV", "production")
+APP_ENV = os.environ.get("APP_ENV")
+if APP_ENV is None:
+    raise ValueError("APP_ENV environment variable must be set")
