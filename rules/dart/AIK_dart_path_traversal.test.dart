@@ -25,7 +25,7 @@ class FileService {
         : path.join(uploadDir, safeFileName);
 
     // UNSAFE: No check for file size
-    // ruleid: AIK_dart_path_traversal
+    // ruleid: AIK_dart_write-as-string
     await File(savePath).writeAsBytes(fileBytes);
 
     // UNSAFE: Guessing MIME type from extension, not content
@@ -43,7 +43,7 @@ class FileService {
   // UNSAFE: Arbitrary file read
   Future<String> readFile(String filePath) async {
     // UNSAFE: No path traversal protection
-    // ruleid: AIK_dart_path_traversal
+    // ruleid: AIK_dart_write-as-string
     final file = File(path.join(uploadDir, filePath));
     return await file.readAsString();
   }
@@ -52,7 +52,7 @@ class FileService {
   Future<String> readFileContent(String filePath) async {
     try {
       // UNSAFE: No path validation
-      // ruleid: AIK_dart_path_traversal
+      // ruleid: AIK_dart_write-as-string
       final file = File(filePath);
       return await file.readAsString();
     } catch (e) {
@@ -62,7 +62,7 @@ class FileService {
 
   Future<String> readFileContent(String filePath) async {
     try {
-      // ruleid: AIK_dart_path_traversal
+      // ruleid: AIK_dart_write-as-string
       final directory = Directory(filePath);
       return await directory.deleteSync();
     } catch (e) {
@@ -72,7 +72,7 @@ class FileService {
 
   Future<String> readFileContent(String filePath) async {
     try {
-      // ruleid: AIK_dart_path_traversal
+      // ruleid: AIK_dart_write-as-string
       final link = Link(filePath);
       return await link.target();
     } catch (e) {
@@ -86,7 +86,7 @@ class FileService {
         throw FormatException('Invalid path');
       }
       //TODO should be ok, but can't get sanitizers to work due to bug in opengrep
-      // ruleid: AIK_dart_path_traversal
+      // ruleid: AIK_dart_write-as-string
       final link = Link(filePath);
       return await link.target();
     } catch (e) {
@@ -98,7 +98,7 @@ class FileService {
     if (!userPath.contains('../') && !userPath.contains('..\\')) {
       final fullPath = p.join(baseDir, userPath);
       //TODO should be ok, but can't get sanitizers to work due to bug in opengrep
-      // ruleid: AIK_dart_path_traversal
+      // ruleid: AIK_dart_write-as-string
       return File(fullPath).readAsString();
     }
     throw FormatException('Invalid path');

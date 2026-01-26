@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_dart_path_traversal
+  - id: AIK_dart_write-as-string
     message: Possible Path Traversal vulnerability
     languages:
       - dart
