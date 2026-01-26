@@ -485,7 +485,6 @@ if SENTRY_DSN:
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    # we load sentry only in production
     if APP_ENV in ["production", "staging"]:
         sentry_sdk.init(
             dsn=SENTRY_DSN,
