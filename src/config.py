@@ -19,4 +19,4 @@ IS_BATCH = os.environ.get("IS_BATCH", "false")
 
 APP_ENV = os.environ.get("APP_ENV")
 if APP_ENV is None:
-    raise ValueError("APP_ENV environment variable must be set")
+    raise Exception("APP_ENV environment variable must be set")
