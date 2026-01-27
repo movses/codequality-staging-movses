@@ -1,0 +1,12 @@
+rules:
+  - id: AIK_vb_validate_input_false
+    languages:
+      - vb
+    patterns:
+      - pattern: |
+          <ValidateInput(false)>
+          Public SUB $FOO(...)
+            ...
+          End Sub
+    message: This disables ASP.NET from examining requests for injection attacks such as Cross-Site-Scripting (XSS).
+    severity: WARNING
