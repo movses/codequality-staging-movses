@@ -3,27 +3,39 @@ rules:
     languages:
       - vb
     severity: ERROR
-    message: The application dynamically constructs file or path information. If the path
+    message: The application dynamically constructs file or path information which can lead to Path Traversal.
+    mode: taint
+    paths:
+        exclude:
+            - "*.designer.vb"
+            - "*.Designer.vb"
     pattern-sources:
-      - patterns:
-          - pattern-inside: |
-              Sub $METHOD(...,$PARAM,...)
-                ...
-              End Sub
-          - pattern: $PARAM
-          - pattern-not-inside: |
-              <TestCase(...)>
-              Sub $METHOD(...,$PARAM,...)
-                ...
-              End Sub
+        - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-inside: |
+                    Sub $METHOD(..., $PARAM, ...)
+                      ...
+                    End Sub
+        - pattern: $INPUT.ReadLine()
+        - pattern: HttpContext.Current.Request.$QUERY(...)
+        - pattern: $INPUT.Text
+        - pattern: Clipboard.GetText()
+        - pattern: Environment.GetCommandLineArgs()
+        - patterns:
+              - pattern-inside: |
+                    Class $CLASS
+                      Inherits Controller
+                      ...
+                    End Class
+              - pattern: Request
     pattern-sinks:
       # Separate patterns block for the sinks where we confirmed that only the first parameter is vulnerable to a path traversal
       - patterns:
           - pattern-either:
               - patterns:
                   - pattern-either:
-                      - pattern: System.IO.Directory.$METHOD($PARAM, ...)
-                      - pattern: Directory.$METHOD($PARAM, ...)
+                      - pattern: ($E As System.IO.System.IO.Directory).$METHOD($PARAM, ...)
+                      - pattern: ($E As Directory).$METHOD($PARAM, ...)
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: (?i)^(Delete|GetFiles)$
@@ -36,8 +48,8 @@ rules:
                       regex: (?i)^(CopyTo|MoveTo|Replace)$
               - patterns:
                   - pattern-either:
-                      - pattern: System.IO.File.$METHOD($PARAM, ...)
-                      - pattern: File.$METHOD($PARAM, ...)
+                      - pattern: ($E As System.IO.File).$METHOD($PARAM, ...)
+                      - pattern: ($E As File).$METHOD($PARAM, ...)
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: (?)^(AppendAllLines(Async)?|AppendAllText(Async)?|Create|Open|ReadAllLines(Async)?|ReadAllText(Async)?|ReadLines|WriteAllBytes(Async)?|WriteAllLines(Async)?|WriteAllText(Async)?|SetAccessControl)$
@@ -57,9 +69,8 @@ rules:
                       regex: ^(AppendText|Copy|CreateText|Delete|Move|OpenRead|OpenText|OpenWrite|ReadAllBytes(Async)?|Replace)$
               - patterns:
                   - pattern-either:
-                      - pattern: System.IO.$CLASS.New(...)
-                      - pattern: $CLASS.New(...)
                       - pattern: New $CLASS(...)
+                      - pattern: New System.IO.$CLASS(...)
                   - metavariable-regex:
                       metavariable: $CLASS
                       regex: ^(StreamReader|StreamWriter|FileStream)$
@@ -118,14 +129,3 @@ rules:
               If ... AndAlso $PARAM.Contains("../") AndAlso ... Then
                 ...
               End If
-    mode: taint
-    options:
-      taint_fixpoint_timeout: 1.3
-    paths:
-      exclude:
-        - "*.designer.vb"
-        - "*.Designer.vb"
-    metadata:
-      shortDescription: Improper limitation of a pathname to a restricted directory
-        ('Path Traversal')
-      cwe: CWE-22
