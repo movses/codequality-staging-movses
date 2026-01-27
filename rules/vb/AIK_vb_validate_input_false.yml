@@ -3,10 +3,16 @@ rules:
     languages:
       - vb
     patterns:
-      - pattern: |
-          <ValidateInput(false)>
-          Public SUB $FOO(...)
-            ...
-          End Sub
+      - pattern-either:
+        - pattern: |
+            <ValidateInput(false)>
+            Public SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Async SUB $FOO(...)
+              ...
+            End Sub
     message: This disables ASP.NET from examining requests for injection attacks such as Cross-Site-Scripting (XSS).
     severity: WARNING
