@@ -1,0 +1,131 @@
+rules:
+  - id: AIK_vb_path_traversal
+    languages:
+      - vb
+    severity: ERROR
+    message: The application dynamically constructs file or path information. If the path
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              Sub $METHOD(...,$PARAM,...)
+                ...
+              End Sub
+          - pattern: $PARAM
+          - pattern-not-inside: |
+              <TestCase(...)>
+              Sub $METHOD(...,$PARAM,...)
+                ...
+              End Sub
+    pattern-sinks:
+      # Separate patterns block for the sinks where we confirmed that only the first parameter is vulnerable to a path traversal
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: System.IO.Directory.$METHOD($PARAM, ...)
+                      - pattern: Directory.$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?i)^(Delete|GetFiles)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: ($E As System.IO.FileInfo).$METHOD($PARAM, ...)
+                      - pattern: ($E As FileInfo).$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?i)^(CopyTo|MoveTo|Replace)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: System.IO.File.$METHOD($PARAM, ...)
+                      - pattern: File.$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(AppendAllLines(Async)?|AppendAllText(Async)?|Create|Open|ReadAllLines(Async)?|ReadAllText(Async)?|ReadLines|WriteAllBytes(Async)?|WriteAllLines(Async)?|WriteAllText(Async)?|SetAccessControl)$
+              - pattern: System.Reflection.Assembly.LoadFrom($PARAM, ...)
+              - pattern: System.Xml.XmlReader.Create($PARAM, ...)
+              - pattern: New System.IO.FileStream($PARAM, ...)
+              - pattern: New FileStream($PARAM, ...)
+          - focus-metavariable: $PARAM
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: System.IO.File.$METHOD(...)
+                      - pattern: File.$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(AppendText|Copy|CreateText|Delete|Move|OpenRead|OpenText|OpenWrite|ReadAllBytes(Async)?|Replace)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: System.IO.$CLASS.New(...)
+                      - pattern: $CLASS.New(...)
+                      - pattern: New $CLASS(...)
+                  - metavariable-regex:
+                      metavariable: $CLASS
+                      regex: ^(StreamReader|StreamWriter|FileStream)$
+              - patterns:
+                  - pattern: System.Reflection.Assembly.$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(LoadFile|ReflectionOnlyLoadFrom|UnsafeLoadFrom)$
+              - patterns:
+                  - pattern: ($E As System.Net.WebClient).$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(DownloadFile((Task)?Async)?)$
+              - patterns:
+                  - pattern: ($E As System.IO.Compression.ZipFileExtensions).$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(CreateEntryFromFile|ExtractTo(File|Directory))$
+              - pattern: System.IO.Directory.Move(...)
+              - pattern: Directory.Move(...)
+              - pattern: New System.IO.FileInfo(...)
+              - pattern: New FileInfo(...)
+              - pattern: System.AppDomain.AppendPrivatePath(...)
+              - pattern: New System.Web.Mvc.FilePathResult(...)
+              - pattern: New Microsoft.AspNetCore.Mvc.PhysicalFileResult(...)
+              - pattern: ($E As Microsoft.AspNetCore.Mvc.RazorPages.PageModel).PhysicalFile(...)
+              - pattern: ($E As System.Web.UI.WebControls.FileUpload).SaveAs(...)
+              - pattern: ($E As System.Web.HttpResponse).TransmitFile(...)
+              - pattern: ($E As System.Web.HttpResponse).WriteFile(...)
+              - pattern: ($E As System.Web.HttpResponseBase).TransmitFile(...)
+              - pattern: ($E As System.Web.HttpResponseBase).WriteFile(...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: ($E As Microsoft.Extensions.FileProviders.PhysicalFileProvider).GetFileInfo(...)
+          - pattern: ($E As System.Web.HttpServerUtility).MapPath(...)
+          - pattern: ($E As System.Web.HttpServerUtilityBase).MapPath(...)
+          - pattern: ($E As System.Web.HttpRequest).MapPath(...)
+          - patterns:
+              - pattern-either:
+                  - pattern: New System.IO.$CLASS(...)
+                  - pattern: New $CLASS(...)
+              - metavariable-regex:
+                  metavariable: $CLASS
+                  regex: (?i)^(StringReader|TextReader|Stream)$
+          # This method prevents path traversal attacks by extracting only the filename (the last path segment) and ignoring
+          # navigation attempts (such as ../). For more details, refer to the documentation:
+          # https://learn.microsoft.com/en-us/dotnet/api/system.io.path.getfilename?view=net-9.0#system-io-path-getfilename(system-string)
+          - pattern: System.IO.Path.GetFileName(...)
+          - pattern: Path.GetFileName(...)
+          - pattern: New System.IO.FileInfo(...).Length
+          - pattern-inside: |
+              If ... OrElse $PARAM.Contains("../") OrElse ... Then
+                ...
+              End If
+          - pattern-inside: |
+              If ... AndAlso $PARAM.Contains("../") AndAlso ... Then
+                ...
+              End If
+    mode: taint
+    options:
+      taint_fixpoint_timeout: 1.3
+    paths:
+      exclude:
+        - "*.designer.vb"
+        - "*.Designer.vb"
+    metadata:
+      shortDescription: Improper limitation of a pathname to a restricted directory
+        ('Path Traversal')
+      cwe: CWE-22
