@@ -160,6 +160,18 @@ def is_blacklisted_file(file_path):
         if black_list in f"/{file_path}":
             return True
 
+    if 'locale/' in file_path and file_path.endswith('.json'):
+        return True
+    
+    if 'locales/' in file_path and file_path.endswith('.json'):
+        return True
+    
+    if 'i18n/' in file_path and file_path.endswith('.json'):
+        return True
+    
+    if 'internationalization/' in file_path and file_path.endswith('.json'):
+        return True
+
     return False
 
 
