@@ -78,6 +78,10 @@ Namespace YourNamespace.Controllers
                 System.IO.Directory.Delete(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 Directory.Delete(xmlContent)
+                ' ok: AIK_vb_path_traversal
+                System.IO.Directory.GetFiles(xmlContent).Length
+                ' ok: AIK_vb_path_traversal
+                System.IO.Directory.GetFiles(xmlContent).Count
                 ' ruleid: AIK_vb_path_traversal
                 System.IO.Directory.GetFiles(xmlContent)
                 Dim file = New System.IO.FileInfo()
