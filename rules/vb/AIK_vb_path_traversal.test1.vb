@@ -133,6 +133,7 @@ Namespace YourNamespace.Controllers
             Directory.Move(xmlContent)
             ' ruleid: AIK_vb_path_traversal
             Dim fi As New FileInfo(xmlContent)
+            fi.Open()
             ' ok: AIK_vb_path_traversal
             Dim length As Long = New FileInfo(xmlContent).Length
 

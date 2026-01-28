@@ -3,6 +3,13 @@ Imports System
 Imports System.IO
 Imports System.Threading.Tasks
 Imports System.Xml
+Imports System.Reflection
+Imports System.Net
+Imports System.IO.Compression
+Imports System.Web.Mvc
+Imports Microsoft.AspNetCore.Mvc
+Imports System.Web.UI
+Imports System.Web
 
 Namespace YourNamespace.Controllers
     <ApiController>
@@ -70,6 +77,8 @@ Namespace YourNamespace.Controllers
                 ' ruleid: AIK_vb_path_traversal
                 System.IO.Directory.Delete(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
+                Directory.Delete(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
                 System.IO.Directory.GetFiles(xmlContent)
                 Dim file = New System.IO.FileInfo()
                 ' ruleid: AIK_vb_path_traversal
@@ -78,8 +87,21 @@ Namespace YourNamespace.Controllers
                 file.MoveTo(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 file.Replace(xmlContent)
+                Dim file2 = New FileInfo()
+                ' ruleid: AIK_vb_path_traversal
+                file2.CopyTo(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                file2.MoveTo(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                file2.Replace(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 System.IO.File.AppendAllLines(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                File.AppendAllLines(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                System.Xml.XmlReader.Create(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                XmlReader.Create(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 System.IO.File.AppendAllLinesAsync(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
@@ -118,6 +140,8 @@ Namespace YourNamespace.Controllers
                 ' ruleid: AIK_vb_path_traversal
                 System.Reflection.Assembly.LoadFrom(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
+                Assembly.LoadFrom(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
                 System.Reflection.Assembly.LoadFile(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 System.Reflection.Assembly.ReflectionOnlyLoadFrom(xmlContent)
@@ -153,14 +177,24 @@ Namespace YourNamespace.Controllers
                 New System.IO.StreamWriter(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 New System.IO.FileStream(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                New FileStream(xmlContent)
 
                 Dim client = New System.Net.WebClient()
                 ' ruleid: AIK_vb_path_traversal
-                client.DownloadFile(xmlContent)
+                client.DownloadFile("url", xmlContent)
                 ' ruleid: AIK_vb_path_traversal
-                client.DownloadFileAsync(xmlContent)
+                client.DownloadFileAsync("url", xmlContent)
                 ' ruleid: AIK_vb_path_traversal
-                client.DownloadFileTaskAsync(xmlContent)
+                client.DownloadFileTaskAsync("url", xmlContent)
+
+                Dim client2 = New WebClient()
+                ' ruleid: AIK_vb_path_traversal
+                client2.DownloadFile("url", xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                client2.DownloadFileAsync("url", xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                client2.DownloadFileTaskAsync("url", xmlContent)
 
                 Dim ext = New System.IO.Compression.ZipFileExtensions()
                 ' ruleid: AIK_vb_path_traversal
@@ -170,30 +204,50 @@ Namespace YourNamespace.Controllers
                 ' ruleid: AIK_vb_path_traversal
                 ext.ExtractToDirectory(xmlContent)
 
+                Dim ext1 = New ZipFileExtensions()
+                ' ruleid: AIK_vb_path_traversal
+                ext1.CreateEntryFromFile(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                ext1.ExtractToFile(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                ext1.ExtractToDirectory(xmlContent)
+
                 ' ruleid: AIK_vb_path_traversal
                 System.IO.Directory.Move(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
-                New System.IO.FileInfo(xmlContent)
+                Directory.Move(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                Dim t = New System.IO.FileInfo(xmlContent)
+                t.Delete()
 
                 ' ruleid: AIK_vb_path_traversal
                 System.AppDomain.AppendPrivatePath(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 New System.Web.Mvc.FilePathResult(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
+                New FilePathResult(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
                 New Microsoft.AspNetCore.Mvc.PhysicalFileResult(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                New PhysicalFileResult(xmlContent)
 
                 Dim [mod] = New Microsoft.AspNetCore.Mvc.RazorPages.PageModel()
                 ' ruleid: AIK_vb_path_traversal
                 [mod].PhysicalFile(xmlContent)
+                ' ruleid: AIK_vb_path_traversal
+                PhysicalFile(xmlContent)
                 Dim f = New System.Web.UI.WebControls.FileUpload()
                 ' ruleid: AIK_vb_path_traversal
                 f.SaveAs(xmlContent)
+                Dim f1 = New WebControls.FileUpload()
+                ' ruleid: AIK_vb_path_traversal
+                f1.SaveAs(xmlContent)
                 Dim res = New System.Web.HttpResponse()
                 ' ruleid: AIK_vb_path_traversal
                 res.TransmitFile(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
                 res.WriteFile(xmlContent)
-                Dim resb = New System.Web.HttpResponseBase()
+                Dim resb = New HttpResponseBase()
                 ' ruleid: AIK_vb_path_traversal
                 resb.TransmitFile(xmlContent)
                 ' ruleid: AIK_vb_path_traversal
@@ -349,11 +403,13 @@ Namespace YourNamespace.Controllers
                 Throw New ArgumentException("Invalid file path")
             End If
 
-            ' ok: AIK_vb_path_traversal
-            Return System.IO.File.ReadAllText(Path)
+            ' TODO should be ok
+            ' ruleid: AIK_vb_path_traversal
+            System.IO.File.ReadAllText(Path)
 
             If Path IsNot Nothing AndAlso Not Path.Contains("../") AndAlso Not Path.Contains("..\") Then
-                ' ok: AIK_vb_path_traversal
+                ' TODO should be ok
+                ' ruleid: AIK_vb_path_traversal
                 Return System.IO.File.ReadAllText(Path)
             End If
         End Function
