@@ -227,7 +227,7 @@ def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
     """
     if os.getenv('APP_ENV') != 'development':
         LOG.error("APP_ENV is not development, not invoking local codequality lambda.")
-        return None
+        raise ValueError("APP_ENV is not development, cannot invoke local codequality lambda.")
 
     body = json.dumps(payload).encode("utf-8")
     request = Request(
