@@ -225,6 +225,10 @@ def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
     Invoke the local codequality lambda container via the Lambda Runtime HTTP API.
     Used only in development mode (NODE_ENV=development).
     """
+    if os.getenv('APP_ENV') != 'development':
+        LOG.error("APP_ENV is not development, not invoking local codequality lambda.")
+        return None
+
     body = json.dumps(payload).encode("utf-8")
     request = Request(
         LOCAL_CODEQUALITY_INVOKE_URL,
