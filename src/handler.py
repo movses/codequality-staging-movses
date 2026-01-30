@@ -485,10 +485,10 @@ if SENTRY_DSN:
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    # we load sentry only in production
-    if APP_ENV == "production":
+    if APP_ENV in ["production", "staging"]:
         sentry_sdk.init(
             dsn=SENTRY_DSN,
             integrations=[AwsLambdaIntegration()],
             traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            environment=APP_ENV,
         )
