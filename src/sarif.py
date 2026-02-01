@@ -169,6 +169,9 @@ def assert_valid_file_names(sarif, valid_file_names):
                     .get("artifactLocation", {})
                     .get("uri")
                 )
+                if uri == "GLOBAL":
+                    # special case for aikido-sast global reports
+                    continue
 
                 uri = unquote(uri)
                 if uri not in valid_file_names:
