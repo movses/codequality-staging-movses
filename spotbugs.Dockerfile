@@ -4,6 +4,10 @@ FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.01.09.10@sha2
 # Update system packages
 RUN dnf update -y
 
+# semgrep, sentry_sdk, pusher
+COPY requirements.spotbugs.txt  .
+RUN pip3 install -r requirements.spotbugs.txt
+
 # Custom semgrep rules
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
