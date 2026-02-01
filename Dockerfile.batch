@@ -1,0 +1,52 @@
+FROM --platform=linux/amd64 amazonlinux:2023
+
+# Update system packages
+RUN dnf update -y
+
+# Install Python 3.13 and other dependencies
+RUN dnf install -y python3.13 python3.13-pip tar gzip git gcc which
+
+# helm
+RUN dnf install -y openssl
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+RUN chmod 700 get_helm.sh
+RUN ./get_helm.sh
+
+# pip installations
+COPY requirements.txt  .
+RUN pip3.13 install -r requirements.txt
+
+# ---- Remove pip from final runtime layer (system) to avoid CVEs ----
+# Keep already-installed site-packages, but remove pip itself.
+RUN set -eux; \
+    for p in pip pip3 pip3.13; do \
+      if command -v "$p" >/dev/null 2>&1; then rm -f "$(command -v "$p")"; fi; \
+    done; \
+    for SITE in $(python3.13 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
+      rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info "$SITE"/pip-*.egg-info; \
+    done; \
+    rm -rf /root/.cache/pip
+
+# Node v22x
+# Latest thet supported by Amazon linux
+RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+RUN dnf install -y nodejs
+
+# make and gcc-c++ for building gyp
+RUN dnf install -y gcc-c++ make
+
+# Prepare the SAST deps
+COPY aikido-sast/package* /app/sast/
+RUN npm --prefix /app/sast/ install
+
+# Copy SAST code
+COPY aikido-sast/ /app/sast/
+
+# Copy function code
+COPY src/ /app/src/
+
+# Set working directory
+WORKDIR /app
+
+# Set the CMD to run the handler script
+ENTRYPOINT [ "python3.13", "src/handler.py" ]

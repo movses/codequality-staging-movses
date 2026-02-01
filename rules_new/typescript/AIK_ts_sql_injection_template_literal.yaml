@@ -91,25 +91,32 @@ rules:
                                 metavariable: $SQL
                                 regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
     pattern-sources:
-        - patterns:
-              - pattern-either:
-                    - patterns:
-                          - pattern-inside: function ... ($REQ, $RES) {...}
-                          - pattern-either:
-                                - pattern: $REQ.$QUERY
-                                - pattern: $REQ.$BODY.$PARAM
-                    - patterns:
-                          - pattern-inside: |
-                                function $FUN(..., $INPUT, ...) {
-                                  ...
-                                }
-                          - pattern: $INPUT
-                    - patterns:
-                          - pattern-inside: |
-                                (..., $INPUT, ...) => {
-                                  ...
-                                }
-                          - pattern: $INPUT
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - pattern-inside: function ... ($REQ, $RES) {...}
+            - pattern-either:
+                  - pattern: $REQ.$QUERY
+                  - pattern: $REQ.$BODY.$PARAM
+          - patterns:
+            - pattern-either:
+              - pattern-inside: |
+                  function $FUN(..., $INPUT, ...) {
+                  ...
+                  }
+              - pattern-inside: |
+                      function $FUN(..., { $INPUT } : $ANY, ...) {
+                      ...
+                      }
+              - pattern-inside: |
+                      function $FUN(..., { $INPUT }, ...) {
+                      ...
+                      }
+              - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                      ...
+                      }
+            - focus-metavariable: $INPUT
     pattern-sanitizers:
         - pattern: new Date(...)
         - patterns:

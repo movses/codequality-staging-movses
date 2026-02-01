@@ -1,0 +1,56 @@
+rules:
+- id: AIK_doctrine-orm-sql-injection
+  message: "The application uses Doctrine's database functions with potentially user input in the query, which could lead to a SQL injection."
+  languages:
+    - php
+  severity: ERROR
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+  pattern-sinks:
+  - patterns:
+      - pattern-inside: |
+              use Doctrine;
+              ...
+      - pattern-inside: |
+              $QUERYBUILDER = $ANY->createQueryBuilder();
+              ...
+      - pattern-either:
+        - patterns:
+          - pattern-either:
+            - pattern: $QUERYBUILDER-> ... ->$METHOD("$STR" . $SOURCE);
+            - pattern: $QUERYBUILDER-> ... ->$METHOD($STR3 . "$STR2" . $SOURCE);
+            - pattern: $QUERYBUILDER-> ... ->$METHOD("$SQLSTR...$SOURCE...");
+            - pattern: $QUERYBUILDER-> ... ->$METHOD("$SQLSTR...{$SOURCE}...");
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(andWhere|orWhere|where|having|andHaving|orHaving)$
+        - patterns:
+          - pattern-either: 
+            - pattern: $QUERY->expr()->eq(..., $SOURCE);
+            - pattern: $QUERY->expr()->neq(..., $SOURCE);
+            - pattern: $QUERY->expr()->gt(..., $SOURCE);
+            - pattern: $QUERY->expr()->lt(..., $SOURCE);
+      - pattern: $SOURCE
+  pattern-sanitizers:
+  - patterns:
+      - pattern-either:
+        - pattern: $QUERYBUILDER->setParameter(..., $SOURCE, ...)
+        - pattern: $QUERYBUILDER->createNamedParameter(... , $SOURCE, ...)
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_SERVER
+      - pattern: $_FILES[...]['name']
+      - pattern: $_FILES[...]['full_path']
+      - pattern: $_FILES[...]['type']
+      - pattern: $_COOKIE
+      - pattern: $_REQUEST
+  - patterns:
+    - focus-metavariable: $SOURCE
+    - pattern-either:
+      - pattern: private function $FUNC(..., $SOURCE, ...) { ... }
+      - pattern: public function $FUNC(..., $SOURCE, ...) { ... }
+      - pattern: function $FUNC(..., $SOURCE, ...) { ... }     

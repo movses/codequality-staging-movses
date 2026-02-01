@@ -105,6 +105,18 @@ rules:
           - pattern: System.IO.Path.GetFileName(...)
           - pattern: Path.GetFileName(...)
           - pattern: new System.IO.FileInfo(...).Length
+          - pattern-inside: |
+              if(... || $PARAM.Contains("../") || ...){ ... }
+              ...
+          - pattern-inside: |
+              if(... && !$PARAM.Contains("../") && ...){ ... }
+              ...
+          - pattern-inside: |
+              if($PARAM.Contains("../")){ ... }
+              ...
+          - pattern-inside: |
+              if(!$PARAM.Contains("../")){ ... }
+              ...
     mode: taint
     options:
       taint_fixpoint_timeout: 1.3

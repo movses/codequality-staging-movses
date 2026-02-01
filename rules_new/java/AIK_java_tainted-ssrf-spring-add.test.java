@@ -645,4 +645,13 @@ public class SqlExample {
         in.close();
         return response.toString();
     }
+
+    public String proxyUrlWithHttpClient(String host, String url, String header) {
+        CloseableHttpClient httpclient;
+
+        //ruleid: AIK_java_tainted-ssrf-spring-add
+        HttpGet httpget = new HttpGet(url);
+
+        execute = httpclient.execute(httpget, httpContext);
+    }
 }

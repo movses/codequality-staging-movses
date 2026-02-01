@@ -136,7 +136,7 @@ public class Home
         }
     }
 
-    public static bool CallProcess(string what, string args)
+    public static bool CallProcess(string what, string args, string args2)
     {
         ProcessStartInfo processStartInfo = new ProcessStartInfo
         {
@@ -194,7 +194,7 @@ public class Home
         }
     }
 
-    public static Task test(string fileName, string arguments = null)
+    public static Task test2(string fileName, string arguments = null)
     {
         try
         {

@@ -1,0 +1,46 @@
+rules:
+  - id: AIK_vb-disable-certificate-validation
+    languages:
+      - vb
+    message: Improper Certificate Validation Detected
+    severity: INFO
+    patterns:
+      - pattern-either:
+          - pattern: |
+              ServicePointManager.ServerCertificateValidationCallback +=
+                Function ($SENDER, $CERT, $CHAIN, $ERRORS)
+                  Return True
+                End Function
+          - pattern: ServicePointManager.ServerCertificateValidationCallback += Function ($SENDER, $CERT, $CHAIN, $ERRORS) True
+          # Adding another method that can disable certificate validation with cases that won't raise the rule complexity for now (See discussion: https://stackoverflow.com/questions/38138952/bypass-invalid-ssl-certificate-in-net-core)
+          - pattern: |
+              $HANDLER.ServerCertificateCustomValidationCallback =
+                Function ($SENDER, $CERT, $CHAIN, $ERRORS)
+                  Return True
+                End Function
+          - pattern: $HANDLER.ServerCertificateCustomValidationCallback = Function ($SENDER, $CERT, $CHAIN, $ERRORS) True
+          - pattern: $HANDLER.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+          # Adding methods to catch implicitly imports
+          - pattern: |
+              ServerCertificateValidationCallback +=
+                Function ($SENDER, $CERT, $CHAIN, $ERRORS)
+                  Return True
+                End Function
+          - pattern: ServerCertificateValidationCallback += Function ($SENDER, $CERT, $CHAIN, $ERRORS) True
+          - pattern: |
+              ServerCertificateCustomValidationCallback =
+                Function ($SENDER, $CERT, $CHAIN, $ERRORS)
+                  Return True
+                End Function
+          - pattern: ServerCertificateCustomValidationCallback = Function ($SENDER, $CERT, $CHAIN, $ERRORS) True
+          - pattern: ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+      # if it is a debug we should not flag it by default since it won't affect production envs
+#      - pattern-not-inside: |
+#          #If DEBUG
+#          ...
+#          #EndIf
+      - pattern-not-inside: |
+          <System.Diagnostics.Conditional("DEBUG")>
+          Sub $FUNC(...)
+            ...
+          End Sub

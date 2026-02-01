@@ -1,10 +1,9 @@
-checkov @ git+https://github.com/AikidoSec/checkov@aik-2025-9
+checkov @ git+https://github.com/AikidoSec/checkov@aik-2025-15
 sentry_sdk==1.45.1
 pusher==3.3.2
 pyyaml==6.0.2
 requests==2.32.4
 python-dotenv==1.0.1
 boto3==1.39.10
-anthropic==0.58.2
 h11==0.16.0
 cryptography==44.0.1

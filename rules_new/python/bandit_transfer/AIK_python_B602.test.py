@@ -17,6 +17,10 @@ def do_call(user_id: str) -> str:
     # ruleid: AIK_python_B602
     return subprocess.run(user_id, shell=True)
 
+def do_call() -> str:
+    # ruleid: AIK_python_B602
+    return subprocess.run(request.form.get('code'), shell=True)
+
 def do_call(user_id: str) -> str:
     # ok: AIK_python_B602
     return subprocess.call("be")

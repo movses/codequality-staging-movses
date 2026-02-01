@@ -28,7 +28,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test12()
     {
          DataContext db = new DataContext();
         string inputVal = Console.ReadLine();
@@ -39,7 +39,7 @@ public class HomeCtrl : Controller
     }
 
 
-    public IActionResult Test1()
+    public IActionResult Test13()
     {
         string inputVal = Console.ReadLine();
         // ok: AIK_csharp_SQLInjection
@@ -48,7 +48,7 @@ public class HomeCtrl : Controller
     }
 
 
-    public IActionResult Test1()
+    public IActionResult Test14()
     {
         string inputVal = Console.ReadLine();
         // ruleid: AIK_csharp_SQLInjection
@@ -56,7 +56,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test15(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -65,7 +65,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test16(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
@@ -73,7 +73,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal, string inputUnsafe)
+    public View Test17(string inputVal, string inputUnsafe)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -95,14 +95,14 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test2(string inputVal)
+    public View Test21(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var query = $"SELECT * FROM Users WHERE Name LIKE {inputVal}";
         var users = this._dbContext.Users.FromSql(query).ToList();
         return View(users);
     }
-    public View Test2(string inputVal)
+    public View Test23(string inputVal)
     {
         var safeInputVal= new SqlParameter("name", inputVal);
         // ok: AIK_csharp_SQLInjection
@@ -319,7 +319,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test61(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"""WITH MyPermissions AS( SELECT * FROM Users WHERE Name LIKE %{inputVal}%
@@ -329,7 +329,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test62(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"""WITH [MyPermissions] AS( SELECT * FROM Users WHERE Name LIKE %@{inputVal}%
@@ -339,7 +339,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test63(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
@@ -355,7 +355,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test64(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
@@ -371,7 +371,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test65(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
@@ -387,7 +387,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test66(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
@@ -403,7 +403,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test67(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
@@ -419,7 +419,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult Test6(string inputVal)
+    public IActionResult Test68(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{inputVal}%";
@@ -435,7 +435,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult OkTest6(string inputVal)
+    public IActionResult OkTest69(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{Int32.Parse(inputVal)}%";
@@ -451,7 +451,7 @@ public class ThisIsCtrller
         return View();
     }
 
-    public IActionResult OkTest6(string inputVal)
+    public IActionResult OkTest7(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var queryString = $"SELECT * FROM Users WHERE Name LIKE %{Int32.Parse(inputVal)}%";

@@ -121,6 +121,8 @@ EXTRACTED_FILE_MAX_SIZE = (
 
 JS_FILE_MAX_SIZE = 200 * 1_024  # (~7k lines of code)
 
+CS_FILE_SIZE_FOR_IGNORING_GENERATED = 100 * 1_024
+
 
 def non_binary_or_big(zip_info):
     """Check if file is zip_entry is binary of big file."""
@@ -352,7 +354,7 @@ class ZipFolder:
             file_contents = self.zip_file.read(file)
             if is_minified(file_contents):
                 continue
-            if "skip_auto_generated_files_in_sast" in featureflags:
+            if "skip_auto_generated_files_in_sast" in featureflags or (file.file_size > CS_FILE_SIZE_FOR_IGNORING_GENERATED and file.filename.endswith('.cs')):
                 if is_auto_generated(file_contents):
                     continue
 
@@ -380,7 +382,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
-    elif scm_type == "github":
+    elif scm_type == "github" or scm_type == "github_server":
         response = get_github_repo(url, access_token)
     elif (scm_type == "gitlab") or (scm_type == "gitlab_server"):
         response = get_gitlab_repo(url, access_token)

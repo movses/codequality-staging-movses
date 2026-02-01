@@ -1,0 +1,43 @@
+rules:
+  - id: AIK_clojure_sqli
+    message: Possible SQL injection. Untrusted input $PARAM
+    languages:
+      - clojure
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  (fn [... $PARAM ...] ...)
+              - pattern-inside: |
+                  (defn $FUNC [... $PARAM ...] ...)
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  (str "$SQL" ... $PARAM ...)
+              - pattern: |
+                  (format "$SQL" ... $PARAM ...)
+              - pattern: |
+                  (.concat "$SQL" ... $PARAM ...)
+              - pattern: |
+                  (clojure.string/join "..." ["$SQL" ... $PARAM ...])
+              - pattern: |
+                  (apply str ["$SQL" ... $PARAM ...])
+              - pattern: |
+                  (reduce str ["$SQL" ... $PARAM ...])
+          - focus-metavariable: $PARAM
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s.*
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: |
+              (Integer/parseInt ...)
+          - pattern: |
+              (log/$INFO ...)

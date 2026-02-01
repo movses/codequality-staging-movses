@@ -13,6 +13,12 @@ rules:
                   ...
           - pattern-not-regex: .*#\s?nosec\s* |
           - pattern-not-regex: .*#\s?nosec\s*
+      - patterns:
+          - pattern-either:
+              - pattern: request
+              - pattern: session
+          - pattern-not-regex: .*#\s?nosec\s* |
+          - pattern-not-regex: .*#\s?nosec\s*
     pattern-sinks:
       - pattern-either:
           - patterns:

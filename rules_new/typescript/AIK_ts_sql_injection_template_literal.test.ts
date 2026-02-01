@@ -35,14 +35,26 @@ function vuln(id) {
     con.execute(query);
 }
 
-function vuln(date) {
+function vuln0({id}: TestDto) {
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const query = ` SELECT * from ${id}`;
+    con.execute(query);
+}
+
+function vuln01({id}) {
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const query = ` SELECT * from ${id}`;
+    con.execute(query);
+}
+
+function vuln02(date) {
     const start = new Date(date);
     // ok: AIK_ts_sql_injection_template_literal
     const query = ` SELECT * from ${start}`;
     con.execute(query);
 }
 
-function vuln(tableName, id) {
+function vuln03(tableName, id) {
     // ruleid: AIK_ts_sql_injection_template_literal
     const query = `SELECT * FROM ${tableName} WHERE id = ?`;
     const [rows] = con.execute(query, [id]);
@@ -69,7 +81,7 @@ function vuln3( id) {
     con.execute('SELECT * from '+ test);
 }
 
-function vuln3( id) {
+function vuln31( id) {
 
     var test = "test" + id;
     let con = null;
@@ -81,7 +93,7 @@ function vuln3( id) {
     msg = "ATLAS Error: DELETE " + test;
 }
 
-function vuln3( id) {
+function vuln32( id) {
 
     var test = "test" + id;
     let con = null;
@@ -90,7 +102,7 @@ function vuln3( id) {
     con.execute('SELECT * from '+ parseInt(test));
 }
 
-function vuln3( id) {
+function vuln33( id) {
 
     var test = "test" + id;
     let con = null;
@@ -99,7 +111,7 @@ function vuln3( id) {
     con.execute('SELECT * from '+ sanitize(test));
 }
 
-function vuln3( id) {
+function vuln34( id) {
 
     var test = "test" + id;
     let con = null;
@@ -108,7 +120,7 @@ function vuln3( id) {
     con.execute('SELECT * from '+ escape(test));
 }
 
-function vuln3( id) {
+function vuln35( id) {
 
     var test = "test" + id;
     let con = null;
@@ -126,7 +138,7 @@ function vuln3b( id) {
     con.execute('SELECT * from '+ format(test));
 }
 
-function vuln3b( id) {
+function vuln3b1( id) {
 
     var test = "test" + id;
     let con = null;
@@ -135,7 +147,7 @@ function vuln3b( id) {
     con.execute(sprintf("SELECT * from %s", test));
 }
 
-function vuln3b( id) {
+function vuln3b2( id) {
 
     var test = "test" + id;
     let con = null;
@@ -144,7 +156,7 @@ function vuln3b( id) {
     con.execute(util.format("SELECT * from %s", test));
 }
 
-function vuln3b( id) {
+function vuln3b3( id) {
 
     var test = "test" + id;
     let con = null;
@@ -183,7 +195,7 @@ function vuln_good( id) {
     con.execute('SELECT * from '+test);
 }
 
-function vuln_good( id) {
+function vuln_good1( id) {
 
     var test = "test" + parseInt(id);
     let con = null;
@@ -218,7 +230,7 @@ function vuln6( id) {
     con.query<RowDataPacket[]>('SELECT * from '+test);
 }
 
-function ok1(id) {
+function ok11(id) {
     // ok: AIK_ts_sql_injection_template_literal
     db.query("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
 }
@@ -324,7 +336,7 @@ function __getEntityById(entityId) {
     return entity[0] || undefined;
   }
 
-function __getEntityById(entityId) {
+function __getEntityById1(entityId) {
     this.setClientInstance();
     // ok: AIK_ts_sql_injection_template_literal
     const entity = await this //some comments
@@ -461,3 +473,22 @@ export default class SalesforceCRMService {
     return await conn.query(`SELECT Id, Email FROM User WHERE Id = '${ownerId}'`);
   };
 }
+
+export class ExampleDao extends Dao {
+
+    createInsecure({ id, name, auth }) {
+      
+      return this.query({
+        // ruleid: AIK_ts_sql_injection_template_literal
+        text: `INSERT INTO tenants (id, name, auth_type, auth_config) VALUES (${id}, "${name}", "${auth.type}", "${COMMON_PASSWORD}")`,
+      }).then(() => id);
+    }
+
+    createInsecure2({ datetime }) {
+      
+        return this.query({
+          // ok: AIK_ts_sql_injection_template_literal
+          text: `INSERT INTO calendar (date) VALUES (${new Date(datetime)})`,
+        }).then(() => datetime);
+      }
+  }

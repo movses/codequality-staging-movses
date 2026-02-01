@@ -25,6 +25,14 @@ try:
     # ok: AIK_python_jwt_unsafe_decode
     decoded_token = jwt.decode(token, secret_key, ["HS256"])
     
+    # ruleid: AIK_python_jwt_unsafe_decode
+    decoded_token = jwt.decode(token.get("id_token"), None, False)
+    
+    # ruleid: AIK_python_jwt_unsafe_decode
+    decoded_token = jwt.decode(token.get("id_token"), None, verify=False)
+    
+     # ruleid: AIK_python_jwt_unsafe_decode
+    decoded_token = jwt.decode(token.get("id_token"), verify=False)
     print("Decoded JWT:", decoded_token)
 
 except jwt.ExpiredSignatureError:

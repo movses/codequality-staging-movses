@@ -1,5 +1,6 @@
 from logger import logger as LOG
 
+import argparse as argp
 import subprocess
 import tempfile
 import json
@@ -9,7 +10,6 @@ import base64
 import zlib
 import asyncio
 from subprocess import call
-import codequality
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -18,12 +18,11 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
-    CODE_QUALITY_CALLBACK_URL,
-    CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
     APP_ENV,
+    IS_BATCH,
 )
 from sarif import (
     enlarge_snippets,
@@ -36,7 +35,6 @@ from sarif import (
 )
 from downloadViaGit import with_retry_on_error
 
-from progress import ProgressTracker
 from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
 
@@ -90,9 +88,9 @@ def post_to_core(data, name, args):
 
     headers = {
         "content-type": "application/json",
-        "lambdaApiAuth": CORE_LAMBDA_AUTH,
         "sysGroupId": args["sys_group_id"],
         "X-SCAN-ID": args.get("scan_id"),
+        "lambdaCallbackAuth": args.get("callback_jwt"),
     }
 
     params = {
@@ -125,51 +123,6 @@ def post_to_core(data, name, args):
         return
 
 
-def post_code_quality_to_core(data, name, args):
-    """Post results back to core."""
-
-    if len(data) == 0:
-        # empty data means SAST tools have not finished successfully
-        # like missing composer.json etc.
-        LOG.warning("Skipping empty %s report", name)
-        return
-
-    headers = {
-        "content-type": "application/json",
-        "lambdaApiAuth": CORE_LAMBDA_AUTH,
-        "sysGroupId": args["sys_group_id"],
-        "X-SCAN-ID": args.get("scan_id"),
-    }
-
-    params = {
-        "source_path": name,
-        "repo_id": args.get("repo_id"),
-    }
-
-    url = CODE_QUALITY_CALLBACK_URL + "?" + urlencode(params)
-
-    payload = {
-        "raw_findings": data,
-        "scan_id": args.get("scan_id")
-    }
-
-    LOG.debug("Posting result (%d bytes) to %s", len(data), url)
-    LOG.debug(data)
-    request = Request(url, data=json.dumps(payload).encode("utf8"), headers=headers)
-    try:
-        response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
-        LOG.info("Core response %s", response)
-
-        response = urlopen(
-            Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
-            timeout=5,
-        ).read()
-        LOG.info("Trigger processing %s", response)
-    except Exception as e:
-        LOG.warning("Error posting to core %s", e)
-        return
-
-
 def run(command, cwd, check=False):
     """Wrapper around subprocess.
 
@@ -182,6 +135,27 @@ def run(command, cwd, check=False):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         cwd=cwd,
+        check=check,
+    )
+    if result.stderr:
+        LOG.info(result.stderr)
+
+    return result.stdout
+
+
+def runWithEnv(command, cwd, env, check=False):
+    """Wrapper around subprocess with custom environment.
+
+    If check is true, and the process exits with a non-zero exit code,
+    a CalledProcessError exception will be raised."""
+    LOG.info(command)
+    result = subprocess.run(
+        command,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=cwd,
+        env=env,
         check=check,
     )
     if result.stderr:
@@ -209,6 +183,8 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("--max-memory")
     command.append("7000")
     command.append("--allow-rule-timeout-control")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
     command.append(".")
 
     # run semgrep custom rules
@@ -257,16 +233,24 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
             f.write(rule_yaml)
             f.close()
 
+        command = []
+        command.append("opengrep")
+        command.append("--dataflow-traces")
+        command.append("--sarif")
+        command.append("--config")
+        command.append(temp_rules_dir)
+        command.append("--timeout")
+        command.append("9")
+        command.append("--max-memory")
+        command.append("7000")
+        command.append("--allow-rule-timeout-control")
+        command.append("--opengrep-ignore-pattern")
+        command.append("(noaikido|nosec)")
+        command.append(".")
+
+        # run semgrep custom rules
         raw_results = run(
-            [
-                "semgrep",
-                "--sarif",
-                "--config",
-                temp_rules_dir,
-                "--metrics",
-                "off",
-                ".",
-            ],
+            command,
             cwd=working_dir,
         )
 
@@ -274,7 +258,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         post_to_core(sarif, "semgrep-user", args)
 
 
-def run_checkov(args, working_dir, valid_files):
+def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     # if skip_iac_scan isset and it's 1 we skip checkov
     if args.get("skip_iac_scan", 0) == 1:
@@ -285,25 +269,37 @@ def run_checkov(args, working_dir, valid_files):
         # we do not have to do this hsere
         return
 
-    """Checkov has a bug with selecting oytput file name.
+    """Checkov has a bug with selecting output file name.
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-    run(
-        [
-            "checkov",
-            "--skip-framework",
-            "secrets",
-            "kustomize",
-            "sca_image",
-            "sca_package",
-            "--skip-download",
-            "--output",
-            "sarif",
-            "-d",
-            ".",
-        ],
+
+    env = None
+    # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
+    if featureflags and "boost_checkov" in featureflags:
+        env = os.environ.copy()
+        env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
+        env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
+        LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
+
+    command = [
+        "checkov",
+        "--skip-framework",
+        "secrets",
+        "kustomize",
+        "sca_image",
+        "sca_package",
+        "--skip-download",
+        "--output",
+        "sarif",
+        "-d",
+        ".",
+    ]
+
+    runWithEnv(
+        command,
         cwd=working_dir,
+        env=env,
     )
 
     raw_results = ""
@@ -332,37 +328,6 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
-def run_ai_scanner(args, working_dir, valid_files, rules_str):
-    """Run AI scanner that analyzes code for AI-related security issues."""
-    LOG.info("Running AI scanner")
-
-    rule_ids = []
-
-    if args.get("changed_files") and len(args["changed_files"]) > 0:
-        # ok, we have changed_files -> this means we have the aikido_compare_startcommit and aikido_compare_endcommit setup.
-        # code quality only works with this setup.
-        rule_ids = rules_str or []
-    else:
-        # this will result in just reporting an empty sarif file.
-        LOG.info("No changed_files -> full download -> will report empty sarif file")
-        rule_ids = []
-
-    LOG.info("Rules: %s", rule_ids)
-
-    try:
-        # Get AI findings from the service
-        sarif_results = codequality.run("/var/lib/rules_codequality", working_dir, rule_ids)
-
-        # Convert to JSON string
-        raw_results = json.dumps(sarif_results)
-
-        # Prepare and post results
-        sarif = prepare_results(raw_results, valid_files)
-        post_code_quality_to_core(sarif, "code-quality-ai", args)
-    except Exception as e:
-        LOG.exception("Exception on run_ai_scanner: %s", e)
-
-
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
@@ -373,19 +338,12 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
     LOG.info("Scanning repo ID %s", event.get("repo_id"))
-
-    progress_tracker = ProgressTracker(
-        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
-    )
-
-    LOG.info("processing scan with id [%s]", event.get("scan_id"))
+    LOG.info("Scan ID %s", event.get("scan_id"))
 
     try:
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        progress_tracker.send_failure_event("sast-scan")
-        progress_tracker.send_failure_event("iac-scan")
     finally:
 
         print_tmp_folder()
@@ -439,10 +397,12 @@ def start_scanns(event):
                 fetch_aikido_data(event, working_dir)
 
             LOG.info("running checkov scanner")
-            run_checkov(event, working_dir, valid_files)
+            run_checkov(event, working_dir, valid_files, featureflags)
 
-        if "semgrep_opengrep" in scanners:
+        if "semgrep_opengrep" in scanners or "opengrep" in scanners:
             run_opengrep(event, working_dir, valid_files, featureflags)
+
+        if "semgrep_opengrep" in scanners or "semgrep" in scanners:
             run_semgrep(event, working_dir, valid_files)
 
         if "semgrep_user_defined" in scanners:
@@ -506,15 +466,29 @@ def is_full_scan(event):
     return True
 
 
+if __name__ == "__main__":
+    # ok this means we are running the script directly (Batch job)
+    # we need to parse the args object from the command line
+    if IS_BATCH == "true":
+        argparse = argp.ArgumentParser(description="SAST")
+        argparse.add_argument("--args_object", type=str, required=True, help="Args object json stringified")
+        args = argparse.parse_args()
+        args_object_str = args.args_object
+        # change all '||||' to ' '. (core translates the spaces to '||||' to avoid batch command crashes)
+        args_object_str = args_object_str.replace('||||', ' ')
+        event = json.loads(args_object_str)
+        handler(event, None)
+
+
 if SENTRY_DSN:
     # we load sentry only if configured
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    # we load sentry only in production
-    if APP_ENV == "production":
+    if APP_ENV in ["production", "staging"]:
         sentry_sdk.init(
             dsn=SENTRY_DSN,
             integrations=[AwsLambdaIntegration()],
             traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            environment=APP_ENV,
         )
