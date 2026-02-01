@@ -11,10 +11,10 @@ rules:
           - pattern-either:
               - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
               - patterns:
-                - pattern-inside: $GROUP.$METHOD($PATH, (..., $PARAM, ...) => { ... });
+                - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
                 - metavariable-regex:
                     metavariable: $METHOD
-                    regex: \b(MapPost|MapGet|MapPut|MapDelete)\b
+                    regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
     pattern-sinks:
       - patterns:
           - pattern-inside: |

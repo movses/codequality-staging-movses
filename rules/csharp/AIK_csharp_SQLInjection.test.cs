@@ -630,5 +630,12 @@ public static class UserEndpoints
             var users = await db.Users.FromSqlRaw(query).ToListAsync();
             return Results.Ok(users);
         });
+
+        group.MapMethods("/api/users", new[] { "GET", "HEAD" }, (string name) => {
+                 // ruleid: AIK_csharp_SQLInjection
+              var query = $"SELECT * FROM Users WHERE Name LIKE '%{name}%'";
+              var users = await db.Users.FromSqlRaw(query).ToListAsync();
+              return Results.Ok(users);
+          });
     }
 }
