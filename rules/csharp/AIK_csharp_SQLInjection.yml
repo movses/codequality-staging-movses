@@ -9,8 +9,14 @@ rules:
       taint_fixpoint_timeout: 1.4
     pattern-sources:
       - patterns:
-        - focus-metavariable: $PARAM
-        - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - patterns:
+                  - pattern-inside: $GROUP.$METHOD($PATH, (..., $PARAM, ...) => { ... });
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: \b(MapPost|MapGet|MapPut|MapDelete)\b
       - pattern: $INPUT.ReadLine()
       - pattern: HttpContext.Request.$QUERY[...]
       - pattern: $INPUT.Text

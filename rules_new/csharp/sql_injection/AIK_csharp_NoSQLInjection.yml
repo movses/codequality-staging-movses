@@ -7,8 +7,14 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - patterns:
+                - pattern-inside: $GROUP.$METHOD($PATH, (..., $PARAM, ...) => { ... });
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: \b(MapPost|MapGet|MapPut|MapDelete)\b
     pattern-sinks:
       - patterns:
           - pattern-inside: |
