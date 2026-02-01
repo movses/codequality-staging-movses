@@ -204,10 +204,7 @@ def run_semgrep(args, working_dir, valid_files, featureflags):
     command.append("--dataflow-traces")
     command.append("--sarif")
     command.append("--config")
-    command.append("/var/lib/rules/")
-    if "enable_pulumi_rules" in featureflags:
-        command.append("--config")
-        command.append("/var/lib/rules_pulumi/")
+    command.append("/var/lib/rules_new/")
     command.append("--timeout")
     if "lower_sast_rule_timeout" in featureflags:
         command.append("5")
