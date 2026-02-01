@@ -1,9 +1,0 @@
-{
-    id: "eloquent_require_scope",
-    language: "php",
-    message: "Using addGlobalScope is required in Eloquent (laravel ORM)",
-    __extends__: "php_base.jsont",
-    require_calls: [
-        { lib: "Illuminate\\Database\\Eloquent", function_not_used: "addGlobalScope" },
-    ]
-}
