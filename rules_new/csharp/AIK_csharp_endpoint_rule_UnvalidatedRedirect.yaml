@@ -40,6 +40,7 @@ rules:
                   regex: ^(Redirect|RedirectPermanent)$
     pattern-sinks:
       - patterns:
+          - focus-metavariable: $PARAM
           - pattern-either:
               - pattern: ... .Redirect($PARAM, ...)
               - pattern: Redirect($PARAM, ...)
