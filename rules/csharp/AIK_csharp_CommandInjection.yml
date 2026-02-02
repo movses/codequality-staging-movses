@@ -8,10 +8,9 @@ rules:
           - pattern-inside: |
               using System.Diagnostics;
               ...
-          - pattern: |
-              $TYPE $NAME(..., $X $VAR,...) {
-                ...
-              }
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $X $VAR, ...) { ... }
+              - pattern-inside: (..., $X $VAR, ...) => { ... }
           - focus-metavariable: $VAR
           - metavariable-pattern:
               metavariable: $X
