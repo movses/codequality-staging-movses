@@ -15,8 +15,20 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
+# Node v22x
+# Latest thet supported by Amazon linux
+RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+RUN dnf install -y nodejs
+
 # make and gcc-c++ for building gyp
 RUN dnf install -y gcc-c++ make
+
+# Prepare the SAST deps
+COPY aikido-sast/package* /app/sast/
+RUN npm --prefix /app/sast/ install
+
+# Copy SAST code
+COPY aikido-sast/ /app/sast/
 
 # Copy function code
 COPY src/ ${LAMBDA_TASK_ROOT}/
