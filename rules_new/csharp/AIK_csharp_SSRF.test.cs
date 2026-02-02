@@ -67,6 +67,14 @@ namespace GrpcGreeter.Services
         // ruleid: AIK_csharp_SSRF
         await _httpClient.GetAsync($"/v1/services{request}");
 
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.GetStringAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
         return Task.FromResult(new HelloReply
         {
           Message = "Hello " + request.Name
