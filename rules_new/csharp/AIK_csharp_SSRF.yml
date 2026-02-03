@@ -40,6 +40,7 @@ rules:
                   - focus-metavariable: $PARAM
                   - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
         - patterns:
+            - focus-metavariable: $PARAM
             - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
             - metavariable-regex:
                 metavariable: $METHOD
