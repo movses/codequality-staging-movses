@@ -78,11 +78,8 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
       const isForbiddenFile: boolean = (filePath.includes('ftp') || filePath.includes('ctf.key') || filePath.includes('encryptionkeys'))
       if (!isForbiddenFile) {
 
-        res.render('dataErasureResult', 
 // ruleid: AIK_js_tainted_express_render
-        {
-          ...req.body
-        }, (error, html) => {
+        res.render('dataErasureResult', { ...req.body}, (error, html) => {
           if (!html || error) {
             next(new Error(error.message))
           } else {
@@ -95,11 +92,8 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
         next(new Error('File access not allowed'))
       }
     } else {
-      res.render('dataErasureResult', 
 // ruleid: AIK_js_tainted_express_render
-      {
-        ...req.body
-      })
+      res.render('dataErasureResult', { ...req.body })
     }
   } catch (error) {
     next(error)
