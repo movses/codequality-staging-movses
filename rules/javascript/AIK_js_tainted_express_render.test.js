@@ -38,8 +38,9 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
       throw new Error('No question found!')
     }
 
-    res.render('dataErasureForm', {
-// ok: AIK_js_tainted_express_render  
+    res.render('dataErasureForm', 
+    // ok: AIK_js_tainted_express_render  
+    {
         userEmail: email, securityQuestion: question.question })
   } catch (error) {
     next(error)
@@ -66,6 +67,11 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
       deletionRequested: true
     })
 
+    if (req.body.safe == "SanitizationEnabled") {
+// ok: AIK_js_tainted_express_render  
+      res.render('dataErasureForm', ...req.body.replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+    }
+
     res.clearCookie('token')
     if (req.body.layout) {
       const filePath: string = path.resolve(req.body.layout).toLowerCase()
@@ -89,7 +95,6 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
         next(new Error('File access not allowed'))
       }
     } else {
-
       res.render('dataErasureResult', 
 // ruleid: AIK_js_tainted_express_render
       {
