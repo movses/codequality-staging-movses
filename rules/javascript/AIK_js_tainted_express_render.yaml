@@ -47,7 +47,7 @@ rules:
     message: >-
       Direct use of user-controlled objects as arguments to the express.render() function can result in server-side template injection when the template engine evaluates untrusted data.
     languages:
-      - typescript
+      - javascript
     severity: ERROR
     mode: taint
     options:
