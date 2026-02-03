@@ -19,6 +19,21 @@ namespace InsecureDeserialization
             {
                 Console.WriteLine(e);
             }
+
+            group.MapPost("/deserialize", async (HttpRequest request) =>
+            {
+                using var reader = new StreamReader(request.Body);
+                var jsonContent = await reader.ReadToEndAsync();
+
+                var settings = new Newtonsoft.Json.JsonSerializerSettings
+                {
+                    TypeNameHandling = Newtonsoft.Json.TypeNameHandling.All
+                };
+                    // ruleid: AIK_csharp_deserialization_InsecureDeserialization
+                var result = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonContent, settings);
+
+                return Results.Ok(new { type = result?.GetType().Name, data = result });
+            });
         }
     }
 
