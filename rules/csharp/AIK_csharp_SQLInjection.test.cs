@@ -616,3 +616,26 @@ class Utils
         }
     }
 }
+
+public static class UserEndpoints
+{
+    public static void MapUserEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/users").WithTags("Users");
+
+        group.MapGet("/search", async (string name, SampleDbContext db) =>
+        {
+               // ruleid: AIK_csharp_SQLInjection
+            var query = $"SELECT * FROM Users WHERE Name LIKE '%{name}%'";
+            var users = await db.Users.FromSqlRaw(query).ToListAsync();
+            return Results.Ok(users);
+        });
+
+        group.MapMethods("/api/users", new[] { "GET", "HEAD" }, (string name) => {
+                 // ruleid: AIK_csharp_SQLInjection
+              var query = $"SELECT * FROM Users WHERE Name LIKE '%{name}%'";
+              var users = await db.Users.FromSqlRaw(query).ToListAsync();
+              return Results.Ok(users);
+          });
+    }
+}

@@ -7,8 +7,10 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: (..., $PARAM, ...) => { ... }
     pattern-sinks:
       - patterns:
           - pattern-inside: |

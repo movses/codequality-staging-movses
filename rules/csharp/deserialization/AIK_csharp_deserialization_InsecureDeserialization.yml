@@ -73,12 +73,13 @@ rules:
           - pattern: $OBJ.$METHOD(..., $X, ...);
   pattern-sources:
     - patterns:
-      - pattern-inside: |
+        - focus-metavariable: $PARAM
+        - pattern-either:
+            - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+            - pattern-inside: (..., $PARAM, ...) => { ... }
+        - pattern-not-inside: |
+            [TestCase(...)]
             $RETURN $METHOD(...,$PARAM,...){...}
-      - focus-metavariable: $PARAM
-      - pattern-not-inside: |
-          [TestCase(...)]
-          $RETURN $METHOD(...){...}
   pattern-sanitizers:
     - pattern: Enum.ToObject(...)
     - pattern: System.Enum.ToObject(...)

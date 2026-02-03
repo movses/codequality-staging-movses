@@ -7,6 +7,25 @@ public class Home
     {
         // ruleid: AIK_csharp_CommandInjection
         Process.Start(inputVal);
+
+        group.MapPost("/convert", async (string inputFile, string outputFormat) =>
+        {
+            var process = new Process
+            {
+                // ruleid: AIK_csharp_CommandInjection
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "/bin/bash",
+                    Arguments = $"-c \"convert {inputFile} output.{outputFormat}\"",
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false
+                }
+            };
+            process.Start();
+            var output = await process.StandardOutput.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            return Results.Ok(new { output });
+        });
     }
 
     public void Test7(string inputVal)
