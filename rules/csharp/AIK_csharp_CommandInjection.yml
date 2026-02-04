@@ -18,27 +18,32 @@ rules:
                 - pattern-not-regex: (int|long|float|double|bool|Guid)
     pattern-sinks:
       - patterns:
-        - focus-metavariable: $VAR
-        - pattern-either:
-            - pattern: Process.Start($VAR)
-            - pattern: |
-                (Process $PROC).StartInfo.FileName = $VAR;
-            - pattern: |
-                (Process $PROC).StartInfo.Arguments = $VAR;
-            - pattern-inside: |
-                var $PROC = new Process()
-                {
-                    ...,
-                    StartInfo = $VAR,
-                    ...
-                };
-            - pattern-inside: |
-                $PROC = new Process()
-                {
-                    ...,
-                    StartInfo = $VAR,
-                    ...
-                };
+          - focus-metavariable: $VAR
+          - pattern-either:
+              - pattern: Process.Start($VAR, ...)
+              - patterns:
+                  - pattern: Process.Start("$EXEC", $VAR, ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC
+                      regex: .*(cmd|bat|sh|bash|ksh|csh|tcsh|zsh|powershell|pwsh|cscript|wscript|mshta|rundll32|regsvr32|python3?|perl|ruby|node|php|java).*
+              - pattern: |
+                  (Process $PROC).StartInfo.FileName = $VAR;
+              - pattern: |
+                  (Process $PROC).StartInfo.Arguments = $VAR;
+              - pattern-inside: |
+                  var $PROC = new Process()
+                  {
+                      ...,
+                      StartInfo = $VAR,
+                      ...
+                  };
+              - pattern-inside: |
+                  $PROC = new Process()
+                  {
+                      ...,
+                      StartInfo = $VAR,
+                      ...
+                  };
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
