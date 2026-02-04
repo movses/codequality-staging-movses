@@ -50,6 +50,12 @@ def get_github_repo(url, access_token):
 
 def get_bitbucket_repo(url, access_token):
     """Get bitbucket repo contents as zip."""
+
+    # log the url
+    LOG.info("get_bitbucket_repo url: %s", url)
+    # log the first 5 chars of the token
+    LOG.info("get_bitbucket_repo access_token: %s", access_token[:5])
+
     request = Request(url)
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
