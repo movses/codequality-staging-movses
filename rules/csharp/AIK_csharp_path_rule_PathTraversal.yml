@@ -42,6 +42,9 @@ rules:
           - pattern: System.Xml.XmlReader.Create($PARAM, ...)
           - pattern: new System.IO.FileStream($PARAM, ...)
           - pattern: new FileStream($PARAM, ...)
+          - pattern: Results.File($PARAM)
+          - pattern: Results.PhysicalFile($PARAM)
+          - pattern: Results.VirtualFile($PARAM)
         - focus-metavariable: $PARAM
       - patterns:
         - pattern-either:
