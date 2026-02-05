@@ -51,7 +51,8 @@ def get_github_repo(url, access_token):
 def get_bitbucket_repo(url, access_token):
     """Get bitbucket repo contents as zip."""
 
-    request = Request('https://www.google.com/404')
+    request = Request(url)
+
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
 
