@@ -6,7 +6,7 @@ void main(int argc, char **argv) {
     // ok: AIK_c_sec_use-printf-fn
     printf("Processing file '%s'\n", argv[1]);
   }
-  // ok: AIK_c_sec_use-printf-fnExpand commentComment on lines R6 to R9Resolved
+  // ok: AIK_c_sec_use-printf-fn
   printf("Writing results to '%s'\n", argv[2]);
 }
 
@@ -37,7 +37,7 @@ void printf4(char *buff) {
 // sprintf tests
 int main(int argc, char **argv) {
   char filePath[128];
-  // ok: AIK_c_sec_use-printf-fn (format buffer isn't user controlled)
+  // ok: AIK_c_sec_use-printf-fn
   sprintf(filePath, "%s/%s\0", argv[1], argv[2]);
 }
 
@@ -56,7 +56,7 @@ void sprintf2(char *fmt, int x) {
 void sprintf5(char *user_input) {
   const char *fmt = "%s";
   char buf[128];
-  // ok: fmt is a const char
+  // ok: AIK_c_sec_use-printf-fn
   sprintf(buf, fmt, user_input);
 }
 
@@ -64,7 +64,7 @@ void sprintf5(char *user_input) {
 #define FMT "%s"
 void sprintf6(char *user_input) {
   char buf[128];
-  // ok: FMT is a defined str (currently failing)
+  // ok: AIK_c_sec_use-printf-fn
   sprintf(buf, FMT, user_input);
 }
 
@@ -82,7 +82,7 @@ void vsprintf2(char *s, ...) {
   char buf[128];
   va_list args;
   va_start(args, s);
-  // ok: fmt isn't user controlled
+  // ok: AIK_c_sec_use-printf-fn
   vsprintf(buf, "%s", args);
   va_end(args);
 }
