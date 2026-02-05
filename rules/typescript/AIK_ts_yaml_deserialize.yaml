@@ -2,7 +2,7 @@ rules:
   - id: AIK_ts_yaml_deserialize
     message: User controlled data in 'yaml.load()' function can result in Remote Code Injection.
     languages:
-      - javascript
+      - typescript
     severity: ERROR
     mode: taint
     pattern-sources:
