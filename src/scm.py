@@ -51,16 +51,21 @@ def get_github_repo(url, access_token):
 def get_bitbucket_repo(url, access_token):
     """Get bitbucket repo contents as zip."""
 
-    # log the url
-    LOG.info("get_bitbucket_repo url: %s", url)
-    # log the first 5 chars of the token
-    LOG.info("get_bitbucket_repo access_token: %s", access_token[:5])
-
-    request = Request(url)
+    request = Request('https://www.google.com/404')
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
 
-    return urlopen(request)
+    LOG.info("get_bitbucket_repo url: %s", url)
+
+    try:
+        return urlopen(request)
+    except Exception as e:
+        LOG.info("get_bitbucket_repo: ERROR")
+        # log the first 5 chars of the token
+        LOG.info("get_bitbucket_repo access_token: %s", access_token[:5])
+        # also log the response body
+        LOG.info("get_bitbucket_repo response body: %s", e.read())
+        raise e
 
 
 def get_gitlab_repo(url, access_token):
