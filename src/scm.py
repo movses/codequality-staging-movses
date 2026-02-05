@@ -54,23 +54,7 @@ def get_bitbucket_repo(url, access_token):
     if access_token:
         request.add_header("Authorization", f"Bearer {access_token}")
 
-    LOG.info("get_bitbucket_repo url: %s", url)
-
-    try:
-        return urlopen(request)
-    except Exception as e:
-        LOG.info("get_bitbucket_repo: ERROR")
-        # log the first 5 chars of the token (if present)
-        if access_token:
-            LOG.info("get_bitbucket_repo access_token: %s", access_token[:5])
-        else:
-            LOG.info("get_bitbucket_repo access_token: None")
-        # also log the response body when available (e.g. HTTPError)
-        if hasattr(e, "read"):
-            LOG.info("get_bitbucket_repo response body: %s", e.read())
-        else:
-            LOG.info("get_bitbucket_repo response body: None")
-        raise e
+    return urlopen(request)
 
 
 def get_gitlab_repo(url, access_token):
