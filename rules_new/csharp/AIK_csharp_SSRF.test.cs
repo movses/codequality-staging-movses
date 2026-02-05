@@ -512,3 +512,22 @@ public class ApiConroller : ControllerBase
             }
         }
     }
+
+    namespace VulnerableApp
+    {
+        [ApiController]
+        [Route("api/[controller]")]
+        public class VulnerableDemoController : ControllerBase
+        {
+
+            [HttpGet("fetch")]
+            public IActionResult FetchUrl(string url)
+            {
+                //Server-Side Request Forgery
+                using var client = new WebClient();
+                // ruleid: AIK_csharp_SSRF
+                var data = client.DownloadString(url);
+                return Ok(data);
+            }
+        }
+    }

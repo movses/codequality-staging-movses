@@ -250,3 +250,20 @@ public class Home
         }
     }
 }
+
+namespace VulnerableApp
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class VulnerableDemoController : ControllerBase
+    {
+
+        [HttpGet("ping")]
+        public IActionResult PingHost(string host)
+        {
+            // ruleid: AIK_csharp_CommandInjection
+            Process.Start("cmd.exe", "/c ping " + host);
+            return Ok();
+        }
+    }
+}
