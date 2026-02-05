@@ -1,144 +1,144 @@
 rules:
-  - id: AIK_csharp_xss
-    languages:
-      - csharp
-    message: Cross Site Scripting (XSS) is an attack which exploits a web application or system to treat user input as markup or script code.
-    severity: WARNING
-    mode: taint
-    options:
-      taint_assume_safe_numbers: true
-      taint_assume_safe_booleans: true
-    pattern-sources:
+- id: AIK_csharp_xss
+  languages:
+  - csharp
+  message: Cross Site Scripting (XSS) is an attack which exploits a web application or system to treat user input as markup or script code.
+  severity: WARNING
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+  - patterns:
+    - focus-metavariable: $PARAM
+    - patterns:
+      - pattern-inside: |
+          public class $CLASS : $CONTROLLER {
+            ...
+          }
+      - metavariable-regex:
+          metavariable: $CONTROLLER
+          regex: ^.*Controller.*$
+    - patterns:
+      - pattern-inside: |
+          [$HTTP(...)]
+          public $TYPE $METHOD(...,$PARAM,...){...}
+      - metavariable-regex:
+          metavariable: $HTTP
+          regex: ^Http.*$
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $INPUT
+    - pattern-either:
+      - pattern: $OBJ.Raw(..., $INPUT, ...)
+      - pattern: $OBJ.AddHeader(..., $INPUT, ...)
+      - pattern: $OBJ.AppendHtml(..., $INPUT, ...)
+      - pattern: $OBJ.AppendHeader(..., $INPUT, ...)
+      - pattern: $OBJ.Write(..., $INPUT, ...)
+      - pattern: $OBJ.WriteAsync(..., $INPUT, ...)
+      - pattern: $OBJ.WriteTo(..., $INPUT, ...)
+      - pattern: $OBJ.BinaryWrite(..., $INPUT, ...)
+      - pattern: $OBJ.TransmitFile(..., $INPUT, ...)
+      - pattern: $OBJ.WriteFile(..., $INPUT, ...)
+      - pattern: $OBJ.AddAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.AddStyleAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.RenderBeginTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.WriteBeginTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteEndTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteFullBeginTag(..., $INPUT, ...)
+      - pattern: $OBJ.WriteStyleAttribute(..., $INPUT, ...)
+      - pattern: $OBJ.RegisterStartupScript(..., $INPUT, ...)
+      - pattern: $OBJ.RegisterClientScriptBlock(..., $INPUT, ...)
+      - pattern: new LiteralControl(..., $INPUT, ...)
+      - pattern: new HtmlString(..., $INPUT, ...)
       - patterns:
-          - focus-metavariable: $PARAM
-          - patterns:
-              - pattern-inside: |
-                  public class $CLASS : $CONTROLLER {
-                    ...
-                  }
-              - metavariable-regex:
-                  metavariable: $CONTROLLER
-                  regex: ^.*Controller.*$
-          - patterns:
-              - pattern-inside: |
-                  [$HTTP(...)]
-                  public $TYPE $METHOD(...,$PARAM,...){...}
-              - metavariable-regex:
-                  metavariable: $HTTP
-                  regex: ^Http.*$
-    pattern-sinks:
-      - patterns:
-          - focus-metavariable: $INPUT
           - pattern-either:
-              - pattern: $OBJ.Raw(..., $INPUT, ...)
-              - pattern: $OBJ.AddHeader(..., $INPUT, ...)
-              - pattern: $OBJ.AppendHtml(..., $INPUT, ...)
-              - pattern: $OBJ.AppendHeader(..., $INPUT, ...)
-              - pattern: $OBJ.Write(..., $INPUT, ...)
-              - pattern: $OBJ.WriteAsync(..., $INPUT, ...)
-              - pattern: $OBJ.WriteTo(..., $INPUT, ...)
-              - pattern: $OBJ.BinaryWrite(..., $INPUT, ...)
-              - pattern: $OBJ.TransmitFile(..., $INPUT, ...)
-              - pattern: $OBJ.WriteFile(..., $INPUT, ...)
-              - pattern: $OBJ.AddAttribute(..., $INPUT, ...)
-              - pattern: $OBJ.AddStyleAttribute(..., $INPUT, ...)
-              - pattern: $OBJ.RenderBeginTag(..., $INPUT, ...)
-              - pattern: $OBJ.WriteAttribute(..., $INPUT, ...)
-              - pattern: $OBJ.WriteBeginTag(..., $INPUT, ...)
-              - pattern: $OBJ.WriteEndTag(..., $INPUT, ...)
-              - pattern: $OBJ.WriteFullBeginTag(..., $INPUT, ...)
-              - pattern: $OBJ.WriteStyleAttribute(..., $INPUT, ...)
-              - pattern: $OBJ.RegisterStartupScript(..., $INPUT, ...)
-              - pattern: $OBJ.RegisterClientScriptBlock(..., $INPUT, ...)
-              - pattern: new LiteralControl(..., $INPUT, ...)
-              - pattern: new HtmlString(..., $INPUT, ...)
-              - patterns:
-                  - pattern-either:
-                      - pattern: return Content(..., $INPUT, ..., "$MIME", ...)
-                      - pattern: return this.Content(..., $INPUT, ..., "$MIME", ...)
-                      - pattern: return File(..., $INPUT, ..., "$MIME", ...)
-                      - pattern: return this.File(..., $INPUT, ..., "$MIME", ...)
-                  - metavariable-regex:
-                      metavariable: $MIME
-                      regex: ^(text\/html)|(application\/xhtml\+xml)|(application\/xml)|(text\/xml)|()$
-              - pattern: return File($DATA, $INPUT)
-              - pattern: return this.File($DATA, $INPUT)
-              - pattern: $DIV.InnerHtml = <...$INPUT...>
-      - patterns:
-          - focus-metavariable: $PARAM2
-          - pattern: |
-              return $PARAM2;
-          - metavariable-type:
-              metavariable: $PARAM2
-              type: String
-    pattern-sanitizers:
+            - pattern: return Content(..., $INPUT, ..., "$MIME", ...)
+            - pattern: return this.Content(..., $INPUT, ..., "$MIME", ...)
+            - pattern: return File(..., $INPUT, ..., "$MIME", ...)
+            - pattern: return this.File(..., $INPUT, ..., "$MIME", ...)
+          - metavariable-regex:
+              metavariable: $MIME
+              regex: ^(text\/html)|(application\/xhtml\+xml)|(application\/xml)|(text\/xml)|()$
+      - pattern: return File($DATA, $INPUT)
+      - pattern: return this.File($DATA, $INPUT)
+      - pattern: $DIV.InnerHtml = <...$INPUT...>
+  - patterns:
+      - focus-metavariable: $PARAM2
+      - pattern: |
+            return $PARAM2;
+      - metavariable-type:
+            metavariable: $PARAM2
+            type: String
+  pattern-sanitizers:
+  - pattern-either:
+    - pattern: return null
+    - pattern-inside: |
+        Response.Headers.Add("X-Content-Type-Options", "nosniff");
+        ...
+        return File(...);
+    - pattern-inside: |
+        Response.Headers.Add("X-Content-Type-Options", "nosniff");
+        ...
+        return this.File(...);
+    - pattern-inside: |
+        Response.AddHeader("Content-Disposition", ...);
+        ...
+        return ...;
+    - patterns:
+      - focus-metavariable: $INPUT
       - pattern-either:
-          - pattern: return null
-          - pattern-inside: |
-              Response.Headers.Add("X-Content-Type-Options", "nosniff");
-              ...
-              return File(...);
-          - pattern-inside: |
-              Response.Headers.Add("X-Content-Type-Options", "nosniff");
-              ...
-              return this.File(...);
-          - pattern-inside: |
-              Response.AddHeader("Content-Disposition", ...);
-              ...
-              return ...;
-          - patterns:
-              - focus-metavariable: $INPUT
-              - pattern-either:
-                  - pattern: $OBJ.$FUNC(..., $INPUT, ...)
-                  - pattern: return $OBJ.$FUNC(..., $INPUT, ...)
-              - metavariable-regex:
-                  metavariable: $FUNC
-                  regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode|HtmlEncoder|JavaScriptEncoder|TextEncoder|UrlEncoder)$
-          - patterns:
-              - pattern: Convert.$METHOD(...)
-              - metavariable-regex:
-                  metavariable: $METHOD
-                  regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
-          - patterns:
-              - pattern-either:
-                  - pattern: $INT.Parse(...)
-                  - pattern: $INT.TryParse(...)
-                  - pattern: $INT.TryParseExact(...)
-              - metavariable-regex:
-                  metavariable: $INT
-                  regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
-          - patterns:
-              - pattern-either:
-                  - pattern: (int $NUM)
-                  - pattern: (int? $NUM)
-                  - pattern: (long $NUM)
-                  - pattern: (long? $NUM)
-                  - pattern: (float $NUM)
-                  - pattern: (float? $NUM)
-                  - pattern: (double $NUM)
-                  - pattern: (double? $NUM)
-                  - pattern: (bool $NUM)
-                  - pattern: (bool? $NUM)
-                  - pattern: (Guid $NUM)
-                  - pattern: (Guid? $NUM)
-                  - pattern: (DateTime $NUM)
-                  - pattern: (DateTime? $NUM)
-                  - pattern: var $X = (int) ...;
-                  - pattern: var $X = (long) ...;
-                  - pattern: var $X = (float) ...;
-                  - pattern: var $X = (double) ...;
-                  - pattern: var $X = (bool) ...;
-                  - pattern: var $X = (Guid) ...;
-                  - pattern: var $X = (DateTime) ...;
-          - patterns:
-              - pattern-either:
-                  - pattern: ($LIST<int> $VAR)
-                  - pattern: ($LIST<long> $VAR)
-                  - pattern: ($LIST<float> $VAR)
-                  - pattern: ($LIST<bool> $VAR)
-                  - pattern: ($LIST<Guid> $VAR)
-                  - pattern: ($LIST<DateTime> $VAR)
-          - patterns:
-              - pattern-either:
-                  - pattern: nameof(...)
-                  - pattern: new DateTime(...)
+        - pattern: $OBJ.$FUNC(..., $INPUT, ...)
+        - pattern: return $OBJ.$FUNC(..., $INPUT, ...)
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode|HtmlEncoder|JavaScriptEncoder|TextEncoder|UrlEncoder)$
+    - patterns:
+        - pattern: Convert.$METHOD(...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+    - patterns:
+        - pattern-either:
+            - pattern: $INT.Parse(...)
+            - pattern: $INT.TryParse(...)
+            - pattern: $INT.TryParseExact(...)
+        - metavariable-regex:
+            metavariable: $INT
+            regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
+    - patterns:
+        - pattern-either:
+            - pattern: (int $NUM)
+            - pattern: (int? $NUM)
+            - pattern: (long $NUM)
+            - pattern: (long? $NUM)
+            - pattern: (float $NUM)
+            - pattern: (float? $NUM)
+            - pattern: (double $NUM)
+            - pattern: (double? $NUM)
+            - pattern: (bool $NUM)
+            - pattern: (bool? $NUM)
+            - pattern: (Guid $NUM)
+            - pattern: (Guid? $NUM)
+            - pattern: (DateTime $NUM)
+            - pattern: (DateTime? $NUM)
+            - pattern: var $X = (int) ...;
+            - pattern: var $X = (long) ...;
+            - pattern: var $X = (float) ...;
+            - pattern: var $X = (double) ...;
+            - pattern: var $X = (bool) ...;
+            - pattern: var $X = (Guid) ...;
+            - pattern: var $X = (DateTime) ...;
+    - patterns:
+        - pattern-either:
+            - pattern: ($LIST<int> $VAR)
+            - pattern: ($LIST<long> $VAR)
+            - pattern: ($LIST<float> $VAR)
+            - pattern: ($LIST<bool> $VAR)
+            - pattern: ($LIST<Guid> $VAR)
+            - pattern: ($LIST<DateTime> $VAR)
+    - patterns:
+        - pattern-either:
+            - pattern: nameof(...)
+            - pattern: new DateTime(...)
