@@ -356,6 +356,11 @@ def handler(raw_event_data, context):
 
 def start_scanns(event):
 
+    if event.get("scm_read_token"):
+        LOG.info("access token present")
+    else:
+        LOG.info("no access token present")
+
     scanners = event.get("scanners")
     skippable_directories = event.get("skippable_directories", [])
     featureflags = event.get("featureflags", [])
