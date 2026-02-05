@@ -16,6 +16,103 @@ rules:
         - "*.ts"
         - "*.tsx"
     severity: ERROR
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - pattern-either:
+          - pattern: process.argv
+          - patterns:
+            - pattern-inside: function ... ($REQ, $RES, ...) {...}
+            - pattern-either:
+                - pattern: $REQ.$QUERY
+                - pattern: $REQ.$BODY.$PARAM
+          - patterns:
+            - pattern-inside: |
+                function $FUN(..., $INPUT, ...) {
+                  ...
+                }
+            - pattern: $INPUT
+          - patterns:
+            - pattern-inside: |
+                (..., $INPUT, ...) => {
+                  ...
+                }
+            - pattern: $INPUT
+          - patterns:
+            - pattern-inside: |
+                function $FUN() {
+                ({..., $INPUT, ...}: Request, ...) => {
+                  ...
+                  }
+                  ...
+                }
+            - pattern-either:
+                - pattern: $INPUT
+                - pattern: $INPUT.$QUERY
+                - pattern: $INPUT.$BODY.$PARAM
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              $YAML = require('js-yaml')
+              ...
+          - pattern-inside: |
+              $YAML = require('js-yaml').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $YAML from 'js-yaml'
+              ...
+          - pattern-inside: |
+              import { ..., $YAML, ... } from 'js-yaml'
+              ...
+          - pattern-inside: |
+              import $YAML,{ ... } from 'js-yaml'
+              ...
+          - pattern-inside: |
+              import * as $YAML from 'js-yaml'
+              ...
+        - pattern-either:
+          - pattern: $YAML.load($ARG)
+          - patterns:
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(writeFile|writeFileSync|readFile|readFileSync)$
+            - pattern-either:
+              - patterns:
+                - pattern-inside: |
+                    $FILE = "$PATH"
+                    ...
+                    $FS.$METHOD($FILE, $ARG, ...)
+                    ...
+                    $YAML.load($FILE)
+              - patterns:
+                - pattern-inside: |
+                    $FILE = "$PATH"
+                    ...
+                    $FS.$METHOD($FILE, $ARG, ...)
+                    ...
+                    $YAML.load("$PATH")
+                - pattern-inside: |
+                    $X = "$PATH"
+                    ...
+                    $FS.$METHOD($X, ...)
+                    ...
+                    $CONTENT = $FS.$METHOD($X, ...)
+                    ...
+                    $YAML.load($CONTENT)
+          - patterns:
+            - metavariable-regex:
+                metavariable: $WRITE
+                regex: ^(writeFile|writeFileSync)$
+            - metavariable-regex:
+                metavariable: $READ
+                regex: ^(readFile|readFileSync)$
+            - pattern-inside: |
+                $FS.$WRITE("$PATH", $INPUT, ...)
+                ...
+                $CONTENT = $FS.$READ("$PATH", ...)
+                ...
+                $YAML.load($CONTENT)
     metadata:
       owasp-web: a8
       cwe: cwe-502
