@@ -1,4 +1,4 @@
 export function redirectUser(menuActionRedirectLinks: any) {
-  // ruleid: AIK_js_local_open_redirect
+  // ruleid: AIK_js_xss_location
   window.location.href = menuActionRedirectLinks.proxyAsUserPage;
 }
