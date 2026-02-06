@@ -13,22 +13,17 @@ rules:
     pattern-sources:
       - pattern-either:
         - patterns:
-          - pattern-inside: function ... ($REQ, $RES, ...) {...}
-          - pattern-either:
-              - pattern: $REQ.$QUERY
-              - pattern: $REQ.$BODY.$PARAM
-        - patterns:
           - pattern-inside: |
               function $FUN(..., $INPUT, ...) {
                 ...
               }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
         - patterns:
           - pattern-inside: |
               (..., $INPUT, ...) => {
                 ...
               }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
         - patterns:
           - pattern-inside: |
               function $FUN() {
@@ -37,13 +32,13 @@ rules:
                 }
                 ...
               }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
         - patterns:
           - pattern-inside: |
               function $FUN({..., $INPUT, ...}: Request, ...){
               ...
               }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
         - focus-metavariable: $INPUT
