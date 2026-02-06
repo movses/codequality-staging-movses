@@ -8,6 +8,7 @@ rules:
     patterns:
       - pattern-inside: |
             RUN ... curl ... $LINK ...
+      - focus-metavariable: $LINK
       - metavariable-regex:
           metavariable: $LINK
           regex: 'http'
