@@ -24,7 +24,7 @@ rules:
           - pattern-either:
             - pattern: |
                 window.location.href = <...$INPUT...>
-            - pattern: |
-                location.href = <...$INPUT...>
-            - pattern: |
-                window.location = <...$INPUT...>
+#            - pattern: |
+#                location.href = <...$INPUT...>
+#            - pattern: |
+#                window.location = <...$INPUT...>
