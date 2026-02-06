@@ -1,0 +1,30 @@
+rules:
+  - id: AIK_js_xss_location
+    message: Use of window.location.href can lead to open-redirect if user input is used for redirection.
+    languages:
+      - javascript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              function $FUN(..., $INPUT, ...) {
+                ...
+              }
+          - focus-metavariable: $INPUT
+      - patterns:
+          - pattern-inside: |
+              (..., $INPUT, ...) => {
+                ...
+              }
+          - focus-metavariable: $INPUT
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $INPUT
+          - pattern-either:
+            - pattern: |
+                window.location.href = <...$INPUT...>
+#            - pattern: |
+#                location.href = <...$INPUT...>
+#            - pattern: |
+#                window.location = <...$INPUT...>
