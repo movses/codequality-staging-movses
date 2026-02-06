@@ -5,13 +5,14 @@ rules:
     severity: ERROR
     message: The application dynamically constructs file or path information. If the path
     pattern-sources:
-    - patterns:
-      - pattern-inside: |
-          $RETURN $METHOD(...,$PARAM,...){...}
-      - pattern: $PARAM
-      - pattern-not-inside: |
-          [TestCase(...)]
-          $RETURN $METHOD(...,$PARAM,...){...}
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: (..., $PARAM, ...) => { ... }
+          - pattern-not-inside: |
+              [TestCase(...)]
+              $RETURN $METHOD(...,$PARAM,...){...}
     pattern-sinks:
       # Separate patterns block for the sinks where we confirmed that only the first parameter is vulnerable to a path traversal
       - patterns:
@@ -41,6 +42,9 @@ rules:
           - pattern: System.Xml.XmlReader.Create($PARAM, ...)
           - pattern: new System.IO.FileStream($PARAM, ...)
           - pattern: new FileStream($PARAM, ...)
+          - pattern: Results.File($PARAM)
+          - pattern: Results.PhysicalFile($PARAM)
+          - pattern: Results.VirtualFile($PARAM)
         - focus-metavariable: $PARAM
       - patterns:
         - pattern-either:
