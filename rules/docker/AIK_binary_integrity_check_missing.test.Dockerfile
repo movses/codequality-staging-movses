@@ -8,8 +8,8 @@ RUN dnf upgrade -y
 # security patches
 RUN dnf -y --refresh install libxml2-2.10.4-1.amzn2023.0.12
 
-# ruleid: AIK_binary_integrity_check_missing
 RUN dnf install -y tar gzip \
+    # ruleid: AIK_binary_integrity_check_missing
     && curl -LO https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz \
     && mkdir -p /opt/amazon-corretto-8 \
     && tar -xzf amazon-corretto-8-x64-linux-jdk.tar.gz -C /opt/amazon-corretto-8 --strip-components=1 \
