@@ -1,0 +1,36 @@
+rules:
+  - id: AIK_js_tainted_express_render
+    message: >-
+      Direct use of user-controlled objects as arguments to the express.render() function can result in server-side template injection when the template engine evaluates untrusted data.
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_booleans: true
+      taint_assume_safe_numbers: true
+      taint_assume_safe_functions: true
+    pattern-sources:
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              function $FUN(..., $INPUT, ...) {
+                ...
+              }
+          - focus-metavariable: $INPUT
+        - patterns:
+          - pattern-inside: |
+              (..., $INPUT, ...) => {
+                ...
+              }
+          - focus-metavariable: $INPUT
+    pattern-sinks:
+      - patterns:
+        - focus-metavariable: $INPUT
+        - pattern-either:
+          - pattern: $RES.render($INPUT)
+          - pattern: $RES.render($VIEW, $INPUT, ...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $STRING.replace(...)
+          - pattern: replace(...)
