@@ -100,4 +100,18 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
   }
 })
 
+function $FUN(
+  { params, query, body }: Request,
+  $INPUT: string
+): string {
+  // example logic
+  const id = params?.id ?? "unknown";
+  const search = query?.q ?? "none";
+
+// ruleid: AIK_js_tainted_express_render
+      res.render('dataErasureResult', { ...params })
+
+  return `id=${id}, search=${search}, input=${$INPUT}, body=${JSON.stringify(body)}`;
+}
+
 export default router
