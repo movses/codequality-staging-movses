@@ -100,7 +100,7 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
   }
 })
 
-function $FUN(
+function badFunction(
   { params, query, body }: Request,
   $INPUT: string
 ): string {
