@@ -115,3 +115,19 @@ function badFunction(
 }
 
 export default router
+
+
+export class InternalDocumentPdfController {
+  @Post('/render_pdf')
+  @Middleware(checkInternalToken)
+  async renderPdf({ req, res }: RequestArgs) {
+
+    const data = req.body;
+
+
+    res.locals.filename = 'generated_document';
+
+    // ruleid:  AIK_js_tainted_express_render
+    return res.render('document_template', data);
+  }
+}

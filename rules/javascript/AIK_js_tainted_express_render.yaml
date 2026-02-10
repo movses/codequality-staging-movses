@@ -20,6 +20,12 @@ rules:
           - focus-metavariable: $REQ
         - patterns:
           - pattern-inside: |
+              function $FUN(..., {$REQ, $RES}: $REQUEST, ...) {
+                ...
+              }
+          - focus-metavariable: $REQ
+        - patterns:
+          - pattern-inside: |
               ($REQ, $RES, ...) => {
                 ...
               }
@@ -28,12 +34,12 @@ rules:
       - patterns:
         - pattern-either:
           - patterns:
-            - pattern: $RES.render($INPUT)
+            - pattern: $RES. ... .render($INPUT)
             - metavariable-regex:
                 metavariable: $RES
                 regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom)\b).*$
           - patterns:
-            - pattern: $RES.render($VIEW, $INPUT, ...)
+            - pattern: $RES. ... .render($VIEW, $INPUT, ...)
             - metavariable-regex:
                 metavariable: $RES
                 regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom)\b).*$
