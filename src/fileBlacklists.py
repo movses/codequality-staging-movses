@@ -138,6 +138,7 @@ CONTAINS_BLACK_LIST = [
     "/__fixtures__/",
     "/__mocks__/",
     "/mocks/",
+    "/wire-mock/",
     "ckeditor.js",
     "codemirror.js",
     "editor.worker.js",
