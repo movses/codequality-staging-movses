@@ -15,6 +15,21 @@ import { UserModel } from '../models/user'
 
 const router = express.Router()
 
+app.post(
+    '/foo_bar/:fooName',
+    toBeDeleted(),
+    app.inputSchema({
+        params: {
+            foo: Joi.string().required(),
+        },
+    }),
+    async (req, res) => {
+        const {foo} = req.params;
+// ruleid: AIK_js_tainted_express_render
+        return res.render(`foobar/${foo}`, req.body);
+    }
+)
+
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
   if (!loggedInUser) {
@@ -130,4 +145,3 @@ export class InternalDocumentPdfController {
     // ruleid:  AIK_js_tainted_express_render
     return res.render('document_template', data);
   }
-}
