@@ -14,23 +14,52 @@ rules:
       - pattern-either:
         - patterns:
           - pattern-inside: |
-              function $FUN(..., $INPUT, ...) {
+              function $FUN($REQ, $RES, ...) {
                 ...
               }
-          - focus-metavariable: $INPUT
+          - focus-metavariable: $REQ
         - patterns:
           - pattern-inside: |
-              (..., $INPUT, ...) => {
+              ($REQ, $RES, ...) => {
                 ...
               }
-          - focus-metavariable: $INPUT
+          - focus-metavariable: $REQ
     pattern-sinks:
       - patterns:
-        - focus-metavariable: $INPUT
         - pattern-either:
-          - pattern: $RES.render($INPUT)
-          - pattern: $RES.render($VIEW, $INPUT, ...)
+          - patterns:
+            - pattern: $RES.render($INPUT)
+            - metavariable-regex:
+                metavariable: $RES
+                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom)\b).*$
+          - patterns:
+            - pattern: $RES.render($VIEW, $INPUT, ...)
+            - metavariable-regex:
+                metavariable: $RES
+                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom)\b).*$
     pattern-sanitizers:
       - pattern-either:
           - pattern: $STRING.replace(...)
           - pattern: replace(...)
+          - pattern-either:
+            - pattern-inside: |
+                $MUSTACHE = require('mustache')
+                ...
+            - pattern-inside: |
+                $MUSTACHE = require('mustache').$FUNC(...)
+                ...
+            - pattern-inside: |
+                import $MUSTACHE from 'mustache'
+                ...
+            - pattern-inside: |
+                import { ..., $MUSTACHE, ... } from 'mustache'
+                ...
+            - pattern-inside: |
+                import $MUSTACHE,{ ... } from 'mustache'
+                ...
+            - pattern-inside: |
+                import * as $MUSTACHE from 'mustache'
+                ...
+            - pattern-inside: |
+                import { ..., mustache, ... } from $MUSTACHE
+                ...
