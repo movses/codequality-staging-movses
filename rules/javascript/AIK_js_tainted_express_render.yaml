@@ -1,7 +1,6 @@
 rules:
   - id: AIK_js_tainted_express_render
-    message: >-
-      Direct use of user-controlled objects as arguments to the express.render() function can result in server-side template injection when the template engine evaluates untrusted data.
+    message: Direct use of user-controlled objects as arguments to express.render() can result in server-side template injection.
     languages:
       - javascript
     severity: ERROR
@@ -11,19 +10,42 @@ rules:
       taint_assume_safe_numbers: true
       taint_assume_safe_functions: true
     pattern-sources:
-      - pattern-either:
-        - patterns:
-          - pattern-inside: |
-              function $FUN(..., $INPUT, ...) {
+      - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $EXPRESS = require('express')
                 ...
-              }
-          - focus-metavariable: $INPUT
-        - patterns:
-          - pattern-inside: |
-              (..., $INPUT, ...) => {
+            - pattern-inside: |
+                $EXPRESS = require('express').$FUNC(...)
                 ...
-              }
-          - focus-metavariable: $INPUT
+            - pattern-inside: |
+                import $EXPRESS from 'express'
+                ...
+            - pattern-inside: |
+                import { ..., $EXPRESS, ... } from 'express'
+                ...
+            - pattern-inside: |
+                import $EXPRESS,{ ... } from 'express'
+                ...
+            - pattern-inside: |
+                import * as $EXPRESS from 'express'
+                ...
+            - pattern-inside: |
+                import { ..., express, ... } from $EXPRESS
+                ...
+        - pattern-either:
+          - patterns:
+            - pattern-inside: |
+                function $FUN(..., $INPUT, ...) {
+                  ...
+                }
+            - focus-metavariable: $INPUT
+          - patterns:
+            - pattern-inside: |
+                (..., $INPUT, ...) => {
+                  ...
+                }
+            - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
         - focus-metavariable: $INPUT
