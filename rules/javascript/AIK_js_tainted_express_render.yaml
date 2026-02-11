@@ -11,27 +11,65 @@ rules:
       taint_assume_safe_numbers: true
       taint_assume_safe_functions: true
     pattern-sources:
-      - pattern-either:
-        - patterns:
-          - pattern-inside: |
-              function $FUN($REQ, $RES, ...) {
-                ...
-              }
-          - focus-metavariable: $REQ
-        - patterns:
-          - pattern-inside: |
-              function $FUN(..., {$REQ, $RES}: $REQUEST, ...) {
-                ...
-              }
-          - focus-metavariable: $REQ
-        - patterns:
-          - pattern-inside: |
-              ($REQ, $RES, ...) => {
-                ...
-              }
-          - focus-metavariable: $REQ
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $EXPRESS = require('express')
+                  ...
+              - pattern-inside: |
+                  $EXPRESS = require('express').$FUNC(...)
+                  ...
+              - pattern-inside: |
+                  import $EXPRESS from 'express'
+                  ...
+              - pattern-inside: |
+                  import { ..., $EXPRESS, ... } from 'express'
+                  ...
+              - pattern-inside: |
+                  import $EXPRESS,{ ... } from 'express'
+                  ...
+              - pattern-inside: |
+                  import * as $EXPRESS from 'express'
+                  ...
+              - pattern-inside: |
+                  import { ..., express, ... } from $EXPRESS
+                  ...
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - pattern-inside: |
+                function $FUN($REQ, $RES, ...) {
+                  ...
+                }
+            - focus-metavariable: $REQ
+          - patterns:
+            - pattern-inside: |
+                function $FUN(..., {$REQ, $RES}: $REQUEST, ...) {
+                  ...
+                }
+            - focus-metavariable: $REQ
+          - patterns:
+            - pattern-inside: |
+                ($REQ, $RES, ...) => {
+                  ...
+                }
+            - focus-metavariable: $REQ
     pattern-sinks:
       - patterns:
+        - focus-metavariable: $INPUT
         - pattern-either:
           - patterns:
             - pattern: $RES.render($INPUT)
