@@ -11,6 +11,44 @@ rules:
         - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM, ...) { ... }
         - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
       - pattern: $PARAM
+    - pattern: $PARAM = $FUNC(...);
+  pattern-propagators:
+    - pattern: snprintf($PARAM, $SIZE, $FMT, $TAINTED, ...)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: snprintf($PARAM, $SIZE, $TAINTED, ...)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: strcpy($PARAM, $TAINTED)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: strncpy($PARAM, $TAINTED, $SIZE)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: strcat($PARAM, $TAINTED)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: strncat($PARAM, $TAINTED, $SIZE)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: strdup($TAINTED)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: memcpy($PARAM, $TAINTED, $SIZE)
+      from: $TAINTED
+      to: $PARAM
+    - pattern: $PARAM = $TAINTED
+      from: $TAINTED
+      to: $PARAM
+    - pattern: $PARAM = &$TAINTED
+      from: $TAINTED
+      to: $PARAM
+    - pattern: $PARAM[$INDEX] = $TAINTED
+      from: $TAINTED
+      to: $PARAM
+    - pattern: strtok($TAINTED, $DELIM)
+      from: $TAINTED
+      to: $PARAM
   pattern-sinks:
     - patterns:
        - pattern-either:
@@ -19,3 +57,4 @@ rules:
           - pattern: printf($PARAM, ...);
        - focus-metavariable: $PARAM
   severity: "ERROR"
+
