@@ -11,26 +11,99 @@ rules:
       taint_assume_safe_numbers: true
       taint_assume_safe_functions: true
     pattern-sources:
-      - pattern-either:
-        - patterns:
-          - pattern-inside: |
-              function $FUN(..., $INPUT, ...) {
-                ...
-              }
-          - focus-metavariable: $INPUT
-        - patterns:
-          - pattern-inside: |
-              (..., $INPUT, ...) => {
-                ...
-              }
-          - focus-metavariable: $INPUT
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $EXPRESS = require('express')
+                  ...
+              - pattern-inside: |
+                  $EXPRESS = require('express').$FUNC(...)
+                  ...
+              - pattern-inside: |
+                  import $EXPRESS from 'express'
+                  ...
+              - pattern-inside: |
+                  import { ..., $EXPRESS, ... } from 'express'
+                  ...
+              - pattern-inside: |
+                  import $EXPRESS,{ ... } from 'express'
+                  ...
+              - pattern-inside: |
+                  import * as $EXPRESS from 'express'
+                  ...
+              - pattern-inside: |
+                  import { ..., express, ... } from $EXPRESS
+                  ...
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - pattern-inside: |
+                function $FUN($REQ, $RES, ...) {
+                  ...
+                }
+            - focus-metavariable: $REQ
+          - patterns:
+            - pattern-inside: |
+                function $FUN(..., {$REQ, $RES}: $REQUEST, ...) {
+                  ...
+                }
+            - focus-metavariable: $REQ
+          - patterns:
+            - pattern-inside: |
+                ($REQ, $RES, ...) => {
+                  ...
+                }
+            - focus-metavariable: $REQ
     pattern-sinks:
       - patterns:
         - focus-metavariable: $INPUT
         - pattern-either:
-          - pattern: $RES.render($INPUT)
-          - pattern: $RES.render($VIEW, $INPUT, ...)
+          - patterns:
+            - pattern: $RES.render($INPUT)
+            - metavariable-regex:
+                metavariable: $RES
+                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom|sass|css|style)\b).*$
+          - patterns:
+            - pattern: $RES.render($VIEW, $INPUT, ...)
+            - metavariable-regex:
+                metavariable: $RES
+                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom|sass|css|style)\b).*$
     pattern-sanitizers:
       - pattern-either:
           - pattern: $STRING.replace(...)
           - pattern: replace(...)
+          - pattern-either:
+            - pattern-inside: |
+                $MUSTACHE = require('mustache')
+                ...
+            - pattern-inside: |
+                $MUSTACHE = require('mustache').$FUNC(...)
+                ...
+            - pattern-inside: |
+                import $MUSTACHE from 'mustache'
+                ...
+            - pattern-inside: |
+                import { ..., $MUSTACHE, ... } from 'mustache'
+                ...
+            - pattern-inside: |
+                import $MUSTACHE,{ ... } from 'mustache'
+                ...
+            - pattern-inside: |
+                import * as $MUSTACHE from 'mustache'
+                ...
+            - pattern-inside: |
+                import { ..., mustache, ... } from $MUSTACHE
+                ...

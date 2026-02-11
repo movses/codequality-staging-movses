@@ -15,6 +15,21 @@ import { UserModel } from '../models/user'
 
 const router = express.Router()
 
+app.post(
+    '/foo_bar/:fooName',
+    toBeDeleted(),
+    app.inputSchema({
+        params: {
+            foo: Joi.string().required(),
+        },
+    }),
+    async (req, res) => {
+        const {foo} = req.params;
+// ruleid: AIK_js_tainted_express_render
+        return res.render(`foobar/${foo}`, req.body);
+    }
+)
+
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
   if (!loggedInUser) {
@@ -94,6 +109,24 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
     } else {
 // ruleid: AIK_js_tainted_express_render
       res.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      root.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      react.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      reactdom.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      mustache.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      container.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      dom.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      sass.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      css.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      style.render('dataErasureResult', { ...req.body })
     }
   } catch (error) {
     next(error)
@@ -115,3 +148,18 @@ function badFunction(
 }
 
 export default router
+
+
+export class InternalDocumentPdfController {
+  @Post('/render_pdf')
+  @Middleware(checkInternalToken)
+  async renderPdf({ req, res }: RequestArgs) {
+
+    const data = req.body;
+
+
+    res.locals.filename = 'generated_document';
+
+    // ruleid:  AIK_js_tainted_express_render
+    return res.render('document_template', data);
+  }
