@@ -134,6 +134,7 @@ CONTAINS_BLACK_LIST = [
     "/lib/Doctrine/",
     "Tests.cs",
     "_test.go",
+    "_test.rs",
     "/smoketests/",
     "/__fixtures__/",
     "/__mocks__/",
