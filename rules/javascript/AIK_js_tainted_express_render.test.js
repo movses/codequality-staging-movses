@@ -109,6 +109,24 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
     } else {
 // ruleid: AIK_js_tainted_express_render
       res.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      root.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      react.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      reactdom.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      mustache.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      container.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      dom.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      sass.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      css.render('dataErasureResult', { ...req.body })
+// ok: AIK_js_tainted_express_render
+      style.render('dataErasureResult', { ...req.body })
     }
   } catch (error) {
     next(error)
