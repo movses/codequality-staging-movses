@@ -16,6 +16,11 @@ rules:
               metavariable: $X
               patterns:
                 - pattern-not-regex: (int|long|float|double|bool|Guid)
+      - pattern: $INPUT.ReadLine()
+      - pattern: HttpContext.Request.$QUERY[...]
+      - pattern: $INPUT.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
     pattern-sinks:
       - patterns:
         - focus-metavariable: $VAR
