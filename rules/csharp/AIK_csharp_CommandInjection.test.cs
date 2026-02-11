@@ -267,3 +267,31 @@ namespace VulnerableApp
         }
     }
 }
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Enter filename:");
+        string userInput = Console.ReadLine();
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = HttpContext.Request.$QUERY["test"];
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = Clipboard.GetText();
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = Environment.GetCommandLineArgs();
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = textBox1.Text;
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+    }
+}
