@@ -16,8 +16,8 @@ yaml.load(loaded1); // fails
 
 app.post("/upload", upload.single("file"), (req, res) => {
   const file1 = req.file;
-  //ruleid: AIK_ts_yaml_deserialize
   const savePath = "static/location/test.yaml";
+  //ruleid: AIK_ts_yaml_deserialize
   fs.writeFile(savePath, file1.buffer, (err) => {
     if (err) {
       console.error(err);
