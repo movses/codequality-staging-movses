@@ -1,0 +1,12 @@
+rules:
+- id: AIK_java_exposure_sensitive_endpoints
+  message: The use of `permitAll()` on 'actuator' endpoint can expose sensitive endpoints to unauthenticated users, 
+    bypassing security controls and potentially leading to data leaks, privilege escalation, or full system compromise.
+  languages:
+    - java
+  severity: ERROR
+  patterns:
+     - pattern: $SOMETHING.requestMatchers("$WHITELIST").permitAll()
+     - metavariable-regex:
+         metavariable: $WHITELIST
+         regex: ^(\/\*\*)|(\/actuator\/(?!health).*)$

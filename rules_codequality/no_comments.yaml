@@ -1,8 +1,0 @@
-rules:
-  - id: AIK_AI_no_comments
-    title: Functions without explanatory comments
-    prompt: "Flag functions missing comments ONLY if ALL conditions are met - function is >5 lines AND contains complex business logic/algorithms/non-obvious behavior. NEVER flag if function is ≤3 lines. NEVER flag if function name clearly describes its purpose. NEVER flag getter/accessor functions or computed properties that return derived values. NEVER flag basic math operations or simple business calculations. NEVER flag if there are explanatory comments immediately before the function. Consider the context - framework patterns often use declarative names that describe the result, not the implementation."
-    languages: [generic]
-    severity: ERROR
-    priority: 4
-    confidence_threshold: 0.8

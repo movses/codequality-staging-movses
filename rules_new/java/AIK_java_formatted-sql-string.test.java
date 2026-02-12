@@ -30,6 +30,8 @@ public class SqlExample {
         // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
         // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("Select * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery(" select * FROM " + tableName);
         // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("DELETE * FROM " + tableName);
@@ -156,6 +158,10 @@ public class SqlExample {
         System.err.println("SELECT * FROM " + tableName);
         // ok:AIK_java_formatted-sql-string
         logger.error("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        log.error("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        LOG.error("SELECT * FROM " + tableName);
     }
 
     public void findAccountsById(String id) throws SQLException {

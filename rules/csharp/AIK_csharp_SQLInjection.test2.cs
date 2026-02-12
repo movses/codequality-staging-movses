@@ -29,7 +29,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test12(string inputVal)
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("SELECT * FROM Users WHERE Name LIKE ");
@@ -40,7 +40,34 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test121(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder();
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append("SELECT * FROM Users WHERE Name LIKE ").Append("%").Append(inputVal).Append("%");
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test121(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder("SELECT * FROM Users WHERE Name LIKE ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append("%").Append(inputVal).Append("%");
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test121(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder("SELECT ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append(inputVal).Append(".nextval FROM DUAL CONNECT BY LEVEL <= ").Append(count.ToString(CultureInfo.InvariantCulture));
+        var users = _context.Users.FromSqlRaw(sb.ToString()).ToList();
+        return View(users);
+    }
+
+    public IActionResult Test13(string inputVal)
     {
         StringBuilder sb = new StringBuilder();
         sb.Append(@"SELECT * FROM Users WHERE Name LIKE ");
@@ -51,7 +78,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test1(string inputVal,string inputVal2)
     {
         string query = "SELECT * FROM Users WHERE Name LIKE ";
         query += "%";
@@ -61,7 +88,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test1(string inputVal,string inputVal2,string inputVal3)
     {
         string query = @"SELECT * FROM Users WHERE Name LIKE ";
         query += "%";
@@ -71,7 +98,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test14(string inputVal)
     {
         string query = "SELECT * FROM Users WHERE Name LIKE ";
         // ruleid: AIK_csharp_SQLInjection
@@ -79,7 +106,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test15(string inputVal)
     {
         string query = "SELECT * FROM Users WHERE Name LIKE {0}";
         // ruleid: AIK_csharp_SQLInjection
@@ -87,7 +114,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test16()
     {
         string inputVal = Console.ReadLine();
         // ruleid: AIK_csharp_SQLInjection
@@ -95,7 +122,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test17()
     {
         string inputVal = Console.ReadLine();
         // ruleid: AIK_csharp_SQLInjection
@@ -103,7 +130,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test18()
     {
         string inputVal = Console.ReadLine();
         // ruleid: AIK_csharp_SQLInjection
@@ -111,7 +138,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test19()
     {
         string inputVal = HttpContext.Request.Query["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -119,7 +146,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test10()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -127,7 +154,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test21()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -136,7 +163,7 @@ public class HomeCtrl : Controller
     }
 
     // avoid to many weird FP
-    public IActionResult Test1()
+    public IActionResult Test31()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ok: AIK_csharp_SQLInjection
@@ -144,7 +171,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test41()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -156,7 +183,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test51()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -164,7 +191,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test61()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ok: AIK_csharp_SQLInjection
@@ -172,7 +199,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test71()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ok: AIK_csharp_SQLInjection
@@ -180,7 +207,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test81()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -190,7 +217,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test91()
     {
         string inputVal = HttpContext.Request.Form["input"];
         // ruleid: AIK_csharp_SQLInjection
@@ -203,7 +230,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test100()
     {
         string inputVal = textBox1.Text;
         // ruleid: AIK_csharp_SQLInjection
@@ -211,7 +238,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test101()
     {
         string inputVal = Clipboard.GetText();
         // ruleid: AIK_csharp_SQLInjection
@@ -219,7 +246,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test102()
     {
         string inputVal = Clipboard.GetText();
         // ruleid: AIK_csharp_SQLInjection
@@ -227,7 +254,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1()
+    public IActionResult Test103()
     {
         string[] args = Environment.GetCommandLineArgs();
         // ruleid: AIK_csharp_SQLInjection
@@ -261,7 +288,7 @@ public class HomeCtrl : Controller
     }
 
     // Sanitizers tests
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test104(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (int) inputVal + "%").ToList();
@@ -269,49 +296,49 @@ public class HomeCtrl : Controller
     }
 
     // Sanitizers tests
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test105(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (int) inputVal + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test106(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (long) inputVal + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test107(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (float) inputVal + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test108(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (double) inputVal + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test109(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (bool) inputVal + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test1110(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + (Guid) inputVal + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test111(string inputVal)
     {
         var val = (double) inputVal;
         // ok: AIK_csharp_SQLInjection
@@ -319,182 +346,182 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test112(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Double.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test113(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + DateTime.TryParseExact(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test114(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Double.TryParse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test115(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + UIntPtr.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test116(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Int32.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test117(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + SByte.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test118(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Single.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test119(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + DateTime.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test120(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Guid.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test121(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Decimal.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test122(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Boolean.Parse(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test123(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64CharString(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test124(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64String(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test125(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToUInt16(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test126(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToSingle(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test127(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToSByte(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test128(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToInt64(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test129(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToDouble(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test130(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToDecimal(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test131(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToDateTime(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test132(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBoolean(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test133(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" + Convert.ToBase64CharArray(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test1(string inputVal)
+    public IActionResult Test134(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw("SELECT * FROM Users WHERE Name LIKE %" +  TimeSpan.FromTicks(inputVal) + "%").ToList();
         return View(users);
     }
 
-    public IActionResult Test2([FromBody] CmdBody body)
+    public IActionResult Test201([FromBody] CmdBody body)
     {
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw($"SELECT * FROM Users WHERE Name LIKE %{body.value}%").ToList();
         return View(users);
     }
 
-    public IActionResult Test3(CmdForm form)
+    public IActionResult Test301(CmdForm form)
     {
         // ruleid: AIK_csharp_SQLInjection
         var users = _context.Users.FromSqlRaw(string.Format("SELECT * FROM Users WHERE Name LIKE %{0}%", form.Line)).ToList();
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test135(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var users = db.Query("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
@@ -502,7 +529,7 @@ public class HomeCtrl : Controller
     }
 
     //Only exact matches, avoid other method names with Query in them -> BUT with new approach, this should hit
-    public View Test1(string inputVal)
+    public View Test136(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var users = db.QueryMyOwnMethod("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
@@ -510,14 +537,14 @@ public class HomeCtrl : Controller
     }
 
     //Only exact matches with ExecuteQuery or ExecuteCommand -> BUT with new approach, this should hit
-    public View Test1(string inputVal)
+    public View Test137(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
         var users = db.Execute("SELECT * FROM Users WHERE Name LIKE %" + inputVal).ToList();
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test138(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -525,7 +552,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test139(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -533,7 +560,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test140(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -541,7 +568,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test141(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -549,7 +576,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test142(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -557,7 +584,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test143(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -565,7 +592,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test144(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -573,7 +600,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test145(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -581,7 +608,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test146(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -589,7 +616,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test147(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -597,7 +624,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test148(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -605,7 +632,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test149(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -613,7 +640,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test150(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -621,7 +648,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test151(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -629,7 +656,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test152(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -637,7 +664,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test153(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -645,7 +672,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test154(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -653,7 +680,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test155(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -661,7 +688,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test156(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -669,7 +696,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test157(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -677,7 +704,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test158(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -685,7 +712,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test159(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -693,7 +720,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test160(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -701,7 +728,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test161(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -709,7 +736,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test162(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -717,7 +744,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test163(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -725,7 +752,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test164(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -733,7 +760,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(string inputVal)
+    public View Test165(string inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -741,7 +768,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(DateTime inputVal)
+    public View Test166(DateTime inputVal)
     {
         DataContext db = new DataContext();
         // ok: AIK_csharp_SQLInjection
@@ -749,7 +776,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(IEnumerable<int> inputVal)
+    public View Test167(IEnumerable<int> inputVal)
     {
         DataContext db = new DataContext();
         // ok: AIK_csharp_SQLInjection
@@ -757,7 +784,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(List<int> inputVal)
+    public View Test168(List<int> inputVal)
     {
         DataContext db = new DataContext();
         // ok: AIK_csharp_SQLInjection
@@ -765,7 +792,7 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
-    public View Test1(IEnumerable<string> inputVal)
+    public View Test169(IEnumerable<string> inputVal)
     {
         DataContext db = new DataContext();
         // ruleid: AIK_csharp_SQLInjection
@@ -779,7 +806,7 @@ public class HomeCtrl : Controller
         return conn.Query<bool>("SELECT Value FROM AppSettings WHERE Name = 'inputVal';").FirstOrDefault();
     }
 
-    public View TestFalsePositives(string inputVal)
+    public View TestFalsePositives1(string inputVal)
     {
         var cmd = new SqlCommand(
             // ok: AIK_csharp_SQLInjection
@@ -787,7 +814,7 @@ public class HomeCtrl : Controller
             conn);
     }
 
-    public View TestFalsePositives(string inputVal)
+    public View TestFalsePositives2(string inputVal)
     {
         var eventIdNotLocked = beContext.Database.SqlQuery<int>(
             // ok: AIK_csharp_SQLInjection
@@ -804,7 +831,7 @@ public class HomeCtrl : Controller
             ")  ORDER BY id ").ToArray();
     }
 
-    public View TestFalsePositives(string inputVal)
+    public View TestFalsePositives3(string inputVal)
     {
         // ok: AIK_csharp_SQLInjection
         DefaultFunctionNr = clientContext.Database.SqlQuery<int>($@"

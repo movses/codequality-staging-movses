@@ -22,6 +22,12 @@ public class Index {
 		return "index";
 	}
 
+	private static ProcessBuilder buildPSProcess(String command) {
+		// ruleid: AIK_java_command-injection
+    return new ProcessBuilder("powershell.exe", "-NoProfile", "-Command", "\"" + command + "\"")
+            .redirectError(Redirect.INHERIT);
+  }
+
 	@PostMapping("/login")
 	public String login(@Valid Credential credential, BindingResult result, Model model) {
 		
@@ -89,5 +95,69 @@ public class Index {
         return output.toString();
     }
 
+    @GetMapping(
+            value = "/image",
+            produces = MediaType.IMAGE_JPEG_VALUE
+    )
+    public @ResponseBody
+    String proxyUrlWithCurl(@RequestParam String url) throws IOException, InterruptedException {
+        File temporaryJpgFile = new File(String.format("/tmp/img-%d.jpg", System.currentTimeMillis()));
+
+        Span curlSpan = tracer.buildSpan("/image")
+                .withTag("peer.address", url) // we use this instead of url because it technically does not need to be one
+                .withTag(Tags.COMPONENT, "curl")
+                .withTag(Tags.SPAN_KIND, Tags.SPAN_KIND_CLIENT)
+                .start();
+
+        /*
+         * VULNERABLE CODE BELOW
+         * it's never a good idea to not sanitize a user controlled URL
+         */
+        String[] command = {"/bin/sh", "-c", "curl --silent -S " + url + " --max-time 10 --output " + temporaryJpgFile.getAbsolutePath()};
+        // ruleid: AIK_java_command-injection
+        ProcessBuilder processBuilder = new ProcessBuilder(command);
+        processBuilder.directory(new File("/home/"));
+        Process process = processBuilder.start();
+
+        BufferedReader err = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+
+        String errline;
+        while ((errline = err.readLine()) != null) {
+            logger.warn("ERR: {}", errline);
+        }
+
+        /*
+         * wait until process completes, this should be always after the
+         * input_stream of ProcessBuilder is read to avoid deadlock
+         * situations
+         */
+        process.waitFor();
+
+        // close the buffered readers
+        err.close();
+
+        /* exit code can be obtained only after process completes, 0
+         * indicates a successful completion
+         */
+        int exitCode = process.exitValue();
+        logger.info("curl exit code: {}", exitCode);
+        curlSpan.log("curl exit code: " + exitCode);
+
+        // finally destroy the process
+        process.destroy();
+        if (exitCode != 0) {
+            curlSpan.setTag(Tags.ERROR, true);
+        }
+        curlSpan.finish();
+
+        FileInputStream fis = new FileInputStream(temporaryJpgFile);
+
+        byte[] bytes = IOUtils.toByteArray(fis);
+
+        String base64Image = encodeBase64(bytes);
+        Files.deleteIfExists(temporaryJpgFile.toPath());
+
+        return String.format("data:image/jpg;base64,%s", base64Image);
+    }
 
 }

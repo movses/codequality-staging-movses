@@ -25,17 +25,25 @@ object Main extends IOApp {
     sql"""INSERT INTO users (name) VALUES (${name})"""
   }
 
-  def twoAction(implicit name: String) = {
+  def twoAction1(implicit name: String) = {
     // ok: AIK_scala_sqli
     sql"""INSERT INTO users (name) VALUES ($name)"""
   }
 
-  def twoAction(implicit name: String) = {
+  def twoAction2(implicit name: String) = {
     // ruleid: AIK_scala_sqli
     SQL("INSERT INTO users (name) VALUES (\""+name+"\")")
   }
 
-  
+  override def findId(day: LocalDate, entityType: RatingEntityType, storeUuid: String): Option[Long] = {
+    val sql = s"select $columnId " +
+      s"from $tableName " +
+      s"where $columnTimestamp = '${day.toString}' " +
+      // ruleid: AIK_scala_sqli
+      s"and $columnEntityType = ${entityType.toValue} " +
+      // ruleid: AIK_scala_sqli
+      s"and $columnStoreUuid = '$storeUuid'"
+  }
 
   object NameQueryParamMatcher extends QueryParamDecoderMatcher[String]("name")
 

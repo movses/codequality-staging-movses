@@ -7,6 +7,25 @@ public class Home
     {
         // ruleid: AIK_csharp_CommandInjection
         Process.Start(inputVal);
+
+        group.MapPost("/convert", async (string inputFile, string outputFormat) =>
+        {
+            var process = new Process
+            {
+                // ruleid: AIK_csharp_CommandInjection
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "/bin/bash",
+                    Arguments = $"-c \"convert {inputFile} output.{outputFormat}\"",
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false
+                }
+            };
+            process.Start();
+            var output = await process.StandardOutput.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            return Results.Ok(new { output });
+        });
     }
 
     public void Test7(string inputVal)
@@ -136,7 +155,7 @@ public class Home
         }
     }
 
-    public static bool CallProcess(string what, string args)
+    public static bool CallProcess(string what, string args, string args2)
     {
         ProcessStartInfo processStartInfo = new ProcessStartInfo
         {
@@ -194,7 +213,7 @@ public class Home
         }
     }
 
-    public static Task test(string fileName, string arguments = null)
+    public static Task test2(string fileName, string arguments = null)
     {
         try
         {
@@ -229,5 +248,50 @@ public class Home
             UpdateProcess.Start();
         } catch (Exception e) {
         }
+    }
+}
+
+namespace VulnerableApp
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class VulnerableDemoController : ControllerBase
+    {
+
+        [HttpGet("ping")]
+        public IActionResult PingHost(string host)
+        {
+            // ruleid: AIK_csharp_CommandInjection
+            Process.Start("cmd.exe", "/c ping " + host);
+            return Ok();
+        }
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Enter filename:");
+        string userInput = Console.ReadLine();
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = HttpContext.Request.$QUERY["test"];
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = Clipboard.GetText();
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = Environment.GetCommandLineArgs();
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
+        string userInput = textBox1.Text;
+
+            // ruleid: AIK_csharp_CommandInjection
+        Process.Start(userInput);
     }
 }

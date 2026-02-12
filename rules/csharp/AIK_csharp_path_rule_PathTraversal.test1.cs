@@ -46,7 +46,7 @@ namespace YourNamespace.Controllers
         }
 
         [HttpPost("parse")]
-        public IActionResult ParseXml3(string xmlContent)
+        public IActionResult ParseXml31(string xmlContent)
         {
                 // ruleid: AIK_csharp_path_rule_PathTraversal
                 Directory.Delete(xmlContent);
@@ -136,7 +136,7 @@ namespace YourNamespace.Controllers
         }
         
         [HttpPost("parse")]
-        public IActionResult ParseXml3(string xmlContent)
+        public IActionResult ParseXml32(string xmlContent)
         {
                 // Typed metavariables to catch these cases don't work in our version of semgrep at the moment.
                 // e.g., the following pattern should've catched such cases in taint mode:
@@ -154,7 +154,7 @@ namespace YourNamespace.Controllers
         [HttpGet]
         [Route("testFileController")]
         [HasPermission(Permissions.PROFILE_SPEEDTEST)]
-        public async Task<FileStreamResult> DownloadFile(string filePath)
+        public async Task<FileStreamResult> DownloadFile7(string filePath)
         {
             // Check if the file exists
             if (!File.Exists(filePath))

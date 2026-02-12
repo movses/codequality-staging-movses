@@ -45,6 +45,36 @@ rules:
                   - focus-metavariable: $SOURCE
     pattern-sanitizers:
       - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  if ... || strings.Contains($SOURCE, "../") || ... {
+                    ...
+                  }
+                  ...
+              - pattern-inside: |
+                  if ... || strings.Contains($SOURCE, "..\\") || ... {
+                    ...
+                  }
+                  ...
+              - pattern-inside: |
+                  if strings.Contains($SOURCE, "../") {
+                    ...
+                  }
+                  ...
+              - pattern-inside: |
+                  if strings.Contains($SOURCE, "..\\") {
+                    ...
+                  }
+                  ...
+              - pattern-inside: |
+                  if ... && !strings.Contains($SOURCE, "../") && ... {
+                    ...
+                  }
+              - pattern-inside: |
+                  if ... && !strings.Contains($SOURCE, "..\\") && ... {
+                    ...
+                  }
+      - patterns:
           - pattern: filepath.$FUNCTION($INPUT, ...)
           - metavariable-regex:
               metavariable: $FUNCTION

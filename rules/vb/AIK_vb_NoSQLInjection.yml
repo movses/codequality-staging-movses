@@ -1,0 +1,162 @@
+rules:
+  - id: AIK_vb_NoSQLInjection
+    message: Untrusted input might be used to build a database query, which can lead to a NoSQL injection vulnerability.
+    severity: ERROR
+    languages:
+      - vb
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $PARAM
+          - pattern-inside: |
+              Sub $METHOD(..., $PARAM, ...)
+                ...
+              End Sub
+      - pattern: $INPUT.ReadLine()
+      - pattern: HttpContext.Request.$QUERY(...)
+      - pattern: HttpContext.Request.$QUERY.Item(...)
+      - pattern: $INPUT.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
+      - patterns:
+            - pattern-inside: |
+                  Class $CLASS
+                    Inherits Controller
+                    ...
+                  End Class
+            - pattern: Request
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: |
+              Imports MongoDB.Driver
+              ...
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (?i)\b(Find|FindSync|FindOneAndDelete|FindOneAndReplace|FindOneAndUpdate|Distinct|ReplaceOne|UpdateMany|UpdateOne)(Async)?\b
+          - pattern-either:
+              - pattern: ($COL As IMongoCollection(Of $TYPE)).$METHOD($FILTER, ...)
+              - pattern: ($COL As IMongoCollection(Of $TYPE)).$METHOD(Of $T)($FILTER, ...)
+              - pattern: ($COL As IMongoCollection(Of $TYPE)).$METHOD($X, $FILTER,...)
+              - pattern: ($COL As IMongoCollection(Of $TYPE)).$METHOD(Of $T)($X, $FILTER,...)
+              - pattern: ($COL As IMongoCollection(Of $TYPE)).$METHOD($X, $Z, $FILTER,...)
+              - pattern: ($COL As IMongoCollection(Of $TYPE)).$METHOD(Of $T)($X, $Z, $FILTER,...)
+          - focus-metavariable: $FILTER
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $COL = $DB.GetCollection(...)
+                  ...
+              - pattern-inside: |
+                  $COL = $DB.GetCollection(Of $CT)(...)
+                  ...
+              - pattern-inside: |
+                  Dim $COL = $DB.GetCollection(...)
+                  ...
+              - pattern-inside: |
+                  Dim $COL = $DB.GetCollection(Of $CT)(...)
+                  ...
+              - pattern-inside: |
+                  Dim $COL = $DB.GetCollection(...)
+                  ...
+              - pattern-inside: |
+                  Dim $COL = $DB.GetCollection(Of $CT)(...)
+                  ...
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \b(Find|FindSync|FindOneAndDelete|FindOneAndReplace|FindOneAndUpdate|Distinct|ReplaceOne|UpdateMany|UpdateOne)(Async)?\b
+          - pattern-either:
+              - pattern: $COL.$METHOD($FILTER, ...)
+              - pattern: $COL.$METHOD(Of $T)($FILTER, ...)
+              - pattern: $COL.$METHOD($X, $FILTER,...)
+              - pattern: $COL.$METHOD(Of $T)($X, $FILTER,...)
+              - pattern: $COL.$METHOD($X, $Z, $FILTER,...)
+              - pattern: $COL.$METHOD(Of $T)($X, $Z, $FILTER,...)
+          - focus-metavariable: $FILTER
+      - patterns:
+          - pattern-inside: |
+              Imports MongoDB.Driver
+              ...
+          - pattern: Dim $FD As FilterDefinition(Of $TYPE) = $FILTER
+          - focus-metavariable: $FILTER
+      - patterns:
+          - pattern: MongoDB.Bson.BsonDocument.$METHOD($FILTER, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (?i)\b(Create)|((Try)?(Parse))\b
+          - focus-metavariable: $FILTER
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      Imports MongoDB.Bson.Serialization
+                      ...
+                  - pattern-either:
+                      - pattern: BsonSerializer.Deserialize(Of $TYPE)($FILTER, ...)
+                      - pattern: BsonSerializer.Deserialize($FILTER, ...)
+              - pattern: MongoDB.Bson.Serialization.BsonSerializer.Deserialize(Of $TYPE)($FILTER, ...)
+              - pattern: MongoDB.Bson.Serialization.BsonSerializer.Deserialize($FILTER, ...)
+          - focus-metavariable: $FILTER
+    pattern-sanitizers:
+      - pattern: Builders(Of $ANY).$METHOD1.$METHOD2(...)
+      - pattern: Builders(Of $ANY).$METHOD1.$METHOD2(...). ... .$METHOD3(...)
+      - patterns:
+          - pattern: |
+              Imports $BUILDERS = MongoDB.Driver.Builders(Of $ANY)
+              ...
+          - pattern: $BUILDERS.$METHOD1.$METHOD2(...)
+      - patterns:
+          - pattern: |
+              Imports $BUILDERS = MongoDB.Driver.Builders(Of $ANY)
+              ...
+          - pattern: $BUILDERS.$METHOD1.$METHOD2(...). ... .$METHOD3(...)
+      - patterns:
+          - pattern: |
+              Dim $BUILDERS = Builders(Of $ANY).$METHOD1
+              ...
+          - pattern: $BUILDERS.$METHOD2(...)
+      - patterns:
+          - pattern: |
+              Dim $BUILDERS = Builders(Of $ANY).$METHOD1
+              ...
+          - pattern: $BUILDERS.$METHOD2(...). ... .$METHOD3(...)
+      - patterns:
+          - pattern: Convert.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (?i)\b(CBool|CDate|CDec|CDbl|CShort|CInt|CLng|CSByte|CSng|CUShort|CUInt|CULng|ToBase64(CharArray|String|CharString))\b
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse(...)
+              - pattern: $INT.TryParse(...)
+              - pattern: $INT.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: (?i)\b(?:Integer|Int128|Short|Long|IntPtr|(?i)(Integer|Boolean|Decimal|Double|Guid|Date|Single|SByte)|UInteger|UInt128|UShort|ULong|UIntPtr)\b
+      - patterns:
+          - pattern-either:
+              - pattern: ($X As Integer)
+              - pattern: ($X As Integer?)
+              - pattern: ($X As Long)
+              - pattern: ($X As Long?)
+              - pattern: ($X As Single)
+              - pattern: ($X As Single?)
+              - pattern: ($X As Double)
+              - pattern: ($X As Double?)
+              - pattern: ($X As Boolean)
+              - pattern: ($X As Boolean?)
+              - pattern: ($X As Guid)
+              - pattern: ($X As Guid?)
+              - pattern: ($X As Date)
+              - pattern: ($X As Date?)
+              - pattern: ($X As DateTime)
+              - pattern: ($X As DateTime?)
+              - pattern: ($X As DateTimeOffset)
+              - pattern: ($X As DateTimeOffset?)
+              - pattern: CInt($X)
+              - pattern: CLng($X)
+              - pattern: CSng($X)
+              - pattern: CDbl($X)
+              - pattern: CBool($X)
+              - pattern: CType($X, Guid)
+              - pattern: CDate($X)
+              - pattern: CType($X, DateTimeOffset)

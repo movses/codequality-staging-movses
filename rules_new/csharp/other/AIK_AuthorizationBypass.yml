@@ -10,9 +10,13 @@ rules:
     cwe: "CWE-284"
     shortDescription: "Improper Access Control"
   patterns:
-    - pattern-inside: |
-        using System.Web.Mvc;
-        ...
+    - pattern-either:
+      - pattern-inside: |
+          using System.Web.Mvc;
+          ...
+      - pattern-inside: |
+          using Microsoft.AspNetCore.Mvc;
+          ...
     - pattern-either:
       - pattern: |
           [$ANNO]

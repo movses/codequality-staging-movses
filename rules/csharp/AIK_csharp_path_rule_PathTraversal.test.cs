@@ -65,7 +65,7 @@ namespace YourNamespace.Controllers
         }
 
         [HttpPost("parse")]
-        public IActionResult ParseXml3(string xmlContent)
+        public IActionResult ParseXml3(string xmlContent, string xmlContent2)
         {
                 // ruleid: AIK_csharp_path_rule_PathTraversal
                 System.IO.Directory.Delete(xmlContent);
@@ -200,10 +200,21 @@ namespace YourNamespace.Controllers
                 resb.WriteFile(xmlContent);
 
 
+                group.MapGet("/download", (string filename) =>
+                {
+                    var filePath = Path.Combine("/uploads", filename);
+                    if (File.Exists(filePath))
+                    {
+                        // ruleid: AIK_csharp_path_rule_PathTraversal
+                        return Results.File(filePath);
+                    }
+                    return Results.NotFound();
+                });
+
         }
         
         [HttpPost("parse")]
-        public IActionResult ParseXml3(string xmlContent)
+        public IActionResult ParseXml32(string xmlContent)
         {
                 // Typed metavariables to catch these cases don't work in our version of semgrep at the moment.
                 // e.g., the following pattern should've catched such cases in taint mode:
@@ -219,7 +230,7 @@ namespace YourNamespace.Controllers
         }
 
         [HttpPost("parse")]
-        public IActionResult ParseXml2(string xmlContent)
+        public IActionResult ParseXml21(string xmlContent)
         {
                 // ruleid: AIK_csharp_path_rule_PathTraversal
                 XmlReader reader = XmlReader.Create(xmlContent);
@@ -259,7 +270,7 @@ namespace YourNamespace.Controllers
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
 
-        public async Task<FileStreamResult> DownloadFile(string filePath)
+        public async Task<FileStreamResult> DownloadFile3(string filePath)
         {
             // Check if the file exists
             if (!System.IO.File.Exists(filePath))
@@ -272,7 +283,7 @@ namespace YourNamespace.Controllers
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
 
-        public async Task<FileStreamResult> DownloadFile2(string filePath, string fileContent)
+        public async Task<FileStreamResult> DownloadFile21(string filePath, string fileContent)
         {
             // Check if the file exists
             if (!System.IO.File.Exists(filePath))
@@ -298,7 +309,7 @@ namespace YourNamespace.Controllers
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
 
-        public async Task<FileStreamResult> DownloadFile2(string filePath)
+        public async Task<FileStreamResult> DownloadFile23(string filePath)
         {
             // Check if the file exists
             if (!System.IO.File.Exists(filePath))
@@ -311,7 +322,7 @@ namespace YourNamespace.Controllers
             return File(stream, "application/octet-stream", Path.GetFileName(filePath));
         }
 
-        public async Task<FileStreamResult> DownloadFile3(string filePath)
+        public async Task<FileStreamResult> DownloadFile34(string filePath)
         {
             // Check if the file exists
             if (!System.IO.File.Exists(filePath))
@@ -358,14 +369,48 @@ namespace YourNamespace.Controllers
             return "Added new sanitizer";
         }
 
- 	public static string GetNameTest2(string file)
+ 	    public static string GetNameTest2(string file)
         {
-	    var resolvedFile = Path.GetFileName(file);
+	        var resolvedFile = Path.GetFileName(file);
             // ok: AIK_csharp_path_rule_PathTraversal
             var stream = System.IO.File.WriteAllText(resolvedFile, fileContent);
             // ruleid: AIK_csharp_path_rule_PathTraversal
             var stream2 = System.IO.File.WriteAllText(file, fileContent);
             return "Added new sanitizer";
+        }
+        public string ReadFile(string Path)
+        {
+            if (Path == null || Path.Contains("../") || Path.Contains(@"..\"))
+            {
+                throw new ArgumentException("Invalid file path");
+            }
+            // ok: AIK_csharp_path_rule_PathTraversal
+            return System.IO.File.ReadAllText(Path);
+        }
+        public string ReadFile(string Path)
+        {
+            if (!Path.Contains("../") && !Path.Contains(@"..\"))
+            {
+                // ok: AIK_csharp_path_rule_PathTraversal
+                return System.IO.File.ReadAllText(Path);
+            }
+        }
+        public string ReadFile(string Path)
+        {
+            if (Path.Contains("../"))
+            {
+                throw new ArgumentException("Invalid file path");
+            }
+            // ok: AIK_csharp_path_rule_PathTraversal
+            return System.IO.File.ReadAllText(Path);
+        }
+        public string ReadFile(string Path)
+        {
+            if (!Path.Contains("../"))
+            {
+                // ok: AIK_csharp_path_rule_PathTraversal
+                return System.IO.File.ReadAllText(Path);
+            }
         }
     }
 }

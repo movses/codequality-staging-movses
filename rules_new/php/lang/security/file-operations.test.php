@@ -8,6 +8,17 @@ $place_id = $_GET['place_id'];
 $retrieve_place = file_get_contents("/var/www/html/places/" . $place_id);
 echo $retrieve_place;
 
+# ok: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . basename($place_id));
+# ok: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . sha1($_GET['place_id']));
+# ok: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . md5($_GET['place_id']));
+
+$place_id_int = (int) $_GET['place_id'];
+# ok: AIK_php-file-operations
+$retrieve_place = file_get_contents("/var/www/html/places/" . $place_id_int);
+
 # ruleid: AIK_php-file-operations
 $handle = fopen("/var/www/html/users/profile_pictures/" . $user_id, "r");
 while(!feof($handle)) {
@@ -55,6 +66,18 @@ $get_file = file_get_contents("/var/www/html/users/" . $_SERVER['DOCUMENT_ROOT']
 
 # ruleid: AIK_php-file-operations
 $get_file = file_get_contents("/var/www/html/users/" . $_SERVER['argv']);
+
+$temp_path = $_FILES[ 'file' ][ 'tmp_name' ];
+$upload_path = dirname( __FILE__ ) . DIRECTORY_SEPARATOR . 'user_uploads' . DIRECTORY_SEPARATOR . $_FILES[ 'file' ][ 'name' ];
+
+// ruleid: AIK_php-file-operations
+move_uploaded_file( $temp_path, $upload_path );
+
+// This appears to be fine, as PHP suggests that only PHP-uploaded files could be moved: https://www.php.net/manual/en/function.move-uploaded-file.php#Notes.
+// This would prevent local files (e.g. /etc/passwd) to be moved / exposed.
+// However, it still allows a arbitrary file write (as the path where it's moving to, could be anything - and would be overwritten if it exists)
+// ok: AIK_php-file-operations
+move_uploaded_file( $upload_path, $temp_path );
 
 $somevar = 'foo';
 # ruleid: AIK_php-file-operations

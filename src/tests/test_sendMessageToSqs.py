@@ -109,7 +109,8 @@ class TestUtilityFunctions:
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token',
-            'codequality_tone_mode': 'default'
+            'codequality_tone_mode': 'default',
+            'generate_summary': False
         }
         missing = validate_required_fields(data)
         assert missing == []
@@ -138,7 +139,8 @@ class TestUtilityFunctions:
             'codequality_has_custom_rules': False,
             'codequality_has_learnings': False,
             'codequality_datafetch_jwt': 'jwt-token',
-            'codequality_tone_mode': 'default'
+            'codequality_tone_mode': 'default',
+            'codequality_generate_summary': False
         }
         data = build_message_data(event)
 
@@ -151,6 +153,7 @@ class TestUtilityFunctions:
         assert data['codequality_has_learnings'] is False
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert data['codequality_tone_mode'] == 'default'
+        assert data['codequality_generate_summary'] is False
 
     def test_build_message_data_with_optional(self):
         """Test building message data with optional fields."""
@@ -164,6 +167,7 @@ class TestUtilityFunctions:
             'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token',
             'codequality_tone_mode': 'roast',
+            'codequality_generate_summary': False,
             'none_field': None  # Should be ignored
         }
         data = build_message_data(event)
@@ -177,6 +181,7 @@ class TestUtilityFunctions:
         assert data['codequality_has_learnings'] is True
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert data['codequality_tone_mode'] == 'roast'
+        assert data['codequality_generate_summary'] is False
         assert 'none_field' not in data  # None values should be ignored
 
 
@@ -251,7 +256,7 @@ class TestMainFunction:
     async def test_push_message_success(self, mock_log, mock_log_success, mock_get_url, mock_get_env, mock_create_client):
         """Test successful message push."""
         # Setup mocks
-        mock_env = Environment.DEVELOPMENT
+        mock_env = Environment.STAGING
         mock_get_env.return_value = mock_env
         mock_get_url.return_value = "http://localhost:9000/go"
 
@@ -270,7 +275,8 @@ class TestMainFunction:
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token',
-            'codequality_tone_mode': 'default'
+            'codequality_tone_mode': 'default',
+            'generate_summary': False
         }
 
         # Call function
@@ -300,7 +306,8 @@ class TestMainFunction:
             'codequality_has_custom_rules': True,
             'codequality_has_learnings': True,
             'codequality_datafetch_jwt': 'jwt-token',
-            'codequality_tone_mode': 'roast'
+            'codequality_tone_mode': 'roast',
+            'generate_summary': False
         }
 
         with pytest.raises(ValueError, match="Unsupported environment"):
