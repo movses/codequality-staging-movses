@@ -145,7 +145,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'codequality_has_learnings': event.get('codequality_has_learnings'),
         'codequality_datafetch_jwt': event.get('codequality_datafetch_jwt'),
         'codequality_tone_mode': event.get('codequality_tone_mode'),
-        'codequality_generate_summary': event.get('codequality_generate_summary'),
+        'codequality_generate_summary': event.get('codequality_generate_summary', False),
         'candidate_caches_per_file': event.get('candidate_caches_per_file'),
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
