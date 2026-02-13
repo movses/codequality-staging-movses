@@ -5,8 +5,6 @@ rules:
     severity: WARNING
     message: XXE injection
     mode: taint
-    options:
-      taint_intrafile: true
     pattern-sources:
       - pattern-either:
           - patterns:
@@ -15,9 +13,6 @@ rules:
           - pattern: (HttpContext $C).Request
           - pattern: Request
           - pattern: this.$CLASS_VARIABLE
-          - patterns:
-              - focus-metavariable: $PARAM
-              - pattern-inside: class $C { ... $METHOD(..., $PARAM, ...) { ... } ... }
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
