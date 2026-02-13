@@ -13,17 +13,17 @@ rules:
           - pattern: $("...").$METHOD($VAR)
           - metavariable-regex:
               metavariable: $METHOD
-              regex: (html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+              regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
         - patterns:
           - pattern: $EXPR.$METHOD($VAR)
           - metavariable-regex:
               metavariable: $METHOD
-              regex: (html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+              regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
         - patterns:
           - pattern: $EXPR.$METHOD("..." + $VAR + "..." ....)
           - metavariable-regex:
               metavariable: $METHOD
-              regex: (html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+              regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
         - pattern: $("..." + $VAR + "...")
         - pattern: jQuery("..." + $VAR + "...")
         - pattern: jQuery($VAR)
