@@ -10,8 +10,9 @@ rules:
         - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM[], ...) { ... }
         - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM, ...) { ... }
         - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
-      - pattern: $PARAM
+      - focus-metavariable: $PARAM
     - pattern: $PARAM = $FUNC(...);
+    - focus-metavariable: $PARAM
   pattern-sinks:
     - patterns:
        - pattern-either:
