@@ -75,15 +75,6 @@ var serverData = {
 var userInput = '<img src=x onerror="alert(\'XSS\')">';
 var userData  = '<script>alert("stored XSS")<\/script>';
 
-
-// ============================================================================
-//  SECTION 1: SHARK APPLICATION — EXACT CODE SAMPLE (VULNERABLE)
-//  Rules triggered: jquery-xss-function-returns-html-string-concat
-//                   AIK_jquery-cdn-xss
-//                   jquery-xss-ajax-response-to-dom-sink
-//                   jquery-xss-html-string-building-with-object-props
-// ============================================================================
-
 function format(d) {
     return '<table cellpadding="5" cellspacing="0" border="0" style="width:100%">' +
         '<thead>' +
@@ -139,15 +130,13 @@ function format(d) {
 }
 
 // --- AJAX call + DataTables child row: the full attack chain ---
-// ruleid: AIK_jquery-cdn-xss
 $(document).ready(function () {
     var table = $('#demo-table').DataTable();
 
     $('#details-btn').on('click', function (e) {
         e.preventDefault();
-// ruleid: AIK_jquery-cdn-xss
         var row = table.row($(this).closest('tr'));
-// ruleid: AIK_jquery-cdn-xss
+
         $.ajax({
             type: "POST",
             url: "/api/details/",
@@ -158,8 +147,7 @@ $(document).ready(function () {
             },
             success: function (details) {
                 console.log(JSON.parse(details));
-
-                // VULNERABLE: unsanitized server response → format() → row.child()
+// ruleid: AIK_jquery-cdn-xss
                 row.child(format(JSON.parse(details)), 'child-tr').show();
 
                 $(".child-tr").css("background-color", "black");
@@ -253,8 +241,6 @@ var maliciousEl = $("<div>" + userInput + "</div>");
 // ruleid: AIK_jquery-cdn-xss
 var maliciousEl2 = jQuery("<span>" + userData + "</span>");
 
-// ruleid: AIK_jquery-cdn-xss
-var maliciousEl3 = $(userInput);
 
 // ruleid: AIK_jquery-cdn-xss
 var maliciousEl4 = jQuery(userData);

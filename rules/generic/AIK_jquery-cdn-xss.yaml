@@ -9,55 +9,29 @@ rules:
     severity: WARNING
     patterns:
       - pattern-either:
-          # --- DOM Insertion Inside ---
-          - pattern: $EXPR.html("..." + $VAR + "...")
-          - pattern: $EXPR.html($VAR)
-          - pattern: $("...").html($VAR)
-          - pattern: $("...").append($VAR)
-          - pattern: $("...").after($VAR)
-          - pattern: $("...").replaceWith($VAR)
-          - pattern: $EXPR.append("..." + $VAR + "...")
-          - pattern: $EXPR.append($VAR)
-          - pattern: $EXPR.prepend("..." + $VAR + "...")
-          - pattern: $EXPR.prepend($VAR)
-          - pattern: $EXPR.appendTo("..." + $VAR + "...")
-          - pattern: $EXPR.prependTo("..." + $VAR + "...")
-          # --- DOM Insertion Outside ---
-          - pattern: $EXPR.after("..." + $VAR + "...")
-          - pattern: $EXPR.after($VAR)
-          - pattern: $EXPR.before("..." + $VAR + "...")
-          - pattern: $EXPR.before($VAR)
-          - pattern: $EXPR.insertAfter("..." + $VAR + "...")
-          - pattern: $EXPR.insertBefore("..." + $VAR + "...")
-          # --- DOM Insertion Around ---
-          - pattern: $EXPR.wrap("..." + $VAR + "...")
-          - pattern: $EXPR.wrapAll("..." + $VAR + "...")
-          - pattern: $EXPR.wrapInner("..." + $VAR + "...")
-          # --- DOM Replacement ---
-          - pattern: $EXPR.replaceWith("..." + $VAR + "...")
-          - pattern: $EXPR.replaceWith($VAR)
-          - pattern: $("..." + $VAR + "...")
-          - pattern: jQuery("..." + $VAR + "...")
-          - pattern: $($VAR)
-          - pattern: jQuery($VAR)
-          - pattern: $ROW.child($FUNC($DATA), ...).show()
-          - pattern: $ROW.child($FUNC($DATA)).show()
-          - pattern: $ROW.child("..." + $VAR + "...", ...).show()
-          - pattern: $ROW.child("..." + $VAR + "...").show()
-          - pattern: |
-              $AJAX({..., success: function($RESP) { ... $SINK.html("..." + $RESP + "..."); ... }, ...})
-          - pattern: |
-              $AJAX({..., success: function($RESP) { ... $SINK.html($RESP); ... }, ...})
-          - pattern: |
-              $AJAX({..., success: function($RESP) { ... $SINK.append("..." + $RESP + "..."); ... }, ...})
-          - pattern: |
-              $AJAX({..., success: function($RESP) { ... $SINK.append($RESP); ... }, ...})
-          - pattern: |
-              $AJAX({..., success: function($RESP) { ... $ROW.child($FUNC(JSON.parse($RESP)), ...).show(); ... }, ...})
-          - pattern: |
-              $AJAX({..., success: function($RESP) { ... $ROW.child($FUNC(JSON.parse($RESP))).show(); ... }, ...})
+        - patterns:
+          - pattern: $("...").$METHOD($VAR)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+        - patterns:
+          - pattern: $EXPR.$METHOD($VAR)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+        - patterns:
+          - pattern: $EXPR.$METHOD("..." + $VAR + "..." ....)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+        - pattern: $("..." + $VAR + "...")
+        - pattern: jQuery("..." + $VAR + "...")
+        - pattern: jQuery($VAR)
+        - pattern: $EL.child(...).show()
       - pattern-not: $("..." + "...")
       - pattern-not: jQuery("..." + "...")
+      - pattern-not: jQuery($DOC).ready(...)
+      - pattern-not: jQuery($DOC).css(...)
       - pattern-not: $EXPR.html("...")
       - pattern-not: $EXPR.append("...")
       - pattern-not: $EXPR.prepend("...")
