@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_jquery-cdn-xss
+    message: This vulnerability occurs when user-controlled data is passed without proper sanitization to jQuery DOM manipulation methods.
+    languages:
+      - generic
+    severity: WARNING
+    options:
+        generic_engine: aliengrep
+    paths:
+      include:
+        - "*.html"
+    patterns:
+      - patterns:
+          - pattern: |
+                <script ...>$...JS</script>
+          - metavariable-pattern:
+              language: javascript
+              metavariable: $...JS
+              patterns:
+                - pattern-either:
+                  - patterns:
+                      - pattern-either:
+                          - pattern: $.$METHOD($VAR,...)
+                          - pattern: $(...).$METHOD($VAR,...)
+                          - pattern: jQuery.$METHOD($VAR,...)
+                          - pattern: jQuery(...).$METHOD($VAR,...)
+                      - pattern-not: $.$METHOD("...",...)
+                      - pattern-not: $(...).$METHOD("...",...)
+                      - pattern-not: jQuery.$METHOD("...",...)
+                      - pattern-not: jQuery(...).$METHOD("...",...)
+                      - metavariable-regex:
+                          metavariable: $METHOD
+                          regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|child)$
+                  - patterns:
+                      - pattern-either:
+                          - pattern: $(...).$METHOD($VAR,...)
+                          - pattern: jQuery(...).$METHOD($VAR,...)
+                      - pattern-not: $("...",...).$METHOD(...)
+                      - pattern-not: jQuery("...",...).$METHOD(...)
+                      - metavariable-regex:
+                          metavariable: $METHOD
+                          regex: ^(appendTo|insertAfter|insertBefore|prependTo)$
