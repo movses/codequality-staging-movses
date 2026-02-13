@@ -5,6 +5,14 @@ namespace consoleAppDNF4.CSharp.Injection
 {
     internal class XXEInjection : IScenarioRunner
     {
+        public Dictionary<string, List<MappingItem>> GetProductMappings()
+        {
+            var dictionary = new Dictionary<string, List<MappingItem>>();
+
+            var doc = new XmlDocument();
+            // ruleid: AIK_csharp_xxe_injection
+            doc.Load(this.configuration.Mappings);
+        }
         private void TestReaderSettings(string path)
         {
             try
@@ -154,7 +162,7 @@ namespace consoleAppDNF4.CSharp.Injection
 
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
 
 
 
@@ -184,7 +192,7 @@ namespace consoleAppDNF4.CSharp.Injection
 
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
 
           public void TestReaderSettingsSafeWithXmlTextReader(string path)
         {
@@ -215,7 +223,7 @@ namespace consoleAppDNF4.CSharp.Injection
         {
             try
             {
-                // ok: AIK_csharp_xxe_injection
+                // ruleid: AIK_csharp_xxe_injection
                 XmlReader reader = XmlReader.Create(path);
 
                 while (reader.Read())
@@ -246,8 +254,8 @@ namespace consoleAppDNF4.CSharp.Injection
 
                     var settings = new XmlReaderSettings
                     {
-                        DtdProcessing = DtdProcessing.Parse, 
-                        XmlResolver = new XmlUrlResolver(), 
+                        DtdProcessing = DtdProcessing.Parse,
+                        XmlResolver = new XmlUrlResolver(),
                         MaxCharactersFromEntities = long.MaxValue
                     };
 
@@ -297,6 +305,57 @@ namespace consoleAppDNF4.CSharp.Injection
             // Example output to show the loaded document.
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
+
+        public IActionResult XXE()
+        {
+            string xml = RequestUtils.GetIfDefined(Request, "xml");
+
+            if (xml.Length <= 0)
+            {
+                @ViewData["result"] = "upload your request";
+            }
+            else
+            {
+                var resolver = new XmlUrlResolver();
+                resolver.Credentials = CredentialCache.DefaultCredentials;
+                var xmlDoc = new XmlDocument();
+                xmlDoc.XmlResolver = resolver;
+
+                try
+                {
+                    // ruleid: AIK_csharp_xxe_injection
+                    xmlDoc.LoadXml(xml);
+                    // ruleid: AIK_csharp_xxe_injection
+                    xmlDoc.Load(xml);
+                }
+                catch (Exception)
+                {
+                }
+
+                Show("Results of your request: " + string.Empty);
+
+                foreach (XmlNode xn in xmlDoc)
+                {
+                    if (xn.Name == "user") Show("Results of your request: " + _javaScriptEncoder.Encode(xn.InnerText));
+                }
+            }
+
+            group.MapPost("/parse-xml", async (HttpRequest request) =>
+            {
+                using var reader = new StreamReader(request.Body);
+                var xmlContent = await reader.ReadToEndAsync();
+
+                var xmlDoc = new XmlDocument();
+                xmlDoc.XmlResolver = new XmlUrlResolver();
+                    // ruleid: AIK_csharp_xxe_injection
+                xmlDoc.LoadXml(xmlContent);
+
+                return Results.Ok(new { root = xmlDoc.DocumentElement?.Name, content = xmlDoc.InnerText });
+            });
+
+            return View();
+        }
+
     }
 }
