@@ -17,7 +17,8 @@ rules:
               - focus-metavariable: $PARAM
               - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
     pattern-sinks:
-      - pattern: XmlReader.Create(..., $PARAM, ...)
+      - pattern: XmlReader.Create($PARAM, ...)
+      - pattern: XmlReader.Create($READER, $SETTINGS, $PARAM)
       - pattern: (XmlDocument $DOC).Load($PARAM)
       - pattern: (XmlDocument $DOC).LoadXml($PARAM)
     pattern-sanitizers:
