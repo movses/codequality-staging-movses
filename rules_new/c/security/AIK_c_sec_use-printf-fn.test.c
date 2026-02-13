@@ -15,6 +15,15 @@ void printf1(char *user_input) {
   printf("Hello %s\n", user_input);
 }
 
+// This requires propagators
+void printf2(const char *userLogPrefix, int value) {
+  char fmt[128];
+  snprintf(fmt, sizeof(fmt), "[%s] %%d", userLogPrefix);
+  // todoruleid: AIK_c_sec_use-printf-fn
+  printf(fmt, value);
+}
+
+
 void printf3(int argc, char **argv) {
   char buff[128];
   buff = return_something_user_controlled();
