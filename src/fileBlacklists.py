@@ -133,6 +133,7 @@ CONTAINS_BLACK_LIST = [
     "/tests.py",
     "/lib/Doctrine/",
     "Tests.cs",
+    ".Designer.cs",
     "_test.go",
     "_test.rs",
     "/smoketests/",
