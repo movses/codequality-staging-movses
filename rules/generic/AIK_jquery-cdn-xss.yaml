@@ -16,14 +16,15 @@ rules:
           language: javascript
           metavariable: $...JS
           patterns:
+            - focus-metavariable: $VAR
             - pattern-either:
                 - patterns:
                     - pattern: $("$VAR2" + $VAR + ...)
-                    - pattern-not: $("...")
-                    - pattern-not: $(document)
                     - metavariable-regex:
                         metavariable: $VAR2
                         regex: ^<.*
+                    - pattern-not: $("...")
+                    - pattern-not: $(document)
                 - patterns:
                     - pattern: $EXPR.$METHOD($VAR)
                     - pattern-not: $EXPR.$METHOD("...")
@@ -31,9 +32,9 @@ rules:
                         metavariable: $METHOD
                         regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
                 - patterns:
-                    - pattern: jQuery("$VAR" + ...)
+                    - pattern: jQuery("$VAR2" + $VAR + ...)
                     - metavariable-regex:
-                        metavariable: $VAR
+                        metavariable: $VAR2
                         regex: ^<.*
                     - pattern-not: jQuery($DOC).ready(...)
                     - pattern-not: jQuery($DOC).css(...)
