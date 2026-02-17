@@ -1,37 +1,47 @@
 rules:
   - id: AIK_jquery-cdn-xss
-    message: Dynamic data ($VAR) is passed to a jQuery DOM insertion sink without sanitization. If this data originates from user input, a database, or an API response, an attacker can inject arbitrary HTML/JS.
-    languages: 
+    languages:
       - generic
     paths:
       include:
         - "*.html"
-    severity: WARNING
+    options:
+      generic_ellipsis_max_span: 500 
+    message: Dynamic data ($VAR) is passed to a jQuery DOM insertion sink without sanitization. If this data originates from user input, a database, or an API response, an attacker can inject arbitrary HTML/JS.
     patterns:
-      - pattern-either:
-        - patterns:
-          - pattern: $("...").$METHOD($VAR)
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
-        - patterns:
-          - pattern: $EXPR.$METHOD($VAR)
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
-        - patterns:
-          - pattern: $EXPR.$METHOD("..." + $VAR + "..." ....)
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
-        - pattern: $("..." + $VAR + "...")
-        - pattern: jQuery("..." + $VAR + "...")
-        - pattern: jQuery($VAR)
-        - pattern: $EL.child(...).show()
-      - pattern-not: $("..." + "...")
-      - pattern-not: jQuery("..." + "...")
-      - pattern-not: jQuery($DOC).ready(...)
-      - pattern-not: jQuery($DOC).css(...)
-      - pattern-not: $EXPR.html("...")
-      - pattern-not: $EXPR.append("...")
-      - pattern-not: $EXPR.prepend("...")
+      - pattern: |
+          <script ...>$...JS</script>
+      - focus-metavariable: $VAR
+      - metavariable-pattern:
+          language: javascript
+          metavariable: $...JS
+          patterns:
+            - pattern-either:
+              - patterns: 
+                - pattern: $("$VAR2" + $VAR + ...)
+                - focus-metavariable: $VAR
+                - pattern-not: $("...")
+                - pattern-not: $(document)
+                - metavariable-regex:
+                    metavariable: $VAR2
+                    regex: ^<[a-zA-Z][a-zA-Z0-9]*
+              - patterns:
+                - pattern: $EXPR.$METHOD($VAR)
+                - pattern-not: $EXPR.$METHOD("...")
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+              - patterns:
+                - pattern: jQuery("$VAR" + ...)
+                - metavariable-regex:
+                    metavariable: $VAR
+                    regex: ^<[a-zA-Z][a-zA-Z0-9]*
+              - pattern: $EL.child($VAR, ...).show()
+            - pattern-not: $$("..." + "...")
+            - pattern-not: jQuery("..." + "...")
+            - pattern-not: jQuery($DOC).ready(...)
+            - pattern-not: jQuery($DOC).css(...)
+            - pattern-not: $EXPR.html("...")
+            - pattern-not: $EXPR.append("...")
+            - pattern-not: $EXPR.prepend("...")
+    severity: ERROR

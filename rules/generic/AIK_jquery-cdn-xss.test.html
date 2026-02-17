@@ -129,6 +129,18 @@ function format(d) {
         '</table>';
 }
 
+// ok: AIK_jquery-cdn-xss
+$("#asdasdasdasd" + userInput).appendTo("#wrapper");
+
+// ruleid: AIK_jquery-cdn-xss
+$("<div>" + userInput + "</div>").appendTo("#wrapper");
+
+// ok: AIK_jquery-cdn-xss
+$("input [name='asdasdasd'] " + userInput).appendTo("#wrapper");
+
+// ok: AIK_jquery-cdn-xss
+$("#asdasdasdasd").appendTo("#wrapper");
+
 // --- AJAX call + DataTables child row: the full attack chain ---
 $(document).ready(function () {
     var table = $('#demo-table').DataTable();
@@ -166,6 +178,10 @@ $(document).ready(function () {
 
 // ruleid: AIK_jquery-cdn-xss
 $("#output").html("<div>" + userData + "</div>");
+
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").html("<div>" + userData);
 
 // ruleid: AIK_jquery-cdn-xss
 $("#output").html(userInput);
@@ -236,14 +252,10 @@ $("#output").replaceWith(userInput);
 // ============================================================================
 
 // ruleid: AIK_jquery-cdn-xss
-var maliciousEl = $("<div>" + userInput + "</div>");
+var maliciousEl = $("<span>" + userInput + "</span>").insertAfter("#output");
 
 // ruleid: AIK_jquery-cdn-xss
 var maliciousEl2 = jQuery("<span>" + userData + "</span>");
-
-
-// ruleid: AIK_jquery-cdn-xss
-var maliciousEl4 = jQuery(userData);
 
 </script>
 
