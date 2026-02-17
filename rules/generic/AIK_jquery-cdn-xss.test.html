@@ -71,10 +71,6 @@ var serverData = {
     EXECUTED_BY:        "admin"
 };
 
-// Simulated user input (attacker-controlled)
-var userInput = '<img src=x onerror="alert(\'XSS\')">';
-var userData  = '<script>alert("stored XSS")<\/script>';
-
 function format(d) {
     return '<table cellpadding="5" cellspacing="0" border="0" style="width:100%">' +
         '<thead>' +
@@ -256,6 +252,9 @@ var maliciousEl = $("<span>" + userInput + "</span>").insertAfter("#output");
 
 // ruleid: AIK_jquery-cdn-xss
 var maliciousEl2 = jQuery("<span>" + userData + "</span>");
+
+// ruleid: AIK_jquery-cdn-xss
+fileErrorsSpan.html("<span>" + null + "</span>");
 
 </script>
 
