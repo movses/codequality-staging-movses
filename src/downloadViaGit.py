@@ -9,8 +9,7 @@ from logger import logger as LOG
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
-    renamed_files = params.get("codequality_renamed_files_with_changes", {})
-    start_commit_files = download_repository_specific_files(params, params["start_commit_sha"], files=params.get("changed_files_for_start_commit", None), renamed_files=renamed_files)
+    start_commit_files = download_repository_specific_files(params, params["start_commit_sha"], files=params.get("changed_files_for_start_commit", None))
     end_commit_files = download_repository_specific_files(params, params["commit_sha"], files=params.get("changed_files_for_end_commit", None))
 
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
@@ -31,7 +30,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
     return merged_zip_buffer.read()
 
 
-def download_repository_specific_files(params: dict, commit_sha: str, files=None, renamed_files=None) -> bytes:
+def download_repository_specific_files(params: dict, commit_sha: str, files=None) -> bytes:
     # log which commit we're downloading
     print(f"Downloading files for commit {commit_sha}")
 
@@ -53,22 +52,12 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
         params["scm_org_name"],
         params["scm_repository_name"],
         params["api_base_url"],
-        params["scanners"],
-        renamed_files=renamed_files
+        params["scanners"]
     )
 
 
-def _get_old_path_for_renamed_file(new_path: str, renamed_files: dict) -> str | None:
-    """Reverse-lookup: find the old path for a file that was renamed to new_path."""
-    for old_path, renamed_new_path in renamed_files.items():
-        if renamed_new_path == new_path:
-            return old_path
-    return None
-
-
 def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_type: str, scm_repo_uid: str,
-                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list,
-                             renamed_files: dict = None) -> bytes:
+                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list) -> bytes:
     print("fetchMultipeFilesZip")
 
     only_checkov = False
@@ -79,24 +68,19 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         for file_path in files:
             if is_blacklisted_file(file_path):
+                # not relevant for results, so don't download
                 print(f"Skipping blacklisted file {file_path}")
                 continue
 
             if only_checkov and is_unused_by_checkov(file_path):
+                # not relevant for results, so don't download
                 print(f"Skipping blacklisted file for checkov {file_path}")
                 continue
 
-            download_path = file_path
-            if renamed_files:
-                old_path = _get_old_path_for_renamed_file(file_path, renamed_files)
-                if old_path:
-                    download_path = old_path
-                    LOG.info(f"File was renamed: downloading \"{old_path}\" (old path) instead of \"{file_path}\" for commit \"{commit_sha}\"")
+            LOG.info(f"Downloading file \"{file_path}\" for commit \"{commit_sha}\"")
 
-            LOG.info(f"Downloading file \"{download_path}\" for commit \"{commit_sha}\"")
-
-            content = with_retry_on_error(lambda fp=download_path: fetch_file_content(
-                git_secret, commit_sha, fp, scm_type, scm_repo_uid,
+            content = with_retry_on_error(lambda: fetch_file_content(
+                git_secret, commit_sha, file_path, scm_type, scm_repo_uid,
                 scm_org_id, scm_org_name, scm_repo_name, api_base_url
             ), ignore_http_404=True)
             if content:
