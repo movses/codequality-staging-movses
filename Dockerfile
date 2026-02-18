@@ -15,6 +15,12 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
+# ensure correct version of setuptools is installed for checkov to work
+RUN python3 -m pip install "setuptools==81.0.0"
+
+# verify if checkov is working
+RUN checkov --version
+
 # Node v22x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
