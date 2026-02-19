@@ -16,6 +16,12 @@ RUN ./get_helm.sh
 COPY requirements.txt  .
 RUN pip3.13 install -r requirements.txt
 
+# ensure correct version of setuptools is installed for checkov to work
+RUN pip3.13 install "setuptools==81.0.0"
+
+# verify if checkov is working
+RUN checkov --version
+
 # ---- Remove pip from final runtime layer (system) to avoid CVEs ----
 # Keep already-installed site-packages, but remove pip itself.
 RUN set -eux; \
