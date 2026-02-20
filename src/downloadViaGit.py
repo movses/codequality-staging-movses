@@ -48,7 +48,6 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
     changed_files = files
     if files is None:
         changed_files = params.get("changed_files", [])
-    changed_files = list(changed_files)
 
     # always add .aikido file to the list of files to download
     if ".aikido" not in changed_files:
