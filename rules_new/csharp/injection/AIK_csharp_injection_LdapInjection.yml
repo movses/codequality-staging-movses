@@ -29,6 +29,8 @@ rules:
               - pattern: (DirectorySearcher $SOURCE).Filter = <...$PARAM...>
               - pattern: (DirectorySearcher $SOURCE).SearchRoot = <...$PARAM...>
               - pattern: new DirectorySearcher(..., $PARAM, ...)
+              - pattern: new DirectorySearcher($ENTRY) { ..., Filter = $PARAM, ... }
+              - pattern: new DirectorySearcher($ENTRY) { ..., SearchRoot = $PARAM, ... }
           - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
