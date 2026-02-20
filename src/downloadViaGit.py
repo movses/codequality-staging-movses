@@ -4,11 +4,9 @@ import time
 import zipfile
 import io
 import urllib.parse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from logger import logger as LOG
-
-MAX_CONCURRENT_DOWNLOADS = 10
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
@@ -69,17 +67,6 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
     )
 
 
-def _download_single_file(git_secret, commit_sha, file_path, scm_type, scm_repo_uid,
-                          scm_org_id, scm_org_name, scm_repo_name, api_base_url):
-    """Download a single file with retry logic. Returns (file_path, content) tuple."""
-    LOG.info(f"Downloading file \"{file_path}\" for commit \"{commit_sha}\"")
-    content = with_retry_on_error(lambda: fetch_file_content(
-        git_secret, commit_sha, file_path, scm_type, scm_repo_uid,
-        scm_org_id, scm_org_name, scm_repo_name, api_base_url
-    ), ignore_http_404=True)
-    return file_path, content
-
-
 def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_type: str, scm_repo_uid: str,
                              scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list) -> bytes:
     print("fetchMultipeFilesZip")
@@ -88,34 +75,27 @@ def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_
     if "checkov" in scanners and len(scanners) == 1:
         only_checkov = True
 
-    files_to_download = []
-    for file_path in files:
-        if is_blacklisted_file(file_path):
-            print(f"Skipping blacklisted file {file_path}")
-            continue
-        if only_checkov and is_unused_by_checkov(file_path):
-            print(f"Skipping blacklisted file for checkov {file_path}")
-            continue
-        files_to_download.append(file_path)
-
-    # Download all files in parallel
-    downloaded_files = {}
-    with ThreadPoolExecutor(max_workers=MAX_CONCURRENT_DOWNLOADS) as executor:
-        futures = {
-            executor.submit(
-                _download_single_file, git_secret, commit_sha, fp, scm_type,
-                scm_repo_uid, scm_org_id, scm_org_name, scm_repo_name, api_base_url
-            ): fp for fp in files_to_download
-        }
-        for future in as_completed(futures):
-            file_path, content = future.result()
-            if content:
-                downloaded_files[file_path] = content
-
     zip_buffer = io.BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
-        for file_path, content in downloaded_files.items():
-            zipf.writestr(file_path, content)
+        for file_path in files:
+            if is_blacklisted_file(file_path):
+                # not relevant for results, so don't download
+                print(f"Skipping blacklisted file {file_path}")
+                continue
+
+            if only_checkov and is_unused_by_checkov(file_path):
+                # not relevant for results, so don't download
+                print(f"Skipping blacklisted file for checkov {file_path}")
+                continue
+
+            LOG.info(f"Downloading file \"{file_path}\" for commit \"{commit_sha}\"")
+
+            content = with_retry_on_error(lambda: fetch_file_content(
+                git_secret, commit_sha, file_path, scm_type, scm_repo_uid,
+                scm_org_id, scm_org_name, scm_repo_name, api_base_url
+            ), ignore_http_404=True)
+            if content:
+                zipf.writestr(file_path, content)
 
     zip_buffer.seek(0)
     return zip_buffer.read()
