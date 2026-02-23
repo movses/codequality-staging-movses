@@ -231,7 +231,7 @@ def run_semgrep(args, working_dir, valid_files, featureflags):
 
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
-    # run latest semgrep engine with user defined rules
+    # run latest opengrep engine with user defined rules
     decoded_rules_str = base64.b64decode(rules_str)
     decompressed_rules_str = zlib.decompress(decoded_rules_str, 32 + zlib.MAX_WBITS)
     rules = json.loads(decompressed_rules_str)
@@ -259,7 +259,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         command.append("(noaikido|nosec)")
         command.append(".")
 
-        # run semgrep custom rules
+        # run opengrep custom rules
         raw_results = run(
             command,
             cwd=working_dir,
