@@ -1,0 +1,41 @@
+FROM amazonlinux:2023.8.20250818.0@sha256:560127c6c7ca1994d63c94751d2b1dd5f44428fe91f8631dc56995b925c58f57
+
+ENV AKTO_CONFIG_DIR="/tmp"
+
+# Update system packages
+RUN dnf upgrade -y
+
+# security patches
+RUN dnf -y --refresh install libxml2-2.10.4-1.amzn2023.0.12
+
+RUN dnf install -y tar gzip \
+    # ruleid: AIK_binary_integrity_check_missing
+    && curl -LO https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz \
+    && mkdir -p /opt/amazon-corretto-8 \
+    && tar -xzf amazon-corretto-8-x64-linux-jdk.tar.gz -C /opt/amazon-corretto-8 --strip-components=1 \
+    && rm amazon-corretto-8-x64-linux-jdk.tar.gz
+
+# ruleid: AIK_binary_integrity_check_missing
+RUN dnf install -y tar gzip && curl -LO https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz \
+    && mkdir -p /opt/amazon-corretto-8 \
+    && tar -xzf amazon-corretto-8-x64-linux-jdk.tar.gz -C /opt/amazon-corretto-8 --strip-components=1 \
+    && rm amazon-corretto-8-x64-linux-jdk.tar.gz
+
+ENV JAVA_HOME=/opt/amazon-corretto-8
+ENV PATH="$JAVA_HOME/bin:$PATH"
+
+# ruleid: AIK_binary_integrity_check_missing
+RUN curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+RUN dnf install -y nodejs
+
+# ok: AIK_binary_integrity_check_missing
+RUN curl https://github.com/bazelbuild/bazelisk/releases/download/v1.26.0/bazelisk-linux-amd64 -o /usr/local/bin/bazel \
+    echo "6539c12842ad76966f3d493e8f80d67caa84ec4a000e220d5459833c967c12bc  /usr/local/bin/bazel" \
+    sha256sum -c - || exit 1 && \
+    chmod +x /usr/local/bin/bazel
+    
+COPY . ./
+
+RUN npm ci
+
+ENTRYPOINT [ "node", "script.js" ]

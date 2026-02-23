@@ -291,6 +291,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env = os.environ.copy()
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
+        env["RENDER_ASYNC_MAX_WORKERS"] = "100"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
 
     command = [
