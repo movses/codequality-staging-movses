@@ -1,4 +1,4 @@
-# Image for semgrep. It's called spotbugs for legacy reasons
+# Image for opengrep. It's called spotbugs for legacy reasons
 FROM --platform=linux/amd64 amazonlinux:2023
 
 # Update system packages
@@ -7,10 +7,9 @@ RUN dnf update -y
 # Install Python 3.13 and other dependencies
 RUN dnf install -y python3.13 python3.13-pip
 
-# semgrep, sentry_sdk, pusher
+# sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3.13 install -r requirements.spotbugs.txt
-RUN semgrep --version
 
 # ---- Remove pip from final runtime layer (system) to avoid CVEs ----
 # Keep already-installed site-packages (semgrep + deps), but remove pip itself.
@@ -23,7 +22,7 @@ RUN set -eux; \
     done; \
     rm -rf /root/.cache/pip
 
-# Custom semgrep rules
+# Custom opengrep rules
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/

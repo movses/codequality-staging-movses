@@ -187,7 +187,7 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("(noaikido|nosec)")
     command.append(".")
 
-    # run semgrep custom rules
+    # run opengrep custom rules
     raw_results = run(
         command,
         cwd=working_dir,
@@ -217,7 +217,7 @@ def run_semgrep(args, working_dir, valid_files, featureflags):
     command.append("(noaikido|nosec)")
     command.append(".")
 
-    # run semgrep custom rules
+    # run opengrep custom rules
     raw_results = run(
         command,
         cwd=working_dir,
