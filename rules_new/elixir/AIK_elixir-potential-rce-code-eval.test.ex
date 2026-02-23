@@ -107,7 +107,7 @@ end
 defmodule Vulnerable.EvalString do
   @moduledoc """
   Demonstrates unsafe use of Code.eval_string with user-controlled input.
-  All examples below should be flagged by the semgrep rule.
+  All examples below should be flagged by the opengrep rule.
   """
 
   def execute_expression(conn) do
@@ -229,7 +229,7 @@ defmodule CompileTime.MacroDSL do
   @moduledoc """
   Examples of eval_quoted inside defmacro bodies.
   These execute ONLY at compile time — block is a frozen AST from the call site.
-  The semgrep rule will flag these; they are FALSE POSITIVES.
+  The opengrep rule will flag these; they are FALSE POSITIVES.
   """
   defmacro mappings(do: block) do
     # ok: AIK_elixir-potential-rce-code-eval
