@@ -13,6 +13,10 @@ rules:
       - pattern-not-inside:  | 
           defmodule $MODULE.Release do
           ...
+      - pattern-not-inside:  | 
+          defmacro ... do
+          ...
+          end
       - pattern-either:
         - patterns:
               - pattern: Code.$EVALTYPE("...")
