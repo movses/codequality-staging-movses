@@ -7,7 +7,6 @@ RUN dnf update -y
 # sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3 install -r requirements.spotbugs.txt
-RUN semgrep --version
 
 # Custom opengrep rules
 COPY rules_new/ /var/lib/rules_new/
