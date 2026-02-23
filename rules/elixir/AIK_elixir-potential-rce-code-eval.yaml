@@ -33,7 +33,7 @@ rules:
         - pattern: IO.gets(...)
     pattern-sinks:
       - patterns:
-        - pattern: $CODE.$MODULE(..., $TAINTED, ...)
+        - pattern: Code.$MODULE(..., $TAINTED, ...)
         - metavariable-regex:
             metavariable: $MODULE
             regex: ^(eval_string|eval_file|eval_quoted)$
