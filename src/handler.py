@@ -187,7 +187,7 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("(noaikido|nosec)")
     command.append(".")
 
-    # run semgrep custom rules
+    # run opengrep custom rules
     raw_results = run(
         command,
         cwd=working_dir,
@@ -196,19 +196,40 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     post_to_core(sarif, "semgrep-custom", args)
 
 
-def run_semgrep(args, working_dir, valid_files):
-    # run semgrep custom rules with latest semgrep engine
+def run_semgrep(args, working_dir, valid_files, featureflags):
+    """Originally semgrep but now switched to opengrep.
+    We will run 2 opengrep instances simultaneously for now. (with feature flag)"""
+    command = []
+    if "no_semgrep" in featureflags:
+        command.append("opengrep")
+        command.append("--dataflow-traces")
+        command.append("--sarif")
+        command.append("--config")
+        command.append("/var/lib/rules_new/")
+        command.append("--timeout")
+        if "lower_sast_rule_timeout" in featureflags:
+            command.append("5")
+        else:
+            command.append("9")
+        command.append("--max-memory")
+        command.append("7000")
+        command.append("--allow-rule-timeout-control")
+        command.append("--opengrep-ignore-pattern")
+        command.append("(noaikido|nosec)")
+        command.append(".")
+    else:
+        command.append("semgrep")
+        command.append("--dataflow-traces")
+        command.append("--sarif")
+        command.append("--config")
+        command.append("/var/lib/rules_new/")
+        command.append("--metrics")
+        command.append("off")
+        command.append(".")
+
+    # run opengrep custom rules
     raw_results = run(
-        [
-            "semgrep",
-            "--dataflow-traces",
-            "--sarif",
-            "--config",
-            "/var/lib/rules_new/",
-            "--metrics",
-            "off",
-            ".",
-        ],
+        command,
         cwd=working_dir,
     )
     sarif = prepare_results(
@@ -220,7 +241,7 @@ def run_semgrep(args, working_dir, valid_files):
 
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
-    # run latest semgrep engine with user defined rules
+    # run latest opengrep engine with user defined rules
     decoded_rules_str = base64.b64decode(rules_str)
     decompressed_rules_str = zlib.decompress(decoded_rules_str, 32 + zlib.MAX_WBITS)
     rules = json.loads(decompressed_rules_str)
@@ -248,7 +269,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         command.append("(noaikido|nosec)")
         command.append(".")
 
-        # run semgrep custom rules
+        # run opengrep custom rules
         raw_results = run(
             command,
             cwd=working_dir,
@@ -404,7 +425,7 @@ def start_scanns(event):
             run_opengrep(event, working_dir, valid_files, featureflags)
 
         if "semgrep_opengrep" in scanners or "semgrep" in scanners:
-            run_semgrep(event, working_dir, valid_files)
+            run_semgrep(event, working_dir, valid_files, featureflags)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(
