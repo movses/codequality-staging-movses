@@ -30,6 +30,20 @@ jobs:
                   key: sourcecode-{{ .Revision }}
                   paths:
                       - .
+    test:
+        docker:
+            - image: cimg/python:3.13
+        steps:
+            - *restore_source
+            - run: pip install flake8 pytest pytest-asyncio pyyaml requests boto3 cryptography
+            # Lint code (DISABLED FOR NOW)
+            - run: flake8 src/
+            # Test code
+            - run: pytest src/ --asyncio-mode=auto
+            - run: pip install semgrep==1.52.0
+            # validate and test semgrep rules_new/
+            - run: semgrep --validate --config rules_new/
+            - run: semgrep --test rules_new/
     test-opengrep:
         docker:
             - image: cimg/python:3.13
@@ -114,6 +128,9 @@ workflows:
     default_pipeline:
         jobs:
             - checkout_code
+            - test:
+                  requires:
+                      - checkout_code
             - test-opengrep:
                   requires:
                       - checkout_code
@@ -129,6 +146,7 @@ workflows:
                           only:
                               - staging
                   requires:
+                      - test
                       - test-opengrep
             # ONLY DEPLOY TO STAGING ON `production` branch
             ############################################
@@ -142,6 +160,7 @@ workflows:
                           only:
                               - production
                   requires:
+                      - test
                       - test-opengrep
             - deploy_batch_production:
                   # this sets AWS access key+secret context,
@@ -153,6 +172,7 @@ workflows:
                           only:
                               - production
                   requires:
+                      - test
                       - test-opengrep
     deploy_any_branch_to_staging:
         # This workflow can be only trigerred by UI in circle CI
@@ -168,4 +188,5 @@ workflows:
                   # override when needed
                   context: aws-creds-staging-lambda
                   requires:
+                      - test
                       - test-opengrep
