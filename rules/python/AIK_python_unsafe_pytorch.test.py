@@ -7,7 +7,7 @@ def load_file(file):
     torch.load(file)
     # ok: AIK_python_unsafe_pytorch
     torch.load(file, weights_only=True)
-    # ok: AIK_python_unsafe_pytorch
+    # ruleid: AIK_python_unsafe_pytorch
     torch.load("file.pt", weights_only=False)
     # ok: AIK_python_unsafe_pytorch
     torch.load(file) #nosec
