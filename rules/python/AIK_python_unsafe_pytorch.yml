@@ -1,0 +1,24 @@
+rules:
+  - id: AIK_python_unsafe_pytorch
+    message: Unsafe deserialization with weights_only=False
+    severity: ERROR
+    languages:
+      - python
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern: |
+                def $FUNC(..., $PARAM, ...):
+                    ...
+      - patterns:
+          - pattern-either:
+              - pattern: request
+              - pattern: session
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern: torch.load($PARAM, ...)
+          - pattern-not: torch.load($PARAM, ..., weights_only=True, ...) # default from PyTorch ≥ 2.4
+          - pattern-not-regex: .*#\s?nosec\s*
+          - pattern-not-regex: .*#\s?nosec\s* |
