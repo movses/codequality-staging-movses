@@ -47,6 +47,13 @@ rules:
           $STRING = "..." |> String.to_atom()
           ...
           end
+      - pattern-not-inside:  | 
+          %Macro.Env{} = ...
+          end
+      - pattern-not-inside: |
+          $STRING = "..." |> String.to_atom()
+          ...
+          end
       - pattern-not-inside: Enum.find(....)
       - pattern-either: 
         - pattern-inside: |
