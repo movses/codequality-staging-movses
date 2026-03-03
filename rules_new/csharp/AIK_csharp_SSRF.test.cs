@@ -75,6 +75,62 @@ namespace GrpcGreeter.Services
               return Results.Ok(new { content = response });
           });
 
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.GetAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.GetByteArrayAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.GetStreamAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.PatchAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.GetPostAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.PutAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
+        group.MapGet("/fetch-profile", async (string url) =>
+          {
+              using var httpClient = new HttpClient();
+            // ruleid: AIK_csharp_SSRF
+              var response = await httpClient.PostAsync(url);
+              return Results.Ok(new { content = response });
+          });
+
         return Task.FromResult(new HelloReply
         {
           Message = "Hello " + request.Name
@@ -509,6 +565,25 @@ public class ApiConroller : ControllerBase
                     error = "Failed to import image",
                     details = ex.Message,
                 });
+            }
+        }
+    }
+
+    namespace VulnerableApp
+    {
+        [ApiController]
+        [Route("api/[controller]")]
+        public class VulnerableDemoController : ControllerBase
+        {
+
+            [HttpGet("fetch")]
+            public IActionResult FetchUrl(string url)
+            {
+                //Server-Side Request Forgery
+                using var client = new WebClient();
+                // ruleid: AIK_csharp_SSRF
+                var data = client.DownloadString(url);
+                return Ok(data);
             }
         }
     }

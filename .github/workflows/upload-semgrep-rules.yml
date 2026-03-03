@@ -1,6 +1,6 @@
-# This workflow will upload semgrep rules to S3 to be used by Aikido selfscanner
+# This workflow will upload opengrep rules to S3 to be used by Aikido selfscanner
 
-name: Upload Semgrep rules to S3
+name: Upload opengrep rules to S3
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
 
 jobs:
 
-  validate-semgrep-rules:
+  validate-opengrep-rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -20,24 +20,32 @@ jobs:
         uses: actions/setup-python@61a6322f88396a6271a6ee3565807d608ecaddd1  # v4
         with:
           python-version: 3.11
-      - name: Install semgrep
+      - name: Install opengrep
         run: |
-          python -m pip install semgrep==1.52.0
-      - name: Validate Semgrep rules
+          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.16.2/opengrep_manylinux_x86
+          sudo chmod +x /usr/local/bin/opengrep
+          opengrep --version
+      - name: Validate opengrep rules
         run: |
-           semgrep --validate --config rules_new/
-      - name: Test Semgrep rules
+          opengrep --validate --config rules/
+      - name: Validate opengrep rules_new
         run: |
-           semgrep --test rules_new/
+          opengrep --validate --config rules_new/
+      - name: Test opengrep rules
+        run: |
+          opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
+      - name: Test opengrep rules_new
+        run: |
+          opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
   
   build:
     runs-on: S3-deployer
-    needs: [validate-semgrep-rules]
+    needs: [validate-opengrep-rules]
     steps:
     - uses: actions/checkout@v3
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
-    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer semgrep version
+    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer opengrep version
     # In newer versions / character is no longer allowed, so we need to replace it with some valid chars
     # We use _._, so we can reparse this to slashes when saving issues by these rules in Aikido core
     # It also strips out comments
