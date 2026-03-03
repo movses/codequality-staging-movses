@@ -1,13 +1,13 @@
 rules:
-- id: "AIK_vb_xxe_injection"
+- id: AIK_vb_xxe_injection
   message: |
     XML parsers that resolve external entities can be abused to read files or cause DoS (XXE).
     Disable DTD/entity resolution by setting XmlReaderSettings.DtdProcessing to Prohibit (or Ignore),
     or XmlDocument.XmlResolver to Nothing.
   languages:
-  - "vb"
-  mode: "taint"
-  severity: "WARNING"
+  - vb
+  mode: taint
+  severity: WARNING
   pattern-sources:
   - patterns:
       - focus-metavariable: $PARAM
