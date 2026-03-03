@@ -1,0 +1,28 @@
+rules:
+  - id: AIK_yaml_azure-pipelines-template-injection
+    message: >
+      Azure Pipeline template expression `${{ ... }}` is interpolated
+      directly into an inline script or shell argument. Template expressions are
+      resolved at compile-time before the script runs — an attacker controlling
+      this value can break out of quotes and execute arbitrary commands (RCE).
+    languages:
+      - yaml
+    severity: WARNING
+    patterns:
+      - pattern: |
+          $PARAM: $CMD
+      - focus-metavariable: $PARAM
+      - metavariable-regex:
+          metavariable: $PARAM
+          regex: (script|inlineScript|powershell|bash|command|arguments)$
+      - metavariable-pattern:
+          metavariable: $CMD
+          pattern-either:
+            - pattern-regex: >-
+                ['"].*\$\{\{\s*parameters\.[a-zA-Z0-9_\.]+\s*\}\}.*['"]
+            - pattern-regex: >-
+                ['"].*\$\{\{\s*convertToJson\(\s*parameters\.[a-zA-Z0-9_\.]+\s*\)\s*\}\}.*['"]
+            - pattern-regex: >-
+                \$\{\{\s*(parameters|variables|dependencies|stageDependencies)\.[a-zA-Z0-9_\.\(\)]+\s*\}\}
+            - pattern-regex: >-
+                -(Command|ArgumentList|ScriptBlock|File)\s+['"].*\$\{\{\s*parameters\.[a-zA-Z0-9_\.]+\s*\}\}.*['"]

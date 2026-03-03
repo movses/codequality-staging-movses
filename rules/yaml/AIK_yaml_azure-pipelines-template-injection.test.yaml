@@ -1,0 +1,121 @@
+parameters:
+  - name: environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - staging
+      - prod
+
+  - name: my_azure_resources
+    type: object
+    default: {}
+
+  - name: additional_resources
+    type: object
+    default: {}
+
+  - name: run_cleanup
+    type: boolean
+    default: false
+
+variables:
+  buildDirectory: $(Agent.BuildDirectory)
+  scriptsPath: $(Agent.BuildDirectory)/scripts
+
+stages:
+  - stage: Validate
+    displayName: Validate Parameters
+    jobs:
+      - job: ValidateInputs
+        displayName: Validate Input Parameters
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            displayName: Validate azure resources parameter
+            inputs:
+              azureSubscription: my-azure-service-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+# ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
+
+                if ($my_azure_resources.Count -eq 0) {
+                  Write-Warning "No Azure resources provided. Skipping validation."
+                } else {
+                  Write-Host "Validating $($my_azure_resources.Count) resource(s)..."
+                  & $(Agent.BuildDirectory)/scripts/validate_azure_resources.ps1 -Resources $my_azure_resources
+                }
+
+  - stage: Deploy
+    displayName: Deploy Resources
+    dependsOn: Validate
+    condition: succeeded()
+    jobs:
+      - job: DeployResources
+        displayName: Deploy Azure Resources
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+
+          - task: AzureCLI@2
+            displayName: Do something with my azure resources
+            inputs:
+              azureSubscription: my-azure-service-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+# ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
+                & $(Agent.BuildDirectory)/scripts/do_something_with_azure_resources.ps1 -Resources $my_azure_resources
+
+          - task: AzureCLI@2
+            displayName: Do something with additional resources
+            condition: ne('${{ convertToJson(parameters.additional_resources) }}', '{}')
+            inputs:
+              azureSubscription: my-azure-service-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+# ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $additional_resources = '${{ convertToJson(parameters.additional_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
+                & $(Agent.BuildDirectory)/scripts/do_something_with_azure_resources.ps1 -Resources $additional_resources
+
+          - task: AzureCLI@2
+            displayName: Tag deployed resources
+            inputs:
+              azureSubscription: my-azure-service-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+# ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
+                & $(Agent.BuildDirectory)/scripts/tag_azure_resources.ps1 `
+                  -Resources $my_azure_resources `
+                  -Environment '${{ parameters.environment }}'
+
+  - stage: Cleanup
+    displayName: Cleanup Resources
+    dependsOn: Deploy
+    condition: and(succeeded(), eq('${{ parameters.run_cleanup }}', 'true'))
+    jobs:
+      - job: CleanupResources
+        displayName: Cleanup Old Azure Resources
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            displayName: Remove stale resources
+            inputs:
+              azureSubscription: my-azure-service-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+# ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
+                & $(Agent.BuildDirectory)/scripts/cleanup_azure_resources.ps1 `
+                  -Resources $my_azure_resources `
+                  -Environment '${{ parameters.environment }}'
