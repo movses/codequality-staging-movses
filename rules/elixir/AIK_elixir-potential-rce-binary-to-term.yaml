@@ -1,0 +1,64 @@
+rules:
+  - id: AIK_elixir-potential-rce-binary-to-term
+    message: "Potential Remote Code Execution (RCE) vulnerability: Do not use `erlang.binary_to_term` if you need to convert an user input to a term. Should use `Plug.non_executable_binary_to_term` instead"
+    severity: INFO
+    metadata:
+      category: security
+      cve: CVE-2020-15150
+      references:
+        - https://nvd.nist.gov/vuln/detail/CVE-2020-15150
+        - https://hexdocs.pm/plug_crypto/Plug.Crypto.html#non_executable_binary_to_term/2
+    languages:
+      - elixir
+    mode: taint
+    options:
+        taint_assume_safe_numbers: true
+        taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              def $FUNC(..., $X, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC($X) when is_binary($X) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %{..., $ATM: $X, ...}, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %$ATOM{...} = $X, ...) do
+              ...
+              end
+    pattern-sinks:
+      - patterns:
+        - pattern: :erlang.binary_to_term(...)
+    pattern-sanitizers:
+      - pattern-either:
+        - pattern: String.replace(...)
+        - patterns:
+          - pattern: Regex.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(escape|replace)$
+        - patterns:
+          - metavariable-regex:
+              metavariable: $CLASS
+              regex: ^(defmodule|use)$
+          - metavariable-regex:
+              metavariable: $BUILD
+              regex: ^(Release|Loadable|Task|Worker|Application|GenServer)$
+          - pattern-either:
+            - pattern-inside: |
+                $CLASS $STRUCT.$BUILD do
+                ...
+            - pattern-inside: |
+                $CLASS $BUILD
+                ...
+        - pattern-inside: |
+            if Plug.Crypto.secure_compare(...) do
+            ...
+            end
