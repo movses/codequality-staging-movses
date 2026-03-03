@@ -146,7 +146,15 @@ CONTAINS_BLACK_LIST = [
     "editor.worker.js",
     "/plugins/image/dialogs/image.js",
     "Test.cls",
-    "test.cls"
+    "test.cls",
+    "/integrationTest/",
+    "/integrationtest/",
+    "/integration-test/",
+    "/integration_test/",
+    "/integrationTests/",
+    "/integrationtests/",
+    "/integration-tests/",
+    "/integration_tests/",
 ]
 
 
