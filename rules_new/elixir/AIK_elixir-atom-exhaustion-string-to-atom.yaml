@@ -51,7 +51,7 @@ rules:
           %Macro.Env{} = ...
           end
       - pattern-not-inside: |
-          $STRING = "..." |> String.to_atom()
+          defmacro ... do
           ...
           end
       - pattern-not-inside: Enum.find(....)
