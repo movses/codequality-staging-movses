@@ -10,7 +10,7 @@ rules:
   - patterns:
       - focus-metavariable: $PARAM
       - pattern: |
-          Sub $METHOD(..., $PARAM As $X, ...)
+          Sub $METHOD(..., $PARAM, ...)
             ...
           End Sub
   - pattern: $INPUT.ReadLine()
