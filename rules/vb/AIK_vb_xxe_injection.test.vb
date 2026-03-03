@@ -1,5 +1,10 @@
 ' License: LGPL-3.0 License (c) security-code-scan
 Imports System.Xml
+Imports System.IO
+Imports System
+Imports Microsoft.AspNetCore.Mvc
+Imports Microsoft.AspNetCore.Http
+Imports System.Windows.Forms
 
 Namespace consoleAppDNF4.vb.Injection
 
@@ -44,8 +49,10 @@ Friend Class XXEInjection
                         FlattenJson(result, document.RootElement, $"body.section.{sectionIndex}")
                     End Using
                 ElseIf section.ContentType = "application/xml" OrElse section.ContentType = "text/xml" Then
+                    ' ok: AIK_vb_xxe_injection
                     Using xmlReader = XmlReader.Create(section.Body, New XmlReaderSettings With {.Async = True, .DtdProcessing = DtdProcessing.Ignore})
                         Dim xmlDoc As New XmlDocument()
+                        ' ok: AIK_vb_xxe_injection
                         xmlDoc.Load(xmlReader)
                         FlattenXml(result, xmlDoc.DocumentElement, $"body.section.{sectionIndex}")
                     End Using
@@ -189,12 +196,6 @@ Friend Class XXEInjection
         End Try
     End Sub
 
-    ' <HttpPost("rss/aggregate")>
-    Private Sub TestReaderSettings2_Aggregate(path As String)
-        ' ruleid: AIK_vb_xxe_injection
-        Dim reader As XmlReader = XmlReader.Create(path, settings)
-    End Sub
-
     ' Aikido's Customer case
     Private Sub AikidoCustomerCase(args As String())
         Dim xmlString As String = "<?xml version=""1.0"" encoding=""UTF-8""?><note><to>User</to><from>user1</from><heading>Reminder</heading><body>Don't forget me this weekend!</body></note>"
@@ -220,6 +221,111 @@ Friend Class XXEInjection
         ' Example output to show the loaded document.
         Console.WriteLine("Loaded XML:")
         Console.WriteLine(document.OuterXml)
+    End Sub
+
+    Private Sub TestSourceReadLine()
+        Dim path As String = Console.ReadLine()
+        ' ruleid: AIK_vb_xxe_injection
+        Dim reader As XmlReader = XmlReader.Create(path)
+    End Sub
+
+    Private Sub TestSourceHttpContextRequest(path As String, ctx As HttpContext)
+        Dim xmlPath As String = ctx.Request.Query("xmlPath").ToString()
+        ' ruleid: AIK_vb_xxe_injection
+        Dim reader As XmlReader = XmlReader.Create(xmlPath)
+    End Sub
+
+    Private Sub TestSourceHttpContextRequestItem(path As String, ctx As HttpContext)
+        Dim xmlPath As String = ctx.Request.Query.Item("xmlPath").ToString()
+        Dim doc As New XmlDocument()
+        ' ruleid: AIK_vb_xxe_injection
+        doc.Load(xmlPath)
+    End Sub
+
+    Private Class ControlWithText
+        Public Property Text As String
+    End Class
+
+    Private Sub TestSourceInputText(ctrl As ControlWithText)
+        Dim path As String = ctrl.Text
+        Dim doc As New XmlDocument()
+        ' ruleid: AIK_vb_xxe_injection
+        doc.LoadXml(path)
+    End Sub
+
+    Private Sub TestSourceClipboardGetText()
+        Dim xmlContent As String = Clipboard.GetText()
+        Dim doc As New XmlDocument()
+        ' ruleid: AIK_vb_xxe_injection
+        doc.LoadXml(xmlContent)
+    End Sub
+
+    Private Sub TestSourceGetCommandLineArgs()
+        Dim args As String() = Environment.GetCommandLineArgs()
+        If args.Length > 1 Then
+            ' ruleid: AIK_vb_xxe_injection
+            Dim reader As XmlReader = XmlReader.Create(args(1))
+        End If
+    End Sub
+
+    Public Class XmlController
+        Inherits Controller
+
+        Public Sub TestSourceControllerRequest()
+            Dim xmlPath As String = Request.Query("xmlPath").ToString()
+            ' ruleid: AIK_vb_xxe_injection
+            Dim reader As XmlReader = XmlReader.Create(xmlPath)
+        End Sub
+    End Class
+
+    Private Sub TestSinkLoadXml(xmlString As String)
+        Dim document As New XmlDocument()
+        ' ruleid: AIK_vb_xxe_injection
+        document.LoadXml(xmlString)
+    End Sub
+
+    Private Sub TestSinkCreateThreeArgs(stream As Stream, baseUri As String)
+        Dim settings As New XmlReaderSettings()
+        ' ruleid: AIK_vb_xxe_injection
+        Dim reader As XmlReader = XmlReader.Create(stream, settings, baseUri)
+    End Sub
+
+    Private Sub TestSanitizerProhibitDtdTrue(path As String)
+        Dim settings As New XmlReaderSettings()
+        settings.ProhibitDtd = True
+        ' ok: AIK_vb_xxe_injection
+        Dim reader As XmlReader = XmlReader.Create(path, settings)
+    End Sub
+
+    Private Sub TestSanitizerXmlDocumentResolverNothing(path As String)
+        Dim document As New XmlDocument()
+        document.XmlResolver = Nothing
+        ' ok: AIK_vb_xxe_injection
+        document.Load(path)
+    End Sub
+
+    Private Sub TestSanitizerNewXmlDocumentWithResolverNothing(xmlString As String)
+        Dim document As New XmlDocument With {.XmlResolver = Nothing}
+        ' ok: AIK_vb_xxe_injection
+        document.LoadXml(xmlString)
+    End Sub
+
+    Private Sub TestSanitizerXmlTextReaderDtdIgnore(path As String)
+        Using reader As New XmlTextReader(path)
+            reader.DtdProcessing = DtdProcessing.Ignore
+            Dim doc As New XmlDocument()
+            ' ok: AIK_vb_xxe_injection
+            doc.Load(reader)
+        End Using
+    End Sub
+
+    Private Sub TestSanitizerUsingCreateWithProhibit(path As String)
+        ' ok: AIK_vb_xxe_injection
+        Using reader = XmlReader.Create(path, New XmlReaderSettings With {.DtdProcessing = DtdProcessing.Prohibit})
+            Dim doc As New XmlDocument()
+            ' ok: AIK_vb_xxe_injection
+            doc.Load(reader)
+        End Using
     End Sub
 
 End Class
