@@ -16,8 +16,8 @@ rules:
   pattern-sinks:
     - patterns:
        - pattern-either:
-          - pattern: vsprintf($FMT, $PARAM, ...);
-          - pattern: sprintf($FMT, $PARAM, ...);
-          - pattern: printf($PARAM, ...);
-       - focus-metavariable: $PARAM
+          - pattern: vsprintf($SRC, $FMT, ...);
+          - pattern: sprintf($SRC, $FMT, ...);
+          - pattern: printf($FMT, ...);
+       - focus-metavariable: $FMT
   severity: "ERROR"
