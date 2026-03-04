@@ -1,0 +1,47 @@
+rules:
+  - id: AIK_vb_authorization_bypass
+    message: Controller without authorization may be accessible to unauthorized users.
+    languages:
+      - vb
+    severity: WARNING
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              Imports System.Web.Mvc
+              ...
+          - pattern-inside: |
+              Imports Microsoft.AspNetCore.Mvc
+              ...
+      - pattern-either:
+        - pattern: |
+            Class $CLASS
+              Inherits $CONTROLLER
+              ...
+            End Class
+        - pattern: |
+            <$ANNO(...)>
+            Class $CLASS
+              Inherits $CONTROLLER
+              ...
+            End Class
+      - pattern-not: |
+          <AllowAnonymous>
+          Class $CLASS
+            Inherits $CONTROLLER
+            ...
+          End Class
+      - pattern-not: |
+          <Authorize(...)>
+          Class $CLASS
+            Inherits $CONTROLLER
+            ...
+          End Class
+      - pattern-not: |
+          <Authorize(...), $ANY>
+          Class $CLASS
+            Inherits $CONTROLLER
+            ...
+          End Class
+      - metavariable-regex:
+           metavariable: $CONTROLLER
+           regex: ^.*Controller.*$
