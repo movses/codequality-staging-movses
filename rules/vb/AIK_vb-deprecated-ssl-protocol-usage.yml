@@ -1,0 +1,25 @@
+rules:
+  - id: AIK_vb-deprecated-ssl-protocol-usage
+    languages:
+      - vb
+    message: "Deprecated SSL Protocol Usage Detected"
+    severity: "INFO"
+    metadata:
+      category: "security"
+      cwe: "CWE-757"
+    patterns:
+      - pattern-inside: |
+          ServicePointManager.SecurityProtocol = ...
+      - pattern-either:
+          - patterns:
+              - pattern: SecurityProtocolType.$PROTOCOL
+              - metavariable-regex:
+                  metavariable: $PROTOCOL
+                  regex: ^(Ssl3|Tls|Tls10|Tls11)$
+          - patterns:
+              - pattern-either:
+                  - pattern: CType($CODE, SecurityProtocolType)
+                  - pattern: DirectCast($CODE, SecurityProtocolType)
+              - metavariable-regex:
+                  metavariable: $CODE
+                  regex: ^(48|192|768)$
