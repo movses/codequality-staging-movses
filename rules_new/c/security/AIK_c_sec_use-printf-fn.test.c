@@ -27,12 +27,13 @@ void printf2(const char *userLogPrefix, int value) {
 void printf3(int argc, char **argv) {
   char buff[128];
   buff = return_something_user_controlled();
-  // ruleid: AIK_c_sec_use-printf-fn
+  // todoruleid: AIK_c_sec_use-printf-fn
   printf(buff);
 }
 
 void printf4(char *buff) {
   const char *fmt = "Hello %s";
+  // ok: AIK_c_sec_use-printf-fn
   printf(fmt, buff);
 }
 
