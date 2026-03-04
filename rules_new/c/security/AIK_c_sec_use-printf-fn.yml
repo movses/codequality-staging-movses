@@ -13,7 +13,6 @@ rules:
             - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM, ...) { ... }
             - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
           - focus-metavariable: $PARAM
-        - pattern: $PARAM = $FUNC(...);
   pattern-sinks:
     - patterns:
        - pattern-either:
