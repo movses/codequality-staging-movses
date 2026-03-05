@@ -67,6 +67,7 @@ CONTAINS_BLACK_LIST = [
     "jquery.js",
     "jquery-3.5.1.js",
     "jquery.dataTables.mjs",
+    ".pnp.loader.mjs",
     "fontawesome.js",
     "hogan_3.0.1.js",
     "angular-locale",
