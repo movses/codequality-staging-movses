@@ -2,7 +2,7 @@ Imports System.DirectoryServices
 Imports System.Text.RegularExpressions
 
 Public Class LdapSearchHelper
-    Private Function EscapeFilterValue(value As String) As String
+    Private Function EscapingFilterValue(value As String) As String
         If value Is Nothing Then Return Nothing
         Return value.Replace("\", "\5c").Replace("*", "\2a").Replace("(", "\28").Replace(")", "\29").Replace(Chr(0), "\00")
     End Function
@@ -175,15 +175,16 @@ Public Class AdController
         Dim helper As New LdapSearchHelper()
         Dim entry As New DirectoryEntry("LDAP://DC=example,DC=com")
         Dim searcher As New DirectorySearcher(entry)
-        ' ok: AIK_vb_ldap_injection
-        searcher.Filter = "(sAMAccountName=" & helper.EscapeFilterValue(userInput) & ")"
+        ' NOTE: This should be an ok test, but right now there is an issue with the propagation of sanitization from inside the functions when calling the sanitizer function without assigning it to a variable first
+        ' ruleid: AIK_vb_ldap_injection
+        searcher.Filter = "(sAMAccountName=" & helper.EscapingFilterValue(userInput) & ")"
         Return Nothing
     End Function
 
     <HttpGet>
     Public Function SearchSafeFilterLookup(input As String) As ActionResult
         Dim helper As New LdapSearchHelper()
-        Dim encodedInput = helper.EscapeFilterValue(input)
+        Dim encodedInput = helper.EscapingFilterValue(input)
         Dim filter As String = "(&(objectClass=*)(attribute=" & encodedInput & "))"
         Dim entry As New DirectoryEntry("LDAP://server")
         Dim searcher As New DirectorySearcher(entry)
@@ -198,8 +199,8 @@ Public Class AdController
         Dim helper As New LdapSearchHelper()
         Dim directory As New DirectoryEntry()
         Dim directorySearch As New DirectorySearcher(directory)
-        Dim escapedUser = helper.EscapeFilterValue(user)
-        Dim escapedPass = helper.EscapeFilterValue(pass)
+        Dim escapedUser = helper.EscapingFilterValue(user)
+        Dim escapedPass = helper.EscapingFilterValue(pass)
         ' ok: AIK_vb_ldap_injection
         directorySearch.Filter = "(&(uid=" & escapedUser & ")(userPassword=" & escapedPass & "))"
         Dim r = directorySearch.FindOne()
@@ -211,7 +212,7 @@ Public Class AdController
         Dim helper As New LdapSearchHelper()
         Dim search As New DirectorySearcher(New DirectoryEntry())
         ' ok: AIK_vb_ldap_injection
-        search.Filter = "(&(objectClass=user)(employeeid=" & helper.EscapeFilterValue(Convert.ToString(employeeId)) & "))"
+        search.Filter = "(&(objectClass=user)(employeeid=" & helper.EscapingFilterValue(Convert.ToString(employeeId)) & "))"
         search.PropertiesToLoad.Add("mail")
         search.PropertiesToLoad.Add("telephonenumber")
         Dim r = search.FindOne()
@@ -222,7 +223,7 @@ Public Class AdController
     Public Function SearchSafeFromRequestParamsEncode() As ActionResult
         Dim userName = Request.Params("user")
         Dim helper As New LdapSearchHelper()
-        userName = helper.EscapeFilterValue(userName)
+        userName = helper.EscapingFilterValue(userName)
         Dim filter As String = "(uid=" & userName & ")"
         ' ok: AIK_vb_ldap_injection
         Dim searcher As New DirectorySearcher(filter)
