@@ -442,3 +442,31 @@ function whereBuilder(filterArray: any[]) {
         });
     };
 }
+
+function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = loginSchema.safeParse(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_node_sqli_injection
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
+
+function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = parseSafe(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_node_sqli_injection
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
