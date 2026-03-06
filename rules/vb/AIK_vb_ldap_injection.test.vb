@@ -181,7 +181,7 @@ Public Class AdController
         Dim helper As New LdapSearchHelper()
         Dim entry As New DirectoryEntry("LDAP://DC=example,DC=com")
         Dim searcher As New DirectorySearcher(entry)
-        ' NOTE: This should be an ok test, but right now there is an issue with the propagation of sanitization from inside the functions when calling the sanitizer function without assigning it to a variable first
+        ' NOTE: This should be an ok test, once the intrafile option is activated
         ' ruleid: AIK_vb_ldap_injection
         searcher.Filter = "(sAMAccountName=" & helper.EscapingFilterValue(userInput) & ")"
         Return Nothing

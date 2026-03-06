@@ -12,18 +12,18 @@ rules:
       - patterns:
           - focus-metavariable: $PARAM
           - pattern-inside: |
-              Sub $METHOD(..., $PARAM, ...)
+              Sub $_(..., $PARAM, ...)
                 ...
               End Sub
-      - pattern: $INPUT.ReadLine()
-      - pattern: HttpContext.Request.$QUERY(...)
-      - pattern: HttpContext.Request.$QUERY.Item(...)
-      - pattern: $INPUT.Text
+      - pattern: $_.ReadLine()
+      - pattern: HttpContext.Request.$_(...)
+      - pattern: HttpContext.Request.$_.Item(...)
+      - pattern: $_.Text
       - pattern: Clipboard.GetText()
       - pattern: Environment.GetCommandLineArgs()
       - patterns:
           - pattern-inside: |
-              Class $CLASS
+              Class $_
                 Inherits Controller
                 ...
               End Class
@@ -31,30 +31,30 @@ rules:
     pattern-sinks:
       - patterns:
           - pattern-either:
-              - pattern: ($SOURCE As DirectorySearcher).Filter = <... $PARAM ...>
-              - pattern: ($SOURCE As DirectorySearcher).SearchRoot = <... $PARAM ...>
-              - pattern: $SOURCE.SearchRoot = <... $PARAM ...>
+              - pattern: ($_ As DirectorySearcher).Filter = $PARAM
+              - pattern: ($_ As DirectorySearcher).SearchRoot = $PARAM 
+              - pattern: $_.SearchRoot = $PARAM
               - pattern: New DirectorySearcher($PARAM, ...)
               - pattern: New DirectorySearcher(..., $PARAM)
-              - pattern: New DirectorySearcher($ENTRY) With { ..., .Filter = $PARAM, ... }
-              - pattern: New DirectorySearcher($ENTRY) With { ..., .SearchRoot = $PARAM, ... }
+              - pattern: New DirectorySearcher($_) With { ..., .Filter = $PARAM, ... }
+              - pattern: New DirectorySearcher($_) With { ..., .SearchRoot = $PARAM, ... }
           - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
           - pattern-either:
-              - pattern: $ESCAPE($PARAM)
-              - pattern: $OBJ.$ESCAPE($PARAM)
+              - pattern: $ESCAPE($_)
+              - pattern: $_.$ESCAPE($_)
           - metavariable-regex:
               metavariable: $ESCAPE
               regex: ^.*(Escape|Encode).*$
       - patterns:
           - pattern-either:
-              - pattern: (CType($PARAM, Guid))
-              - pattern: (CType($PARAM, Guid?))
-              - pattern: (CType($PARAM, Date))
-              - pattern: (CType($PARAM, Date?))
-              - pattern: (CType($PARAM, DateTime))
-              - pattern: (CType($PARAM, DateTime?))
-              - pattern: New Guid($PARAM)
-              - pattern: CDate($PARAM)
+              - pattern: (CType($_, Guid))
+              - pattern: (CType($_, Guid?))
+              - pattern: (CType($_, Date))
+              - pattern: (CType($_, Date?))
+              - pattern: (CType($_, DateTime))
+              - pattern: (CType($_, DateTime?))
+              - pattern: New Guid($_)
+              - pattern: CDate($_)
       - pattern: $STR.Replace(...)
