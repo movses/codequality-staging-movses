@@ -32,7 +32,6 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: ($SOURCE As DirectorySearcher).Filter = <... $PARAM ...>
-              - pattern: $SOURCE.Filter = <... $PARAM ...>
               - pattern: ($SOURCE As DirectorySearcher).SearchRoot = <... $PARAM ...>
               - pattern: $SOURCE.SearchRoot = <... $PARAM ...>
               - pattern: New DirectorySearcher($PARAM, ...)
