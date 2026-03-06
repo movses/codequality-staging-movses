@@ -11,18 +11,9 @@ rules:
     patterns:
       - pattern: |
           $PARAM: $CMD
-      - focus-metavariable: $PARAM
       - metavariable-regex:
           metavariable: $PARAM
-          regex: (script|inlineScript|powershell|bash|command|arguments)$
+          regex: (script|inlineScript|powershell|bash)$
       - metavariable-pattern:
           metavariable: $CMD
-          pattern-either:
-            - pattern-regex: >-
-                ['"].*\$\{\{\s*parameters\.[a-zA-Z0-9_\.]+\s*\}\}.*['"]
-            - pattern-regex: >-
-                ['"].*\$\{\{\s*convertToJson\(\s*parameters\.[a-zA-Z0-9_\.]+\s*\)\s*\}\}.*['"]
-            - pattern-regex: >-
-                \$\{\{\s*(parameters|variables|dependencies|stageDependencies)\.[a-zA-Z0-9_\.\(\)]+\s*\}\}
-            - pattern-regex: >-
-                -(Command|ArgumentList|ScriptBlock|File)\s+['"].*\$\{\{\s*parameters\.[a-zA-Z0-9_\.]+\s*\}\}.*['"]
+          pattern-regex: (?:-(Command|ArgumentList|ScriptBlock|File|ps1?|sh)?\s+)?(?:['"].*\$\{\{\s*(?:convertToJson\(\s*)?(?:(?:parameters|variables|stageDependencies|dependencies|resources\.pipeline)\.[a-zA-Z0-9_.()]+|resources\.triggeringAlias)(?:\s*\))?\s*\}\}.*['"]|\$\{\{\s*(?:(?:parameters|variables|stageDependencies|dependencies|resources\.pipeline)\.[a-zA-Z0-9_.()]+|resources\.triggeringAlias)\s*\}\})

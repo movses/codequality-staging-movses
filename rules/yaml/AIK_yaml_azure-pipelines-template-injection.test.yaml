@@ -19,103 +19,287 @@ parameters:
     type: boolean
     default: false
 
+  - name: user_input
+    type: string
+    default: ""
+
 variables:
   buildDirectory: $(Agent.BuildDirectory)
   scriptsPath: $(Agent.BuildDirectory)/scripts
+  safeStaticVar: "hardcoded-value"
+
+resources:
+  pipelines:
+    - pipeline: upstream
+      source: my-upstream-pipeline
+      trigger: true
 
 stages:
-  - stage: Validate
-    displayName: Validate Parameters
+  - stage: Vulnerable_InlineScript
+    displayName: "[VULNERABLE] inlineScript sink"
     jobs:
-      - job: ValidateInputs
-        displayName: Validate Input Parameters
+      - job: VulnInlineScript
         pool:
           vmImage: ubuntu-latest
         steps:
+        
           - task: AzureCLI@2
-            displayName: Validate azure resources parameter
+            displayName: "VULN: bare parameters interpolation in inlineScript"
             inputs:
-              azureSubscription: my-azure-service-connection
+              azureSubscription: my-connection
               scriptType: pscore
               scriptLocation: inlineScript
-# ruleid: AIK_yaml_azure-pipelines-template-injection
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
               inlineScript: |
-                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
+                Write-Host '${{ parameters.user_input }}'
 
-                if ($my_azure_resources.Count -eq 0) {
-                  Write-Warning "No Azure resources provided. Skipping validation."
-                } else {
-                  Write-Host "Validating $($my_azure_resources.Count) resource(s)..."
-                  & $(Agent.BuildDirectory)/scripts/validate_azure_resources.ps1 -Resources $my_azure_resources
-                }
+          - task: AzureCLI@2
+            displayName: "VULN: convertToJson parameters in inlineScript"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $data = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json
 
-  - stage: Deploy
-    displayName: Deploy Resources
-    dependsOn: Validate
-    condition: succeeded()
+          - task: AzureCLI@2
+            displayName: "VULN: variables interpolation in inlineScript"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: bash
+              scriptLocation: inlineScript
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                echo "${{ variables.buildDirectory }}"
+
+          - task: AzureCLI@2
+            displayName: "VULN: stageDependencies output in inlineScript"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $val = '${{ stageDependencies.Validate.ValidateInputs.outputs.myVar }}'
+                Invoke-Expression $val
+
+          - task: AzureCLI@2
+            displayName: "VULN: dependencies output in inlineScript"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $result = '${{ dependencies.BuildJob.outputs.artifactName }}'
+                Write-Host $result
+
+          - task: AzureCLI@2
+            displayName: "VULN: resources.triggeringAlias in inlineScript"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $alias = '${{ resources.triggeringAlias }}'
+                & $(Agent.BuildDirectory)/scripts/deploy.ps1 -Alias $alias
+
+          - task: AzureCLI@2
+            displayName: "VULN: resources.pipeline in inlineScript"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                $pipeline = '${{ resources.pipeline.upstream.runName }}'
+                Write-Host "Triggered by $pipeline"
+
+  - stage: Vulnerable_Script
+    displayName: "[VULNERABLE] script sink"
     jobs:
-      - job: DeployResources
-        displayName: Deploy Azure Resources
+      - job: VulnScript
         pool:
           vmImage: ubuntu-latest
         steps:
-          - checkout: self
 
-          - task: AzureCLI@2
-            displayName: Do something with my azure resources
-            inputs:
-              azureSubscription: my-azure-service-connection
-              scriptType: pscore
-              scriptLocation: inlineScript
-# ruleid: AIK_yaml_azure-pipelines-template-injection
-              inlineScript: |
-                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
-                & $(Agent.BuildDirectory)/scripts/do_something_with_azure_resources.ps1 -Resources $my_azure_resources
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - script: echo "${{ parameters.environment }}"
+            displayName: "VULN: parameters in script step"
 
-          - task: AzureCLI@2
-            displayName: Do something with additional resources
-            condition: ne('${{ convertToJson(parameters.additional_resources) }}', '{}')
-            inputs:
-              azureSubscription: my-azure-service-connection
-              scriptType: pscore
-              scriptLocation: inlineScript
-# ruleid: AIK_yaml_azure-pipelines-template-injection
-              inlineScript: |
-                $additional_resources = '${{ convertToJson(parameters.additional_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
-                & $(Agent.BuildDirectory)/scripts/do_something_with_azure_resources.ps1 -Resources $additional_resources
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - script: |
+              curl -X POST https://example.com/api \
+                --data '${{ convertToJson(parameters.additional_resources) }}'
+            displayName: "VULN: convertToJson parameters in multiline script"
 
-          - task: AzureCLI@2
-            displayName: Tag deployed resources
-            inputs:
-              azureSubscription: my-azure-service-connection
-              scriptType: pscore
-              scriptLocation: inlineScript
-# ruleid: AIK_yaml_azure-pipelines-template-injection
-              inlineScript: |
-                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
-                & $(Agent.BuildDirectory)/scripts/tag_azure_resources.ps1 `
-                  -Resources $my_azure_resources `
-                  -Environment '${{ parameters.environment }}'
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - script: |
+              ALIAS="${{ resources.triggeringAlias }}"
+              ./deploy.sh --alias "$ALIAS"
+            displayName: "VULN: resources.triggeringAlias in script"
 
-  - stage: Cleanup
-    displayName: Cleanup Resources
-    dependsOn: Deploy
-    condition: and(succeeded(), eq('${{ parameters.run_cleanup }}', 'true'))
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - script: |
+              DEP_OUTPUT="${{ dependencies.BuildJob.outputs.tag }}"
+              docker pull myrepo/myimage:$DEP_OUTPUT
+            displayName: "VULN: dependencies output in script"
+
+  - stage: Vulnerable_Powershell
+    displayName: "[VULNERABLE] powershell sink"
     jobs:
-      - job: CleanupResources
-        displayName: Cleanup Old Azure Resources
+      - job: VulnPowershell
+        pool:
+          vmImage: windows-latest
+        steps:
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - powershell: |
+              $env = '${{ parameters.environment }}'
+              Invoke-Expression "Set-Environment -Env $env"
+            displayName: "VULN: parameters in powershell step"
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - powershell: |
+              $resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json
+              Remove-AzResource -ResourceId $resources.id -Force
+            displayName: "VULN: convertToJson parameters in powershell"
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - powershell: |
+              $stageDep = '${{ stageDependencies.Validate.ValidateInputs.outputs.approvedBy }}'
+              Write-Host "Approved by $stageDep"
+            displayName: "VULN: stageDependencies in powershell"
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - powershell: |
+              $pipeline = '${{ resources.pipeline.upstream.runName }}'
+              Invoke-Expression "Start-Deployment -Pipeline $pipeline"
+            displayName: "VULN: resources.pipeline in powershell"
+
+  - stage: Vulnerable_Bash
+    displayName: "[VULNERABLE] bash sink"
+    jobs:
+      - job: VulnBash
         pool:
           vmImage: ubuntu-latest
         steps:
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - bash: |
+              echo "Deploying to ${{ parameters.environment }}"
+              ./deploy.sh --env "${{ parameters.environment }}"
+            displayName: "VULN: parameters in bash step"
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - bash: |
+              RESOURCES='${{ convertToJson(parameters.additional_resources) }}'
+              echo "$RESOURCES" | jq '.[] | .name' | xargs ./cleanup.sh
+            displayName: "VULN: convertToJson parameters in bash"
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - bash: |
+              STAGE_OUT="${{ stageDependencies.Build.BuildJob.outputs.imageTag }}"
+              docker run myrepo/myimage:"$STAGE_OUT"
+            displayName: "VULN: stageDependencies in bash"
+
+          # ruleid: AIK_yaml_azure-pipelines-template-injection
+          - bash: |
+              TRIGGER="${{ resources.triggeringAlias }}"
+              bash ./scripts/handle_trigger.sh "$TRIGGER"
+            displayName: "VULN: resources.triggeringAlias in bash"
+
+  - stage: Safe_Cases
+    displayName: "[SAFE] Non-injectable patterns"
+    jobs:
+      - job: SafeCases
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+
           - task: AzureCLI@2
-            displayName: Remove stale resources
+            displayName: "SAFE: hardcoded inlineScript, no interpolation"
             inputs:
-              azureSubscription: my-azure-service-connection
+              azureSubscription: my-connection
               scriptType: pscore
               scriptLocation: inlineScript
-# ruleid: AIK_yaml_azure-pipelines-template-injection
+          # ok: AIK_yaml_azure-pipelines-template-injection
               inlineScript: |
-                $my_azure_resources = '${{ convertToJson(parameters.my_azure_resources) }}' | ConvertFrom-Json -NoEnumerate -AsHashtable
-                & $(Agent.BuildDirectory)/scripts/cleanup_azure_resources.ps1 `
-                  -Resources $my_azure_resources `
-                  -Environment '${{ parameters.environment }}'
+                Write-Host "Deploying to production"
+                & $(Agent.BuildDirectory)/scripts/deploy.ps1 -Env prod
+
+          - task: AzureCLI@2
+            displayName: "SAFE: parameters used only in condition, not in script body"
+            condition: eq('${{ parameters.run_cleanup }}', 'true')
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ok: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                Write-Host "Running cleanup with hardcoded scope"
+                & $(Agent.BuildDirectory)/scripts/cleanup.ps1
+
+          - task: AzureCLI@2
+            displayName: "SAFE: runtime variable via env block, not compile-time interpolation"
+            env:
+              ENVIRONMENT: $(myRuntimeVar)
+            inputs:
+              azureSubscription: my-connection
+              scriptType: bash
+              scriptLocation: inlineScript
+          # ok: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                echo "Deploying to $ENVIRONMENT"
+
+
+          # ok: AIK_yaml_azure-pipelines-template-injection
+          - script: echo "Static script step, no interpolation"
+            displayName: "SAFE: script with no parameter interpolation"
+
+          # ok: AIK_yaml_azure-pipelines-template-injection
+          - powershell: |
+              $items = Get-ChildItem -Path "$(Agent.BuildDirectory)"
+              Write-Host $items.Count
+            displayName: "SAFE: powershell using only runtime macros $()"
+
+          # ok: AIK_yaml_azure-pipelines-template-injection
+          - bash: |
+              echo "Build ID: $(Build.BuildId)"
+              echo "Branch: $(Build.SourceBranch)"
+            displayName: "SAFE: bash using only $(Build.*) runtime macros, no ${{ }} interpolation"
+
+          # ok: AIK_yaml_azure-pipelines-template-injection
+          - task: AzureCLI@2
+            displayName: "SAFE: scriptPath instead of inlineScript (no inline code)"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: scriptPath
+              scriptPath: $(Agent.BuildDirectory)/scripts/deploy.ps1
+              arguments: -Env prod
+
+          - task: AzureCLI@2
+            displayName: "SAFE: stageDependencies used only in condition, not in script body"
+            condition: eq('${{ stageDependencies.Validate.ValidateInputs.outputs.approved }}', 'true')
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ok: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                Write-Host "Proceeding with hardcoded deployment steps"
+                & $(Agent.BuildDirectory)/scripts/deploy.ps1
+
+          - task: AzureCLI@2
+            displayName: "SAFE: resources.pipeline used only in displayName, not in script"
+            inputs:
+              azureSubscription: my-connection
+              scriptType: pscore
+              scriptLocation: inlineScript
+          # ok: AIK_yaml_azure-pipelines-template-injection
+              inlineScript: |
+                Write-Host "Deploying artifacts from upstream pipeline"
+                & $(Agent.BuildDirectory)/scripts/fetch_artifacts.ps1
