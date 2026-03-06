@@ -1,0 +1,61 @@
+rules:
+  - id: AIK_vb_ldap_injection
+    message: LDAP injection possible.
+    languages:
+      - vb
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    severity: WARNING
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: |
+              Sub $METHOD(..., $PARAM, ...)
+                ...
+              End Sub
+      - pattern: $INPUT.ReadLine()
+      - pattern: HttpContext.Request.$QUERY(...)
+      - pattern: HttpContext.Request.$QUERY.Item(...)
+      - pattern: $INPUT.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
+      - patterns:
+          - pattern-inside: |
+              Class $CLASS
+                Inherits Controller
+                ...
+              End Class
+          - pattern: Request
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: ($SOURCE As DirectorySearcher).Filter = <... $PARAM ...>
+              - pattern: $SOURCE.Filter = <... $PARAM ...>
+              - pattern: ($SOURCE As DirectorySearcher).SearchRoot = <... $PARAM ...>
+              - pattern: $SOURCE.SearchRoot = <... $PARAM ...>
+              - pattern: New DirectorySearcher($PARAM, ...)
+              - pattern: New DirectorySearcher(..., $PARAM)
+              - pattern: New DirectorySearcher($ENTRY) With { ..., .Filter = $PARAM, ... }
+              - pattern: New DirectorySearcher($ENTRY) With { ..., .SearchRoot = $PARAM, ... }
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - pattern: $ESCAPE($PARAM)
+              - pattern: $OBJ.$ESCAPE($PARAM)
+          - metavariable-regex:
+              metavariable: $ESCAPE
+              regex: ^.*(Escape|Encode).*$
+      - patterns:
+          - pattern-either:
+              - pattern: (CType($PARAM, Guid))
+              - pattern: (CType($PARAM, Guid?))
+              - pattern: (CType($PARAM, Date))
+              - pattern: (CType($PARAM, Date?))
+              - pattern: (CType($PARAM, DateTime))
+              - pattern: (CType($PARAM, DateTime?))
+              - pattern: New Guid($PARAM)
+              - pattern: CDate($PARAM)
+      - pattern: $STR.Replace(...)
