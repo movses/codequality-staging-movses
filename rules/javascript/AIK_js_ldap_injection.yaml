@@ -1,0 +1,100 @@
+rules:
+  - id: AIK_js_ldap_injection
+    message: "Possible LDAP injection"
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: function ... ($REQ, $RES) {...}
+                  - pattern-either:
+                      - pattern: $REQ.$QUERY
+                      - pattern: $REQ.$BODY.$PARAM
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+            - pattern: |
+                $CLIENT.search($BASE, { filter: $FILTER, ... }, ...)
+            - focus-metavariable: $FILTER
+        - patterns:
+            - pattern: $CLIENT.search($BASE, $OPTS, ...)
+            - focus-metavariable: $OPTS
+        - patterns:
+            - pattern: $CLIENT.bind($DN, ...)
+            - focus-metavariable: $DN
+        - patterns:
+            - pattern: $CLIENT.modify($DN, ...)
+            - focus-metavariable: $DN
+        - patterns:
+            - pattern: $CLIENT.del($DN, ...)
+            - focus-metavariable: $DN
+        - patterns:
+            - pattern: $CLIENT.add($DN, ...)
+            - focus-metavariable: $DN
+        - patterns:
+            - pattern: $AD.find($QUERY, ...)
+            - focus-metavariable: $QUERY
+        - patterns:
+            - pattern: $AD.findUsers($QUERY, ...)
+            - focus-metavariable: $QUERY
+        - patterns:
+            - pattern: $AD.findGroups($QUERY, ...)
+            - focus-metavariable: $QUERY
+        - patterns:
+            - pattern: $AD.findUser($QUERY, ...)
+            - focus-metavariable: $QUERY
+        - patterns:
+            - pattern: $AD.findGroup($QUERY, ...)
+            - focus-metavariable: $QUERY
+        - patterns:
+            - pattern: $AD.isUserMemberOf($USER, $QUERY, ...)
+            - focus-metavariable: $QUERY
+        - patterns:
+            - pattern: |
+                "$LDAPSTR" + $TAINTED 
+            - metavariable-regex:
+                metavariable: $LDAPSTR
+                regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+        - patterns:
+            - pattern: |
+                `$LDAPSTR${$TAINED}...`
+            - metavariable-regex:
+                metavariable: $LDAPSTR
+                regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+    pattern-sanitizers:
+      - pattern-either:
+        - pattern: ldapEscape.filter(...)
+        - pattern: ldapEscape.dn(...)
+        - pattern: ldapEscape.filter`...`
+        - pattern: ldapEscape.dn`...`
+        - pattern: escapeLdap(...)
+        - pattern: sanitizeLdap(...)
+        - pattern: new Date(...)
+        - pattern: Number(...)
+        - pattern: parseInt(...)
+        - pattern: parseFloat(...)
+        - patterns:
+            - pattern: $SANITIZER(...)
+            - metavariable-regex:
+                metavariable: $SANITIZER
+                regex: ^(sanitize|escape|encode).*$
+        - patterns:
+            - pattern: $LOG(...)
+            - metavariable-regex:
+                metavariable: $LOG
+                regex: ^.*(log(?!in)|debug).*$
