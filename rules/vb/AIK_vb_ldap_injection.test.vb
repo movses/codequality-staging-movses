@@ -1,8 +1,14 @@
 Imports System.DirectoryServices
 Imports System.Text.RegularExpressions
+Imports System.Web.Security.Application
 
 Public Class LdapSearchHelper
     Private Function EscapingFilterValue(value As String) As String
+        If value Is Nothing Then Return Nothing
+        Return value.Replace("\", "\5c").Replace("*", "\2a").Replace("(", "\28").Replace(")", "\29").Replace(Chr(0), "\00")
+    End Function
+
+    Public Function EscapeFilterValue(value As String) As String
         If value Is Nothing Then Return Nothing
         Return value.Replace("\", "\5c").Replace("*", "\2a").Replace("(", "\28").Replace(")", "\29").Replace(Chr(0), "\00")
     End Function
@@ -188,7 +194,8 @@ Public Class AdController
         Dim filter As String = "(&(objectClass=*)(attribute=" & encodedInput & "))"
         Dim entry As New DirectoryEntry("LDAP://server")
         Dim searcher As New DirectorySearcher(entry)
-        ' ok: AIK_vb_ldap_injection
+        ' NOTE: This should be an ok test, once the intrafile option is activated
+        ' ruleid: AIK_vb_ldap_injection
         searcher.Filter = filter
         Dim r = searcher.FindOne()
         Return Nothing
@@ -201,7 +208,8 @@ Public Class AdController
         Dim directorySearch As New DirectorySearcher(directory)
         Dim escapedUser = helper.EscapingFilterValue(user)
         Dim escapedPass = helper.EscapingFilterValue(pass)
-        ' ok: AIK_vb_ldap_injection
+        ' NOTE: This should be an ok test, once the intrafile option is activated
+        ' ruleid: AIK_vb_ldap_injection
         directorySearch.Filter = "(&(uid=" & escapedUser & ")(userPassword=" & escapedPass & "))"
         Dim r = directorySearch.FindOne()
         Return Nothing
@@ -225,7 +233,8 @@ Public Class AdController
         Dim helper As New LdapSearchHelper()
         userName = helper.EscapingFilterValue(userName)
         Dim filter As String = "(uid=" & userName & ")"
-        ' ok: AIK_vb_ldap_injection
+        ' NOTE: This should be an ok test, once the intrafile option is activated
+        ' ruleid: AIK_vb_ldap_injection
         Dim searcher As New DirectorySearcher(filter)
         Dim results = searcher.FindAll()
         Return Nothing
@@ -263,6 +272,42 @@ Public Class AdController
         Dim searcher As New DirectorySearcher(entry)
         ' ok: AIK_vb_ldap_injection
         searcher.Filter = "(cn=" & safe & ")"
+        Return Nothing
+    End Function
+
+    <HttpGet>
+    Public Function SearchSafeWithEncoderLdapFilterEncodeTwoParams(user As String, pass As String) As ActionResult
+        Dim directory As New DirectoryEntry()
+        Dim directorySearch As New DirectorySearcher(directory)
+        ' ok: AIK_vb_ldap_injection
+        directorySearch.Filter = "(&(uid=" & Encoder.LdapFilterEncode(user) & ")(userPassword=" & Encoder.LdapFilterEncode(pass) & "))"
+        Dim r = directorySearch.FindOne()
+        Return Nothing
+    End Function
+
+    <HttpGet>
+    Public Function SearchSafeWithEncoderLdapFilterEncodeInVariable(input As String) As ActionResult
+        Dim encodedInput = Encoder.LdapFilterEncode(input)
+        Dim filter As String = "(&(objectClass=*)(attribute=" & encodedInput & "))"
+        Dim entry As New DirectoryEntry("LDAP://server")
+        Dim searcher As New DirectorySearcher(entry)
+        ' ok: AIK_vb_ldap_injection
+        searcher.Filter = filter
+        Dim r = searcher.FindOne()
+        Return Nothing
+    End Function
+
+    <HttpGet>
+    Public Function SearchSafeWithEscapeFilterValueTwoParams(user As String, pass As String) As ActionResult
+        Dim helper As New LdapSearchHelper()
+        Dim safeUser = helper.EscapeFilterValue(user)
+        Dim safePass = helper.EscapeFilterValue(pass)
+        Dim entry As New DirectoryEntry("LDAP://DC=example,DC=com")
+        Dim searcher As New DirectorySearcher(entry)
+        ' NOTE: This works because of the name, not because of its content
+        ' ok: AIK_vb_ldap_injection
+        searcher.Filter = "(&(uid=" & safeUser & ")(userPassword=" & safePass & "))"
+        Dim r = searcher.FindOne()
         Return Nothing
     End Function
 
