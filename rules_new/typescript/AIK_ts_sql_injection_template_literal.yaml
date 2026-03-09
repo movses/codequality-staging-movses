@@ -58,7 +58,7 @@ rules:
                   - focus-metavariable: $INPUT
                   - metavariable-regex:
                       metavariable: $METHOD
-                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw)$
+                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw|orWhereRaw|joinRaw)$
               - pattern-either:
                     - patterns:
                           - pattern: |
