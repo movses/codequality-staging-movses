@@ -27,7 +27,7 @@ rules:
                         }
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
         - pattern-either:
