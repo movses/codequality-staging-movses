@@ -9,7 +9,7 @@ rules:
       - pattern-either:
               - patterns:
                   - pattern-inside: |
-                      function $FUN(..., $INPUT, ...) {
+                      function $_(..., $INPUT, ...) {
                         ...
                       }
                   - focus-metavariable: $INPUT
@@ -21,7 +21,7 @@ rules:
                   - focus-metavariable: $INPUT
               - patterns:
                   - pattern-inside: |
-                      function $FUN() {
+                      function $_() {
                       ({..., $INPUT, ...}: Request, ...) => {
                         ...
                         }
@@ -39,52 +39,54 @@ rules:
                   regex: ^(ldapjs|ldapts|ldap-authentication|activedirectory2|ldap)$
               - pattern-either:
                   - pattern-inside: |
-                      $PACKAGE = require('$AD')
+                      $_ = require('$AD')
                       ...
                   - pattern-inside: |
-                      $PACKAGE = require('$AD').$FUNC(...)
+                      $_ = require('$AD').$FUNC(...)
                       ...
                   - pattern-inside: |
-                      import $PACKAGE from '$AD'
+                      import $_ from '$AD'
                       ...
                   - pattern-inside: |
-                      import { ..., $PACKAGE, ... } from '$AD'
+                      import { ..., $_, ... } from '$AD'
                       ...
                   - pattern-inside: |
-                      import $PACKAGE,{ ... } from '$AD'
+                      import $_,{ ... } from '$AD'
                       ...
                   - pattern-inside: |
-                      import * as $PACKAGE from '$AD'
+                      import * as $_ from '$AD'
                       ...
                   - pattern-inside: |
-                      import { ..., $AD, ... } from $PACKAGE
+                      import { ..., $AD, ... } from $_
                       ...
               - pattern-either:
                 - patterns:
-                  - focus-metavariable: $X
+                  - focus-metavariable: $TAINTED
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: ^(search|isUserMemberOf)$
                   - pattern-either:
                     - pattern: |
-                        $_.$METHOD(..., { filter: $X, ... }, ...)
+                        $_.$METHOD(..., { filter: $TAINTED, ... }, ...)
                     - pattern: |
-                        $_.$METHOD(..., $X, ...)
+                        $_.$METHOD(..., $TAINTED, ...)
                 - patterns:
-                  - focus-metavariable: $X
+                  - focus-metavariable: $TAINTED
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: ^(bind|change|modify|modifyDn|del|add|addDn|find|findUsers|findUser|findGroups|findGroup)$
-                  - pattern: $_.$METHOD($X, ...)
+                  - pattern: $_.$METHOD($TAINTED, ...)
           - patterns:
+              - focus-metavariable: $TAINTED
               - pattern: |
-                  "$LDAPSTR" + $TAINTED 
+                  "$LDAPSTR" + $TAINTED
               - metavariable-regex:
                   metavariable: $LDAPSTR
                   regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
           - patterns:
+              - focus-metavariable: $TAINTED
               - pattern: |
-                  `$LDAPSTR${$TAINED}...`
+                  `$LDAPSTR${$TAINTED}...`
               - metavariable-regex:
                   metavariable: $LDAPSTR
                   regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
