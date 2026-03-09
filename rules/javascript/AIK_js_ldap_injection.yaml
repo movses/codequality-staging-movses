@@ -6,13 +6,7 @@ rules:
     severity: ERROR
     mode: taint
     pattern-sources:
-      - patterns:
-          - pattern-either:
-              - patterns:
-                  - pattern-inside: function ... ($REQ, $RES) {...}
-                  - pattern-either:
-                      - pattern: $REQ.$QUERY
-                      - pattern: $REQ.$BODY.$PARAM
+      - pattern-either:
               - patterns:
                   - pattern-inside: |
                       function $FUN(..., $INPUT, ...) {
@@ -25,65 +19,81 @@ rules:
                         ...
                       }
                   - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN() {
+                      ({..., $INPUT, ...}: Request, ...) => {
+                        ...
+                        }
+                        ...
+                      }
+                  - pattern: $INPUT
     pattern-sinks:
-      - pattern-either:
-        - patterns:
-            - pattern: |
-                $CLIENT.search($BASE, { filter: $FILTER, ... }, ...)
-            - focus-metavariable: $FILTER
-        - patterns:
-            - pattern: $CLIENT.search($BASE, $OPTS, ...)
-            - focus-metavariable: $OPTS
-        - patterns:
-            - pattern: $CLIENT.bind($DN, ...)
-            - focus-metavariable: $DN
-        - patterns:
-            - pattern: $CLIENT.modify($DN, ...)
-            - focus-metavariable: $DN
-        - patterns:
-            - pattern: $CLIENT.del($DN, ...)
-            - focus-metavariable: $DN
-        - patterns:
-            - pattern: $CLIENT.add($DN, ...)
-            - focus-metavariable: $DN
-        - patterns:
-            - pattern: $AD.find($QUERY, ...)
-            - focus-metavariable: $QUERY
-        - patterns:
-            - pattern: $AD.findUsers($QUERY, ...)
-            - focus-metavariable: $QUERY
-        - patterns:
-            - pattern: $AD.findGroups($QUERY, ...)
-            - focus-metavariable: $QUERY
-        - patterns:
-            - pattern: $AD.findUser($QUERY, ...)
-            - focus-metavariable: $QUERY
-        - patterns:
-            - pattern: $AD.findGroup($QUERY, ...)
-            - focus-metavariable: $QUERY
-        - patterns:
-            - pattern: $AD.isUserMemberOf($USER, $QUERY, ...)
-            - focus-metavariable: $QUERY
-        - patterns:
-            - pattern: |
-                "$LDAPSTR" + $TAINTED 
-            - metavariable-regex:
-                metavariable: $LDAPSTR
-                regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
-        - patterns:
-            - pattern: |
-                `$LDAPSTR${$TAINED}...`
-            - metavariable-regex:
-                metavariable: $LDAPSTR
-                regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+      - patterns:
+        - pattern-either:
+# mapping sinks of the most popular Ldap packages in NPM - ldapjs, ldapts, ldap-authentication, activedirectory2, and ldap (ps: some of them are unmaintained but we still have high usage on PP)
+          - patterns:
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $AD
+                  regex: ^(ldapjs|ldapts|ldap-authentication|activedirectory2|ldap)$
+              - pattern-either:
+                  - pattern-inside: |
+                      $PACKAGE = require('$AD')
+                      ...
+                  - pattern-inside: |
+                      $PACKAGE = require('$AD').$FUNC(...)
+                      ...
+                  - pattern-inside: |
+                      import $PACKAGE from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $PACKAGE, ... } from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import $PACKAGE,{ ... } from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import * as $PACKAGE from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $AD, ... } from $PACKAGE
+                      ...
+              - pattern-either:
+                - patterns:
+                  - focus-metavariable: $X
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(search|isUserMemberOf)$
+                  - pattern-either:
+                    - pattern: |
+                        $_.$METHOD(..., { filter: $X, ... }, ...)
+                    - pattern: |
+                        $_.$METHOD(..., $X, ...)
+                - patterns:
+                  - focus-metavariable: $X
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(bind|change|modify|modifyDn|del|add|addDn|find|findUsers|findUser|findGroups|findGroup)$
+                  - pattern: $_.$METHOD($X, ...)
+          - patterns:
+              - pattern: |
+                  "$LDAPSTR" + $TAINTED 
+              - metavariable-regex:
+                  metavariable: $LDAPSTR
+                  regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+          - patterns:
+              - pattern: |
+                  `$LDAPSTR${$TAINED}...`
+              - metavariable-regex:
+                  metavariable: $LDAPSTR
+                  regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
     pattern-sanitizers:
       - pattern-either:
         - pattern: ldapEscape.filter(...)
         - pattern: ldapEscape.dn(...)
         - pattern: ldapEscape.filter`...`
         - pattern: ldapEscape.dn`...`
-        - pattern: escapeLdap(...)
-        - pattern: sanitizeLdap(...)
         - pattern: new Date(...)
         - pattern: Number(...)
         - pattern: parseInt(...)
