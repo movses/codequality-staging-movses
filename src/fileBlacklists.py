@@ -93,6 +93,7 @@ CONTAINS_BLACK_LIST = [
     ".spec.js",
     ".spec.json",
     ".spec.ts",
+    "-spec.ts",
     "_ide_helper.php",  # huge file just intended for IDE autocomplete,
     "_spec.rb",
     ".test.ts",
@@ -156,6 +157,7 @@ CONTAINS_BLACK_LIST = [
     "/integrationtests/",
     "/integration-tests/",
     "/integration_tests/",
+    "/jest-transform-cache-"
 ]
 
 
