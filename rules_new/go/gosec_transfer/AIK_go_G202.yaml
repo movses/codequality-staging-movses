@@ -25,6 +25,36 @@ rules:
                 )
                 ...
             - pattern-inside: strmangle.$METHOD(...)
+        - patterns:
+            - pattern-inside: |
+                import (
+                  ...
+                  "gorm.io/gorm"
+                  ...
+                )
+                ...
+            - pattern: $_.$SQL($Q, ...)
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^(Raw|Where|Having)$
+            - metavariable-regex:
+                metavariable: $Q
+                regex: .*\?.*
+        - patterns:
+            - pattern-inside: |
+                import (
+                  ...
+                  "gorm.io/gorm"
+                  ...
+                )
+                ...
+            - pattern: $_.$SQL($Q, ...)
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^(Raw|Where|Having)$
+            - metavariable-regex:
+                metavariable: $Q
+                regex: .*\?.*
   pattern-sinks:
     - patterns:
       - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
@@ -88,6 +118,18 @@ rules:
                   - metavariable-regex:
                       metavariable: $SQL
                       regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+          - patterns:
+              - pattern: |
+                  import (
+                    ...
+                    "gorm.io/gorm"
+                    ...
+                  )
+                  ...
+                  $_.$SQL(..., $EXPR, ...)
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck|Distinct)$
       - focus-metavariable: $EXPR
   pattern-sources:
     - patterns:
