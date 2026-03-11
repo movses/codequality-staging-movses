@@ -33,7 +33,7 @@ class RolesOnMethodResource {
 @Path("public")
 class PublicResource {
 
-  // ok: AIK_scala-missing-security-authorization
+  // ruleid: AIK_scala-missing-security-authorization
   @PermitAll
   @GET
   def healthCheck(): String = "ok"

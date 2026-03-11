@@ -20,10 +20,6 @@ rules:
           @DenyAll
           @$HTTP_VERB
           def $METHOD(...): $RET = $BODY
-      - pattern-not: |
-          @PermitAll
-          @$HTTP_VERB
-          def $METHOD(...): $RET = $BODY
       - pattern-not-inside: |
           @RolesAllowed(...)
           class $CLASS(...) {
