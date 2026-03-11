@@ -257,3 +257,20 @@ defmodule CompileTime.MacroDSL do
     end
   end
 end
+
+
+defmodule Avoid.Macro.Env do
+  defp process_option(params, key, fallback \\ [], %Macro.Env{} =
+    Keyword.update(
+        params,
+        key,
+        fallback,
+        fn item ->
+          item
+          # ok: AIK_elixir-potential-rce-code-eval
+          |> Code.eval_quoted([], env)
+          |> elem(0)
+        end
+    )
+  end
+end
