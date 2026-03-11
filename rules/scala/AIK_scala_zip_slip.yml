@@ -1,38 +1,24 @@
 rules:
   - id: AIK_scala_zip_slip
     languages:
-        - scala
-    message: |
-        Potential ZipSlip Vulnerability Detected
+      - scala
+    message: Potential ZipSlip Vulnerability Detected
     severity: ERROR
-    mode: taint
-    options:
-        taint_assume_safe_numbers: true
-        taint_assume_safe_booleans: true
-    pattern-sources:
-      - pattern-either:
-            - patterns:
-              - pattern-inside: "def $METHOD(..., $PARAM: $TYPE, ...) = ..."
-            - patterns:
-              - pattern-inside: |
-                  $REQ: Request[$T] => 
-                      ...
-    pattern-sinks:
+    patterns:
       - patterns:
-        - metavariable-regex:
-            metavariable: $STREAM
-            regex: ^(ZipInputStream|ZipArchiveInputStream|ZipFile|ZipArchive)$
-        - metavariable-regex:
-            metavariable: $METHOD
-            regex: ^(extractAll|extractFile)$
-        - pattern-inside: |
-            $ZIP = new $STREAM($TAINTED)
-            ...
-        - pattern: $ZIP.$METHOD(...)
-    pattern-sanitizers:
-      - pattern: |
-          $_.getCanonicalPath()
-          ...
-      - pattern: |
-          $_.getCanonicalPath
-          ...
+          - metavariable-regex:
+              metavariable: $STREAM
+              regex: ^(ZipInputStream|ZipArchiveInputStream|ZipFile|ZipArchive)$
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(extractAll|extractFile)$
+          - pattern-inside: |
+              $ZIP = new $STREAM(...)
+              ...
+          - pattern: $ZIP.$METHOD(...)
+          - pattern-not-inside: |
+              $_.getCanonicalPath()
+              ...
+          - pattern-not-inside: |
+              $_.getCanonicalPath
+              ...
