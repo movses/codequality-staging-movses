@@ -1,0 +1,95 @@
+rules:
+  - id: AIK_elixir-potential-sql-injection-ectoquery
+    message: "Potential SQL injection vulnerability. Avoid direct string interpolation in SQL queries with Ecto, especially for user-controlled inputs. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
+    severity: WARNING
+    languages:
+      - elixir
+    mode: taint
+    options:
+        taint_assume_safe_numbers: true
+        taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              def $FUNC(..., $X, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %{..., $ATM: $X, ...}, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %{..., $ATM => $X, ...}, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %$ATOM{...} = $X, ...) do
+              ...
+              end
+        - pattern: $X
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: |
+                      "$SQL" <> $EXPR
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - patterns:
+                  - pattern: |
+                      "$SQL" <> ... <> $EXPR
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - patterns:
+                  - pattern: "$SQL...#{$EXPR}..."
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*#\{[\s\S]*\}[\s\S]*$
+              - patterns:
+                  - pattern: |
+                        """$SQL"""
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*#\{[\s\S]*\}[\s\S]*$
+              - patterns:
+                  - pattern: Enum.join(["$SQL", ..., $EXPR, ...], ...)
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - patterns:
+                  - pattern-inside: |
+                      $X = "$SQL"
+                      ...
+                  - pattern: $X <> $EXPR
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - patterns:
+                  - pattern-inside: |
+                      $X = "$SQL"
+                      ...
+                  - pattern: Enum.join([$X, $EXPR], ...)
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+              - patterns:
+                  - pattern-inside: |
+                      $X = "$SQL"
+                      ...
+                  - pattern: Kernel.<>($X, $EXPR)
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+          - pattern: $EXPR
+    pattern-sanitizers:
+      - patterns:
+          - pattern: Integer.parse($EXPR)
+      - patterns:
+          - pattern: String.to_integer($EXPR)
+      - patterns:
+          - pattern: String.to_float($EXPR)
+      - patterns:
+          - pattern: Ecto.Changeset.cast($EXPR, ...)

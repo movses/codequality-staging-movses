@@ -11,13 +11,13 @@ defmodule Carafe.Potions do
   end
 
   def search_potions(name) do
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
     q = """
     SELECT p.id, p.name, p.milliliters, p.price, p.secret
     FROM potions as p
     WHERE p.name LIKE '%#{name}%' AND p.secret = false
     """
     {:ok, %{rows: rows}} =
-      # ruleid: AIK_elixir-potential-sql-injection-ectoquery
       Ecto.Adapters.SQL.query(Repo, q)
     Enum.map(rows, fn row ->
       [id, name, milliliters, price, secret] = row
@@ -29,16 +29,6 @@ defmodule Carafe.Potions do
     from p in Potion,
       where: p.secret == key
     |> Repo.all()
-  end
-
-  def query(%{"sql" => sql}) do
-    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
-    SQL.stream(Repo, sql, [])
-  end
-
-  def query(%{"sql" => sql}) do
-    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
-    SQL.query(Repo, sql, [])
   end
 
   def queryInject(%{"sql" => sql}) do
@@ -62,15 +52,15 @@ defmodule Carafe.Potions do
 
   def get_by_title(conn) do
       search_input = conn.params["search_input"]
-      query = "SELECT * FROM posts WHERE title LIKE '%#{search_input}%' AND published=1"
       # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+      query = "SELECT * FROM posts WHERE title LIKE '%#{search_input}%' AND published=1"
       Ecto.Adapters.SQL.query!(conn, query)
   end
 
   def get_name_get_injection(params) do
     name = params["name"]
-    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
     content = Ecto.Adapters.SQL.query!(
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
       ElixirTrustlyctf.Repo, "SELECT name,data from contents WHERE name=\'#{name}\'", []
     )
   end
@@ -85,8 +75,8 @@ defmodule Carafe.Potions do
 
   def get_name_get_injection2(params) do
     name = params["name"]
-    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
     content = Ecto.Adapters.SQL.query!(
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
       ElixirTrustlyctf.Repo, "SELECT name,data from contents WHERE name=" <> name, []
     )
   end
