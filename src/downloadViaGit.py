@@ -5,6 +5,7 @@ import zipfile
 import io
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from downloadViaZip import fetch_repo_zip
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from logger import logger as LOG
 
@@ -53,6 +54,15 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
     if ".aikido" not in changed_files:
         changed_files.append(".aikido")
 
+    use_zip_downloader = params.get("use_zip_downloader", False)
+    if use_zip_downloader:
+        LOG.info("use zip downloader")
+
+        repo_zip = fetch_repo_zip(params, commit_sha, files)
+        if repo_zip is not None:
+            return repo_zip
+
+
     return fetch_multiple_files_zip(
         params["scm_read_token"],
         commit_sha,
@@ -68,7 +78,7 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
 
 
 def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_type: str, scm_repo_uid: str,
-                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list) -> bytes:
+                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list, use_zip_downloader: bool) -> bytes:
     print("fetchMultipeFilesZip")
 
     only_checkov = False
