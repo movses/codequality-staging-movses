@@ -33,13 +33,22 @@ rules:
                   ...
                 )
                 ...
-            - pattern: $_.$SQL($Q, ...)
-            - metavariable-regex:
-                metavariable: $SQL
-                regex: ^(Raw|Where|Having|Joins|Select)$
-            - metavariable-regex:
-                metavariable: $Q
-                regex: .*\?.*
+            - pattern-either:
+                - patterns:
+                    - pattern: $_.$SQL($Q, ...)
+                    - metavariable-regex:
+                        metavariable: $SQL
+                        regex: ^(Raw|Where|Having|Joins|Select)$
+                    - metavariable-regex:
+                        metavariable: $Q
+                        regex: ^[\s\S]*\?[\s\S]*$
+                - patterns:
+                    - pattern-either:
+                        - pattern: $_.$METHOD(&$_{...})
+                        - pattern: $_.$METHOD($_{...})
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(Where|Having)$
   pattern-sinks:
     - patterns:
       - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }

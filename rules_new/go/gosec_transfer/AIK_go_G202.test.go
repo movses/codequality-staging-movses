@@ -886,3 +886,21 @@ func gormRawSafe(hostname string, db *gorm.DB) {
 	// ok: AIK_go_G202
 	db.Raw("SELECT * FROM mysql_servers WHERE hostname = ?", hostname).Scan(&result)
 }
+
+func gormWhereSafe2(hostname string, db *gorm.DB) {
+	hostname2 := "%" + hostname + "%"
+	var result []User
+	// ok: AIK_go_G202
+	db.Table("users").Where(`
+		(users.name LIKE ? OR
+		users.name LIKE ? OR
+		users.name LIKE ? OR
+		users.name LIKE ?)`,
+		hostname2, hostname2, hostname2, hostname2).Find(&result)
+}
+
+func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture, error) {
+	var dbCapture dbmodel.Capture
+	// ok: AIK_go_G202
+	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
+}
