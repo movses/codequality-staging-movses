@@ -90,13 +90,38 @@ def extract_relevant_files_from_zip(zip_buffer: bytes, files: list) -> bytes:
         output_buffer, "w", compression=zipfile.ZIP_DEFLATED
     ) as zout:
 
+        root_prefix = detect_zip_root_prefix(zin)
+
         for info in zin.infolist():
-            if info.filename in keep_files_set:
+            if info.is_dir():
+                continue
+            relative_name = strip_prefix(info.filename, root_prefix)
+            if relative_name in keep_files_set:
                 with zin.open(info) as src:
-                    zout.writestr(info, src.read())
+                    zout.writestr(relative_name, src.read())
 
     output_buffer.seek(0)  # set pointer to beginning of buffer
     return output_buffer.read()  # return the bytes of the buffer
+
+
+# this function detects the root prefix of the zip file
+def detect_zip_root_prefix(zf: zipfile.ZipFile) -> str:
+    """Detect a common root directory prefix in the zip (e.g. 'org-repo-sha/')."""
+    names = zf.namelist()
+    if not names:
+        return ""
+    first = names[0]
+    if "/" in first:
+        candidate = first.split("/")[0] + "/"
+        if all(name.startswith(candidate) for name in names):
+            return candidate
+    return ""
+
+
+def strip_prefix(filename: str, prefix: str) -> str:
+    if prefix and filename.startswith(prefix):
+        return filename[len(prefix) :]
+    return filename
 
 
 # this function replaces the commit sha in the scm_repo_download_url which is always the end_commit_sha
