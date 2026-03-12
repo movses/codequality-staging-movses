@@ -78,7 +78,7 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
 
 
 def fetch_multiple_files_zip(git_secret: str, commit_sha: str, files: list, scm_type: str, scm_repo_uid: str,
-                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list, use_zip_downloader: bool) -> bytes:
+                             scm_org_id: str, scm_org_name: str, scm_repo_name: str, api_base_url: str, scanners: list) -> bytes:
     print("fetchMultipeFilesZip")
 
     only_checkov = False
