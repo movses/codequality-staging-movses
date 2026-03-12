@@ -7,21 +7,21 @@ from logger import logger as LOG
 
 
 def fetch_repo_zip(params: dict, commit_sha: str, files: list):
-    LOG.info("fetch_repo_zip requested for commit %s", commit_sha)
+    print("fetch_repo_zip requested for commit %s", commit_sha)
 
     if params.get("scm_repo_download_url", None) is None:
-        LOG.info("fetch_repo_zip no scm_repo_download_url found, returning None")
+        print("fetch_repo_zip no scm_repo_download_url found, returning None")
         return None
 
-    LOG.info("fetch_repo_zip started for commit %s", commit_sha)
+    print("fetch_repo_zip started for commit %s", commit_sha)
     try:
         scm_repo_zip = download_repo_zip_from_scm_provider(params, commit_sha)
         if scm_repo_zip is None:
             return None
 
-        LOG.info(f"fetch_repo_zip for commit {commit_sha} succeeded!")
+        print(f"fetch_repo_zip for commit {commit_sha} succeeded!")
 
-        LOG.info(f"fetch_repo_zip for commit {commit_sha} extracting relevant files")
+        print(f"fetch_repo_zip for commit {commit_sha} extracting relevant files")
         scm_repo_zip = extract_relevant_files_from_zip(scm_repo_zip, files)
 
         return scm_repo_zip
@@ -35,7 +35,7 @@ def download_repo_zip_from_scm_provider(params: dict, commit_sha: str) -> bytes:
     if scm_type == "github":
         return download_repo_zip_from_github(params, commit_sha)
 
-    LOG.info(f"fetch_repo_zip not possible yet for {scm_type}")
+    print(f"fetch_repo_zip not possible yet for {scm_type}")
 
     return None
 
@@ -59,7 +59,7 @@ def download_repo_zip_from_github(params: dict, commit_sha: str) -> bytes:
 
 # this function knows how to download a zip file as a stream from a given url and return the bytes of the zip file
 def generic_zip_downloader(download_url: str, headers: dict) -> bytes:
-    LOG.info(f"Streaming zip download from {download_url}")
+    print(f"Streaming zip download from {download_url}")
 
     STREAM_CHUNK_SIZE = 8192
 
@@ -77,7 +77,7 @@ def generic_zip_downloader(download_url: str, headers: dict) -> bytes:
 # this function extracts the relevant files from the zip buffer and returns a new zip buffer with only the relevant files
 def extract_relevant_files_from_zip(zip_buffer: bytes, files: list) -> bytes:
     keep_files = filter_relevant_files(files)
-    LOG.info(
+    print(
         f"fetch_repo_zip keeping {len(keep_files)} files: {json.dumps(keep_files)}"
     )
 
@@ -104,7 +104,8 @@ def extract_relevant_files_from_zip(zip_buffer: bytes, files: list) -> bytes:
     return output_buffer.read()  # return the bytes of the buffer
 
 
-# this function detects the root prefix of the zip file
+# the zip is downloaded, usually with a fixed prefix path containing the repo name
+# this function detects the root prefix of the zip file so they can be stripped from the file paths
 def detect_zip_root_prefix(zf: zipfile.ZipFile) -> str:
     """Detect a common root directory prefix in the zip (e.g. 'org-repo-sha/')."""
     names = zf.namelist()
