@@ -35,7 +35,12 @@ rules:
                 ...
             - pattern-either:
                 - patterns:
-                    - pattern: $_.$SQL($Q)
+                    - pattern-either: 
+                        - pattern: $_.$SQL($Q)
+                        - pattern: |
+                            $VAR = $Q
+                            ...
+                            $_.$SQL($VAR)
                     - metavariable-regex:
                         metavariable: $SQL
                         regex: ^(Raw|Where|Having|Joins|Select)$
