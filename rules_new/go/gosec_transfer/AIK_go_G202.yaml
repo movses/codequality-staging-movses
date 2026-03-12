@@ -104,14 +104,14 @@ rules:
                       metavariable: $SQL
                       regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
           - patterns:
-              - pattern: |
+              - pattern-inside: |
                   import (
                     ...
                     "gorm.io/gorm"
                     ...
                   )
                   ...
-                  $_.$SQL(..., $EXPR, ...)
+              - pattern: $_.$SQL(..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
                   regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck|Distinct)$
