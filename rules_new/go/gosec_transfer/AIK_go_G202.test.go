@@ -899,6 +899,12 @@ func gormWhereSafe2(hostname string, db *gorm.DB) {
 		hostname2, hostname2, hostname2, hostname2).Find(&result)
 }
 
+func gormDistinctSafe(hostname string, db *gorm.DB) {
+	var result []User
+	// ruleid: AIK_go_G202
+	db.Distinct("id", hostname, hostname).Find(&users)
+}
+
 // func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture, error) {
 // 	var dbCapture dbmodel.Capture
 // 	// NOTE: works as an ok rule in opengrep, but throws an error in v1.53.0 in semgrep

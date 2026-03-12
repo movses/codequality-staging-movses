@@ -35,14 +35,6 @@ rules:
                 ...
             - pattern-either:
                 - patterns:
-                    - pattern: $_.$SQL($Q, ...)
-                    - metavariable-regex:
-                        metavariable: $SQL
-                        regex: ^(Raw|Where|Having|Joins|Select)$
-                    - metavariable-regex:
-                        metavariable: $Q
-                        regex: ^[\s\S]*\?[\s\S]*$
-                - patterns:
                     - pattern-either:
                         - pattern: $_.$METHOD(&$_{...})
                         - pattern: $_.$METHOD($_{...})
@@ -120,10 +112,14 @@ rules:
                     ...
                   )
                   ...
-              - pattern: $_. ... .$SQL(..., $EXPR, ...)
-              - metavariable-regex:
-                  metavariable: $SQL
-                  regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck|Distinct)$
+              - pattern-either:
+                  - patterns:
+                      - metavariable-regex:
+                          metavariable: $SQL
+                          regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck)$
+                      - pattern: $_. ... .$SQL($EXPR, ...)
+                  - pattern: $_. ... .Distinct(..., $EXPR, ...)
+              
       - focus-metavariable: $EXPR
   pattern-sources:
     - patterns:
