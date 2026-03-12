@@ -33,14 +33,13 @@ rules:
                   ...
                 )
                 ...
-            - pattern-either:
-                - patterns:
-                    - pattern-either:
-                        - pattern: $_.$METHOD(&$_{...})
-                        - pattern: $_.$METHOD($_{...})
-                    - metavariable-regex:
-                        metavariable: $METHOD
-                        regex: ^(Where|Having)$
+            - patterns:
+                - pattern-either:
+                    - pattern: $_.$METHOD(&$_{...})
+                    - pattern: $_.$METHOD($_{...})
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: ^(Where|Having)$
   pattern-sinks:
     - patterns:
       - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
@@ -119,7 +118,6 @@ rules:
                           regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck)$
                       - pattern: $_. ... .$SQL($EXPR, ...)
                   - pattern: $_. ... .Distinct(..., $EXPR, ...)
-              
       - focus-metavariable: $EXPR
   pattern-sources:
     - patterns:
