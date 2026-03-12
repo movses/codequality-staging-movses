@@ -96,7 +96,7 @@ def extract_relevant_files_from_zip(zip_buffer: bytes, files: list) -> bytes:
                     zout.writestr(info, src.read())
 
     output_buffer.seek(0)  # set pointer to beginning of buffer
-    return output_buffer.getvalue()  # return the bytes of the buffer
+    return output_buffer.read()  # return the bytes of the buffer
 
 
 # this function replaces the commit sha in the scm_repo_download_url which is always the end_commit_sha
