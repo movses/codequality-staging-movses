@@ -904,9 +904,3 @@ func gormDistinctSafe(hostname string, db *gorm.DB) {
 	// ruleid: AIK_go_G202
 	db.Distinct("id", hostname, hostname).Find(&users)
 }
-
-// func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture, error) {
-// 	var dbCapture dbmodel.Capture
-// 	// todook: works as an ok rule in opengrep, but throws an error in v1.53.0 in semgrep
-// 	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
-// }
