@@ -8,7 +8,9 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	
 	"github.com/volatiletech/strmangle"
+	"gorm.io/gorm"
 )
 
 type Product struct {
@@ -835,4 +837,76 @@ func main() {
 		db, _ := sql.Open("mysql", "user:password@/dbname")
 		db.Exec(query)
 	})
+}
+
+func gormSelectSink(hostname string, db *gorm.DB) {
+	selectClause := fmt.Sprintf("id, hostname, COALESCE(extra.field, servers.data ->> '%s') as label", hostname)
+	// ruleid: AIK_go_G202
+	db.Table("servers").Select(selectClause)
+}
+
+func gormWhereSink(username string, db *gorm.DB) {
+	cond := "username = '" + username + "'"
+	// ruleid: AIK_go_G202
+	db.Table("users").Where(cond).Find(&[]User{})
+}
+
+func gormWhereSafe(username string, db *gorm.DB) {
+	// ok: AIK_go_G202
+	db.Table("users").Where("username = ?", username).Find(&[]User{})
+}
+
+func gormHavingSink(threshold string, db *gorm.DB) {
+	havingClause := "COUNT(*) > " + threshold
+	// ruleid: AIK_go_G202
+	db.Table("users").Group("role").Having(havingClause).Find(&[]User{})
+}
+
+func gormHavingSafe(threshold int, db *gorm.DB) {
+	// ok: AIK_go_G202
+	db.Table("users").Group("role").Having("COUNT(*) > ?", threshold).Find(&[]User{})
+}
+
+func gormPluckSink(column string, db *gorm.DB) {
+	var names []string
+	// ruleid: AIK_go_G202
+	db.Table("users").Pluck(column, &names)
+}
+
+func gormRawSink(hostname string, db *gorm.DB) {
+	// ruleid: AIK_go_G202
+	sql := "SELECT * FROM mysql_servers WHERE hostname = '" + hostname + "'"
+	var result []User
+	// ruleid: AIK_go_G202
+	db.Raw(sql).Scan(&result)
+}
+
+func gormRawSafe(hostname string, db *gorm.DB) {
+	var result []User
+	// ok: AIK_go_G202
+	db.Raw("SELECT * FROM mysql_servers WHERE hostname = ?", hostname).Scan(&result)
+}
+
+func gormWhereSafe2(hostname string, db *gorm.DB) {
+	hostname2 := "%" + hostname + "%"
+	var result []User
+	// ok: AIK_go_G202
+	db.Table("users").Where(`
+		(users.name LIKE ? OR
+		users.name LIKE ? OR
+		users.name LIKE ? OR
+		users.name LIKE ?)`,
+		hostname2, hostname2, hostname2, hostname2).Find(&result)
+}
+
+func gormDistinctSafe(hostname string, db *gorm.DB) {
+	var result []User
+	// ruleid: AIK_go_G202
+	db.Distinct("id", hostname, hostname).Find(&users)
+}
+
+func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture, error) {
+	var dbCapture dbmodel.Capture
+	// ok: AIK_go_G202
+	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
 }

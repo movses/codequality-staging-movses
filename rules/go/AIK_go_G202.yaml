@@ -25,6 +25,35 @@ rules:
                 )
                 ...
             - pattern-inside: strmangle.$METHOD(...)
+        - patterns:
+            - pattern-inside: |
+                import (
+                  ...
+                  "gorm.io/gorm"
+                  ...
+                )
+                ...
+            - pattern-either:
+                - patterns:
+                    - pattern-either: 
+                        - pattern: $_.$SQL($Q)
+                        - pattern: |
+                            $VAR = $Q
+                            ...
+                            $_.$SQL($VAR)
+                    - metavariable-regex:
+                        metavariable: $SQL
+                        regex: ^(Raw|Where|Having|Joins|Select)$
+                    - metavariable-regex:
+                        metavariable: $Q
+                        regex: ^[\s\S]*\?[\s\S]*$
+                - patterns:
+                    - pattern-either:
+                        - pattern: $_.$METHOD(&$_{...})
+                        - pattern: $_.$METHOD($_{...})
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(Where|Having)$
   pattern-sinks:
     - patterns:
       - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
@@ -88,6 +117,21 @@ rules:
                   - metavariable-regex:
                       metavariable: $SQL
                       regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+          - patterns:
+              - pattern-inside: |
+                  import (
+                    ...
+                    "gorm.io/gorm"
+                    ...
+                  )
+                  ...
+              - pattern-either:
+                  - patterns:
+                      - metavariable-regex:
+                          metavariable: $SQL
+                          regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck)$
+                      - pattern: $_. ... .$SQL($EXPR, ...)
+                  - pattern: $_. ... .Distinct(..., $EXPR, ...)
       - focus-metavariable: $EXPR
   pattern-sources:
     - patterns:
