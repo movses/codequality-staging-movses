@@ -120,7 +120,7 @@ rules:
                     ...
                   )
                   ...
-              - pattern: $_.$SQL(..., $EXPR, ...)
+              - pattern: $_. ... .$SQL(..., $EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
                   regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck|Distinct)$
