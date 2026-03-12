@@ -40,21 +40,6 @@ rules:
             - metavariable-regex:
                 metavariable: $Q
                 regex: .*\?.*
-        - patterns:
-            - pattern-inside: |
-                import (
-                  ...
-                  "gorm.io/gorm"
-                  ...
-                )
-                ...
-            - pattern: $_.$SQL($Q, ...)
-            - metavariable-regex:
-                metavariable: $SQL
-                regex: ^(Raw|Where|Having)$
-            - metavariable-regex:
-                metavariable: $Q
-                regex: .*\?.*
   pattern-sinks:
     - patterns:
       - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
