@@ -899,8 +899,8 @@ func gormWhereSafe2(hostname string, db *gorm.DB) {
 		hostname2, hostname2, hostname2, hostname2).Find(&result)
 }
 
-func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture, error) {
-	var dbCapture dbmodel.Capture
-	// ok: AIK_go_G202
-	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
-}
+// func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture, error) {
+// 	var dbCapture dbmodel.Capture
+// 	// NOTE: works as an ok rule in opengrep, but throws an error in v1.53.0 in semgrep
+// 	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
+// }
