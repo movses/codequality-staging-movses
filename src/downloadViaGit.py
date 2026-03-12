@@ -60,6 +60,7 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
 
         repo_zip = fetch_repo_zip(params, commit_sha, files)
         if repo_zip is not None:
+            LOG.info("zip downloader succeeded")
             return repo_zip
 
     return fetch_multiple_files_zip(
