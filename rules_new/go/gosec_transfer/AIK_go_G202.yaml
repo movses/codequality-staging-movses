@@ -36,7 +36,7 @@ rules:
             - pattern: $_.$SQL($Q, ...)
             - metavariable-regex:
                 metavariable: $SQL
-                regex: ^(Raw|Where|Having)$
+                regex: ^(Raw|Where|Having|Joins|Select)$
             - metavariable-regex:
                 metavariable: $Q
                 regex: .*\?.*
