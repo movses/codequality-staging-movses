@@ -62,7 +62,6 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
         if repo_zip is not None:
             return repo_zip
 
-
     return fetch_multiple_files_zip(
         params["scm_read_token"],
         commit_sha,
