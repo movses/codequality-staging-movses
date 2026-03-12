@@ -130,8 +130,8 @@ rules:
                       - metavariable-regex:
                           metavariable: $SQL
                           regex: ^(Select|Where|Joins|Order|Having|Raw|Group|Pluck)$
-                      - pattern: $_. ... .$SQL($EXPR, ...)
-                  - pattern: $_. ... .Distinct(..., $EXPR, ...)
+                      - pattern: $_.$SQL($EXPR, ...)
+                  - pattern: $_.Distinct(..., $EXPR, ...)
       - focus-metavariable: $EXPR
   pattern-sources:
     - patterns:
