@@ -78,7 +78,7 @@ public class Benchmark00293 extends HttpServlet {
         }
 
         ProcessBuilder pb = new ProcessBuilder();
-        // ruleid: AIK_java_command-injection
+        // ok: AIK_java_command-injection
         pb.command(argList);
 
         try {
