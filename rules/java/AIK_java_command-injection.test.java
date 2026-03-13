@@ -33,7 +33,7 @@ public class Benchmark00293 extends HttpServlet {
     public void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 	    ProcessBuilder pb = new ProcessBuilder();
-// ok: AIK_java_command-injection
+        // ok: AIK_java_command-injection
         pb.command("echo Hello World");
         doPost(request, response);
     }
@@ -78,7 +78,7 @@ public class Benchmark00293 extends HttpServlet {
         }
 
         ProcessBuilder pb = new ProcessBuilder();
-// ruleid: AIK_java_command-injection
+        // ruleid: AIK_java_command-injection
         pb.command(argList);
 
         try {
