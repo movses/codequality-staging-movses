@@ -1,3 +1,4 @@
+
 rules:
   - id: AIK_elixir-potential-sql-injection-ectoquery
     message: "Potential SQL injection vulnerability. Avoid direct string interpolation in SQL queries with Ecto, especially for user-controlled inputs. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
@@ -44,16 +45,17 @@ rules:
                       metavariable: $SQL
                       regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
               - patterns:
-                  - pattern: "$SQL...#{$EXPR}..."
+                  - pattern: |
+                      "$SQL#{$EXPR}..."
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*#\{[\s\S]*\}[\s\S]*$
+                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - pattern: |
                         """$SQL"""
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*#\{[\s\S]*\}[\s\S]*$
+                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - pattern: Enum.join(["$SQL", ..., $EXPR, ...], ...)
                   - metavariable-regex:
