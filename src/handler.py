@@ -16,7 +16,7 @@ from subprocess import call
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-from scm import get_scm_repo, download_repo_zip_bytes, ZipFolder, non_binary_or_big, is_minified, is_auto_generated, CS_FILE_SIZE_FOR_IGNORING_GENERATED, is_skippable_directory
+from scm import get_scm_repo, ZipFolder, non_binary_or_big, is_minified, is_auto_generated, CS_FILE_SIZE_FOR_IGNORING_GENERATED, is_skippable_directory
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
@@ -465,7 +465,6 @@ def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directo
     """Create combined zip from already-downloaded repo + previous repo, upload to S3 and trigger codequality."""
     event["source"] = "full_repo"
     scm_type = event.get("scm_type", "")
-    token = event.get("scm_read_token", "")
 
     LOG.info("Preparing full repo codequality scan")
 
@@ -474,8 +473,11 @@ def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directo
         previous_zip_folder = None
         if previous_url:
             try:
-                previous_bytes = download_repo_zip_bytes(previous_url, scm_type, token)
-                previous_zip_folder = ZipFolder(io.BytesIO(previous_bytes), scm_type, event.get("scm_repo_uid", ""))
+                previous_zip_folder = get_scm_repo(scm_type, {
+                    "scm_read_token": event.get("scm_read_token", ""),
+                    "scm_repo_uid": event.get("scm_repo_uid", ""),
+                    "scm_repo_download_url": previous_url,
+                })
             except Exception as e:
                 LOG.warning("Failed to download previous scan repo, treating as first scan: %s", e)
 
