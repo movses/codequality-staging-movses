@@ -504,12 +504,12 @@ def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directo
 
 
 def _build_full_repo_codequality_zip(current_zip_folder, previous_zip_folder, skippable_directories, featureflags):
-    """Build a combined zip with aikido_compare_endcommit/ and aikido_compare_startcommit/ directories."""
+    """Build a combined zip with aikido_compare_endcommit/ and previous_scan_commit/ directories."""
     merged = io.BytesIO()
     with zipfile.ZipFile(merged, "w", zipfile.ZIP_DEFLATED) as zf:
         _add_filtered_repo_to_zip(zf, current_zip_folder, "aikido_compare_endcommit", skippable_directories, featureflags)
         if previous_zip_folder:
-            _add_filtered_repo_to_zip(zf, previous_zip_folder, "aikido_compare_startcommit", skippable_directories, featureflags)
+            _add_filtered_repo_to_zip(zf, previous_zip_folder, "previous_scan_commit", skippable_directories, featureflags)
     merged.seek(0)
     return merged.read()
 
