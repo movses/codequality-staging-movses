@@ -463,6 +463,7 @@ def cache_repo_in_s3_for_codequality(zipFolder, event):
 
 def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directories, featureflags):
     """Create combined zip from already-downloaded repo + previous repo, upload to S3 and trigger codequality."""
+    event["source"] = "full_repo"
     scm_type = event.get("scm_type", "")
     token = event.get("scm_read_token", "")
 
@@ -488,7 +489,7 @@ def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directo
         LOG.info("Full repo codequality zip uploaded to S3 (%d bytes)", len(combined_zip))
 
         try:
-            success, message = asyncio.run(push_message_to_sqs(event, source="full_repo"))
+            success, message = asyncio.run(push_message_to_sqs(event))
             if success:
                 LOG.info(f"SQS message sent successfully: {message}")
             else:

@@ -128,20 +128,19 @@ def validate_required_fields(data: Dict[str, Any]) -> List[str]:
     return missing_fields
 
 
-def build_message_data(event: Dict[str, Any], source: Optional[str] = None) -> Dict[str, Any]:
+def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
     """
     Build the SQS message data from the event dictionary.
 
     Args:
         event: The event dictionary containing scan configuration and metadata
-        source: Optional source override (e.g. "full_repo"). When omitted the field is not included,
-                which means codequality defaults to "pr".
 
     Returns:
         Dict[str, Any]: The formatted message data for SQS
     """
 
-    data = {
+    return {
+        'source': event.get('source', 'pr'),
         'sys_group_id': event.get('sys_group_id'),
         'aikido_repo_id': event.get('repo_id'),
         'scan_id': event.get('scan_id'),
@@ -159,11 +158,6 @@ def build_message_data(event: Dict[str, Any], source: Optional[str] = None) -> D
         'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
         'commit_sha': event.get('commit_sha'),
     }
-
-    if source:
-        data['source'] = source
-
-    return data
 
 
 def create_sqs_client() -> boto3.client:
@@ -256,7 +250,7 @@ def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
         raise Exception(f"Local codequality invoke failed: {e}")
 
 
-async def push_message_to_sqs(event: Dict[str, Any], source: Optional[str] = None) -> Tuple[bool, str]:
+async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     """
     Send a message to SQS queue for code quality analysis.
 
@@ -284,7 +278,7 @@ async def push_message_to_sqs(event: Dict[str, Any], source: Optional[str] = Non
     """
     try:
         # Build message data from event
-        data = build_message_data(event, source=source)
+        data = build_message_data(event)
 
         # Validate required fields
         missing_fields = validate_required_fields(data)

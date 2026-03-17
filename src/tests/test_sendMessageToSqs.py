@@ -144,6 +144,7 @@ class TestUtilityFunctions:
         }
         data = build_message_data(event)
 
+        assert data['source'] == 'pr'
         assert data['sys_group_id'] == 'test_group'
         assert data['aikido_repo_id'] == 'test_repo'  # Mapped from repo_id
         assert data['scan_id'] == 'test_scan'
@@ -172,6 +173,7 @@ class TestUtilityFunctions:
         }
         data = build_message_data(event)
 
+        assert data['source'] == 'pr'
         assert data['sys_group_id'] == 'test_group'
         assert data['aikido_repo_id'] == 'test_repo'
         assert data['scan_id'] == 'test_scan'
