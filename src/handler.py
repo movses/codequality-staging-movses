@@ -410,7 +410,7 @@ def start_scanns(event):
             if event.get("changed_files") and len(event["changed_files"]) > 0:
                 cache_repo_in_s3_for_codequality(zipFolder, event)
             elif "scm_repo_download_url_previous_scan" in event:
-                cache_full_repo_for_codequality(event, skippable_directories, featureflags)
+                cache_full_repo_for_codequality(event, zipFolder, skippable_directories, featureflags)
             else:
                 LOG.info(
                     "No changed files were detected. Repository is not cached in S3 for codequality."
@@ -461,32 +461,25 @@ def cache_repo_in_s3_for_codequality(zipFolder, event):
         LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
 
 
-def cache_full_repo_for_codequality(event, skippable_directories, featureflags):
-    """Download current + previous repo, create combined zip, upload to S3 and trigger codequality."""
+def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directories, featureflags):
+    """Create combined zip from already-downloaded repo + previous repo, upload to S3 and trigger codequality."""
     scm_type = event.get("scm_type", "")
     token = event.get("scm_read_token", "")
-    scm_repo_uid = event.get("scm_repo_uid", "")
 
     LOG.info("Preparing full repo codequality scan")
 
     try:
-        current_url = event.get("scm_repo_download_url", "")
-        if not current_url:
-            LOG.error("No scm_repo_download_url for full repo codequality scan")
-            return
-
-        current_bytes = download_repo_zip_bytes(current_url, scm_type, token)
-
         previous_url = event.get("scm_repo_download_url_previous_scan", "")
-        previous_bytes = None
+        previous_zip_folder = None
         if previous_url:
             try:
                 previous_bytes = download_repo_zip_bytes(previous_url, scm_type, token)
+                previous_zip_folder = ZipFolder(io.BytesIO(previous_bytes), scm_type, event.get("scm_repo_uid", ""))
             except Exception as e:
                 LOG.warning("Failed to download previous scan repo, treating as first scan: %s", e)
 
         combined_zip = _build_full_repo_codequality_zip(
-            current_bytes, previous_bytes, scm_type, scm_repo_uid, skippable_directories, featureflags
+            current_zip_folder, previous_zip_folder, skippable_directories, featureflags
         )
 
         BUCKET = os.getenv("S3_BUCKET")
@@ -507,23 +500,22 @@ def cache_full_repo_for_codequality(event, skippable_directories, featureflags):
         LOG.warning("Failed full repo codequality preparation: %s", str(e))
 
 
-def _build_full_repo_codequality_zip(current_bytes, previous_bytes, scm_type, scm_repo_uid, skippable_directories, featureflags):
+def _build_full_repo_codequality_zip(current_zip_folder, previous_zip_folder, skippable_directories, featureflags):
     """Build a combined zip with aikido_compare_endcommit/ and aikido_compare_startcommit/ directories."""
     merged = io.BytesIO()
     with zipfile.ZipFile(merged, "w", zipfile.ZIP_DEFLATED) as zf:
-        _add_filtered_repo_to_zip(zf, current_bytes, "aikido_compare_endcommit", scm_type, scm_repo_uid, skippable_directories, featureflags)
-        if previous_bytes:
-            _add_filtered_repo_to_zip(zf, previous_bytes, "aikido_compare_startcommit", scm_type, scm_repo_uid, skippable_directories, featureflags)
+        _add_filtered_repo_to_zip(zf, current_zip_folder, "aikido_compare_endcommit", skippable_directories, featureflags)
+        if previous_zip_folder:
+            _add_filtered_repo_to_zip(zf, previous_zip_folder, "aikido_compare_startcommit", skippable_directories, featureflags)
     merged.seek(0)
     return merged.read()
 
 
-def _add_filtered_repo_to_zip(target_zip, repo_bytes, prefix, scm_type, scm_repo_uid, skippable_directories, featureflags):
-    """Extract files from a repo zip into target_zip under prefix/, applying the standard filters."""
-    source = ZipFolder(io.BytesIO(repo_bytes), scm_type, scm_repo_uid)
-    root = source.root
+def _add_filtered_repo_to_zip(target_zip, source_zip_folder, prefix, skippable_directories, featureflags):
+    """Add files from a ZipFolder into target_zip under prefix/, applying the standard filters."""
+    root = source_zip_folder.root
 
-    for entry in source.zip_file.infolist():
+    for entry in source_zip_folder.zip_file.infolist():
         if entry.is_dir():
             continue
         if not non_binary_or_big(entry):
@@ -531,7 +523,7 @@ def _add_filtered_repo_to_zip(target_zip, repo_bytes, prefix, scm_type, scm_repo
         if is_skippable_directory(entry.filename, skippable_directories):
             continue
 
-        contents = source.zip_file.read(entry)
+        contents = source_zip_folder.zip_file.read(entry)
         if is_minified(contents):
             continue
         if "skip_auto_generated_files_in_sast" in featureflags or (entry.file_size > CS_FILE_SIZE_FOR_IGNORING_GENERATED and entry.filename.endswith('.cs')):
