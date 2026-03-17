@@ -116,20 +116,26 @@ def validate_required_fields(data: Dict[str, Any]) -> List[str]:
     Returns:
         List[str]: List of missing field names, empty if all fields are present
     """
+    is_full_repo = data.get("source") == "full_repo"
+
     missing_fields = []
     for field in MESSAGE_FIELDS:
+        if is_full_repo and field == "changed_files":
+            continue
         value = data.get(field)
         if not value:  # None, empty string, empty list, etc.
             missing_fields.append(field)
     return missing_fields
 
 
-def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
+def build_message_data(event: Dict[str, Any], source: Optional[str] = None) -> Dict[str, Any]:
     """
     Build the SQS message data from the event dictionary.
 
     Args:
         event: The event dictionary containing scan configuration and metadata
+        source: Optional source override (e.g. "full_repo"). When omitted the field is not included,
+                which means codequality defaults to "pr".
 
     Returns:
         Dict[str, Any]: The formatted message data for SQS
@@ -151,7 +157,11 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
         'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
+        'commit_sha': event.get('commit_sha'),
     }
+
+    if source:
+        data['source'] = source
 
     return data
 
@@ -246,7 +256,7 @@ def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
         raise Exception(f"Local codequality invoke failed: {e}")
 
 
-async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
+async def push_message_to_sqs(event: Dict[str, Any], source: Optional[str] = None) -> Tuple[bool, str]:
     """
     Send a message to SQS queue for code quality analysis.
 
@@ -274,7 +284,7 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
     """
     try:
         # Build message data from event
-        data = build_message_data(event)
+        data = build_message_data(event, source=source)
 
         # Validate required fields
         missing_fields = validate_required_fields(data)

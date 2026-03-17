@@ -362,6 +362,22 @@ class ZipFolder:
             self.zip_file.extract(file, path)
 
 
+def download_repo_zip_bytes(url: str, scm_type: str, token: str) -> bytes:
+    """Download a repository zip from a SCM download URL and return the raw bytes."""
+    if scm_type in ("github", "github_server"):
+        response = get_github_repo(url, token)
+    elif scm_type in ("gitlab", "gitlab_server"):
+        response = get_gitlab_repo(url, token)
+    elif scm_type == "bitbucket":
+        response = get_bitbucket_repo(url, token)
+    elif scm_type == "azure_devops":
+        response = get_azure_repo(url, token)
+    else:
+        raise NameError(f"Invalid scmType {scm_type}")
+
+    return response.read()
+
+
 def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     access_token = params.get("scm_read_token")

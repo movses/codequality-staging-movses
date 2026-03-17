@@ -184,6 +184,57 @@ class TestUtilityFunctions:
         assert data['codequality_generate_summary'] is False
         assert 'none_field' not in data  # None values should be ignored
 
+    def test_build_message_data_with_source(self):
+        """Test building message data with source override for full repo scans."""
+        event = {
+            'sys_group_id': 'test_group',
+            'repo_id': 'test_repo',
+            'scan_id': 'test_scan',
+            'commit_sha': 'abc123',
+            'codequality_default_rules': ['sql_injection', 'xss'],
+            'codequality_has_custom_rules': False,
+            'codequality_has_learnings': True,
+            'codequality_datafetch_jwt': 'jwt-token',
+        }
+        data = build_message_data(event, source="full_repo")
+
+        assert data['source'] == 'full_repo'
+        assert data['commit_sha'] == 'abc123'
+        assert data['aikido_repo_id'] == 'test_repo'
+        assert data['changed_files'] is None
+
+    def test_build_message_data_no_source_by_default(self):
+        """Test that source is not included when not specified."""
+        event = {
+            'sys_group_id': 'test_group',
+            'repo_id': 'test_repo',
+            'scan_id': 'test_scan',
+            'changed_files': ['file.py'],
+        }
+        data = build_message_data(event)
+        assert 'source' not in data
+
+    def test_validate_required_fields_full_repo_skips_changed_files(self):
+        """Test that changed_files is not required for full_repo scans."""
+        data = {
+            'source': 'full_repo',
+            'sys_group_id': 'test_group',
+            'aikido_repo_id': 'test_repo',
+            'scan_id': 'test_scan',
+        }
+        missing = validate_required_fields(data)
+        assert missing == []
+
+    def test_validate_required_fields_pr_still_requires_changed_files(self):
+        """Test that changed_files is still required for PR scans."""
+        data = {
+            'sys_group_id': 'test_group',
+            'aikido_repo_id': 'test_repo',
+            'scan_id': 'test_scan',
+        }
+        missing = validate_required_fields(data)
+        assert 'changed_files' in missing
+
 
 class TestErrorHandling:
     """Test cases for error handling functions."""
