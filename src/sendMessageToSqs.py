@@ -58,7 +58,6 @@ MESSAGE_FIELDS = [
     "sys_group_id",
     "aikido_repo_id",
     "scan_id",
-    "changed_files",
     # "codequality_default_rules", # default_rules may be an empty list when only custom rules are being used.
 ]
 
@@ -116,12 +115,8 @@ def validate_required_fields(data: Dict[str, Any]) -> List[str]:
     Returns:
         List[str]: List of missing field names, empty if all fields are present
     """
-    is_full_repo = data.get("source") == "full_repo"
-
     missing_fields = []
     for field in MESSAGE_FIELDS:
-        if is_full_repo and field == "changed_files":
-            continue
         value = data.get(field)
         if not value:  # None, empty string, empty list, etc.
             missing_fields.append(field)
@@ -156,7 +151,6 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
         'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
-        'commit_sha': event.get('commit_sha'),
     }
 
 
