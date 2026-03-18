@@ -163,7 +163,8 @@ CONTAINS_BLACK_LIST = [
     "/jest-transform-cache-",
     "/mxEditor.js",
     "/mxUtils.js",
-    "/system.src.js"
+    "/system.src.js",
+    "/system-csp-production.src.js",
 ]
 
 
