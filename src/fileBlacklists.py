@@ -137,6 +137,7 @@ CONTAINS_BLACK_LIST = [
     "Tests.cs",
     ".Designer.cs",
     "_test.go",
+    ".capnp.go",
     "_test.rs",
     "/smoketests/",
     "/__fixtures__/",
