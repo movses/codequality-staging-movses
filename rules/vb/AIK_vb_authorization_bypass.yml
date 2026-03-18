@@ -14,31 +14,25 @@ rules:
               ...
       - pattern-either:
         - pattern: |
-            Class $CLASS
+            Class $_
               Inherits $CONTROLLER
               ...
             End Class
         - pattern: |
             <$ANNO(...)>
-            Class $CLASS
+            Class $_
               Inherits $CONTROLLER
               ...
             End Class
       - pattern-not: |
           <AllowAnonymous>
-          Class $CLASS
+          Class $_
             Inherits $CONTROLLER
             ...
           End Class
       - pattern-not: |
           <Authorize(...)>
-          Class $CLASS
-            Inherits $CONTROLLER
-            ...
-          End Class
-      - pattern-not: |
-          <Authorize(...), $ANY>
-          Class $CLASS
+          Class $_
             Inherits $CONTROLLER
             ...
           End Class
