@@ -157,7 +157,10 @@ CONTAINS_BLACK_LIST = [
     "/integrationtests/",
     "/integration-tests/",
     "/integration_tests/",
-    "/jest-transform-cache-"
+    "/jest-transform-cache-",
+    "mxEditor.js",
+    "mxUtils.js",
+    "system.src.js"
 ]
 
 
