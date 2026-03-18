@@ -34,7 +34,7 @@ defmodule Carafe.Accounts.User do
     |> send_file(:ok, upload)
   end
 
-  defp download(conn, %{"size": size, "uploaded": upload})  do
+  defp download1(conn, %{"size": size, "uploaded": upload})  do
 # ruleid: AIK_Elixir-path-traversal
     send_file(:ok, upload)
 # ruleid: AIK_Elixir-path-traversal
