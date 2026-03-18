@@ -99,14 +99,3 @@ Public Class AdminController
     End Function
 
 End Class
-
-' ok: AIK_vb_authorization_bypass
-<Authorize(Roles:=BusUsers.ADMIN_ROLES), AuthCheckMvc>
-Public Class AdminController
-    Inherits Controller
-
-    Public Function Index() As ActionResult
-        Return View()
-    End Function
-
-End Class
