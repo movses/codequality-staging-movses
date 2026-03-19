@@ -44,9 +44,9 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: |
-                  new Function(..., $INPUT, ...)
+                  new Function(..., <...$INPUT...>, ...)
               - pattern: |
-                  eval($INPUT)
+                  eval(<...$INPUT...>)
           - pattern-not: |
               new Function(function $_(...){...}, ...)
           - pattern-not: |
@@ -56,9 +56,9 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: |
-                  setTimeout($INPUT, $_)
+                  setTimeout(<...$INPUT...>, $_)
               - pattern: |
-                  setInterval($INPUT, $_)
+                  setInterval(<...$INPUT...>, $_)
           - pattern-not: |
               setTimeout(function $_(...){...}, $_)
           - pattern-not: |
@@ -66,7 +66,7 @@ rules:
           - focus-metavariable: $INPUT
           - metavariable-regex:
               metavariable: $INPUT
-              regex: ^(?!.*(?i)(handle|fun|callback|next|fn|resolve|cb)).*$
+              regex: ^(?!.*(?i)(handle|fun|callback|next|fn|resolve|cb|onclose|onhide|onsuccess)).*$
         requires: INPUT2
     pattern-sanitizers:
       - pattern: Math.$FUNC(...)
