@@ -12,7 +12,8 @@ defmodule Carafe.Potions do
 
   def search_potions(name) do
 # ruleid: AIK_elixir-potential-sql-injection-ectoquery
-    q = """ SELECT p.id, p.name, p.milliliters, p.price, p.secret FROM potions as p WHERE p.name LIKE '%#{name}%' AND p.secret = false
+    q = """
+    SELECT p.id, p.name, p.milliliters, p.price, p.secret FROM potions as p WHERE p.name LIKE '%#{name}%' AND p.secret = false
     """
     {:ok, %{rows: rows}} =
       Ecto.Adapters.SQL.query(Repo, q)
@@ -23,8 +24,8 @@ defmodule Carafe.Potions do
   end
 
   def list_potions(key) do
-    from p in Potion,
-      where: p.secret == key
+    (from p in Potion,
+      where: p.secret == key)
     |> Repo.all()
   end
 
