@@ -49,7 +49,7 @@ class FileService {
   }
 
   // UNSAFE: Path Traversal in file operations
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent4(String filePath) async {
     try {
       // UNSAFE: No path validation
       // ruleid: AIK_dart_write-as-string
@@ -70,7 +70,7 @@ class FileService {
     }
   }
 
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent0(String filePath) async {
     try {
       // ruleid: AIK_dart_write-as-string
       final link = Link(filePath);
@@ -80,7 +80,7 @@ class FileService {
     }
   }
 
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent1(String filePath) async {
     try {
       if (filePath.isEmpty || filePath.startsWith('/') || filePath.contains('../')) {
         throw FormatException('Invalid path');
@@ -104,7 +104,7 @@ class FileService {
     throw FormatException('Invalid path');
   }
 
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent2(String filePath) async {
     try {
       if (filePath.contains('../')) {
         throw FormatException('Invalid path');
@@ -117,20 +117,10 @@ class FileService {
     }
   }
 
-  Future<String> readSafe2(String baseDir, String userPath) async {
+  Future<String> readSafe3(String baseDir, String userPath) async {
     if (!userPath.contains('../')) {
       // ok: AIK_dart_write-as-string
       return File(userPath).readAsString();
-    }
-    throw FormatException('Invalid path');
-  }
-
-  Future<String> readSafe2(String baseDir, String userPath) async {
-    if (!userPath.contains('../') && !userPath.contains('..\\')) {
-      final fullPath = p.join(baseDir, userPath);
-      //TODO should be ok, but can't get sanitizers to work due to bug in opengrep
-      // ruleid: AIK_dart_write-as-string
-      return File(fullPath).readAsString();
     }
     throw FormatException('Invalid path');
   }
