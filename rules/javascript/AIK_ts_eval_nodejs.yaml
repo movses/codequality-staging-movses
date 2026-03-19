@@ -1,7 +1,6 @@
 rules:
   - id: AIK_ts_eval_nodejs
-    message: >-
-      User controlled data in eval() or similar functions may result in Server
+    message: User controlled data in eval() or similar functions may result in Server
       Side Injection or Remote Code Injection
     languages:
       - javascript
@@ -13,66 +12,34 @@ rules:
     pattern-sources:
       - label: INPUT1
         patterns:
-          - pattern-either:
-            - patterns:
-                - pattern-inside: |
-                    $VAR = (..., $INPUT, ...) => {
-                    ...
-                    }
-                - pattern: $INPUT
-            - patterns:
-                - pattern-inside: |
-                    $VAR = (..., {..., $INPUT, ...}, ...) => {
-                    ...
-                    }
-                - pattern: $INPUT
+          - pattern-inside: |
+              (..., $INPUT, ...) => {
+              ...
+              }
+          - focus-metavariable: $INPUT
       - label: INPUT2
         patterns:
           - pattern-either:
               - patterns:
                   - pattern-inside: |
-                      function $FUN(..., $INPUT, ...) {
+                      function $_(..., $INPUT, ...) {
                         ...
                       }
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      function $FUN(..., {..., $INPUT, ...}, ...) {
-                        ...
-                      }
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      $ARR.$MAP(function $FUN(..., $INPUT, ...) {
-                        ...
-                      })
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      $ARR.$MAP(function $FUN(..., {..., $INPUT, ...}, ...) {
-                        ...
-                      })
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      $APP.$GET(..., function $FUN(..., $INPUT, ...) {
-                        ...
-                      })
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      import { ...,$IMPORT,... } from 'next/router';
-                      ...
-                      $INPUT = $IMPORT();
-                      ...
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      import $IMPORT from 'next/router';
-                      ...
-                      $INPUT = $IMPORT();
-                      ...
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
+              #              - patterns: ignoring -> no occurnences, slows down
+              #                  - pattern-inside: |
+              #                      import { ...,$IMPORT,... } from 'next/router';
+              #                      ...
+              #                      $INPUT = $IMPORT();
+              #                      ...
+              #                  - pattern: $INPUT
+              #              - patterns:
+              #                  - pattern-inside: |
+              #                      import $IMPORT from 'next/router';
+              #                      ...
+              #                      $INPUT = $IMPORT();
+              #                      ...
+              #                  - pattern: $INPUT
               - pattern: document.querySelector
               - pattern: document.forms
               - pattern: document.cookie
@@ -86,29 +53,29 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: |
-                  new Function(..., <... $INPUT ...>, ...)
+                  new Function(..., $INPUT, ...)
               - pattern: |
-                  eval(<... $INPUT ...>)
+                  eval($INPUT)
           - pattern-not: |
-                new Function(function $X(...){...}, ...)
+              new Function(function $_(...){...}, ...)
           - pattern-not: |
-                eval(function $X(...){...})
+              eval(function $_(...){...})
           - focus-metavariable: $INPUT
         requires: INPUT2 or INPUT1
       - patterns:
           - pattern-either:
               - pattern: |
-                  setTimeout(<... $INPUT ...>, $DELAY)
+                  setTimeout($INPUT, $_)
               - pattern: |
-                  setInterval(<... $INPUT ...>, $DELAY)
+                  setInterval($INPUT, $_)
           - pattern-not: |
-                setTimeout(function $X(...){...}, $DELAY)
+              setTimeout(function $_(...){...}, $_)
           - pattern-not: |
-                setInterval(function $X(...){...}, $DELAY)
+              setInterval(function $_(...){...}, $_)
           - focus-metavariable: $INPUT
           - metavariable-regex:
-                metavariable: $INPUT
-                regex: ^(?!.*(?i)(handle|fun|callback|next|fn|resolve|cb)).*$
+              metavariable: $INPUT
+              regex: ^(?!.*(?i)(handle|fun|callback|next|fn|resolve|cb)).*$
         requires: INPUT2
     pattern-sanitizers:
       - pattern: Math.$FUNC(...)

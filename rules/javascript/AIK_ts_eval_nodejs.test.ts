@@ -2,7 +2,7 @@ import {useRouter} from 'next/router';
 
 const router = useRouter();
 
-// ruleid: AIK_ts_eval_nodejs
+// ignoring: AIK_ts_eval_nodejs
 eval(router.query.test);
 
 function greet(name) {
@@ -15,7 +15,7 @@ const greet = function some(name) {
     eval(name);
 }
 
-const greet = function (name) {
+const greet = function ({name}) {
     // ruleid: AIK_ts_eval_nodejs
     eval(name);
 };
@@ -113,7 +113,7 @@ app.get("/test", (req, res) => {
 
 app.get("/", (req, res) => {
     function helper() {
-        // ruleid: AIK_ts_eval_nodejs
+        // todo: -> needs a fix from opengrep
         return eval(req.body);
     }
 

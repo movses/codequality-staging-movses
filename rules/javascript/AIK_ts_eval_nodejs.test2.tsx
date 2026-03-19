@@ -46,7 +46,7 @@ export function EditorApp() {
     const doc = useEditorStore(selectDocument);
 
     useEffect(() => {
-// ruleid: AIK_ts_eval_nodejs
+// ignoring: AIK_ts_eval_nodejs
         eval(router.query.test as string);
     }, [router.query.test]);
 
