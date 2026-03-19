@@ -74,6 +74,9 @@ CONTAINS_BLACK_LIST = [
     "underscore.js",
     "underscore-1.13.1.js",
     "knockout-2.3.0.debug.js",
+    "/APS.Web.UI.Knockout.js",
+    "/APS.Web.UI.Namespaces.js",
+    "/require.js",
     "bootstrap.bundle.js",
     "bootstrap.esm.js",
     "bootstrap4.bundle.js",
@@ -137,6 +140,7 @@ CONTAINS_BLACK_LIST = [
     "Tests.cs",
     ".Designer.cs",
     "_test.go",
+    ".capnp.go",
     "_test.rs",
     "/smoketests/",
     "/__fixtures__/",
@@ -157,7 +161,11 @@ CONTAINS_BLACK_LIST = [
     "/integrationtests/",
     "/integration-tests/",
     "/integration_tests/",
-    "/jest-transform-cache-"
+    "/jest-transform-cache-",
+    "/mxEditor.js",
+    "/mxUtils.js",
+    "/system.src.js",
+    "/system-csp-production.src.js",
 ]
 
 

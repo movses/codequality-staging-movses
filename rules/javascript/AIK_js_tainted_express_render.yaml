@@ -75,12 +75,12 @@ rules:
             - pattern: $RES.render($INPUT)
             - metavariable-regex:
                 metavariable: $RES
-                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom|sass|css|style)\b).*$
+                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom|sass|css|turnstile|style)\b).*$
           - patterns:
             - pattern: $RES.render($VIEW, $INPUT, ...)
             - metavariable-regex:
                 metavariable: $RES
-                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom|sass|css|style)\b).*$
+                regex: (?i)^(?!.*\b(?:root|react|reactdom|mustache|container|dom|sass|css|turnstile|style)\b).*$
     pattern-sanitizers:
       - pattern-either:
           - pattern: $STRING.replace(...)
