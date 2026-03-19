@@ -26,7 +26,7 @@ rules:
           - metavariable-pattern:
                 metavariable: $CTX
                 pattern-either:
-                  - pattern: (javax.naming.directory.Context $_)
+                  - pattern: (javax.naming.Context $_)
                   - pattern: (javax.naming.directory.Context $_)
                   - pattern: (javax.naming.directory.DirContext $_)
                   - pattern: (javax.naming.directory.InitialDirContext $_)
