@@ -1,4 +1,3 @@
-
 rules:
   - id: AIK_elixir-potential-sql-injection-ectoquery
     message: "Potential SQL injection vulnerability. Avoid direct string interpolation in SQL queries with Ecto, especially for user-controlled inputs. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
