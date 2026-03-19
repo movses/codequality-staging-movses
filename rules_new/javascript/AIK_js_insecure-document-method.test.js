@@ -146,3 +146,64 @@ export function waitForElementsInnerHtmlToBe (elementSelector: string, value: st
         }
     }
 }
+
+export const testMissingDirectAndGlobalSources = () => {
+
+    // ruleid: AIK_js_insecure-document-method
+    document.write(document.documentURI);
+
+    // ruleid: AIK_js_insecure-document-method
+    document.write(window.document.location.search);
+};
+
+export const expressHandlerPattern = (req, res) => {
+    const el = document.createElement('div');
+
+    // ruleid: AIK_js_insecure-document-method
+    el.innerHTML = req.query;
+
+    // ruleid: AIK_js_insecure-document-method
+    el.outerHTML = req.body.userInput;
+
+    function internalFunc() {
+        // needs a fix from opengrep
+        // todoruleid: AIK_js_insecure-document-method
+        el.innerHTML = req.body.userInput;
+    }
+};
+
+
+class ReactClassComponent extends React.Component {
+    componentDidMount() {
+        // ruleid: AIK_js_insecure-document-method
+        this.container.innerHTML = this.props.unsafeData;
+    }
+    render() {
+        return <div ref={c => (this.container = c)}></div>;
+    }
+}
+
+Something.something = function (param1, param2, failCallback, successCallback) {
+    const el = document.createElement('div');
+
+    // ruleid: AIK_js_insecure-document-method
+    el.innerHTML = param1;
+
+    // ruleid: AIK_js_insecure-document-method
+    document.write("<iframe style='border: 0px; width: 1px; height: 1px; position: absolute; bottom: 0px; right: 0px; visibility: visible;' name='djhistory' id='djhistory' src='"+(param1+"iframe_history.html")+"'></iframe>");
+
+    // ruleid: AIK_js_insecure-document-method
+    span.innerHTML = Str(param2).replace(/</g, "&#60;").replace(/&/g, "&#38;").replace(/\n/g, "<br>");
+
+    // ruleid: AIK_js_insecure-document-method
+    document.getElementById("something").innerHTML=param2;
+
+    // ruleid: AIK_js_insecure-document-method
+    if(g!="-1"){document.getElementById("something").innerHTML="&nbsp;[&nbsp;"+param1+"&nbsp;-&nbsp;"+param2+"&nbsp;]&nbsp;";}
+
+    function internalFunc() {
+        // needs a fix from opengrep
+        // todoruleid: AIK_js_insecure-document-method
+        el.innerHTML = param2;
+    }
+}
