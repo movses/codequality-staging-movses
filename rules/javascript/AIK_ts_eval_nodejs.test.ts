@@ -2,7 +2,7 @@ import {useRouter} from 'next/router';
 
 const router = useRouter();
 
-// ignoring: AIK_ts_eval_nodejs
+// ruleid: AIK_ts_eval_nodejs
 eval(router.query.test);
 
 function greet(name) {

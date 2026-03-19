@@ -46,7 +46,7 @@ export function EditorApp() {
     const doc = useEditorStore(selectDocument);
 
     useEffect(() => {
-// ignoring: AIK_ts_eval_nodejs
+// ruleid: AIK_ts_eval_nodejs
         eval(router.query.test as string);
     }, [router.query.test]);
 
@@ -115,4 +115,12 @@ export function renderMessages(messageTemplate, recipients) {
     const templateFunction = eval(_buildTemplateFunction(messageTemplate));
     const messages = recipients.map(templateFunction);
     return messages;
+}
+
+function Btn_clickCB(index)
+{
+    var btn=Btn_inst[index]
+    if (btn && !btn.isGray)
+    // ruleid: AIK_ts_eval_nodejs
+        setTimeout("Btn_delayClickCB("+index+")",1)
 }

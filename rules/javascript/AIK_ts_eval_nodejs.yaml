@@ -26,20 +26,6 @@ rules:
                         ...
                       }
                   - focus-metavariable: $INPUT
-              #              - patterns: ignoring -> no occurnences, slows down
-              #                  - pattern-inside: |
-              #                      import { ...,$IMPORT,... } from 'next/router';
-              #                      ...
-              #                      $INPUT = $IMPORT();
-              #                      ...
-              #                  - pattern: $INPUT
-              #              - patterns:
-              #                  - pattern-inside: |
-              #                      import $IMPORT from 'next/router';
-              #                      ...
-              #                      $INPUT = $IMPORT();
-              #                      ...
-              #                  - pattern: $INPUT
               - pattern: document.querySelector
               - pattern: document.forms
               - pattern: document.cookie
@@ -49,6 +35,11 @@ rules:
               - pattern: fetch(...)
               - pattern: context.searchParams
               - pattern: context.params
+              - pattern: useRouter
+              - pattern: useSearchParams
+              - pattern: useParams
+              - pattern: usePathname
+              - pattern: useLocation
     pattern-sinks:
       - patterns:
           - pattern-either:
