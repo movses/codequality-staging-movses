@@ -408,7 +408,7 @@ def start_scanns(event):
         if "code-quality-ai" in scanners:
             if event.get("changed_files") and len(event["changed_files"]) > 0:
                 cache_repo_in_s3_for_codequality(zipFolder, event)
-            elif "scm_repo_download_url_previous_scan" in event:
+            elif event.get("source", "pr") == "full_repo":
                 start_codequality_scan_from_full_repo(
                     event, zipFolder, skippable_directories, featureflags
                 )

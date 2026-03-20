@@ -134,7 +134,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         Dict[str, Any]: The formatted message data for SQS
     """
 
-    return {
+    data = {
         'source': event.get('source', 'pr'),
         'sys_group_id': event.get('sys_group_id'),
         'aikido_repo_id': event.get('repo_id'),
@@ -152,6 +152,8 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'scm_repo_uid': event.get('scm_repo_uid'),
         'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
     }
+
+    return data
 
 
 def create_sqs_client() -> boto3.client:
