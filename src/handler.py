@@ -408,9 +408,11 @@ def start_scanns(event):
 
         if "code-quality-ai" in scanners:
             if event.get("changed_files") and len(event["changed_files"]) > 0:
-                cache_repo_in_s3_for_codequality(zipFolder, event)
+                start_codequality_scan_from_changed_files(zipFolder, event)
             elif "scm_repo_download_url_previous_scan" in event:
-                cache_full_repo_for_codequality(event, zipFolder, skippable_directories, featureflags)
+                start_codequality_scan_from_full_repo(
+                    event, zipFolder, skippable_directories, featureflags
+                )
             else:
                 LOG.info(
                     "No changed files were detected. Repository is not cached in S3 for codequality."
@@ -437,64 +439,74 @@ def start_scanns(event):
             )
 
 
-def cache_repo_in_s3_for_codequality(zipFolder, event):
+def _upload_encrypted_repo_zip_for_codequality(event, zip_bytes):
+    bucket = os.getenv("S3_BUCKET")
+    key = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
+    encrypt_and_upload_to_s3(zip_bytes, bucket, key)
+
+
+def _notify_codequality_via_sqs(event, *, source_fallback=None):
+    """Enqueue the codequality worker. source_fallback is used when the payload omits source (core may set it)."""
+    if source_fallback is not None:
+        sqs_event = {**event, "source": event.get("source", source_fallback)}
+    else:
+        sqs_event = event
+    success, message = asyncio.run(push_message_to_sqs(sqs_event))
+    if success:
+        LOG.info(f"SQS message sent successfully: {message}")
+    else:
+        LOG.error(f"Failed to send SQS message: {message}")
+
+
+def start_codequality_scan_from_changed_files(zipFolder, event):
+    """Upload PR/changed-files repo zip to S3 and enqueue codequality."""
     if zipFolder.zip_bytes is None:
         LOG.error("zip_bytes is None, cannot upload to S3. Failing the operation.")
 
-    LOG.info("Uploading zipfolder to S3")
+    LOG.info("Uploading zipfolder to S3 for codequality")
     try:
-        BUCKET = os.getenv("S3_BUCKET")
-        S3_KEY = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
-        encrypt_and_upload_to_s3(zipFolder.zip_bytes, BUCKET, S3_KEY)
-
-        success, message = asyncio.run(push_message_to_sqs(event))
-        if success:
-            LOG.info(f"SQS message sent successfully: {message}")
-        else:
-            LOG.error(f"Failed to send SQS message: {message}")
-
+        _upload_encrypted_repo_zip_for_codequality(event, zipFolder.zip_bytes)
+        _notify_codequality_via_sqs(event)
     except Exception as e:
         LOG.warning(
-            "Failed codequality repo cache (S3 or SQS): %s. Continuing with scan...",
+            "Failed codequality handoff (S3 upload or SQS): %s. Continuing with scan...",
             str(e),
         )
 
 
-def cache_full_repo_for_codequality(event, current_zip_folder, skippable_directories, featureflags):
-    """Create combined zip from already-downloaded repo + previous repo, upload to S3 and trigger codequality."""
+def _previous_scan_zip_for_codequality(event):
+    previous_url = event.get("scm_repo_download_url_previous_scan", "")
+    if not previous_url:
+        return
+    try:
+        return get_scm_repo(
+            event.get("scm_type", ""),
+            {
+                "scm_read_token": event.get("scm_read_token", ""),
+                "scm_repo_uid": event.get("scm_repo_uid", ""),
+                "scm_repo_download_url": previous_url,
+            },
+        )
+    except Exception as e:
+        LOG.warning("Failed to download previous scan repo, treating as first scan: %s", e)
+
+
+def start_codequality_scan_from_full_repo(
+    event, current_zip_folder, skippable_directories, featureflags
+):
+    """Build full-repo comparison zip, upload to S3, enqueue codequality."""
     LOG.info("Preparing full repo codequality scan")
 
     try:
-        previous_url = event.get("scm_repo_download_url_previous_scan", "")
-        previous_zip_folder = None
-        if previous_url:
-            try:
-                previous_zip_folder = get_scm_repo(event.get("scm_type", ""), {
-                    "scm_read_token": event.get("scm_read_token", ""),
-                    "scm_repo_uid": event.get("scm_repo_uid", ""),
-                    "scm_repo_download_url": previous_url,
-                })
-            except Exception as e:
-                LOG.warning("Failed to download previous scan repo, treating as first scan: %s", e)
-
-        combined_zip = _build_full_repo_codequality_zip(
+        previous_zip_folder = _previous_scan_zip_for_codequality(event)
+        zip_bytes = _build_full_repo_codequality_zip(
             current_zip_folder, previous_zip_folder, skippable_directories, featureflags
         )
-
-        BUCKET = os.getenv("S3_BUCKET")
-        S3_KEY = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
-        encrypt_and_upload_to_s3(combined_zip, BUCKET, S3_KEY)
-        LOG.info("Full repo codequality zip uploaded to S3 (%d bytes)", len(combined_zip))
-
-        sqs_event = {**event, "source": event.get("source", "full_repo")}
-        success, message = asyncio.run(push_message_to_sqs(sqs_event))
-        if success:
-            LOG.info(f"SQS message sent successfully: {message}")
-        else:
-            LOG.error(f"Failed to send SQS message: {message}")
-
+        _upload_encrypted_repo_zip_for_codequality(event, zip_bytes)
+        LOG.info("Full repo codequality zip uploaded to S3 (%d bytes)", len(zip_bytes))
+        _notify_codequality_via_sqs(event, source_fallback="full_repo")
     except Exception as e:
-        LOG.warning("Failed full repo codequality preparation: %s", str(e))
+        LOG.warning("Failed full repo codequality handoff: %s", str(e))
 
 
 def _build_full_repo_codequality_zip(current_zip_folder, previous_zip_folder, skippable_directories, featureflags):
