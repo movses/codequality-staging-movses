@@ -16,7 +16,7 @@ from subprocess import call
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
-from scm import get_scm_repo, ZipFolder, non_binary_or_big, is_minified, is_auto_generated, CS_FILE_SIZE_FOR_IGNORING_GENERATED, is_skippable_directory
+from scm import get_scm_repo, non_binary_or_big, is_minified, is_auto_generated, CS_FILE_SIZE_FOR_IGNORING_GENERATED, is_skippable_directory
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
