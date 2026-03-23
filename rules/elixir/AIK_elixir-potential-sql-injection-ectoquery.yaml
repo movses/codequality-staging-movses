@@ -46,7 +46,7 @@ rules:
                       metavariable: $SQL
                       regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
               - patterns:
-# We should keep the entire Query and not use focus metavar on this one because """ concatenation needs a particular identation that can break the tests
+                  - focus-metavariable: $EXPR
                   - pattern: |
                       "$SQL#{$EXPR}..."
                   - metavariable-regex:
