@@ -9,6 +9,7 @@ import shutil
 import base64
 import zlib
 import asyncio
+import threading
 from subprocess import call
 
 from urllib.request import Request, urlopen
@@ -405,13 +406,18 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
+        codequality_thread = None
         if "code-quality-ai" in scanners:
             if event.get("changed_files") and len(event["changed_files"]) > 0:
                 cache_repo_in_s3_for_codequality(zipFolder, event)
             elif event.get("source", "pr") == "full_repo":
-                start_codequality_scan_from_full_repo(
-                    event, zipFolder, skippable_directories, featureflags
+                codequality_thread = threading.Thread(
+                    target=start_codequality_scan_from_full_repo,
+                    args=(event, zipFolder, skippable_directories, featureflags),
+                    daemon=False,  # main thread must not exit until codequality is launched
                 )
+                codequality_thread.start()
+                LOG.info("Started full repo codequality scan in background thread")
             else:
                 LOG.info(
                     "No changed files were detected. Repository is not cached in S3 for codequality."
@@ -436,6 +442,9 @@ def start_scanns(event):
             run_semgrep_user_defined(
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
+
+        if codequality_thread is not None:
+            codequality_thread.join()
 
 
 def cache_repo_in_s3_for_codequality(zipFolder, event):
