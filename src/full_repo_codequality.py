@@ -88,12 +88,15 @@ def start_codequality_scan_from_full_repo(
         encrypt_and_upload_to_s3(zip_bytes, bucket, key)
         LOG.info("Full repo codequality zip uploaded to S3 (%d bytes)", len(zip_bytes))
 
-        sqs_event = {**event, "source": event.get("source", "full_repo")}
-        success, message = asyncio.run(push_message_to_sqs(sqs_event))
-        if success:
-            LOG.info(f"SQS message sent successfully: {message}")
-        else:
-            LOG.error(f"Failed to send SQS message: {message}")
+        sqs_event = {**event, "source": "full_repo"}
+        try:
+            success, message = asyncio.run(push_message_to_sqs(sqs_event))
+            if success:
+                LOG.info(f"SQS message sent successfully: {message}")
+            else:
+                LOG.error(f"Failed to send SQS message: {message}")
+        except Exception as e:
+            LOG.error("Failed to send SQS message for full repo codequality: %s", e)
 
     except MemoryError:
         LOG.error(
