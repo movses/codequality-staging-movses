@@ -1,0 +1,16 @@
+rules:
+  - id: AIK_js_ssr_process_env_exposure
+    message: Exposing `process.env` via Vite `define` can leak server-side environment variables to client-side bundles.
+    severity: ERROR
+    languages:
+      - javascript
+    mode: search
+    patterns:
+      - focus-metavariable: $KEY
+      - pattern-either:
+          - pattern: |
+              define: { ..., $KEY: process.env, ... }
+          - pattern: |
+              define: { ..., $KEY: <... process.env ...>, ... }
+      - pattern-not: |
+          define: { ..., $KEY: <... process.env.$SOMETHING ...>, ... }
