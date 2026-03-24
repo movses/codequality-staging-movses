@@ -49,7 +49,7 @@ class FileService {
   }
 
   // UNSAFE: Path Traversal in file operations
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent4(String filePath) async {
     try {
       // UNSAFE: No path validation
       // ruleid: AIK_dart_write-as-string
@@ -70,7 +70,7 @@ class FileService {
     }
   }
 
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent0(String filePath) async {
     try {
       // ruleid: AIK_dart_write-as-string
       final link = Link(filePath);
@@ -80,7 +80,7 @@ class FileService {
     }
   }
 
-  Future<String> readFileContent(String filePath) async {
+  Future<String> readFileContent1(String filePath) async {
     try {
       if (filePath.isEmpty || filePath.startsWith('/') || filePath.contains('../')) {
         throw FormatException('Invalid path');
@@ -102,6 +102,65 @@ class FileService {
       return File(fullPath).readAsString();
     }
     throw FormatException('Invalid path');
+  }
+
+  Future<String> readFileContent2(String filePath) async {
+    try {
+      if (filePath.contains('../')) {
+        throw FormatException('Invalid path');
+      }
+      // ok: AIK_dart_write-as-string
+      final link = Link(filePath);
+      return await link.target();
+    } catch (e) {
+      return 'Error: $e';
+    }
+  }
+
+  Future<String> readSafe3(String baseDir, String userPath) async {
+    if (!userPath.contains('../')) {
+      // ok: AIK_dart_write-as-string
+      return File(userPath).readAsString();
+    }
+    throw FormatException('Invalid path');
+  }
+
+  Future<void> _moveFile({
+    required String src,
+    required String dst,
+    required String filename,
+  }) async {
+    // Resolve canonical absolute paths to eliminate any traversal sequences
+    final canonicalSrc = p.canonicalize(src);
+    final canonicalDst = p.canonicalize(dst);
+
+    final srcFilename = p.join(canonicalSrc, filename);
+    final dstFilename = p.join(canonicalDst, filename);
+
+    // Verify resolved paths are still within their intended base directories
+    if (!p.isWithin(canonicalSrc, srcFilename)) {
+      throw ArgumentError(
+        "Source path '$srcFilename' escapes the source directory",
+      );
+    }
+    if (!p.isWithin(canonicalDst, dstFilename)) {
+      throw ArgumentError(
+        "Destination path '$dstFilename' escapes the destination directory",
+      );
+    }
+    // ok: AIK_dart_write-as-string
+    if (await File(dstFilename).exists()) {
+      log("Destination Hive DB file '$filename' already exists");
+      return;
+    }
+    // ok: AIK_dart_write-as-string
+    if (!await File(srcFilename).exists()) {
+      log("Source Hive DB file '$filename' does not exist");
+      return;
+    }
+
+    // ok: AIK_dart_write-as-string
+    await File(srcFilename).rename(dstFilename);
   }
 
 }
