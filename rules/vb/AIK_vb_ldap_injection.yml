@@ -1,0 +1,60 @@
+rules:
+  - id: AIK_vb_ldap_injection
+    message: LDAP injection possible.
+    languages:
+      - vb
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    severity: WARNING
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: |
+              Sub $_(..., $PARAM, ...)
+                ...
+              End Sub
+      - pattern: $_.ReadLine()
+      - pattern: HttpContext.Request.$_(...)
+      - pattern: HttpContext.Request.$_.Item(...)
+      - pattern: $_.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
+      - patterns:
+          - pattern-inside: |
+              Class $_
+                Inherits Controller
+                ...
+              End Class
+          - pattern: Request
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: ($_ As DirectorySearcher).Filter = $PARAM
+              - pattern: ($_ As DirectorySearcher).SearchRoot = $PARAM 
+              - pattern: $_.SearchRoot = $PARAM
+              - pattern: New DirectorySearcher($PARAM, ...)
+              - pattern: New DirectorySearcher(..., $PARAM)
+              - pattern: New DirectorySearcher($_) With { ..., .Filter = $PARAM, ... }
+              - pattern: New DirectorySearcher($_) With { ..., .SearchRoot = $PARAM, ... }
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - pattern: $ESCAPE($_)
+              - pattern: $_.$ESCAPE($_)
+          - metavariable-regex:
+              metavariable: $ESCAPE
+              regex: ^.*(Escape|Encode).*$
+      - patterns:
+          - pattern-either:
+              - pattern: (CType($_, Guid))
+              - pattern: (CType($_, Guid?))
+              - pattern: (CType($_, Date))
+              - pattern: (CType($_, Date?))
+              - pattern: (CType($_, DateTime))
+              - pattern: (CType($_, DateTime?))
+              - pattern: New Guid($_)
+              - pattern: CDate($_)
+      - pattern: $STR.Replace(...)

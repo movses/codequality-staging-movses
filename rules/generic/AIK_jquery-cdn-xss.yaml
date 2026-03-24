@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_jquery-cdn-xss
+    languages:
+      - generic
+    paths:
+      include:
+        - "*.html"
+    options:
+      generic_ellipsis_max_span: 500
+    message: Dynamic data ($VAR) is passed to a jQuery DOM insertion sink without sanitization. If this data originates from user input, a database, or an API response, an attacker can inject arbitrary HTML/JS.
+    patterns:
+      - pattern: |
+          <script ...>$...JS</script>
+      - focus-metavariable: $VAR
+      - metavariable-pattern:
+          language: javascript
+          metavariable: $...JS
+          patterns:
+            - focus-metavariable: $VAR
+            - pattern-either:
+                - patterns:
+                    - pattern: $("$VAR2" + $VAR + ...)
+                    - metavariable-regex:
+                        metavariable: $VAR2
+                        regex: ^<.*
+                    - pattern-not: $("...")
+                    - pattern-not: $(document)
+                - patterns:
+                    - pattern: $EXPR.$METHOD($VAR)
+                    - pattern-not: $EXPR.$METHOD("...")
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$
+                - patterns:
+                    - pattern: jQuery("$VAR2" + $VAR + ...)
+                    - metavariable-regex:
+                        metavariable: $VAR2
+                        regex: ^<.*
+                    - pattern-not: jQuery($DOC).ready(...)
+                    - pattern-not: jQuery($DOC).css(...)
+                - pattern: $EL.child($VAR, ...).show()
+    severity: ERROR

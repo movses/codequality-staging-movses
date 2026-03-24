@@ -272,3 +272,25 @@ namespace MyApplication.Controllers
         }
     }
 }
+
+namespace VulnerableApp
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class VulnerableDemoController : ControllerBase
+    {
+        private readonly ILogger<VulnerableDemoController> _logger;
+
+        public VulnerableDemoController(ILogger<VulnerableDemoController> logger)
+        {
+            _logger = logger;
+        }
+
+        [HttpGet]
+        public ContentResult RenderUserInput(string input)
+        {
+            // ruleid: AIK_csharp_xss
+            return Content($"<div>{input}</div>", "text/html");
+        }
+    }
+}

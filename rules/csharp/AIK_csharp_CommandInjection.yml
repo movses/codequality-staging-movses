@@ -8,20 +8,29 @@ rules:
           - pattern-inside: |
               using System.Diagnostics;
               ...
-          - pattern: |
-              $TYPE $NAME(..., $X $VAR,...) {
-                ...
-              }
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $X $VAR, ...) { ... }
+              - pattern-inside: (..., $X $VAR, ...) => { ... }
           - focus-metavariable: $VAR
           - metavariable-pattern:
               metavariable: $X
               patterns:
                 - pattern-not-regex: (int|long|float|double|bool|Guid)
+      - pattern: $INPUT.ReadLine()
+      - pattern: HttpContext.Request.$QUERY[...]
+      - pattern: $INPUT.Text
+      - pattern: Clipboard.GetText()
+      - pattern: Environment.GetCommandLineArgs()
     pattern-sinks:
       - patterns:
         - focus-metavariable: $VAR
         - pattern-either:
-            - pattern: Process.Start($VAR)
+            - pattern: Process.Start($VAR, ...)
+            - patterns:
+                - pattern: Process.Start("$EXEC", $VAR, ...)
+                - metavariable-regex:
+                    metavariable: $EXEC
+                    regex: .*(cmd|bat|sh|bash|ksh|csh|tcsh|zsh|powershell|pwsh|cscript|wscript|mshta|rundll32|regsvr32|python3?|perl|ruby|node|php|java).*
             - pattern: |
                 (Process $PROC).StartInfo.FileName = $VAR;
             - pattern: |

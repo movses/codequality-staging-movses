@@ -1,7 +1,7 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.01.09.10@sha256:8fc63f656b0907dd77dd8158e807302ebffc081b82544f46cd97bd56a3af85a0
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.02.18.08@sha256:4a260ea82736166accb2cb9fa1b3a180ca1e26cf5f9714e1e382d290ddb4e409
 
 # Update system packages
-RUN dnf update -y
+RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
 
 RUN dnf install -y tar gzip git gcc which
 
@@ -14,6 +14,12 @@ RUN ./get_helm.sh
 # pip installations
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
+
+# ensure correct version of setuptools is installed for checkov to work
+RUN python3 -m pip install "setuptools==81.0.0"
+
+# verify if checkov is working
+RUN checkov --version
 
 # Node v22x
 # Latest thet supported by Amazon linux
