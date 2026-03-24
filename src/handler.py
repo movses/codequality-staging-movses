@@ -413,8 +413,8 @@ def start_scanns(event):
             elif event.get("source", "pr") == "full_repo":
                 codequality_thread = threading.Thread(
                     target=start_codequality_scan_from_full_repo,
-                    args=(event, zipFolder, skippable_directories, featureflags),
-                    daemon=False,  # main thread must not exit until codequality is launched
+                    args=(event, working_dir, skippable_directories, featureflags),
+                    daemon=False,
                 )
                 codequality_thread.start()
                 LOG.info("Started full repo codequality scan in background thread")
@@ -422,6 +422,11 @@ def start_scanns(event):
                 LOG.info(
                     "No changed files were detected. Repository is not cached in S3 for codequality."
                 )
+
+        # The downloaded zip is no longer needed: SAST scanners and the
+        # codequality thread both work from the extracted files on disk.
+        zipFolder.zip_file.close()
+        del zipFolder
 
         if "checkov" in scanners:
             # first, collect some data about repo
