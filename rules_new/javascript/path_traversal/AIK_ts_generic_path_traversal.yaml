@@ -14,21 +14,6 @@ rules:
                   ...
                 }
             - focus-metavariable: $INPUT
-          - patterns:
-            - pattern-inside: |
-                function $_() {
-                ({..., $INPUT, ...}: Request, ...) => {
-                  ...
-                  }
-                  ...
-                }
-            - focus-metavariable: $INPUT
-          - patterns:
-            - pattern-inside: |
-                function $_({..., $INPUT, ...}: Request, ...){
-                ...
-                }
-            - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
         - metavariable-regex:

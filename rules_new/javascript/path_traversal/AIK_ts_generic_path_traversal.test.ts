@@ -409,3 +409,17 @@ function function14(userInput) {
   // ruleid: AIK_ts_generic_path_traversal
   return resolve(__dirname, userInput); 
 }
+
+function function15({ query }: Request, res: Response){
+  // ruleid: AIK_ts_generic_path_traversal
+  const fileContent = fs.readFileSync(query.filename, 'utf8');
+  res.send(fileContent);
+};
+
+function function16() {
+  return ({ query }: Request, res: Response) => {
+      // ruleid: AIK_ts_generic_path_traversal
+      const fileContent = fs.readFileSync(query.filename, 'utf8');
+      res.send(fileContent);
+  }
+}
