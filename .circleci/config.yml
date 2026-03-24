@@ -20,6 +20,7 @@ jobs:
     # https://support.circleci.com/hc/en-us/articles/360045096514-Shallow-Repository-Cloning
     checkout_code:
         docker: *base_image
+        circleci_ip_ranges: true
         resource_class: medium
         steps:
             # https://serverfault.com/a/701637
