@@ -23,7 +23,9 @@ RUN checkov --version
 
 # Node v22x
 # Latest thet supported by Amazon linux
-RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+RUN curl -fsSL -o setup_22.x https://rpm.nodesource.com/setup_22.x && \
+    echo "2357fc47ef544c2e1de2f045d9ed99111dcc9d85d86a6935480d4a569980d178  setup_22.x" | sha256sum -c - && \
+    bash setup_22.x
 RUN dnf install -y nodejs
 
 # make and gcc-c++ for building gyp
