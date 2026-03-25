@@ -12,27 +12,6 @@ from patch_parser import parse_unified_diff
 from logger import logger as LOG
 
 
-def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
-    # Azure DevOps: single blobless clone with sparse checkout
-    if params.get("scm_type") == "azure_devops":
-        return _download_via_sparse_clone(params)
-
-    # Non-Azure: download start and end commit files in parallel via API
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        start_future = executor.submit(
-            download_repository_specific_files, params, params["start_commit_sha"],
-            files=params.get("changed_files_for_start_commit", None),
-        )
-        end_future = executor.submit(
-            download_repository_specific_files, params, params["commit_sha"],
-            files=params.get("changed_files_for_end_commit", None),
-        )
-        start_commit_files = start_future.result()
-        end_commit_files = end_future.result()
-
-    return _merge_start_end_zips(start_commit_files, end_commit_files)
-
-
 def _download_via_sparse_clone(params: dict) -> bytes:
     """Azure DevOps: blobless clone + sparse checkout for specific files only."""
     start_files = list(params.get("changed_files_for_start_commit") or params.get("changed_files") or [])
@@ -65,11 +44,30 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         params["added_lines_since_latest_scan"] = added_lines
         LOG.info("Computed added_lines via sparse clone diff (%d files)", len(added_lines))
 
-    return _merge_start_end_zips(result["start_zip"], result["end_zip"])
+    return result["start_zip"], result["end_zip"]
 
 
-def _merge_start_end_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
-    """Merge start/end zip bytes into aikido_compare_startcommit/endcommit structure."""
+def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
+    # Azure DevOps: single blobless clone with sparse checkout
+    if params.get("scm_type") == "azure_devops":
+        start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+    else:
+        # Non-Azure: download start and end commit files in parallel via API
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            start_future = executor.submit(
+                download_repository_specific_files, params, params["start_commit_sha"],
+                files=params.get("changed_files_for_start_commit", None),
+            )
+            end_future = executor.submit(
+                download_repository_specific_files, params, params["commit_sha"],
+                files=params.get("changed_files_for_end_commit", None),
+            )
+            start_commit_files = start_future.result()
+            end_commit_files = end_future.result()
+
+    # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
+    # we're just adding 2 subdirectories to detect it's a compare for later on
+
     merged_zip_buffer = io.BytesIO()
     with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
