@@ -12,13 +12,13 @@ rules:
               function $_(..., $INPUT, ...) {
                 ...
               }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
         - patterns:
           - pattern-inside: |
               (..., $INPUT, ...) => {
                 ...
               }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
           - focus-metavariable: $SQLSTR
@@ -39,25 +39,25 @@ rules:
           - pattern-not: map($SQLSTR, ...)
           - pattern-either:
               - pattern-inside: |
-                  $MYSQL = require('sqlite3')
+                  $_ = require('sqlite3')
                   ...
               - pattern-inside: |
-                  $MYSQL = require('sqlite3').$_(...)
+                  $_ = require('sqlite3').$_(...)
                   ...
               - pattern-inside: |
-                  import $MYSQL from 'sqlite3'
+                  import $_ from 'sqlite3'
                   ...
               - pattern-inside: |
                   import { ..., $MYSQL, ... } from 'sqlite3'
                   ...
               - pattern-inside: |
-                  import $MYSQL,{ ... } from 'sqlite3'
+                  import $_,{ ... } from 'sqlite3'
                   ...
               - pattern-inside: |
-                  import * as $MYSQL from 'sqlite3'
+                  import * as $_ from 'sqlite3'
                   ...
               - pattern-inside: |
-                  import { ..., sqlite3, ... } from $MYSQL
+                  import { ..., sqlite3, ... } from $_
                   ...
     pattern-sanitizers:
       - patterns:
