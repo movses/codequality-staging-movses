@@ -42,17 +42,17 @@ rules:
             ...
         - pattern-either:
             - patterns:
-              - pattern: $_. ... .$METHOD($INPUT,...)
+              - pattern: $_.$METHOD($INPUT,...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
             - patterns:
               - pattern-either:
-                - pattern: "$_. ... .find(<...{$where: $INPUT}...>,...)"
+                - pattern: "$_.find(<...{$where: $INPUT}...>,...)"
                 - pattern: |
                     $QUERY = <...{$where: $INPUT}...>;
                     ...
-                    $_. ... .find($QUERY,...)
+                    $_.find($QUERY,...)
         - focus-metavariable: $INPUT
     - patterns:
         - pattern: $DB.$REPO.find($QUERY, ...)
@@ -85,17 +85,17 @@ rules:
     - patterns:
         - pattern-either:
             - pattern: String(...)
-            - pattern: $_. ... .toString()
+            - pattern: $_.toString()
             - pattern: parseInt(...)
             - pattern: Number.parseInt(...)
-            - pattern: $_. ... .isValid(...)
-            - pattern: $_. ... .ObjectId(...)
-            - pattern: $_. ... .ObjectID(...)
+            - pattern: $_.isValid(...)
+            - pattern: $_.ObjectId(...)
+            - pattern: $_.ObjectID(...)
             - pattern: ObjectID(...)
             - pattern: ObjectId(...)
-            - pattern: new $_. ... .isValid(...)
-            - pattern: new $_. ... .ObjectId(...)
-            - pattern: new $_. ... .ObjectID(...)
+            - pattern: new $_.isValid(...)
+            - pattern: new $_.ObjectId(...)
+            - pattern: new $_.ObjectID(...)
             - pattern: new ObjectId(...)
             - pattern: new ObjectID(...)
             - pattern: toObjectId(...)
@@ -103,7 +103,7 @@ rules:
             - pattern: toLowerCase(...)
             - pattern: toUpperCase(...)
     - patterns:
-        - pattern: $_. ... .$HASH(...)
+        - pattern: $_.$HASH(...)
         - metavariable-regex:
             metavariable: $HASH
             regex: (hash|md5|sha1|sha256)
