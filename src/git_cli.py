@@ -16,7 +16,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         Returns:
       - start_zip: zip of start files
       - end_zip: zip of end files
-      - diff_output: diff between current and previous scan
+      - added_lines: array of added line numbers per file
     """
     git_url = params.get("scm_repo_url")
 
