@@ -263,7 +263,6 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         if ".aikido" not in flist:
             flist.append(".aikido")
 
-    # Filter blacklisted files
     start_files = [f for f in start_files if not is_blacklisted_file(f)]
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
     diff_files = [f for f in diff_files if not is_blacklisted_file(f)]
