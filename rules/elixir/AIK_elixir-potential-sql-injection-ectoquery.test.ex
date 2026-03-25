@@ -13,9 +13,8 @@ defmodule Carafe.Potions do
   def search_potions(name) do
 # Because """ is used, we cannot perfectly tag the line for opengrep test to succeed, but we should keep focus-metavar as best practice.
 # ruleid: AIK_elixir-potential-sql-injection-ectoquery
-    q = """
-    SELECT p.id, p.name, p.milliliters, p.price, p.secret FROM potions as p WHERE p.name LIKE '%#{name}%' AND p.secret = false
-    """
+    q = """ SELECT p.id, p.name, p.milliliters, p.price, p.secret FROM potions as p WHERE p.name LIKE '%#{name}%' AND p.secret = false
+        """
     {:ok, %{rows: rows}} =
       Ecto.Adapters.SQL.query(Repo, q)
     Enum.map(rows, fn row ->
