@@ -31,7 +31,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
 
         # 1. Blobless clone (all commits/trees, zero blobs)
         LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
-        run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir], timeout=120)
+        run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir], timeout=60)
 
         # 2. Sparse checkout for specific files only
         run_git(["-C", repo_dir, "sparse-checkout", "init", "--no-cone"], timeout=10)
@@ -53,9 +53,6 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
             LOG.info("sparse_clone_and_extract: computing diff %s..%s", prev_scan_sha[:12], end_sha[:12])
             diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, diff_files)
 
-        LOG.info("sparse_clone_and_extract: done (start=%d files, end=%d files)",
-                 _count_zip_entries(start_zip), _count_zip_entries(end_zip))
-
         return {
             "start_zip": start_zip,
             "end_zip": end_zip,
@@ -69,32 +66,17 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
 
 
 def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
-    """Create zip bytes from files present in the working tree.
-
-    Files that don't exist at this commit are silently skipped.
-    """
+    """Create zip bytes from files present in the working tree. """
     buf = io.BytesIO()
-    found = 0
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zipf:
         for f in file_list:
             filepath = os.path.join(repo_dir, f)
             if os.path.exists(filepath):
                 with open(filepath, "rb") as fh:
                     zipf.writestr(f, fh.read())
-                found += 1
-
-    skipped = len(file_list) - found
-    if skipped > 0:
-        LOG.info("_zip_working_tree: skipped %d non-existent file(s)", skipped)
 
     buf.seek(0)
     return buf.read()
-
-
-def _count_zip_entries(zip_bytes: bytes) -> int:
-    """Count entries in a zip for logging."""
-    with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
-        return len(zf.filelist)
 
 
 def get_diff_output(repo_dir: str, previous_scan_commit_sha: str, end_sha: str,

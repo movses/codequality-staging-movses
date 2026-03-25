@@ -277,4 +277,3 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         LOG.info("Computed added_lines via sparse clone diff (%d files)", len(added_lines))
 
     return result["start_zip"], result["end_zip"]
-
