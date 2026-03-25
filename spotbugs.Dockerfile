@@ -4,7 +4,7 @@ FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.02.27.23@sha2
 # Update system packages
 RUN dnf update -y
 
-# Git is needed for Azure DevOps line filtering (compute diff via git CLI)
+# Git is needed for Azure DevOps line filtering
 RUN dnf install -y git
 
 # sentry_sdk, pusher
