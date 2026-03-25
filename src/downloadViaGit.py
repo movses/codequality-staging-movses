@@ -8,7 +8,6 @@ from concurrent.futures import ThreadPoolExecutor
 from downloadViaZip import fetch_repo_zip
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from git_cli import sparse_clone_and_extract
-from patch_parser import parse_unified_diff
 from logger import logger as LOG
 
 
@@ -274,9 +273,9 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         end_files=end_files,
     )
 
-    if result["diff_output"] is not None:
-        added_lines = parse_unified_diff(result["diff_output"])
-        params["added_lines_since_latest_scan"] = added_lines
-        LOG.info("Computed added_lines via sparse clone diff (%d files)", len(added_lines))
+    if result["added_lines"] is not None:
+        params["added_lines_since_latest_scan"] = result["added_lines"]
+        LOG.info("Computed added_lines via sparse clone diff (%d files)",
+                 len(result["added_lines"]))
 
     return result["start_zip"], result["end_zip"]

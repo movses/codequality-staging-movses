@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import shutil
 import zipfile
+from patch_parser import parse_diff
 from logger import logger as LOG
 
 
@@ -42,14 +43,14 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         _run_git(["-C", repo_dir, "checkout", end_sha], timeout=60)
         end_zip = _zip_working_tree(repo_dir, end_files)
 
-        # 5. Diff against previous scan commit, scoped to changed files (no extra fetch needed since all trees are present)
+        # 5. Diff via git CLI (handles lazy blob fetch) + pygit2 parsing
         LOG.info("sparse_clone_and_extract: computing diff")
-        diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, end_files)
+        added_lines = _get_changed_lines(repo_dir, prev_scan_sha, end_sha, end_files)
 
         return {
             "start_zip": start_zip,
             "end_zip": end_zip,
-            "diff_output": diff_output,
+            "added_lines": added_lines,
         }
     except Exception as e:
         LOG.warning("sparse_clone_and_extract failed: %s", e)
@@ -71,22 +72,25 @@ def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
     return buf.read()
 
 
-def get_diff_output(repo_dir: str, previous_scan_commit_sha: str, end_sha: str,
-                    file_list: list = None) -> str:
-    """Run git diff between two commits, optionally scoped to specific files."""
-    cmd = ["-C", repo_dir, "diff", previous_scan_commit_sha, end_sha]
+def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
+                       file_list: list = None) -> dict:
+    """Run git diff and parse into added_lines per file."""
+    cmd = ["-C", repo_dir, "diff", "-M", old_sha, new_sha]
     if file_list:
         cmd.append("--")
         cmd.extend(file_list)
-    return _run_git(cmd, timeout=30)
+    diff_text = _run_git(cmd, timeout=30)
+    return parse_diff(diff_text)
 
 
 def _run_git(args: list, timeout: int = 30) -> str:
     """Run a git command and return stdout as text."""
     cmd = ["git"] + args
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
     result = subprocess.run(
         cmd, capture_output=True, text=True, timeout=timeout,
-        env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/usr/local/bin"}
+        env=env
     )
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr[:200]}")
