@@ -1,17 +1,35 @@
 rules:
   - id: AIK_node_sqli_injection_sqlite3
+    message: Possible SQL injection
+    languages:
+      - javascript
     mode: taint
+    severity: ERROR
+    pattern-sources:
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              function $_(..., $INPUT, ...) {
+                ...
+              }
+          - pattern: $INPUT
+        - patterns:
+          - pattern-inside: |
+              (..., $INPUT, ...) => {
+                ...
+              }
+          - pattern: $INPUT
     pattern-sinks:
       - patterns:
           - focus-metavariable: $SQLSTR
           - pattern-either:
-              - pattern: $DB.run($SQLSTR, ...)
-              - pattern: $DB.get($SQLSTR, ...)
-              - pattern: $DB.all($SQLSTR, ...)
-              - pattern: $DB.each($SQLSTR, ...)
-              - pattern: $DB.exec($SQLSTR, ...)
-              - pattern: $DB.prepare($SQLSTR, ...)
-              - pattern: $DB.map($SQLSTR, ...)
+              - pattern: $_.run($SQLSTR, ...)
+              - pattern: $_.get($SQLSTR, ...)
+              - pattern: $_.all($SQLSTR, ...)
+              - pattern: $_.each($SQLSTR, ...)
+              - pattern: $_.exec($SQLSTR, ...)
+              - pattern: $_.prepare($SQLSTR, ...)
+              - pattern: $_.map($SQLSTR, ...)
           - pattern-not: run($SQLSTR, ...)
           - pattern-not: get($SQLSTR, ...)
           - pattern-not: all($SQLSTR, ...)
@@ -24,7 +42,7 @@ rules:
                   $MYSQL = require('sqlite3')
                   ...
               - pattern-inside: |
-                  $MYSQL = require('sqlite3').$FUNC(...)
+                  $MYSQL = require('sqlite3').$_(...)
                   ...
               - pattern-inside: |
                   import $MYSQL from 'sqlite3'
@@ -41,42 +59,6 @@ rules:
               - pattern-inside: |
                   import { ..., sqlite3, ... } from $MYSQL
                   ...
-    pattern-sources:
-      - patterns:
-          - pattern-either:
-            - patterns:
-              - pattern-inside: function ... ($REQ, $RES) {...}
-              - pattern-either:
-                  - pattern: $REQ.$QUERY
-                  - pattern: $REQ.$BODY.$PARAM
-            - patterns:
-              - pattern-inside: |
-                  function $FUN(..., $INPUT, ...) {
-                    ...
-                  }
-              - pattern: ($INPUT)
-            - patterns:
-              - pattern-inside: |
-                  (..., $INPUT, ...) => {
-                    ...
-                  }
-              - pattern: ($INPUT)
-      - patterns:
-          - pattern-either:
-              - pattern: $X + $INPUT
-              - pattern: $X += $INPUT
-              - pattern: $X = ...+ $INPUT
-              - pattern: $X =  $INPUT +...
-              - pattern: $X= `...$INPUT...`
-        label: CONCAT
-        requires: INPUT
     pattern-sanitizers:
       - patterns:
           - pattern: parseInt(...)
-    message: Possible SQL injection
-    languages:
-      - javascript
-    severity: ERROR
-    metadata:
-      owasp-web: a1
-      cwe: cwe-89
