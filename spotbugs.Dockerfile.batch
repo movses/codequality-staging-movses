@@ -4,9 +4,6 @@ FROM --platform=linux/amd64 amazonlinux:2023
 # Update system packages
 RUN dnf update -y
 
-# Git is needed for Azure DevOps line filtering
-RUN dnf install -y git
-
 # Install Python 3.13 and other dependencies
 RUN dnf install -y python3.13 python3.13-pip
 
