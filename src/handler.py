@@ -37,6 +37,8 @@ from downloadViaGit import with_retry_on_error
 
 from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
+from git_cli import sparse_clone_and_extract, get_diff_output
+from patch_parser import parse_unified_diff
 
 
 def payload_from_event(event):
@@ -443,6 +445,29 @@ def cache_repo_in_s3_for_codequality(zipFolder, event):
         BUCKET = os.getenv("S3_BUCKET")
         S3_KEY = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
         encrypt_and_upload_to_s3(zipFolder.zip_bytes, BUCKET, S3_KEY)
+
+        # Compute added_lines via git diff for Azure DevOps
+        # Skip if already computed during sparse clone download
+        if (event.get("scm_type") == "azure_devops"
+                and event.get("previous_scan_commit_sha")
+                and not event.get("added_lines_since_latest_scan")):
+            LOG.info("added_lines not yet computed, falling back to sparse clone for diff")
+            try:
+                result = sparse_clone_and_extract(
+                    params=event,
+                    start_sha=event["previous_scan_commit_sha"],
+                    end_sha=event["commit_sha"],
+                    start_files=[],
+                    end_files=[],
+                    prev_scan_sha=event["previous_scan_commit_sha"],
+                    diff_files=event.get("changed_files", []),
+                )
+                if result["diff_output"]:
+                    added_lines = parse_unified_diff(result["diff_output"])
+                    event["added_lines_since_latest_scan"] = added_lines
+                    LOG.info("Computed added_lines via fallback diff (%d files)", len(added_lines))
+            except Exception as e:
+                LOG.warning("Fallback diff computation failed: %s", e)
 
         # Run the async function in a new event loop
         try:
