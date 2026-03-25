@@ -69,3 +69,15 @@ export function runCommand(userInput) {
     });
 }
 
+function querySqlite(db, query) {
+    return new Promise((resolve, reject) => {
+        // ruleid: AIK_node_sqli_injection_sqlite3
+        db.all(query, (err, rows) => {
+        if (err) {
+            console.error(err);
+            return;
+        }
+        resolve(rows);
+        });
+    });
+}
