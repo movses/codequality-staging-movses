@@ -92,7 +92,9 @@ rules:
           - pattern: String.to_float($_)
           - pattern: Ecto.Changeset.cast($_, ...)
           - patterns:
-              - pattern: $LOG.$_(...)
+              - pattern-either:
+                - pattern: $LOG.$_(...)
+                - pattern: $LOG(...)
               - metavariable-regex:
                   metavariable: $LOG
                   regex: ^(log|logger|Log|Logger)$
