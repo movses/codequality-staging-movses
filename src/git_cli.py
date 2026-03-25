@@ -42,7 +42,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         _run_git(["-C", repo_dir, "checkout", end_sha], timeout=60)
         end_zip = _zip_working_tree(repo_dir, end_files)
 
-        # 5. Checkout prev_scan_sha (lazily fetches only these blobs)
+        # 5. Diff against previous scan commit, scoped to changed files (no extra fetch needed since all trees are present)
         LOG.info("sparse_clone_and_extract: computing diff")
         diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, end_files)
 
