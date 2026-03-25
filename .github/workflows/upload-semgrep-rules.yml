@@ -11,7 +11,7 @@ on:
 jobs:
 
   validate-opengrep-rules:
-    runs-on: ubuntu-latest
+    runs-on: normal-runner-public-ip
     steps:
       - uses: actions/checkout@v3
         with:
