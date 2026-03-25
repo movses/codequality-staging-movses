@@ -6,28 +6,28 @@ rules:
       - elixir
     mode: taint
     options:
-        taint_assume_safe_numbers: true
-        taint_assume_safe_booleans: true
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
     pattern-sources:
       - patterns:
-        - pattern-either:
-          - pattern-inside: |
-              def $FUNC(..., $X, ...) do
-              ...
-              end
-          - pattern-inside: |
-              def $FUNC(..., %{..., $ATM: $X, ...}, ...) do
-              ...
-              end
-          - pattern-inside: |
-              def $FUNC(..., %{..., $ATM => $X, ...}, ...) do
-              ...
-              end
-          - pattern-inside: |
-              def $FUNC(..., %$ATOM{...} = $X, ...) do
-              ...
-              end
-        - pattern: $X
+          - pattern-either:
+              - pattern-inside: |
+                  def $_(..., $X, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %{..., $ATM: $X, ...}, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %{..., $ATM => $X, ...}, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %$ATOM{...} = $X, ...) do
+                  ...
+                  end
+          - pattern: $X
     pattern-sinks:
       - patterns:
           - pattern-either:
@@ -86,11 +86,13 @@ rules:
                       metavariable: $SQL
                       regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
     pattern-sanitizers:
-      - patterns:
-          - pattern: Integer.parse($EXPR)
-      - patterns:
-          - pattern: String.to_integer($EXPR)
-      - patterns:
-          - pattern: String.to_float($EXPR)
-      - patterns:
-          - pattern: Ecto.Changeset.cast($EXPR, ...)
+      - pattern-either:
+          - pattern: Integer.parse($_)
+          - pattern: String.to_integer($_)
+          - pattern: String.to_float($_)
+          - pattern: Ecto.Changeset.cast($_, ...)
+          - patterns:
+              - pattern: $LOG.$_(...)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^(log|logger|Log|Logger)$
