@@ -18,7 +18,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
         except Exception as e:
-            LOG.error("Error during sparse clone, falling back to API download: %s", str(e))
+            LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
             start_commit_files, end_commit_files = _download_start_end_via_api(params)
     else:
         start_commit_files, end_commit_files = _download_start_end_via_api(params)
