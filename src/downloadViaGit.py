@@ -278,7 +278,6 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         diff_files=diff_files,
     )
 
-    # If diff was computed, attach to params (event dict) for handler.py
     if result["diff_output"] is not None:
         added_lines = parse_unified_diff(result["diff_output"])
         params["added_lines_since_latest_scan"] = added_lines
