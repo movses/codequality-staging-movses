@@ -8,7 +8,7 @@ from logger import logger as LOG
 
 
 def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
-                             prev_scan_sha: str, start_files: list, end_files: list, diff_files: list) -> dict:
+                             prev_scan_sha: str, start_files: list, end_files: list) -> dict:
 
     """blobless clone with sparse checkout.
 
@@ -22,7 +22,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
     repo_dir = tempfile.mkdtemp(prefix="git_sparse_", dir="/tmp")
     try:
         # 0. Union of all files for sparse checkout
-        all_changed_files = list(set(start_files + end_files + diff_files))
+        all_changed_files = list(set(start_files + end_files))
 
         # 1. Blobless clone (all commits/trees, zero blobs)
         LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
@@ -44,7 +44,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
 
         # 5. Checkout prev_scan_sha (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: computing diff")
-        diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, diff_files)
+        diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, end_files)
 
         return {
             "start_zip": start_zip,

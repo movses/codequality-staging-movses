@@ -256,7 +256,6 @@ def _download_via_sparse_clone(params: dict) -> bytes:
 
     start_files = list(params.get("changed_files_for_start_commit") or [])
     end_files = list(params.get("changed_files_for_end_commit") or [])
-    diff_files = list(params.get("changed_files_for_previous_scan") or [])
 
     # Always include .aikido
     for flist in [start_files, end_files]:
@@ -265,7 +264,6 @@ def _download_via_sparse_clone(params: dict) -> bytes:
 
     start_files = [f for f in start_files if not is_blacklisted_file(f)]
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
-    diff_files = [f for f in diff_files if not is_blacklisted_file(f)]
 
     result = sparse_clone_and_extract(
         params=params,
@@ -274,7 +272,6 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         prev_scan_sha=params["previous_scan_commit_sha"],
         start_files=start_files,
         end_files=end_files,
-        diff_files=diff_files,
     )
 
     if result["diff_output"] is not None:
