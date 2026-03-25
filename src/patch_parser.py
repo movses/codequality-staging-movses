@@ -4,7 +4,7 @@ import pygit2
 def parse_diff(diff_text: str) -> dict:
     """Parse git diff output into added_lines_since_latest_scan format,
 
-    Mirrors PHP aikido-core logic:
+    Mirrors PHP aikido-core patch parser io format and codequality patch hunk parser logic:
     - added files → all_lines: True
     - deleted files → skipped
     - renamed without changes → skipped
