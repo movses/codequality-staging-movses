@@ -8,8 +8,9 @@ from logger import logger as LOG
 
 
 def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
-                              start_files: list, end_files: list,
-                              prev_scan_sha: str = None, diff_files: list = None) -> dict:
+                             start_files: list, end_files: list,
+                             prev_scan_sha: str = None,
+                             diff_files: list = None) -> dict:
     """Single blobless clone with sparse checkout.
 
     Downloads only the blobs for specified files (not the entire repo snapshot).
@@ -117,19 +118,12 @@ def construct_azure_git_url(params: dict) -> str | None:
     return None
 
 
-def _git_env() -> dict:
-    """Build env for git subprocess: inherit system env, disable terminal prompts."""
-    env = os.environ.copy()
-    env["GIT_TERMINAL_PROMPT"] = "0"
-    return env
-
-
 def run_git(args: list, timeout: int = 30) -> str:
     """Run a git command and return stdout as text."""
     cmd = ["git"] + args
     result = subprocess.run(
         cmd, capture_output=True, text=True, timeout=timeout,
-        env=_git_env()
+        env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/usr/local/bin"}
     )
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr[:200]}")
@@ -141,7 +135,7 @@ def run_git_bytes(args: list, timeout: int = 30) -> bytes:
     cmd = ["git"] + args
     result = subprocess.run(
         cmd, capture_output=True, text=False, timeout=timeout,
-        env=_git_env()
+        env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/usr/local/bin"}
     )
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr[:200]}")
