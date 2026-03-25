@@ -37,7 +37,7 @@ from downloadViaGit import with_retry_on_error
 
 from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
-from git_cli import sparse_clone_and_extract, get_diff_output
+from git_cli import sparse_clone_and_extract
 from patch_parser import parse_unified_diff
 
 
@@ -449,8 +449,7 @@ def cache_repo_in_s3_for_codequality(zipFolder, event):
         # Compute added_lines via git diff for Azure DevOps
         # Skip if already computed during sparse clone download
         if (event.get("scm_type") == "azure_devops"
-                and event.get("previous_scan_commit_sha")
-                and not event.get("added_lines_since_latest_scan")):
+                and event.get("previous_scan_commit_sha")):
             LOG.info("added_lines not yet computed, falling back to sparse clone for diff")
             try:
                 result = sparse_clone_and_extract(

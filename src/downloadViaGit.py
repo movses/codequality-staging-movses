@@ -8,7 +8,6 @@ from concurrent.futures import ThreadPoolExecutor
 from downloadViaZip import fetch_repo_zip
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from git_cli import sparse_clone_and_extract
-from patch_parser import parse_unified_diff
 from logger import logger as LOG
 
 
