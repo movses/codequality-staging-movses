@@ -12,41 +12,6 @@ from patch_parser import parse_unified_diff
 from logger import logger as LOG
 
 
-def _download_via_sparse_clone(params: dict) -> bytes:
-    """Azure DevOps: blobless clone + sparse checkout for specific files only."""
-    start_files = list(params.get("changed_files_for_start_commit") or params.get("changed_files") or [])
-    end_files = list(params.get("changed_files_for_end_commit") or params.get("changed_files") or [])
-
-    # Always include .aikido
-    for flist in [start_files, end_files]:
-        if ".aikido" not in flist:
-            flist.append(".aikido")
-
-    # Filter blacklisted files
-    start_files = [f for f in start_files if not is_blacklisted_file(f)]
-    end_files = [f for f in end_files if not is_blacklisted_file(f)]
-
-    prev_scan_sha = params.get("previous_scan_commit_sha")
-
-    result = sparse_clone_and_extract(
-        params=params,
-        start_sha=params["start_commit_sha"],
-        end_sha=params["commit_sha"],
-        start_files=start_files,
-        end_files=end_files,
-        prev_scan_sha=prev_scan_sha,
-        diff_files=end_files if prev_scan_sha else None,
-    )
-
-    # If diff was computed, attach to params (event dict) for handler.py
-    if result["diff_output"] is not None:
-        added_lines = parse_unified_diff(result["diff_output"])
-        params["added_lines_since_latest_scan"] = added_lines
-        LOG.info("Computed added_lines via sparse clone diff (%d files)", len(added_lines))
-
-    return result["start_zip"], result["end_zip"]
-
-
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
     # Azure DevOps: single blobless clone with sparse checkout
     if params.get("scm_type") == "azure_devops":
@@ -277,3 +242,39 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
             sleep_time_seconds = sleep_time_ms / 1000
             print(f"Sleeping for {sleep_time_seconds} s")
             time.sleep(sleep_time_ms / 1000)
+
+
+def _download_via_sparse_clone(params: dict) -> bytes:
+    """Azure DevOps: blobless clone + sparse checkout for specific files only."""
+    start_files = list(params.get("changed_files_for_start_commit") or params.get("changed_files") or [])
+    end_files = list(params.get("changed_files_for_end_commit") or params.get("changed_files") or [])
+
+    # Always include .aikido
+    for flist in [start_files, end_files]:
+        if ".aikido" not in flist:
+            flist.append(".aikido")
+
+    # Filter blacklisted files
+    start_files = [f for f in start_files if not is_blacklisted_file(f)]
+    end_files = [f for f in end_files if not is_blacklisted_file(f)]
+
+    prev_scan_sha = params.get("previous_scan_commit_sha")
+
+    result = sparse_clone_and_extract(
+        params=params,
+        start_sha=params["start_commit_sha"],
+        end_sha=params["commit_sha"],
+        start_files=start_files,
+        end_files=end_files,
+        prev_scan_sha=prev_scan_sha,
+        diff_files=end_files if prev_scan_sha else None,
+    )
+
+    # If diff was computed, attach to params (event dict) for handler.py
+    if result["diff_output"] is not None:
+        added_lines = parse_unified_diff(result["diff_output"])
+        params["added_lines_since_latest_scan"] = added_lines
+        LOG.info("Computed added_lines via sparse clone diff (%d files)", len(added_lines))
+
+    return result["start_zip"], result["end_zip"]
+
