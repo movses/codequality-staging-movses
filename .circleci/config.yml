@@ -82,7 +82,8 @@ jobs:
             - run: docker tag aikido-security/sast-spotbugs:latest 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
- 
+            - run: aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+
     deploy_batch_production:
         docker: *base_image
         resource_class: small
