@@ -14,7 +14,6 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
     """Single blobless clone with sparse checkout.
 
     Downloads only the blobs for specified files (not the entire repo snapshot).
-    All SHAs are available from the blobless clone without tip-SHA restrictions.
 
     Returns dict:
       - start_zip: bytes (zip of start files)
