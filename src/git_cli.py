@@ -8,26 +8,21 @@ from logger import logger as LOG
 
 
 def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
-                             start_files: list, end_files: list,
-                             prev_scan_sha: str = None,
-                             diff_files: list = None) -> dict:
-    """Single blobless clone with sparse checkout.
+                             prev_scan_sha: str, start_files: list, end_files: list, diff_files: list) -> dict:
 
-    Downloads only the blobs for specified files (not the entire repo snapshot).
+    """blobless clone with sparse checkout.
 
-    Returns dict:
-      - start_zip: bytes (zip of start files)
-      - end_zip: bytes (zip of end files)
-      - diff_output: str or None (unified diff if prev_scan_sha given)
+        Returns:
+      - start_zip: zip of start files
+      - end_zip: zip of end files
+      - diff_output: diff between current and previous scan
     """
-    git_url = construct_azure_git_url(params)
-    if not git_url:
-        raise RuntimeError("Cannot construct Azure DevOps git URL")
+    git_url = params.get("scm_repo_url")
 
     repo_dir = tempfile.mkdtemp(prefix="git_sparse_", dir="/tmp")
     try:
-        # Union of all files for sparse checkout
-        all_files = list(set(start_files + end_files + (diff_files or [])))
+        # 0. Union of all files for sparse checkout
+        all_files = list(set(start_files + end_files + diff_files))
 
         # 1. Blobless clone (all commits/trees, zero blobs)
         LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
@@ -38,7 +33,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone"] + all_files, timeout=10)
 
         # 3. Checkout start_sha, zip those files (lazily fetches only these blobs)
-        LOG.info("sparse_clone_and_extract: checking out start_sha %s", start_sha[:12])
+        LOG.info("sparse_clone_and_extract: checking out start_sha")
         run_git(["-C", repo_dir, "checkout", start_sha], timeout=60)
         start_zip = _zip_working_tree(repo_dir, start_files)
 
@@ -48,10 +43,8 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         end_zip = _zip_working_tree(repo_dir, end_files)
 
         # 5. Diff (prev_scan_sha blobs lazily fetched on demand)
-        diff_output = None
-        if prev_scan_sha and diff_files:
-            LOG.info("sparse_clone_and_extract: computing diff %s..%s", prev_scan_sha[:12], end_sha[:12])
-            diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, diff_files)
+        LOG.info("sparse_clone_and_extract: computing diff")
+        diff_output = get_diff_output(repo_dir, prev_scan_sha, end_sha, diff_files)
 
         return {
             "start_zip": start_zip,
@@ -60,7 +53,6 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         }
     except Exception as e:
         LOG.warning("sparse_clone_and_extract failed: %s", e)
-        raise
     finally:
         shutil.rmtree(repo_dir, ignore_errors=True)
 
@@ -87,16 +79,6 @@ def get_diff_output(repo_dir: str, previous_scan_commit_sha: str, end_sha: str,
         cmd.append("--")
         cmd.extend(file_list)
     return run_git(cmd, timeout=30)
-
-
-def construct_azure_git_url(params: dict) -> str | None:
-    """Build authenticated Azure DevOps cloud git URL."""
-    scm_repo_url = params.get("scm_repo_url", "")
-    if scm_repo_url:
-        return scm_repo_url
-
-    LOG.warning("repo url is not found")
-    return None
 
 
 def run_git(args: list, timeout: int = 30) -> str:

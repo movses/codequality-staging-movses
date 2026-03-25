@@ -14,21 +14,14 @@ from logger import logger as LOG
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
     # Azure DevOps: single blobless clone with sparse checkout
-    if params.get("scm_type") == "azure_devops":
-        start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+    if params.get("scm_type") == "azure_devops" and params.get("previous_scan_commit_sha"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+        except Exception as e:
+            LOG.error("Error during sparse clone, falling back to API download: %s", str(e))
+            start_commit_files, end_commit_files = _download_start_end_via_api(params)
     else:
-        # Non-Azure: download start and end commit files in parallel via API
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            start_future = executor.submit(
-                download_repository_specific_files, params, params["start_commit_sha"],
-                files=params.get("changed_files_for_start_commit", None),
-            )
-            end_future = executor.submit(
-                download_repository_specific_files, params, params["commit_sha"],
-                files=params.get("changed_files_for_end_commit", None),
-            )
-            start_commit_files = start_future.result()
-            end_commit_files = end_future.result()
+        start_commit_files, end_commit_files = _download_start_end_via_api(params)
 
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
@@ -244,10 +237,26 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
             time.sleep(sleep_time_ms / 1000)
 
 
+def _download_start_end_via_api(params: dict):
+    """Download start and end commit files in parallel via API."""
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        start_future = executor.submit(
+            download_repository_specific_files, params, params["start_commit_sha"],
+            files=params.get("changed_files_for_start_commit", None),
+        )
+        end_future = executor.submit(
+            download_repository_specific_files, params, params["commit_sha"],
+            files=params.get("changed_files_for_end_commit", None),
+        )
+        return start_future.result(), end_future.result()
+
+
 def _download_via_sparse_clone(params: dict) -> bytes:
     """Azure DevOps: blobless clone + sparse checkout for specific files only."""
-    start_files = list(params.get("changed_files_for_start_commit") or params.get("changed_files") or [])
-    end_files = list(params.get("changed_files_for_end_commit") or params.get("changed_files") or [])
+
+    start_files = list(params.get("changed_files_for_start_commit") or [])
+    end_files = list(params.get("changed_files_for_end_commit") or [])
+    diff_files = list(params.get("changed_files_for_previous_scan") or [])
 
     # Always include .aikido
     for flist in [start_files, end_files]:
@@ -257,17 +266,16 @@ def _download_via_sparse_clone(params: dict) -> bytes:
     # Filter blacklisted files
     start_files = [f for f in start_files if not is_blacklisted_file(f)]
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
-
-    prev_scan_sha = params.get("previous_scan_commit_sha")
+    diff_files = [f for f in diff_files if not is_blacklisted_file(f)]
 
     result = sparse_clone_and_extract(
         params=params,
         start_sha=params["start_commit_sha"],
         end_sha=params["commit_sha"],
+        prev_scan_sha=params["previous_scan_commit_sha"],
         start_files=start_files,
         end_files=end_files,
-        prev_scan_sha=prev_scan_sha,
-        diff_files=end_files if prev_scan_sha else None,
+        diff_files=diff_files,
     )
 
     # If diff was computed, attach to params (event dict) for handler.py
