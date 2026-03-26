@@ -53,11 +53,14 @@ def start_codequality_scan_from_full_repo(event, working_dir):
         del zip_bytes
 
         sqs_event = {**event, "source": "full_repo"}
-        success, message = asyncio.run(push_message_to_sqs(sqs_event))
-        if success:
-            LOG.info("SQS message sent successfully: %s", message)
-        else:
-            LOG.error("Failed to send SQS message: %s", message)
+        try:
+            success, message = asyncio.run(push_message_to_sqs(sqs_event))
+            if success:
+                LOG.info("SQS message sent successfully: %s", message)
+            else:
+                LOG.error("Failed to send SQS message: %s", message)
+        except Exception as e:
+            LOG.error("Failed to send SQS message for full repo codequality: %s", e)
 
     except MemoryError:
         LOG.error(
