@@ -53,7 +53,8 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
             "added_lines": added_lines,
         }
     except Exception as e:
-        LOG.warning("sparse_clone_and_extract failed: %s", e)
+        LOG.error("sparse_clone_and_extract failed: %s", e)
+        raise
     finally:
         shutil.rmtree(repo_dir, ignore_errors=True)
 
