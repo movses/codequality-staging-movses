@@ -86,12 +86,15 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
 def _run_git(args: list, timeout: int = 30) -> str:
     """Run a git command and return stdout as text."""
     cmd = ["git"] + args
+
+    # Fail fast on auth errors instead of hanging for interactive password input
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
+
     result = subprocess.run(
         cmd, capture_output=True, text=True, timeout=timeout,
         env=env
     )
     if result.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr[:200]}")
+        raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
     return result.stdout
