@@ -27,20 +27,20 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
 
         # 1. Blobless clone (all commits/trees, zero blobs)
         LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
-        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir], timeout=60)
+        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir])
 
         # 2. Sparse checkout for specific files only
-        _run_git(["-C", repo_dir, "sparse-checkout", "init", "--no-cone"], timeout=10)
-        _run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone"] + all_changed_files, timeout=10)
+        _run_git(["-C", repo_dir, "sparse-checkout", "init", "--no-cone"])
+        _run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone"] + all_changed_files)
 
         # 3. Checkout start_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out start_sha")
-        _run_git(["-C", repo_dir, "checkout", start_sha], timeout=60)
+        _run_git(["-C", repo_dir, "checkout", start_sha])
         start_zip = _zip_working_tree(repo_dir, start_files)
 
         # 4. Checkout end_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out end_sha")
-        _run_git(["-C", repo_dir, "checkout", end_sha], timeout=60)
+        _run_git(["-C", repo_dir, "checkout", end_sha])
         end_zip = _zip_working_tree(repo_dir, end_files)
 
         # 5. Diff via git CLI (handles lazy blob fetch) + pygit2 parsing
@@ -79,7 +79,7 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     if file_list:
         cmd.append("--")
         cmd.extend(file_list)
-    diff_text = _run_git(cmd, timeout=30)
+    diff_text = _run_git(cmd)
     return parse_diff(diff_text)
 
 

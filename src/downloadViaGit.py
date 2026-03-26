@@ -250,7 +250,7 @@ def _download_start_end_via_api(params: dict):
         return start_future.result(), end_future.result()
 
 
-def _download_via_sparse_clone(params: dict) -> bytes:
+def _download_via_sparse_clone(params: dict) -> tuple:
     """Azure DevOps: blobless clone + sparse checkout for specific files only."""
 
     start_files = list(params.get("changed_files_for_start_commit") or [])
