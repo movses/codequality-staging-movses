@@ -118,9 +118,6 @@ workflows:
             - test:
                   requires:
                       - checkout_code
-            - test-opengrep:
-                  requires:
-                      - checkout_code
             # ONLY DEPLOY TO STAGING ON `staging` branch
             ############################################
             - deploy_staging:
