@@ -36,7 +36,7 @@ jobs:
             - image: cimg/python:3.13
         steps:
             - *restore_source
-            - run: pip install flake8 pytest pytest-asyncio pyyaml requests boto3 cryptography pygit2==1.19.0
+            - run: pip install flake8 pytest pytest-asyncio pyyaml requests boto3 cryptography pygit2
             # Lint code (DISABLED FOR NOW)
             - run: flake8 src/
             # Test code
