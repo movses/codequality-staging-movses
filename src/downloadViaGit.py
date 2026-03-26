@@ -273,9 +273,7 @@ def _download_via_sparse_clone(params: dict) -> bytes:
         end_files=end_files,
     )
 
-    if result["added_lines"] is not None:
-        params["added_lines_since_latest_scan"] = result["added_lines"]
-        LOG.info("Computed added_lines via sparse clone diff (%d files)",
-                 len(result["added_lines"]))
+    params["added_lines_since_latest_scan"] = result["added_lines"]
+    LOG.info("Computed added_lines via sparse clone diff (%d files)", len(result["added_lines"]))
 
     return result["start_zip"], result["end_zip"]
