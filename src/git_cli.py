@@ -8,7 +8,7 @@ from patch_parser import parse_diff
 from logger import logger as LOG
 
 
-def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
+def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
                              prev_scan_sha: str, start_files: list, end_files: list) -> dict:
 
     """blobless clone with sparse checkout.
@@ -18,7 +18,6 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
       - end_zip: zip of end files
       - added_lines: array of added line numbers per file
     """
-    git_url = params.get("scm_repo_url")
 
     repo_dir = tempfile.mkdtemp(prefix="git_sparse_", dir="/tmp")
     try:
@@ -30,6 +29,7 @@ def sparse_clone_and_extract(params: dict, start_sha: str, end_sha: str,
         _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir])
 
         # 2. Sparse checkout for specific files only
+        LOG.info("sparse checkout setup for filepaths")
         _run_git(["-C", repo_dir, "sparse-checkout", "init", "--no-cone"])
         _run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone"] + all_changed_files)
 

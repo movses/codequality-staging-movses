@@ -264,8 +264,9 @@ def _download_via_sparse_clone(params: dict) -> tuple:
     start_files = [f for f in start_files if not is_blacklisted_file(f)]
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
 
+    git_url = params.get("scm_repo_url")
     result = sparse_clone_and_extract(
-        params=params,
+        git_url=git_url,
         start_sha=params["start_commit_sha"],
         end_sha=params["commit_sha"],
         prev_scan_sha=params["previous_scan_commit_sha"],
