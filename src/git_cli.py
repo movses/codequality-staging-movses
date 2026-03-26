@@ -18,6 +18,8 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
       - end_zip: zip of end files
       - added_lines: array of added line numbers per file
     """
+    if not git_url:
+        raise ValueError("git_url is required for sparse clone")
 
     repo_dir = tempfile.mkdtemp(prefix="git_sparse_", dir="/tmp")
     try:
