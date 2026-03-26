@@ -409,7 +409,7 @@ def start_scanns(event):
             if event.get("changed_files") and len(event["changed_files"]) > 0:
                 cache_repo_in_s3_for_codequality(zipFolder, event)
             elif event.get("source", "pr") == "full_repo":
-                start_codequality_scan_from_full_repo(event, working_dir, skippable_directories, featureflags)
+                start_codequality_scan_from_full_repo(event, working_dir)
             else:
                 LOG.info(
                     "No changed files were detected. Repository is not cached in S3 for codequality."
