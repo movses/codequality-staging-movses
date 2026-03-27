@@ -1,5 +1,5 @@
 # Image for opengrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 amazonlinux:2023
+FROM --platform=linux/amd64 amazonlinux:2023.10.20260302.1@sha256:162fc5b69e11e81023f83a1ab618b184927ff3002d0852432af3b6ae4a1b5304
 
 # Update system packages
 RUN dnf update -y
@@ -29,7 +29,7 @@ COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep
-ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.16.2/opengrep_manylinux_x86 /usr/local/bin/opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.16.5/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN opengrep --version
 
 # Copy function code and modules
