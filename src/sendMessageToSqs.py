@@ -58,7 +58,6 @@ MESSAGE_FIELDS = [
     "sys_group_id",
     "aikido_repo_id",
     "scan_id",
-    "changed_files",
     # "codequality_default_rules", # default_rules may be an empty list when only custom rules are being used.
 ]
 
@@ -136,6 +135,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
     """
 
     data = {
+        'source': event.get('source', 'pr'),
         'sys_group_id': event.get('sys_group_id'),
         'aikido_repo_id': event.get('repo_id'),
         'scan_id': event.get('scan_id'),
@@ -151,6 +151,7 @@ def build_message_data(event: Dict[str, Any]) -> Dict[str, Any]:
         'scm_type': event.get('scm_type'),
         'scm_repo_uid': event.get('scm_repo_uid'),
         'added_lines_since_latest_scan': event.get('added_lines_since_latest_scan'),
+        'previous_codequality_scan_id': event.get('previous_codequality_scan_id'),
     }
 
     return data
