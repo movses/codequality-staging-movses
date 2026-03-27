@@ -1,0 +1,35 @@
+rules:
+  - id: AIK_java_xpath_injection
+    message: |
+      Unsanitized user input flows into an XPath expression. An attacker can
+      manipulate the query logic to bypass authentication, access unauthorized
+      data, or extract arbitrary XML content.
+    severity: ERROR
+    languages: 
+      - java
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+        - patterns:
+            - focus-metavariable: $SOURCE
+            - pattern: $_(..., $TYPE $SOURCE, ...) { ... }
+            - pattern-not: $_(..., Date $SOURCE, ...) { ... }
+        - pattern: (java.util.Scanner $SCANNER).nextLine()
+        - pattern: (java.io.BufferedReader $READER).readLine()
+        - pattern: System.console().readLine()
+        - pattern: System.in.read()
+    pattern-sinks:
+      - patterns:
+        - focus-metavariable: $EXPR
+        - pattern-either:
+          - pattern: (javax.xml.xpath.XPath $XP).evaluate($EXPR, ...)
+          - pattern: (javax.xml.xpath.XPath $XP).compile($EXPR)
+          - pattern: XPathFactory.newInstance().newXPath().evaluate($EXPR, ...)
+          - pattern: XPathFactory.newInstance().newXPath().compile($EXPR)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $INPUT.replaceAll(...)
+          - pattern: ESAPI.encoder().encodeForXPath(...)
+          - pattern: StringEscapeUtils.escapeXml(...)
+          - pattern: StringEscapeUtils.escapeXml10(...)
+          - pattern: StringEscapeUtils.escapeXml11(...)
