@@ -68,6 +68,25 @@ jobs:
           mkdir rules_for_zip
           find rules_new -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
           find rules -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+    - name: Zip rules
+      run: |
+        cd rules_for_zip
+        zip -r all_rules.zip rules rules_new
+    - name: Upload rules zip artifact
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      with:
+        name: opengrep-rules-zip
+        path: rules_for_zip/all_rules.zip
+
+  upload-rules-to-s3:
+    runs-on: s3-deployer
+    needs: [build]
+    steps:
+    - name: Download rules zip artifact
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: opengrep-rules-zip
+        path: artifact
     - name: Setup AWS CLI Staging
       uses: aws-actions/configure-aws-credentials@v1
       if: github.ref == 'refs/heads/staging'
@@ -82,19 +101,11 @@ jobs:
         aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
         aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
         aws-region: eu-west-1
-    - name: Zip rules
-      run: |
-        cd rules_for_zip
-        zip -r all_rules.zip rules rules_new
     - name: Sync zip to S3 bucket
       if: github.ref == 'refs/heads/staging'
-      run: |
-        cd rules_for_zip
-        aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
+      run: aws s3 cp artifact/all_rules.zip s3://semgrep-rules-selfscanner
     - name: Sync zip to S3 bucket
       if: github.ref == 'refs/heads/production'
-      run: |
-        cd rules_for_zip
-        aws s3 cp all_rules.zip s3://aikido-semgrep-rules-selfscanner
+      run: aws s3 cp artifact/all_rules.zip s3://aikido-semgrep-rules-selfscanner
 
 
