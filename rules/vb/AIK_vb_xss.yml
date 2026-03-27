@@ -33,34 +33,20 @@ rules:
   - patterns:
     - focus-metavariable: $INPUT
     - pattern-either:
-      - pattern: $_.Raw(..., $INPUT, ...)
-      - pattern: $_.AddHeader(..., $INPUT, ...)
-      - pattern: $_.AppendHtml(..., $INPUT, ...)
-      - pattern: $_.AppendHeader(..., $INPUT, ...)
-      - pattern: $_.Write(..., $INPUT, ...)
-      - pattern: $_.WriteAsync(..., $INPUT, ...)
-      - pattern: $_.WriteTo(..., $INPUT, ...)
-      - pattern: $_.BinaryWrite(..., $INPUT, ...)
-      - pattern: $_.TransmitFile(..., $INPUT, ...)
-      - pattern: $_.WriteFile(..., $INPUT, ...)
-      - pattern: $_.AddAttribute(..., $INPUT, ...)
-      - pattern: $_.AddStyleAttribute(..., $INPUT, ...)
-      - pattern: $_.RenderBeginTag(..., $INPUT, ...)
-      - pattern: $_.WriteAttribute(..., $INPUT, ...)
-      - pattern: $_.WriteBeginTag(..., $INPUT, ...)
-      - pattern: $_.WriteEndTag(..., $INPUT, ...)
-      - pattern: $_.WriteFullBeginTag(..., $INPUT, ...)
-      - pattern: $_.WriteStyleAttribute(..., $INPUT, ...)
-      - pattern: $_.RegisterStartupScript(..., $INPUT, ...)
-      - pattern: $_.RegisterClientScriptBlock(..., $INPUT, ...)
+      - patterns:
+        - pattern: $_.$METHOD(..., $INPUT, ...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: ^(Raw|AddHeader|AppendHtml|AppendHeader|Write|WriteAsync|WriteTo|BinaryWrite|TransmitFile|WriteFile|AddAttribute|AddStyleAttribute|RenderBeginTag|WriteAttribute|WriteBeginTag|WriteEndTag|WriteFullBeginTag|WriteStyleAttribute|RegisterStartupScript|RegisterClientScriptBlock)$
       - pattern: New LiteralControl(..., $INPUT, ...)
       - pattern: New HtmlString(..., $INPUT, ...)
       - patterns:
         - pattern-either:
-          - pattern: Return Content(..., $INPUT, ..., "$MIME", ...)
-          - pattern: Return Me.Content(..., $INPUT, ..., "$MIME", ...)
-          - pattern: Return File(..., $INPUT, ..., "$MIME", ...)
-          - pattern: Return Me.File(..., $INPUT, ..., "$MIME", ...)
+          - patterns:
+            - pattern: Return $RETURN_METHOD(..., $INPUT, ..., "$MIME", ...)
+            - metavariable-regex:
+                metavariable: $RETURN_METHOD
+                regex: ^(Content|Me\.Content|File|Me\.File)$
         - metavariable-regex:
             metavariable: $MIME
             regex: ^(text\/html)|(application\/xhtml\+xml)|(application\/xml)|(text\/xml)|()$
