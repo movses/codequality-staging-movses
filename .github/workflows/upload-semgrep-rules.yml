@@ -11,7 +11,7 @@ on:
 jobs:
 
   validate-opengrep-rules:
-    runs-on: normal-runner-public-ip
+    runs-on: standard-runner-no-rights-public-ip
     steps:
       - uses: actions/checkout@v3
         with:
@@ -39,7 +39,7 @@ jobs:
           opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
   
   build:
-    runs-on: S3-deployer
+    runs-on: standard-runner-no-rights-public-ip
     needs: [validate-opengrep-rules]
     steps:
     - uses: actions/checkout@v3
