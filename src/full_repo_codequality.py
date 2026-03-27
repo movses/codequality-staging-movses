@@ -10,20 +10,12 @@ from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
 
 
-_END_COMMIT_PREFIX = "aikido_compare_endcommit"
-
-
 def _add_directory_to_zip(target_zip, directory_path):
-    """Add already-extracted files from disk into *target_zip*.
-
-    Files have already been filtered by extract_all_to (blacklists, skippable
-    dirs, .aikido excludes, minified, auto-generated).
-    """
     for dirpath, _dirnames, filenames in os.walk(directory_path):
         for filename in filenames:
             file_path = os.path.join(dirpath, filename)
             relative = os.path.relpath(file_path, directory_path)
-            target_zip.write(file_path, f"{_END_COMMIT_PREFIX}/{relative}")
+            target_zip.write(file_path, f"aikido_compare_endcommit/{relative}")
 
             if relative == ".aikido":
                 target_zip.write(file_path, ".aikido")
@@ -32,9 +24,8 @@ def _add_directory_to_zip(target_zip, directory_path):
 def start_codequality_scan_from_full_repo(event, working_dir):
     """Build end-commit zip, upload to S3, enqueue codequality.
 
-    *working_dir* points to the already-extracted (and filtered) source tree
-    on disk.  The previous scan's files are no longer merged here — codequality
-    downloads them separately from S3 using previous_codequality_scan_id.
+    working_dir points to the already-extracted (and filtered) source tree
+    on disk. Codequality downloads this zip and downloads the previous_codequality_scan_id files separately from S3.
     """
     LOG.info("Preparing full repo codequality scan")
 
