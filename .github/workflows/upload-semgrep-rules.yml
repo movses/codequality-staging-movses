@@ -11,7 +11,7 @@ on:
 jobs:
 
   validate-opengrep-rules:
-    runs-on: ubuntu-latest
+    runs-on: standard-runner-no-rights-public-ip
     steps:
       - uses: actions/checkout@v3
         with:
@@ -22,7 +22,7 @@ jobs:
           python-version: 3.11
       - name: Install opengrep
         run: |
-          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.16.3/opengrep_manylinux_x86
+          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.16.5/opengrep_manylinux_x86
           sudo chmod +x /usr/local/bin/opengrep
           opengrep --version
       - name: Validate opengrep rules
@@ -39,7 +39,7 @@ jobs:
           opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
   
   build:
-    runs-on: S3-deployer
+    runs-on: standard-runner-no-rights-public-ip
     needs: [validate-opengrep-rules]
     steps:
     - uses: actions/checkout@v3
