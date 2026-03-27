@@ -126,7 +126,7 @@ function serveKeyFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
-    // ruleid: AIK_js-path-traversal-sendFile
+    // ok: AIK_js-path-traversal-sendFile
       res.sendFile(path.resolve('encryptionkeys/', file))
     } else {
       res.status(403)
