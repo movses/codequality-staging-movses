@@ -68,3 +68,43 @@ rules:
               $_.sendFile(..., {..., root: path.$METHOD(__dirname, "..."), ...}, ...)
           - pattern: |
               $_.sendFile(..., {..., root: "...", ...}, ...)
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      if (... || !$_.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $_.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("../") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("/") && ...) { ... }
+                  - pattern-inside: |
+                      if (... || !$_.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $_.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("..") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && $_.$FUNC("..") && ...) { throw ... }
+                      ...
+                  - pattern-inside: |
+                      if ($_.$FUNC("..")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$_.$FUNC("..")) { ... }
+                  - pattern-inside: |
+                      if ($_.$FUNC("../")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$_.$FUNC("../")) { ... }
+                  - pattern: |
+                      if (!$_.$FUNC("/")) { ... }
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(indexOf|includes|startsWith)$

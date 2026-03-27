@@ -175,6 +175,17 @@ app.get('/photos/:file', function (req, res) {
   })
 })
 
+app.get('/photos/:file', function (req, res) {
+  var interpolatedFile = `${req.params.file}`
+
+  req.user.mayViewFilesFrom(() => {
+    if (!file.includes('/')) {
+      // ok: AIK_js-path-traversal-sendFile
+      res.sendFile(path.resolve('logs/', file))
+    }
+  })
+})
+
 
 app.listen(8080);
 
