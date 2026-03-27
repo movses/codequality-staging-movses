@@ -25,9 +25,17 @@ rules:
           Public Function $_(..., $PARAM, ...)
             ...
           End Function
+      - pattern-inside: | 
+          <$HTTP>
+          Public Function $_(..., $PARAM As $TYPE, ...)
+            ...
+          End Function
       - metavariable-regex:
           metavariable: $HTTP
           regex: ^Http.*$
+      - metavariable-regex:
+          metavariable: $TYPE
+          regex: ^(?!(?:Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))$)
       - focus-metavariable: $PARAM
   pattern-sinks:
   - patterns:

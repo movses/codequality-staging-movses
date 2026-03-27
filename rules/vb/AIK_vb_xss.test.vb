@@ -23,6 +23,13 @@ Namespace MyApplication.Controllers
     Public Class MyController
         Inherits Controller
 
+        <HttpPost>
+        Public Function GetUserId(id As Int32) As String
+            Dim isStr = id.ToString()
+            ' ok: AIK_vb_xss
+            HttpContext.Current.Response.Write($"Received form data: {isStr}")
+        End Function
+
         <HttpGet>
         Public Function GetUserName(name As String) As String
             ' ruleid: AIK_vb_xss
