@@ -1,0 +1,137 @@
+rules:
+- id: AIK_vb_xss
+  languages:
+  - vb
+  message: Potential Cross Site Scripting (XSS) vulnerability.
+  severity: WARNING
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+  - patterns:
+    - patterns:
+      - pattern-inside: |
+          Public Class $_
+            Inherits $CONTROLLER
+            ...
+          End Class
+      - metavariable-regex:
+          metavariable: $CONTROLLER
+          regex: ^.*Controller.*$
+    - patterns:
+      - pattern-inside: |
+          <$HTTP>
+          Public Function $_(..., $PARAM, ...)
+            ...
+          End Function
+      - pattern-inside: | 
+          <$HTTP>
+          Public Function $_(..., $PARAM As $TYPE, ...)
+            ...
+          End Function
+      - metavariable-regex:
+          metavariable: $HTTP
+          regex: ^Http.*$
+      - metavariable-regex:
+          metavariable: $TYPE
+          regex: ^(?!(?:Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))$)
+      - focus-metavariable: $PARAM
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $INPUT
+    - pattern-either:
+      - patterns:
+        - pattern: $_.$METHOD(..., $INPUT, ...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: ^(Raw|AddHeader|AppendHtml|AppendHeader|Write|WriteAsync|WriteTo|BinaryWrite|TransmitFile|WriteFile|AddAttribute|AddStyleAttribute|RenderBeginTag|WriteAttribute|WriteBeginTag|WriteEndTag|WriteFullBeginTag|WriteStyleAttribute|RegisterStartupScript|RegisterClientScriptBlock)$
+      - pattern: New LiteralControl(..., $INPUT, ...)
+      - pattern: New HtmlString(..., $INPUT, ...)
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - pattern: Return $RETURN_METHOD(..., $INPUT, ..., "$MIME", ...)
+            - metavariable-regex:
+                metavariable: $RETURN_METHOD
+                regex: ^(Content|Me\.Content|File|Me\.File)$
+        - metavariable-regex:
+            metavariable: $MIME
+            regex: ^(text\/html)|(application\/xhtml\+xml)|(application\/xml)|(text\/xml)|()$
+      - pattern: Return File($_, $INPUT)
+      - pattern: Return Me.File($_, $INPUT)
+      - pattern: $DIV.InnerHtml = <...$INPUT...>
+  - patterns:
+      - pattern-either:
+        - pattern-inside: |
+            Public Function $_(..., $PARAM As String, ...)
+              ...
+            End Function
+        - pattern-inside: |
+              Dim $PARAM As String = ...
+              ...
+      - pattern: Return $PARAM
+      - focus-metavariable: $PARAM
+  pattern-sanitizers:
+  - pattern-either:
+    - pattern: Return Nothing
+    - pattern-inside: |
+        Response.Headers.Add("X-Content-Type-Options", "nosniff")
+        ...
+        Return File(...)
+    - pattern-inside: |
+        Response.Headers.Add("X-Content-Type-Options", "nosniff")
+        ...
+        Return Me.File(...)
+    - pattern-inside: |
+        Response.AddHeader("Content-Disposition", ...)
+        ...
+        Return ...
+    - patterns:
+      - focus-metavariable: $INPUT
+      - pattern-either:
+        - pattern: $_.$FUNC(..., $INPUT, ...)
+        - pattern: Return $_.$FUNC(..., $INPUT, ...)
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(SerializeObject|HtmlAttributeEncode|HtmlEncode|HtmlFormUrlEncode|UrlEncode|UrlPathEncode|XmlAttributeEncode|XmlEncode|Encode|HtmlEncoder|JavaScriptEncoder|TextEncoder|UrlEncoder)$
+    - patterns:
+        - pattern: Convert.$METHOD(...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+    - patterns:
+        - pattern-either:
+            - pattern: $SAFE_TYPE.Parse(...)
+            - pattern: $SAFE_TYPE.TryParse(...)
+            - pattern: $SAFE_TYPE.TryParseExact(...)
+        - metavariable-regex:
+            metavariable: $SAFE_TYPE
+            regex: \b(?:Integer|Long|Short|SByte|Byte|Single|Double|Decimal|Boolean|Guid|DateTime|UInt16|UInt32|UInt64)\b
+    - patterns:
+        - pattern-either:
+            - pattern: CInt($_)
+            - pattern: CLng($_)
+            - pattern: CSng($_)
+            - pattern: CDbl($_)
+            - pattern: CBool($_)
+            - pattern: CDate($_)
+            - pattern: CDec($_)
+            - pattern: CByte($_)
+            - pattern: CShort($_)
+            - pattern: DirectCast(..., $SAFE_TYPE)
+            - pattern: TryCast(..., $SAFE_TYPE)
+            - pattern: CType(..., $SAFE_TYPE)
+        - metavariable-regex:
+            metavariable: $SAFE_TYPE
+            regex: ^(List\(Of\s)*(Integer|Long|Short|Single|Double|Boolean|Guid|DateTime|Decimal|Byte)+(\?)*(\))*$
+    - patterns:
+        - pattern: Dim $VAR As List(Of $SAFE_TYPE) = ...
+        - metavariable-regex:
+            metavariable: $SAFE_TYPE
+            regex: ^(Integer|Long|Short|Single|Double|Boolean|Guid|DateTime|Decimal|Byte)+(\?)*$
+        - focus-metavariable: $VAR
+    - patterns:
+        - pattern-either:
+            - pattern: NameOf(...)
+            - pattern: New DateTime(...)
