@@ -1,0 +1,100 @@
+rules:
+- id: AIK_vb_ssrf
+  languages:
+  - vb
+  message: Potential Server-Side Request Forgery (SSRF) vulnerability.
+  severity: WARNING
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+    - pattern-either:
+      - pattern-either:
+        - pattern: ... .Request. ...
+        - pattern: Request. ...
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - pattern-either:
+              - pattern-inside: |
+                  ... Function $_(..., $PARAM, ...)
+                    ...
+                  End Function
+              - pattern-inside: | 
+                  ... Function $_(..., $PARAM As $TYPE, ...)
+                    ...
+                  End Function
+          - patterns:
+            - pattern-either:
+              - pattern-inside: | 
+                  $_.$METHOD(..., Function(..., $PARAM, ...)
+                    ...
+                  End Function, ...)
+              - pattern-inside: | 
+                  $_.$METHOD(..., Function(..., $PARAM As $TYPE, ...)
+                    ...
+                  End Function, ...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
+        - metavariable-regex:
+            metavariable: $TYPE
+            regex: ^(?!(?:Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))$)
+        - focus-metavariable: $PARAM
+  pattern-sinks:
+    - patterns:
+      - focus-metavariable: $URL
+      - pattern-either:
+          - patterns:
+              - pattern: $_.$FUNC($URL, ...)
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync|PostAsync|DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
+          - pattern: New Uri($URL, ...)
+          - pattern: New HttpRequestMessage($_, $URL, ...)
+          
+  pattern-sanitizers:
+    - pattern-either:
+      - patterns:
+        - pattern: Convert.$METHOD(...)
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+      - patterns:
+          - pattern-either:
+              - pattern: $SAFE_TYPE.Parse(...)
+              - pattern: $SAFE_TYPE.TryParse(...)
+              - pattern: $SAFE_TYPE.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $SAFE_TYPE
+              regex: \b(?:Integer|Long|Short|SByte|Byte|Single|Double|Decimal|Boolean|Guid|DateTime|UInt16|UInt32|UInt64)\b
+      - patterns:
+          - pattern-either:
+              - pattern: CInt($_)
+              - pattern: CLng($_)
+              - pattern: CSng($_)
+              - pattern: CDbl($_)
+              - pattern: CBool($_)
+              - pattern: CDate($_)
+              - pattern: CDec($_)
+              - pattern: CByte($_)
+              - pattern: CShort($_)
+      - patterns:
+          - pattern-either:
+              - pattern: DirectCast(..., $SAFE_TYPE)
+              - pattern: TryCast(..., $SAFE_TYPE)
+              - pattern: CType(..., $SAFE_TYPE)
+          - metavariable-regex:
+              metavariable: $SAFE_TYPE
+              regex: ^(List\(Of\s)*(Integer|Long|Short|Single|Double|Boolean|Guid|DateTime|Decimal|Byte)+(\?)*(\))*$
+      - patterns:
+          - pattern: Dim $VAR As List(Of $SAFE_TYPE) = ...
+          - metavariable-regex:
+              metavariable: $SAFE_TYPE
+              regex: ^(Integer|Long|Short|Single|Double|Boolean|Guid|DateTime|Decimal|Byte)+(\?)*$
+          - focus-metavariable: $VAR
+      - patterns:
+          - pattern-either:
+              - pattern: NameOf(...)
+              - pattern: New DateTime(...)
