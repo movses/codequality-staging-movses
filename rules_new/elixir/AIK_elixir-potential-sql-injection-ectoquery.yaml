@@ -37,14 +37,14 @@ rules:
                       "$SQL" <> $EXPR
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - focus-metavariable: $EXPR
                   - pattern: |
                       "$SQL" <> ... <> $EXPR
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - focus-metavariable: $EXPR
                   - pattern: |
@@ -57,7 +57,7 @@ rules:
                   - pattern: Enum.join(["$SQL", ..., $EXPR, ...], ...)
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - focus-metavariable: $EXPR
                   - pattern-inside: |
@@ -66,7 +66,7 @@ rules:
                   - pattern: $X <> $EXPR
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - focus-metavariable: $EXPR
                   - pattern-inside: |
@@ -75,7 +75,7 @@ rules:
                   - pattern: Enum.join([$X, $EXPR], ...)
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
                   - focus-metavariable: $EXPR
                   - pattern-inside: |
@@ -84,7 +84,7 @@ rules:
                   - pattern: Kernel.<>($X, $EXPR)
                   - metavariable-regex:
                       metavariable: $SQL
-                      regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
     pattern-sanitizers:
       - pattern-either:
           - pattern: Integer.parse($_)
