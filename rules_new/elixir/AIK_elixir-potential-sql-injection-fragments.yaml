@@ -35,7 +35,6 @@ rules:
             ...
         - patterns:
           - focus-metavariable: $INPUT
-          - pattern-not: ^$INPUT
           - pattern-not: $_.$ATTR == true
           - pattern-not: $_.$ATTR == false
 # Avoid matching safe parameterized fragments
@@ -46,6 +45,7 @@ rules:
             - pattern: "$_(..., where: $_.$ATTR == $INPUT, ...)"
     pattern-sanitizers:
       - pattern-either:
+          - pattern: ^...
           - pattern: Integer.parse($_)
           - pattern: String.to_integer($_)
           - pattern: String.to_float($_)
