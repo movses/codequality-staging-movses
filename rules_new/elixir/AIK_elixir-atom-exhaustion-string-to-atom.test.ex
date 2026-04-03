@@ -10,8 +10,13 @@ defmodule FooBar.Utils.AtomConverter do
   end
 
   defp key_to_atom({key, value}) do
-    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    # todo: AIK_elixir-atom-exhaustion-string-to-atom
     {String.to_atom("#{key}"), value}
+  end
+
+  def parse(input) do
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    List.to_atom(input)
   end
 
   defp new_dummy_atom(conn) do
@@ -89,6 +94,24 @@ defmodule FooBar.Utils.AtomConverter do
     |> then(&apply(FooBar.Handler, &1, [params]))
   end
 
+  def sort_field(params) do
+    field =
+        params["sort"]
+        |> String.to_charlist()
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+        |> List.to_atom()
+
+        order_by(query, ^field)
+    end
+
+    def sort_field(params) do
+        field =
+        # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+            params["sort"] |> String.to_charlist() |> List.to_atom()
+
+        order_by(query, ^field)
+    end
+
   def dangerous_from_database(id) do
     {:ok, row} = Repo.query("SELECT type FROM items WHERE id = $1", [id])
     # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
@@ -158,4 +181,25 @@ defmodule FooBar.Utils.AtomConverter do
   rescue
     ArgumentError -> quote do: {:error, :unknown_atom}
   end
+
+  defp gen_domain_inserts(multi_tx, src_subject) do
+    Enum.with_index(src_subject.domains)
+    |> Enum.reduce(multi_tx, fn {dom, idx}, multi ->
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+        dom_key = String.to_atom("dom#{idx}")
+
+        Ecto.Multi.insert(
+        multi,
+        dom_key,
+        Domain.changeset(%Domain{}, %{name: dom})
+        )
+    end)
+    end
+
+    def display_data(data) do
+    data
+    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+    |> Enum.map(fn {k, v} -> %{String.to_atom(k) => v} end)
+    |> Enum.reduce(fn map, acc -> Map.merge(acc, map) end)
+    end
 end
