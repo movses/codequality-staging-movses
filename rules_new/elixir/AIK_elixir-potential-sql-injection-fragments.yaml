@@ -1,65 +1,60 @@
 rules:
   - id: AIK_elixir-potential-sql-injection-fragments
     message: "Potential SQL injection vulnerability. Avoid using forbidden fragment handling methods. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
-    severity: INFO
+    severity: WARNING
     languages:
-      - generic
-    metadata:
-      category: security
-      owasp:
-        - A03:2021 - Injection
-      references:
-        - https://hexdocs.pm/ecto/Ecto.Query.html#module-fragments
-    mode: search
-    patterns:
-      - pattern-inside: |
-          import Ecto.Query
-          ...
-      - pattern-either:
-        - patterns:
-          - pattern-either:
-            - pattern-inside: |
-                def $FUNCTION($INPUT) do
-                ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(conn, %{"..." => $INPUT}) do
-                ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(%{"..." => $INPUT}) do
-                ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(..., $INPUT) do
-                ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(..., $INPUT, ...) do
-                ...
-                end
-          - pattern-inside: |
-              from(
-                $I in $ITEM,
-                ...
-              )
-          - pattern-inside: |
-              where:
-              ...
-              )
-          - pattern-either:
-            - pattern: $I.$ATTR .... $INPUT
-            - pattern: fragment("...#{$INPUT}...")
-            - pattern: |
-                where: $INPUT
-          - pattern-not-regex: "[/^]"
-          - pattern-not: is_nill($INPUT)
-          - pattern-not: $I.$ATTR .... true
-          - pattern-not: $I.$ATTR .... false
+      - elixir
+    mode: taint
     options:
-      generic_comment_style: "shell"
-      generic_engine: aliengrep
-      generic_caseless: true
-    paths:
-      include:
-        - "*.ex"
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  def $_(..., $X, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %{..., $ATM: $X, ...}, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %{..., $ATM => $X, ...}, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %$ATOM{...} = $X, ...) do
+                  ...
+                  end
+          - pattern: $X
+    pattern-sinks:
+      - patterns:
+        - pattern-inside: |
+            import Ecto.Query
+            ...
+        - patterns:
+          - focus-metavariable: $INPUT
+          - pattern-not: ^$INPUT
+          - pattern-not: $_.$ATTR == true
+          - pattern-not: $_.$ATTR == false
+# Avoid matching safe parameterized fragments
+          - pattern-not: "$_(..., where: $_($_, $_), ...)"
+          - pattern-either:
+            - pattern: fragment($INPUT)
+            - pattern: "$_(..., where: $INPUT, ...)"
+            - pattern: "$_(..., where: $_.$ATTR == $INPUT, ...)"
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: Integer.parse($_)
+          - pattern: String.to_integer($_)
+          - pattern: String.to_float($_)
+          - pattern: Ecto.Changeset.cast($_, ...)
+          - pattern: is_nil($_)
+          - patterns:
+              - pattern-either:
+                - pattern: $LOG.$_(...)
+                - pattern: $LOG(...)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^(log|logger|Log|Logger)$
