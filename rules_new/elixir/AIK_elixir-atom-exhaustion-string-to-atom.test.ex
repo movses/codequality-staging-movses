@@ -88,17 +88,17 @@ defmodule FooBar.Utils.AtomConverter do
   end
 
   def dangerous_from_params(params) do
-    params["type"]
     # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    params["type"]
     |> String.to_atom()
     |> then(&apply(FooBar.Handler, &1, [params]))
   end
 
   def sort_field(params) do
     field =
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
         params["sort"]
         |> String.to_charlist()
-    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
         |> List.to_atom()
 
         order_by(query, ^field)
