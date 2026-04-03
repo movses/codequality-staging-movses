@@ -43,7 +43,7 @@ rules:
               - pattern: $LIKE(("..." <> $X))
           - metavariable-regex:
               metavariable: $LIKE
-            regex: ^i?like$
+              regex: ^i?like$
     pattern-sanitizers:
       - pattern-either:
           - pattern: Integer.parse($_)
