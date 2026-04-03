@@ -1,111 +1,64 @@
 rules:
   - id: AIK_elixir-potential-sql-like-injection
-    message: "Potential `Like` injection in Elixir, avoid handling like clauses with user-controlled inputs without sanitization. Uncontrolled wildcard usage may broaden query scope, causing unintended results or potential DoS"
-    severity: INFO
+    message: Potential `Like` injection in Elixir
+    severity: WARNING
     languages:
-      - generic
-    metadata:
-      category: security
-      owasp:
-        - A03:2021 - Injection
-      references:
-        - https://hexdocs.pm/ecto/Ecto.Query.API.html#like/2
-    mode: search
-    patterns:
-      - pattern-inside: |
-          import Ecto.Query ....
-          ...
-      - pattern-not-inside: |
-          $DEF $FUNCTION($INPUT, ...) when .... do
-          ...
-          $STRING.replace(...)
-          ...
-          end
-          end
-      - pattern-not-inside: |
-          $DEF $FUNCTION(...) when is_integer(...) do
-          ...
-          end
-      - pattern-not-inside: |
-          $DEF $FUNCTION(...) when is_float(...) do
-          ...
-          end
-      - pattern-either:
-        - patterns:
+      - elixir
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
           - pattern-either:
-            - pattern-inside: |
-                $DEF $FUNCTION($INPUT) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION($INPUT, ...) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(..., $INPUT) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(..., $INPUT, ...) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(conn, %{"..." => $INPUT}) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(%{"..." => $INPUT}) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(conn) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(params) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(conn, params) .... do
-                ...
-                end
-            - pattern-inside: |
-                $DEF $FUNCTION(:string, ...) .... do
-                ...
-                end
+              - pattern-inside: |
+                  def $_(..., $X, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %{..., $_: $X, ...}, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %{..., $_ => $X, ...}, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  def $_(..., %$_{...} = $X, ...) do
+                  ...
+                  end
+          - focus-metavariable: $X
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: |
+              import Ecto.Query
+              ...
+          - focus-metavariable: $X
           - pattern-either:
-            - pattern: $LIKE($SEARCH, ^$X)
-            - pattern: $LIKE($SEARCH, $X)
-            - pattern: $LIKE($SEARCH, ^"...#{$X}...")
-            - pattern: $LIKE($SEARCH, "...#{$X}...")
-            - pattern: $LIKE($SEARCH, ^"..." <> $X)
-            - pattern: $LIKE($SEARCH, "..." <> $X)
-            - pattern: $LIKE($OBJ.$SEARCH, ^$X)
-            - pattern: $LIKE($OBJ.$SEARCH, $X)
-            - pattern: $LIKE($OBJ.$SEARCH, ^"...#{$X}...")
-            - pattern: $LIKE($OBJ.$SEARCH, "...#{$X}...")
-            - pattern: $LIKE($OBJ.$SEARCH, ^"..." <> $X)
-            - pattern: $LIKE($OBJ.$SEARCH, "..." <> $X)
-            - pattern: $LIKE(fragment("...", field($X, ^$FIELD)), ...)
-            - pattern: $LIKE(fragment("...", ^$X), ...)
-            - pattern: $LIKE(fragment("..." <> ^$X), ...)
-            - pattern: $LIKE(fragment("..." <> $X), ...)
-            - pattern: $LIKE(fragment("...", ^$X))
-            - pattern: $LIKE(fragment("..." <> ^$X))
-            - pattern: $LIKE(field($X, ^$FIELD), ...)
-            - pattern: $LIKE(^("%." <> ....))
-            - pattern: $LIKE(("%." <> ....))
-            - pattern: $LIKE(^("...#{$X}..."))
-            - pattern: $LIKE(("...#{$X}..."))
-            - pattern: $LIKE(field($X, ^$FIELD) 
-          - pattern-not: $LIKE("...")
+              - pattern: $LIKE($_, $X)
+              - pattern: $LIKE($X, $_)
+              - pattern: $LIKE($_, "...#{$X}...")
+              - pattern: $LIKE($_, ^"...#{$X}...")
+              - pattern: $LIKE(^("..." <> $X))
+              - pattern: $LIKE(("..." <> $X))
           - metavariable-regex:
               metavariable: $LIKE
-              regex: "(like|ilike)$"
-    options:
-      generic_comment_style: "shell"
-      generic_engine: aliengrep
-      generic_caseless: true
-    paths:
-      include:
-        - "*.ex"
+            regex: ^i?like$
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: Integer.parse($_)
+          - pattern: String.to_integer($_)
+          - pattern: String.to_float($_)
+          - pattern: Ecto.Changeset.cast($_, ...)
+          - pattern: is_nil($_)
+          - patterns:
+              - pattern-either:
+                  - pattern: $LOG.$_(...)
+                  - pattern: $LOG(...)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^(log|logger|Log|Logger)$
+          - pattern: $X |> String.replace("%", $_)
+          - pattern: |
+              $X 
+              |> String.replace("%", $_)
