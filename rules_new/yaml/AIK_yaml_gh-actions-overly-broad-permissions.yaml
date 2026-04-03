@@ -30,5 +30,9 @@ rules:
       generic_comment_style: "shell"
     paths:
       include:
-        - .github/workflows/*.yml
-        - .github/workflows/*.yaml
+        # Folder of Actions which are invoked directly
+        - .github/workflows/**/*.yaml
+        - .github/workflows/**/*.yml
+        # Folder for local/reusable Actions, to be used in workflows
+        - .github/actions/**/*.yml
+        - .github/actions/**/*.yaml
