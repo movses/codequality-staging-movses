@@ -1,15 +1,19 @@
 from flask import Flask, request, make_response, escape
-from jinja2 import Environment, select_autoescape, FileSystemLoader
+from jinja2 import Environment, select_autoescape, FileSystemLoader, Template
 
 app = Flask(__name__)
 loader = FileSystemLoader( searchpath="templates/" )
 
 # ruleid: AIK_python_B701
 unsafe_env = Environment(loader=loader)
+# ruleid: AIK_python_B701
+unsafe2_env = Template(loader=loader)
 # ok: AIK_python_B701
 safe1_env = Environment(loader=loader, autoescape=True)
 # ok: AIK_python_B701
 safe2_env = Environment(loader=loader, autoescape=select_autoescape())
+# ok: AIK_python_B701
+safe2_env = Template(loader=loader, autoescape=select_autoescape())
 # ok: AIK_python_B701
 safe2_env = Environment(loader=loader, autoescape=jinja2.select_autoescape())
 # ok: AIK_python_B701

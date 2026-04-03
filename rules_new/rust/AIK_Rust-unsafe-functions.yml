@@ -1,0 +1,82 @@
+rules:
+  - id: AIK_Rust-unsafe-functions
+    message: Rust unsafe and unsound functions should be refactored to avoid potential security issues
+    severity: WARNING
+    languages: [rust]
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-either:
+            - pattern: $X = unsafe {  $POINTER::from_ptr(...) }
+            - pattern: $X = unsafe { *$POINTER.offset(...) }
+            - pattern: $X = unsafe { &(*$POINTER).offset(...) }
+            - pattern: $X = unsafe { (&() as *const ()).offset(...) }
+            - pattern: $X = unsafe { std::slice::$METHOD(...) }
+            - patterns: 
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(as_ascii_unchecked|get_unchecked|get_unchecked_mut|as_mut_ptr|as_mut_ptr_range|as_mut_array|swap_unchecked|as_chunks_unchecked|as_chunks_unchecked_mut|split_at_unchecked|split_at_mut_unchecked|sort_unstable|sort_unstable_by|sort_unstable_by_key|select_nth_unstable|select_nth_unstable_by|select_nth_unstable_by_key|clone_from_slice|copy_from_slice|swap_with_slice|partition_point|get_disjoint_unchecked_mut|to_vec|to_vec_in|into_vec|borrow|borrow_mut|clone|clone_to_uninit|from|from_iter|into|into_iter|to_owned|try_from|write|write_all|write_vectored|write_all_vectored|flush|static_memory_maximum_size|static_memory_guard_size|into_buf|from_buf|from_u32_unchecked|forward_unchecked|backward_unchecked)$
+              - pattern-either:
+                - pattern: $X = unsafe { $VAR.$METHOD(...) }
+                - pattern: $X = unsafe { &mut *$VAR.$METHOD(...) }
+                - pattern: $X = unsafe { &*$VAR.$METHOD(...) }
+                - pattern: $X = unsafe { *$VAR.$METHOD(...) }
+                - pattern: $X = unsafe { $CRATE::$METHOD(...) }
+        - patterns:
+          - focus-metavariable: $X
+# to avoid syntax error with *pointer metavar + metavar
+          - pattern-either:
+            - pattern-inside: |
+                pub fn $FUNC(..., $X: *const $TYPE, ...) {
+                  ...
+                }
+            - pattern-inside: |
+                pub fn $FUNC(..., $X: *mut $TYPE, ...) {
+                  ...
+                }
+          - pattern-either:
+            - patterns:
+              - pattern-inside: unsafe { ... }
+              - pattern-either:
+                - pattern: |
+                    *$X
+                - pattern: |
+                    *&$X
+                - pattern: $METHOD(..., $X, ...)
+                - pattern: $CRATE::$METHOD(..., $X, ...)
+            - pattern: println!("...", unsafe { *$X })
+            - pattern: Some(..., unsafe { *$X })

@@ -103,5 +103,5 @@ rules:
     #   - pattern: $MODEL.average(...)
     #   - pattern: $MODEL.from(...)
     #  - pattern: $MODEL.select(...)
-      # ActiveRecord::Base.connection.execute
-      - pattern: ActiveRecord::Base.connection.execute(...)
+      # ActiveRecord::Base.connection.execute skip, now captured by AIK_ruby_sqli
+#      - pattern: ActiveRecord::Base.connection.execute(...)

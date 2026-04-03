@@ -3,37 +3,44 @@ rules:
     languages:
       - js
     severity: ERROR
-    message: Tained var $URL in $LIB call SSRF
+    message: Tainted var $URL in $LIB call SSRF
     mode: taint
     pattern-sources:
       - patterns:
           # both anonymous and named function params
-          - pattern-inside: |
-              function ... (..., $PARAM, ...) {
-                ...
-              }
+          - pattern-either:
+            - pattern-inside: |
+                function $_ (..., $PARAM, ...) {
+                  ...
+                }
+            - pattern-inside: |
+                function (..., $PARAM, ...) {
+                  ...
+                }
           - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
           # prepend host to tainted var
-          - pattern: |
-              `$SLASH`
+          - pattern-either:
+            - pattern: |
+                `$SLASH`
+            - pattern: |
+                "$SLASH"
           - metavariable-regex:
               # We check if host starts with slash, only
               metavariable: $SLASH
               regex: ^/[^/].+$
       - patterns:
           # prepend host to tainted var
-          - pattern: |
-              "$SLASH"
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              "$SLASH" + $URL + "..." + $URL2
+          - pattern-either:
+            - pattern: |
+                "$SLASH" + $URL + "..." + $URL2
+            - pattern: |
+                "$SLASH" + $URL + "..." + $URL2 + "..."
+            - pattern: |
+                '$SLASH' + $URL + '...' + $URL2
+            - pattern: |
+                '$SLASH' + $URL + '...' + $URL2 + '...'
           - focus-metavariable: $URL2
           - metavariable-regex:
               # We check if host starts with slash, only
@@ -41,8 +48,15 @@ rules:
               regex: ^/[^/].+$
       - patterns:
           # prepend host to tainted var
-          - pattern: |
-              "$SLASH" + $URL + "..." + $URL2 + "..." + $URL3
+          - pattern-either:
+            - pattern: |
+                "$SLASH" + $URL + "..." + $_ + "..." + $URL3
+            - pattern: |
+                "$SLASH" + $URL + "..." + $_ + "..." + $URL3 + "..."
+            - pattern: |
+                '$SLASH' + $URL + '...' + $_ + '...' + $URL3
+            - pattern: |
+                '$SLASH' + $URL + '...' + $_ + '...' + $URL3 + '...'
           - focus-metavariable: $URL3
           - metavariable-regex:
               # We check if host starts with slash, only
@@ -50,80 +64,23 @@ rules:
               regex: ^/[^/].+$
       - patterns:
           # prepend host to tainted var
-          - pattern: |
-              "$SLASH" + $URL + "..." + $URL2 + "..."
-          - focus-metavariable: $URL2
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              "$SLASH" + $URL + "..." + $URL2 + "..." + $URL3 + "..."
-          - focus-metavariable: $URL3
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              "$HOST" + $URL
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              # We check if host ends with slash
-              metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              '$HOST' + $URL
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              # We check if host ends with slash
-              metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              '$SLASH' + $URL + '...' + $URL2
-          - focus-metavariable: $URL2
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              '$SLASH' + $URL + '...' + $URL2 + '...' + $URL3
-          - focus-metavariable: $URL3
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              '$SLASH' + $URL + '...' + $URL2 + '...'
-          - focus-metavariable: $URL2
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var
-          - pattern: |
-              '$SLASH' + $URL + '...' + $URL2 + '...' + $URL3 + '...'
-          - focus-metavariable: $URL3
-          - metavariable-regex:
-              # We check if host starts with slash, only
-              metavariable: $SLASH
-              regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var (string template)
-          - pattern: |
-              `$HOST${$URL}...`
+          - pattern-either:
+            - pattern: |
+                "$HOST" + $URL
+            - pattern: |
+                '$HOST' + $URL
+            - pattern: |
+                `$HOST${$URL}...`
+            - pattern: |
+                ...
+                $HOST_V = "$HOST"
+                ...
+                `${$HOST_V}...${$URL}...`
+            # - pattern: |
+            #     ...
+            #     $HOST_V = '$HOST'
+            #     ...
+            #     `${$HOST_V}...${$URL}...`
           - focus-metavariable: $URL
           - metavariable-regex:
               # We check if host ends with slash
@@ -141,36 +98,12 @@ rules:
       - patterns:
           # prepend host to tainted var (string template)
           - pattern: |
-              `$HOST${$URL}...${$URL2}...${$URL3}...`
+              `$HOST${$URL}...${$_}...${$URL3}...`
           - focus-metavariable: $URL3
           - metavariable-regex:
               # We check if host ends with slash
               metavariable: $HOST
               regex: ^/[^/].+$
-      - patterns:
-          # prepend host to tainted var (string template, set in variable)
-          - pattern: |
-              ...
-              $HOST_V = "$HOST"
-              ...
-              `${$HOST_V}...${$URL}...`
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              # We check if host ends with slash
-              metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
-      - patterns:
-          # prepend host to tainted var (string template, set in variable)
-          - pattern: |
-              ...
-              $HOST_V = '$HOST'
-              ...
-              `${$HOST_V}...${$URL}...`
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              # We check if host ends with slash
-              metavariable: $HOST
-              regex: ^(?!https?://$|//$).+(/|=)$
       - patterns:
           # prepend host to tainted var (string template, variable followed with text)
           - pattern: |
@@ -181,29 +114,23 @@ rules:
               metavariable: $ANY
               regex: /.*$
       - patterns:
+          - pattern-either:
             - pattern: |
                   `${$HOST}...${$URL}...`
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                  # We check if url is based on config
-                  metavariable: $HOST
-                  regex: (?i).*(config|baseurl).*$
-      - patterns:
-            - pattern: |
-                  ...
-                  $HOST_V = $HOST
-                  ...
-                  `${$HOST_V}...${$URL}...`
-            - focus-metavariable: $URL
-            - metavariable-regex:
-                  # We check if url is based on config
-                  metavariable: $HOST
-                  regex: (?i).*(config|baseurl).*$
-      - patterns:
+            # Fast if excluded:
+            # Specifically, the file
+            #   internal-vulnerable-demo-app/bad_sast_stuff/Home.tsx
+            # takes 33s on an MBP M3 when the pattern below is active,
+            # but only 5s without it.
+            # - pattern: |
+            #       ...
+            #       $HOST_V = $HOST
+            #       ...
+            #       `${$HOST_V}...${$URL}...`
             - pattern: |
                   $HOST + $URL
-            - focus-metavariable: $URL
-            - metavariable-regex:
+          - focus-metavariable: $URL
+          - metavariable-regex:
                 # We check if url is based on config
                 metavariable: $HOST
                 regex: (?i).*(config|baseurl).*$
@@ -224,7 +151,9 @@ rules:
           - pattern-either:
               - patterns:
                   # axios.get(url);
-                  - pattern: $LIB.$METHOD($URL, ...)
+                  - pattern-either:
+                    - pattern: $LIB.$METHOD($URL, ...)
+                    - pattern: (await $LIB.$METHOD)($URL, ...)
                   - focus-metavariable: $URL
                   - metavariable-regex:
                       metavariable: $METHOD
@@ -310,17 +239,7 @@ rules:
                   - pattern: $LIB($URL)
                   - focus-metavariable: $URL
       # fetch
+      # Also a nodejs native lib, can be casted without explicit imports
       - patterns:
-          # check for import
-          - pattern-either:
-              - pattern-inside: |
-                  $LIB = require('node-fetch')
-                  ...
-              - pattern-inside: |
-                  import $LIB from 'node-fetch'
-                  ...
-          - pattern-either:
-              - patterns:
-                  # fetch(url, ...);
-                  - pattern: $LIB($URL)
-                  - focus-metavariable: $URL
+          - pattern: fetch($URL)
+          - focus-metavariable: $URL

@@ -1,0 +1,89 @@
+rules:
+  - id: AIK_Rust-unsafe-size-operations
+    message: Rust unsafe operations that should be avoided
+    severity: WARNING
+    languages: [rust]
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+# To avoid duplicate with AIK_Rust-unsafe-bounds
+      - pattern-not-inside: mem::replace(...)
+      - pattern-not-inside: core::mem::transmute(...)
+      - pattern-not-inside: core::mem::drop(...)
+      - pattern-either:
+        - patterns:
+          - pattern-inside: |
+              let mut $VEC: Vec<$X> = $ANY;
+              ...
+          - pattern-inside:  unsafe { ... }
+          - pattern: $VEC.set_len(...)
+        - patterns:
+          - pattern-either:
+            - pattern-inside: unsafe { ... }
+            - pattern-inside: unsafe fn $FUNC(...) { ... }
+          - pattern-either:
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(assume_init_ref|assume_init|assume_init_drop|assume_init_read|assume_init_mut)$
+              - pattern-either:
+                - pattern: MaybeUninit::zeroed().$METHOD()
+                - pattern: mem::MaybeUninit::zeroed().$METHOD()
+                - pattern: MaybeUninit::uninit().$METHOD()
+                - pattern: mem::MaybeUninit::uninit().$METHOD()
+                - pattern: $VAR.$METHOD()
+# adding safeguard for Array and Traits
+              - pattern-not: |
+                  let $X: [MaybeUninit<bool>; $Y] = unsafe { ... };
+              - pattern-not: |
+                  MaybeUninit::<&$T>::uninit(). ...
+              - pattern-not: |
+                  MaybeUninit::<&$T>::zeroed(). ...
+            - pattern: mem::uninitialized()
+            - pattern: mem::MaybeUninit::uninitialized()
+            - pattern: mem::zeroed()
+            - pattern: mem::MaybeUninit::zeroed()
+        - patterns:
+          - pattern-inside: unsafe { ... }
+          - pattern-either:
+# To avoid duplicate with AIK_Rust-unsafe-bounds
+            - patterns:
+              - pattern: std::mem::transmute($X)
+              - pattern-not: std::mem::transmute(..., std::ptr::null::<()>(), ...)
+            - patterns:
+              - pattern: std::mem::transmute_copy($X)
+              - pattern-not: std::mem::transmute_copy(..., std::ptr::null::<()>(), ...)
+            - pattern: std::mem::transmute::<_, $VEC<$V>>($X)
+            - pattern: std::mem::transmute_copy::<_, $VEC<$V>>($X)
+            - pattern: std::mem::transmute(0 as *const $X)
+            - pattern: std::mem::transmute_copy(0 as *const $X)
+          - pattern-not-inside: |
+              (...).then(|| unsafe { ... })

@@ -1,0 +1,23 @@
+rules:
+- id: "AIK_c_sec_use-printf-fn"
+  languages:
+  - "c"
+  mode: taint
+  message: format string attack detected
+  pattern-sources:
+    - patterns:
+      - pattern-either:
+        - patterns:
+          - pattern-either:
+            - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM[], ...) { ... }
+            - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM, ...) { ... }
+            - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+  pattern-sinks:
+    - patterns:
+       - pattern-either:
+          - pattern: vsprintf($SRC, $FMT, ...);
+          - pattern: sprintf($SRC, $FMT, ...);
+          - pattern: printf($FMT, ...);
+       - focus-metavariable: $FMT
+  severity: "ERROR"

@@ -1,0 +1,544 @@
+rules:
+  - id: AIK_Rust-path-traversal
+    message: Possible Path Traversal vulnerability detected
+    severity: ERROR
+    languages:
+      - rust
+    mode: taint
+    options:
+      symbolic_propagation: true
+    pattern-sources:
+      - label: INPUT
+        patterns:
+          - pattern-not-inside: |
+              #[cfg(test)]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[cfg(test)]
+              mod tests {
+              ...
+              }
+          - pattern-not-inside: |
+              #[cfg(any(test, feature = "testing"))]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[test]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[$CRATE::test]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-not-inside: |
+              #[$CRATE::test(...)]
+              fn $FUNC(...) {
+              ...
+              }
+          - pattern-either:
+            - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-not-inside: |
+                  fn $NAME(..., $SOURCE: actix_web::HttpRequest, ...) {
+                    ...
+                  }
+              - pattern-not-inside: |
+                  fn $NAME(..., $SOURCE: PathBuf, ...) {
+                    ...
+                  }
+              - pattern-not-inside: |
+                  fn $NAME(..., $SOURCE: &PathBuf, ...) {
+                    ...
+                  }
+              - pattern-not-inside: |
+                  fn $NAME(..., $SOURCE: actix_web::web::Data<$T>, ...) {
+                    ...
+                  }
+              - pattern-either:
+                  - pattern-inside: |
+                      #[actix_web::$METHOD($X)]
+                      fn $NAME(..., $SOURCE: $TYPE, ...) {
+                        ...
+                      }
+                  - pattern-inside: >
+                      fn $NAME(..., $SOURCE: $TYPE, ...) -> actix_web::Either<$L,$R>
+                      {
+                        ...
+                      }
+                  - pattern-inside: >
+                      fn $NAME(..., $SOURCE: $TYPE, ...) -> actix_web::Result<$RES>
+                      {
+                        ...
+                      }
+                  - pattern-inside: |
+                      fn $NAME(..., $SOURCE: actix_web::web::Path<$T>, ...) {
+                        ...
+                      }
+                  - pattern-either:
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) -> actix_web::Responder
+                          {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          (actix_web::Responder, $S) {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Option<actix_web::Responder> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Result<actix_web::Responder, $ERR> {
+                            ...
+                          }
+                  - pattern-either:
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          actix_web::HttpResponse {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          (actix_web::HttpResponse, $S) {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Option<actix_web::HttpResponse> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Result<actix_web::HttpResponse, $ERR> {
+                            ...
+                          }
+                  - pattern-either:
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          actix_web::web::Json<$T> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          (actix_web::web::Json<$T>, $S) {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Option<actix_web::web::Json<$T>> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Result<actix_web::web::Json<$T>, $ERR> {
+                            ...
+                          }
+                  - pattern-either:
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          actix_web::CustomizeResponder<$T> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          (actix_web::CustomizeResponder<$T>, $S) {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Option<actix_web::CustomizeResponder<$T>> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Result<actix_web::CustomizeResponder<$T>, $ERR> {
+                            ...
+                          }
+                  - pattern-either:
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          actix_files::NamedFile {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          (actix_files::NamedFile, $S) {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Option<actix_files::NamedFile> {
+                            ...
+                          }
+                      - pattern-inside: >
+                          fn $NAME(..., $SOURCE: $TYPE, ...) ->
+                          Result<actix_files::NamedFile, $ERR> {
+                            ...
+                          }
+            - patterns: 
+              - pattern-either:
+                - patterns:
+                    - focus-metavariable: $PARAM
+                    - pattern-either:
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : rocket::request::Form<$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : rocket::http::Cookies, ...) {
+                              ...
+                            }
+                        - pattern-inside: >
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &rocket::http::CookieJar<'$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: >
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : rocket::serde::json::Json<$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : String, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &str, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &RawStr, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &OsStr, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : OsString, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<String>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<&str>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<&RawStr>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<&OsStr>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<OsString>, ...) {
+                              ...
+                            }
+                        - pattern-inside: >
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<rocket::request::Form<$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: >
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<rocket::http::Cookies>, ...) {
+                              ...
+                            }
+                        - pattern-inside: >
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&rocket::http::CookieJar<'$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: >
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<rocket::serde::json::Json<$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<String>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&str>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&RawStr>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&OsStr>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<OsString>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<String>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<&str>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<&RawStr>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<&OsStr>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<OsString>>, ...) {
+                              ...
+                            }
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(get|put|post|delete|head|patch|options)$
+                - patterns:
+                    - focus-metavariable: $PARAM
+                    - pattern-either:
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : $TYPE, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : $TYPE<$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : $TYPE<'$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &$TYPE, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &$TYPE<$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : &$TYPE<'$T>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<$TYPE>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<$TYPE<$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<$TYPE<'$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<&$TYPE>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<&$TYPE<$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Vec<&$TYPE<'$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<$TYPE>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<$TYPE<$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<$TYPE<'$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&$TYPE>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&$TYPE<$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<&$TYPE<'$T>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<$TYPE>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<$TYPE<$T>>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<$TYPE<'$T>>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<&$TYPE>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<&$TYPE<$T>>>, ...) {
+                              ...
+                            }
+                        - pattern-inside: |
+                            #[$METHOD($...ROUTE)]
+                            fn $FUNC(..., $PARAM : Option<Vec<&$TYPE<'$T>>>, ...) {
+                              ...
+                            }
+                    - pattern-inside: |
+                        struct $TYPE { ... };
+                        ...
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(get|put|post|delete|head|patch|options)$
+      - label: REQUEST
+        patterns:
+          - focus-metavariable: $REQ
+          - pattern-either:
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ : &'r rocket::Request<'_>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ : &'r rocket::request::Request<'_>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ : &rocket::Request, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ : &rocket::request::Request, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $REQ: actix_web::HttpRequest, ...) {
+                    ...
+                  }
+      - label: REQ_INPUT
+        patterns:
+          - pattern-either:
+              - pattern: $REQ.headers()
+              - pattern: $REQ.headers_mut()
+              - pattern: $REQ.path()
+              - pattern: $REQ.query_string()
+              - pattern: $REQ.cookies()
+              - pattern: $REQ.cookie(...)
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $X
+          - pattern-either:
+              - pattern: std::fs::File::open($X,...)
+              - pattern: std::fs::File::create($X,...)
+              - pattern: std::fs::File::create_new($X,...)
+              - pattern: std::fs::File::$METHOD(...). ... .open($X,...)
+              - pattern: std::fs::read($X,...)
+              - pattern: std::fs::read_dir($X,...)
+              - pattern: std::fs::read_link($X,...)
+              - pattern: std::fs::read_to_string($X,...)
+              - pattern: std::fs::copy($X,...)
+              - pattern: std::fs::hard_link($X,...)
+              - pattern: std::fs::soft_link($X,...)
+              - pattern: std::os::unix::fs::symlink($X,...)
+              - pattern: std::path::Path::new($X,...)
+              - pattern: std::path::Path::new(...).join($X,...)
+              - pattern: |
+                  ($PATH: std::path::Path).join($X,...)
+              - pattern: std::path::PathBuf::from($X,...)
+              - pattern: std::path::PathBuf::new(...).push($X,...)
+              - pattern: |
+                  ($PATH: std::path::PathBuf).push($X,...)
+              - pattern: tokio::fs::File::open($X,...)
+              - pattern: tokio::fs::File::create($X,...)
+              - pattern: tokio::fs::read($X,...)
+              - pattern: tokio::fs::read_dir($X,...)
+              - pattern: tokio::fs::read_link($X,...)
+              - pattern: tokio::fs::read_to_string($X,...)
+              - pattern: tokio::fs::copy($X,...)
+              - pattern: tokio::fs::hard_link($X,...)
+              - pattern: tokio::fs::soft_link($X,...)
+              - pattern: rocket::response::NamedFile::open($X, ...)
+              - pattern: rocket::fs::NamedFile::open($X, ...)
+              - patterns:
+                  - pattern: |
+                      ($T : rocket::fs::TempFile).$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(persist_to|copy_to|move_copy_to)$
+              - patterns:
+                  - pattern: |
+                      ($T : tempfile::NamedTempFile).$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(persist|persist_noclobber)$
+        requires: INPUT or (REQUEST and REQ_INPUT)

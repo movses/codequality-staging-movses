@@ -31,7 +31,7 @@ rules:
           - pattern-either:
               - patterns:
                   - metavariable-regex:
-                      regex: (i?)(capture2|capture2e|capture3|exec|pipeline|pipeline_r|pipeline_rw|pipeline_start|
+                      regex: (capture2|capture2e|capture3|exec|pipeline|pipeline_r|pipeline_rw|pipeline_start|
                         pipeline_w|popen|popen2e|popen3|spawn|syscall|system|open|
                         IO\.popen|
                         Open3\.capture2|Open3\.capture2e|Open3\.capture3|Open3\.pipeline|
@@ -134,7 +134,7 @@ rules:
                       ...
                       $METHOD(*$VAR, ...)
                   - metavariable-regex:
-                      regex: (i?)(Process.spawn|Open3.capture2|Open3.capture2e|Open3.capture3)$
+                      regex: (Process.spawn|Open3.capture2|Open3.capture2e|Open3.capture3)$
                       metavariable: $METHOD
               - patterns:
                   - focus-metavariable: $SOURCE
@@ -170,7 +170,7 @@ rules:
                       ...
                       $METHOD(*$VAR, ...)
                   - metavariable-regex:
-                        regex: (i?)(Process.spawn|popen)$
+                        regex: (Process.spawn|popen)$
                         metavariable: $METHOD
               - patterns:
                   - focus-metavariable: $SOURCE

@@ -7,44 +7,22 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
-      - pattern: |
-                ...
-                import $EXEC "os/exec"
-                ... 
-      - pattern: $SOURCE
-      - pattern: $EXEC.LookPath($SOURCE)
-    - patterns:
         - pattern: |
             ...
             import "syscall"
             ...
         - pattern: $SOURCE
         - pattern-either:
-            - pattern: syscall.ForkExec($SOURCE, ...)
-            - pattern: syscall.StartProcess($SOURCE, ...)
-    - patterns:
-        - pattern: |
-            ...
-            import $SYSCALL "syscall"
-            ...
-        - pattern: $SOURCE
-        - pattern-either:
             - pattern: $SYSCALL.ForkExec($SOURCE, ...)
             - pattern: $SYSCALL.StartProcess($SOURCE, ...)
     - patterns:
+      - pattern: $SOURCE
       - pattern: |
                 ...
                 import "os/exec"
                 ... 
-      - pattern: $SOURCE
-      - pattern: exec.LookPath($SOURCE)
-    - patterns:
-      - pattern: $SOURCE
-      - pattern: |
-                ...
-                import $EXEC "os/exec"
-                ... 
       - pattern-either:
+        - pattern: $EXEC.LookPath($SOURCE)
         - pattern: $EXEC.Command($SOURCE, ...)
         - pattern: $EXEC.CommandContext($SOURCE, ...)
         - pattern: $EXEC.Command($SHELL, ..., $SOURCE, ...)
@@ -52,40 +30,19 @@ rules:
         - pattern: "$EXEC.Cmd{ ..., Path: $SHELL, ... , Args: $SOURCE }"
         - pattern-inside: | 
                     ...
-                    $CMD = $EXEC.Command($SHELL)
-                    ...
                     $CMDWRITER, $ERR := $CMD.StdinPipe() 
                     ...
                     $CMDWRITER.Write($SOURCE)
-                    ...
-    - patterns:
-      - pattern: $SOURCE
-      - pattern: |
-                ...
-                import "os/exec"
-                ...
-      - pattern-either:
-        - pattern: exec.Command($SHELL, ..., $SOURCE, ...)
-        - pattern: exec.CommandContext(..., $SHELL, ..., $SOURCE, ...)
-        - pattern: $EXEC.Command($SOURCE, ...)
-        - pattern: $EXEC.CommandContext($SOURCE, ...)
-        - pattern: "exec.Cmd{ ..., Path: $SHELL, ... , Args: $SOURCE }"
-        - pattern-inside: | 
-                    ...
-                    $CMD = exec.Command($SHELL)
-                    ...
-                    $CMDWRITER, $ERR := $CMD.StdinPipe() 
-                    ...
-                    $CMDWRITER.Write($SOURCE)
-                    ...
   pattern-sources:
     - patterns:
-      - focus-metavariable: $SOURCE
-      - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+        - pattern: $SOURCE
+        - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+    - patterns:
+        - pattern: $SOURCE
+        - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
+    - patterns:
+        - pattern: $SOURCE
+        - pattern: func (..., $SOURCE $ANY, ...) { ... }
     - pattern-either:
-        - pattern: $SOURCE = os.Args[...]
-        - pattern: $SOURCE := os.Args[...]
         - pattern: os.Args[...]
-        - pattern: $SOURCE = os.Getenv(...)
-        - pattern: $SOURCE := os.Getenv(...)
         - pattern: os.Getenv(...)

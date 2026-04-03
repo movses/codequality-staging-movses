@@ -1,70 +1,164 @@
 rules:
   - id: AIK_ts_sql_injection_template_literal
-    mode: taint
-    pattern-sinks:
-      - pattern-either:
-          - patterns:
-              - focus-metavariable: $SQLSTR
-              - pattern-either:
-                  - pattern: $CONN.execute($SQLSTR, ...)
-                  - pattern: $DB.query($SQLSTR, ...)
-                  - pattern: $DB.fromRaw($SQLSTR, ...)
-                  - pattern: $DB.whereRaw($SQLSTR, ...)
-                  - pattern: $DB.raw($SQLSTR, ...)
-              - pattern-either:
-                  - pattern-inside: |
-                      $MYSQL = require('$IMPORT')
-                      ...
-                  - pattern-inside: |
-                      $MYSQL = require('$IMPORT').$FUNC(...)
-                      ...
-                  - pattern-inside: |
-                      import $MYSQL from '$IMPORT'
-                      ...
-                  - pattern-inside: |
-                      import { ..., $MYSQL, ... } from '$IMPORT'
-                      ...
-                  - pattern-inside: |
-                      import $MYSQL,{ ... } from '$IMPORT'
-                      ...
-                  - pattern-inside: |
-                      import * as $MYSQL from '$IMPORT'
-                      ...
-                  - pattern-inside: |
-                      import { ..., $IMPORT, ... } from $MYSQL
-                      ...
-              - metavariable-regex:
-                  metavariable: $IMPORT
-                  regex: ^(.*(?i)mysql.*|mysql2|sequelize|pg|knex|mssql|.*(?i)postgre.*)
-          - patterns:
-              - focus-metavariable: $SQLSTR
-              - pattern-either: 
-                - pattern: sequelize.query($SQLSTR, ...)
-                - pattern: $FOOBAR.sequelize.query($SQLSTR, ...)
-    pattern-sources:
-      - patterns:
-          - pattern-either:
-            - patterns:
-              - pattern-inside: function ... ($REQ, $RES) {...}
-              - pattern-either:
-                  - pattern: $REQ.$QUERY
-                  - pattern: $REQ.$BODY.$PARAM
-            - patterns:
-              - pattern-inside: |
-                  function $FUN(..., $INPUT, ...) {
-                    ...
-                  }
-              - pattern: $INPUT
-            - patterns:
-              - pattern-inside: |
-                  (..., $INPUT, ...) => {
-                    ...
-                  }
-              - pattern: $INPUT
-    pattern-sanitizers:
-      - patterns:
-          - pattern: parseInt(...)
     message: Possible SQL injection
     languages:
       - typescript
     severity: ERROR
+    mode: taint
+    pattern-sinks:
+        - pattern-either:
+              - patterns:
+                    - pattern-either:
+                          - pattern-inside: |
+                                $SPRINTF = require('sprintf-js')
+                                ...
+                          - pattern-inside: |
+                                import $SPRINTF from 'sprintf-js';
+                                ...
+                          - pattern-inside: |
+                              import {..., $SPRINTF, ...} from 'sprintf-js';
+                              ...
+                    - pattern: |
+                          $SPRINTF("$SQLSTR", ...)
+                    - metavariable-regex:
+                          metavariable: $SQLSTR
+                          regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+              - patterns:
+                    - pattern-either:
+                          - pattern-inside: |
+                                $UTIL = require('util')
+                                ...
+                          - pattern-inside: |
+                                import $UTIL from 'util';
+                                ...
+                          - pattern-inside: |
+                              import {..., $UTIL, ...} from 'util';
+                              ...
+                    - pattern: |
+                          $UTIL.format("$SQLSTR", ...)
+                    - metavariable-regex:
+                          metavariable: $SQLSTR
+                          regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          $PKG = require($PKGNAME)
+                          ...
+                      - pattern-inside: |
+                          import $PKG from $PKGNAME;
+                          ...
+                      - pattern-inside: |
+                          import {..., $PKG, ...} from $PKGNAME;
+                          ...
+                  - metavariable-regex:
+                          metavariable: $PKGNAME
+                          regex: ^(knex|drizzle-orm|kysely)$
+                  - pattern: |
+                      $KNEX_BUILDER.$METHOD($INPUT, ...)
+                  - focus-metavariable: $INPUT
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw)$
+              - pattern-either:
+                    - patterns:
+                          - pattern: |
+                                "$SQL". ... .replace(..., $EXPR)
+                          - metavariable-regex:
+                                metavariable: $SQL
+                                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                    - patterns:
+                        - pattern: |
+                            `$SQL${$EXPR}...`
+                        - metavariable-regex:
+                            metavariable: $SQL
+                            regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                    - patterns:
+                        - pattern: |
+                            $FUNC`$SQL${$EXPR}...`
+                        - metavariable-regex:
+                            metavariable: $SQL
+                            regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                    - patterns:
+                          - pattern: |
+                                "$SQL" + $EXPR
+                          - metavariable-regex:
+                                metavariable: $SQL
+                                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                    - patterns:
+                          - pattern: |
+                                "$SQL" + $EXPR + ...
+                          - metavariable-regex:
+                                metavariable: $SQL
+                                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+    pattern-sources:
+      - patterns:
+        - pattern-either:
+          - patterns:
+            - pattern-inside: function ... ($REQ, $RES) {...}
+            - pattern-either:
+                  - pattern: $REQ.$QUERY
+                  - pattern: $REQ.$BODY.$PARAM
+          - patterns:
+            - pattern-either:
+              - pattern-inside: |
+                  function $FUN(..., $INPUT, ...) {
+                  ...
+                  }
+              - pattern-inside: |
+                      function $FUN(..., { $INPUT } : $ANY, ...) {
+                      ...
+                      }
+              - pattern-inside: |
+                      function $FUN(..., { $INPUT }, ...) {
+                      ...
+                      }
+              - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                      ...
+                      }
+            - focus-metavariable: $INPUT
+    pattern-sanitizers:
+        - pattern: new Date(...)
+        - pattern: Number(...)
+        - pattern: parseInt(...)
+        - pattern: parseFloat(...)
+        - patterns:
+              - pattern: $SANITIZER(...)
+              - metavariable-regex:
+                    metavariable: $SANITIZER
+                    regex: ^(sanitize|escape|encode).*$
+        - patterns:
+              - pattern-either:
+                    - pattern-inside: |
+                          $PGFORMAT = require('pg-format')
+                          ...
+                    - pattern-inside: |
+                          import $PGFORMAT from 'pg-format'
+                          ...
+                    - pattern-inside: |
+                          import { ..., $PGFORMAT, ... } from 'pg-format'
+                          ...
+                    - pattern-inside: |
+                          import * as $PGFORMAT from 'pg-format'
+                          ...
+                    - pattern-inside: |
+                          import $PGFORMAT, { ... } from 'pg-format'
+                          ...
+              - pattern: $PGFORMAT(...)
+        - patterns:
+          - pattern-inside: |
+              $FUNC`...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.unsafe(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.raw(...)}...`
+          - pattern-not-inside: |
+              $FUNC`...${sql.identifier(...)}...`
+          - metavariable-regex:
+              metavariable: $FUNC
+              regex: ^(?!.*Unsafe)[a-zA-Z0-9\$\.<>\[\]_\s\/]+$
+        - patterns:
+            - pattern: $LOG(...)
+            - metavariable-regex:
+                metavariable: $LOG
+                regex: ^.*(?i)(log(?!in)|debug|error).*$

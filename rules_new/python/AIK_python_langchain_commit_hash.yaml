@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_python_langchain_commit_hash
+    languages:
+      - python
+    message: |
+      It is best practice to include the commit hash, when pulling from langchain import hub
+    severity: "WARNING"
+    patterns:
+      - patterns:
+          - pattern: $ANY.pull("$IMPORT")
+          - metavariable-regex:
+              metavariable: $IMPORT
+              regex: ^langchain-ai\/.*$
+      - patterns:
+          - pattern: $ANY.pull("$IMPORT")
+          - metavariable-regex:
+              metavariable: $IMPORT
+              regex: (?!.*:[0-9a-f])

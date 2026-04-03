@@ -1,0 +1,61 @@
+rules:
+  - id: AIK_csharp_xxe_injection
+    languages:
+      - csharp
+    severity: WARNING
+    message: XXE injection
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - pattern: (HttpContext $C).Request
+          - pattern: Request
+          - pattern: this.$CLASS_VARIABLE
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
+    pattern-sinks:
+      - pattern: XmlReader.Create($PARAM, ...)
+      - pattern: XmlReader.Create($READER, $SETTINGS, $PARAM)
+      - pattern: (XmlDocument $DOC).Load($PARAM)
+      - pattern: (XmlDocument $DOC).LoadXml($PARAM)
+    pattern-sanitizers:
+      - pattern: |
+          (XmlReaderSettings $SETTINGS).ProhibitDtd = true;
+          ...
+      - pattern: |
+          (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+          ...
+      - pattern: |
+          (XmlReaderSettings $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
+          ...
+      - pattern: |
+          (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Prohibit;
+          ...
+      - pattern: |
+          (XmlTextReader $SETTINGS).DtdProcessing = DtdProcessing.Ignore;
+          ...
+      - pattern: |
+          (XmlDocument $DOC).XmlResolver = null;
+          ...
+      - pattern: |
+          var $DOC = new XmlDocument { ..., XmlResolver = null, ... };
+          ...
+      - pattern: |
+          new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... };
+          ...
+      - pattern: |
+          new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... };
+          ...
+      - pattern: |
+          using (var $ANY = XmlReader.Create(..., new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Ignore, ... }))
+          {
+            ...
+          }
+      - pattern: |
+          using (var $ANY = XmlReader.Create(..., new XmlReaderSettings { ..., DtdProcessing = DtdProcessing.Prohibit, ... }))
+          {
+            ...
+          }

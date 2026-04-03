@@ -94,6 +94,30 @@ func handlerOtherFmt(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (o *Options) Validate() (bool, error) {
+	client := &http.Client{Transport: tr}
+	// ruleid: AIK_go_G107
+	resp, err := client.Post(o.url, "application/json", o.FullChainCertPath)
+	return true, err
+}
+
+func test(filePath string) {
+	var function = func(o *Options) (bool, error) {
+		client := &http.Client{Transport: tr}
+		// ruleid: AIK_go_G107
+		resp, err := client.Post(o.url, "application/json", o.FullChainCertPath)
+		return true, err
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+		client := &http.Client{Transport: tr}
+		// ruleid: AIK_go_G107
+		resp, err := client.Post(o.url, "application/json", o.FullChainCertPath)
+	}
+}
+
 func handlerOkFmt(w http.ResponseWriter, r *http.Request) {
 	tr := &http.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
@@ -346,6 +370,14 @@ func (s *server) handlerBadAdd(w http.ResponseWriter, r *http.Request) {
 
 	// ruleid: AIK_go_G107
 	req2, err := http.NewRequest("GET", r.URL.Path, nil)
+	_, err2 := client.Do(req2)
+	if err2 != nil {
+		http.Error(w, err.Error(), 500)
+		return
+	}
+
+	// ruleid: AIK_go_G107
+	req3, err := http.NewRequest(http.MethodGet, r.URL.Path, nil)
 	_, err2 := client.Do(req2)
 	if err2 != nil {
 		http.Error(w, err.Error(), 500)

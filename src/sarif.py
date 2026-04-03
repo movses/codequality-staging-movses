@@ -198,7 +198,7 @@ def clean_rules(sarif):
 
 AIKIDO_PREFIX = "AIK_"
 USER_RULES_PREFIX = "CUSTOM-RULE-"
-NJSSCAN_PREFIX = "rules.js.njsscan."
+NJSSCAN_PREFIX = "var.lib.rules.javascript."
 
 
 def clean_up_rule_id(sarif):
@@ -206,13 +206,13 @@ def clean_up_rule_id(sarif):
     for run in sarif["runs"]:
         for result in run["results"]:
             rule_id = result.get("ruleId")
-            if AIKIDO_PREFIX in rule_id:
-                # remove everything before prefix
-                result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
             if USER_RULES_PREFIX in rule_id:
                 # remove everything before prefix
                 result["ruleId"] = rule_id[rule_id.find(USER_RULES_PREFIX) :]
-            if NJSSCAN_PREFIX in rule_id:
+            elif AIKIDO_PREFIX in rule_id:
+                # remove everything before prefix
+                result["ruleId"] = rule_id[rule_id.find(AIKIDO_PREFIX) :]
+            elif NJSSCAN_PREFIX in rule_id:
                 # remove NJSSCAN_PREFIX
                 result["ruleId"] = rule_id[
                     (rule_id.find(NJSSCAN_PREFIX) + len(NJSSCAN_PREFIX)) :
@@ -306,7 +306,6 @@ def find_file(working_dir, filepath):
         if os.path.exists(os.path.join(working_dir, new_filepath)):
             return new_filepath
 
-        LOG.error("Could not find file %s", filepath)
         return filepath
 
 
@@ -322,6 +321,14 @@ def find_basedir(working_dir, filepath):
 
 
 def strip_first_dir_after_basedir(filepath, basedir):
-    relative_path = filepath.replace(basedir, '').lstrip('/')
-    path_parts = relative_path.split('/')
-    return '/'.join(path_parts[1:])
+    if basedir:
+        relative_path = os.path.relpath(filepath, basedir)
+    else:
+        relative_path = filepath
+
+    if relative_path == ".":
+        return ""
+
+    path_parts = relative_path.split("/")
+
+    return "/".join(path_parts[1:])

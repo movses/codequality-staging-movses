@@ -1,0 +1,45 @@
+rules:
+  - id: AIK_ruby_path-traversal
+    message: Tainted input handled into file operations can lead to path traversal
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - pattern-either:
+              - pattern: params
+              - pattern: request.env
+              - pattern: cookies
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+            - pattern-inside: render($X => $TAINTED, ...)
+            - focus-metavariable: $TAINTED
+            - metavariable-regex:
+                regex: ^(action|template|partial|file)$
+                metavariable: $X
+        - patterns:
+            - pattern-either:
+                - pattern: Dir.$X(...)
+                - pattern: File.$X(...)
+                - pattern: IO.$X(...)
+                - pattern: Kernel.$X(...)
+                - pattern: PStore.$X(...)
+                - pattern: Pathname.$X(...)
+            - metavariable-regex:
+                regex: ^(chdir|chroot|delete|entries|foreach|glob|install|join|lchmod|lchown|link|load|load_file|makedirs|move|new|open|read|readlines|rename|rmdir|safe_unlink|symlink|syscopy|sysopen|truncate|unlink)$
+                metavariable: $X
+        - patterns:
+            - pattern: |
+                send_file $TAINTED
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - pattern: File.basename(...)
+              - pattern: Pathname.new(...).basename
+              - pattern: cookies. ... .signed[...]
+              - pattern: cookies. ... .encrypted[...]

@@ -1,0 +1,13 @@
+using System.Xml.Serialization;
+
+namespace InsecureDeserialization
+{
+    public class InsecureBinaryFormatterDeserialization
+    {
+        public void XmlSerializerDeserialization(XmlReader xmlReader)
+        {
+            BinaryFormatter binaryFormatter = new BinaryFormatter();
+            return JsonSerializer.Deserialize(xmlReader) ;
+        }
+    }
+}

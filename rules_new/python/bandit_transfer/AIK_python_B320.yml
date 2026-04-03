@@ -8,33 +8,30 @@ rules:
     pattern-sources:
       - patterns:
           - pattern: $PARAM
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+          - pattern-not-regex: .*#\s?nosec\s* |
+          - pattern-not-regex: .*#\s?nosec\s*
+      - patterns:
           - pattern-either:
-              - pattern-inside: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
+              - pattern: request
+              - pattern: session
           - pattern-not-regex: .*#\s?nosec\s* |
           - pattern-not-regex: .*#\s?nosec\s*
     pattern-sinks:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern-either:
-                  - pattern: lxml.etree.$METHOD($PARAM, ...)
-                  - pattern: etree.$METHOD($PARAM, ...)
+              - pattern: lxml.etree.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(parse|fromstring|RestrictedElement|GlobalParserTLS|getDefaultParser|check_docinfo)$
     pattern-sanitizers:
       - pattern-either:
           - pattern-inside: |
-              $PARSER = etree.XMLParser(resolve_entities=False)
-              ...
-              etree.$METHOD($PARAM, ..., parser=$PARSER, ...)
-          - pattern-inside: |
               $PARSER = lxml.etree.XMLParser(resolve_entities=False)
               ...
               lxml.etree.$METHOD($PARAM, ..., parser=$PARSER, ...)
-          - pattern: etree.$METHOD($PARAM, ..., etree.XMLParser(resolve_entities=False), ...)
           - pattern: lxml.etree.$METHOD($PARAM, ..., lxml.etree.XMLParser(resolve_entities=False), ...)
-          - pattern: etree.$METHOD($PARAM, ..., parser=etree.XMLParser(resolve_entities=False), ...)
           - pattern: lxml.etree.$METHOD($PARAM, ..., parser=lxml.etree.XMLParser(resolve_entities=False), ...)

@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_python_pulumi_disk_encryption
+    message: Azure managed disk has no encryption enabled
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - pattern-inside: |
+          pulumi_azure_native.compute.Disk(...)
+      - pattern-not-inside:  |
+          pulumi_azure_native.compute.Disk(
+            ...,
+            encryption_settings_collection={..., "enabled":True, ..., "encryption_settings":[...], ...},
+            ...
+          )

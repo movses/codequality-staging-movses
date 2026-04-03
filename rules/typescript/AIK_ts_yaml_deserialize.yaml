@@ -1,0 +1,88 @@
+rules:
+  - id: AIK_ts_yaml_deserialize
+    message: User controlled data in 'yaml.load()' function can result in Remote Code Injection.
+    languages:
+      - typescript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: process.argv
+          - patterns:
+              - pattern-inside: |
+                  function $FUN(..., $INPUT, ...) {
+                    ...
+                  }
+              - focus-metavariable: $INPUT
+          - patterns:
+              - pattern-inside: |
+                  (..., $INPUT, ...) => {
+                    ...
+                  }
+              - focus-metavariable: $INPUT
+          - patterns:
+              - pattern-inside: |
+                  function $FUN() {
+                  ({..., $INPUT, ...}: Request, ...) => {
+                    ...
+                    }
+                    ...
+                  }
+              - focus-metavariable: $INPUT
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $ARG
+          - pattern-either:
+              - pattern-inside: |
+                  $YAML = require('js-yaml')
+                  ...
+              - pattern-inside: |
+                  $YAML = require('js-yaml').$FUNC(...)
+                  ...
+              - pattern-inside: |
+                  import $YAML from 'js-yaml'
+                  ...
+              - pattern-inside: |
+                  import { ..., $YAML, ... } from 'js-yaml'
+                  ...
+              - pattern-inside: |
+                  import $YAML,{ ... } from 'js-yaml'
+                  ...
+              - pattern-inside: |
+                  import * as $YAML from 'js-yaml'
+                  ...
+          - pattern-either:
+              - patterns:
+                  - pattern: $YAML.load($ARG)
+              - patterns:
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(writeFile|writeFileSync|readFile|readFileSync)$
+                  - pattern-either:
+                      - patterns:
+                          - pattern-inside: |
+                              $FILE = "$PATH"
+                              ...
+                              $FS.$METHOD($FILE, $ARG, ...)
+                              ...
+                              $YAML.load($FILE)
+                      - patterns:
+                          - pattern-inside: |
+                              $FILE = "$PATH"
+                              ...
+                              $FS.$METHOD($FILE, $ARG, ...)
+                              ...
+                              $YAML.load("$PATH")
+              - patterns:
+                  - metavariable-regex:
+                      metavariable: $WRITE
+                      regex: ^(writeFile|writeFileSync)$
+                  - metavariable-regex:
+                      metavariable: $READ
+                      regex: ^(readFile|readFileSync)$
+                  - pattern-inside: |
+                      $FS.$WRITE("$PATH", $ARG, ...)
+                      ...
+                      $CONTENT = $FS.$READ("$PATH", ...)
+                      ...
+                      $YAML.load($CONTENT)

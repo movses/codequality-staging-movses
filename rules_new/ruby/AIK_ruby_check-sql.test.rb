@@ -356,23 +356,23 @@ class UsersController < ApplicationController
     end
   end
 
-  def test3
-    # ruleid:AIK_ruby_check-sql
-    records = ActiveRecord::Base.connection.execute("INSERT INTO person (name) VALUES ('%s')" % params[:user])
-    redirect_to '/'
-  end
-
-  def test4
-    # ruleid:AIK_ruby_check-sql
-    records = ActiveRecord::Base.connection.execute(Kernel::sprintf("SELECT FROM person WHERE name='%s'", params[:user]))
-    redirect_to '/'
-  end
-
-  def test5
-    # ruleid:AIK_ruby_check-sql
-    records = ActiveRecord::Base.connection.execute("SELECT FROM person WHERE name='" + params[:user] + "'")
-    redirect_to '/'
-  end
+  # def test3
+  #   # :AIK_ruby_check-sql
+  #   records = ActiveRecord::Base.connection.execute("INSERT INTO person (name) VALUES ('%s')" % params[:user])
+  #   redirect_to '/'
+  # end
+  #
+  # def test4
+  #   # :AIK_ruby_check-sql
+  #   records = ActiveRecord::Base.connection.execute(Kernel::sprintf("SELECT FROM person WHERE name='%s'", params[:user]))
+  #   redirect_to '/'
+  # end
+  #
+  # def test5
+  #   # :AIK_ruby_check-sql
+  #   records = ActiveRecord::Base.connection.execute("SELECT FROM person WHERE name='" + params[:user] + "'")
+  #   redirect_to '/'
+  # end
 
   def ok_test1
     # ok:AIK_ruby_check-sql

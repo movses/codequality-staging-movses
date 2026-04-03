@@ -50,10 +50,16 @@ public class VulnerableServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         response.setContentType("text/html");
         String paramValue = request.getParameter("param");
-        // todoruleid: AIK_xss_injection
         PrintWriter out = response.getWriter();
+        // todoruleid: AIK_xss_injection
         out.print(paramValue);
     }
+
+    @GetMapping("/vulnerable-xss")
+	public String greet(@RequestParam(value = "name", required = false, defaultValue = "John Doe") String name) {
+        // ruleid: AIK_xss_injection
+		return "{\"greetings\": \"Hello! " + name + "\"}";
+	}
 }
 
 public class ResponseUtil {

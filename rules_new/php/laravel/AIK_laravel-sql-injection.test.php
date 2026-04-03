@@ -198,6 +198,17 @@ class UserController extends Controller
         $query->forPageAfterId(4,5,(bool)$tainted);
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,$tainted?'yes':'no');
+
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRaw('email = "' . $_GET['email'] . '"');
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRaw('email = "' . $_POST['email'] . '"');
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRaw('email = "' . $_COOKIE['email'] . '"');
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRaw('email = "' . $_REQUEST['email'] . '"');
+        // ruleid: AIK_laravel-sql-injection
+        $query->whereRaw('email = "' . $argv[1] . '"');
     }
 
     public function columnName(Request $request): View

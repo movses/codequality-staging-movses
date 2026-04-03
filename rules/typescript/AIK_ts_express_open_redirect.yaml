@@ -1,0 +1,112 @@
+rules:
+  - id: AIK_ts_express_open_redirect
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN(..., $INPUT, ...) {
+                        ...
+                      }
+                  - pattern: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - pattern: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN() {
+                      ({..., $INPUT, ...}: Request, ...) => {
+                        ...
+                        }
+                        ...
+                      }
+                  - pattern: $INPUT
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $INPUT
+          - pattern: |
+              $X.redirect(..., <... $INPUT ...>, ...)
+    pattern-sanitizers:
+      - pattern: |
+          { ..., $INPUT, ...}
+      - patterns:
+          - pattern-either:
+            - pattern-inside: |
+                new URL(`$SLASH`, <... $INPUT ...>)
+            - pattern-inside: |
+                new URL("$SLASH", <... $INPUT ...>)
+          - metavariable-regex:
+              # We check if host starts with slash, only
+              metavariable: $SLASH
+              regex: ^(/[^/].+)|(/)$
+          - focus-metavariable: $INPUT
+      - patterns:
+          - pattern-either:
+            - pattern: |
+                "$SLASH" + $URL
+            - pattern: |
+                "$SLASH" + $URL + "..."
+            - pattern: |
+                "$SLASH" + $URL2 + "..." + $URL
+            - pattern: |
+                "$SLASH" + $UR2L + "..." + $URL + "..."
+            - pattern: |
+                "$SLASH" + $URL3 + "..." + $_ + "..." + $URL
+            - pattern: |
+                "$SLASH" + $URL3 + "..." + $_ + "..." + $URL + "..."
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $SLASH
+              regex: ^/[^/].+$
+      - patterns:
+          - pattern-either:
+            - pattern: |
+                `$HOST${$URL}...`
+            - pattern: |
+                `${$NOT_TAINTED}$HOST${$URL}...`
+            - pattern: |
+                `$HOST${$URL2}...${$URL}...`
+            - pattern: |
+                `${$NOT_TAINTED}$HOST${$URL2}...${$URL}...`
+            - pattern: |
+                `$HOST${$URL3}...${$_}...${$URL}...`
+            - pattern: |
+                `${$NOT_TAINTED}$HOST${$URL3}...${$_}...${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $HOST
+              regex: ^/[^/].+$
+      - patterns:
+          - pattern-either:
+            - pattern: |
+                "$HOST" + $URL
+            - pattern: |
+                `$HOST${$URL}...`
+            - pattern: |
+                ...
+                $HOST_V = "$HOST"
+                ...
+                `${$HOST_V}...${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              # We check if host ends with slash
+              metavariable: $HOST
+              regex: ^(?!https?://$|//$).+(/|=)$
+      - patterns:
+          - pattern-either:
+            - pattern: |
+                "$PROTOCOL" + $URL
+            - pattern: |
+                `$PROTOCOL${$URL}...`
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $PROTOCOL
+              regex: ^(tel|mailto)\:$
+    message: Untrusted user input in redirect() can result in Open Redirect vulnerability.
+    languages:
+      - typescript
+    severity: ERROR

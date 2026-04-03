@@ -1,15 +1,24 @@
-# Image for semgrep. It's called spotbugs for legacy reasons
-FROM public.ecr.aws/lambda/python:3.11.2024.10.04.18
+# Image for opengrep. It's called spotbugs for legacy reasons
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.03.31.12@sha256:3550baf11e94cb808d86f322e7b262f7cb9c218fd45ab1eb104c023dec358338
 
-# semgrep, sentry_sdk, pusher
+# Update system packages
+RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
+
+# sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3 install -r requirements.spotbugs.txt
 
-# Custom semgrep rules
+# Custom opengrep rules
 COPY rules_new/ /var/lib/rules_new/
+COPY rules/ /var/lib/rules/
+COPY rules_pulumi/ /var/lib/rules_pulumi/
 
-# Copy function code
-COPY src/*.py ${LAMBDA_TASK_ROOT}/
+# Opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.16.5/opengrep_manylinux_x86 /usr/local/bin/opengrep
+RUN opengrep --version
+
+# Copy function code and modules
+COPY src/ ${LAMBDA_TASK_ROOT}/
 
 # Pass the name of the function handler as an argument to the runtime
 CMD [ "handler.handler" ]

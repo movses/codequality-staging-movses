@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_Rust-jwt-insecure-signature-validation
+    message: Dangerous disabled jwt signature verification detected
+    patterns: 
+        - pattern-either:
+            - pattern-inside: |
+                let mut $X = jsonwebtoken::Validation::new(...);
+                ...
+            - pattern-inside: |
+                use jsonwebtoken::{Validation, Algorithm};
+                ...
+        - pattern: $X.insecure_disable_signature_validation()
+    languages: [rust]
+    severity: WARNING

@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_erb_insecure-document-method
+    languages:
+      - generic
+    message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
+      is an anti-pattern that can lead to XSS vulnerabilities'
+    severity: ERROR
+    paths:
+      include:
+        - "*.erb"
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $INPUT;
+          - pattern: $EL.outerHTML = $INPUT;
+          - pattern: document.write($INPUT)
+      - pattern-not: $EL.innerHTML = "...";
+      - pattern-not: $EL.outerHTML = "...";
+      - pattern-not: document.write("...")

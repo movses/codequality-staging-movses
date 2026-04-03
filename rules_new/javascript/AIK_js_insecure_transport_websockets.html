@@ -1,0 +1,49 @@
+<b>asd</b>
+<script>
+    /**
+     * Return the URL of the active inspector, or `undefined` if there is none.
+     *
+     * ```console
+     * $ node --inspect -p 'inspector.url()'
+     * ok: AIK_js_insecure_transport_websockets
+     * Debugger listening on ws://127.0.0.1:9229/166e272e-7a30-4d09-97ce-f1c012b43c34
+     * **/
+    // ok: AIK_js_insecure_transport_websockets
+    // ws://example.com
+    // ruleid: AIK_js_insecure_transport_websockets
+    var ws = new WebSocket("ws://example.com/socket");
+    ws.onopen = function() {
+        console.log("WebSocket connection opened");
+    };
+    ws.onmessage = function(event) {
+        console.log("Message from server: " + event.data);
+    };
+    ws.onclose = function() {
+        console.log("WebSocket connection closed");
+    };
+
+
+    // ok: AIK_js_insecure_transport_websockets
+    var ws = new WebSocket("ws://127.0.0.1:1234/socket");
+    ws.onopen = function() {
+        console.log("WebSocket connection opened");
+    };
+    ws.onmessage = function(event) {
+        console.log("Message from server: " + event.data);
+    };
+    ws.onclose = function() {
+        console.log("WebSocket connection closed");
+    };
+
+     // ok: AIK_js_insecure_transport_websockets
+     var ws = new WebSocket("ws://localhost:1234/socket");
+    ws.onopen = function() {
+        console.log("WebSocket connection opened");
+    };
+    ws.onmessage = function(event) {
+        console.log("Message from server: " + event.data);
+    };
+    ws.onclose = function() {
+        console.log("WebSocket connection closed");
+    };
+</script>

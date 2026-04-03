@@ -76,7 +76,6 @@ rules:
     message: Possible SQL injection
     languages:
       - javascript
-      - typescript
     severity: ERROR
     metadata:
       owasp-web: a1

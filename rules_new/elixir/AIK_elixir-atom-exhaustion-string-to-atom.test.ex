@@ -1,4 +1,4 @@
-defmodule vulnerable_ListToAtom do
+defmodule FooBar.Utils.AtomConverter do
   def module_name(context, model) do
     # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
     String.to_atom("#{@app}.#{context}.#{model}View")
@@ -25,27 +25,137 @@ defmodule vulnerable_ListToAtom do
     |> Enum.find(fn attr -> Map.has_key?(String.to_atom(data), attr) end)
   end
 
-  def setupApplication do
-    use GenServer
+  defp pool_name(name) do
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_atom("APNS.Pool.#{to_string(name)}")
+  end
 
-    defp pool_name(name) do
-    # ok: AIK_elixir-atom-exhaustion-string-to-atom
-      String.to_atom("APNS.Pool.#{to_string(name)}")
-    end
+  defp worker_name(type, pool) do
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_atom("#{type}_worker_#{pool_name(pool)}")
+  end
 
-    defp worker_name(type, pool) do
+  def get_handler() do
+    handler = System.get_env("_HANDLER") || "Elixir.AWSLambda.dummy"
+    handler_split_list = handler |> String.split(".", trim: true)
     # ok: AIK_elixir-atom-exhaustion-string-to-atom
-      String.to_atom("#{type}_worker_#{pool_name(pool)}")
-    end
+    function = handler_split_list |> List.last() |> String.to_atom()
+    module = List.delete_at(handler_split_list, length(handler_split_list) - 1) |> Enum.join(".") |> String.to_atom()
+    {module, function}
+  end
 
-    def get_handler() do
-      handler = System.get_env("_HANDLER") || "Elixir.AWSLambda.dummy"
-      handler_split_list = handler |> String.split(".", trim: true)
+  defmacro define_handler(name) do
     # ok: AIK_elixir-atom-exhaustion-string-to-atom
-      function = handler_split_list  |> List.last() |> String.to_atom()
-      module = List.delete_at(handler_split_list, length(handler_split_list)-1) |> Enum.join(".") |> String.to_atom()
-      {module, function}
+    atom_name = String.to_atom("handle_#{name}")
+    quote do
+      def unquote(atom_name)(conn, params) do
+        {:ok, conn, params}
+      end
     end
   end
 
+  defmacro register_event(event_name, %Macro.Env{} = env) do
+    known_events = Module.get_attribute(env.module, :known_events) || []
+    # ok: AIK_elixir-atom-exhaustion-string-to-atom
+    atom = String.to_atom("event_#{event_name}")
+    quote do
+      def unquote(atom)(), do: :ok
+    end
+  end
+
+  defmacro build_field_accessor(field, %Macro.Env{module: mod}) do
+    # ok: AIK_elixir-atom-exhaustion-string-to-atom
+    atom = String.to_atom("#{mod}.#{field}")
+    quote do
+      def unquote(String.to_atom("get_#{field}"))(map), do: Map.get(map, unquote(atom))
+    end
+  end
+
+  def dangerous_from_user_input(user_input) do
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_atom(user_input)
+  end
+
+  def dangerous_from_network(socket) do
+    {:ok, data} = :gen_tcp.recv(socket, 0)
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_atom(data)
+  end
+
+  def dangerous_from_params(params) do
+    params["type"]
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    |> String.to_atom()
+    |> then(&apply(FooBar.Handler, &1, [params]))
+  end
+
+  def dangerous_from_database(id) do
+    {:ok, row} = Repo.query("SELECT type FROM items WHERE id = $1", [id])
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_atom(row.type)
+  end
+
+  def dangerous_from_redis(key) do
+    {:ok, value} = Redix.command(:redix, ["GET", key])
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_atom(value)
+  end
+
+  def safe_existing_atom(str) when is_binary(str) do
+    # ok: AIK_elixir-atom-exhaustion-string-to-atom
+    String.to_existing_atom(str)
+  rescue
+    ArgumentError -> {:error, :unknown_atom}
+  end
+
+  def safe_allowlisted(str) when is_binary(str) do
+    allowed = ~w(pending active inactive archived)
+
+    if str in allowed do
+      # ok: AIK_elixir-atom-exhaustion-string-to-atom
+      {:ok, String.to_existing_atom(str)}
+    else
+      {:error, :not_allowed}
+    end
+  end
+
+  def safe_from_enum(str) when is_binary(str) do
+    case str do
+      "insert" -> {:ok, :insert}
+      "update" -> {:ok, :update}
+      "delete" -> {:ok, :delete}
+      _ -> {:error, :unknown_operation}
+    end
+  end
+
+  def safe_module_atom(module_name) when is_binary(module_name) do
+    module_name
+    |> then(&"Elixir.#{&1}")
+    # ok: AIK_elixir-atom-exhaustion-string-to-atom
+    |> String.to_existing_atom()
+    |> then(fn mod ->
+      if :erlang.module_loaded(mod), do: {:ok, mod}, else: {:error, :not_loaded}
+    end)
+  rescue
+    ArgumentError -> {:error, :unknown_module}
+  end
+
+  defmacro safe_compile_time_atom(name) do
+    # ok: AIK_elixir-atom-exhaustion-string-to-atom
+    atom = String.to_atom("#{name}_compiled")
+    quote do
+      unquote(atom)
+    end
+  end
+
+  defmacro safe_macro_with_env(key, %Macro.Env{module: mod, file: file}) do
+    _ = file
+    # ok: AIK_elixir-atom-exhaustion-string-to-atom
+    atom = String.to_existing_atom("#{mod}.#{key}")
+    quote do
+      unquote(atom)
+    end
+  rescue
+    ArgumentError -> quote do: {:error, :unknown_atom}
+  end
 end

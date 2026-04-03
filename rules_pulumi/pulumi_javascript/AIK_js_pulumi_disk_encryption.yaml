@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_js_pulumi_disk_encryption
+    message: Azure managed disk has no encryption enabled
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., compute, ... } from $AZURE
+              ...
+        - pattern-inside: |
+            new $AZURE.compute.Disk(...)
+        - pattern-not-inside:  |
+            new $AZURE.compute.Disk(
+              $NAME, {
+              ...,
+              encryptionSettingsCollection:{..., enabled:true, ..., encryptionSettings:[...], ...},
+              ... }
+            )

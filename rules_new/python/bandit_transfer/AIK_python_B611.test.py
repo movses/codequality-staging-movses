@@ -5,6 +5,10 @@ def do_call(input: str) -> str:
     # ruleid: AIK_python_B611
     return queryset.annotate(val=RawSQL(input))
 
+def do_call() -> str:
+    # ruleid: AIK_python_B611
+    return queryset.annotate(val=RawSQL(request.form.get('code')))
+
 def do_call(input: str) -> str:
     # ruleid: AIK_python_B611
     return django.db.models.expressions.RawSQL("dangerous " + input)

@@ -1,0 +1,210 @@
+rules:
+- id: AIK_cpp_sqli
+  languages:
+  - cpp
+  message: |
+    The input values included in SQL queries need to be passed in safely. Bind
+    variables in prepared statements can be used to easily mitigate the risk of
+    SQL injection.
+  severity: ERROR
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+    taint_fixpoint_timeout: 1.9
+  pattern-sources:
+    - patterns:
+      - pattern-either:
+        - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: |
+              $RETURN $METHOD(..., $TYPE $PARAM, ...) {
+                ...
+              }
+          - metavariable-regex:
+              metavariable: $TYPE
+              regex: (?!((unsigned )?(long( long)?|float|(long )?double|int|short)))
+  pattern-sinks:
+    - patterns:
+      - focus-metavariable: $EXPR
+      - pattern-either:
+        - patterns:
+          - pattern: |
+              $STRING_STREAM << "$SQL" << $EXPR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+          - metavariable-regex:
+              metavariable: $STRING_STREAM
+              regex: (?!((std::cout)|(V?LOG\(.*\))|(.*\.?.*(?i)(log).*)))
+        - patterns:
+          - pattern: |
+              $STRING_STREAM << "$SQL" << ... << $EXPR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+          - metavariable-regex:
+              metavariable: $STRING_STREAM
+              regex: (?!((std::cout)|(V?LOG\(.*\))|(.*\.?.*(?i)(log).*)))
+        - patterns:
+          - pattern: |
+              "$SQL" + $EXPR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              "$SQL" + ... + $EXPR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR += $EXPR;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR += $EXPR + ...;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR += ... + $EXPR;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR += ... + $EXPR + ...;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR += $EXPR;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR += $EXPR + ...;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR += ... + $EXPR;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR += ... + $EXPR + ...;
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR.append($EXPR);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR.append($EXPR + ...);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR.append(... + $EXPR);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL";
+              ...
+              $STR.append(... + $EXPR + ...);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR.append($EXPR);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR.append($EXPR + ...);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR.append(... + $EXPR);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: |
+              $STR = "$SQL" + ...;
+              ...
+              $STR.append(... + $EXPR + ...);
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: std::format("$SQL", ..., $EXPR, ...)
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+        - patterns:
+          - pattern: snprintf(..., "$SQL", ..., $EXPR, ...)
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|((CALL|call)\s\b\w{3,}\b))|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+  pattern-sanitizers:
+    - patterns:
+      - focus-metavariable: $X
+      - pattern-either:
+        - pattern: std::stoi($X)
+        - pattern: std::stol($X)
+        - pattern: std::stoll($X)
+        - pattern: std::stof($X)
+        - pattern: std::stod($X)
+        - pattern: std::stold($X)
+        - pattern: $X == ...
+        - pattern: ... == $X

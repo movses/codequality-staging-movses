@@ -56,7 +56,7 @@ class BaseController < ActionController::Base
   def test_calls4(user_input)
     opts = [user_input, "-c"] # local var
     # ruleid: AIK_ruby_BRAKE0014
-    system("ls #{opts opts}")
+    system("ls #{opts}")
   end
 
   def test_calls(user_input)

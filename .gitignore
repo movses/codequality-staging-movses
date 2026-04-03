@@ -1,2 +1,18 @@
 __pycache__/
 .env
+.venv/
+.direnv
+.envrc
+.python-version
+CLAUDE.*
+
+codequality/.env
+.vscode/
+.DS_Store
+
+# Evaluation results
+eval_results/
+codequality-evals/eval_results/
+
+.idea/
+aikido-sast/node_modules/

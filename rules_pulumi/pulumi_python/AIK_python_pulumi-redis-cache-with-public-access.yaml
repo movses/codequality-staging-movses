@@ -1,0 +1,27 @@
+rules:
+  - id: AIK_python_pulumi-redis-cache-with-public-access
+    message: Ensure security by disabling public network access to Azure Redis Cache
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - metavariable-regex:
+          metavariable: $AZURE
+          regex: (pulumi_azure_native|pulumi_azure)
+      - pattern-either:
+        - patterns:
+          - metavariable-regex:
+              metavariable: $ACCESS
+              regex: (public_network_access)
+          - pattern-either:
+            - pattern-inside:  |
+                $AZURE.redis.Redis("$NAME", ..., $ACCESS="Enabled", ...)
+            - pattern-inside:  |
+                $AZURE.redis.Redis("$NAME", ..., $ACCESS=$AZURE.redis.PublicNetworkAccess.ENABLED, ...)
+          - focus-metavariable: $ACCESS
+        - patterns:
+          - pattern-inside:  |
+                $AZURE.redis.Redis("$NAME", ...)
+          - pattern-not-inside:  |
+                $AZURE.redis.Redis("$NAME", ..., public_network_access=$CONFIG, ...)
+          - focus-metavariable: $NAME

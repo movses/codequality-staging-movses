@@ -10,20 +10,30 @@ rules:
         - https://hexdocs.pm/elixir/Code.html
     mode: search
     patterns:
+      - pattern-not-inside:  | 
+          defmodule $MODULE.Release do
+          ...
+      - pattern-not-inside:  | 
+          defmacro ... do
+          ...
+          end
+      - pattern-not-inside:  | 
+          %Macro.Env{} = ...
+          end
       - pattern-either:
         - patterns:
               - pattern: Code.$EVALTYPE("...")
               - pattern-regex: "(<>|{|#)"
               - metavariable-regex:
                   metavariable: $EVALTYPE
-                  regex: "(eval_string|eval_file|eval_quoted)"
+                  regex: "^(eval_string|eval_file|eval_quoted)$"
         - patterns:
               - pattern: Code.$EVALTYPE(...)
               - pattern-not: Code.$EVALTYPE("...")
               - pattern-not-regex: "(<>|{|#)" 
               - metavariable-regex:
                   metavariable: $EVALTYPE
-                  regex: "(eval_string|eval_file|eval_quoted)"          
+                  regex: "^(eval_string|eval_file|eval_quoted)$"          
     options:
       generic_comment_style: "shell"
       generic_engine: aliengrep

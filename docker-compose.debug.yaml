@@ -1,0 +1,14 @@
+services:
+  quality_debug:
+    container_name: quality_debug
+    build:
+      context: .
+      dockerfile: debug.Dockerfile
+    env_file:
+      - .env.sample
+      - .env
+    ports:
+      - "9002:8080"
+      - "5678:5678"
+    environment:
+      - DEBUG_MODE=true

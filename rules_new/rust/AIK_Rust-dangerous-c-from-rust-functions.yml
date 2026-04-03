@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_Rust-dangerous-c-from-rust-functions
+    message: Rust call to known unsafe C functions detected
+    severity: WARNING
+    languages: [rust]
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-either:
+        - pattern: libc::$DANGEROUS(...)
+        - pattern: pub unsafe extern "C" fn $DANGEROUS(...) { ... }
+      - metavariable-regex:
+          metavariable: $DANGEROUS
+          regex: ^(alloc_bytes|clone_bytes|alloc_thing|pfree|malloc|pfreeany|strcmp|strncmp|strcasecmp|strncasecmp|memcmp|strcpy|strncpy|gets|fgets|sprintf|strcat|strlen)$

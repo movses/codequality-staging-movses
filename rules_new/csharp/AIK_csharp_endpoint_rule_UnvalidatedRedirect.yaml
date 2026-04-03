@@ -1,0 +1,49 @@
+rules:
+  - id: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+    languages:
+      - csharp
+    mode: taint
+    options:
+      taint_assume_safe_booleans: true
+    message: The application may allow open redirects if created using user supplied input.
+    severity: WARNING
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: (..., $PARAM, ...) => { ... }
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: HttpRouteUrl(...)
+          - pattern: RouteUrl(...)
+          - pattern: Action(...)
+          - pattern: Url.HttpRouteUrl(...)
+          - pattern: Url.RouteUrl(...)
+          - pattern: Url.Action(...)
+          - pattern-inside: |
+              if (<... IsLocalUrl(...) ...>) {
+                  ...
+              }
+          - pattern-inside: |
+              if (<... $URL.IsLocalUrl(...) ...>) {
+                  ...
+              }
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      $URL.IsLocalUrl(...) ? $METHOD(...) : ...
+                  - pattern-inside: |
+                      $URL.IsLocalUrl(...) ? ... .$METHOD(...) : ...
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(Redirect|RedirectPermanent)$
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern: ... .Redirect($PARAM, ...)
+              - pattern: Redirect($PARAM, ...)
+              - pattern: ... .RedirectPermanent($PARAM, ...)
+              - pattern: RedirectPermanent($PARAM, ...)
+              - pattern: new RedirectResult($PARAM, ...)

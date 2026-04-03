@@ -4,6 +4,10 @@ def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B318
     return xml.dom.minidom.parse(user_id)
 
+def fetch_user_by_id() -> str:
+    # ruleid: AIK_python_B318
+    return xml.dom.minidom.parse(request.form.get('code'))
+
 def fetch_user_by_id(user_input: str) -> str:
     # ruleid: AIK_python_B318
     return minidom.parseString(user_input)

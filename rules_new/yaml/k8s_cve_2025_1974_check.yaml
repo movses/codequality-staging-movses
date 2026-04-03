@@ -1,0 +1,28 @@
+rules:
+  - id: "AIK_yaml_cve_2025_1974_check"
+    languages:
+      - "yaml"
+    message: |
+      This version of nginx ingress controller is vulnerable to CVE-2025-1974.
+    pattern-either:
+      - patterns: # /kubernetes-ingress-controller/nginx-ingress-controller:1.1.0
+        - pattern: "image: $VALUE"
+        - metavariable-regex:
+            metavariable: $VALUE
+            regex: (?i).*(?P<CONTROLLER>nginx-ingress-controller):(?P<VERSION>(0\.[0-9]+\.[0-9]+|1\.(?:[0-9]|10)\.[0-9]+|1\.11\.[0-4]|1\.12(?:\.0)?(?!\.[0-9]))).*
+      - patterns: # /kubernetes-ingress-controller/nginx-ingress-controller:v1.1.0
+        - pattern: "image: $VALUE"
+        - metavariable-regex:
+            metavariable: $VALUE
+            regex: (?i).*(?P<CONTROLLER>nginx-ingress-controller):v(?P<VERSION>(0\.[0-9]+\.[0-9]+|1\.(?:[0-9]|10)\.[0-9]+|1\.11\.[0-4]|1\.12(?:\.0)?(?!\.[0-9]))).*
+      - patterns: # ingress-nginx/controller:v0.0.1
+        - pattern: "image: $VALUE"
+        - metavariable-regex:
+            metavariable: $VALUE
+            regex: (?i).*(?P<CONTROLLER>ingress-nginx/controller):v(?P<VERSION>(0\.[0-9]+\.[0-9]+|1\.(?:[0-9]|10)\.[0-9]+|1\.11\.[0-4]|1\.12(?:\.0)?(?!\.[0-9]))).*
+      - patterns: # ingress-nginx/controller:0.0.1
+        - pattern: "image: $VALUE"
+        - metavariable-regex:
+            metavariable: $VALUE
+            regex: (?i).*(?P<CONTROLLER>ingress-nginx/controller):(?P<VERSION>(0\.[0-9]+\.[0-9]+|1\.(?:[0-9]|10)\.[0-9]+|1\.11\.[0-4]|1\.12(?:\.0)?(?!\.[0-9]))).*
+    severity: "WARNING"

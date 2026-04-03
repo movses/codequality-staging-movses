@@ -1,0 +1,41 @@
+rules:
+  - id: AIK_Apex_insecure-page-patterns
+    languages:
+      - generic
+    message: User controlled unsanitized data in methods like `innerHTML`, `outerHTML`, `document.write`, or `<apex:outputText>`
+      is an anti-pattern that can lead to XSS vulnerabilities'
+    severity: ERROR
+    paths:
+      include:
+        - "*.page"
+    patterns:
+      - pattern-not-inside: |
+          <apex:outputText>
+          ...
+          </apex:outputText>
+      - pattern-either:
+        - patterns:
+          - pattern-not-regex: (SUBSTITUTE|JSENCODE|JSINHTMLENCODE|HTMLENCODE|\$Label|\$label|\$Setup|\$setup|testClass|\!IF\(|\!if\()
+          - pattern: <apex:outputText ... escape="false" ... />
+          - pattern: <apex:outputText ... value="{...}" ... />
+        - patterns:
+          - pattern-not-regex: (SUBSTITUTE|JSENCODE|JSINHTMLENCODE|HTMLENCODE|\$Label|\$label|\$Setup|\$setup|testClass|\!IF\(|\!if\()
+          - pattern-either:
+            - pattern: $X.innerHTML = '...{...!$INPUT...}...';
+            - pattern: $X.outerHTML = '...{...!$INPUT...}...';
+            - pattern: document.write('...{...!$INPUT...}...');
+            - pattern: $X.innerHTML = '...{...!$$INPUT...}...';
+            - pattern: $X.outerHTML = '...{...!$$INPUT...}...';
+            - pattern: document.write('...{...!$$INPUT...}...');
+        - patterns:
+          - pattern-not-regex: (SUBSTITUTE|JSENCODE|JSINHTMLENCODE|HTMLENCODE|\$Label|\$label|\$Setup|\$setup|testClass|\!IF\(|\!if\()
+          - pattern-either:
+            - pattern: <$TAG> {!$INPUT...} </$TAG>
+            - pattern: <$TAG> {!$$INPUT...} </$TAG>
+            - pattern: <$TAG> $VAR $X = "{!$INPUT...}"; </$TAG>
+            - pattern: <$TAG> $VAR $X = "{!$$INPUT...}"; </$TAG>
+            - pattern: <$TAG> $VAR $X = '{!$INPUT...}'; </$TAG>
+            - pattern: <$TAG> $VAR $X = '{!$$INPUT...}'; </$TAG>
+        - patterns:
+          - pattern-not-regex: (SUBSTITUTE|JSENCODE|JSINHTMLENCODE|HTMLENCODE|\$Label|\$label|\$Setup|\$setup|testClass|\!IF\(|\!if\()
+          - pattern: <apex:includeScript value="{!$$CurrentPage.parameters.$INPUT}" />

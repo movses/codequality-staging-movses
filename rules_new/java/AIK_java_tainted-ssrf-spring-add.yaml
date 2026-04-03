@@ -1,0 +1,154 @@
+rules:
+  - id: AIK_java_tainted-ssrf-spring-add
+    message: Untrusted input might be used to build an HTTP request
+    severity: ERROR
+    languages:
+      - java
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $METHODNAME(..., $TYPE $SOURCE,...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  $METHODNAME(..., $TYPE $SOURCE,...) {
+                    ...
+                  }
+          - metavariable-regex:
+              metavariable: $TYPE
+              regex: ^(?!(Double|Char|char|Date))
+          - focus-metavariable: $SOURCE
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: |
+                      $R = HttpRequest. ... .$FUNC($URL). ... .build();
+                      ...
+                      ($CLASS $CLIENT).send($R, ...);
+                  - metavariable-regex:
+                      metavariable: $FUNC
+                      regex: ^(newBuilder|uri)$
+                  - metavariable-regex:
+                      metavariable: $CLASS
+                      regex: ^.*(HttpClient)$
+              - patterns:
+                - pattern: |
+                    $R = new GetMethod($URL);
+                    ...
+                    ($CLASS $CLIENT). ... .executeMethod($R, ...);
+                - metavariable-regex:
+                    metavariable: $CLASS
+                    regex: ^.*(HttpClient)$
+              - patterns:
+                - pattern: |
+                    $R = new HttpGet($URL);
+                    ...
+                    ($CLASS $CLIENT). ... .execute($R, ...);
+                - metavariable-regex:
+                    metavariable: $CLASS
+                    regex: ^.*(HttpClient)$
+              - patterns:
+                  - pattern: |
+                      Jsoup.connect($URL). ... .$SOUPFUNC(...);
+                  - metavariable-regex:
+                      metavariable: $SOUPFUNC
+                      regex: ^(execute|get|post)$
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: >
+                          $R = new Request.Builder(). ... .url($URL). ...
+                          .build();
+                          ...
+                          (OkHttpClient $CLIENT).newCall($R).execute(...);
+                      - pattern-inside: >
+                          $R = new Request.Builder(). ... .url($URL). ...
+                          .build();
+                          ...
+                          (Call $OKHTTPCALL).execute(...);
+              - patterns:
+                  - pattern: |
+                      (RestTemplate $REST).$RESTFUNC($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $RESTFUNC
+                      regex: ^(exchange|doExecute|execute|getForEntity|getForObject|patchForObject|postForEntity|postForLocation|postForObject|put)$
+              - patterns:
+                  - pattern: >
+                      (WebClient $CLIENT). ... .$URIFUNC($URL). ...
+                      .retrieve(...)
+                  - metavariable-regex:
+                      metavariable: $URIFUNC
+                      regex: ^(uri|baseUrl|create)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: |
+                          new URL($URL, ...).$FUNC(...)
+                      - pattern: |
+                          new URI($URL, ...).toUrl().$FUNC(...).connect()
+                      - pattern: |
+                          (URL $NEW) = new URL($URL, ...);
+                          ...
+                          $NEW.$FUNC(...);
+                      - pattern: |
+                          (URI $NEW) = new URI($URL, ...);
+                          ...
+                          $NEW.toUrl().$FUNC(...).connect();
+                  - metavariable-regex:
+                      metavariable: $FUNC
+                      regex: ^(openConnection|openStream)$
+              - pattern: new java.net.Socket($URL, ...);
+              - pattern: java.net.InetAddress.getByName($URL);
+              - pattern: (Client $CLIENT).target($URL).request().get(...);
+          - focus-metavariable: $URL
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                - pattern-either:
+                    - pattern: |
+                        "$REPLACE" + $X
+                    - pattern: |
+                        String $STR = "$REPLACE";
+                        ...
+                        $STR += <...$X...>;
+                    - pattern: |
+                        String $STR = new String("$REPLACE");
+                        ...
+                        $STR += <...$X...>;
+                - metavariable-regex:
+                    metavariable: $REPLACE
+                    regex: ^(?!((https?:)?\/\/)$)
+              - patterns:
+                - pattern: |
+                    String.format("$REPLACE", $X, ...)
+                - metavariable-regex:
+                    metavariable: $REPLACE
+                    regex: ^(?!((https?:)?\/\/)?%s).*$
+          - focus-metavariable: $X
+      - patterns:
+        - focus-metavariable: $VAR
+        - pattern-either:
+          - pattern: (int) $VAR
+          - pattern: (long) $VAR
+          - pattern: (float) $VAR
+          - pattern: (double) $VAR
+          - pattern: (boolean) $VAR
+          - pattern: new Integer($VAR)
+          - pattern: new Long($VAR)
+          - pattern: new Float($VAR)
+          - pattern: new Double($VAR)
+          - pattern: new Boolean($VAR)
+          - pattern: Integer.parseInt($VAR)
+          - pattern: Double.parseInt($VAR)
+          - pattern: Long.parseLong($VAR)
+          - pattern: Float.parseFloat($VAR)
+          - pattern: Boolean.parseBoolean($VAR)
+          - pattern: $ANY.parse($VAR)
+          - pattern: $ANY.valueOf($VAR)
+          - pattern: $ANY.getNumericValue($VAR)
+          - pattern: Date $DATE = <...$VAR...>;
