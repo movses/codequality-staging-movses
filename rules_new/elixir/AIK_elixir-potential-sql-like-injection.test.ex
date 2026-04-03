@@ -35,8 +35,7 @@ defmodule like_injections do
     value =
         name
         |> String.replace("%", "\\%")
-    # TODO should be ok, pattern above does not work in opengrep
-    # ruleid: AIK_elixir-potential-sql-like-injection
+    # ok: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(t.name, ^value))
   end
 
@@ -56,6 +55,12 @@ defmodule like_injections do
   def queryInject(%{"sql" : sql}) do
     # todo: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(t.name, ^sql))
+  end
+
+  defp filter_by(query, :name, %{name: name}) do
+    like_cond = "%#{name}%"
+    # todo: AIK_elixir-potential-sql-like-injection
+    where(query, [org], like(org.name, ^like_cond))
   end
 
   def user(id) do
