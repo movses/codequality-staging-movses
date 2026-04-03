@@ -85,6 +85,12 @@ rules:
                   - metavariable-regex:
                       metavariable: $SQL
                       regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+              - patterns:
+                  - focus-metavariable: $EXPR
+                  - pattern: Kernel.<>("$SQL", $EXPR)
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
     pattern-sanitizers:
       - pattern-either:
           - pattern: Integer.parse($_)

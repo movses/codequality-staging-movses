@@ -81,6 +81,105 @@ defmodule Carafe.Potions do
       )
   end
 
+  def concat_direct(params) do
+    id = params["id"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = "SELECT * FROM users WHERE id = " <> id
+    Repo.query!(query)
+  end
+
+  def concat_kernel_explicit(params) do
+    id = params["id"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Kernel.<>("SELECT * FROM sessions WHERE id = ", id)
+    Repo.query!(query)
+  end
+
+  def concat_kernel_explicit2(params) do
+    id = params["id"]
+    select = "SELECT * FROM sessions WHERE id = "
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Kernel.<>(select, id)
+    Repo.query!(query)
+  end
+
+  def concat_chained(params) do
+    name = params["name"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = "SELECT * FROM users WHERE name = '" <> name <> "'"
+    Repo.query!(query)
+  end
+
+  def concat_delete(conn) do
+    token = conn.params["token"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = "DELETE FROM sessions WHERE token = " <> token
+    Repo.query!(query)
+  end
+
+  def concat_insert(params) do
+    val = Map.get(params, "value")
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = "INSERT INTO logs (msg) VALUES ('" <> val <> "')"
+    Repo.query!(query)
+  end
+
+  def concat_update(params) do
+    email = params["email"]
+    uid = params["uid"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = "UPDATE users SET email = '" <> email <> "' WHERE id = " <> uid
+    Repo.query!(query)
+  end
+
+  def concat_map_get(params) do
+    col = Map.get(params, "col")
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = "SELECT " <> col <> " FROM reports"
+    Repo.query!(query)
+  end
+
+  def concat_path_params(conn) do
+    id = conn.path_params["id"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    Repo.query!("SELECT * FROM items WHERE id = " <> id)
+  end
+
+  def enum_join_basic(params) do
+    id = params["id"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Enum.join(["SELECT * FROM products WHERE id =", id], " ")
+    Repo.query!(query)
+  end
+
+  def enum_join_like(params) do
+    term = params["q"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Enum.join(["SELECT * FROM posts WHERE title LIKE '%", term, "%'"], "")
+    Repo.query!(query)
+  end
+
+  def enum_join_delete(conn) do
+    token = conn.query_params["token"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Enum.join(["DELETE FROM sessions WHERE token =", token], " ")
+    Repo.query!(query)
+  end
+
+  def enum_join_map_get(params) do
+    col = Map.get(params, "sort_col")
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Enum.join(["SELECT id, name FROM users ORDER BY", col, "ASC"], " ")
+    Repo.query(query)
+  end
+
+  def enum_join_conn(conn) do
+    status = conn.body_params["status"]
+  # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    query = Enum.join(["SELECT * FROM orders WHERE status =", "'#{status}'"], " ")
+    Repo.query!(query)
+  end
+
   def get_name_get_injection2(params) do
     name = params["name"]
 
@@ -94,23 +193,21 @@ defmodule Carafe.Potions do
   end
 
   def create_missing_owner_x_records(database_name) do
-# ok: AIK_elixir-potential-sql-injection-ectoquery
+    # ok: AIK_elixir-potential-sql-injection-ectoquery
     Logger.info("processing records for #{database_name}")
 
-    run_in_batches(
-      fn rows ->
-        values_text =
-          rows
-          |> Enum.map_join(",", fn row ->
-            "(#{Enum.at(row, 0)}, #{Enum.at(row, 1)}, #{Enum.at(row, 1)}, '#{Enum.at(row, 2) |> Calendar.strftime("%y-%m-%d %H:%M:%S")}')"
-          end)
+    run_in_batches(fn rows ->
+      values_text =
+        rows
+        |> Enum.map_join(",", fn row ->
+          "(#{Enum.at(row, 0)}, #{Enum.at(row, 1)}, #{Enum.at(row, 1)}, '#{Enum.at(row, 2) |> Calendar.strftime("%y-%m-%d %H:%M:%S")}')"
+        end)
 
-        {:ok, results} =
-          run_query(
-# ruleid: AIK_elixir-potential-sql-injection-ectoquery
-            "INSERT INTO #{database_name}.EntityOwnerX (EntityID, UserID, ChangedByUserID, VisibleCreated) VALUES #{values_text}"
-          )
-      end
-    )
+      {:ok, results} =
+        run_query(
+          # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+          "INSERT INTO #{database_name}.EntityOwnerX (EntityID, UserID, ChangedByUserID, VisibleCreated) VALUES #{values_text}"
+        )
+    end)
   end
 end
