@@ -48,6 +48,16 @@ defmodule like_injections do
     preload: [:steps]
   end
 
+  def queryInject(%{"sql" => sql}) do
+    # todo: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(t.name, ^sql))
+  end
+
+  def queryInject(%{"sql" : sql}) do
+    # todo: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(t.name, ^sql))
+  end
+
   def user(id) do
     group = id
     permissions = from(g in Pls.Repo.Group,
