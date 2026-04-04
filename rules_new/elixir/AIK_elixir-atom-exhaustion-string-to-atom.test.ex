@@ -10,7 +10,7 @@ defmodule FooBar.Utils.AtomConverter do
   end
 
   defp key_to_atom({key, value}) do
-    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
     {String.to_atom("#{key}"), value}
   end
 
@@ -198,8 +198,44 @@ defmodule FooBar.Utils.AtomConverter do
 
     def display_data(data) do
     data
-    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
     |> Enum.map(fn {k, v} -> %{String.to_atom(k) => v} end)
     |> Enum.reduce(fn map, acc -> Map.merge(acc, map) end)
+    end
+
+    def cast(
+        %Changes.NewRecord{
+            type: "INSERT",
+            schema: schema,
+            table: table,
+            columns: columns,
+            record: record,
+            commit_timestamp: timestamp
+        },
+        app_name
+        ) do
+    %Event{
+    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+        name: String.to_atom(table),
+        type: :insert,
+        source: cast_source(app_name, schema, table, columns),
+        new_record: record,
+        timestamp: timestamp
+    }
+    end
+
+    defp build_function_call([function_name | args]) do
+        # todo: AIK_elixir-atom-exhaustion-string-to-atom
+        func = String.to_atom(function_name)
+        # todo: AIK_elixir-atom-exhaustion-string-to-atom
+        cols = Enum.map(function_name, &String.to_atom(&1))
+    end
+
+    defp get_locations(params, location_bound) do
+        cond do
+    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+            station_codes = Map.get(params, String.to_atom("#{location_bound}_station_codes")) ->
+            Enum.map(station_codes, &{:station, &1})
+        end
     end
 end
