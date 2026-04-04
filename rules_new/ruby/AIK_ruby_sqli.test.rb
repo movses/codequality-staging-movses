@@ -62,6 +62,8 @@
     # ok: AIK_ruby_sqli
     query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.to_i
     # ok: AIK_ruby_sqli
+    query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.to_i(2)
+    # ok: AIK_ruby_sqli
     "SELECT * FROM articles WHERE id = AND author_id = ".concat(user_input.to_f)
     # ok: AIK_ruby_sqli
     user_input.to_h.prepend( "SELECT * FROM articles WHERE id = AND author_id = ")
@@ -97,6 +99,8 @@
     query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.hour
     # ok: AIK_ruby_sqli
     query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.localTime
+    # ok: AIK_ruby_sqli
+    query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.localTime("+02:00")
     # ok: AIK_ruby_sqli
     query = "SELECT * FROM articles WHERE id = AND author_id = " + user_input.strftime("%Y-%m-%d")
     # ok: AIK_ruby_sqli
