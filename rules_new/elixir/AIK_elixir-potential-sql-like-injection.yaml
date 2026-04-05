@@ -58,7 +58,13 @@ rules:
               - metavariable-regex:
                   metavariable: $LOG
                   regex: ^(log|logger|Log|Logger)$
-          - pattern: $X |> String.replace("%", $_)
-          - pattern: |
-              $X 
-              |> String.replace("%", $_)
+          - patterns:
+            - metavariable-regex:
+                metavariable: $WILDCARD
+                regex: ^(\%|\_)$
+            - pattern-either:
+                - pattern: $X |> String.replace("$WILDCARD", $_)
+                - pattern: |
+                    $X 
+                    |> String.replace("$WILDCARD", $_)
+                    ...

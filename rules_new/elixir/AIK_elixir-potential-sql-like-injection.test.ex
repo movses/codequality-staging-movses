@@ -48,18 +48,18 @@ defmodule like_injections do
   end
 
   def queryInject(%{"sql" => sql}) do
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(t.name, ^sql))
   end
 
-  def queryInject(%{"sql" : sql}) do
-    # todo: AIK_elixir-potential-sql-like-injection
+  def queryInject(%{"sql" => sql}) do
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(t.name, ^sql))
   end
 
   defp filter_by(query, :name, %{name: name}) do
     like_cond = "%#{name}%"
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     where(query, [org], like(org.name, ^like_cond))
   end
 
