@@ -1,14 +1,14 @@
 ###### Reference from Git compare showing both vulnerable code and its mitigation
-#https://github.com/duffelhq/paginator/commit/bf45e92602e517c75aea0465efc35cd661d9ebf8#diff-32921cf1556d76573a1958c0ddee5bf2ff7c6e31ba091a716ba7f68d4f5dc473R9 ###
+# https://github.com/duffelhq/paginator/commit/bf45e92602e517c75aea0465efc35cd661d9ebf8#diff-32921cf1556d76573a1958c0ddee5bf2ff7c6e31ba091a716ba7f68d4f5dc473R9 ###
 defmodule Paginator.Cursor do
   @moduledoc false
 
   def decode(nil), do: nil
 
   def decode(encoded_cursor) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     encoded_cursor
     |> Base.url_decode64!()
-    # ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term([:safe])
   end
 
@@ -22,21 +22,20 @@ end
 
 defmodule MoreTestCases do
   defp parse_metadata(encoded_metadata) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     encoded_metadata
     |> Base.url_decode64!()
-    # ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term()
   end
 
   defp decompress_hit(hit) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     hit
     |> Base.decode64!()
     |> :zlib.gunzip()
-    # ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term()
   end
 end
-
 
 defmodule FooBar.Utils.Converter do
   @alphanumerics Enum.concat([?A..?Z, ?a..?z, ?0..?9])
@@ -45,7 +44,7 @@ defmodule FooBar.Utils.Converter do
                 |> :code.priv_dir()
                 |> Path.join("replacements.etf")
                 |> File.read!()
-# ok: AIK_elixir-potential-rce-binary-to-term
+                # ok: AIK_elixir-potential-rce-binary-to-term
                 |> :erlang.binary_to_term()
 
   def load_config_from_network(socket) do
@@ -55,16 +54,16 @@ defmodule FooBar.Utils.Converter do
   end
 
   def decode_user_payload(base64_input) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     base64_input
     |> Base.decode64!()
-    # ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term()
   end
 
   def load_cache(cache_path) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     cache_path
     |> File.read!()
-    # ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term()
   end
 
@@ -75,7 +74,7 @@ defmodule FooBar.Utils.Converter do
   end
 
   def safe_decode(binary) when is_binary(binary) do
-  # todoruleid: AIK_elixir-potential-rce-binary-to-term
+    # todoruleid: AIK_elixir-potential-rce-binary-to-term
     :erlang.binary_to_term(binary, [:safe])
   rescue
     ArgumentError -> {:error, :unsafe_term}
@@ -85,7 +84,7 @@ defmodule FooBar.Utils.Converter do
     expected = :crypto.mac(:hmac, :sha256, app_secret(), binary)
 
     if Plug.Crypto.secure_compare(expected, hmac_signature) do
-    # ok: AIK_elixir-potential-rce-binary-to-term
+      # ok: AIK_elixir-potential-rce-binary-to-term
       {:ok, :erlang.binary_to_term(binary, [:safe])}
     else
       {:error, :invalid_signature}
@@ -98,9 +97,9 @@ defmodule FooBar.Utils.Converter do
   end
 
   def load_internal_state(path) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     path
     |> File.read!()
-    # ruleid: AIK_elixir-potential-rce-binary-to-term
     |> :erlang.binary_to_term([:safe])
   end
 

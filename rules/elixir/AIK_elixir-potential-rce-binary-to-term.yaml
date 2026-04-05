@@ -16,26 +16,29 @@ rules:
         taint_assume_safe_booleans: true
     pattern-sources:
       - patterns:
+        - focus-metavariable: $X
         - pattern-either:
           - pattern-inside: |
-              def $FUNC(..., $X, ...) do
+              def $_(..., $X, ...) do
               ...
               end
           - pattern-inside: |
-              def $FUNC($X) when is_binary($X) do
+              def $_($X) when is_binary($X) do
               ...
               end
           - pattern-inside: |
-              def $FUNC(..., %{..., $ATM: $X, ...}, ...) do
+              def $_(..., %{..., $_: $X, ...}, ...) do
               ...
               end
           - pattern-inside: |
-              def $FUNC(..., %$ATOM{...} = $X, ...) do
+              def $_(..., %$_{...} = $X, ...) do
               ...
               end
     pattern-sinks:
       - patterns:
-        - pattern: :erlang.binary_to_term(...)
+        - pattern-either:
+          - pattern: :erlang.binary_to_term(...)
+          - pattern: $X |> :erlang.binary_to_term(...)
     pattern-sanitizers:
       - pattern-either:
         - pattern: String.replace(...)
@@ -50,7 +53,7 @@ rules:
               regex: ^(defmodule|use)$
           - metavariable-regex:
               metavariable: $BUILD
-              regex: ^(Release|Loadable|Task|Worker|Application|GenServer)$
+              regex: ^(Release|Loadable|Task|Worker|GenServer)$
           - pattern-either:
             - pattern-inside: |
                 $CLASS $STRUCT.$BUILD do
