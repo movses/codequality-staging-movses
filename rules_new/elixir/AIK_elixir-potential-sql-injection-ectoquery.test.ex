@@ -51,6 +51,11 @@ defmodule Carafe.Potions do
     |> Repo.all()
   end
 
+  def search(%{q: q}) do
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    SQL.query(Repo, "SELECT * FROM posts WHERE" <> q, [])
+  end
+
   def get_by_title(conn) do
     search_input = conn.params["search_input"]
     # ruleid: AIK_elixir-potential-sql-injection-ectoquery
