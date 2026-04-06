@@ -1,0 +1,57 @@
+rules:
+  - id: AIK_elixir-potential-rce-code-eval
+    message: Potential Remote Code Execution (RCE) vulnerability
+    severity: WARNING
+    languages:
+      - elixir
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  def $_(..., $X, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  fn ..., $X, ... ->
+                  ...
+                  end
+          - focus-metavariable: $X
+      - pattern: System.argv()
+      - pattern: System.get_env(...)
+      - pattern: File.read(...)
+      - pattern: File.read!(...)
+      - pattern: IO.read(...)
+      - pattern: IO.gets(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: Code.$MODULE(..., $TAINTED, ...)
+          - metavariable-regex:
+              metavariable: $MODULE
+              regex: ^(eval_string|eval_file|eval_quoted)$
+          - focus-metavariable: $TAINTED
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: String.replace(...)
+          - patterns:
+              - pattern: Regex.$METHOD(...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(escape|replace)$
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $CLASS
+                  regex: ^(defmodule|defmacro|use)$
+              - metavariable-regex:
+                  metavariable: $BUILD
+                  regex: ^(Release|Loadable|Task|Worker|Application|GenServer)$
+              - pattern-either:
+                  - pattern-inside: |
+                      $CLASS $STRUCT.$BUILD do
+                      ...
+                  - pattern-inside: |
+                      $CLASS $BUILD
+                      ...
