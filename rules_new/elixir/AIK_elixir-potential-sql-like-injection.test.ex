@@ -8,6 +8,68 @@ defmodule like_injections do
     dynamic([q], like(fragment("LOWER(?)", field(q, ^field)), match) or ^dynamic)
   end
 
+  def search(%{q: q}) do
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(t.name, q))
+  end
+
+  def search(%{"filter" => %{"name" => name}}) do
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, q))
+  end
+
+  def handle(%User{name: name}) do
+    # todo: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, q))
+  end
+
+  def run([command | _]) do
+    # todo: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, command))
+  end
+
+  def run(name \\ "default") do
+    # todo: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, command))
+  end
+
+  def filter(query, params) do
+    params
+    |> Map.get("name")
+    |> then(fn name ->
+    # ruleid: AIK_elixir-potential-sql-like-injection
+        where(query, [u], like(u.name, ^name))
+    end)
+  end
+
+  def run(name) when is_binary(name) do
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, command))
+  end
+
+  def run(opts) do
+    cmd = Keyword.get(opts, :cmd)
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, cmd))
+    # todo: AIK_elixir-potential-sql-like-injection
+    Enum.map(cmd, &String.to_atom(&1))
+  end
+
+  Enum.map(params["fields"], fn field ->
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, field))
+  end)
+
+  Enum.map(data, fn {k, v} ->
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, k))
+  end)
+
+  def run({cmd, arg}) do
+    # ruleid: AIK_elixir-potential-sql-like-injection
+    dynamic([t], like(name, arg))
+  end
+
   def org_for_domain(domain) do
     if Utils.free_email_domain?(domain) do
       nil

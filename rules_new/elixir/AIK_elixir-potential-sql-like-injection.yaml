@@ -27,6 +27,10 @@ rules:
                   def $_(..., %$_{...} = $X, ...) do
                   ...
                   end
+              - pattern-inside: |
+                  fn ..., $X, ... ->
+                  ...
+                  end
           - focus-metavariable: $X
     pattern-sinks:
       - patterns:
