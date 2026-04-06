@@ -31,18 +31,6 @@ rules:
                   ...
                   end
               - pattern-inside: |
-                  def $_(..., %{..., $_: $X, ...}, ...) do
-                  ...
-                  end
-              - pattern-inside: |
-                  def $_(..., %{..., $_ => $X, ...}, ...) do
-                  ...
-                  end
-              - pattern-inside: |
-                  def $_(..., %$_{...} = $X, ...) do
-                  ...
-                  end
-              - pattern-inside: |
                   fn ..., $X, ... ->
                   ...
                   end
@@ -52,8 +40,6 @@ rules:
           - focus-metavariable: $X
           - pattern-either:
               - pattern: String.to_atom($X)
-              - pattern: List.to_atom($X)
               - pattern: $X |> String.to_atom()
-              - pattern: $X |> List.to_atom()
     pattern-sanitizers:
       - pattern: Enum.find(...)

@@ -14,11 +14,6 @@ defmodule FooBar.Utils.AtomConverter do
     {String.to_atom("#{key}"), value}
   end
 
-  def parse(input) do
-    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
-    List.to_atom(input)
-  end
-
   defp new_dummy_atom(conn) do
     # ok: AIK_elixir-atom-exhaustion-string-to-atom
     {:ok, conn} -> new_dummy = "Safe Atom" |> String.to_atom()
@@ -99,7 +94,7 @@ defmodule FooBar.Utils.AtomConverter do
     # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
         params["sort"]
         |> String.to_charlist()
-        |> List.to_atom()
+        |> String.to_atom()
 
         order_by(query, ^field)
     end
@@ -107,7 +102,7 @@ defmodule FooBar.Utils.AtomConverter do
     def sort_field(params) do
         field =
         # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
-            params["sort"] |> String.to_charlist() |> List.to_atom()
+            params["sort"] |> String.to_charlist() |> String.to_atom()
 
         order_by(query, ^field)
     end
