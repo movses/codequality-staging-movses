@@ -73,6 +73,23 @@ defmodule FooBar.Utils.Converter do
     :erlang.binary_to_term(value)
   end
 
+  def fetch_from_cache do
+    [ok, value] = System.argv()
+    # todo: AIK_elixir-potential-rce-binary-to-term
+    :erlang.binary_to_term(value)
+  end
+
+  def fetch_from_cache(key) do
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
+    :erlang.binary_to_term(System.get_env("test"))
+  end
+
+  def main do
+    path = IO.read(:line) |> String.trim()
+    # todo: AIK_elixir-potential-rce-binary-to-term
+    :erlang.binary_to_term(path)
+  end
+
   def safe_decode(binary) when is_binary(binary) do
     # todoruleid: AIK_elixir-potential-rce-binary-to-term
     :erlang.binary_to_term(binary, [:safe])
