@@ -22,13 +22,11 @@ rules:
           - focus-metavariable: $X
       - pattern: System.argv()
       - pattern: System.get_env(...)
-      - pattern: File.read(...)
-      - pattern: File.read!(...)
       - pattern: IO.read(...)
       - pattern: IO.gets(...)
     pattern-sinks:
       - patterns:
-          - pattern: Code.$MODULE(..., $TAINTED, ...)
+          - pattern: Code.$MODULE($TAINTED, ...)
           - metavariable-regex:
               metavariable: $MODULE
               regex: ^(eval_string|eval_file|eval_quoted)$
