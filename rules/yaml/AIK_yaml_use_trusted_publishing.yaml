@@ -15,3 +15,5 @@ rules:
               ... 
       - pattern: | 
             NODE_AUTH_TOKEN: $TOKEN
+      - pattern-not: |
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

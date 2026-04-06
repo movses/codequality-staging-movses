@@ -1,6 +1,6 @@
-# This workflow will upload semgrep rules to S3 to be used by Aikido selfscanner
+# This workflow will upload opengrep rules to S3 to be used by Aikido selfscanner
 
-name: Upload Semgrep rules to S3
+name: Upload opengrep rules to S3
 
 on:
   push:
@@ -10,8 +10,8 @@ on:
 
 jobs:
 
-  validate-semgrep-rules:
-    runs-on: ubuntu-latest
+  validate-opengrep-rules:
+    runs-on: standard-runner-no-rights-public-ip
     steps:
       - uses: actions/checkout@v3
         with:
@@ -20,24 +20,32 @@ jobs:
         uses: actions/setup-python@61a6322f88396a6271a6ee3565807d608ecaddd1  # v4
         with:
           python-version: 3.11
-      - name: Install semgrep
+      - name: Install opengrep
         run: |
-          python -m pip install semgrep==1.52.0
-      - name: Validate Semgrep rules
+          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.17.0/opengrep_manylinux_x86
+          sudo chmod +x /usr/local/bin/opengrep
+          opengrep --version
+      - name: Validate opengrep rules
         run: |
-           semgrep --validate --config rules_new/
-      - name: Test Semgrep rules
+          opengrep --validate --config rules/
+      - name: Validate opengrep rules_new
         run: |
-           semgrep --test rules_new/
+          opengrep --validate --config rules_new/
+      - name: Test opengrep rules
+        run: |
+          opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
+      - name: Test opengrep rules_new
+        run: |
+          opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
   
   build:
-    runs-on: S3-deployer
-    needs: [validate-semgrep-rules]
+    runs-on: standard-runner-no-rights-public-ip
+    needs: [validate-opengrep-rules]
     steps:
     - uses: actions/checkout@v3
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
-    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer semgrep version
+    # Files in the rules folder are written for an older version of semgrep. Aikido selfscanner uses a newer opengrep version
     # In newer versions / character is no longer allowed, so we need to replace it with some valid chars
     # We use _._, so we can reparse this to slashes when saving issues by these rules in Aikido core
     # It also strips out comments
@@ -60,6 +68,25 @@ jobs:
           mkdir rules_for_zip
           find rules_new -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
           find rules -name '*.yaml' -o -name '*.yml' | cpio -pdm rules_for_zip
+    - name: Zip rules
+      run: |
+        cd rules_for_zip
+        zip -r all_rules.zip rules rules_new
+    - name: Upload rules zip artifact
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      with:
+        name: opengrep-rules-zip
+        path: rules_for_zip/all_rules.zip
+
+  upload-rules-to-s3:
+    runs-on: s3-deployer
+    needs: [build]
+    steps:
+    - name: Download rules zip artifact
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: opengrep-rules-zip
+        path: artifact
     - name: Setup AWS CLI Staging
       uses: aws-actions/configure-aws-credentials@v1
       if: github.ref == 'refs/heads/staging'
@@ -74,19 +101,11 @@ jobs:
         aws-access-key-id: ${{ secrets.S3_SEMGREP_RULES_AWS_ACCESS_KEY_ID_PROD }}
         aws-secret-access-key: ${{ secrets.AWS_S3_SEMGREP_RULES_SECRET_ACCESS_KEY_PROD }}
         aws-region: eu-west-1
-    - name: Zip rules
-      run: |
-        cd rules_for_zip
-        zip -r all_rules.zip rules rules_new
     - name: Sync zip to S3 bucket
       if: github.ref == 'refs/heads/staging'
-      run: |
-        cd rules_for_zip
-        aws s3 cp all_rules.zip s3://semgrep-rules-selfscanner
+      run: aws s3 cp artifact/all_rules.zip s3://semgrep-rules-selfscanner
     - name: Sync zip to S3 bucket
       if: github.ref == 'refs/heads/production'
-      run: |
-        cd rules_for_zip
-        aws s3 cp all_rules.zip s3://aikido-semgrep-rules-selfscanner
+      run: aws s3 cp artifact/all_rules.zip s3://aikido-semgrep-rules-selfscanner
 
 
