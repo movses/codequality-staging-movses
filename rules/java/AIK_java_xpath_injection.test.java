@@ -5,6 +5,8 @@ import javax.servlet.http.HttpServletResponse;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
 import org.w3c.dom.Document;
+import java.util.Scanner;
+import java.io.*;
 
 public class XPathInjectionTest {
 
@@ -89,5 +91,107 @@ public class XPathInjectionTest {
         xp.setXPathVariableResolver(resolver);
 // ok: AIK_java_xpath_injection
         xp.evaluate("/Employees/Employee[@emplid=$id]", doc);
+    }
+}
+
+class VulnScannerEvaluate {
+    void searchUserByScannedInput(Document doc) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String expr = sc.nextLine();
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class VulnBufferedReaderEvaluate {
+    void searchUserByBufferedInput(Document doc) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String expr = br.readLine();
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class VulnConsoleEvaluate {
+    void searchUserByConsoleInput(Document doc) throws Exception {
+        String expr = System.console().readLine();
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class VulnScannerCompile {
+    void compileExpressionFromScannedInput() throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String expr = sc.nextLine();
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().compile(expr);
+    }
+}
+
+class VulnBufferedReaderCompile {
+    void compileExpressionFromBufferedInput() throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String expr = br.readLine();
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().compile(expr);
+    }
+}
+
+class VulnConsoleCompile {
+    void compileExpressionFromConsoleInput() throws Exception {
+        String expr = System.console().readLine();
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().compile(expr);
+    }
+}
+
+class VulnConcatEvaluate {
+    void searchUserByNameWithConcatenatedInput(Document doc) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String expr = "/users/user[@name='" + sc.nextLine() + "']";
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class VulnStringFormatEvaluate {
+    void searchUserByIdWithFormattedInput(Document doc) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String expr = String.format("/users/user[@id='%s']", sc.nextLine());
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class VulnReassignment {
+    void searchBookByTitleWithBufferedInput(Document doc) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String base = "/store/book";
+        String expr = base + "[@title='" + br.readLine() + "']";
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class VulnInterprocedural {
+    XPathExpression compileExpressionFromRawInput(String raw) throws Exception {
+    // ruleid: AIK_java_xpath_injection
+        return XPathFactory.newInstance().newXPath().compile(raw);
+    }
+
+    void forwardScannedInputToCompiler() throws Exception {
+        Scanner sc = new Scanner(System.in);
+        compileExpressionFromRawInput(sc.nextLine());
+    }
+}
+
+class VulnTernary {
+    void searchWithConditionalUserInput(Document doc, boolean useInput) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String input = sc.nextLine();
+        String expr = useInput ? input : "/default/path";
+    // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
