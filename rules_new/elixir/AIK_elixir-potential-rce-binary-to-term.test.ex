@@ -75,7 +75,7 @@ defmodule FooBar.Utils.Converter do
 
   def fetch_from_cache do
     [ok, value] = System.argv()
-    # todo: AIK_elixir-potential-rce-binary-to-term
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     :erlang.binary_to_term(value)
   end
 
@@ -86,12 +86,12 @@ defmodule FooBar.Utils.Converter do
 
   def main do
     path = IO.read(:line) |> String.trim()
-    # todo: AIK_elixir-potential-rce-binary-to-term
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     :erlang.binary_to_term(path)
   end
 
   def safe_decode(binary) when is_binary(binary) do
-    # todoruleid: AIK_elixir-potential-rce-binary-to-term
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     :erlang.binary_to_term(binary, [:safe])
   rescue
     ArgumentError -> {:error, :unsafe_term}
