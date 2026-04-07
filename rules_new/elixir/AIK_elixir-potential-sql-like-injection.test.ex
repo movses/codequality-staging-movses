@@ -19,27 +19,27 @@ defmodule like_injections do
   end
 
   def handle(%User{name: name} = user) do
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(name, q))
   end
 
   def handle(%User{name: name} = user) do
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(user.name, q))
   end
 
   def handle(%User{name: name}) do
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(name, q))
   end
 
   def run([command | _]) do
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(name, command))
   end
 
   def run(name \\ "default") do
-    # todo: AIK_elixir-potential-sql-like-injection
+    # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(name, command))
   end
 
