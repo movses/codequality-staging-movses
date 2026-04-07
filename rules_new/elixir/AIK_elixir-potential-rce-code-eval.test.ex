@@ -139,7 +139,7 @@ defmodule Vulnerable.EvalString do
 
   def run_cli(argv \\ System.argv()) do
     case argv do
-      # todoruleid: AIK_elixir-potential-rce-code-eval
+      # ruleid: AIK_elixir-potential-rce-code-eval
       ["--eval", code | _] -> Code.eval_string(code)
       _ -> :noop
     end
@@ -172,7 +172,7 @@ defmodule Vulnerable.EvalFile do
 
   def run_cli(argv \\ System.argv()) do
     case argv do
-      # todoruleid: AIK_elixir-potential-rce-code-eval
+      # ruleid: AIK_elixir-potential-rce-code-eval
       ["--script", script | _] -> Code.eval_file(script)
       _ -> :noop
     end
@@ -181,7 +181,7 @@ defmodule Vulnerable.EvalFile do
   def run_env_script do
     # should be covered in the tainted rule
     path = System.get_env("STARTUP_SCRIPT")
-    # todoruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_file(path)
   end
 end
