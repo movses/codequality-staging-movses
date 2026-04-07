@@ -48,7 +48,7 @@ rules:
                   import $_ from 'sqlite3'
                   ...
               - pattern-inside: |
-                  import { ..., $MYSQL, ... } from 'sqlite3'
+                  import { ... } from 'sqlite3'
                   ...
               - pattern-inside: |
                   import $_,{ ... } from 'sqlite3'
