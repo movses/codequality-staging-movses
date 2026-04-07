@@ -69,3 +69,35 @@ export function runCommand(userInput) {
     });
 }
 
+function querySqlite(db, query) {
+    return new Promise((resolve, reject) => {
+        // ruleid: AIK_node_sqli_injection_sqlite3
+        db.all(query, (err, rows) => {
+        if (err) {
+            console.error(err);
+            return;
+        }
+        resolve(rows);
+        });
+    });
+}
+
+function testParseInt(req, res) {
+    const userId = req.query.id;
+
+    // ruleid: AIK_node_sqli_injection_sqlite3
+    db.all("SELECT * FROM users WHERE id = " + userId, (err, rows) => {
+        console.log(rows);
+    });
+
+    // ok: AIK_node_sqli_injection_sqlite3
+    const safeId = parseInt(userId, 10);
+    db.all("SELECT * FROM users WHERE id = " + safeId, (err, rows) => {
+        console.log(rows);
+    });
+
+    // ok: AIK_node_sqli_injection_sqlite3
+    db.all("SELECT * FROM users WHERE id = ?", [userId], (err, rows) => {
+        console.log(rows);
+    });
+}
