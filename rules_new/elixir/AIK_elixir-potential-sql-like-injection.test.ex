@@ -61,8 +61,6 @@ defmodule like_injections do
     cmd = Keyword.get(opts, :cmd)
     # ruleid: AIK_elixir-potential-sql-like-injection
     dynamic([t], like(name, cmd))
-    # todo: AIK_elixir-potential-sql-like-injection
-    Enum.map(cmd, &String.to_atom(&1))
   end
 
   Enum.map(params["fields"], fn field ->
