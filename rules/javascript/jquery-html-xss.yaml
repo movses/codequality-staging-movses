@@ -1,0 +1,32 @@
+rules:
+  - id: AIK_jquery-insecure-method
+    message: Possible DOM XSS vulnerability
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    options:
+      symbolic_propagation: true
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $.$METHOD($_, ...)
+              - pattern: $(...).$METHOD($_, ...)
+              - pattern: jQuery.$METHOD($_, ...)
+              - pattern: jQuery(...).$METHOD($_, ...)
+          - pattern-not: $.$METHOD("...", ...)
+          - pattern-not: $(...).$METHOD("...", ...)
+          - pattern-not: jQuery.$METHOD("...", ...)
+          - pattern-not: jQuery(...).$METHOD("...", ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript)$
+      - patterns:
+          - pattern-either:
+              - pattern: $(...).$METHOD($_, ...)
+              - pattern: jQuery(...).$METHOD($_, ...)
+          - pattern-not: $("...", ...).$METHOD(...)
+          - pattern-not: jQuery("...", ...).$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(appendTo|insertAfter|insertBefore|prependTo)$
