@@ -1,0 +1,21 @@
+rules:
+  - id: AIK_yaml_github-workflow-binary-integrity-check-missing
+    message: Binary downloaded without integrity check
+    languages:
+      - yaml
+    severity: "WARNING"
+    patterns:
+      - pattern-inside: |
+          run: ...
+      - pattern: $BIN
+      - metavariable-pattern:
+          metavariable: $BIN
+          patterns:
+            - pattern-regex: (?s)(curl|wget)\b.*(\|\s*(bash|sh|zsh|fish)|\.tar\.gz|\.tgz|\.tar\.bz2|\.tar\.xz|\.zip|\.deb|\.rpm|chmod\s+\+x)
+            - pattern-not-regex: (?s)(sha256sum|sha512sum|shasum|cosign\s+verify|gpg\s+--verify)
+    paths:
+      include:
+        - .github/workflows/**/*.yaml
+        - .github/workflows/**/*.yml
+        - .github/actions/**/*.yml
+        - .github/actions/**/*.yaml 
