@@ -13,4 +13,4 @@ rules:
           - pattern: |
               define: { ..., $KEY: <... process.env ...>, ... }
       - pattern-not: |
-          define: { ..., $KEY: <... process.env.$SOMETHING ...>, ... }
+          define: { ..., $KEY: <... process.env.$_ ...>, ... }
