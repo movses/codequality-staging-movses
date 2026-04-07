@@ -46,11 +46,17 @@ rules:
     - patterns:
       - focus-metavariable: $URL
       - pattern-either:
-          - patterns:
-              - pattern: $_.$FUNC($URL, ...)
+          - pattern-either:
+            - patterns:
+              - pattern: ($_ As HttpClient).$FUNC($URL, ...)
               - metavariable-regex:
                   metavariable: $FUNC
-                  regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync|PostAsync|DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
+                  regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync|PostAsync|Send|SendAsync)$
+            - patterns:
+              - pattern: ($_ As WebClient).$FUNC($URL, ...)
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
           - pattern: New Uri($URL, ...)
           - pattern: New HttpRequestMessage($_, $URL, ...)
           

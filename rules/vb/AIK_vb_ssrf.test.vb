@@ -84,6 +84,7 @@ Namespace GrpcGreeter.Services
             Return View()
         End Function
     End Class
+    
     Public Class GreeterService
         Inherits Controller
 
