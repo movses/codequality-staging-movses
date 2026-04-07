@@ -166,8 +166,7 @@ export const expressHandlerPattern = (req, res) => {
     el.outerHTML = req.body.userInput;
 
     function internalFunc() {
-        // needs a fix from opengrep
-        // todoruleid: AIK_js_insecure-document-method
+        // ruleid: AIK_js_insecure-document-method
         el.innerHTML = req.body.userInput;
     }
 };
@@ -202,8 +201,7 @@ Something.something = function (param1, param2, failCallback, successCallback) {
     if(g!="-1"){document.getElementById("something").innerHTML="&nbsp;[&nbsp;"+param1+"&nbsp;-&nbsp;"+param2+"&nbsp;]&nbsp;";}
 
     function internalFunc() {
-        // needs a fix from opengrep
-        // todoruleid: AIK_js_insecure-document-method
+        // ruleid: AIK_js_insecure-document-method
         el.innerHTML = param2;
     }
 }
