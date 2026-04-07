@@ -210,7 +210,7 @@ defmodule FooBar.Utils.AtomConverter do
         app_name
         ) do
     %Event{
-    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
         name: String.to_atom(table),
         type: :insert,
         source: cast_source(app_name, schema, table, columns),
@@ -220,15 +220,16 @@ defmodule FooBar.Utils.AtomConverter do
     end
 
     defp build_function_call([function_name | args]) do
-        # todo: AIK_elixir-atom-exhaustion-string-to-atom
+        # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
         func = String.to_atom(function_name)
+# we might need a pattern propagator here to catch the taint flow inside Enum.map
         # todo: AIK_elixir-atom-exhaustion-string-to-atom
         cols = Enum.map(function_name, &String.to_atom(&1))
     end
 
     defp get_locations(params, location_bound) do
         cond do
-    # todo: AIK_elixir-atom-exhaustion-string-to-atom
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
             station_codes = Map.get(params, String.to_atom("#{location_bound}_station_codes")) ->
             Enum.map(station_codes, &{:station, &1})
         end
