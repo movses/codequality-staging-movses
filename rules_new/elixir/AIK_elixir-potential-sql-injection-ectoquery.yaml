@@ -1,6 +1,6 @@
 rules:
   - id: AIK_elixir-potential-sql-injection-ectoquery
-    message: "Potential SQL injection vulnerability. Avoid direct string interpolation in SQL queries with Ecto, especially for user-controlled inputs. Should use Ecto parameterized queries and properly bond user-controlled inputs to prevent SQL injection attacks."
+    message: Potential SQL injection vulnerability
     severity: WARNING
     languages:
       - elixir
@@ -16,91 +16,51 @@ rules:
                   ...
                   end
               - pattern-inside: |
-                  def $_(..., %{..., $ATM: $X, ...}, ...) do
+                  fn ..., $X, ... ->
                   ...
                   end
-              - pattern-inside: |
-                  def $_(..., %{..., $ATM => $X, ...}, ...) do
-                  ...
-                  end
-              - pattern-inside: |
-                  def $_(..., %$ATOM{...} = $X, ...) do
-                  ...
-                  end
-          - pattern: $X
+          - focus-metavariable: $X
     pattern-sinks:
       - patterns:
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+          - focus-metavariable: $EXPR
           - pattern-either:
+              - pattern: |
+                  "$SQL" <> $EXPR
+              - pattern: |
+                  "$SQL" <> ... <> $EXPR
+              - pattern: |
+                  "$SQL#{$EXPR}..."
+              - pattern: Enum.join(["$SQL", ..., $EXPR, ...], ...)
               - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL" <> $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL" <> ... <> $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL#{$EXPR}..."
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?si)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: Enum.join(["$SQL", ..., $EXPR, ...], ...)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
                   - pattern-inside: |
                       $X = "$SQL"
                       ...
                   - pattern: $X <> $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
-                  - focus-metavariable: $EXPR
                   - pattern-inside: |
                       $X = "$SQL"
                       ...
                   - pattern: Enum.join([$X, $EXPR], ...)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
               - patterns:
-                  - focus-metavariable: $EXPR
                   - pattern-inside: |
                       $X = "$SQL"
                       ...
                   - pattern: Kernel.<>($X, $EXPR)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: Kernel.<>("$SQL", $EXPR)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+              - pattern: Kernel.<>("$SQL", $EXPR)
     pattern-sanitizers:
       - pattern-either:
           - pattern: Integer.parse($_)
           - pattern: String.to_integer($_)
           - pattern: String.to_float($_)
           - pattern: Ecto.Changeset.cast($_, ...)
+          - pattern: raise(...)
           - patterns:
               - pattern-either:
-                - pattern: $LOG.$_(...)
-                - pattern: $LOG(...)
+                  - pattern: $LOG.$_(...)
+                  - pattern: $LOG(...)
               - metavariable-regex:
                   metavariable: $LOG
                   regex: ^(log|logger|Log|Logger)$

@@ -37,6 +37,11 @@ defmodule Carafe.Potions do
     SQL.query(Repo, "SELECT * FROM posts WHERE" <> sql, [])
   end
 
+  def queryInject(%{"sql" => sql}) do
+    # ok: AIK_elixir-potential-sql-injection-ectoquery
+    raise("SELECT * FROM posts WHERE" <> sql)
+  end
+
   def query(%{"sql" => sql}) do
     # ok: AIK_elixir-potential-sql-injection-ectoquery
     Repo.query(String.to_integer(sql))
@@ -49,6 +54,11 @@ defmodule Carafe.Potions do
       where: fragment("f0.quantity >= #{min_q} AND f0.secret = FALSE")
     )
     |> Repo.all()
+  end
+
+  def search(%{q: q}) do
+    # ruleid: AIK_elixir-potential-sql-injection-ectoquery
+    SQL.query(Repo, "SELECT * FROM posts WHERE" <> q, [])
   end
 
   def get_by_title(conn) do
