@@ -1,17 +1,36 @@
 rules:
   - id: AIK_js-path-traversal-sendFile
+    message: Possible Path Traversal
+    languages:
+      - javascript
     mode: taint
+    severity: ERROR
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+            - patterns:
+              - pattern-inside: |
+                  function $_(..., $INPUT, ...) {
+                    ...
+                  }
+              - focus-metavariable: $INPUT
+            - patterns:
+              - pattern-inside: |
+                  (..., $INPUT, ...) => {
+                    ...
+                  }
+              - focus-metavariable: $INPUT
     pattern-sinks:
         - patterns:
             - focus-metavariable: $INPUT
             - pattern-either:
-              - pattern: $RES.sendFile(..., $INPUT, ...)
+              - pattern: $_.sendFile(..., $INPUT, ...)
             - pattern-either:
                 - pattern-inside: |
                     $EXPRESS = require('express')
                     ...
                 - pattern-inside: |
-                    $EXPRESS = require('express').$FUNC(...)
+                    $EXPRESS = require('express').$_(...)
                     ...
                 - pattern-inside: |
                     import $EXPRESS from 'express'
@@ -28,60 +47,64 @@ rules:
                 - pattern-inside: |
                     import { ..., express, ... } from $EXPRESS
                     ...
-    pattern-sources:
-      - patterns:
-          - pattern-either:
-            - patterns:
-              - pattern-inside: function ... ($REQ, $RES, ...) {...}
-              - pattern-either:
-                  - pattern: $REQ.$QUERY
-                  - pattern: $REQ.$BODY.$PARAM
-            - patterns:
-              - pattern-inside: |
-                  function $FUN(..., $INPUT, ...) {
-                    ...
-                  }
-              - pattern: $INPUT
-            - patterns:
-              - pattern-inside: |
-                  (..., $INPUT, ...) => {
-                    ...
-                  }
-              - pattern: $INPUT
-            - patterns:
-              - pattern-inside: |
-                  function $FUN() {
-                  ({..., $INPUT, ...}: Request, ...) => {
-                    ...
-                    }
-                    ...
-                  }
-              - pattern-either:
-                  - pattern: $INPUT
-                  - pattern: $INPUT.$QUERY
-                  - pattern: $INPUT.$BODY.$PARAM
     pattern-sanitizers:
       - pattern-either:
-          - pattern: $STRING.replace(...)
+          - pattern: $_.replace(...)
           - pattern-inside: |
-              $SAFE = {
+              $_ = {
               ...,
               root: path.$METHOD(__dirname, "..."),
               ...
               }
               ...
           - pattern-inside: |
-              $SAFE = {
+              $_ = {
               ...,
               root: "...",
               ...
               }
               ...
           - pattern: |
-              $RES.sendFile(..., {..., root: path.$METHOD(__dirname, "..."), ...}, ...)
+              $_.sendFile(..., {..., root: path.$METHOD(__dirname, "..."), ...}, ...)
           - pattern: |
-              $RES.sendFile(..., {..., root: "...", ...}, ...)
-    message: Possible Path Traversal
-    languages:
-      - javascript
-    severity: ERROR
+              $_.sendFile(..., {..., root: "...", ...}, ...)
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      if (... || !$_.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $_.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("../") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("/") && ...) { ... }
+                  - pattern-inside: |
+                      if (... || !$_.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $_.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("..") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && $_.$FUNC("..") && ...) { throw ... }
+                      ...
+                  - pattern-inside: |
+                      if ($_.$FUNC("..")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$_.$FUNC("..")) { ... }
+                  - pattern-inside: |
+                      if ($_.$FUNC("../")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$_.$FUNC("../")) { ... }
+                  - pattern: |
+                      if (!$_.$FUNC("/")) { ... }
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(indexOf|includes|startsWith)$

@@ -46,18 +46,30 @@ rules:
               metavariable: $METHOD
               regex: ^(target|create|update)(Sync)?$
           - focus-metavariable: $SINK
-#    pattern-sanitizers:
-#      - patterns:
-#          - pattern-either:
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $SINK
+          - pattern-either:
+              - pattern-inside: |
+                  if(!$_.isWithin(..., $SINK,...)){ ... }
+                  ...
+              - pattern-inside: |
+                  if($_.isWithin(..., $SINK,...)){ ... }
+              - pattern-inside: |
+                  if($SINK.contains("../")){ ... }
+                  ...
+              - pattern-inside: |
+                  if(!$SINK.contains("../")){ ... }
+                  ...
+              - pattern-inside: |
+                  if($SINK.contains("..")){ ... }
+                  ...
+              - pattern-inside: |
+                  if(!$SINK.contains("..")){ ... }
+                  ...
 #              - pattern-inside: |
 #                  if(... || $SINK.contains("../") || ...){ ... }
 #                  ...
 #              - pattern-inside: |
 #                  if(... && !$SINK.contains("../") && ...){ ... }
-#                  ...
-#              - pattern-inside: |
-#                  if($SINK.contains("../")){ ... }
-#                  ...
-#              - pattern-inside: |
-#                  if(!$SINK.contains("../")){ ... }
 #                  ...

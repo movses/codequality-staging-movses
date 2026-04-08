@@ -1,0 +1,9 @@
+rules:
+  - id: AIK_scala_active-debug-code-printstacktrace
+    message: Possible active debug code detected. 
+    severity: WARNING
+    languages:
+      - scala
+    pattern-either:
+      - pattern: printStackTrace()
+      - pattern: $_.printStackTrace(...)

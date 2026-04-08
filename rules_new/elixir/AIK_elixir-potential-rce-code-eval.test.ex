@@ -4,31 +4,30 @@ defmodule UserDefdRoutes.CodeInputController do
   # ensure all dependencies are started manually.
   {:ok, _started} = Application.ensure_all_started(:postgrex)
   # ok: AIK_elixir-potential-rce-code-eval
-  {_,config_file} = Code.eval_file("Plsm.configs")
-  configs = %Plsm.Configs { database: config_file[:database], project: config_file[:project] }
+  {_, config_file} = Code.eval_file("Plsm.configs")
+  configs = %Plsm.Configs{database: config_file[:database], project: config_file[:project]}
 
   def run_cli(argv \\ System.argv()) do
     case Boombox.Utils.CLI.parse_argv(argv) do
       {:args, args} -> run(args)
-# ruleid: AIK_elixir-potential-rce-code-eval
+      # ruleid: AIK_elixir-potential-rce-code-eval
       {:script, script} -> Code.eval_file(script)
     end
   end
 
   def index(conn, _params) do
     # ok: AIK_elixir-potential-rce-code-eval
-    render conn, "index.html"
+    render(conn, "index.html")
   end
 
   def load(conn, params) do
-    IO.puts "code: #{params["load"]["code_text"]}"
+    IO.puts("code: #{params["load"]["code_text"]}")
     # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_string("#{params["load"]["code_text"]}")
     # ok: AIK_elixir-potential-rce-code-eval
     Code.eval_quoted_with_env("#{params["load"]["config_file"]}")
-    render conn, "index.html"
+    render(conn, "index.html")
   end
-
 end
 
 defmodule CompileTime.UsingMacro do
@@ -39,15 +38,15 @@ defmodule CompileTime.UsingMacro do
   """
 
   defmacro __using__(opts) do
-  # ok: AIK_elixir-potential-rce-code-eval
+    # ok: AIK_elixir-potential-rce-code-eval
     {config, _} = Code.eval_quoted(opts, [], __CALLER__)
 
-    table_name  = Keyword.fetch!(config, :table)
+    table_name = Keyword.fetch!(config, :table)
     primary_key = Keyword.get(config, :primary_key, :id)
 
     quote do
-      def table_name,   do: unquote(table_name)
-      def primary_key,  do: unquote(primary_key)
+      def table_name, do: unquote(table_name)
+      def primary_key, do: unquote(primary_key)
     end
   end
 end
@@ -56,14 +55,16 @@ defmodule Dangerous.RuntimeMacro do
   defmacro make_eval_endpoint(name) do
     quote do
       def unquote(env) do
+        # ruleid: AIK_elixir-potential-rce-code-eval
         Code.eval_string(env)
       end
     end
   end
 
   def run_async(user_code) do
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Task.async(fn -> Code.eval_quoted(user_code) end)
+  end
 end
 
 # Sobelow Unit Tests
@@ -103,7 +104,6 @@ defmodule SobelowTest.RCE.CodeModuleTest do
   end
 end
 
-
 defmodule Vulnerable.EvalString do
   @moduledoc """
   Demonstrates unsafe use of Code.eval_string with user-controlled input.
@@ -112,48 +112,48 @@ defmodule Vulnerable.EvalString do
 
   def execute_expression(conn) do
     expr = conn.params["expression"]
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     {result, _binding} = Code.eval_string(expr)
     result
   end
 
   def run_query_param(conn) do
+    # ruleid: AIK_elixir-potential-rce-code-eval
     conn.query_params["code"]
-# ruleid: AIK_elixir-potential-rce-code-eval
     |> Code.eval_string()
   end
 
   def eval_with_bindings(conn) do
-    code    = conn.body_params["code"]
+    code = conn.body_params["code"]
     binding = [x: conn.body_params["x"]]
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_string(code, binding)
   end
 
   def eval_uploaded_script(conn) do
-    path    = conn.params["script_path"]
+    path = conn.params["script_path"]
     content = File.read!(path)
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_string(content)
   end
 
   def run_cli(argv \\ System.argv()) do
     case argv do
-# ruleid: AIK_elixir-potential-rce-code-eval
+      # ruleid: AIK_elixir-potential-rce-code-eval
       ["--eval", code | _] -> Code.eval_string(code)
-      _                    -> :noop
+      _ -> :noop
     end
   end
 
   def handle_call({:run, code}, _from, state) do
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     result = Code.eval_string(code)
     {:reply, result, state}
   end
 
   def eval_remote_script(url) do
     %{body: body} = HTTPoison.get!(url)
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_string(body)
   end
 end
@@ -166,22 +166,22 @@ defmodule Vulnerable.EvalFile do
 
   def run_script(conn) do
     script = conn.params["script"]
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_file(script)
   end
 
   def run_cli(argv \\ System.argv()) do
     case argv do
-# ruleid: AIK_elixir-potential-rce-code-eval
+      # ruleid: AIK_elixir-potential-rce-code-eval
       ["--script", script | _] -> Code.eval_file(script)
-      _                        -> :noop
+      _ -> :noop
     end
   end
 
   def run_env_script do
-# should be covered in the tainted rule
+    # should be covered in the tainted rule
     path = System.get_env("STARTUP_SCRIPT")
-# ruleid: AIK_elixir-potential-rce-code-eval
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_file(path)
   end
 end
@@ -193,34 +193,36 @@ defmodule Vulnerable.EvalQuoted do
   """
   def eval_user_ast(conn) do
     code = conn.params["code"]
-    ast  = Code.string_to_quoted!(code)
-# ruleid: AIK_elixir-potential-rce-code-eval
+    ast = Code.string_to_quoted!(code)
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_quoted(ast)
   end
 
   def eval_piped(conn) do
+    # ruleid: AIK_elixir-potential-rce-code-eval
     conn.params["code"]
     |> Code.string_to_quoted!()
-# ruleid: AIK_elixir-potential-rce-code-eval
     |> Code.eval_quoted()
   end
 
   def eval_interpolated(conn) do
     user_expr = conn.params["expr"]
-    ast  = Code.string_to_quoted!(user_expr)
+    ast = Code.string_to_quoted!(user_expr)
 
-    quoted = quote do
-      result = unquote(ast)
-      result
-    end
-# ruleid: AIK_elixir-potential-rce-code-eval
+    quoted =
+      quote do
+        result = unquote(ast)
+        result
+      end
+
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_quoted(quoted)
   end
 
   def run_stored_script(script_id) do
     script = Repo.get!(Script, script_id)
-    ast    = Code.string_to_quoted!(script.code)
-# ruleid: AIK_elixir-potential-rce-code-eval
+    ast = Code.string_to_quoted!(script.code)
+    # ruleid: AIK_elixir-potential-rce-code-eval
     Code.eval_quoted(ast)
   end
 end
@@ -255,5 +257,21 @@ defmodule CompileTime.MacroDSL do
         def unquote(method)(unquote(path)), do: unquote(handler).call()
       end
     end
+  end
+end
+
+defmodule Avoid.Macro.Env do
+  defp process_option(params, key, fallback \\ [], %Macro.Env{} = env) do
+    Keyword.update(
+      params,
+      key,
+      fallback,
+      fn item ->
+        item
+        # ok: AIK_elixir-potential-rce-code-eval
+        |> Code.eval_quoted([], env)
+        |> elem(0)
+      end
+    )
   end
 end

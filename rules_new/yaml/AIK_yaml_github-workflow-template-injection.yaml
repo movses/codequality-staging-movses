@@ -11,9 +11,12 @@ rules:
         # Folder for local/reusable Actions, to be used in workflows
         - .github/actions/**/*.yml
         - .github/actions/**/*.yaml
+        - "**/action.yml"
+        - "**/action.yaml"
     patterns:
       - pattern: |
           run: $RUN_CONTENT
       - metavariable-pattern:
           metavariable: $RUN_CONTENT
-          pattern-regex: '\${{\s*github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)\s*}}'
+          pattern-regex: '\${{\s*(?:github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)|inputs\.[^}\s]+)\s*}}'
+      - focus-metavariable: $RUN_CONTENT

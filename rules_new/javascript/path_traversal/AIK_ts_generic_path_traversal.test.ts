@@ -137,9 +137,9 @@ app.on("ready", () => {
 
 function write_file(filename, data) {
   // ruleid: AIK_ts_generic_path_traversal
-  let stream = FS.open("/" + filename, "w+");
-  FS.write(stream, data, 0, data.length, 0);
-  FS.close(stream);
+  let stream = fs.open("/" + filename, "w+");
+  fs.write(stream, data, 0, data.length, 0);
+  fs.close(stream);
 }
 
 const chokidarDev = () => {
@@ -371,4 +371,55 @@ function function11(userId) {
         if (dir === root) break;
         dir = path.dirname(dir);
     }
+}
+
+function function12(param) {
+  // ok: AIK_ts_generic_path_traversal
+  const myPromise = Promise.resolve({
+      status: true,
+      message: "Instant success!",
+      result: param,
+  });
+
+  myPromise.then(data => {
+      console.log(data.message); // Outputs: "Instant success!"
+  });
+}
+
+function function13(param) {
+  return new Promise((resolve, reject) => {
+      let result = { user: "Alice" };
+      // ruleid: AIK_ts_generic_path_traversal
+      const filePath = path.resolve(__dirname, param);
+      // ok: AIK_ts_generic_path_traversal
+      resolve({
+          status: true,
+          message: "Message",
+          result: param
+      });
+  });
+}
+
+import { resolve } from 'path'; 
+
+function function14(userInput) {
+  // ok: AIK_ts_generic_path_traversal
+  const lodash_join = _.join(userInput, '\n');
+  
+  // ruleid: AIK_ts_generic_path_traversal
+  return resolve(__dirname, userInput); 
+}
+
+function function15({ query }: Request, res: Response){
+  // ruleid: AIK_ts_generic_path_traversal
+  const fileContent = fs.readFileSync(query.filename, 'utf8');
+  res.send(fileContent);
+};
+
+function function16() {
+  return ({ query }: Request, res: Response) => {
+      // ruleid: AIK_ts_generic_path_traversal
+      const fileContent = fs.readFileSync(query.filename, 'utf8');
+      res.send(fileContent);
+  }
 }
