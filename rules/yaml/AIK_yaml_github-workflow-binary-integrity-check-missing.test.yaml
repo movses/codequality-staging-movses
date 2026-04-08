@@ -1,0 +1,111 @@
+name: AIK_yaml_github-workflow-binary-integrity-check-missing
+
+on: [push]
+
+jobs:
+
+  unsafe-curl-tar-no-checksum:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install oras
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://github.com/oras-project/oras/releases/download/v1.2.0/oras_1.2.0_linux_amd64.tar.gz
+          tar -xvf ./oras_1.2.0_linux_amd64.tar.gz
+
+  unsafe-wget-no-checksum:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install cosign
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          wget https://github.com/sigstore/cosign/releases/download/v2.2.3/cosign-linux-amd64
+          chmod +x cosign-linux-amd64
+          mv cosign-linux-amd64 /usr/local/bin/cosign
+
+  unsafe-curl-pipe-sh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tool via pipe
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: curl -fsSL https://example.com/install.sh | sh
+
+  unsafe-node-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tool via pipe
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: curl -fsSL https://rpm.nodesource.com/setup_20.x | bash
+
+  unsafe-curl-binary-no-checksum:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download kubectl
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl
+          chmod +x kubectl
+          mv kubectl /usr/local/bin/
+
+  unsafe-curl-zip-no-checksum:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install terraform
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://releases.hashicorp.com/terraform/1.7.0/terraform_1.7.0_linux_amd64.zip
+          unzip terraform_1.7.0_linux_amd64.zip
+          mv terraform /usr/local/bin/
+
+  safe-shasum-before-extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install oras with checksum validation
+  # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://github.com/oras-project/oras/releases/download/v1.2.0/oras_1.2.0_linux_amd64.tar.gz
+          echo "a5dc8e86a8ee79d5b6a9c79c2b0b4b3f1e6e1e2f3a4b5c6d7e8f9a0b1c2d3e4f  oras_1.2.0_linux_amd64.tar.gz" | shasum -a 256 -c -
+          tar -xvf ./oras_1.2.0_linux_amd64.tar.gz
+
+  safe-sha256sum-before-extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install cosign with sha256sum validation
+  # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://github.com/sigstore/cosign/releases/download/v2.2.3/cosign-linux-amd64
+          echo "a5dc8e86a8ee79d5b6a9c79c2b0b4b3f1e6e1e2f3a4b5c6d7e8f9a0b1c2d3e4f  cosign-linux-amd64" | sha256sum -c -
+          chmod +x cosign-linux-amd64
+          mv cosign-linux-amd64 /usr/local/bin/cosign
+
+  safe-shasum-downloaded-checksum-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install kubectl with checksum file
+  # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl
+          curl -LO https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl.sha256
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c -
+          chmod +x kubectl
+          mv kubectl /usr/local/bin/
+
+  safe-shasum-zip-before-unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install terraform with checksum validation
+  # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -LO https://releases.hashicorp.com/terraform/1.7.0/terraform_1.7.0_linux_amd64.zip
+          curl -LO https://releases.hashicorp.com/terraform/1.7.0/terraform_1.7.0_SHA256SUMS
+          echo "$(grep terraform_1.7.0_linux_amd64.zip terraform_1.7.0_SHA256SUMS)" | sha256sum -c -
+          unzip terraform_1.7.0_linux_amd64.zip
+          mv terraform /usr/local/bin/
+
+  safe-action-pinned-sha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+      - name: Install via package manager
+  # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: sudo apt-get install -y jq
