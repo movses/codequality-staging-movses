@@ -4,29 +4,89 @@ rules:
     languages:
       - javascript
       - typescript
-    severity: WARNING
+    severity: ERROR
+    mode: taint
     options:
       symbolic_propagation: true
-    pattern-either:
+    pattern-sources:
       - patterns:
           - pattern-either:
-              - pattern: $.$METHOD($_, ...)
-              - pattern: $(...).$METHOD($_, ...)
-              - pattern: jQuery.$METHOD($_, ...)
-              - pattern: jQuery(...).$METHOD($_, ...)
-          - pattern-not: $.$METHOD("...", ...)
-          - pattern-not: $(...).$METHOD("...", ...)
-          - pattern-not: jQuery.$METHOD("...", ...)
-          - pattern-not: jQuery(...).$METHOD("...", ...)
+              - pattern: $GLOBAL.location.$PROP
+              - pattern: $GLOBAL.document.location.$PROP
           - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript)$
+              metavariable: $PROP
+              regex: ^(hash|search|href|pathname)$
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
       - patterns:
           - pattern-either:
-              - pattern: $(...).$METHOD($_, ...)
-              - pattern: jQuery(...).$METHOD($_, ...)
-          - pattern-not: $("...", ...).$METHOD(...)
-          - pattern-not: jQuery("...", ...).$METHOD(...)
+              - pattern: $GLOBAL.location
+              - pattern: $GLOBAL.document.documentURI
+              - pattern: $GLOBAL.document.location
           - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(appendTo|insertAfter|insertBefore|prependTo)$
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
+      - patterns:
+        - pattern: location.$PROP
+        - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(hash|search|href|pathname)$
+      - patterns:
+        - pattern-either:
+          - pattern: document.URL
+          - pattern: document.referrer
+          - pattern: window.name
+          - pattern: document.documentURI
+      - patterns:
+        - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  function $_(..., $INPUT, ...) {
+                    ...
+                  }
+              - focus-metavariable: $INPUT
+          - patterns:
+              - pattern-inside: |
+                  (..., $INPUT, ...) => {
+                    ...
+                  }
+              - focus-metavariable: $INPUT
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+            - pattern-either:
+                - pattern: $.$METHOD($SINK, ...)
+                - pattern: $(...).$METHOD($SINK, ...)
+                - pattern: jQuery.$METHOD($SINK, ...)
+                - pattern: jQuery(...).$METHOD($SINK, ...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo)$
+            - focus-metavariable: $SINK
+        - patterns:
+          - pattern-either:
+              - pattern: $($SINK, ...)
+              - pattern: jQuery($SINK, ...)
+          - focus-metavariable: $SINK
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+            - pattern: parseInt(...)
+            - pattern: Number(...)
+            - pattern: htmlEscape(...)
+            - pattern: sanitizeHtml(...)
+            - pattern: attrEscape(...)
+      - patterns:
+          - pattern-either:
+            - pattern: $GLOBAL.location.$ANY
+            - pattern: $GLOBAL.document.location.$ANY
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
+          - metavariable-regex:
+              metavariable: $ANY
+              regex: ^(?!(hash|search|href|pathname)$).*$
+      - patterns:
+          - pattern: DOMPurify.sanitize(...)
+          - pattern-not: "DOMPurify.sanitize(..., { SAFE_FOR_TEMPLATES: { html: true } })"
