@@ -37,6 +37,11 @@ defmodule Carafe.Potions do
     SQL.query(Repo, "SELECT * FROM posts WHERE" <> sql, [])
   end
 
+  def queryInject(%{"sql" => sql}) do
+    # ok: AIK_elixir-potential-sql-injection-ectoquery
+    raise("SELECT * FROM posts WHERE" <> sql)
+  end
+
   def query(%{"sql" => sql}) do
     # ok: AIK_elixir-potential-sql-injection-ectoquery
     Repo.query(String.to_integer(sql))
