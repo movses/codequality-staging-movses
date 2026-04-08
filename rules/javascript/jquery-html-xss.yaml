@@ -11,6 +11,14 @@ rules:
     pattern-sources:
       - patterns:
           - pattern-either:
+              - pattern: $(...).val()
+              - pattern: $(...).html()
+              - pattern: jQuery(...).val()
+              - pattern: jQuery(...).html()
+              - pattern: $_.val()
+              - pattern: $_.html()
+      - patterns:
+          - pattern-either:
               - pattern: $GLOBAL.location.$PROP
               - pattern: $GLOBAL.document.location.$PROP
           - metavariable-regex:
@@ -55,6 +63,22 @@ rules:
     pattern-sinks:
       - pattern-either:
         - patterns:
+          - pattern-either:
+            - pattern: $(...).attr($ATTR, $SINK)
+            - pattern: jQuery(...).attr($ATTR, $SINK)
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: ^("href"|"src"|"formaction"|"on.*"|'href'|'src'|'formaction'|'on.*')$
+          - focus-metavariable: $SINK
+        - patterns:
+          - pattern-either:
+            - pattern: $(...).prop($PROP, $SINK)
+            - pattern: jQuery(...).prop($PROP, $SINK)
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(\"innerHTML\"|\"outerHTML\"|\'innerHTML\'|\'outerHTML\')$
+          - focus-metavariable: $SINK
+        - patterns:
             - pattern-either:
                 - pattern: $.$METHOD($SINK, ...)
                 - pattern: $(...).$METHOD($SINK, ...)
@@ -68,6 +92,8 @@ rules:
           - pattern-either:
               - pattern: $($SINK, ...)
               - pattern: jQuery($SINK, ...)
+          - pattern-not: $("...", ...)
+          - pattern-not: jQuery("...", ...)
           - focus-metavariable: $SINK
     pattern-sanitizers:
       - patterns:

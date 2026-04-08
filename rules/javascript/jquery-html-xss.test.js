@@ -175,3 +175,100 @@ function test_global_dangerous_prop() {
   // ruleid: AIK_jquery-insecure-method
   $('#target').html(window.location.hash);
 }
+
+function test_dom_read_val_source() {
+  let userInput = $('#user-input').val();
+  // ruleid: AIK_jquery-insecure-method
+  $('.output').html(userInput);
+}
+
+function test_dom_read_html_source() {
+  let existingContent = $('.raw-data').html();
+  // ruleid: AIK_jquery-insecure-method
+  $('.dashboard').append(existingContent);
+}
+
+function test_dom_read_safe_sink() {
+  let userInput = $('#user-input').val();
+  // ok: AIK_jquery-insecure-method
+  $('.output').text(userInput);
+}
+
+function test_setter_not_source() {
+  let ignored = $('#user-input').val("default");
+  // ok: AIK_jquery-insecure-method
+  $('.output').html(ignored);
+}
+
+function test_attr_href_sink() {
+  let url = new URLSearchParams(window.location.search).get('next');
+  // ruleid: AIK_jquery-insecure-method
+  $('a.redirect').attr('href', url);
+}
+
+function test_attr_event_handler_sink() {
+  let payload = document.referrer;
+  // ruleid: AIK_jquery-insecure-method
+  $('button').attr('onmouseover', payload);
+}
+
+function test_attr_safe_attribute() {
+  let userId = location.hash;
+  // ok: AIK_jquery-insecure-method
+  $('div').attr('data-id', userId);
+}
+
+function test_prop_innerhtml_sink() {
+  let payload = window.name;
+  // ruleid: AIK_jquery-insecure-method
+  $('#target').prop('innerHTML', payload);
+}
+
+function test_prop_safe_property() {
+  let isChecked = location.search.includes('true');
+  // ok: AIK_jquery-insecure-method
+  $('#checkbox').prop('checked', isChecked);
+}
+
+function test_standard_function_parameter(myTaintedInput) {
+  // ruleid: AIK_jquery-insecure-method
+  $('.container').html(myTaintedInput);
+}
+
+const test_arrow_function_parameter = (arrowInput) => {
+  // ruleid: AIK_jquery-insecure-method
+  $('#target').replaceWith(arrowInput);
+};
+
+function test_function_param_to_safe_sink(myInput) {
+  // ok: AIK_jquery-insecure-method
+  $('.container').text(myInput);
+}
+
+function test_replacewith_sink() {
+  // ruleid: AIK_jquery-insecure-method
+  $('.old-element').replaceWith(location.hash);
+}
+
+function test_sanitizer_number() {
+  // ok: AIK_jquery-insecure-method
+  let safeNum = Number(location.hash.substring(1));
+  $('#target').append(safeNum);
+}
+
+function test_sanitizer_htmlescape() {
+  // ok: AIK_jquery-insecure-method
+  let escaped = htmlEscape(window.name);
+  $('div').html(escaped);
+}
+
+function test_sanitizer_attrescape() {
+  // ok: AIK_jquery-insecure-method
+  let url = attrEscape(document.URL);
+  $('a').attr('href', url);
+}
+
+function test_full_location_object() {
+  // ruleid: AIK_jquery-insecure-method
+  $('#target').html(window.location);
+}
