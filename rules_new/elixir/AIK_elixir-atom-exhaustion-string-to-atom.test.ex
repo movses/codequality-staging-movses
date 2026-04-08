@@ -83,11 +83,29 @@ defmodule FooBar.Utils.AtomConverter do
   end
 
   def dangerous_from_params(params) do
-    params["type"]
     # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    params["type"]
     |> String.to_atom()
     |> then(&apply(FooBar.Handler, &1, [params]))
   end
+
+  def sort_field(params) do
+    field =
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+        params["sort"]
+        |> String.to_charlist()
+        |> String.to_atom()
+
+        order_by(query, ^field)
+    end
+
+    def sort_field(params) do
+        field =
+        # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+            params["sort"] |> String.to_charlist() |> String.to_atom()
+
+        order_by(query, ^field)
+    end
 
   def dangerous_from_database(id) do
     {:ok, row} = Repo.query("SELECT type FROM items WHERE id = $1", [id])
@@ -158,4 +176,62 @@ defmodule FooBar.Utils.AtomConverter do
   rescue
     ArgumentError -> quote do: {:error, :unknown_atom}
   end
+
+  defp gen_domain_inserts(multi_tx, src_subject) do
+    Enum.with_index(src_subject.domains)
+    |> Enum.reduce(multi_tx, fn {dom, idx}, multi ->
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+        dom_key = String.to_atom("dom#{idx}")
+
+        Ecto.Multi.insert(
+        multi,
+        dom_key,
+        Domain.changeset(%Domain{}, %{name: dom})
+        )
+    end)
+    end
+
+    def display_data(data) do
+    data
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+    |> Enum.map(fn {k, v} -> %{String.to_atom(k) => v} end)
+    |> Enum.reduce(fn map, acc -> Map.merge(acc, map) end)
+    end
+
+    def cast(
+        %Changes.NewRecord{
+            type: "INSERT",
+            schema: schema,
+            table: table,
+            columns: columns,
+            record: record,
+            commit_timestamp: timestamp
+        },
+        app_name
+        ) do
+    %Event{
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+        name: String.to_atom(table),
+        type: :insert,
+        source: cast_source(app_name, schema, table, columns),
+        new_record: record,
+        timestamp: timestamp
+    }
+    end
+
+    defp build_function_call([function_name | args]) do
+        # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+        func = String.to_atom(function_name)
+# we might need a pattern propagator here to catch the taint flow inside Enum.map
+        # todo: AIK_elixir-atom-exhaustion-string-to-atom
+        cols = Enum.map(function_name, &String.to_atom(&1))
+    end
+
+    defp get_locations(params, location_bound) do
+        cond do
+    # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
+            station_codes = Map.get(params, String.to_atom("#{location_bound}_station_codes")) ->
+            Enum.map(station_codes, &{:station, &1})
+        end
+    end
 end
