@@ -15,10 +15,6 @@ rules:
                   def $_(..., $X, ...) do
                   ...
                   end
-#              - pattern-inside: | not sure if this is needed, struct not supported yet by opengrep
-#                  def $_(..., %$_{...} = $X, ...) do
-#                  ...
-#                  end
               - pattern-inside: |
                   fn ..., $X, ... ->
                   ...
