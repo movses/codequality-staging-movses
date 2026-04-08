@@ -1,10 +1,6 @@
 rules:
   - id: AIK_yaml_azure-pipelines-template-injection
-    message: >
-      Azure Pipeline template expression `${{ ... }}` is interpolated
-      directly into an inline script or shell argument. Template expressions are
-      resolved at compile-time before the script runs — an attacker controlling
-      this value can break out of quotes and execute arbitrary commands (RCE).
+    message: Azure Pipeline template expression `${{ ... }}` can cause RCE
     languages:
       - yaml
     severity: WARNING
