@@ -20,6 +20,15 @@ defmodule Paginator.Cursor do
   end
 end
 
+def deserialize_data(data) when is_list(data) do
+  for line <- data do
+    # todo: AIK_elixir-potential-rce-binary-to-term opengrep problem
+    line
+    |> Base.decode64!()
+    |> :erlang.binary_to_term()
+  end
+end
+
 defmodule MoreTestCases do
   defp parse_metadata(encoded_metadata) do
     # ruleid: AIK_elixir-potential-rce-binary-to-term
