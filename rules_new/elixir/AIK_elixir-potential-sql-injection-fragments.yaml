@@ -1,6 +1,6 @@
 rules:
   - id: AIK_elixir-potential-sql-injection-fragments
-    message: "Potential SQL injection vulnerability. Avoid using forbidden fragment handling methods. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
+    message: Potential SQL injection vulnerability. Avoid using forbidden fragment handling methods.
     severity: WARNING
     languages:
       - elixir
@@ -16,18 +16,10 @@ rules:
                   ...
                   end
               - pattern-inside: |
-                  def $_(..., %{..., $ATM: $X, ...}, ...) do
+                  fn ..., $X, ... ->
                   ...
                   end
-              - pattern-inside: |
-                  def $_(..., %{..., $ATM => $X, ...}, ...) do
-                  ...
-                  end
-              - pattern-inside: |
-                  def $_(..., %$ATOM{...} = $X, ...) do
-                  ...
-                  end
-          - pattern: $X
+          - focus-metavariable: $X
     pattern-sinks:
       - patterns:
         - pattern-inside: |
@@ -35,14 +27,14 @@ rules:
             ...
         - patterns:
           - focus-metavariable: $INPUT
-          - pattern-not: $_.$ATTR == true
-          - pattern-not: $_.$ATTR == false
-# Avoid matching safe parameterized fragments
+          - pattern-not: $_ == true
+          - pattern-not: $_ == false
+          # Avoid matching safe parameterized fragments
           - pattern-not: "$_(..., where: $_($_, $_), ...)"
           - pattern-either:
             - pattern: fragment($INPUT)
             - pattern: "$_(..., where: $INPUT, ...)"
-            - pattern: "$_(..., where: $_.$ATTR == $INPUT, ...)"
+            - pattern: "$_(..., where: $_ == $INPUT, ...)"
     pattern-sanitizers:
       - pattern-either:
           - pattern: ^...
