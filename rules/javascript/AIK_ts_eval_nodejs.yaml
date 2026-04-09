@@ -55,17 +55,21 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: |
-                  setTimeout(<...$INPUT...>, $_)
+                  setTimeout($INPUT, $_)
               - pattern: |
-                  setInterval(<...$INPUT...>, $_)
+                  setInterval($INPUT, $_)
           - pattern-not: |
               setTimeout(function $_(...){...}, $_)
           - pattern-not: |
               setInterval(function $_(...){...}, $_)
+          - pattern-not: |
+              setTimeout($_(...), $_)
+          - pattern-not: |
+              setInterval($_(...), $_)
           - focus-metavariable: $INPUT
           - metavariable-regex:
               metavariable: $INPUT
-              regex: ^(?!.*(?i)(handle|fun|callback|next|fn|resolve|cb|onclose|onhide|onsuccess)).*$
+              regex: ^(?!(?i)(handle|.*fun|.*callback|next|.*fn|resolve|cb|on.*|.*close|.*save|.*debounce|scroll)).*$
         requires: INPUT2
     pattern-sanitizers:
       - pattern: Math.$FUNC(...)
