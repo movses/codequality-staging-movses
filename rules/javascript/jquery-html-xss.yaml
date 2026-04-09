@@ -89,12 +89,26 @@ rules:
                 regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo)$
             - focus-metavariable: $SINK
         - patterns:
+          - focus-metavariable: $SINK
           - pattern-either:
               - pattern: $($SINK, ...)
               - pattern: jQuery($SINK, ...)
+          - pattern-not-inside: $(...).val(...)
+          - pattern-not-inside: $(...).html(...)
+          - pattern-not-inside: $(...).text(...)
+          - pattern-not-inside: $(...).data(...)
+          - pattern-not-inside: $(...).prop(...)
+          - pattern-not-inside: $(...).attr(...)
           - pattern-not: $("...", ...)
           - pattern-not: jQuery("...", ...)
-          - focus-metavariable: $SINK
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern: $("$START" + ...)
+                    - pattern: jQuery("$START" + ...)
+                - metavariable-regex:
+                    metavariable: $START
+                    regex: ^(#|\.|\[|[a-zA-Z0-9])
     pattern-sanitizers:
       - patterns:
         - pattern-either:
