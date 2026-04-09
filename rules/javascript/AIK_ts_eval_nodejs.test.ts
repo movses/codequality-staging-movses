@@ -113,7 +113,7 @@ app.get("/test", (req, res) => {
 
 app.get("/", (req, res) => {
     function helper() {
-        // todo: -> needs a fix from opengrep
+        // ruleid: AIK_ts_eval_nodejs
         return eval(req.body);
     }
 
