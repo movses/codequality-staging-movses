@@ -4,8 +4,6 @@ rules:
       - javascript
     message: Potential XSS vulnerability
     mode: taint
-    options:
-      symbolic_propagation: true
     severity: ERROR
     pattern-sources:
       - patterns:
