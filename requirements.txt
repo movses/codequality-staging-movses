@@ -6,4 +6,4 @@ requests==2.33.0
 python-dotenv==1.0.1
 boto3==1.39.10
 h11==0.16.0
-cryptography==46.0.6
+cryptography==46.0.7
