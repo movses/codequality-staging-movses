@@ -1,0 +1,15 @@
+rules:
+  - id: AIK_yaml_azure-pipelines-template-injection
+    message: Azure Pipeline template expression `${{ ... }}` can cause RCE
+    languages:
+      - yaml
+    severity: WARNING
+    patterns:
+      - pattern: |
+          $PARAM: $CMD
+      - metavariable-regex:
+          metavariable: $PARAM
+          regex: (script|inlineScript|powershell|bash)$
+      - metavariable-pattern:
+          metavariable: $CMD
+          pattern-regex: (?:-(?:Command|ArgumentList|ScriptBlock|File|ps1?|sh)?\s+)?(?:['"][^'"]*\$\{\{\s*(?:convertToJson\(\s*)?(?P<expr>(?:parameters|variables|stageDependencies|dependencies|resources\.pipeline)\.[a-zA-Z0-9_.()]+|resources\.triggeringAlias)(?:\s*\))?\s*\}\}[^'"]*['"]|\$\{\{\s*(?P>expr)\s*\}\})

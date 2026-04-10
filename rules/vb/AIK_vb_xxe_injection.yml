@@ -1,0 +1,69 @@
+rules:
+- id: AIK_vb_xxe_injection
+  message: |
+    Possible XXE injection
+  languages:
+  - vb
+  mode: taint
+  severity: WARNING
+  pattern-sources:
+  - patterns:
+      - focus-metavariable: $PARAM
+      - pattern: |
+          Sub $METHOD(..., $PARAM, ...)
+            ...
+          End Sub
+  - pattern: $INPUT.ReadLine()
+  - pattern: HttpContext.Request.$QUERY(...)
+  - pattern: HttpContext.Request.$QUERY.Item(...)
+  - pattern: $INPUT.Text
+  - pattern: Clipboard.GetText()
+  - pattern: Environment.GetCommandLineArgs()
+  - patterns:
+        - pattern-inside: |
+              Class $CLASS
+                Inherits Controller
+                ...
+              End Class
+        - pattern: Request
+  pattern-sinks:
+  - pattern: XmlReader.Create($PARAM, ...)
+  - pattern: XmlReader.Create($READER, $SETTINGS, $PARAM)
+  - pattern: ($DOC As XmlDocument).Load(...)
+  - pattern: ($DOC As XmlDocument).LoadXml(...)
+  pattern-sanitizers:
+  - pattern: |
+      ($SETTINGS As XmlReaderSettings).ProhibitDtd = True
+      ...
+  - pattern: |
+      ($SETTINGS As XmlReaderSettings).DtdProcessing = DtdProcessing.Prohibit
+      ...
+  - pattern: |
+      ($SETTINGS As XmlReaderSettings).DtdProcessing = DtdProcessing.Ignore
+      ...
+  - pattern: |
+      ($SETTINGS As XmlTextReader).DtdProcessing = DtdProcessing.Prohibit
+      ...
+  - pattern: |
+      ($SETTINGS As XmlTextReader).DtdProcessing = DtdProcessing.Ignore
+      ...
+  - pattern: |
+      ($DOC As XmlDocument).XmlResolver = Nothing
+      ...
+  - pattern: |
+      Dim $DOC = New XmlDocument With { ..., .XmlResolver = Nothing, ... }
+      ...
+  - pattern: |
+      New XmlReaderSettings With { ..., .DtdProcessing = DtdProcessing.Prohibit, ... }
+      ...
+  - pattern: |
+      New XmlReaderSettings With { ..., DtdProcessing = DtdProcessing.Ignore, ... }
+      ...
+  - pattern: |
+      Using $ANY = XmlReader.Create(..., New XmlReaderSettings With { ..., .DtdProcessing = DtdProcessing.Ignore, ... })
+        ...
+      End Using
+  - pattern: |
+      Using $ANY = XmlReader.Create(..., New XmlReaderSettings With { ..., .DtdProcessing = DtdProcessing.Prohibit, ... })
+        ...
+      End Using
