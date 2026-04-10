@@ -88,7 +88,7 @@ const identity = <T>(name: T): T => eval(name);
 
 class B {
     private greet(name: string) {
-    // ruleid: AIK_ts_eval_nodejs
+        // ruleid: AIK_ts_eval_nodejs
         return eval(name);
     }
 }
@@ -164,26 +164,43 @@ export async function GET() {
     eval(id);
 }
 
-
+export async function GET() {
+    const id = context.params.id;
+    // ruleid: AIK_ts_eval_nodejs
+    setTimeout("ert"+id, 100);
+    // ruleid: AIK_ts_eval_nodejs
+    setTimeout(id+"tert", 100);
+    // ruleid: AIK_ts_eval_nodejs
+    setTimeout("et"+id+"ter", 100);
+    // ruleid: AIK_ts_eval_nodejs
+    setTimeout(`${id}`, 100);
+    // ruleid: AIK_ts_eval_nodejs
+    setTimeout(`fsdgf${id}sdg`, 100);
     // ok: AIK_ts_eval_nodejs
+    setTimeout(`fsdgf`, 100);
+    // ok: AIK_ts_eval_nodejs
+    setTimeout("dfgsdg", 100);
+}
+
+// ok: AIK_ts_eval_nodejs
 new Promise(resolve => setTimeout(resolve, 100));
 
-    // ok: AIK_ts_eval_nodejs
+// ok: AIK_ts_eval_nodejs
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const useTimeout: UseTimeout = (callback, delay) => {
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+    const timerRef = useRef<ReturnType<typeof setTimeout>>();
 
-  const start = () => {
-    // ok: AIK_ts_eval_nodejs
-    timerRef.current = setTimeout(callback, delay);
-  };
+    const start = () => {
+        // ok: AIK_ts_eval_nodejs
+        timerRef.current = setTimeout(callback, delay);
+    };
 
-  const clear = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-  };
+    const clear = () => {
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+        }
+    };
 
-  return { start, clear };
+    return { start, clear };
 };
