@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.02.11.05@sha256:5f5771323f57ad96e086b7cdc9a52d20d66d202a8ee06ee1225601015f7b7b7b
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.03.31.12@sha256:3550baf11e94cb808d86f322e7b262f7cb9c218fd45ab1eb104c023dec358338
 
 # Update system packages
 RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
@@ -7,7 +7,8 @@ RUN dnf install -y tar gzip git gcc which
 
 # helm
 RUN dnf install -y openssl
-RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && \
+    echo "38b65f882d9cae3891755bdb03becc6a01ae6f9cb24826c191f219ddfee70a5d  get_helm.sh" | sha256sum -c -
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
@@ -23,7 +24,9 @@ RUN checkov --version
 
 # Node v22x
 # Latest thet supported by Amazon linux
-RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+RUN curl -fsSL -o setup_22.x https://rpm.nodesource.com/setup_22.x && \
+    echo "2357fc47ef544c2e1de2f045d9ed99111dcc9d85d86a6935480d4a569980d178  setup_22.x" | sha256sum -c - && \
+    bash setup_22.x
 RUN dnf install -y nodejs
 
 # make and gcc-c++ for building gyp

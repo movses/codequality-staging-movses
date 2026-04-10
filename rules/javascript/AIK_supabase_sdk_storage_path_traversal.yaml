@@ -8,7 +8,7 @@ rules:
     pattern-sinks:
       - patterns:
           - focus-metavariable: $PATH
-          - pattern: $SUPABASE.storage.from($BUCKET).$METHOD($PATH, ...)
+          - pattern: $_.storage.from($_).$METHOD($PATH, ...)
           - metavariable-regex:
               metavariable: $METHOD
               regex: ^(download|createSignedUploadUrl|uploadToSignedUrl|createSignedUrls|createSignedUrl|remove|move|update|upload)$
@@ -16,58 +16,53 @@ rules:
       - patterns:
           - pattern-either:
               - patterns:
-                  - pattern-inside: function ... ($REQ, $RES) {...}
-                  - pattern-either:
-                      - pattern: $REQ.$QUERY
-                      - pattern: $REQ.$BODY.$PARAM
-              - patterns:
                   - pattern-inside: |
-                      function $FUN(..., $INPUT, ...) {
+                      function $_(..., $INPUT, ...) {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
               - patterns:
                   - pattern-inside: |
                       (..., $INPUT, ...) => {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
     pattern-sanitizers:
       - pattern-either:
-          - pattern: $PATH.replace(...)
+          - pattern: $_.replace(...)
           - pattern: replace(...)
-          - pattern: $PATH.basename(...)
+          - pattern: $_.basename(...)
           - pattern: basename(...)
           - patterns:
               - pattern-either:
                   - pattern-inside: |
-                      if (... || !$PATH.$FUNC("../") || ...) { ... }
+                      if (... || !$_.$FUNC("../") || ...) { ... }
                       ...
                   - pattern-inside: |
-                      if (... || $PATH.$FUNC("../") || ...) { ... }
+                      if (... || $_.$FUNC("../") || ...) { ... }
                       ...
                   - pattern-inside: |
-                      if (... && !$PATH.$FUNC("../") && ...) { ... }
+                      if (... && !$_.$FUNC("../") && ...) { ... }
                       ...
                   - pattern-inside: |
-                      if (... || !$PATH.$FUNC("..") || ...) { ... }
+                      if (... || !$_.$FUNC("..") || ...) { ... }
                       ...
                   - pattern-inside: |
-                      if (... || $PATH.$FUNC("..") || ...) { ... }
+                      if (... || $_.$FUNC("..") || ...) { ... }
                       ...
                   - pattern-inside: |
-                      if (... && !$PATH.$FUNC("..") && ...) { ... }
+                      if (... && !$_.$FUNC("..") && ...) { ... }
                       ...
                   - pattern-inside: |
-                      if ($PATH.$FUNC("..")) { ... }
+                      if ($_.$FUNC("..")) { ... }
                       ...
                   - pattern-inside: |
-                      if (!$PATH.$FUNC("..")) { ... }
+                      if (!$_.$FUNC("..")) { ... }
                   - pattern-inside: |
-                      if ($PATH.$FUNC("../")) { ... }
+                      if ($_.$FUNC("../")) { ... }
                       ...
                   - pattern-inside: |
-                      if (!$PATH.$FUNC("../")) { ... }
+                      if (!$_.$FUNC("../")) { ... }
               - metavariable-regex:
                   metavariable: $FUNC
                   regex: ^(indexOf|includes|startsWith)$
