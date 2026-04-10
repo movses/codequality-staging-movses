@@ -28,9 +28,10 @@ defmodule Carafe.Accounts.User do
   end
 
   defp download(conn, %Upload{size: size, uploaded: uploaded} = upload) when size == upload do
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# todoruleid: AIK_Elixir-path-traversal
+# ruleid: AIK_Elixir-path-traversal
     |> send_file(:ok, upload)
   end
 
@@ -39,16 +40,17 @@ defmodule Carafe.Accounts.User do
     send_file(:ok, upload)
 # ruleid: AIK_Elixir-path-traversal
     Path.join(["/", "foo", size])
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# ruleid: AIK_Elixir-path-traversal
+# todo: AIK_Elixir-path-traversal
     |> send_file(:ok, upload.path)
   end
 
   defp safe_download(conn, %{"size": size, "uploaded": upload})  do
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# ok: AIK_Elixir-path-traversal
     |> send_file(:ok, String.replace(upload.path, ~r/(\.\.\/|\.\.\\)/, ""))
   end
 
@@ -85,9 +87,9 @@ defmodule Carafe.Accounts.User do
 
   defp safe_download2(conn, %{"size": size, "uploaded": upload})  do
     sanitized_path = sanitize_path_component(upload.path)
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# ok: AIK_Elixir-path-traversal
     |> send_file(:ok, sanitized_path)
   end
 
@@ -105,7 +107,7 @@ defmodule Carafe.Accounts.User do
         bucket
         end
     Enum.map(items, fn %{"Key" => name, "Size" => bytes} ->
-    # ok: AIK_Elixir-path-traversal
+    # ruleid: AIK_Elixir-path-traversal
     %FileSummary{path: @s3_protocol <> Path.join(safe_bucket, name), bytes: bytes})
   end
 end
