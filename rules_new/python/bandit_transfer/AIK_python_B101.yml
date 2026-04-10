@@ -4,6 +4,9 @@ rules:
     severity: ERROR
     languages:
       - python
+    paths:
+      exclude:
+        - "test_*.py"
     patterns:
       - pattern: assert ...
       - pattern-not-regex: .*#\s?nosec\s* |

@@ -37,6 +37,7 @@ from downloadViaGit import with_retry_on_error
 
 from sendMessageToSqs import push_message_to_sqs
 from uploadToS3 import encrypt_and_upload_to_s3
+from full_repo_codequality import start_codequality_scan_from_full_repo
 
 
 def payload_from_event(event):
@@ -187,7 +188,7 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("(noaikido|nosec)")
     command.append(".")
 
-    # run semgrep custom rules
+    # run opengrep custom rules
     raw_results = run(
         command,
         cwd=working_dir,
@@ -196,19 +197,30 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     post_to_core(sarif, "semgrep-custom", args)
 
 
-def run_semgrep(args, working_dir, valid_files):
-    # run semgrep custom rules with latest semgrep engine
+def run_semgrep(args, working_dir, valid_files, featureflags):
+    """Originally semgrep but now switched to opengrep.
+    We will run 2 opengrep instances simultaneously for now. (with feature flag)"""
+    command = []
+    command.append("opengrep")
+    command.append("--dataflow-traces")
+    command.append("--sarif")
+    command.append("--config")
+    command.append("/var/lib/rules_new/")
+    command.append("--timeout")
+    if "lower_sast_rule_timeout" in featureflags:
+        command.append("5")
+    else:
+        command.append("9")
+    command.append("--max-memory")
+    command.append("7000")
+    command.append("--allow-rule-timeout-control")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
+    command.append(".")
+
+    # run opengrep custom rules
     raw_results = run(
-        [
-            "semgrep",
-            "--dataflow-traces",
-            "--sarif",
-            "--config",
-            "/var/lib/rules_new/",
-            "--metrics",
-            "off",
-            ".",
-        ],
+        command,
         cwd=working_dir,
     )
     sarif = prepare_results(
@@ -220,7 +232,7 @@ def run_semgrep(args, working_dir, valid_files):
 
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
-    # run latest semgrep engine with user defined rules
+    # run latest opengrep engine with user defined rules
     decoded_rules_str = base64.b64decode(rules_str)
     decompressed_rules_str = zlib.decompress(decoded_rules_str, 32 + zlib.MAX_WBITS)
     rules = json.loads(decompressed_rules_str)
@@ -248,7 +260,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         command.append("(noaikido|nosec)")
         command.append(".")
 
-        # run semgrep custom rules
+        # run opengrep custom rules
         raw_results = run(
             command,
             cwd=working_dir,
@@ -280,6 +292,8 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env = os.environ.copy()
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
+        env["RENDER_ASYNC_MAX_WORKERS"] = "100"
+        env["AIKIDO_PARALLELIZE_TERRAFORM_MODULE_LOADER"] = "true"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
 
     command = [
@@ -382,13 +396,17 @@ def start_scanns(event):
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
         if "code-quality-ai" in scanners:
-            # we do not want to upload to s3 if we do a full repo scan. Only when there are changed files meaning it's a PR scan.
             if event.get("changed_files") and len(event["changed_files"]) > 0:
                 cache_repo_in_s3_for_codequality(zipFolder, event)
+            elif event.get("source", "pr") == "full_repo":
+                start_codequality_scan_from_full_repo(event, working_dir)
             else:
                 LOG.info(
                     "No changed files were detected. Repository is not cached in S3 for codequality."
                 )
+
+        zipFolder.zip_file.close()
+        del zipFolder
 
         if "checkov" in scanners:
             # first, collect some data about repo
@@ -403,7 +421,7 @@ def start_scanns(event):
             run_opengrep(event, working_dir, valid_files, featureflags)
 
         if "semgrep_opengrep" in scanners or "semgrep" in scanners:
-            run_semgrep(event, working_dir, valid_files)
+            run_semgrep(event, working_dir, valid_files, featureflags)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(

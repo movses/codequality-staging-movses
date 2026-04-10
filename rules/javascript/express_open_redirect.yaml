@@ -6,30 +6,21 @@ rules:
           - pattern-either:
               - patterns:
                   - pattern-inside: |
-                      function $FUN(..., $INPUT, ...) {
+                      function $_(..., $INPUT, ...) {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
               - patterns:
                   - pattern-inside: |
                       (..., $INPUT, ...) => {
                         ...
                       }
-                  - pattern: $INPUT
-              - patterns:
-                  - pattern-inside: |
-                      function $FUN() {
-                      ({..., $INPUT, ...}: Request, ...) => {
-                        ...
-                        }
-                        ...
-                      }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
           - focus-metavariable: $INPUT
           - pattern: |
-              $X.redirect(..., <... $INPUT ...>, ...)
+              $_.redirect(..., <... $INPUT ...>, ...)
     pattern-sanitizers:
       - pattern: |
           { ..., $INPUT, ...}
@@ -51,13 +42,13 @@ rules:
             - pattern: |
                 "$SLASH" + $URL + "..."
             - pattern: |
-                "$SLASH" + $URL2 + "..." + $URL
+                "$SLASH" + $_ + "..." + $URL
             - pattern: |
-                "$SLASH" + $UR2L + "..." + $URL + "..."
+                "$SLASH" + $_ + "..." + $URL + "..."
             - pattern: |
-                "$SLASH" + $URL3 + "..." + $_ + "..." + $URL
+                "$SLASH" + $_ + "..." + $_ + "..." + $URL
             - pattern: |
-                "$SLASH" + $URL3 + "..." + $_ + "..." + $URL + "..."
+                "$SLASH" + $_ + "..." + $_ + "..." + $URL + "..."
           - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $SLASH
@@ -67,15 +58,15 @@ rules:
             - pattern: |
                 `$HOST${$URL}...`
             - pattern: |
-                `${$NOT_TAINTED}$HOST${$URL}...`
+                `${$_}$HOST${$URL}...`
             - pattern: |
-                `$HOST${$URL2}...${$URL}...`
+                `$HOST${$_}...${$URL}...`
             - pattern: |
-                `${$NOT_TAINTED}$HOST${$URL2}...${$URL}...`
+                `${$_}$HOST${$_}...${$URL}...`
             - pattern: |
-                `$HOST${$URL3}...${$_}...${$URL}...`
+                `$HOST${$_}...${$_}...${$URL}...`
             - pattern: |
-                `${$NOT_TAINTED}$HOST${$URL3}...${$_}...${$URL}...`
+                `${$_}$HOST${$_}...${$_}...${$URL}...`
           - focus-metavariable: $URL
           - metavariable-regex:
               metavariable: $HOST

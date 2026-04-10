@@ -39,7 +39,9 @@ rules:
                   metavariable: $METHOD
                   regex: ^(AppendAllLines(Async)?|AppendAllText(Async)?|Create|Open|ReadAllLines(Async)?|ReadAllText(Async)?|ReadLines|WriteAllBytes(Async)?|WriteAllLines(Async)?|WriteAllText(Async)?|SetAccessControl)$
           - pattern: System.Reflection.Assembly.LoadFrom($PARAM, ...)
-          - pattern: System.Xml.XmlReader.Create($PARAM, ...)
+          - patterns:
+            - pattern: System.Xml.XmlReader.Create($PARAM, ...)
+            - pattern-not: System.Xml.XmlReader.Create((Stream $PARAM), ...)
           - pattern: new System.IO.FileStream($PARAM, ...)
           - pattern: new FileStream($PARAM, ...)
           - pattern: Results.File($PARAM)
@@ -120,6 +122,18 @@ rules:
               ...
           - pattern-inside: |
               if(!$PARAM.Contains("../")){ ... }
+              ...
+          - pattern-inside: |
+              if(... || $PARAM.Contains("..") || ...){ ... }
+              ...
+          - pattern-inside: |
+              if(... && !$PARAM.Contains("..") && ...){ ... }
+              ...
+          - pattern-inside: |
+              if($PARAM.Contains("..")){ ... }
+              ...
+          - pattern-inside: |
+              if(!$PARAM.Contains("..")){ ... }
               ...
     mode: taint
     options:

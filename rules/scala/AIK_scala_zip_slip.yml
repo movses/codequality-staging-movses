@@ -1,0 +1,24 @@
+rules:
+  - id: AIK_scala_zip_slip
+    languages:
+      - scala
+    message: Potential ZipSlip Vulnerability Detected
+    severity: ERROR
+    patterns:
+      - patterns:
+          - metavariable-regex:
+              metavariable: $STREAM
+              regex: ^(ZipInputStream|ZipArchiveInputStream|ZipFile|ZipArchive)$
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(extractAll|extractFile)$
+          - pattern-inside: |
+              $ZIP = new $STREAM(...)
+              ...
+          - pattern: $ZIP.$METHOD(...)
+          - pattern-not-inside: |
+              $_.getCanonicalPath()
+              ...
+          - pattern-not-inside: |
+              $_.getCanonicalPath
+              ...

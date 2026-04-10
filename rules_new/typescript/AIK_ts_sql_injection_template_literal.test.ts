@@ -492,3 +492,31 @@ export class ExampleDao extends Dao {
         }).then(() => datetime);
       }
   }
+
+export async function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = loginSchema.safeParse(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
+
+export async function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = parseSafe(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}

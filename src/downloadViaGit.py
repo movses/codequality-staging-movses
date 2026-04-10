@@ -4,13 +4,25 @@ import time
 import zipfile
 import io
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from downloadViaZip import fetch_repo_zip
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from logger import logger as LOG
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
-    start_commit_files = download_repository_specific_files(params, params["start_commit_sha"], files=params.get("changed_files_for_start_commit", None))
-    end_commit_files = download_repository_specific_files(params, params["commit_sha"], files=params.get("changed_files_for_end_commit", None))
+    # Download start and end commit files in parallel
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        start_future = executor.submit(
+            download_repository_specific_files, params, params["start_commit_sha"],
+            files=params.get("changed_files_for_start_commit", None),
+        )
+        end_future = executor.submit(
+            download_repository_specific_files, params, params["commit_sha"],
+            files=params.get("changed_files_for_end_commit", None),
+        )
+        start_commit_files = start_future.result()
+        end_commit_files = end_future.result()
 
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
@@ -41,6 +53,15 @@ def download_repository_specific_files(params: dict, commit_sha: str, files=None
     # always add .aikido file to the list of files to download
     if ".aikido" not in changed_files:
         changed_files.append(".aikido")
+
+    use_zip_downloader = params.get("use_zip_downloader", False)
+    if use_zip_downloader:
+        LOG.info("use zip downloader")
+
+        repo_zip = fetch_repo_zip(params, commit_sha, files)
+        if repo_zip is not None:
+            LOG.info("zip downloader succeeded")
+            return repo_zip
 
     return fetch_multiple_files_zip(
         params["scm_read_token"],

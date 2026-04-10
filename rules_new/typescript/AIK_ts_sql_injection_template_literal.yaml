@@ -58,7 +58,7 @@ rules:
                   - focus-metavariable: $INPUT
                   - metavariable-regex:
                       metavariable: $METHOD
-                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw)$
+                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw|orWhereRaw|joinRaw)$
               - pattern-either:
                     - patterns:
                           - pattern: |
@@ -119,11 +119,14 @@ rules:
             - focus-metavariable: $INPUT
     pattern-sanitizers:
         - pattern: new Date(...)
+        - pattern: Number(...)
+        - pattern: parseInt(...)
+        - pattern: parseFloat(...)
         - patterns:
               - pattern: $SANITIZER(...)
               - metavariable-regex:
                     metavariable: $SANITIZER
-                    regex: ^(parse|sanitize|escape|encode).*$
+                    regex: ^(sanitize|escape|encode).*$
         - patterns:
               - pattern-either:
                     - pattern-inside: |
@@ -158,4 +161,4 @@ rules:
             - pattern: $LOG(...)
             - metavariable-regex:
                 metavariable: $LOG
-                regex: ^.*(?i)(log|debug|error).*$
+                regex: ^.*(?i)(log(?!in)|debug|error).*$

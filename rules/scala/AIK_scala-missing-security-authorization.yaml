@@ -1,0 +1,32 @@
+rules:
+  - id: AIK_scala-missing-security-authorization
+    message: >
+      JAX-RS endpoint `$METHOD` has no security annotation and is not inside a
+      class-level @RolesAllowed / @DenyAll declaration.
+    languages: [scala]
+    severity: WARNING
+    patterns:
+      - pattern: |
+          @$HTTP_VERB
+          def $METHOD(...): $RET = $BODY
+      - metavariable-regex:
+          metavariable: $HTTP_VERB
+          regex: ^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)$
+      - pattern-not: |
+          @RolesAllowed(...)
+          @$HTTP_VERB
+          def $METHOD(...): $RET = $BODY
+      - pattern-not: |
+          @DenyAll
+          @$HTTP_VERB
+          def $METHOD(...): $RET = $BODY
+      - pattern-not-inside: |
+          @RolesAllowed(...)
+          class $CLASS(...) {
+            ...
+          }
+      - pattern-not-inside: |
+          @DenyAll
+          class $CLASS(...) {
+            ...
+          }
