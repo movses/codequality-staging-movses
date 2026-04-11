@@ -1,0 +1,39 @@
+rules:
+  - id: AIK_html_insecure-document-method
+    languages:
+      - generic
+    paths:
+      include:
+        - "*.html"
+    options:
+      generic_ellipsis_max_span: 500
+    message: Potential XSS vulnerability detected.
+    severity: ERROR
+    patterns:
+      - pattern: |
+          <script ...>$...JS</script>
+      - focus-metavariable: $VAR
+      - metavariable-pattern:
+          language: javascript
+          metavariable: $...JS
+          patterns:
+            - focus-metavariable: $VAR
+            - pattern-either:
+                - patterns:
+                    - pattern: $EL.$METHOD = $VAR 
+                    - pattern-not: $EL.$METHOD = "..." 
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(innerHTML|outerHTML)$
+                - patterns:
+                    - pattern: $EL.$METHOD = "$HTML" + $VAR + ...
+                    - pattern-not: $EL.$METHOD = "..." + "..."
+                    - metavariable-regex:
+                        metavariable: $HTML
+                        regex: ^<.* 
+                    - metavariable-regex:
+                        metavariable: $METHOD
+                        regex: ^(innerHTML|outerHTML)$
+                - patterns:
+                    - pattern: document.write($VAR)
+                    - pattern-not: document.write("...")

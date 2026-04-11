@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>XSS UNIT TEST</title>
+</head>
+<body>
+ 
+<div id="safe-01-output"></div>
+<script>
+    const el01 = document.getElementById("safe-01-output");
+// ok: AIK_html_insecure-document-method
+    el01.innerHTML = "<b>Welcome to our site!</b>";
+</script>
+
+<div id="safe-02-output"></div>
+<script>
+    const title02 = "<h2>" + "Dashboard Overview" + "</h2>";
+// ok: AIK_html_insecure-document-method
+    document.getElementById("safe-02-output").innerHTML = title02;
+</script>
+ 
+<script>
+// ok: AIK_html_insecure-document-method
+    document.write("<p>Page loaded at: <em>startup</em></p>");
+</script>
+ 
+<div id="safe-04-placeholder"></div>
+<script>
+    const placeholder04 = document.getElementById("safe-04-placeholder");
+// ok: AIK_html_insecure-document-method
+    placeholder04.outerHTML = "<div id='safe-04-placeholder'><span>Ready</span></div>";
+</script>
+
+<div id="safe-05-output"></div>
+<script>
+    const status05 = "active";
+    const label05  = "Account status";
+// ok: AIK_html_insecure-document-method
+    document.getElementById("safe-05-output").innerHTML =
+        `<p><strong>${label05}</strong>: <em>${status05}</em></p>`;
+</script>
+ 
+<div id="bad-01-result"></div>
+<script>
+    const urlParams01   = new URLSearchParams(window.location.search);
+    const searchQuery01 = urlParams01.get("query");
+    if (searchQuery01) {
+        const resultDiv01 = document.getElementById("bad-01-result");
+// ruleid: AIK_html_insecure-document-method
+        resultDiv01.innerHTML = "You searched for: <b>" + searchQuery01 + "</b>";
+    }
+</script>
+ 
+<input id="bad-02-input" type="text" />
+<div id="bad-02-output"></div>
+<script>
+    const userInput02 = document.getElementById("bad-02-input").value;
+// ruleid: AIK_html_insecure-document-method
+    document.getElementById("bad-02-output").innerHTML = `<p>Results for: <em>${userInput02}</em></p>`;
+</script>
+ 
+<div id="bad-03-block"></div>
+<script>
+    const fragment03 = window.location.hash.slice(1);
+    const target03   = document.getElementById("bad-03-block");
+// ruleid: AIK_html_insecure-document-method
+    target03.outerHTML = "<section id='bad-03-block'>" + fragment03 + "</section>";
+</script>
+
+<script>
+    const referrer04 = document.referrer;
+// ruleid: AIK_html_insecure-document-method
+    document.write("<p>You came from: <a href='" + referrer04 + "'>" + referrer04 + "</a></p>");
+</script>
+
+<div id="bad-05-notification"></div>
+<script>
+    window.addEventListener("message", (event) => {
+        const payload05 = event.data.content;
+// ruleid: AIK_html_insecure-document-method
+        document.getElementById("bad-05-notification").innerHTML = "<div class='msg'>" + payload05 + "</div>";
+    });
+</script>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchQuery = urlParams.get('query');
+
+    if (searchQuery) {
+        const resultDiv = document.getElementById('result-message');
+// ruleid: AIK_html_insecure-document-method   
+        resultDiv.innerHTML = "You searched for: <b>" + searchQuery + "</b>";
+    }
+</script>
+
+</body>
+</html>
