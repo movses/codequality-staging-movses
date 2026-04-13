@@ -87,7 +87,7 @@ rules:
                 - pattern: $(...).$METHOD($SINK, ...)
                 - pattern: jQuery.$METHOD($SINK, ...)
                 - pattern: jQuery(...).$METHOD($SINK, ...)
-            - pattern-not-inside: $(...).$_()
+            - pattern-not-inside: $(...). ... .$_()
             - metavariable-regex:
                 metavariable: $METHOD
                 regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo)$
@@ -97,7 +97,7 @@ rules:
           - pattern-either:
               - pattern: $($SINK, ...)
               - pattern: jQuery($SINK, ...)
-          - pattern-not-inside: $(...).$_()
+          - pattern-not-inside: $(...). ... .$_()
           - pattern-not:
               patterns:
                 - pattern-either:
