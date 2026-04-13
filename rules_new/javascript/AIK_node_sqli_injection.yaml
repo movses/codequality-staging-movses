@@ -62,16 +62,19 @@ rules:
                       regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw|orWhereRaw|joinRaw)$
           - patterns:
               - pattern-either:
-                - pattern: |
-                    "$SQL". ... .replace(..., $_)
+                - patterns:
+                  - pattern-either:
+                    - pattern: |
+                        "$SQL". ... .replace(..., $EXPR)
+                    - pattern: |
+                        "$SQL" + $EXPR
+                    - pattern: |
+                        "$SQL" + $EXPR + ...
+                  - focus-metavariable: $EXPR
                 - pattern: |
                     `$SQL${$_}...`
                 - pattern: |
-                    $_`$SQL${$_}...`
-                - pattern: |
-                    "$SQL" + $_
-                - pattern: |
-                    "$SQL" + $_ + ...
+                    $_`$SQL${$_}...`                
               - metavariable-regex:
                   metavariable: $SQL
                   regex: \s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
