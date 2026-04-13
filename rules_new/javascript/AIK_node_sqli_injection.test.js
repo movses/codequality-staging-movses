@@ -564,5 +564,8 @@ function testParseInt(req, res) {
     db.all("SELECT * FROM users WHERE id = ?", [userId], (err, rows) => {
         console.log(rows);
     });
+
+    // ruleid: AIK_node_sqli_injection
+    db.execute("DELETE FROM users WHERE id = " + Number(userId) + " OR id2 = " + Number(userId) + " OR id3 = " + Number(userId) + " OR name = " + req.query.name);
 }
 
