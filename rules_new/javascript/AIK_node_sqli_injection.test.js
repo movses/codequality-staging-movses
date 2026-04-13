@@ -439,6 +439,10 @@ function whereBuilder(filterArray: any[]) {
             builder.orderByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
             // ruleid: AIK_node_sqli_injection
             builder.groupByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_node_sqli_injection
+            builder.orWhereRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_node_sqli_injection
+            builder.joinRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
         });
     };
 }

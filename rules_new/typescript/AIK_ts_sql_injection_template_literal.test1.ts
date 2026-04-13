@@ -20,6 +20,10 @@ function whereBuilder(filterArray: any[]) {
             builder.orderByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
             // ruleid: AIK_ts_sql_injection_template_literal
             builder.groupByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.orWhereRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_ts_sql_injection_template_literal
+            builder.joinRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
         });
     };
 }
