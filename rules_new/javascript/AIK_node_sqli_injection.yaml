@@ -26,7 +26,7 @@ rules:
                   $SPRINTF("$SQLSTR", ...)
               - metavariable-regex:
                   metavariable: $SQLSTR
-                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
+                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
           - patterns:
                 - pattern-either:
                       - pattern-inside: |
@@ -42,7 +42,7 @@ rules:
                       $UTIL.format("$SQLSTR", ...)
                 - metavariable-regex:
                       metavariable: $SQLSTR
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
+                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
           - patterns:
                 - pattern-either:
                       - pattern-inside: |
@@ -60,37 +60,21 @@ rules:
                 - metavariable-regex:
                       metavariable: $METHOD
                       regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw)$
-          - pattern-either:
-              - patterns:
-                  - pattern: |
-                      "$SQL". ... .replace(..., $_)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: \s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
-              - patterns:
-                  - pattern: |
-                      `$SQL${$_}...`
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
-              - patterns:
-                  - pattern: |
-                      $_`$SQL${$_}...`
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
-              - patterns:
-                  - pattern: |
-                      "$SQL" + $_
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
-              - patterns:
-                  - pattern: |
-                      "$SQL" + $_ + ...
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|DROP|drop|CREATE|create|ALTER|alter|TRUNCATE|truncate|EXEC|exec|EXECUTE|execute|WITH)\s.*
+          - patterns:
+              - pattern-either:
+                - pattern: |
+                    "$SQL". ... .replace(..., $_)
+                - pattern: |
+                    `$SQL${$_}...`
+                - pattern: |
+                    $_`$SQL${$_}...`
+                - pattern: |
+                    "$SQL" + $_
+                - pattern: |
+                    "$SQL" + $_ + ...
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: \s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
     pattern-sources:
       - patterns:
           - pattern-either:
