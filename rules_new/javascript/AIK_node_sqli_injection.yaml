@@ -69,7 +69,11 @@ rules:
                     - pattern: |
                         "$SQL" + $EXPR
                     - pattern: |
+                        "$SQL" + ... + $EXPR
+                    - pattern: |
                         "$SQL" + $EXPR + ...
+                    - pattern: |
+                        "$SQL" + ... + $EXPR + ...
                   - focus-metavariable: $EXPR
                 - pattern: |
                     `$SQL${$_}...`
