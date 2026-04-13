@@ -47,19 +47,22 @@ rules:
           - pattern: window.name
           - pattern: document.documentURI
       - patterns:
-        - pattern-either:
-          - patterns:
-              - pattern-inside: |
-                  function $_(..., $INPUT, ...) {
-                    ...
-                  }
-              - focus-metavariable: $INPUT
-          - patterns:
-              - pattern-inside: |
-                  (..., $INPUT, ...) => {
-                    ...
-                  }
-              - focus-metavariable: $INPUT
+          - focus-metavariable: $INPUT
+          - pattern-either:
+            - pattern-inside: |
+                function $_(..., $INPUT, ...) {
+                  ...
+                }
+            - pattern-inside: |
+                (..., $INPUT, ...) => {
+                  ...
+                }
+          - pattern-not: 
+              patterns: 
+                - pattern-inside: $_.$METHOD(...)
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: ^(each|forEach|map|filter|reduce|some|every|find|findIndex|not|has|is|on|click|change)$
     pattern-sinks:
       - pattern-either:
         - patterns:
@@ -84,6 +87,7 @@ rules:
                 - pattern: $(...).$METHOD($SINK, ...)
                 - pattern: jQuery.$METHOD($SINK, ...)
                 - pattern: jQuery(...).$METHOD($SINK, ...)
+            - pattern-not-inside: $(...).$_()
             - metavariable-regex:
                 metavariable: $METHOD
                 regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo)$
@@ -93,14 +97,7 @@ rules:
           - pattern-either:
               - pattern: $($SINK, ...)
               - pattern: jQuery($SINK, ...)
-          - pattern-not-inside: $(...).val(...)
-          - pattern-not-inside: $(...).html(...)
-          - pattern-not-inside: $(...).text(...)
-          - pattern-not-inside: $(...).data(...)
-          - pattern-not-inside: $(...).prop(...)
-          - pattern-not-inside: $(...).attr(...)
-          - pattern-not: $("...", ...)
-          - pattern-not: jQuery("...", ...)
+          - pattern-not-inside: $(...).$_()
           - pattern-not:
               patterns:
                 - pattern-either:
