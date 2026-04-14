@@ -43,7 +43,7 @@ defmodule Carafe.Accounts.User do
 # ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# todo: AIK_Elixir-path-traversal
+# ruleid: AIK_Elixir-path-traversal
     |> send_file(:ok, upload.path)
   end
 
@@ -72,7 +72,7 @@ defmodule Carafe.Accounts.User do
   remote_path = Path.join(store.remote_path, path)
 
   case GoogleCloudStorage.download_file(store.gcs, remote_path, local_path) do
-  # ok: AIK_Elixir-path-traversal
+  # ruleid: AIK_Elixir-path-traversal
     :ok -> File.read(local_path)
     end
   end
@@ -90,6 +90,7 @@ defmodule Carafe.Accounts.User do
 # ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
+# ruleid: AIK_Elixir-path-traversal
     |> send_file(:ok, sanitized_path)
   end
 

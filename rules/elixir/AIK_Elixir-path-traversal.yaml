@@ -6,7 +6,6 @@ rules:
       - elixir
     mode: taint
     options:
-        taint_assume_safe_functions: true
         taint_assume_safe_numbers: true
         taint_assume_safe_booleans: true
     pattern-sources:
