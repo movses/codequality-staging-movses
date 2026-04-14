@@ -1,14 +1,9 @@
 rules:
-- id: "AIK_csharp_other_AuthorizationBypass"
+- id: AIK_csharp_other_AuthorizationBypass
   languages:
-  - "csharp"
-  message: |
-    The endpoint is potentially accessible to not authorized users. If it contains sensitive
-    information, like log files for example, it may lead to privilege escalation.
-  metadata:
-    category: "security"
-    cwe: "CWE-284"
-    shortDescription: "Improper Access Control"
+  - csharp
+  message: The endpoint is potentially accessible to not authorized users.
+  severity: WARNING
   patterns:
     - pattern-either:
       - pattern-inside: |
@@ -38,4 +33,4 @@ rules:
     - metavariable-regex:
         metavariable: $CONTROLLER
         regex: ^.*Controller.*$
-  severity: "WARNING"
+    - focus-metavariable: $CLASS
