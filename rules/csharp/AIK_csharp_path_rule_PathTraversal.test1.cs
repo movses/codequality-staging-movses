@@ -1,4 +1,7 @@
 using System.IO;
+using System;
+
+using System.Xml;
 
 namespace YourNamespace.Controllers
 {
@@ -270,4 +273,26 @@ namespace Services.Dataroom.EntityFramework.Migrations.Scripts
             migrationBuilder.Sql(File.ReadAllText(scriptPath));
 		}
 	}
+}
+
+namespace KBC.Utilities
+{
+    public static class XmlServices
+    {
+        public static XmlDocument Load(Stream stream)
+        {
+            var settings = new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null
+            };
+            // ok: AIK_csharp_path_rule_PathTraversal
+            using (var reader = XmlReader.Create(stream, settings))
+            {
+                var xmlDoc = new XmlDocument { XmlResolver = null };
+                xmlDoc.Load(reader);
+                return xmlDoc;
+            }
+        }
+    }
 }

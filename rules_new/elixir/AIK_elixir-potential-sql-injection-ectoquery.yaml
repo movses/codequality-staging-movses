@@ -1,106 +1,66 @@
 rules:
   - id: AIK_elixir-potential-sql-injection-ectoquery
-    message: "Potential SQL injection vulnerability. Avoid direct string interpolation in SQL queries with Ecto, especially for user-controlled inputs. Should use Ecto parameterized queries and properly bond user-controlled inputs with `ˆ` to prevent SQL injection attacks."
+    message: Potential SQL injection vulnerability
     severity: WARNING
     languages:
-      - generic
-    metadata:
-      category: security
-      cwe: "CWE-89"
-      owasp:
-        - A03:2021 - Injection
-      references:
-        - https://hexdocs.pm/ecto/Ecto.Query.html
-    mode: search
-    patterns:
-      - pattern-inside: |
-          import Ecto.Query
-          ...
-      - pattern-either:
-        - patterns:
-          - pattern-either:
-            - pattern-inside: |
-                def $FUNCTION($X) do
-                  ...
-                  $QUERY = "...#{$X}..."
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(conn, $X, ...) do
-                  ...
-                  $QUERY = "...#{$X}..."
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(..., $X, ...) do
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(conn, %{"..." => $X}) do
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(conn, %{"..." => $X}, ...) do
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(conn) do
-                  ...
-                  $X = conn.params["..."]
-                  ...
-                  $QUERY = "...#{$X}..."
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(params) do
-                  ...
-                  $X = params["..."]
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(conn, params) do
-                  ...
-                  $X = params["..."]
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(%{"..." => $X}) do
-                  ...
-                end
-            - pattern-inside: |
-                def $FUNCTION(..., %{"..." => $X}, ...) do
-                  ...
-                end
-          - pattern-either:
-            - pattern: $REPO.$METHOD($QUERY)
-            - pattern: $REPO.$METHOD(conn, $QUERY)
-            - pattern: $REPO.$METHOD($DB, $QUERY)
-            - pattern: $REPO.$METHOD($DB, $QUERY, [])
-            - pattern: $REPO.$METHOD($DB, "...#{$QUERY}...")
-            - pattern: $REPO.$METHOD($DB, "...#{$QUERY}...", [])
-            - pattern: $REPO.$METHOD(..., "...#{$QUERY}...", [])
-            - pattern: $REPO.$METHOD(..., $QUERY, [])
-            - pattern: $REPO.$METHOD($DB, "..." <> $QUERY)
-            - pattern: $REPO.$METHOD($DB, "..." <> $QUERY, [])
-            - pattern: $REPO.$METHOD(..., "..." <> $QUERY, [])
-            - pattern: $REPO.$METHOD!($QUERY)
-            - pattern: $REPO.$METHOD!(conn, $QUERY)
-            - pattern: $REPO.$METHOD!($DB, $QUERY)
-            - pattern: $REPO.$METHOD!($DB, $QUERY, [])
-            - pattern: $REPO.$METHOD!($DB, "...#{$QUERY}...")
-            - pattern: $REPO.$METHOD!($DB, "...#{$QUERY}...", [])
-            - pattern: $REPO.$METHOD!(..., "...#{$QUERY}...", [])
-            - pattern: $REPO.$METHOD!(..., $QUERY, [])
-            - pattern: $REPO.$METHOD!($DB, "..." <> $QUERY)
-            - pattern: $REPO.$METHOD!($DB, "..." <> $QUERY, [])
-            - pattern: $REPO.$METHOD!(..., "..." <> $QUERY, [])
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: "(query|stream)"
+      - elixir
+    mode: taint
     options:
-      generic_comment_style: "shell"
-      generic_engine: aliengrep
-      generic_caseless: true
-    paths:
-      include:
-        - "*.ex"
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  def $_(..., $X, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  fn ..., $X, ... ->
+                  ...
+                  end
+          - focus-metavariable: $X
+    pattern-sinks:
+      - patterns:
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+          - focus-metavariable: $EXPR
+          - pattern-either:
+              - pattern: |
+                  "$SQL" <> $EXPR
+              - pattern: |
+                  "$SQL" <> ... <> $EXPR
+              - pattern: |
+                  "$SQL#{$EXPR}..."
+              - pattern: Enum.join(["$SQL", ..., $EXPR, ...], ...)
+              - patterns:
+                  - pattern-inside: |
+                      $X = "$SQL"
+                      ...
+                  - pattern: $X <> $EXPR
+              - patterns:
+                  - pattern-inside: |
+                      $X = "$SQL"
+                      ...
+                  - pattern: Enum.join([$X, $EXPR], ...)
+              - patterns:
+                  - pattern-inside: |
+                      $X = "$SQL"
+                      ...
+                  - pattern: Kernel.<>($X, $EXPR)
+              - pattern: Kernel.<>("$SQL", $EXPR)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: Integer.parse($_)
+          - pattern: String.to_integer($_)
+          - pattern: String.to_float($_)
+          - pattern: Ecto.Changeset.cast($_, ...)
+          - pattern: raise(...)
+          - patterns:
+              - pattern-either:
+                  - pattern: $LOG.$_(...)
+                  - pattern: $LOG(...)
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^(log|logger|Log|Logger)$

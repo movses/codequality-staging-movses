@@ -66,3 +66,11 @@ rules:
             - pattern-inside: |
                 $CLASS $BUILD
                 ...
+        - patterns:
+          - pattern-either:
+            - pattern: |
+                if <... String.contains?($_, $UNSAFE) ...> do
+                  ...
+          - metavariable-regex:
+              metavariable: $UNSAFE
+              regex: ^(\"\/\"|\"\.\.\"|\"\\\\\"|\"~\"|\"\\0\"|\"%00\"|\[.*(\"\.\.\"|\"\/\"|\"\\\\\").*\])$
