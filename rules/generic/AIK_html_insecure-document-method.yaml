@@ -42,14 +42,14 @@ rules:
                     - pattern-not: $_.getTime()
             - pattern-either:
                 - patterns:
-                    - pattern: $EL.$METHOD = $VAR 
-                    - pattern-not: $EL.$METHOD = "$_"
+                    - pattern: $_.$METHOD = $VAR 
+                    - pattern-not: $_.$METHOD = "$_"
                     - metavariable-regex:
                         metavariable: $METHOD
                         regex: ^(innerHTML|outerHTML)$
                 - patterns:
-                    - pattern: $EL.$METHOD = "$HTML" + $VAR + ...
-                    - pattern-not: $EL.$METHOD = "$_" + "$_"
+                    - pattern: $_.$METHOD = "$HTML" + $VAR + ...
+                    - pattern-not: $_.$METHOD = "$_" + "$_"
                     - metavariable-regex:
                         metavariable: $HTML
                         regex: ^<.* 
