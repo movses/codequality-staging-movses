@@ -94,5 +94,25 @@
     }
 </script>
 
+<script type="text/javascript">
+var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+// ok: AIK_html_insecure-document-method   
+document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script>
+
+// ok: AIK_html_insecure-document-method 
+<script>document.write(new Date().getFullYear())</script>
+
+// ok: AIK_html_insecure-document-method 
+<script>document.write(var.getFullYear())</script>
+
+<script type="text/javascript">
+      copyright=new Date();
+      update=copyright.getFullYear();
+// ok: AIK_html_insecure-document-method 
+      document.write(update)
+</script>
+
+
 </body>
 </html>

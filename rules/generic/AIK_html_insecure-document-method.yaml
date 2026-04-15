@@ -18,16 +18,38 @@ rules:
           metavariable: $...JS
           patterns:
             - focus-metavariable: $VAR
+# sanitizers that should be commmon to all patterns
+            - pattern-not-inside: |
+                  $_ = new Date();
+                  ...
+            - metavariable-pattern:
+                  metavariable: $VAR
+                  patterns:
+                    - pattern-not: new Date().$_()
+                    - pattern-not: new Date()
+                    - pattern-not: parseInt($_)
+                    - pattern-not: parseFloat($_)
+                    - pattern-not: $_.toLocaleDateString(...)
+                    - pattern-not: $_.getFullYear()
+                    - pattern-not: $_.getYear()
+                    - pattern-not: $_.getMonth()
+                    - pattern-not: $_.getDate()
+                    - pattern-not: $_.getDay()
+                    - pattern-not: $_.getHours()
+                    - pattern-not: $_.getMinutes()
+                    - pattern-not: $_.getSeconds()
+                    - pattern-not: $_.getMilliseconds()
+                    - pattern-not: $_.getTime()
             - pattern-either:
                 - patterns:
                     - pattern: $EL.$METHOD = $VAR 
-                    - pattern-not: $EL.$METHOD = "..." 
+                    - pattern-not: $EL.$METHOD = "$_"
                     - metavariable-regex:
                         metavariable: $METHOD
                         regex: ^(innerHTML|outerHTML)$
                 - patterns:
                     - pattern: $EL.$METHOD = "$HTML" + $VAR + ...
-                    - pattern-not: $EL.$METHOD = "..." + "..."
+                    - pattern-not: $EL.$METHOD = "$_" + "$_"
                     - metavariable-regex:
                         metavariable: $HTML
                         regex: ^<.* 
@@ -35,5 +57,6 @@ rules:
                         metavariable: $METHOD
                         regex: ^(innerHTML|outerHTML)$
                 - patterns:
+                    - pattern-not-regex: (?i)google-analytics\.com
+                    - pattern-not: document.write("$_")
                     - pattern: document.write($VAR)
-                    - pattern-not: document.write("...")
