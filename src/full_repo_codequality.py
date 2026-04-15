@@ -1,0 +1,63 @@
+"""Full-repository handoff for codequality: end-commit zip, S3 upload, SQS enqueue."""
+
+import asyncio
+import io
+import os
+import zipfile
+
+from logger import logger as LOG
+from sendMessageToSqs import push_message_to_sqs
+from uploadToS3 import encrypt_and_upload_to_s3
+
+
+def _add_directory_to_zip(target_zip, directory_path):
+    for dirpath, _dirnames, filenames in os.walk(directory_path):
+        for filename in filenames:
+            file_path = os.path.join(dirpath, filename)
+            relative = os.path.relpath(file_path, directory_path)
+            target_zip.write(file_path, f"aikido_compare_endcommit/{relative}")
+
+            if relative == ".aikido":
+                target_zip.write(file_path, ".aikido")
+
+
+def start_codequality_scan_from_full_repo(event, working_dir):
+    """Build end-commit zip, upload to S3, enqueue codequality.
+
+    working_dir points to the already-extracted (and filtered) source tree
+    on disk. Codequality downloads this zip and downloads the previous_codequality_scan_id files separately from S3.
+    """
+    LOG.info("Preparing full repo codequality scan")
+
+    try:
+        merged = io.BytesIO()
+        with zipfile.ZipFile(merged, "w", zipfile.ZIP_DEFLATED) as zf:
+            _add_directory_to_zip(zf, working_dir)
+
+        zip_bytes = merged.getvalue()
+        del merged
+
+        bucket = os.getenv("S3_BUCKET")
+        key = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
+        encrypt_and_upload_to_s3(zip_bytes, bucket, key)
+        LOG.info("Full repo codequality zip uploaded to S3 (%d bytes)", len(zip_bytes))
+        del zip_bytes
+
+        sqs_event = {**event, "source": "full_repo"}
+        try:
+            success, message = asyncio.run(push_message_to_sqs(sqs_event))
+            if success:
+                LOG.info("SQS message sent successfully: %s", message)
+            else:
+                LOG.error("Failed to send SQS message: %s", message)
+        except Exception as e:
+            LOG.error("Failed to send SQS message for full repo codequality: %s", e)
+
+    except MemoryError:
+        LOG.error(
+            "Out of memory during full-repo codequality handoff. "
+            "Very large repositories can exceed Lambda memory.",
+            exc_info=True,
+        )
+    except Exception as e:
+        LOG.warning("Failed full repo codequality handoff: %s", str(e))

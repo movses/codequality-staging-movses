@@ -18,6 +18,11 @@ namespace DifferentNamespace.Controllers
          [HttpGet]
         public ActionResult UnsafeRedirect(string returnUrl)
         {
+            group.MapGet("/redirect", (string url) =>
+            {
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                return Results.Redirect(url);
+            });
             // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
             return Redirect(returnUrl);
         }

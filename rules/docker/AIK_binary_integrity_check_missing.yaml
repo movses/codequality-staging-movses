@@ -1,0 +1,18 @@
+rules:
+  - id: AIK_binary_integrity_check_missing
+    languages:
+      - dockerfile
+    message: |
+      The binary integrity check is missing in the Dockerfile. It is recommended to include integrity checks to ensure the authenticity and integrity of downloaded binaries.
+    severity: "WARNING"
+    patterns:
+      - pattern-inside: |
+            RUN ... curl ... $LINK ...
+      - focus-metavariable: $LINK
+      - metavariable-regex:
+          metavariable: $LINK
+          regex: 'http'
+      - pattern-not-inside: |
+            RUN ... sha256sum ...
+      - pattern-not-inside: |
+            RUN ... sha1sum ...

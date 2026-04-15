@@ -9,8 +9,10 @@ rules:
       taint_fixpoint_timeout: 1.4
     pattern-sources:
       - patterns:
-        - focus-metavariable: $PARAM
-        - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+              - pattern-inside: (..., $PARAM, ...) => { ... }
       - pattern: $INPUT.ReadLine()
       - pattern: HttpContext.Request.$QUERY[...]
       - pattern: $INPUT.Text
@@ -27,7 +29,15 @@ rules:
                   ...
                   $BUILDER.Append("$SQL");
                   ...
-                  $BUILDER.Append($EXPR);
+                  $BUILDER. ... .Append($EXPR);
+              - pattern: |
+                  StringBuilder $BUILDER = new StringBuilder();
+                  ...
+                  $BUILDER.Append("$SQL"). ... .Append($EXPR);
+              - pattern: |
+                  StringBuilder $BUILDER = new StringBuilder("$SQL");
+                  ...
+                  $BUILDER. ... .Append($EXPR);
               - pattern: |
                   "$SQL" + $EXPR
               - pattern: |

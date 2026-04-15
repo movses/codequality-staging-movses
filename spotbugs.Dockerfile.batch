@@ -1,5 +1,5 @@
-# Image for semgrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 amazonlinux:2023
+# Image for opengrep. It's called spotbugs for legacy reasons
+FROM --platform=linux/amd64 amazonlinux:2023.10.20260330.0@sha256:c4543691c8ce4157cbfe7d10170106eccb9dedd61f022980f062788d00e8af51
 
 # Update system packages
 RUN dnf update -y
@@ -7,18 +7,28 @@ RUN dnf update -y
 # Install Python 3.13 and other dependencies
 RUN dnf install -y python3.13 python3.13-pip
 
-# semgrep, sentry_sdk, pusher
+# sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3.13 install -r requirements.spotbugs.txt
-RUN semgrep --version
 
-# Custom semgrep rules
+# ---- Remove pip from final runtime layer (system) to avoid CVEs ----
+# Keep already-installed site-packages (semgrep + deps), but remove pip itself.
+RUN set -eux; \
+    for p in pip pip3 pip3.13; do \
+      if command -v "$p" >/dev/null 2>&1; then rm -f "$(command -v "$p")"; fi; \
+    done; \
+    for SITE in $(python3.13 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
+      rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info "$SITE"/pip-*.egg-info; \
+    done; \
+    rm -rf /root/.cache/pip
+
+# Custom opengrep rules
 COPY rules_new/ /var/lib/rules_new/
 COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep
-ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.14.0/opengrep_manylinux_x86 /usr/local/bin/opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.18.0/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN opengrep --version
 
 # Copy function code and modules

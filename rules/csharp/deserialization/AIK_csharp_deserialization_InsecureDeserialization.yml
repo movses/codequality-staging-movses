@@ -1,0 +1,161 @@
+rules:
+- id: AIK_csharp_deserialization_InsecureDeserialization
+  mode: taint
+  languages:
+    - csharp
+  message: Deserialization attacks exploit
+  severity: WARNING
+  pattern-sinks:
+    - patterns:
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(Serialize|Deserialize)$
+      - metavariable-regex:
+          metavariable: $FORMATTER
+          regex: ^(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter|NetDataContractSerializer)$
+      - pattern: ($FORMATTER $OBJ).$METHOD(..., $X, ...);
+    - patterns:
+      - pattern-either:
+        - pattern: new System.Runtime.Serialization.DataContractSerializer(..., $X, ...);
+        - pattern: new System.Runtime.Serialization.Json.DataContractJsonSerializer(..., $X, ...);
+        - pattern: new System.Xml.Serialization.XmlSerializer(..., $X, ...);
+        - pattern: new System.Resources.ResourceReader(..., $X, ...);
+    - patterns: 
+      - metavariable-regex:
+          metavariable: $FORMATTER
+          regex: ^(XmlMessageFormatter|BinaryMessageFormatter)$
+      - pattern: (System.Messaging.$FORMATTER $OBJ).$READ(..., $X, ...);
+    - patterns:
+      - metavariable-regex:
+          metavariable: $FORMATTER
+          regex: ^(UnsafeDeserialize|ReadObject|DeserializeFromString|DeserializeFromReader|DeserializeFromStream|DeserializeRequest|DeserializeResponse)$
+      - pattern: $OBJ.$FORMATTER(..., $X, ...);
+# Newtonsoft misconfiguration focused (JsonSerializer and JsonConvert)
+# Based on CA2327
+    - patterns:
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^(Objects|Arrays|All|Auto)$
+      - pattern-either:
+        - pattern-inside: |
+            Newtonsoft.Json.JsonSerializer $OBJ = new Newtonsoft.Json.JsonSerializer();
+            ...
+            $OBJ.TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE;
+            ...
+        - pattern-inside: |
+            Newtonsoft.Json.JsonSerializerSettings $CONFIG = new Newtonsoft.Json.JsonSerializerSettings();
+            ...
+            $CONFIG.TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE;
+            ...
+        - patterns:
+            - pattern-inside:  |
+                Newtonsoft.Json.JsonConvert.$ANY($PARAM, new Newtonsoft.Json.JsonSerializerSettings
+                {
+                ...,
+                TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE,
+                ...
+                });
+            - focus-metavariable: $PARAM
+        - pattern-inside: |
+            JsonSerializer $OBJ = new JsonSerializer();
+            ...
+            $OBJ.TypeNameHandling = TypeNameHandling.$VALUE;
+            ...
+        - pattern-inside: |
+            JsonSerializerSettings $CONFIG = new JsonSerializerSettings();
+            ...
+            $CONFIG.TypeNameHandling = TypeNameHandling.$VALUE;
+            ...
+      - patterns:
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: ^(Deserialize|Serialize|DeserializeObject|SerializeObject|ToObject)$
+        - pattern-either:
+            - pattern: $OBJ.$METHOD<$TYPE>(..., $X, ...);
+            - pattern: $OBJ.$METHOD(..., $X, ...);
+            - pattern: Newtonsoft.Json.JsonConvert.$METHOD<$TYPE>(..., $X, ...);
+            - pattern: Newtonsoft.Json.JsonConvert.$METHOD(..., $X, ...);
+        - focus-metavariable: $X
+    - patterns:
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^(Objects|Arrays|All|Auto)$
+      - pattern-either:
+        - pattern-inside:  |
+            var $CONFIG = new JsonSerializerSettings
+            {
+            ...,
+            TypeNameHandling = TypeNameHandling.$VALUE,
+            ...
+            };
+            ...
+        - pattern-inside:  |
+            var $CONFIG = new Newtonsoft.Json.JsonSerializerSettings
+            {
+            ...,
+            TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE,
+            ...
+            };
+            ...
+        - patterns:
+            - pattern-inside:  |
+                Newtonsoft.Json.JsonConvert.$ANY($PARAM, new Newtonsoft.Json.JsonSerializerSettings
+                {
+                ...,
+                TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE,
+                ...
+                });
+            - focus-metavariable: $PARAM
+        - patterns:
+            - pattern-inside:  |
+                JsonConvert.$ANY($PARAM, new JsonSerializerSettings
+                {
+                ...,
+                TypeNameHandling = TypeNameHandling.$VALUE,
+                ...
+                });
+            - focus-metavariable: $PARAM
+      - patterns:
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(Deserialize|Serialize|DeserializeObject|SerializeObject|ToObject)$
+            - pattern-either:
+                - pattern: $OBJ.$METHOD<$TYPE>(..., $X, ...);
+                - pattern: $OBJ.$METHOD(..., $X, ...);
+                - pattern: Newtonsoft.Json.JsonConvert.$METHOD<$TYPE>(..., $X, ...);
+                - pattern: Newtonsoft.Json.JsonConvert.$METHOD(..., $X, ...);
+  pattern-sources:
+    - patterns:
+        - focus-metavariable: $PARAM
+        - pattern-either:
+            - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+            - pattern-inside: (..., $PARAM, ...) => { ... }
+        - pattern-not-inside: |
+            [TestCase(...)]
+            $RETURN $METHOD(...,$PARAM,...){...}
+  pattern-sanitizers:
+    - pattern: Enum.ToObject(...)
+    - pattern: System.Enum.ToObject(...)
+    - pattern: |
+        (NetDataContractSerializer $X).Binder = new $BINDER();
+        ...
+        (NetDataContractSerializer $X).$METHOD($INPUT)
+    - pattern-either:
+      - pattern-inside: |
+            var $CONFIG = new JsonSerializerSettings 
+            { 
+              ...,
+              SerializationBinder = new $BINDER(),
+              ...
+            };
+            ...
+      - pattern-inside: |
+          JsonSerializer $OBJ = new JsonSerializer();
+          ...
+          $OBJ.SerializationBinder = new $BINDER();
+          ...
+      - pattern-inside: |
+          JsonSerializerSettings $CONFIG = new JsonSerializerSettings();
+          ...
+          $CONFIG.SerializationBinder = new $BINDER();
+          ...

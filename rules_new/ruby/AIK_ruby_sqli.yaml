@@ -98,9 +98,9 @@ rules:
         - focus-metavariable: $EXPR
     pattern-sanitizers:
       - patterns:
-        - focus-metavariable: $X
         - pattern-either:
           - pattern: $X.to_i
+          - pattern: $X.to_i(...)
           - pattern: $X.to_f
           - pattern: $X.to_h
           - pattern: $X.to_h
@@ -114,8 +114,9 @@ rules:
           - pattern: $X.hour
           - pattern: $X.sec
           - pattern: $X.nsec
-          - pattern: $X.strftime
+          - pattern: $X.strftime(...)
           - pattern: $X.localTime
+          - pattern: $X.localTime(...)
           - pattern: $X.map(&:to_i)
           - pattern: $X.map(&:to_f)
           - pattern: $X.map(&:to_h)

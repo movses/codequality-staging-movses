@@ -1,0 +1,53 @@
+rules:
+  - id: AIK_vb_validate_input_false
+    languages:
+      - vb
+    patterns:
+      - pattern-either:
+        - pattern: |
+            <ValidateInput(false)>
+            Public SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Async SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Shared SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Overridable SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Overrides SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public MustOverride SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public NotOverridable SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Shadows SUB $FOO(...)
+              ...
+            End Sub
+        - pattern: |
+            <ValidateInput(false)>
+            Public Iterator SUB $FOO(...)
+              ...
+            End Sub
+    message: This disables ASP.NET from examining requests for injection attacks such as Cross-Site-Scripting (XSS).
+    severity: WARNING

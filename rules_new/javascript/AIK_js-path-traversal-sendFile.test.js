@@ -126,7 +126,7 @@ function serveKeyFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
-    // ruleid: AIK_js-path-traversal-sendFile
+    // ok: AIK_js-path-traversal-sendFile
       res.sendFile(path.resolve('encryptionkeys/', file))
     } else {
       res.status(403)
@@ -171,6 +171,17 @@ app.get('/photos/:file', function (req, res) {
       })
     } else {
       res.status(403).send("Sorry! You can't see that.")
+    }
+  })
+})
+
+app.get('/photos/:file', function (req, res) {
+  var interpolatedFile = `${req.params.file}`
+
+  req.user.mayViewFilesFrom(() => {
+    if (!file.includes('/')) {
+      // ok: AIK_js-path-traversal-sendFile
+      res.sendFile(path.resolve('logs/', file))
     }
   })
 })
