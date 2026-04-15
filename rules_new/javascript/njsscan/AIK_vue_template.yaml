@@ -39,17 +39,17 @@ rules:
             {{{ ... }}}
         - pattern-either:
            - pattern: $TEMPLATE
-           - pattern: $TEMPLATE. ... .$PARAM
+           - pattern: $_.$TEMPLATE
       - patterns:
         - pattern: $VUE. ... .innerHTML = $INPUT;
-        - pattern-not: $VUE. ... .innerHTML = "...";
+        - pattern-not: $VUE. ... .innerHTML = "$_";
       - patterns:
         - pattern: <$VUE innerHTML={...}></$VUE>
-        - pattern-not: <$VUE innerHTML={"$TEXT"}></$VUE>
+        - pattern-not: <$VUE innerHTML={"$_"}></$VUE>
       - patterns:
         - pattern-inside: h('...', { ... })
         - pattern-either:
             - pattern: |
                 innerHTML: $INPUT
             - pattern: |
-                innerHTML: $THIS. ... .$INPUT
+                innerHTML: $_.$INPUT
