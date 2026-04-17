@@ -46,23 +46,67 @@ rules:
           - pattern: document.referrer
           - pattern: window.name
           - pattern: document.documentURI
+          - pattern: document.cookie
       - patterns:
-          - focus-metavariable: $INPUT
           - pattern-either:
-            - pattern-inside: |
-                function $_(..., $INPUT, ...) {
-                  ...
-                }
-            - pattern-inside: |
-                (..., $INPUT, ...) => {
-                  ...
-                }
-          - pattern-not: 
-              patterns: 
-                - pattern-inside: $_.$METHOD(...)
-                - metavariable-regex:
-                    metavariable: $METHOD
-                    regex: ^(each|forEach|map|filter|reduce|some|every|find|findIndex|not|has|is|on|click|change)$
+              - pattern: localStorage.getItem(...)
+              - pattern: sessionStorage.getItem(...)
+              - pattern: window.localStorage.getItem(...)
+              - pattern: window.sessionStorage.getItem(...)
+      - patterns:
+          - pattern-inside: |
+              window.addEventListener("message", function(..., $EVENT, ...) { ... })
+          - pattern: $EVENT.data
+      - patterns:
+          - pattern-either:
+              - pattern: $_. ... .innerHTML
+              - pattern: $_. ... .outerHTML
+              - pattern: $_. ... .value
+              - pattern: $_. ... .textContent
+          - pattern-not-inside: |
+              $_. ... .innerHTML = ...
+          - pattern-not-inside: |
+              $_. ... .outerHTML = ...
+          - pattern-not-inside: |
+              $_. ... .value = ...
+          - pattern-not-inside: |
+              $_. ... .textContent = ...
+      - patterns:
+          - pattern: |
+              $.ajax({..., success: function (..., $RES, ...){...}, ... })
+          - focus-metavariable: $RES
+      - patterns:
+          - pattern: |
+              $.$METHOD(..., function(..., $RES, ...) { ... }, ...)
+          - focus-metavariable: $RES
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|ajax)$
+      - patterns:
+          - pattern: $.ajax(...). ... .$METHOD(function(..., $RES, ...) { ... })
+          - focus-metavariable: $RES
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(done|fail|then)$
+      - patterns:
+          - pattern: await $.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|ajax)$
+      - patterns:
+          - pattern-inside: |
+              fetch(...). ... .$METHOD(function(..., $RES, ...) { ... })
+          - focus-metavariable: $RES
+      - patterns:
+          - pattern-either:
+              - pattern: await fetch(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $_.responseText
+              - pattern: $_.responseXML
+          - pattern-inside: |
+              $_ = new XMLHttpRequest();
+              ...
     pattern-sinks:
       - pattern-either:
         - patterns:
@@ -97,7 +141,12 @@ rules:
           - pattern-either:
               - pattern: $($SINK, ...)
               - pattern: jQuery($SINK, ...)
+          - pattern-not: $(function(...) { ... })
+          - pattern-not: jQuery(function(...) { ... })
+          - pattern-not: $((...) => { ... })
+          - pattern-not: jQuery((...) => { ... })
           - pattern-not-inside: $(...). ... .$_()
+          - pattern-not-inside: jQuery(...). ... .$_()
           - pattern-not:
               patterns:
                 - pattern-either:
@@ -114,6 +163,14 @@ rules:
             - pattern: htmlEscape(...)
             - pattern: sanitizeHtml(...)
             - pattern: attrEscape(...)
+            - pattern: Math.floor(...)
+            - pattern: Math.ceil(...)
+            - pattern: Math.round(...)
+            - pattern: Math.trunc(...)
+            - pattern: Math.abs(...)
+            - pattern: encodeURIComponent(...)
+            - pattern: encodeURI(...)
+            - pattern: escape(...)
       - patterns:
           - pattern-either:
             - pattern: $GLOBAL.location.$ANY

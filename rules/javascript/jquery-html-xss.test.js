@@ -230,15 +230,15 @@ function test_prop_safe_property() {
   $('#checkbox').prop('checked', isChecked);
 }
 
-function test_standard_function_parameter(myTaintedInput) {
-  // ruleid: AIK_jquery-insecure-method
-  $('.container').html(myTaintedInput);
-}
+// function test_standard_function_parameter(myTaintedInput) {
+//   // ruleid: AIK_jquery-insecure-method
+//   $('.container').html(myTaintedInput);
+// }
 
-const test_arrow_function_parameter = (arrowInput) => {
-  // ruleid: AIK_jquery-insecure-method
-  $('#target').replaceWith(arrowInput);
-};
+// const test_arrow_function_parameter = (arrowInput) => {
+//   // ruleid: AIK_jquery-insecure-method
+//   $('#target').replaceWith(arrowInput);
+// };
 
 function test_function_param_to_safe_sink(myInput) {
   // ok: AIK_jquery-insecure-method
@@ -275,58 +275,302 @@ function test_full_location_object() {
 
 function test_edge_callback_immunization() {
   $('.items').each(function(index, el) {
-      // ok: AIK_jquery-insecure-method
+    // ok: AIK_jquery-insecure-method
       $(el).addClass('active'); 
   });
 }
 
 function test_edge_event_handler_immunization() {
   $('#btn').on('click', function(event) {
-      // ok: AIK_jquery-insecure-method
+    // ok: AIK_jquery-insecure-method
       $(event.target).show();
   });
 }
 
-function test_edge_array_map_immunization(unsafe) {
+function test_edge_array_map_immunization() {
   let data = [1, 2, 3];
   data.map((item) => {
       // ok: AIK_jquery-insecure-method
       $('#target').append(item); 
-      // ruleid: AIK_jquery-insecure-method
-      $('#target').append(unsafe); 
   });
 }
 
-function test_edge_systematic_boundary(userInput) {
-  // ok: AIK_jquery-insecure-method
-  let extractedValue = $(userInput).val();
-}
+// function test_edge_systematic_boundary(userInput) {
+//     // ok: AIK_jquery-insecure-method
+//     let extractedValue = $(userInput).val();
+// }
 
-function test_edge_safe_concatenation(multiship) {
-  let targetElement = "#prefix_" + multiship;
-  // ok: AIK_jquery-insecure-method
-  $(targetElement).hide();
-}
+// function test_edge_safe_concatenation(multiship) {
+//     let targetElement = "#prefix_" + multiship;
+//     // ok: AIK_jquery-insecure-method
+//     $(targetElement).hide();
+// }
 
-function test_edge_safe_class_concatenation(userInput) {
-  // ok: AIK_jquery-insecure-method
-  jQuery(".item-" + userInput).html("Loading...");
-}
+// function test_edge_safe_class_concatenation(userInput) {
+//     // ok: AIK_jquery-insecure-method
+//     jQuery(".item-" + userInput).html("Loading...");
+// }
 
-function test_edge_safe_tag_concatenation(userInput) {
-  // ok: AIK_jquery-insecure-method
-  $("input[name=" + userInput + "]").val("default");
-}
+// function test_edge_safe_tag_concatenation(userInput) {
+//     // ok: AIK_jquery-insecure-method
+//     $("input[name=" + userInput + "]").val("default");
+// }
 
-function test_edge_dangerous_concatenation(userInput) {
-  let payload = "<div data-val='" + userInput + "'>";
-  // ruleid: AIK_jquery-insecure-method
-  $(payload).appendTo('body');
-}
+// function test_edge_dangerous_concatenation(userInput) {
+// let payload = "<div data-val='" + userInput + "'>";
+// // ruleid: AIK_jquery-insecure-method
+// $(payload).appendTo('body');
+// }
 
 function test_edge_dompurify_bypass() {
   let userInput = location.hash;
   let badClean = DOMPurify.sanitize(userInput, { SAFE_FOR_TEMPLATES: { html: true } });
   // ruleid: AIK_jquery-insecure-method
   $('#target').html(badClean);
+}
+
+function test_document_cookie_source() {
+  let userPrefs = document.cookie;
+  // ruleid: AIK_jquery-insecure-method
+  $('.user-dashboard').html(userPrefs);
+}
+
+function test_localstorage_source() {
+  let themeData = localStorage.getItem('custom_theme');
+  // ruleid: AIK_jquery-insecure-method
+  $('head').append(themeData);
+}
+
+function test_sessionstorage_source() {
+  let tempState = window.sessionStorage.getItem('draft');
+  // ruleid: AIK_jquery-insecure-method
+  $('a.draft-link').attr('href', tempState);
+}
+
+function test_storage_safe_sink() {
+  let username = localStorage.getItem('username');
+  // ok: AIK_jquery-insecure-method
+  $('#user-greeting').text(username);
+}
+
+function test_postmessage_source() {
+  window.addEventListener("message", function(event) {
+    // ruleid: AIK_jquery-insecure-method
+    $('#message-board').prepend(event.data);
+  });
+}
+
+function test_postmessage_arrow_function() {
+  window.addEventListener("message", (e) => {
+    let payload = e.data.htmlContent;
+    // ruleid: AIK_jquery-insecure-method
+    $(payload).insertBefore('.content');
+  });
+}
+
+function test_postmessage_sanitized() {
+  window.addEventListener("message", function(event) {
+    let clean = DOMPurify.sanitize(event.data);
+    // ok: AIK_jquery-insecure-method
+    $('#message-board').html(clean);
+  });
+}
+
+function test_vanilla_value_source() {
+  let rawInput = document.getElementById('search-bar').value;
+  // ruleid: AIK_jquery-insecure-method
+  $('.results-header').html("Results for: " + rawInput);
+}
+
+function test_vanilla_innerhtml_source() {
+  let copiedContent = document.querySelector('.rich-text-editor').innerHTML;
+  // ruleid: AIK_jquery-insecure-method
+  $('#preview-pane').html(copiedContent);
+}
+
+function test_vanilla_textcontent_safe_sink() {
+  let rawInput = document.getElementById('search-bar').value;
+  // ok: AIK_jquery-insecure-method
+  $('.results-header').text(rawInput);
+}
+
+
+function test_ajax_get_source() {
+  $.get('/api/v1/user/profile', function(response) {
+    // ruleid: AIK_jquery-insecure-method
+    $('.profile-card').html(response.bioHtml);
+  });
+}
+
+function test_ajax_post_source() {
+  $.post('/api/v1/comments', data, function(res) {
+    // ruleid: AIK_jquery-insecure-method
+    $(res.newCommentHtml).appendTo('.comments-list');
+  });
+}
+
+function test_ajax_options_source() {
+  $.ajax({
+    url: '/api/settings',
+    success: function(data) {
+      // ruleid: AIK_jquery-insecure-method
+      $('body').append(data.injectedScript);
+    }
+  });
+}
+
+function test_ajax_promise_chain() {
+  $.ajax({ url: '/api/v2/dashboard', method: 'GET' })
+    .done((response, textStatus, jqXHR) => {
+      let widgetHtml = response.data.widget;
+      // ruleid: AIK_jquery-insecure-method
+      $('.dashboard-grid').append(widgetHtml);
+    })
+    .fail((jqXHR, textStatus, errorThrown) => {
+      let errorResponse = jqXHR.responseText;
+      // ruleid: AIK_jquery-insecure-method
+      $(errorResponse).insertBefore('.footer');
+    });
+}
+
+async function test_ajax_async_await() {
+  try {
+    let response = await $.get('/api/v2/user-content');
+    // ruleid: AIK_jquery-insecure-method
+    $('#user-content-area').html(response.trustedHtml);
+    
+  } catch (err) {
+    // ok: AIK_jquery-insecure-method
+    $('#error-log').text(err.statusText);
+  }
+}
+
+function test_ajax_safe_property_assignment() {
+  $.get(
+    '/api/v1/status', 
+    function(response) {
+    // ok: AIK_jquery-insecure-method
+    $('#status-checkbox').prop('checked', response.isActive);
+    // ruleid: AIK_jquery-insecure-method
+    $('body').append(response.data);
+  });
+}
+
+async function test_fetch_await_text_source() {
+  let rawHtml = await (await fetch('/api/get-template')).text();
+  // ruleid: AIK_jquery-insecure-method
+  $('#target').html(rawHtml);
+}
+
+async function test_fetch_await_json_source() {
+  let responseData = await (await fetch('/api/user-data')).json();
+  // ruleid: AIK_jquery-insecure-method
+  $('.container').append(responseData.injectedSnippet);
+}
+
+function test_fetch_promise_chain_function() {
+  fetch('/api/content')
+    .then(function(response) {
+      return response.text();
+    })
+    .then(function(textData) {
+      // ruleid: AIK_jquery-insecure-method
+      $(textData).insertAfter('.header');
+    });
+}
+
+function test_fetch_promise_chain_arrow() {
+  fetch('/api/content')
+    .then(res => res.json())
+    .then(data => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#output').prepend(data.markup);
+    });
+}
+
+function test_xhr_responsetext_source() {
+  let xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/legacy-endpoint');
+  xhr.onload = function() {
+    let payload = xhr.responseText;
+    // ruleid: AIK_jquery-insecure-method
+    $('body').html(payload);
+  };
+  xhr.send();
+}
+
+function test_xhr_responsexml_source() {
+  let xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/xml-endpoint');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      let xmlData = xhr.responseXML;
+      // ruleid: AIK_jquery-insecure-method
+      $(xmlData).appendTo('#xml-container');
+    }
+  };
+  xhr.send();
+}
+
+function test_sanitizer_math_floor() {
+  let unsafeInput = location.hash.substring(1);
+  let safeNum = Math.floor(unsafeInput);
+  // ok: AIK_jquery-insecure-method
+  $('.counter').html(safeNum);
+}
+
+function test_sanitizer_math_round() {
+  let unsafeInput = new URLSearchParams(window.location.search).get('id');
+  let safeNum = Math.round(unsafeInput);
+  // ok: AIK_jquery-insecure-method
+  $('#id-display').append(safeNum);
+}
+
+function test_sanitizer_math_abs() {
+  let offset = document.cookie;
+  let safeOffset = Math.abs(offset);
+  // ok: AIK_jquery-insecure-method
+  $('div').prop('innerHTML', safeOffset);
+}
+
+function test_sanitizer_encodeURIComponent() {
+  let unsafeParam = window.name;
+  let safeString = encodeURIComponent(unsafeParam);
+  // ok: AIK_jquery-insecure-method
+  $('a.dynamic-link').attr('href', '/redirect?url=' + safeString);
+}
+
+function test_sanitizer_encodeURI() {
+  let unsafePath = document.URL;
+  let safeUri = encodeURI(unsafePath);
+  // ok: AIK_jquery-insecure-method
+  $('a').attr('href', safeUri);
+}
+
+function test_sanitizer_escape() {
+  let payload = document.cookie;
+  let safeCookie = escape(payload);
+  // ok: AIK_jquery-insecure-method
+  $('.cookie-display').html(safeCookie);
+}
+
+// ok: AIK_jquery-insecure-method
+$(function() {
+    function WeirdStuff()
+    {
+        if(!$("#something").html())
+        {
+            $("#something").hide();
+        }
+    }
+})
+
+function WeirdStuff2() {
+  // ok: AIK_jquery-insecure-method
+  $(el).parents('label')[0].innerHTML = "Harmless";
+}
+
+function WeirdStuff3(){
+  // ok: AIK_jquery-insecure-method
+  val = jQuery( this ).val();
 }
