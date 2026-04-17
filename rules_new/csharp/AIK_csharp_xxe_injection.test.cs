@@ -33,7 +33,8 @@ namespace consoleAppDNF4.CSharp.Injection
             if (!string.IsNullOrEmpty(_payloadRender))
             {
                 XmlDocument doc = new XmlDocument();
-            // ruleid: AIK_csharp_xxe_injection
+                // Works with taint intrafile active
+                // todoruleid: AIK_csharp_xxe_injection
                 doc.LoadXml(_payloadRender);
             }
         }
