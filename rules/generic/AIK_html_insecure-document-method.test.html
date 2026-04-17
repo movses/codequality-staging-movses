@@ -11,6 +11,10 @@
     const el01 = document.getElementById("safe-01-output");
 // ok: AIK_html_insecure-document-method
     el01.innerHTML = "<b>Welcome to our site!</b>";
+    // ok: AIK_html_insecure-document-method
+    el01.innerHTML = ``;
+    // ok: AIK_html_insecure-document-method
+    el01.innerHTML = `nothing here`;
 </script>
 
 <div id="safe-02-output"></div>
