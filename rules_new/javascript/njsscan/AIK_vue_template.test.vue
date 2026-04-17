@@ -1,25 +1,24 @@
 <div>
-<!-- ruleid: AIK_vue_template -->
-<span dir="auto" class="markdown" v-html="entry.post"></span>
-<!-- ok: AIK_vue_template -->
-<span dir="auto" class="markdown">{{entry.post}}</span>
-<!-- ok: AIK_vue_template -->
-<span dir="auto" class="markdown" v-html="sanitizeHtml(entry.post)"></span>
-<!-- ok: AIK_vue_template -->
-<span dir="auto" class="markdown" v-html='sanitizeHtml(entry.post)'></span>
-
-<!-- autofix samples -->
-<!-- ok: AIK_vue_template -->
-<small class="form-text" v-if="systemDescription(configuring)" v-html="sanitizeHtml(systemDescription(configuring))" > </small>
-
-<div id="app">
   <!-- ruleid: AIK_vue_template -->
-  <p>user input: {{{ userinput }}}</p>
+  <span dir="auto" class="markdown" v-html="entry.post"></span>
+  <!-- ok: AIK_vue_template -->
+  <span dir="auto" class="markdown">{{entry.post}}</span>
+  <!-- ok: AIK_vue_template -->
+  <span dir="auto" class="markdown" v-html="sanitizeHtml(entry.post)"></span>
+  <!-- ok: AIK_vue_template -->
+  <span dir="auto" class="markdown" v-html='sanitizeHtml(entry.post)'></span>
+
+  <!-- autofix samples -->
+  <!-- ok: AIK_vue_template -->
+  <small class="form-text" v-if="systemDescription(configuring)" v-html="sanitizeHtml(systemDescription(configuring))" > </small>
+
+  <div id="app">
+    <!-- ruleid: AIK_vue_template -->
+    <p>user input: {{{ userinput }}}</p>
   <!-- ruleid: AIK_vue_template -->
   <div innerHTML={this.userProvidedHtml}></div>
-</div>
-<!-- ok: AIK_vue_template -->
-<div innerHTML={"blabla"}></div>
+  <!-- ok: AIK_vue_template -->
+  <div innerHTML={"blabla"}></div>
 </div>
 
 <!-- ok: AIK_vue_template -->
