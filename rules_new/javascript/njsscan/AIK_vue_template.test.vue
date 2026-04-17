@@ -19,6 +19,9 @@
   <div innerHTML={this.userProvidedHtml}></div>
   <!-- ok: AIK_vue_template -->
   <div innerHTML={"blabla"}></div>
+
+  <!-- ok: AIK_vue_template -->
+  <p class="u-mb12" v-html="sanitizeHTML(stepTwoSubtitleMessage)" />
 </div>
 
 <!-- ok: AIK_vue_template -->
@@ -83,7 +86,3 @@ export default {
   }
 }
 </script>
-
-<!-- ok: AIK_vue_template -->
-<p class="u-mb12" v-html="sanitizeHTML(stepTwoSubtitleMessage)" />
-</div>
