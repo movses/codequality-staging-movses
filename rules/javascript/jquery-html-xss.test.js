@@ -230,16 +230,6 @@ function test_prop_safe_property() {
   $('#checkbox').prop('checked', isChecked);
 }
 
-// function test_standard_function_parameter(myTaintedInput) {
-//   // ruleid: AIK_jquery-insecure-method
-//   $('.container').html(myTaintedInput);
-// }
-
-// const test_arrow_function_parameter = (arrowInput) => {
-//   // ruleid: AIK_jquery-insecure-method
-//   $('#target').replaceWith(arrowInput);
-// };
-
 function test_function_param_to_safe_sink(myInput) {
   // ok: AIK_jquery-insecure-method
   $('.container').text(myInput);
@@ -294,33 +284,6 @@ function test_edge_array_map_immunization() {
       $('#target').append(item); 
   });
 }
-
-// function test_edge_systematic_boundary(userInput) {
-//     // ok: AIK_jquery-insecure-method
-//     let extractedValue = $(userInput).val();
-// }
-
-// function test_edge_safe_concatenation(multiship) {
-//     let targetElement = "#prefix_" + multiship;
-//     // ok: AIK_jquery-insecure-method
-//     $(targetElement).hide();
-// }
-
-// function test_edge_safe_class_concatenation(userInput) {
-//     // ok: AIK_jquery-insecure-method
-//     jQuery(".item-" + userInput).html("Loading...");
-// }
-
-// function test_edge_safe_tag_concatenation(userInput) {
-//     // ok: AIK_jquery-insecure-method
-//     $("input[name=" + userInput + "]").val("default");
-// }
-
-// function test_edge_dangerous_concatenation(userInput) {
-// let payload = "<div data-val='" + userInput + "'>";
-// // ruleid: AIK_jquery-insecure-method
-// $(payload).appendTo('body');
-// }
 
 function test_edge_dompurify_bypass() {
   let userInput = location.hash;
