@@ -5,8 +5,6 @@ rules:
     severity: WARNING
     message: XXE injection
     mode: taint
-    options:
-      taint_intrafile: true
     pattern-sources:
       - pattern-either:
           - patterns:
