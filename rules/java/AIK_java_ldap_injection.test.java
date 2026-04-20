@@ -953,7 +953,7 @@ public class StringBufferTests {
     public void safeBufferNonLdap(HttpServletRequest req) {
         String uid = req.getParameter("uid");
         StringBuffer sb = new StringBuffer("Message: ");
-// ok: // ruleid: AIK_java_ldap_injection
+// ok: AIK_java_ldap_injection
         sb.append(uid);
         System.out.println(sb.toString());
     }
