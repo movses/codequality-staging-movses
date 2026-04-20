@@ -1,0 +1,56 @@
+# Adapted from
+# https://github.com/woodruffw/gha-hazmat/blob/main/.github/workflows/excessive-permissions.yml
+
+on: [push]
+
+permissions:
+  # ruleid: AIK_yaml_gh-actions-overly-broad-permissions
+  contents: write
+  # ok: AIK_yaml_gh-actions-overly-broad-permissions
+  actions: read
+
+jobs:
+  excessive-permissions:
+    runs-on: ubuntu-latest
+# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
+    permissions: read-all
+    steps:
+      - run: "echo hello"
+
+  excessive-permissions2:
+    runs-on: ubuntu-latest
+# ruleid: AIK_yaml_gh-actions-overly-broad-permissions
+    permissions: write-all
+    steps:
+      - run: "echo hello"
+    
+  perms-1:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "echo hello"
+
+  perms-2:
+    runs-on: ubuntu-latest
+    # ruleid: AIK_yaml_gh-actions-overly-broad-permissions
+    permissions: write-all
+    steps:
+      - run: "echo hello"
+
+  perms-3:
+    runs-on: ubuntu-latest
+    permissions:
+    # ok: AIK_yaml_gh-actions-overly-broad-permissions
+      id-token: write
+    steps:
+      - run: "echo hello"
+
+  perms-4:
+    runs-on: ubuntu-latest
+    permissions:
+    # ok: AIK_yaml_gh-actions-overly-broad-permissions
+      id-token: read
+    steps:
+      - run: "echo hello"
+
+
+

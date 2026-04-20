@@ -5,6 +5,8 @@ namespace consoleAppDNF4.CSharp.Injection
 {
     internal class XXEInjection : IScenarioRunner
     {
+        private string _payloadRender;
+        private object configuration;
         public Dictionary<string, List<MappingItem>> GetProductMappings()
         {
             var dictionary = new Dictionary<string, List<MappingItem>>();
@@ -12,6 +14,29 @@ namespace consoleAppDNF4.CSharp.Injection
             var doc = new XmlDocument();
             // ruleid: AIK_csharp_xxe_injection
             doc.Load(this.configuration.Mappings);
+        }
+
+        public XXEInjection(string XMLPayloadRender, object configuration)
+        {
+            _payloadRender = XMLPayloadRender;
+            this.configuration = configuration;
+        }
+
+        /// <summary>
+        /// return list of columns defined by XML Payload Render xml
+        /// </summary>
+        /// <returns>List of DataColumns</returns>
+        private List<DataColumn> GetDataColumns()
+        {
+            List<DataColumn> dcs = new List<DataColumn>();
+
+            if (!string.IsNullOrEmpty(_payloadRender))
+            {
+                XmlDocument doc = new XmlDocument();
+                // Works with taint intrafile active
+                // todoruleid: AIK_csharp_xxe_injection
+                doc.LoadXml(_payloadRender);
+            }
         }
         private void TestReaderSettings(string path)
         {
