@@ -11,12 +11,12 @@ rules:
     pattern-sources:
       - patterns:
           - pattern-either:
-              - pattern: $(...).val()
-              - pattern: $(...).html()
-              - pattern: jQuery(...).val()
-              - pattern: jQuery(...).html()
-              - pattern: $_.val()
-              - pattern: $_.html()
+              - pattern: $(...).$METHOD()
+              - pattern: jQuery(...).$METHOD()
+              - pattern: $_.$METHOD()
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(val|html)$
       - patterns:
           - pattern-either:
               - pattern: $GLOBAL.location.$PROP
@@ -58,19 +58,12 @@ rules:
               window.addEventListener("message", function(..., $EVENT, ...) { ... })
           - pattern: $EVENT.data
       - patterns:
-          - pattern-either:
-              - pattern: $_. ... .innerHTML
-              - pattern: $_. ... .outerHTML
-              - pattern: $_. ... .value
-              - pattern: $_. ... .textContent
+          - pattern: $_. ... .$VALUE
           - pattern-not-inside: |
-              $_. ... .innerHTML = ...
-          - pattern-not-inside: |
-              $_. ... .outerHTML = ...
-          - pattern-not-inside: |
-              $_. ... .value = ...
-          - pattern-not-inside: |
-              $_. ... .textContent = ...
+              $_. ... .$VALUE = ...
+          - metavariable-regex:
+              metavariable: $VALUE
+              regex: ^(innerHTML|outerHTML|value|textContent)$
       - patterns:
           - pattern: |
               $.ajax({..., success: function (..., $RES, ...){...}, ... })
@@ -116,6 +109,16 @@ rules:
           - metavariable-regex:
               metavariable: $ATTR
               regex: ^("href"|"src"|"formaction"|"on.*"|'href'|'src'|'formaction'|'on.*')$
+          - pattern-not:
+                patterns:
+                  - pattern-either:
+                      - pattern: $(...).attr($ATTR, "$PREFIX" + ...)
+                      - pattern: jQuery(...).attr($ATTR, "$PREFIX" + ...)
+                      - pattern: $(...).attr($ATTR, `$PREFIX${...}...`)
+                      - pattern: jQuery(...).attr($ATTR, `$PREFIX${...}...`)
+                  - metavariable-regex:
+                      metavariable: $PREFIX
+                      regex: ^(/|http://|https://|mailto:)
           - focus-metavariable: $SINK
         - patterns:
           - pattern-either:
@@ -132,6 +135,14 @@ rules:
                 - pattern: jQuery.$METHOD($SINK, ...)
                 - pattern: jQuery(...).$METHOD($SINK, ...)
             - pattern-not-inside: $(...). ... .$_()
+            - pattern-not-inside: |
+                $ELEM.replaceWith($ELEM.html());
+            - pattern-not-inside: |
+                $ELEM.replaceWith($ELEM.html(). ... .$_(...));
+            - pattern-not-inside: |
+                $ELEM.html($ELEM.html());
+            - pattern-not-inside: |
+                $ELEM.html($ELEM.html(). ... .$_(...));
             - metavariable-regex:
                 metavariable: $METHOD
                 regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo)$
@@ -147,6 +158,18 @@ rules:
           - pattern-not: jQuery((...) => { ... })
           - pattern-not-inside: $(...). ... .$_()
           - pattern-not-inside: jQuery(...). ... .$_()
+          - pattern-not-inside: $($_[$_.val()])
+          - pattern-not-inside: jQuery($_[$_.val()])
+          - pattern-not-inside:
+              patterns:
+                - pattern-either:
+                    - pattern: jQuery(...). ... [$_].$VALUE
+                    - pattern: $(...). ... [$_].$VALUE
+                    - pattern: jQuery(...). ... .$VALUE
+                    - pattern: $(...). ... .$VALUE
+                - metavariable-regex:
+                    metavariable: $VALUE
+                    regex: ^(innerHTML|outerHTML|value|textContent)$
           - pattern-not:
               patterns:
                 - pattern-either:
@@ -159,6 +182,7 @@ rules:
       - patterns:
         - pattern-either:
             - pattern: parseInt(...)
+            - pattern: parseFloat(...)
             - pattern: Number(...)
             - pattern: htmlEscape(...)
             - pattern: sanitizeHtml(...)
@@ -171,6 +195,7 @@ rules:
             - pattern: encodeURIComponent(...)
             - pattern: encodeURI(...)
             - pattern: escape(...)
+            - pattern: $_.toDataURL(...)
       - patterns:
           - pattern-either:
             - pattern: $GLOBAL.location.$ANY

@@ -574,3 +574,73 @@ function WeirdStuff3(){
   // ok: AIK_jquery-insecure-method
   val = jQuery( this ).val();
 }
+
+function WeirdStuff4(context) {
+  // ok: AIK_jquery-insecure-method
+  $(context).find('.something')[0].textContent;
+};
+
+function test_safe_url_prefix_concatenation() {
+  var history_button = $(".historylink");
+  // ok: AIK_jquery-insecure-method
+  history_button.attr("href", "/faq/topic/" + $("#id_slug").val());
+}
+
+function test_safe_url_prefix_template() {
+  var profile_link = $("#profile");
+  let username = $('.user-input').val();
+  // ok: AIK_jquery-insecure-method
+  profile_link.attr("href", `https://trusted-site.com/user/${username}`);
+}
+
+function test_unsafe_url_no_prefix() {
+  let untrustedUrl = $('#website-input').val();
+  // ruleid: AIK_jquery-insecure-method
+  $('a.dynamic').attr('href', untrustedUrl); 
+}
+
+function test_safe_dictionary_lookup() {
+  const params = {
+      options_show: {
+          "view1": "<div>Safe View 1</div>",
+          "view2": "<div>Safe View 2</div>"
+      }
+  };
+  let userSelection = $('#select-view').val();
+  
+  // ok: AIK_jquery-insecure-method
+  $(params.options_show[userSelection]).each(function (index, field) {
+      console.log("Rendering");
+  });
+}
+
+function test_safe_array_lookup() {
+  const safeWidgets = ["<span>Widget A</span>", "<span>Widget B</span>"];
+  // ok: AIK_jquery-insecure-method
+  let $widget = $(safeWidgets[$('.widget-id-input').val()]);
+}
+
+function test_safe_dom_unwrapping_replacewith() {
+  const $a = $(':header:not(h3) > a');
+  // ok: AIK_jquery-insecure-method
+  $a.replaceWith($a.html());
+}
+
+function test_safe_dom_unwrapping_html() {
+  const $container = $('.wrapper');
+  // ok: AIK_jquery-insecure-method
+  $container.html($container.html().trim());
+}
+
+function test_unsafe_dom_transfer() {
+  let text = $('.raw-data-island').html();
+  const $div = $('<div>');
+  // ruleid: AIK_jquery-insecure-method
+  $div.html(text); 
+}
+
+function test_unsafe_val_to_html_transfer() {
+  const $textarea = $('.comment-box');
+  // ruleid: AIK_jquery-insecure-method
+  $textarea.replaceWith($textarea.val()); 
+}
