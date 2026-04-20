@@ -69,101 +69,101 @@ rules:
                       "$LDAP" + ... + $EXPR
               - patterns:
                   - pattern: |
-                      String $STR = "$LDAP";
+                      String $_ = "$LDAP";
                       ...
-                      $STR.concat(<...$EXPR...>);
+                      $_.concat(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      String $STR = "$LDAP" + ...;
+                      String $_ = "$LDAP" + ...;
                       ...
-                      $STR.concat(<...$EXPR...>);
+                      $_.concat(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      String $STR = new String("$LDAP");
+                      String $_ = new String("$LDAP");
                       ...
-                      $STR.concat(<...$EXPR...>);
+                      $_.concat(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      String $STR = new String("$LDAP" + ...);
+                      String $_ = new String("$LDAP" + ...);
                       ...
-                      $STR.concat(<...$EXPR...>);
+                      $_.concat(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      String $STR = "$LDAP";
+                      String $_ = "$LDAP";
                       ...
-                      $STR += <...$EXPR...>;
+                      $_ += <...$EXPR...>;
               - patterns:
                   - pattern: |
-                      String $STR = "$LDAP" + ...;
+                      String $_ = "$LDAP" + ...;
                       ...
-                      $STR += <...$EXPR...>;
+                      $_ += <...$EXPR...>;
               - patterns:
                   - pattern: |
-                      String $STR = new String("$LDAP");
+                      String $_ = new String("$LDAP");
                       ...
-                      $STR += <...$EXPR...>;
+                      $_ += <...$EXPR...>;
               - patterns:
                   - pattern: |
-                      String $STR = new String("$LDAP" + ...);
+                      String $_ = new String("$LDAP" + ...);
                       ...
-                      $STR += <...$EXPR...>;
+                      $_ += <...$EXPR...>;
               - patterns:
                   - pattern: |
-                      StringBuilder $STR = new StringBuilder();
+                      StringBuilder $_ = new StringBuilder();
                       ...
-                      $STR.append("$LDAP");
+                      $_.append("$LDAP");
                       ...
-                      $STR.append(<...$EXPR...>);
+                      $_.append(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      StringBuilder $STR = new StringBuilder("$LDAP");
+                      StringBuilder $_ = new StringBuilder("$LDAP");
                       ...
-                      $STR.append(<...$EXPR...>);
+                      $_.append(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      StringBuilder $STR = new StringBuilder("$LDAP" + ...);
+                      StringBuilder $_ = new StringBuilder("$LDAP" + ...);
                       ...
-                      $STR.append(<...$EXPR...>);
+                      $_.append(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      StringBuffer $STR = new StringBuffer();
+                      StringBuffer $_ = new StringBuffer();
                       ...
-                      $STR.append("$LDAP");
+                      $_.append("$LDAP");
                       ...
-                      $STR.append(<...$EXPR...>);
+                      $_.append(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      StringBuffer $STR = new StringBuffer("$LDAP");
+                      StringBuffer $_ = new StringBuffer("$LDAP");
                       ...
-                      $STR.append(<...$EXPR...>);
+                      $_.append(<...$EXPR...>);
               - patterns:
                   - pattern: |
-                      StringBuffer $STR = new StringBuffer("$LDAP" + ...);
+                      StringBuffer $_ = new StringBuffer("$LDAP" + ...);
                       ...
-                      $STR.append(<...$EXPR...>);
+                      $_.append(<...$EXPR...>);
               - patterns:
                   - pattern: |
                       String.format("$LDAP", ..., $EXPR, ...);
               - patterns:
                   - pattern: |
-                      String $STR = "$LDAP";
+                      String $_ = "$LDAP";
                       ...
-                      String.format($STR, ..., $EXPR, ...);
+                      String.format($_, ..., $EXPR, ...);
               - patterns:
                   - pattern: |
-                      String $STR = "$LDAP" + ...;
+                      String $_ = "$LDAP" + ...;
                       ...
-                      String.format($STR, ..., $EXPR, ...);
+                      String.format($_, ..., $EXPR, ...);
               - patterns:
                   - pattern: |
-                      String $STR = new String("$LDAP");
+                      String $_ = new String("$LDAP");
                       ...
-                      String.format($STR, ..., $EXPR, ...);
+                      String.format($_, ..., $EXPR, ...);
               - patterns:
                   - pattern: |
-                      String $STR = new String("$LDAP" + ...);
+                      String $_ = new String("$LDAP" + ...);
                       ...
-                      String.format($STR, ..., $EXPR, ...);
+                      String.format($_, ..., $EXPR, ...);
           - metavariable-regex:
               metavariable: $LDAP
               regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
