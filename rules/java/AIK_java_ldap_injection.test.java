@@ -609,9 +609,7 @@ public class SpringLdapTemplateSinkTests {
                 LdapQueryBuilder.query().base("ou=users,dc=example,dc=com").filter("(uid=" + uid + ")"),
                 (AttributesMapper<Object>) attrs -> attrs);
     }
- 
-    // ok: ldap-tainted-input
-    // Negative: nameEncode + filterEncode hybrid
+
     public void safeHybridEncoders(HttpServletRequest req, LdapTemplate tpl) {
         String ou = req.getParameter("ou");
         String uid = req.getParameter("uid");
@@ -935,8 +933,6 @@ public class StringBufferTests {
         ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
     }
 
-    // ok: ldap-tainted-input
-    // Negative: hardcoded
     public void safeBufferHardcoded(DirContext ctx) throws Exception {
         StringBuffer sb = new StringBuffer("(uid=");
 // ok: AIK_java_ldap_injection
