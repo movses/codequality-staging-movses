@@ -2,11 +2,21 @@ package com.example;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathFactory;
-import org.w3c.dom.Document;
+
 import java.util.Scanner;
 import java.io.*;
+
+import javax.xml.namespace.QName;
+import javax.xml.xpath.*;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import org.owasp.esapi.ESAPI;
+import org.apache.commons.text.StringEscapeUtils;
 
 public class XPathInjectionTest {
 
@@ -91,6 +101,46 @@ public class XPathInjectionTest {
         xp.setXPathVariableResolver(resolver);
 // ok: AIK_java_xpath_injection
         xp.evaluate("/Employees/Employee[@emplid=$id]", doc);
+    }
+
+    public Node lambdaResolver(Document doc, HttpServletRequest req)
+            throws XPathExpressionException {
+        final String user = req.getParameter("user");
+
+        XPath xpath = XPathFactory.newInstance().newXPath();
+        xpath.setXPathVariableResolver(name -> {
+            if ("user".equals(name.getLocalPart())) {
+                return user;
+            }
+            throw new IllegalArgumentException("Unknown variable: " + name);
+        });
+// ok: AIK_java_xpath_injection
+        return (Node) xpath.compile("//user[name/text()=$user]")
+                           .evaluate(doc, XPathConstants.NODE);
+    }
+
+    public NodeList mapBackedResolver(Document doc, HttpServletRequest req)
+            throws XPathExpressionException {
+        Map<String, Object> bindings = new HashMap<>();
+        bindings.put("role", req.getParameter("role"));
+        bindings.put("status", req.getParameter("status"));
+
+        String role = req.getParameter("role");
+        String status = req.getParameter("status");
+
+        XPath xpath = XPathFactory.newInstance().newXPath();
+        xpath.setXPathVariableResolver(name -> {
+            Object value = bindings.get(name.getLocalPart());
+            if (value == null) {
+                throw new IllegalArgumentException(
+                    "Unbound variable: " + name.getLocalPart());
+            }
+            return value;
+        });
+// ok: AIK_java_xpath_injection
+        XPathExpression expr = xpath.compile(
+            "//user[@role='" + role + "' and @status='" + status + "']");
+        return (NodeList) expr.evaluate(doc, XPathConstants.NODESET);
     }
 }
 

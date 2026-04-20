@@ -30,10 +30,10 @@ rules:
           - pattern: XPathFactory.newInstance().newXPath().compile($EXPR)
     pattern-sanitizers:
       - pattern-either:
+          - pattern-inside: |
+              $XPATH = XPathFactory.newInstance().newXPath();
+              ...
+              $XPATH.setXPathVariableResolver(...);
+              ...
           - pattern: $_.replaceAll(...)
           - pattern: ESAPI.encoder().encodeForXPath(...)
-          - patterns:
-            - pattern: StringEscapeUtils.$METHOD(...)
-            - metavariable-regex:
-                metavariable: $METHOD
-                regex: ^(escapeXml|escapeXml10|escapeXml11)$
