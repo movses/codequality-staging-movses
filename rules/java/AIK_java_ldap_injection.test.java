@@ -15,12 +15,25 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.directory.api.ldap.model.filter.FilterEncoder;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.LdapOperations;
-import com.unboundid.ldap.sdk.LDAPConnection;
-import com.unboundid.ldap.sdk.SearchRequest;
-import com.unboundid.ldap.sdk.SearchScope;
-import com.unboundid.ldap.sdk.Filter;
+import org.springframework.ldap.core.AttributesMapper;
+import org.springframework.ldap.core.ContextMapper;
+import org.springframework.ldap.core.LdapOperations;
+import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.filter.EqualsFilter;
+import org.springframework.ldap.query.LdapQueryBuilder;
+import org.springframework.ldap.support.LdapEncoder;
+import org.springframework.ldap.support.LdapNameBuilder;
 import org.owasp.esapi.Encoder;
 import org.owasp.esapi.reference.DefaultEncoder;
+import com.unboundid.ldap.sdk.BindRequest;
+import com.unboundid.ldap.sdk.DN;
+import com.unboundid.ldap.sdk.DeleteRequest;
+import com.unboundid.ldap.sdk.Filter;
+import com.unboundid.ldap.sdk.LDAPConnection;
+import com.unboundid.ldap.sdk.ModifyRequest;
+import com.unboundid.ldap.sdk.SearchRequest;
+import com.unboundid.ldap.sdk.SearchScope;
+import com.unboundid.ldap.sdk.SimpleBindRequest;
 
 @WebServlet(value = "/ldapi-tp/Unsafe01")
 public class Unsafe01 extends HttpServlet {
@@ -467,5 +480,573 @@ public class UnboundIDFilterTests {
                 Filter.createEqualityFilter("mail", mail)
         );
         conn.search(new SearchRequest("ou=users,dc=example,dc=com", SearchScope.SUB, filter));
+    }
+}
+
+public class UnboundIDConnectionSinkTests {
+
+    public void unsafeSearchStringFilter(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+        conn.search("ou=users,dc=example,dc=com", SearchScope.SUB, 
+// ruleid: AIK_java_ldap_injection
+        "(uid=" + uid + ")");
+    }
+
+    public void unsafeSearchRequestBase(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String base = req.getParameter("base");
+        SearchRequest sr = new SearchRequest(base, SearchScope.SUB,
+                Filter.createPresenceFilter("objectclass"));
+// ruleid: AIK_java_ldap_injection
+        conn.search(sr);
+    }
+
+    public void unsafeSearchForEntry(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+        conn.searchForEntry("ou=users,dc=example,dc=com", SearchScope.SUB,
+// ruleid: AIK_java_ldap_injection
+                "(uid=" + uid + ")");
+    }
+
+    public void safeSearchStructured(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+        conn.search("ou=users,dc=example,dc=com", SearchScope.SUB,
+// ok: AIK_java_ldap_injection
+                Filter.createEqualityFilter("uid", uid));
+    }
+ 
+    public void safeSearchEncodeValue(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+        conn.search("ou=users,dc=example,dc=com", SearchScope.SUB,
+// ok: AIK_java_ldap_injection
+                "(uid=" + Filter.encodeValue(uid) + ")");
+    }
+
+    public void safeBindTypedDN(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+        DN base = new DN("ou=users,dc=example,dc=com");
+        DN bindDN = new DN(new com.unboundid.ldap.sdk.RDN("uid", username), base);
+// ok: AIK_java_ldap_injection
+        conn.bind(new SimpleBindRequest(bindDN.toString(), password));
+    }
+}
+
+public class SpringLdapTemplateSinkTests {
+
+    public void unsafeAuthenticate(HttpServletRequest req, LdapTemplate tpl) {
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+        tpl.authenticate("ou=users,dc=example,dc=com",
+// ruleid: AIK_java_ldap_injection
+                "(uid=" + username + ")",
+                password);
+    }
+
+    public void safeAuthenticate(HttpServletRequest req, LdapTemplate tpl) {
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+        tpl.authenticate("ou=users,dc=example,dc=com",
+// ok: AIK_java_ldap_injection
+                new EqualsFilter("uid", username).encode(),
+                password);
+    }
+ 
+    public void unsafeSearchAttrMapper(HttpServletRequest req, LdapTemplate tpl) {
+        String uid = req.getParameter("uid");
+        tpl.search("ou=users,dc=example,dc=com",
+// ruleid: AIK_java_ldap_injection
+                "(uid=" + uid + ")",
+                (AttributesMapper<Object>) attrs -> attrs);
+    }
+
+    public void unsafeSearchViaInterface(HttpServletRequest req, LdapOperations ops) {
+        String uid = req.getParameter("uid");
+        ops.search("ou=users,dc=example,dc=com",
+// ruleid: AIK_java_ldap_injection
+                "(uid=" + uid + ")",
+                (ContextMapper<Object>) ctx -> ctx);
+    }
+
+    public void unsafeSearchWithScope(HttpServletRequest req, LdapTemplate tpl) {
+        String uid = req.getParameter("uid");
+        tpl.search("ou=users,dc=example,dc=com",
+// ruleid: AIK_java_ldap_injection
+                "(uid=" + uid + ")",
+                SearchControls.SUBTREE_SCOPE,
+                (AttributesMapper<Object>) attrs -> attrs);
+    }
+
+    public void unsafeSearchForObject(HttpServletRequest req, LdapTemplate tpl) {
+        String uid = req.getParameter("uid");
+        tpl.searchForObject("ou=users,dc=example,dc=com",
+// ruleid: AIK_java_ldap_injection
+                "(uid=" + uid + ")",
+                (AttributesMapper<Object>) attrs -> attrs);
+    }
+
+    public void unsafeSearchForContext(HttpServletRequest req, LdapTemplate tpl) {
+        String uid = req.getParameter("uid");
+// ruleid: AIK_java_ldap_injection
+        tpl.searchForContext(LdapQueryBuilder.query().filter("(uid=" + uid + ")"));
+    }
+ 
+    public void unsafeLookup(HttpServletRequest req, LdapTemplate tpl) {
+        String dn = req.getParameter("dn");
+// ruleid: AIK_java_ldap_injection
+        tpl.lookup(dn);
+    }
+
+    public void unsafeLookupName(HttpServletRequest req, LdapTemplate tpl) {
+        String dn = req.getParameter("dn");
+// ruleid: AIK_java_ldap_injection
+        tpl.lookup(new LdapName(dn));
+    }
+
+    public void unsafeQueryBuilderFilterString(HttpServletRequest req, LdapTemplate tpl) {
+        String uid = req.getParameter("uid");
+        tpl.search(
+// ruleid: AIK_java_ldap_injection
+                LdapQueryBuilder.query().base("ou=users,dc=example,dc=com").filter("(uid=" + uid + ")"),
+                (AttributesMapper<Object>) attrs -> attrs);
+    }
+ 
+    // ok: ldap-tainted-input
+    // Negative: nameEncode + filterEncode hybrid
+    public void safeHybridEncoders(HttpServletRequest req, LdapTemplate tpl) {
+        String ou = req.getParameter("ou");
+        String uid = req.getParameter("uid");
+        tpl.search(
+                "ou=" + LdapEncoder.nameEncode(ou) + ",dc=example,dc=com",
+// ok: AIK_java_ldap_injection
+                "(uid=" + LdapEncoder.filterEncode(uid) + ")",
+                (AttributesMapper<Object>) attrs -> attrs);
+    }
+}
+
+public class LdapCtxSinkTests {
+    @SuppressWarnings("restriction")
+    public void unsafeSearchViaSunInternal(HttpServletRequest req,
+                                           com.sun.jndi.ldap.LdapCtx ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        // ruleid: AIK_java_ldap_injection
+        ctx.search("ou=users,dc=example,dc=com", "(uid=" + uid + ")", new SearchControls());
+    }
+
+    @SuppressWarnings("restriction")
+    public void unsafeLookupViaSunInternal(HttpServletRequest req,
+                                           com.sun.jndi.ldap.LdapCtx ctx) throws Exception {
+        String name = req.getParameter("name");
+        // ruleid: AIK_java_ldap_injection
+        ctx.lookup(name);
+    }
+
+    @SuppressWarnings("restriction")
+    public void safeHardcoded(com.sun.jndi.ldap.LdapCtx ctx) throws Exception {
+// ok: AIK_java_ldap_injection
+        ctx.search("ou=users,dc=example,dc=com", "(objectclass=person)", new SearchControls());
+    }
+}
+
+public class StringConcatMethodTests {
+
+    public void unsafeConcatPlainLiteral(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=";
+        int ignored = filter.length();
+// ruleid: AIK_java_ldap_injection
+        String result = filter.concat(uid).concat(")");
+        ctx.search("ou=users,dc=example,dc=com", result, new SearchControls());
+    }
+
+    public void unsafeConcatInitializedWithConcat(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=" + "";
+// ruleid: AIK_java_ldap_injection
+        String result = filter.concat(uid).concat(")");
+        ctx.search("ou=users,dc=example,dc=com", result, new SearchControls());
+    }
+
+    public void unsafeConcatNewString(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = new String("(uid=");
+// ruleid: AIK_java_ldap_injection
+        String result = filter.concat(uid).concat(")");
+        ctx.search("ou=users,dc=example,dc=com", result, new SearchControls());
+    }
+
+    public void unsafeConcatNewStringInitializedWithConcat(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = new String("(uid=" + "");
+// ruleid: AIK_java_ldap_injection
+        String result = filter.concat(uid);
+        ctx.search("ou=users,dc=example,dc=com", result + ")", new SearchControls());
+    }
+
+    public void unsafeConcatWithinExpression(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(cn=";
+// ruleid: AIK_java_ldap_injection
+        String result = filter.concat(uid.trim().toLowerCase());
+        ctx.search("ou=users,dc=example,dc=com", result + ")", new SearchControls());
+    }
+
+    public void unsafeConcatManyInterveningStatements(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(mail=";
+        System.out.println("processing");
+        System.out.println("more");
+        SearchControls sc = new SearchControls();
+        sc.setSearchScope(SearchControls.SUBTREE_SCOPE);
+// ruleid: AIK_java_ldap_injection
+        String result = filter.concat(uid).concat(")");
+        ctx.search("ou=users,dc=example,dc=com", result, sc);
+    }
+
+    public void safeConcatHardcoded(DirContext ctx) throws Exception {
+        String filter = "(uid=";
+// ok: AIK_java_ldap_injection
+        String result = filter.concat("admin").concat(")");
+        ctx.search("ou=users,dc=example,dc=com", result, new SearchControls());
+    }
+
+    public void safeConcatSanitized(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=";
+// ok: AIK_java_ldap_injection
+        String result = filter.concat(LdapEncoder.filterEncode(uid)).concat(")");
+        ctx.search("ou=users,dc=example,dc=com", result, new SearchControls());
+    }
+
+    public void safeNonLdapConcat(HttpServletRequest req) {
+        String uid = req.getParameter("uid");
+        String msg = "User signed in: ";
+// ok: AIK_java_ldap_injection
+        String result = msg.concat(uid);
+        System.out.println(result);
+    }
+}
+
+public class StringCompoundAssignTests {
+
+    public void unsafePlusEqualsLiteral(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=";
+// ruleid: AIK_java_ldap_injection
+        filter += uid;
+        filter += ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafePlusEqualsInitializedWithConcat(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=" + "";
+// ruleid: AIK_java_ldap_injection
+        filter += uid + ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafePlusEqualsNewString(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = new String("(uid=");
+// ruleid: AIK_java_ldap_injection
+        filter += uid + ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafePlusEqualsNewStringInitializedWithConcat(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = new String("(uid=" + "");
+// ruleid: AIK_java_ldap_injection
+        filter += uid + ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafePlusEqualsExpression(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=";
+// ruleid: AIK_java_ldap_injection
+        filter += uid.trim().toLowerCase() + ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafePlusEqualsBranched(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=";
+        if (uid == null) {
+            uid = "anonymous";
+        }
+        System.out.println("building filter");
+// ruleid: AIK_java_ldap_injection
+        filter += uid + ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safePlusEqualsHardcoded(DirContext ctx) throws Exception {
+        String filter = "(uid=";
+// ok: AIK_java_ldap_injection
+        filter += "admin";
+        filter += ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safePlusEqualsSanitized(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String filter = "(uid=";
+// ok: AIK_java_ldap_injection
+        filter += LdapEncoder.filterEncode(uid);
+        filter += ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safeNonLdap(HttpServletRequest req) {
+        String uid = req.getParameter("uid");
+        String msg = "User: ";
+// ok: AIK_java_ldap_injection
+        msg += uid;
+        System.out.println(msg);
+    }
+}
+
+public class StringBuilderTests {
+
+    public void unsafeBuilderEmptyInit(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder();
+        sb.append("(uid=");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBuilderLiteralInit(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder("(uid=");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBuilderConcatInit(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder("(uid=" + "");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBuilderWrappedExpression(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder("(cn=");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid.trim().toLowerCase());
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBuilderManyInterveningStatements(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder();
+        sb.append("(uid=");
+        System.out.println("step 1");
+        System.out.println("step 2");
+        int size = sb.length();
+        SearchControls sc = new SearchControls();
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), sc);
+    }
+
+    public void safeBuilderHardcoded(DirContext ctx) throws Exception {
+        StringBuilder sb = new StringBuilder("(uid=");
+// ok: AIK_java_ldap_injection
+        sb.append("admin");
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void safeBuilderSanitized(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder("(uid=");
+// ok: AIK_java_ldap_injection
+        sb.append(LdapEncoder.filterEncode(uid));
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void safeBuilderNonLdap(HttpServletRequest req) {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder("User: ");
+// ok: AIK_java_ldap_injection
+        sb.append(uid);
+        System.out.println(sb.toString());
+    }
+
+    public void safeBuilderNoLdapAnchor(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuilder sb = new StringBuilder();
+        sb.append("totally");
+// ok: AIK_java_ldap_injection
+        sb.append(" unrelated");
+        sb.append(uid);
+        System.out.println(sb.toString());
+    }
+}
+
+public class StringBufferTests {
+
+    public void unsafeBufferEmptyInit(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuffer sb = new StringBuffer();
+        sb.append("(uid=");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBufferLiteralInit(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuffer sb = new StringBuffer("(uid=");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBufferConcatInit(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuffer sb = new StringBuffer("(uid=" + "");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void unsafeBufferWrappedExpression(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuffer sb = new StringBuffer("(cn=");
+// ruleid: AIK_java_ldap_injection
+        sb.append(uid.trim());
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    // ok: ldap-tainted-input
+    // Negative: hardcoded
+    public void safeBufferHardcoded(DirContext ctx) throws Exception {
+        StringBuffer sb = new StringBuffer("(uid=");
+// ok: AIK_java_ldap_injection
+        sb.append("admin");
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void safeBufferSanitized(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        StringBuffer sb = new StringBuffer("(uid=");
+// ok: AIK_java_ldap_injection
+        sb.append(LdapEncoder.filterEncode(uid));
+        sb.append(")");
+        ctx.search("ou=users,dc=example,dc=com", sb.toString(), new SearchControls());
+    }
+
+    public void safeBufferNonLdap(HttpServletRequest req) {
+        String uid = req.getParameter("uid");
+        StringBuffer sb = new StringBuffer("Message: ");
+// ok: // ruleid: AIK_java_ldap_injection
+        sb.append(uid);
+        System.out.println(sb.toString());
+    }
+}
+
+public class StringFormatTests {
+
+    public void unsafeFormatInline(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format("(uid=%s)", uid);
+    }
+
+    public void unsafeFormatMultiArg(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String mail = req.getParameter("mail");
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format("(&(uid=%s)(mail=%s))", uid, mail);
+    }
+
+    public void unsafeFormatLiteralVar(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String template = "(uid=%s)";
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format(template, uid);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafeFormatConcatVar(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String template = "(uid=" + "%s)";
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format(template, uid);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafeFormatNewStringVar(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String template = new String("(uid=%s)");
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format(template, uid);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafeFormatNewStringConcatVar(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String template = new String("(uid=" + "%s)");
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format(template, uid);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void unsafeFormatManyInterveningStatements(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String template = "(mail=%s)";
+        System.out.println("building");
+        System.out.println("more work");
+        SearchControls sc = new SearchControls();
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format(template, uid);
+        ctx.search("ou=users,dc=example,dc=com", filter, sc);
+    }
+
+    public void unsafeFormatTaintInMiddle(HttpServletRequest req, DirContext ctx) throws Exception {
+        String attr = "uid";  // hardcoded
+        String uid = req.getParameter("uid");  // tainted
+        String ou = "users";  // hardcoded
+// ruleid: AIK_java_ldap_injection
+        String filter = String.format("(&(%s=%s)(ou=%s))", attr, uid, ou);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safeFormatSanitized(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+// ok: AIK_java_ldap_injection
+        String filter = String.format("(uid=%s)", LdapEncoder.filterEncode(uid));
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safeFormatHardcoded(DirContext ctx) throws Exception {
+// ok: AIK_java_ldap_injection
+        String filter = String.format("(uid=%s)", "admin");
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safeFormatNonLdap(HttpServletRequest req) {
+        String uid = req.getParameter("uid");
+// ok: AIK_java_ldap_injection
+        String msg = String.format("Welcome, %s!", uid);
+        System.out.println(msg);
     }
 }
