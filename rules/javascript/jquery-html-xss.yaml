@@ -47,6 +47,7 @@ rules:
           - pattern: window.name
           - pattern: document.documentURI
           - pattern: document.cookie
+          - pattern: new URLSearchParams(...).get(...)
       - patterns:
           - pattern-either:
               - pattern: localStorage.getItem(...)
@@ -145,7 +146,7 @@ rules:
                 $ELEM.html($ELEM.html(). ... .$_(...));
             - metavariable-regex:
                 metavariable: $METHOD
-                regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo)$
+                regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo|add)$
             - focus-metavariable: $SINK
         - patterns:
           - focus-metavariable: $SINK
@@ -175,6 +176,8 @@ rules:
                 - pattern-either:
                     - pattern: $("$START" + ...)
                     - pattern: jQuery("$START" + ...)
+                    - pattern: $(`$START${...}...`)
+                    - pattern: jQuery(`$START${...}...`)
                 - metavariable-regex:
                     metavariable: $START
                     regex: ^(#|\.|\[|[a-zA-Z0-9])

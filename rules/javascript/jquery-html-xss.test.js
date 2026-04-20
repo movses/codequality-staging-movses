@@ -607,3 +607,65 @@ function test_unsafe_val_to_html_transfer() {
   // ruleid: AIK_jquery-insecure-method
   $textarea.replaceWith($textarea.val()); 
 }
+
+
+function test_jquery_add_method_sink() {
+  const untrustedData = window.name;
+  const $existingList = $('.list-items');
+  
+  // ruleid: AIK_jquery-insecure-method
+  const $newList = $existingList.add(untrustedData); 
+}
+
+function test_safe_constructor_template_literals() {
+  const hashId = location.hash.substr(1);
+  const paramClass = new URLSearchParams(window.location.search).get('theme');
+  
+  // ok: AIK_jquery-insecure-method
+  const $safeId = $(`#${hashId}`);
+  
+  // ok: AIK_jquery-insecure-method
+  const $safeClass = $(`.${paramClass}-wrapper`);
+  
+  // ok: AIK_jquery-insecure-method
+  const $safeAttribute = $(`[data-id="${hashId}"]`);
+}
+
+function test_unsafe_constructor_template_literal() {
+  const rawInput = location.hash.substr(1);
+  
+  // ruleid: AIK_jquery-insecure-method
+  const $unsafeElement = $(`${rawInput}`); 
+}
+
+function test_url_search_params_source() {
+  const params = new URLSearchParams(window.location.search);
+  const userQuery = params.get('query');
+  
+  // ruleid: AIK_jquery-insecure-method
+  $('.search-results').html(userQuery); 
+}
+
+function test_strict_safe_unwrapping() {
+  const $headerLink = $('h2 > a');
+  // ok: AIK_jquery-insecure-method
+  $headerLink.replaceWith($headerLink.html());
+  
+  const $span = $('span.badge');
+  // ok: AIK_jquery-insecure-method
+  $span.html($span.html().trim());
+}
+
+function test_strict_unsafe_state_transfer() {
+  let text = $('.hidden-data-island').html();
+  const $div = $('<div>');
+  
+  // ruleid: AIK_jquery-insecure-method
+  $div.html(text); 
+  
+  const $source = $('.source-div');
+  const $target = $('.target-div');
+  
+  // ruleid: AIK_jquery-insecure-method
+  $target.replaceWith($source.html()); 
+}
