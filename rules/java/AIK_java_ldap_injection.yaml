@@ -171,6 +171,7 @@ rules:
     pattern-sanitizers:
       - patterns:
         - pattern-either:
+          - pattern: org.springframework.ldap.support.LdapEncoder.$_(...)
           - pattern: org.apache.directory.api.ldap.model.filter.FilterEncoder.$_(...)
           - pattern: com.unboundid.ldap.sdk.Filter.$_(...)
           - patterns: 
