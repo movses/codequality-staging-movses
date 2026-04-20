@@ -12,7 +12,7 @@ rules:
       - pattern-either:
         - patterns:
             - focus-metavariable: $SOURCE
-            - pattern: $_(..., $TYPE $SOURCE, ...) { ... }
+            - pattern: $_(..., $_ $SOURCE, ...) { ... }
             - pattern-not: $_(..., Date $SOURCE, ...) { ... }
         - pattern: (java.util.Scanner $_).nextLine()
         - pattern: (java.io.BufferedReader $_).readLine()
@@ -59,9 +59,6 @@ rules:
                   - pattern: (org.springframework.ldap.core.LdapTemplate $_)
                   - pattern: (org.springframework.ldap.core.LdapOperations $_)
                   - pattern: (com.unboundid.ldap.sdk.LDAPConnection $_)
-        - patterns:
-          - pattern: new javax.naming.ldap.LdapName($X)
-          - focus-metavariable: $X
         - patterns:
           - pattern-either:
               - patterns:
@@ -174,6 +171,8 @@ rules:
     pattern-sanitizers:
       - patterns:
         - pattern-either:
+          - pattern: org.apache.directory.api.ldap.model.filter.FilterEncoder.$_(...)
+          - pattern: com.unboundid.ldap.sdk.Filter.$_(...)
           - patterns: 
             - pattern-either:
               - pattern: org.owasp.esapi.Encoder.$METHOD(...)

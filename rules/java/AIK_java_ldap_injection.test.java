@@ -12,10 +12,13 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.directory.api.ldap.model.filter.FilterEncoder;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.LdapOperations;
 import com.unboundid.ldap.sdk.LDAPConnection;
 import com.unboundid.ldap.sdk.SearchRequest;
+import com.unboundid.ldap.sdk.SearchScope;
+import com.unboundid.ldap.sdk.Filter;
 import org.owasp.esapi.Encoder;
 import org.owasp.esapi.reference.DefaultEncoder;
 
@@ -121,21 +124,6 @@ class Unsafe06 extends HttpServlet {
     }
 }
 
-@WebServlet(value = "/ldapi-tp/Unsafe07")
-class Unsafe07 extends HttpServlet {
-    @Override
-    public void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String param = request.getParameter("dn");
-        try {
-            // ruleid: AIK_java_ldap_injection
-            javax.naming.ldap.LdapName dn = new LdapName(param);
-            DirContext ctx = new InitialDirContext();
-            SearchControls sc = new SearchControls();
-            ctx.search(dn, "(objectclass=*)", sc);
-        } catch (Exception e) { throw new ServletException(e); }
-    }
-}
 
 @WebServlet(value = "/ldapi-tp/Unsafe08")
 class Unsafe08 extends HttpServlet {
@@ -419,5 +407,65 @@ class BenchmarkTestFP_ESAPI extends HttpServlet {
             SearchControls sc = new SearchControls();
             ctx.search(param, filter, sc);
         } catch (NamingException e) { throw new ServletException(e); }
+    }
+}
+
+public class ApacheDirectoryFilterTests {
+
+    public void safeEncodeFilterValue(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        // ok: AIK_java_ldap_injection
+        String filter = "(uid=" + FilterEncoder.encodeFilterValue(uid) + ")";
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+ 
+    public void safeFormat(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        // ok: AIK_java_ldap_injection
+        String filter = FilterEncoder.format("(uid={0})", uid);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+
+    public void safeFormatMulti(HttpServletRequest req, DirContext ctx) throws Exception {
+        String uid = req.getParameter("uid");
+        String mail = req.getParameter("mail");
+        // ok: AIK_java_ldap_injection
+        String filter = FilterEncoder.format("(&(uid={0})(mail={1}))", uid, mail);
+        ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+    }
+}
+
+public class UnboundIDFilterTests {
+
+    public void safeEncodeValue(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+    // ok: AIK_java_ldap_injection
+        Filter filter = Filter.create("(uid=" + Filter.encodeValue(uid) + ")");
+        conn.search(new SearchRequest("ou=users,dc=example,dc=com", SearchScope.SUB, filter));
+    }
+
+    public void safeCreateEquality(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+// ok: AIK_java_ldap_injection
+        Filter filter = Filter.createEqualityFilter("uid", uid);
+        conn.search(new SearchRequest("ou=users,dc=example,dc=com", SearchScope.SUB, filter));
+    }
+
+    public void safeCreateSubstring(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String partial = req.getParameter("q");
+// ok: AIK_java_ldap_injection
+        Filter filter = Filter.createSubstringFilter("cn", null, new String[]{partial}, null);
+        conn.search(new SearchRequest("ou=users,dc=example,dc=com", SearchScope.SUB, filter));
+    }
+
+    public void safeCompositional(HttpServletRequest req, LDAPConnection conn) throws Exception {
+        String uid = req.getParameter("uid");
+        String mail = req.getParameter("mail");
+// ok: AIK_java_ldap_injection
+        Filter filter = Filter.createANDFilter(
+                Filter.createEqualityFilter("uid", uid),
+                Filter.createEqualityFilter("mail", mail)
+        );
+        conn.search(new SearchRequest("ou=users,dc=example,dc=com", SearchScope.SUB, filter));
     }
 }
