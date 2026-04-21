@@ -25,7 +25,7 @@ public class XPathInjectionTest {
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
         String expression = "/Employees/Employee[@name='" + input + "']";
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         xp.evaluate(expression, doc);
     }
 
@@ -34,7 +34,7 @@ public class XPathInjectionTest {
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
         String expr = "/root/user[@token='" + token + "']";
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         xp.evaluate(expr, doc);
     }
 
@@ -43,7 +43,7 @@ public class XPathInjectionTest {
         if (values != null && values.length > 0) {
             XPathFactory xpf = XPathFactory.newInstance();
             XPath xp = xpf.newXPath();
-    // ruleid: AIK_java_xpath_injection
+            // ruleid: AIK_java_xpath_injection
             xp.evaluate("/data/item[@role='" + values[0] + "']", doc);
         }
     }
@@ -52,7 +52,7 @@ public class XPathInjectionTest {
         String input = request.getParameter("filter");
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         xp.compile("/records/record[@id='" + input + "']");
     }
 
@@ -60,7 +60,7 @@ public class XPathInjectionTest {
         String qs = request.getQueryString();
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         xp.evaluate("/items/item[contains(@q,'" + qs + "')]", doc);
     }
 
@@ -70,14 +70,14 @@ public class XPathInjectionTest {
         String expression = "/Catalog/Book[@id='" + normalized + "']";
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         xp.evaluate(expression, doc);
     }
 
     public void safeHardcodedExpression(Document doc) throws Exception {
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
- // ok: AIK_java_xpath_injection
+        // ok: AIK_java_xpath_injection
         xp.evaluate("/Employees/Employee[@active='true']", doc);
     }
 
@@ -86,7 +86,7 @@ public class XPathInjectionTest {
         String safe = raw.replaceAll("[^a-zA-Z0-9]", "");
         XPathFactory xpf = XPathFactory.newInstance();
         XPath xp = xpf.newXPath();
- // ok: AIK_java_xpath_injection
+        // ok: AIK_java_xpath_injection
         xp.evaluate("/Employees/Employee[@name='" + safe + "']", doc);
     }
 
@@ -116,7 +116,7 @@ public class XPathInjectionTest {
         });
 // ok: AIK_java_xpath_injection
         return (Node) xpath.compile("//user[name/text()=$user]")
-                           .evaluate(doc, XPathConstants.NODE);
+                .evaluate(doc, XPathConstants.NODE);
     }
 
     public NodeList mapBackedResolver(Document doc, HttpServletRequest req)
@@ -133,13 +133,13 @@ public class XPathInjectionTest {
             Object value = bindings.get(name.getLocalPart());
             if (value == null) {
                 throw new IllegalArgumentException(
-                    "Unbound variable: " + name.getLocalPart());
+                        "Unbound variable: " + name.getLocalPart());
             }
             return value;
         });
 // ok: AIK_java_xpath_injection
         XPathExpression expr = xpath.compile(
-            "//user[@role='" + role + "' and @status='" + status + "']");
+                "//user[@role='" + role + "' and @status='" + status + "']");
         return (NodeList) expr.evaluate(doc, XPathConstants.NODESET);
     }
 }
@@ -148,7 +148,7 @@ class VulnScannerEvaluate {
     void searchUserByScannedInput(Document doc) throws Exception {
         Scanner sc = new Scanner(System.in);
         String expr = sc.nextLine();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
@@ -157,7 +157,7 @@ class VulnBufferedReaderEvaluate {
     void searchUserByBufferedInput(Document doc) throws Exception {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         String expr = br.readLine();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
@@ -165,7 +165,7 @@ class VulnBufferedReaderEvaluate {
 class VulnConsoleEvaluate {
     void searchUserByConsoleInput(Document doc) throws Exception {
         String expr = System.console().readLine();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
@@ -174,7 +174,7 @@ class VulnScannerCompile {
     void compileExpressionFromScannedInput() throws Exception {
         Scanner sc = new Scanner(System.in);
         String expr = sc.nextLine();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().compile(expr);
     }
 }
@@ -183,7 +183,7 @@ class VulnBufferedReaderCompile {
     void compileExpressionFromBufferedInput() throws Exception {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         String expr = br.readLine();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().compile(expr);
     }
 }
@@ -191,7 +191,7 @@ class VulnBufferedReaderCompile {
 class VulnConsoleCompile {
     void compileExpressionFromConsoleInput() throws Exception {
         String expr = System.console().readLine();
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().compile(expr);
     }
 }
@@ -200,7 +200,7 @@ class VulnConcatEvaluate {
     void searchUserByNameWithConcatenatedInput(Document doc) throws Exception {
         Scanner sc = new Scanner(System.in);
         String expr = "/users/user[@name='" + sc.nextLine() + "']";
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
@@ -209,7 +209,7 @@ class VulnStringFormatEvaluate {
     void searchUserByIdWithFormattedInput(Document doc) throws Exception {
         Scanner sc = new Scanner(System.in);
         String expr = String.format("/users/user[@id='%s']", sc.nextLine());
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
@@ -219,14 +219,14 @@ class VulnReassignment {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         String base = "/store/book";
         String expr = base + "[@title='" + br.readLine() + "']";
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
     }
 }
 
 class VulnInterprocedural {
     XPathExpression compileExpressionFromRawInput(String raw) throws Exception {
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         return XPathFactory.newInstance().newXPath().compile(raw);
     }
 
@@ -241,7 +241,31 @@ class VulnTernary {
         Scanner sc = new Scanner(System.in);
         String input = sc.nextLine();
         String expr = useInput ? input : "/default/path";
-    // ruleid: AIK_java_xpath_injection
+        // ruleid: AIK_java_xpath_injection
         XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+    void searchBookByTitleWithBufferedInput(java.util.Date date) throws Exception {
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(date, "doc");
+    }
+    void searchBookByTitleWithBufferedInput(java.sql.Date date) throws Exception {
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(date, "doc");
+    }
+    void searchBookByTitleWithBufferedInput(java.time.LocalDate date) throws Exception {
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(date, "doc");
+    }
+    void searchBookByTitleWithBufferedInput(java.time.LocalDateTime date) throws Exception {
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(date, "doc");
+    }
+    void searchBookByTitleWithBufferedInput(java.time.ZonedDateTime date) throws Exception {
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(date, "doc");
+    }
+    void searchBookByTitleWithBufferedInput(java.time.Instant date) throws Exception {
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(date, "doc");
     }
 }

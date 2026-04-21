@@ -16,7 +16,6 @@ rules:
         - patterns:
             - focus-metavariable: $SOURCE
             - pattern: $_(..., $TYPE $SOURCE, ...) { ... }
-            - pattern-not: $_(..., Date $SOURCE, ...) { ... }
         - pattern: (java.util.Scanner $SCANNER).nextLine()
         - pattern: (java.io.BufferedReader $READER).readLine()
         - pattern: System.console().readLine()
@@ -30,6 +29,12 @@ rules:
           - pattern: XPathFactory.newInstance().newXPath().compile($EXPR)
     pattern-sanitizers:
       - pattern-either:
+          - pattern: (java.util.Date $_)
+          - pattern: (java.sql.Date $_)
+          - pattern: (java.time.LocalDate $_)
+          - pattern: (java.time.LocalDateTime $_)
+          - pattern: (java.time.ZonedDateTime $_)
+          - pattern: (java.time.Instant $_)
           - pattern-inside: |
               $XPATH = XPathFactory.newInstance().newXPath();
               ...
