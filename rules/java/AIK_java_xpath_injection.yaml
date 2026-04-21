@@ -1,9 +1,6 @@
 rules:
   - id: AIK_java_xpath_injection
-    message: |
-      Unsanitized user input flows into an XPath expression. An attacker can
-      manipulate the query logic to bypass authentication, access unauthorized
-      data, or extract arbitrary XML content.
+    message: Possible XPath injection
     severity: ERROR
     languages: 
       - java
