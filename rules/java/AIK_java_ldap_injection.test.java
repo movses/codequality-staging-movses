@@ -34,6 +34,7 @@ import com.unboundid.ldap.sdk.ModifyRequest;
 import com.unboundid.ldap.sdk.SearchRequest;
 import com.unboundid.ldap.sdk.SearchScope;
 import com.unboundid.ldap.sdk.SimpleBindRequest;
+import java.time.LocalDateTime;
 
 @WebServlet(value = "/ldapi-tp/Unsafe01")
 public class Unsafe01 extends HttpServlet {
@@ -431,7 +432,7 @@ public class ApacheDirectoryFilterTests {
         String filter = "(uid=" + FilterEncoder.encodeFilterValue(uid) + ")";
         ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
     }
- 
+
     public void safeFormat(HttpServletRequest req, DirContext ctx) throws Exception {
         String uid = req.getParameter("uid");
         // ok: AIK_java_ldap_injection
@@ -452,7 +453,7 @@ public class UnboundIDFilterTests {
 
     public void safeEncodeValue(HttpServletRequest req, LDAPConnection conn) throws Exception {
         String uid = req.getParameter("uid");
-    // ok: AIK_java_ldap_injection
+        // ok: AIK_java_ldap_injection
         Filter filter = Filter.create("(uid=" + Filter.encodeValue(uid) + ")");
         conn.search(new SearchRequest("ou=users,dc=example,dc=com", SearchScope.SUB, filter));
     }
@@ -487,9 +488,9 @@ public class UnboundIDConnectionSinkTests {
 
     public void unsafeSearchStringFilter(HttpServletRequest req, LDAPConnection conn) throws Exception {
         String uid = req.getParameter("uid");
-        conn.search("ou=users,dc=example,dc=com", SearchScope.SUB, 
+        conn.search("ou=users,dc=example,dc=com", SearchScope.SUB,
 // ruleid: AIK_java_ldap_injection
-        "(uid=" + uid + ")");
+                "(uid=" + uid + ")");
     }
 
     public void unsafeSearchRequestBase(HttpServletRequest req, LDAPConnection conn) throws Exception {
@@ -513,7 +514,7 @@ public class UnboundIDConnectionSinkTests {
 // ok: AIK_java_ldap_injection
                 Filter.createEqualityFilter("uid", uid));
     }
- 
+
     public void safeSearchEncodeValue(HttpServletRequest req, LDAPConnection conn) throws Exception {
         String uid = req.getParameter("uid");
         conn.search("ou=users,dc=example,dc=com", SearchScope.SUB,
@@ -550,7 +551,7 @@ public class SpringLdapTemplateSinkTests {
                 new EqualsFilter("uid", username).encode(),
                 password);
     }
- 
+
     public void unsafeSearchAttrMapper(HttpServletRequest req, LdapTemplate tpl) {
         String uid = req.getParameter("uid");
         tpl.search("ou=users,dc=example,dc=com",
@@ -589,7 +590,7 @@ public class SpringLdapTemplateSinkTests {
 // ruleid: AIK_java_ldap_injection
         tpl.searchForContext(LdapQueryBuilder.query().filter("(uid=" + uid + ")"));
     }
- 
+
     public void unsafeLookup(HttpServletRequest req, LdapTemplate tpl) {
         String dn = req.getParameter("dn");
 // ruleid: AIK_java_ldap_injection
@@ -1044,5 +1045,58 @@ public class StringFormatTests {
 // ok: AIK_java_ldap_injection
         String msg = String.format("Welcome, %s!", uid);
         System.out.println(msg);
+    }
+
+    public List<SearchResult> findUsersCreatedAfter(LocalDateTime date) throws Exception {
+        List<SearchResult> results = new ArrayList<>();
+        Hashtable<String, String> env = new Hashtable<>();
+        DirContext ctx = new InitialDirContext(env);
+
+        String ldapDate = date.format(
+                java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss'Z'")
+        );
+
+        // ok: AIK_java_ldap_injection
+        String filter = "(&(objectClass=person)(createTimestamp>=" + ldapDate + "))";
+
+        NamingEnumeration<SearchResult> search =
+                ctx.search("ou=users,dc=example,dc=com", filter, new SearchControls());
+
+        while (search.hasMore()) {
+            results.add(search.next());
+        }
+
+        ctx.close();
+        return results;
+    }
+
+    public void searchWithUtilDate(java.util.Date date) throws Exception {
+        String ldapDate = new java.text.SimpleDateFormat("yyyyMMddHHmmss'Z'").format(date);
+        // ok: AIK_java_ldap_injection
+        String filter = "(&(objectClass=person)(createTimestamp>=" + ldapDate + "))";
+    }
+    public void searchWithSqlDate(java.sql.Date date) throws Exception {
+        String ldapDate = new java.text.SimpleDateFormat("yyyyMMdd").format(date);
+        // ok: AIK_java_ldap_injection
+        String filter = "(&(objectClass=person)(createTimestamp>=" + ldapDate + "))";
+    }
+    public void searchWithLocalDate(java.time.LocalDate date) throws Exception {
+        String ldapDate = date.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
+        // ok: AIK_java_ldap_injection
+        String filter = "(&(objectClass=person)(createTimestamp>=" + ldapDate + "))";
+    }
+    public void searchWithZonedDateTime(java.time.ZonedDateTime date) throws Exception {
+        String ldapDate = date.withZoneSameInstant(java.time.ZoneOffset.UTC)
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss'Z'"));
+        // ok: AIK_java_ldap_injection
+        String filter = "(&(objectClass=person)(createTimestamp>=" + ldapDate + "))";
+    }
+    public void searchWithInstant(java.time.Instant date) throws Exception {
+        String ldapDate = java.time.format.DateTimeFormatter
+                .ofPattern("yyyyMMddHHmmss'Z'")
+                .withZone(java.time.ZoneOffset.UTC)
+                .format(date);
+        // ok: AIK_java_ldap_injection
+        String filter = "(&(objectClass=person)(createTimestamp>=" + ldapDate + "))";
     }
 }

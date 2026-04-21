@@ -13,7 +13,6 @@ rules:
         - patterns:
             - focus-metavariable: $SOURCE
             - pattern: $_(..., $_ $SOURCE, ...) { ... }
-            - pattern-not: $_(..., Date $SOURCE, ...) { ... }
         - pattern: (java.util.Scanner $_).nextLine()
         - pattern: (java.io.BufferedReader $_).readLine()
         - pattern: System.console().readLine()
@@ -171,17 +170,23 @@ rules:
     pattern-sanitizers:
       - patterns:
         - pattern-either:
+          - pattern: (java.util.Date $_)
+          - pattern: (java.sql.Date $_)
+          - pattern: (java.time.LocalDate $_)
+          - pattern: (java.time.LocalDateTime $_)
+          - pattern: (java.time.ZonedDateTime $_)
+          - pattern: (java.time.Instant $_)
           - pattern: org.springframework.ldap.support.LdapEncoder.$_(...)
           - pattern: org.apache.directory.api.ldap.model.filter.FilterEncoder.$_(...)
           - pattern: com.unboundid.ldap.sdk.Filter.$_(...)
-          - patterns: 
+          - patterns:
             - pattern-either:
               - pattern: org.owasp.esapi.Encoder.$METHOD(...)
               - pattern: org.owasp.esapi.ESAPI.encoder().$METHOD(...)
             - metavariable-regex:
                 metavariable: $METHOD
                 regex: ^(encodeForLDAP|encodeForDN)$
-          - patterns: 
+          - patterns:
             - pattern: org.springframework.ldap.filter.LdapEncoder.$METHOD(...)
             - metavariable-regex:
                 metavariable: $METHOD
