@@ -1,0 +1,38 @@
+on:
+  workflow_dispatch:
+    inputs:
+      owner-email-annotation:
+        description: 'The GWS Group fetched from the Backstage Group'
+        required: false
+        type: string
+
+env:
+  GOPRIVATE: github.com/einride/*,github.com/einride-labs/*
+
+jobs:
+  create-pull-request:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      id-token: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Turn off persistence so we can use the Einride bot credentials to be able to set reviewer
+          persist-credentials: false
+          # Needed for conventional commit linting.
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: terraform-cdk/go.mod
+
+      - name: Add new systems
+        # ruleid: AIK_yaml_github-workflow-template-injection
+        run: |
+          make add-system owner_email_annotation="${{ github.event.inputs.owner-email-annotation }}" owner_email="${{ github.event.inputs.owner-email }}" system_name="${{ github.event.inputs.system-name }}" github_repo="${{ github.event.inputs.github-repo-slug }}"
