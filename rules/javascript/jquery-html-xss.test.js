@@ -492,8 +492,10 @@ function test_sanitizer_math_round() {
 function test_sanitizer_math_abs() {
   let offset = document.cookie;
   let safeOffset = Math.abs(offset);
+  // ruleid: AIK_jquery-insecure-method
+  $('div').prop('innerHTML', offset);
   // ok: AIK_jquery-insecure-method
-  $('div').prop('innerHTML', safeOffset);
+  $('div').prop("innerHTML", safeOffset);
 }
 
 function test_sanitizer_encodeURIComponent() {
@@ -668,4 +670,14 @@ function test_strict_unsafe_state_transfer() {
   
   // ruleid: AIK_jquery-insecure-method
   $target.replaceWith($source.html()); 
+}
+
+function test_static_utility_sink() {
+    let userPayload = new URLSearchParams(window.location.search).get('payload');
+
+    // ruleid: AIK_jquery-insecure-method
+    $.globalEval(userPayload); 
+    
+    // ruleid: AIK_jquery-insecure-method
+    jQuery.getScript(userPayload);
 }

@@ -3,7 +3,6 @@ rules:
     message: Possible DOM XSS vulnerability
     languages:
       - javascript
-      - typescript
     severity: ERROR
     mode: taint
     options:
@@ -105,29 +104,31 @@ rules:
       - pattern-either:
         - patterns:
           - pattern-either:
-            - pattern: $(...).attr($ATTR, $SINK)
-            - pattern: jQuery(...).attr($ATTR, $SINK)
+            - pattern: |
+                $(...).attr("$ATTR", $SINK)
+            - pattern: |
+                jQuery(...).attr("$ATTR", $SINK)
           - metavariable-regex:
               metavariable: $ATTR
-              regex: ^("href"|"src"|"formaction"|"on.*"|'href'|'src'|'formaction'|'on.*')$
+              regex: ^(href|src|formaction|on.*)$
           - pattern-not:
                 patterns:
                   - pattern-either:
-                      - pattern: $(...).attr($ATTR, "$PREFIX" + ...)
-                      - pattern: jQuery(...).attr($ATTR, "$PREFIX" + ...)
-                      - pattern: $(...).attr($ATTR, `$PREFIX${...}...`)
-                      - pattern: jQuery(...).attr($ATTR, `$PREFIX${...}...`)
+                      - pattern: $(...).attr("$ATTR", "$PREFIX" + ...)
+                      - pattern: jQuery(...).attr("$ATTR", "$PREFIX" + ...)
+                      - pattern: $(...).attr("$ATTR", `$PREFIX${...}...`)
+                      - pattern: jQuery(...).attr("$ATTR", `$PREFIX${...}...`)
                   - metavariable-regex:
                       metavariable: $PREFIX
                       regex: ^(/|http://|https://|mailto:)
           - focus-metavariable: $SINK
         - patterns:
           - pattern-either:
-            - pattern: $(...).prop($PROP, $SINK)
-            - pattern: jQuery(...).prop($PROP, $SINK)
+            - pattern: $(...).prop("$PROP", $SINK)
+            - pattern: jQuery(...).prop("$PROP", $SINK)
           - metavariable-regex:
               metavariable: $PROP
-              regex: ^(\"innerHTML\"|\"outerHTML\"|\'innerHTML\'|\'outerHTML\')$
+              regex: ^(innerHTML|outerHTML)$
           - focus-metavariable: $SINK
         - patterns:
             - pattern-either:
@@ -146,7 +147,15 @@ rules:
                 $ELEM.html($ELEM.html(). ... .$_(...));
             - metavariable-regex:
                 metavariable: $METHOD
-                regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|globalEval|getScript|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo|add)$
+                regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo|add)$
+            - focus-metavariable: $SINK
+        - patterns:
+            - pattern-either:
+                - pattern: $.$METHOD($SINK, ...)
+                - pattern: jQuery.$METHOD($SINK, ...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(globalEval|getScript)$
             - focus-metavariable: $SINK
         - patterns:
           - focus-metavariable: $SINK
