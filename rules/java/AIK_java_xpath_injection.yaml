@@ -1,0 +1,41 @@
+rules:
+  - id: AIK_java_xpath_injection
+    message: Possible XPath injection
+    severity: ERROR
+    languages: 
+      - java
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - pattern-either:
+        - patterns:
+            - focus-metavariable: $SOURCE
+            - pattern: $_(..., $TYPE $SOURCE, ...) { ... }
+        - pattern: (java.util.Scanner $SCANNER).nextLine()
+        - pattern: (java.io.BufferedReader $READER).readLine()
+        - pattern: System.console().readLine()
+    pattern-sinks:
+      - patterns:
+        - focus-metavariable: $EXPR
+        - pattern-either:
+          - pattern: (javax.xml.xpath.XPath $XP).evaluate($EXPR, ...)
+          - pattern: (javax.xml.xpath.XPath $XP).compile($EXPR)
+          - pattern: XPathFactory.newInstance().newXPath().evaluate($EXPR, ...)
+          - pattern: XPathFactory.newInstance().newXPath().compile($EXPR)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: (java.util.Date $_)
+          - pattern: (java.sql.Date $_)
+          - pattern: (java.time.LocalDate $_)
+          - pattern: (java.time.LocalDateTime $_)
+          - pattern: (java.time.ZonedDateTime $_)
+          - pattern: (java.time.Instant $_)
+          - pattern-inside: |
+              $XPATH = XPathFactory.newInstance().newXPath();
+              ...
+              $XPATH.setXPathVariableResolver(...);
+              ...
+          - pattern: $_.replaceAll(...)
+          - pattern: ESAPI.encoder().encodeForXPath(...)

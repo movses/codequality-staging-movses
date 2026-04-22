@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Belay.Core.Api.Controllers;
 
-// ruleid: AIK_csharp_other_AuthorizationBypass
 [Route("[controller]")]
 [ApiController]
 [Produces("application/json")]
+// ruleid: AIK_csharp_other_AuthorizationBypass
 public class CustomersController : BaseController
 {
     public CustomersController(ISessionIdentityService sessionIdentityService)
