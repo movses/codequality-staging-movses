@@ -13,11 +13,6 @@ Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 Imports Microsoft.Extensions.Logging
 
-Imports Microsoft.AspNetCore.Mvc
-Imports System.Net.Http
-Imports Microsoft.AspNetCore.Mvc
-Imports System.Net.Http
-
 Namespace Api.Endpoints
     Public Module UserEndpoints
         <Extension()>
@@ -682,3 +677,88 @@ Namespace VulnerableApp
         End Function
     End Class
 End Namespace
+
+Public Class SsrfTests
+
+    Private readonly _httpClient As HttpClient
+
+    Public Sub New()
+        _httpClient = New HttpClient()
+    End Sub
+
+    Public Sub Source_QueryString_To_HttpClient(request As HttpRequest)
+        Dim targetUrl As String = request.Query("url")
+        ' ruleid: AIK_vb_ssrf
+        _httpClient.GetAsync(targetUrl) ' SINK
+    End Sub
+
+    Public Sub Source_Headers_To_WebClient(request As HttpRequest)
+        Dim targetUrl As String = request.Headers("X-Forwarded-Url")
+        Dim client As New WebClient()
+        ' ruleid: AIK_vb_ssrf
+        client.DownloadString(targetUrl) ' SINK
+    End Sub
+
+    Public Sub Sink_WebRequest(request As HttpRequest)
+        Dim url As String = request.Query("url")
+        
+        ' ruleid: AIK_vb_ssrf
+        Dim req As WebRequest = WebRequest.Create(url) 
+        req.GetResponse()
+        ' ruleid: AIK_vb_ssrf
+        Dim httpReq As HttpWebRequest = CType(WebRequest.Create(url), HttpWebRequest)
+    End Sub
+
+    Public Sub Sink_TcpClient(request As HttpRequest)
+        Dim targetIp As String = request.Query("ip")
+        ' ruleid: AIK_vb_ssrf
+        Dim client As New System.Net.Sockets.TcpClient(targetIp, 80)
+    End Sub
+
+    Public Sub Sanitizer_TypeCast(request As HttpRequest)
+        Dim idString As String = request.Query("id")
+        
+        Dim id As Integer = CInt(idString)
+        ' ok: AIK_vb_ssrf
+        _httpClient.GetAsync("https://api.internal/data/" & id.ToString())
+    End Sub
+
+    Public Sub Sanitizer_SafeTypeParse(request As HttpRequest)
+        Dim input As String = request.Query("guid")
+        
+        Dim safeGuid As Guid
+        If Guid.TryParse(input, safeGuid) Then
+            ' ok: AIK_vb_ssrf
+            _httpClient.GetAsync("https://api.internal/users/" & safeGuid.ToString())
+        End If
+    End Sub
+
+    Public Sub Sanitizer_PathGetFileName(request As HttpRequest)
+        Dim dirtyPath As String = request.Query("file")
+        
+        Dim safeFilename As String = Path.GetFileName(dirtyPath)
+        ' ok: AIK_vb_ssrf
+        _httpClient.GetAsync("https://api.internal/downloads/" & safeFilename)
+    End Sub
+
+    Public Sub Sanitizer_Hashing(request As HttpRequest)
+        Dim dirtyInput As String = request.Query("token")
+
+        Using sha256Hash As SHA256 = SHA256.Create()
+            Dim bytes As Byte() = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(dirtyInput))
+            Dim hashBuilder As New StringBuilder()
+            For Each b As Byte In bytes
+                hashBuilder.Append(b.ToString("x2"))
+            Next
+            ' ok: AIK_vb_ssrf
+            _httpClient.GetAsync("https://api.internal/verify/" & hashBuilder.ToString())
+        End Using
+    End Sub
+
+    Public Sub Test_Direct_String_To_Sink(request As HttpRequest)
+        Dim directUrl As String = request.Query("url")
+        ' ruleid: AIK_vb_ssrf
+        _httpClient.GetAsync(directUrl)
+    End Sub
+
+End Class

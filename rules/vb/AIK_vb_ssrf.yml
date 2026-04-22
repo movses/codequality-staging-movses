@@ -57,9 +57,14 @@ rules:
               - metavariable-regex:
                   metavariable: $FUNC
                   regex: ^(DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
+          - pattern: WebRequest.Create($URL, ...)
+          - pattern: System.Net.WebRequest.Create($URL, ...)
+          - pattern: HttpWebRequest.Create($URL, ...)
+          - pattern: System.Net.HttpWebRequest.Create($URL, ...)
+          - pattern: New TcpClient($URL, ...)
+          - pattern: New System.Net.Sockets.TcpClient($URL, ...)
           - pattern: New Uri($URL, ...)
           - pattern: New HttpRequestMessage($_, $URL, ...)
-          
   pattern-sanitizers:
     - pattern-either:
       - patterns:
@@ -104,3 +109,6 @@ rules:
           - pattern-either:
               - pattern: NameOf(...)
               - pattern: New DateTime(...)
+      - pattern: System.IO.Path.GetFileName(...)
+      - pattern: System.IO.Path.GetFileNameWithoutExtension(...)
+      - pattern: $_.ComputeHash(...)
