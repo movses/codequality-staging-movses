@@ -201,32 +201,22 @@ def run_semgrep(args, working_dir, valid_files, featureflags):
     """Originally semgrep but now switched to opengrep.
     We will run 2 opengrep instances simultaneously for now. (with feature flag)"""
     command = []
-    if "no_semgrep" in featureflags:
-        command.append("opengrep")
-        command.append("--dataflow-traces")
-        command.append("--sarif")
-        command.append("--config")
-        command.append("/var/lib/rules_new/")
-        command.append("--timeout")
-        if "lower_sast_rule_timeout" in featureflags:
-            command.append("5")
-        else:
-            command.append("9")
-        command.append("--max-memory")
-        command.append("7000")
-        command.append("--allow-rule-timeout-control")
-        command.append("--opengrep-ignore-pattern")
-        command.append("(noaikido|nosec)")
-        command.append(".")
+    command.append("opengrep")
+    command.append("--dataflow-traces")
+    command.append("--sarif")
+    command.append("--config")
+    command.append("/var/lib/rules_new/")
+    command.append("--timeout")
+    if "lower_sast_rule_timeout" in featureflags:
+        command.append("5")
     else:
-        command.append("semgrep")
-        command.append("--dataflow-traces")
-        command.append("--sarif")
-        command.append("--config")
-        command.append("/var/lib/rules_new/")
-        command.append("--metrics")
-        command.append("off")
-        command.append(".")
+        command.append("9")
+    command.append("--max-memory")
+    command.append("7000")
+    command.append("--allow-rule-timeout-control")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
+    command.append(".")
 
     # run opengrep custom rules
     raw_results = run(

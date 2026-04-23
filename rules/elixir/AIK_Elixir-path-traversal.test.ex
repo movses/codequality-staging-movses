@@ -90,4 +90,22 @@ defmodule Carafe.Accounts.User do
 # ok: AIK_Elixir-path-traversal
     |> send_file(:ok, sanitized_path)
   end
+
+  defp unsafe_path_building(bucket, items) do
+    Enum.map(items, fn %{"Key" => name, "Size" => bytes} ->
+    # ruleid: AIK_Elixir-path-traversal
+    %FileSummary{path: @s3_protocol <> Path.join(bucket, name), bytes: bytes})
+  end
+
+  defp safe_path_building(bucket, items) do
+    safe_bucket =
+        if String.contains?(bucket, "..") or String.contains?(bucket, "/") do
+        ""
+        else
+        bucket
+        end
+    Enum.map(items, fn %{"Key" => name, "Size" => bytes} ->
+    # ok: AIK_Elixir-path-traversal
+    %FileSummary{path: @s3_protocol <> Path.join(safe_bucket, name), bytes: bytes})
+  end
 end

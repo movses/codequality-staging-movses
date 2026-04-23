@@ -15,6 +15,9 @@ rules:
           - pattern: this.$CLASS_VARIABLE
           - patterns:
               - focus-metavariable: $PARAM
+              - pattern-inside: class $C { ... $METHOD(..., $PARAM, ...) { ... } ... }
+          - patterns:
+              - focus-metavariable: $PARAM
               - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
     pattern-sinks:
       - pattern: XmlReader.Create($PARAM, ...)

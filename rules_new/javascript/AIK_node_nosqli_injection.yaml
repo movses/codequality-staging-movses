@@ -41,6 +41,25 @@ rules:
             $_.use(mongoSanitize())
             ...
         - pattern-either:
+# Adding new sink to cover Owasp Juice Shop case
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $MONGO
+                  regex: .*(mongodb|mongoose)$
+              - pattern-either:
+                - pattern-inside: |
+                    import * as $_ from '$MONGO'
+                    ...
+                - pattern-inside: |
+                    import { ... } from '$MONGO'
+                    ...
+                - pattern-inside: |
+                    const $_ = require('$MONGO')
+                    ...
+              - pattern: |
+                    $_.update(..., {$X: $INPUT},...)
+              - pattern-not: |
+                    $_.update(..., {$X: {...}},...)
             - patterns:
               - pattern: $_.$METHOD($INPUT,...)
               - metavariable-regex:
