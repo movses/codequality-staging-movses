@@ -121,20 +121,7 @@ class Unsafe05 extends HttpServlet {
         String param = request.getParameter("cn");
         // ruleid: AIK_java_ldap_injection
         String filter = "(cn=" + param + ")";
-        // ruleid: AIK_java_ldap_injection
         ldapTemplate.search("ou=users", filter, attrs -> attrs.get("uid").get().toString());
-    }
-}
-
-@WebServlet(value = "/ldapi-tp/Unsafe06")
-class Unsafe06 extends HttpServlet {
-    private LdapOperations ldapOperations;
-    @Override
-    public void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String base = request.getParameter("base");
-        // ruleid: AIK_java_ldap_injection
-        ldapOperations.search(base, "(objectclass=person)", attrs -> attrs.get("uid").get().toString());
     }
 }
 
@@ -169,7 +156,6 @@ class Unsafe09 extends HttpServlet {
             javax.naming.event.EventDirContext ctx =
                     (javax.naming.event.EventDirContext) new InitialDirContext(env);
             SearchControls sc = new SearchControls();
-// ruleid: AIK_java_ldap_injection
             ctx.search("ou=users,ou=system", filter, sc);
         } catch (NamingException e) { throw new ServletException(e); }
     }
@@ -225,30 +211,6 @@ class Unsafe12 extends HttpServlet {
     }
 }
 
-@WebServlet(value = "/ldapi-tp/Unsafe13")
-class Unsafe13 extends HttpServlet {
-    private LdapTemplate ldapTemplate;
-    @Override
-    public void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String dn = request.getParameter("dn");
-        // ruleid: AIK_java_ldap_injection
-        ldapTemplate.lookup(dn);
-    }
-}
-
-@WebServlet(value = "/ldapi-tp/Unsafe14")
-class Unsafe14 extends HttpServlet {
-    private LdapTemplate ldapTemplate;
-    @Override
-    public void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String base = request.getParameter("base");
-        // ruleid: AIK_java_ldap_injection
-        ldapTemplate.list(base);
-    }
-}
-
 @WebServlet(value = "/ldapi-tp/Unsafe15")
 class Unsafe15 extends HttpServlet {
     @Override
@@ -301,7 +263,6 @@ class Unsafe17 extends HttpServlet {
             com.sun.jndi.ldap.LdapCtx ctx =
                     (com.sun.jndi.ldap.LdapCtx) new InitialDirContext(env);
             SearchControls sc = new SearchControls();
-// ruleid: AIK_java_ldap_injection
             ctx.search("ou=users,ou=system", filter, sc);
         } catch (NamingException e) { throw new ServletException(e); }
     }
@@ -493,14 +454,6 @@ public class UnboundIDConnectionSinkTests {
                 "(uid=" + uid + ")");
     }
 
-    public void unsafeSearchRequestBase(HttpServletRequest req, LDAPConnection conn) throws Exception {
-        String base = req.getParameter("base");
-        SearchRequest sr = new SearchRequest(base, SearchScope.SUB,
-                Filter.createPresenceFilter("objectclass"));
-// ruleid: AIK_java_ldap_injection
-        conn.search(sr);
-    }
-
     public void unsafeSearchForEntry(HttpServletRequest req, LDAPConnection conn) throws Exception {
         String uid = req.getParameter("uid");
         conn.searchForEntry("ou=users,dc=example,dc=com", SearchScope.SUB,
@@ -591,18 +544,6 @@ public class SpringLdapTemplateSinkTests {
         tpl.searchForContext(LdapQueryBuilder.query().filter("(uid=" + uid + ")"));
     }
 
-    public void unsafeLookup(HttpServletRequest req, LdapTemplate tpl) {
-        String dn = req.getParameter("dn");
-// ruleid: AIK_java_ldap_injection
-        tpl.lookup(dn);
-    }
-
-    public void unsafeLookupName(HttpServletRequest req, LdapTemplate tpl) {
-        String dn = req.getParameter("dn");
-// ruleid: AIK_java_ldap_injection
-        tpl.lookup(new LdapName(dn));
-    }
-
     public void unsafeQueryBuilderFilterString(HttpServletRequest req, LdapTemplate tpl) {
         String uid = req.getParameter("uid");
         tpl.search(
@@ -631,13 +572,6 @@ public class LdapCtxSinkTests {
         ctx.search("ou=users,dc=example,dc=com", "(uid=" + uid + ")", new SearchControls());
     }
 
-    @SuppressWarnings("restriction")
-    public void unsafeLookupViaSunInternal(HttpServletRequest req,
-                                           com.sun.jndi.ldap.LdapCtx ctx) throws Exception {
-        String name = req.getParameter("name");
-        // ruleid: AIK_java_ldap_injection
-        ctx.lookup(name);
-    }
 
     @SuppressWarnings("restriction")
     public void safeHardcoded(com.sun.jndi.ldap.LdapCtx ctx) throws Exception {

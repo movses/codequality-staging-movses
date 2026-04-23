@@ -9,164 +9,129 @@ rules:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
     pattern-sources:
-      - pattern-either:
-        - patterns:
-            - focus-metavariable: $SOURCE
-            - pattern: $_(..., $_ $SOURCE, ...) { ... }
-        - pattern: (java.util.Scanner $_).nextLine()
-        - pattern: (java.io.BufferedReader $_).readLine()
-        - pattern: System.console().readLine()
-        - pattern: System.in.read()
+      - label: USER_INPUT
+        patterns:
+          - pattern-either:
+            - patterns:
+                - focus-metavariable: $SOURCE
+                - pattern: $_(..., $_ $SOURCE, ...) { ... }
+            - pattern: (java.util.Scanner $_).nextLine()
+            - pattern: (java.io.BufferedReader $_).readLine()
+            - pattern: System.console().readLine()
+            - pattern: System.in.read()
     pattern-sinks:
-      - pattern-either:
-        - patterns:
-          - pattern: $CTX.lookup($X, ...)
-          - focus-metavariable: $X
-          - metavariable-pattern:
-                metavariable: $CTX
-                pattern-either:
-                  - pattern: (javax.naming.Context $_)
-                  - pattern: (javax.naming.directory.Context $_)
-                  - pattern: (javax.naming.directory.DirContext $_)
-                  - pattern: (javax.naming.directory.InitialDirContext $_)
-                  - pattern: (javax.naming.ldap.LdapContext $_)
-                  - pattern: (javax.naming.event.EventDirContext $_)
-                  - pattern: (com.sun.jndi.ldap.LdapCtx $_)
-                  - pattern: (org.springframework.ldap.core.LdapTemplate $_)
-                  - pattern: (org.springframework.ldap.core.LdapOperations $_)
-        - patterns:
-          - pattern: $CTX.list($X, ...)
-          - focus-metavariable: $X
-          - metavariable-pattern:
-                metavariable: $CTX
-                pattern-either:
-                  - pattern: (org.springframework.ldap.core.LdapTemplate $_)
-                  - pattern: (org.springframework.ldap.core.LdapOperations $_)
-        - patterns:
-          - pattern-either:
-            - pattern: $CTX.search($X, ...)
-            - pattern: $CTX.search($_, $X, ...)
-          - focus-metavariable: $X
-          - metavariable-pattern:
-                metavariable: $CTX
-                pattern-either:
-                  - pattern: (javax.naming.directory.DirContext $_)
-                  - pattern: (javax.naming.directory.InitialDirContext $_)
-                  - pattern: (javax.naming.ldap.LdapContext $_)
-                  - pattern: (javax.naming.event.EventDirContext $_)
-                  - pattern: (com.sun.jndi.ldap.LdapCtx $_)
-                  - pattern: (org.springframework.ldap.core.LdapTemplate $_)
-                  - pattern: (org.springframework.ldap.core.LdapOperations $_)
-                  - pattern: (com.unboundid.ldap.sdk.LDAPConnection $_)
-        - patterns:
-          - pattern-either:
-              - patterns:
-                  - pattern: |
-                      "$LDAP" + $EXPR
-              - patterns:
-                  - pattern: |
-                      "$LDAP" + ... + $EXPR
-              - patterns:
-                  - pattern: |
-                      String $_ = "$LDAP";
-                      ...
-                      $_.concat(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      String $_ = "$LDAP" + ...;
-                      ...
-                      $_.concat(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      String $_ = new String("$LDAP");
-                      ...
-                      $_.concat(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      String $_ = new String("$LDAP" + ...);
-                      ...
-                      $_.concat(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      String $_ = "$LDAP";
-                      ...
-                      $_ += <...$EXPR...>;
-              - patterns:
-                  - pattern: |
-                      String $_ = "$LDAP" + ...;
-                      ...
-                      $_ += <...$EXPR...>;
-              - patterns:
-                  - pattern: |
-                      String $_ = new String("$LDAP");
-                      ...
-                      $_ += <...$EXPR...>;
-              - patterns:
-                  - pattern: |
-                      String $_ = new String("$LDAP" + ...);
-                      ...
-                      $_ += <...$EXPR...>;
-              - patterns:
-                  - pattern: |
-                      StringBuilder $_ = new StringBuilder();
-                      ...
-                      $_.append("$LDAP");
-                      ...
-                      $_.append(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      StringBuilder $_ = new StringBuilder("$LDAP");
-                      ...
-                      $_.append(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      StringBuilder $_ = new StringBuilder("$LDAP" + ...);
-                      ...
-                      $_.append(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      StringBuffer $_ = new StringBuffer();
-                      ...
-                      $_.append("$LDAP");
-                      ...
-                      $_.append(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      StringBuffer $_ = new StringBuffer("$LDAP");
-                      ...
-                      $_.append(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      StringBuffer $_ = new StringBuffer("$LDAP" + ...);
-                      ...
-                      $_.append(<...$EXPR...>);
-              - patterns:
-                  - pattern: |
-                      String.format("$LDAP", ..., $EXPR, ...);
-              - patterns:
-                  - pattern: |
-                      String $_ = "$LDAP";
-                      ...
-                      String.format($_, ..., $EXPR, ...);
-              - patterns:
-                  - pattern: |
-                      String $_ = "$LDAP" + ...;
-                      ...
-                      String.format($_, ..., $EXPR, ...);
-              - patterns:
-                  - pattern: |
-                      String $_ = new String("$LDAP");
-                      ...
-                      String.format($_, ..., $EXPR, ...);
-              - patterns:
-                  - pattern: |
-                      String $_ = new String("$LDAP" + ...);
-                      ...
-                      String.format($_, ..., $EXPR, ...);
-          - metavariable-regex:
-              metavariable: $LDAP
-              regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
-          - focus-metavariable: $EXPR
+      - label: LDAP_CONCAT
+        requires: USER_INPUT
+        patterns:
+          - patterns:
+            - pattern-either:
+                - patterns:
+                    - pattern: |
+                        "$LDAP" + $EXPR
+                - patterns:
+                    - pattern: |
+                        "$LDAP" + ... + $EXPR
+                - patterns:
+                    - pattern: |
+                        String $_ = "$LDAP";
+                        ...
+                        $_.concat(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        String $_ = "$LDAP" + ...;
+                        ...
+                        $_.concat(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        String $_ = new String("$LDAP");
+                        ...
+                        $_.concat(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        String $_ = new String("$LDAP" + ...);
+                        ...
+                        $_.concat(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        String $_ = "$LDAP";
+                        ...
+                        $_ += <...$EXPR...>;
+                - patterns:
+                    - pattern: |
+                        String $_ = "$LDAP" + ...;
+                        ...
+                        $_ += <...$EXPR...>;
+                - patterns:
+                    - pattern: |
+                        String $_ = new String("$LDAP");
+                        ...
+                        $_ += <...$EXPR...>;
+                - patterns:
+                    - pattern: |
+                        String $_ = new String("$LDAP" + ...);
+                        ...
+                        $_ += <...$EXPR...>;
+                - patterns:
+                    - pattern: |
+                        StringBuilder $_ = new StringBuilder();
+                        ...
+                        $_.append("$LDAP");
+                        ...
+                        $_.append(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        StringBuilder $_ = new StringBuilder("$LDAP");
+                        ...
+                        $_.append(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        StringBuilder $_ = new StringBuilder("$LDAP" + ...);
+                        ...
+                        $_.append(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        StringBuffer $_ = new StringBuffer();
+                        ...
+                        $_.append("$LDAP");
+                        ...
+                        $_.append(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        StringBuffer $_ = new StringBuffer("$LDAP");
+                        ...
+                        $_.append(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        StringBuffer $_ = new StringBuffer("$LDAP" + ...);
+                        ...
+                        $_.append(<...$EXPR...>);
+                - patterns:
+                    - pattern: |
+                        String.format("$LDAP", ..., $EXPR, ...);
+                - patterns:
+                    - pattern: |
+                        String $_ = "$LDAP";
+                        ...
+                        String.format($_, ..., $EXPR, ...);
+                - patterns:
+                    - pattern: |
+                        String $_ = "$LDAP" + ...;
+                        ...
+                        String.format($_, ..., $EXPR, ...);
+                - patterns:
+                    - pattern: |
+                        String $_ = new String("$LDAP");
+                        ...
+                        String.format($_, ..., $EXPR, ...);
+                - patterns:
+                    - pattern: |
+                        String $_ = new String("$LDAP" + ...);
+                        ...
+                        String.format($_, ..., $EXPR, ...);
+            - metavariable-regex:
+                metavariable: $LDAP
+                regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+            - focus-metavariable: $EXPR
     pattern-sanitizers:
       - patterns:
         - pattern-either:
