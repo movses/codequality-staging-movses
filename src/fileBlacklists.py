@@ -154,6 +154,7 @@ CONTAINS_BLACK_LIST = [
     "index.rst.txt",
     "_test.py",
     ".test.py",
+    ".story.exs",
     "/tests.py",
     "/lib/Doctrine/",
     "Tests.cs",
