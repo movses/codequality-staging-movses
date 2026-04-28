@@ -146,6 +146,7 @@ CONTAINS_BLACK_LIST = [
     "Third Party/",
     "/migrations/",
     "/Migrations/",
+    "/migration.sql",
     "database_migrations/",
     "scripts/migration/",
     "Migrations.Python/",
