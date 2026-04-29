@@ -2,7 +2,6 @@ rules:
 - id: "AIK_c_Strcpy"
   languages:
   - "c"
-  - "cpp"
   mode: taint
   message: strcpy found
   pattern-sources:
