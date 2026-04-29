@@ -681,3 +681,198 @@ function test_static_utility_sink() {
     // ruleid: AIK_jquery-insecure-method
     jQuery.getScript(userPayload);
 }
+
+
+function testArrayMap() {
+  let payload = location.search.split("&");
+  
+  payload.map(item => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').html(item);
+  });
+
+  payload.forEach(function(item) {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').append(item);
+  });
+}
+
+function testChainedArrayMethods() {
+  let rawInput = location.hash.substring(1); 
+  let payloads = rawInput.split("&"); 
+  
+  payloads
+      .filter(p => p.length > 0)
+      .map(p => p.toUpperCase())
+      .forEach(finalPayload => {
+          // ruleid: AIK_jquery-insecure-method
+          $('#target').html(finalPayload);
+      });
+}
+
+function testArrayObjectDestructuring() {
+  let dataStore = [
+      { id: 1, content: "Safe Content" },
+      { id: 2, content: window.name } // source
+  ];
+
+  dataStore.map(({ content }) => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').html(content);
+  });
+}
+
+function testRenamedDestructuringArrow() {
+  let dataStore = [
+      { id: 1, payload: location.search } 
+  ];
+
+  dataStore.forEach(({ payload: myTaintedVar }) => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').html(myTaintedVar);
+  });
+}
+
+
+function testMultipleDestructuredArguments() {
+  let users = [
+      { username: "admin", profileUrl: location.pathname } 
+  ];
+
+  users.forEach(({ username, profileUrl }) => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#profile-link').attr("href", profileUrl);
+      
+      // ruleid: AIK_jquery-insecure-method
+      $('#username-display').html(username); 
+  });
+}
+
+function testSafeDestructuringNegative() {
+  let safeStore = [
+      { id: 1, msg: "Hello World" }
+  ];
+
+  safeStore.forEach(({ msg }) => {
+      // ok: AIK_jquery-insecure-method
+      $('#target').html(msg);
+  });
+}
+
+function testNestedJQueryEach() {
+  let storedConfig = localStorage.getItem("ui_config"); 
+  let parsedConfig = JSON.parse(storedConfig); 
+  let components = ['header', 'footer'];
+
+  $.each(components, function(i, comp) {
+      $.each(parsedConfig[comp].settings, function(key, val) {
+          // ruleid: AIK_jquery-insecure-method
+          $('#' + comp).append(val);
+      });
+  });
+}
+
+function testJQueryMapWithDOM() {
+  let inputs = [location.pathname]; 
+
+  let processedNodes = $.map(inputs, function(val, i) {
+      return "<span>" + val.trim() + "</span>";
+  });
+
+  $.each(processedNodes, function(index, nodeHtml) {
+      // ruleid: AIK_jquery-insecure-method
+      $('.node-wrapper').html(nodeHtml);
+  });
+}
+
+function testChainedPromiseTransformations() {
+  fetch('https://api.example.com/user-data')
+      .then(response => response.json()) 
+      .then(data => {
+          let bio = data.profile.bio;
+          return bio.replace("foo", "bar"); 
+      })
+      .then(processedBio => {
+          // ruleid: AIK_jquery-insecure-method
+          $('#profile').html(processedBio);
+      });
+}
+
+function testPromiseCatchBleed() {
+  fetch('https://api.example.com/unstable-endpoint')
+      .then(response => {
+          if (!response.ok) {
+              return response.text().then(text => {
+                  throw new Error("Failed with: " + text);
+              });
+          }
+          return response.json();
+      })
+      .catch(err => {
+          // ruleid: AIK_jquery-insecure-method
+          $('.error-banner').append(err.message);
+      });
+}
+
+async function testMixedAsyncAwaitAndPromises() {
+  let ajaxResponse = await $.ajax({ url: '/api/settings' }); 
+
+  Promise.resolve(ajaxResponse)
+      .then(res => res.custom_css)
+      .then(cssString => {
+          // ruleid: AIK_jquery-insecure-method
+          $('head').append("<style>" + cssString + "</style>");
+      });
+}
+
+function testJQueryArrowFunction() {
+  let inputs = [location.hash]; 
+
+  $.each(inputs, (index, val) => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').html(val);
+  });
+}
+
+function testCustomIterator() {
+  let payloadObject = { data: location.search };
+  
+  payloadObject.myCustomLoop(function(item) {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').append(item);
+  });
+}
+
+function testImplicitReturnArrow() {
+  let payloads = location.search.split("&"); 
+  let processed = payloads.map(p => p.trim());
+  
+  processed.forEach(finalPayload => {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').html(finalPayload);
+  });
+}
+
+function testJQueryRenamedDestructuring() {
+  let dataStore = [
+      { id: 1, rawInput: location.hash } 
+  ];
+
+  $.each(dataStore, function(index, { rawInput: renamedTaint }) {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').html(renamedTaint);
+      
+  });
+}
+
+function testGenericMethodRenamedDestructuring() {
+  let apiResponses = [
+      { status: 200, unsafePayload: window.name } 
+  ];
+  
+  apiResponses.forEach(function({ unsafePayload: myLocalVar }) {
+      // ruleid: AIK_jquery-insecure-method
+      $('#target').append(myLocalVar);
+      
+  });
+}

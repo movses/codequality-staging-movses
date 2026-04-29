@@ -7,6 +7,27 @@ rules:
     mode: taint
     options:
       symbolic_propagation: true
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-propagators:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $.$_($FROM, function(..., $TO, ...){ ... })
+              - pattern: |
+                  $.$_($FROM, function(..., { ..., $_: $TO, ... }, ...) { ... })
+              - pattern: |
+                  $FROM.$_(function(..., $TO, ...) { ... })
+              - pattern: |
+                  $FROM.$_((..., { ..., $TO, ... }, ...) => { ... })
+              - pattern: |
+                  $FROM.$_((..., { ..., $_: $TO, ... }, ...) => { ... })
+              - pattern: |
+                  $FROM.$_(function(..., { ..., $TO, ... }, ...) { ... })
+              - pattern: |
+                  $FROM.$_(function(..., { ..., $_: $TO, ... }, ...) { ... })
+        from: $FROM
+        to: $TO
     pattern-sources:
       - patterns:
           - pattern-either:
