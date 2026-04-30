@@ -13,14 +13,16 @@ from logger import logger as LOG
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
     # Azure DevOps: single blobless clone with sparse checkout
-    if params.get("scm_type") == "azure_devops" and params.get("previous_scan_commit_sha"):
+    if (params.get("scm_type") == "azure_devops"
+            and params.get("previous_scan_commit_sha")
+            and params.get("codequality_azure_sparse_clone")):
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
         except Exception as e:
             LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
-            start_commit_files, end_commit_files = _download_start_end_via_api(params)
+            start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
     else:
-        start_commit_files, end_commit_files = _download_start_end_via_api(params)
+        start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
 
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
@@ -236,7 +238,7 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
             time.sleep(sleep_time_ms / 1000)
 
 
-def _download_start_end_via_api(params: dict):
+def _download_start_and_end_commit_files_via_api(params: dict):
     """Download start and end commit files in parallel via API."""
     with ThreadPoolExecutor(max_workers=2) as executor:
         start_future = executor.submit(
