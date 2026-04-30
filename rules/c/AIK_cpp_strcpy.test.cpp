@@ -138,13 +138,13 @@ void push_back(std::vector<char*> &vec, const std::string &str)
   }
 }
 
-void test_strcpy(const char *vm) {
-    std::string label = vm[*key].as<std::string>();
+void test_strcpy(const char *asd) {
+    std::string label = asd[*key].as<std::string>();
     char labelBuf[32];
     // ruleid: AIK_cpp_strcpy
     strcpy(labelBuf, label.c_str());
     std::printf(labelBuf);
-    std::printf("\nlabel fingerprint: %lu\n", fingerprintLabel(labelBuf));
+    std::printf("\nlabel: %lu\n", label123(labelBuf));
 }
 
 char *sqlite3_strdup_custom(const char *str) {
