@@ -1,9 +1,14 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <string>
+#include <vector>
+#include <map>
 
 #define MAXLEN 1024
 typedef char* string;
+
+extern void* sqlite3_malloc64(size_t);
 
 int main(int argc, char *argv[]) {
     char pathbuf[MAXLEN];
@@ -131,4 +136,39 @@ void push_back(std::vector<char*> &vec, const std::string &str)
     // ok: AIK_cpp_strcpy
     std::strcpy(val, str.c_str());
   }
+}
+
+void test_strcpy(const char *vm) {
+    std::string label = vm[*key].as<std::string>();
+    char labelBuf[32];
+    // ruleid: AIK_cpp_strcpy
+    strcpy(labelBuf, label.c_str());
+    std::printf(labelBuf);
+    std::printf("\nlabel fingerprint: %lu\n", fingerprintLabel(labelBuf));
+}
+
+char *sqlite3_strdup_custom(const char *str) {
+    char *result = (char *)sqlite3_malloc64(std::strlen(str) + 1);
+    // ok: AIK_cpp_strcpy
+    std::strcpy(result, str);
+    return result;
+}
+
+void push_back_unsafe(const std::string &label) {
+    char labelBuf[32];
+    // ruleid: AIK_cpp_strcpy
+    std::strcpy(labelBuf, label.c_str());
+}
+
+void alias_test(const char* input) {
+    char* p = new char[std::strlen(input) + 1];
+    char* alias = p;
+    // ok: AIK_cpp_strcpy
+    std::strcpy(alias, input);
+}
+
+void pointer_arithmetic_unsafe(const char* input) {
+    char buffer[10];
+    // ruleid: AIK_cpp_strcpy
+    std::strcpy(buffer + 2, input);
 }
