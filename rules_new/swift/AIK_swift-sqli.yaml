@@ -14,7 +14,8 @@ rules:
   pattern-sources:
     - patterns:
       - focus-metavariable: $PARAM
-      - pattern-inside: "func $METHOD(..., $OUT_PARAM $PARAM: $TYPE, ...) {...}"
+      - pattern-inside: |
+          func $_(..., $PARAM: $_, ...) {...}
   pattern-sinks:
     - patterns:
         - pattern-either:
@@ -64,3 +65,6 @@ rules:
                 - metavariable-regex:
                     metavariable: $SQL
                     regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+  pattern-sanitizers:
+    - pattern-either:
+      - pattern: Int($_)
