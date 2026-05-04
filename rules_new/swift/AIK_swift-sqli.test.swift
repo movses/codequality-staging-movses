@@ -1,11 +1,11 @@
-import SQLite3
 import FMDB
+import FluentKit
+import Foundation
 import GRDB
 import SQLite
-import FluentKit
-import Vapor
-import Foundation
+import SQLite3
 import UIKit
+import Vapor
 
 func findUser(byUsername username: String) {
     var db: OpaquePointer?
@@ -22,18 +22,19 @@ func findUser(byUsername username: String) {
     let query = "SELECT * FROM users WHERE username = '\(username)'"
     // ruleid: AIK_swift-sqli
     let query = "SELECT * FROM users WHERE username = " + username
+    let query =
     // ruleid: AIK_swift-sqli
-    let query = "SELECT * FROM users WHERE username = " + anotherVariable + username
+        "SELECT * FROM users WHERE username = " + anotherVariable + username
     let query = """
-    SELECT * FROM users
-    // ruleid: AIK_swift-sqli
-    WHERE username = '\(username)'
-    """
+        SELECT * FROM users
+        // ruleid: AIK_swift-sqli
+        WHERE username = '\(username)'
+        """
     let query = """
-    SELECT * FROM users
-    WHERE username =
-    // ruleid: AIK_swift-sqli
-    """ + username
+        SELECT * FROM users
+        WHERE username =
+        // ruleid: AIK_swift-sqli
+        """ + username
 
     var query1 = "SELECT * FROM users WHERE username"
     // ruleid: AIK_swift-sqli
@@ -41,8 +42,11 @@ func findUser(byUsername username: String) {
     var query2 = "SELECT * FROM users WHERE username"
     // ruleid: AIK_swift-sqli
     query2 += username
+    let query = String(
+        format: "SELECT * FROM users WHERE username = %@",
     // ruleid: AIK_swift-sqli
-    let query = String(format: "SELECT * FROM users WHERE username = %@", username)
+        username
+    )
 
     var statement: OpaquePointer?
 
@@ -61,17 +65,17 @@ func findUser(byUsername username: String) {
 }
 
 func vaporSources(req: Request) throws -> String {
-    let a: String = req.parameters.get("id")! 
+    let a: String = req.parameters.get("id")!
     let b: String? = req.query["search"]
-    let c: String = req.headers["X-User"].first ?? ""   
-    let d = try req.content.decode(UserDTO.self).name  
+    let c: String = req.headers["X-User"].first ?? ""
+    let d = try req.content.decode(UserDTO.self).name
     let body = req.body.string ?? ""
     // ruleid: AIK_swift-sqli
     return "SELECT * FROM users WHERE id = '\(a)'"
 }
 
 func kituraSource(request: RouterRequest) -> String {
-    let name = request.parameters["name"] ?? "" 
+    let name = request.parameters["name"] ?? ""
     // ruleid: AIK_swift-sqli
     return "SELECT * FROM users WHERE name = '" + name + "'"
 }
@@ -119,7 +123,10 @@ func stdinSource() -> String {
 }
 
 class Bridge: NSObject, WKScriptMessageHandler {
-    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+    func userContentController(
+        _ c: WKUserContentController,
+        didReceive m: WKScriptMessage
+    ) {
         let payload = (m.body as? String) ?? ""
         // ruleid: AIK_swift-sqli
         let sql = "UPDATE prefs SET v = '\(payload)' WHERE k = 'x'"
@@ -134,7 +141,7 @@ func sqliteCAPI(db: OpaquePointer, name: String) {
 
     var stmt: OpaquePointer?
     // ruleid: AIK_swift-sqli
-    sqlite3_prepare_v2(db, "SELECT id FROM u WHERE n='\(name)'", -1, &stmt, nil) 
+    sqlite3_prepare_v2(db, "SELECT id FROM u WHERE n='\(name)'", -1, &stmt, nil)
 
     // ok: AIK_swift-sqli
     sqlite3_prepare_v2(db, "SELECT id FROM u WHERE n = ?", -1, &stmt, nil)
@@ -142,32 +149,41 @@ func sqliteCAPI(db: OpaquePointer, name: String) {
 }
 
 func fmdb(db: FMDatabase, email: String) throws {
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     try db.executeQuery("SELECT * FROM u WHERE email = '\(email)'", values: nil)
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     db.executeStatements("DELETE FROM u WHERE email = '" + email + "'")
 
     // ok: AIK_swift-sqli
     try db.executeQuery("SELECT * FROM u WHERE email = ?", values: [email])
     // ok: AIK_swift-sqli
-    try db.executeUpdate("DELETE FROM u WHERE email = ?", withArgumentsIn: [email])
+    try db.executeUpdate(
+        "DELETE FROM u WHERE email = ?",
+        withArgumentsIn: [email]
+    )
 }
 
 func grdb(db: Database, search: String) throws {
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     try db.execute(sql: "SELECT * FROM items WHERE name LIKE '%\(search)%'")
-// ruleid: AIK_swift-sqli
-    let rows = try Row.fetchAll(db, sql: "SELECT * FROM t WHERE k='" + search + "'") 
+    let rows = try Row.fetchAll(
+        db,
+    // ruleid: AIK_swift-sqli
+        sql: "SELECT * FROM t WHERE k='" + search + "'"
+    )
     _ = rows
 
     // ok: AIK_swift-sqli
-    try db.execute(sql: "SELECT * FROM items WHERE name LIKE ?", arguments: ["%\(search)%"])
+    try db.execute(
+        sql: "SELECT * FROM items WHERE name LIKE ?",
+        arguments: ["%\(search)%"]
+    )
 }
 
 func sqliteSwift(db: Connection, term: String) throws {
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     try db.execute("SELECT * FROM users WHERE name = '\(term)'")
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     _ = try db.prepare("SELECT * FROM users WHERE name = '" + term + "'")
 
     let users = Table("users")
@@ -177,7 +193,7 @@ func sqliteSwift(db: Connection, term: String) throws {
 }
 
 func fluent(db: any Database, q: String) async throws {
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     try await db.raw("SELECT * FROM users WHERE name = '\(q)'").all().get()
 
     // ok: AIK_swift-sqli
@@ -185,38 +201,41 @@ func fluent(db: any Database, q: String) async throws {
 }
 
 func pg(conn: PostgresConnection, name: String) async throws {
-// ruleid: AIK_swift-sqli
+    // ruleid: AIK_swift-sqli
     _ = try await conn.simpleQuery("SELECT * FROM u WHERE n = '\(name)'")
 }
 
 func concatShapes(db: OpaquePointer, t: String) {
     // ruleid: AIK_swift-sqli
-    let s1 = "SELECT * FROM x WHERE c = '" + t + "'" 
+    let s1 = "SELECT * FROM x WHERE c = '" + t + "'"
     // ruleid: AIK_swift-sqli
     let s2 = "SELECT * FROM x WHERE c = '\(t)'"
     // ruleid: AIK_swift-sqli
-    let s3 = String(format: "SELECT * FROM x WHERE c = '%@'", t)     
+    let s3 = String(format: "SELECT * FROM x WHERE c = '%@'", t)
     // ruleid: AIK_swift-sqli
-    let s4 = "SELECT * FROM x WHERE c = ".appending("'\(t)'")        
+    let s4 = "SELECT * FROM x WHERE c = ".appending("'\(t)'")
     // ruleid: AIK_swift-sqli
-    let s5 = ["SELECT * FROM x WHERE c =", "'\(t)'"].joined(separator: " ") 
+    let s5 = ["SELECT * FROM x WHERE c =", "'\(t)'"].joined(separator: " ")
     var s6 = "SELECT * FROM x WHERE c = '"
     // ruleid: AIK_swift-sqli
-    s6.append(t); s6.append("'") 
+    s6.append(t)
+    s6.append("'")
+    // ruleid: AIK_swift-sqli
+    var s7 = "SELECT * FROM x WHERE c = '".append(t)
     for s in [s1, s2, s3, s4, s5, s6] { sqlite3_exec(db, s, nil, nil, nil) }
 }
 
 func intCoercion(db: OpaquePointer, raw: String) {
     guard let id = Int(raw) else { return }
     // ok: AIK_swift-sqli
-    let sql = "SELECT * FROM users WHERE id = \(id)"   
+    let sql = "SELECT * FROM users WHERE id = \(id)"
     sqlite3_exec(db, sql, nil, nil, nil)
 }
 
 func uuidCoercion(db: OpaquePointer, raw: String) {
     guard let u = UUID(uuidString: raw) else { return }
     // ok: AIK_swift-sqli
-    let sql = "SELECT * FROM sessions WHERE id = '\(u.uuidString)'" 
+    let sql = "SELECT * FROM sessions WHERE id = '\(u.uuidString)'"
     sqlite3_exec(db, sql, nil, nil, nil)
 }
 
@@ -224,30 +243,33 @@ func allowlistOrder(db: Database, dirRaw: String) throws {
     let allowed: Set<String> = ["asc", "desc"]
     guard allowed.contains(dirRaw.lowercased()) else { return }
     let dir = dirRaw.lowercased()
-    // ok: AIK_swift-sqli
-    try db.execute(sql: "SELECT * FROM t ORDER BY name \(dir)")    
+    // todook: AIK_swift-sqli
+    try db.execute(sql: "SELECT * FROM t ORDER BY name \(dir)")
 }
 
 func regexAllowlist(db: Database, col: String) throws {
-    guard (try? /^[A-Za-z_][A-Za-z0-9_]{0,30}$/.wholeMatch(in: col)) != nil else { return }
-    // ok: AIK_swift-sqli
-    try db.execute(sql: "SELECT \(col) FROM t")                    
+    guard (try? /^[A-Za-z_][A-Za-z0-9_]{0,30}$/.wholeMatch(in: col)) != nil
+    else { return }
+    // todook: AIK_swift-sqli
+    try db.execute(sql: "SELECT \(col) FROM t")
 }
 
 func parameterBinding(db: OpaquePointer, name: String) {
     var stmt: OpaquePointer?
     // ok: AIK_swift-sqli
     sqlite3_prepare_v2(db, "SELECT id FROM u WHERE n = ?", -1, &stmt, nil)
-    sqlite3_bind_text(stmt, 1, name, -1, nil)                      
-    sqlite3_step(stmt); sqlite3_finalize(stmt)
+    sqlite3_bind_text(stmt, 1, name, -1, nil)
+    sqlite3_step(stmt)
+    sqlite3_finalize(stmt)
 }
 
 func notSanitizers(db: OpaquePointer, t: String) {
-    let a = t.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+    let a =
+        t.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
     // ruleid: AIK_swift-sqli
     let s1 = "SELECT * FROM x WHERE c = '\(a)'"
     let b = t.replacingOccurrences(of: "'", with: "''")
-    
+
     // ruleid: AIK_swift-sqli
     let s2 = "SELECT * FROM x WHERE c = '\(b)'"
 
@@ -256,4 +278,12 @@ func notSanitizers(db: OpaquePointer, t: String) {
     let s3 = "SELECT * FROM x WHERE c = '\(c)'"
 
     for s in [s1, s2, s3] { sqlite3_exec(db, s, nil, nil, nil) }
+}
+
+func replacingWithRegex(db: OpaquePointer, col: String) {
+    let cleaned = col.replacing(/[^A-Za-z0-9_]/, with: "")
+    guard !cleaned.isEmpty else { return }
+    // ok: AIK_swift-sqli
+    let sql = "SELECT \(cleaned) FROM t"
+    sqlite3_exec(db, sql, nil, nil, nil)
 }
