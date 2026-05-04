@@ -3,7 +3,7 @@ rules:
   mode: taint
   options:
     max_match_per_file: 50
-  message: `Echo`ing user input risks cross-site scripting vulnerability. You should use `htmlentities()`.
+  message: Echoing user input risks cross-site scripting vulnerability. You should use htmlentities().
   languages: [php]
   severity: ERROR
   pattern-sources:
