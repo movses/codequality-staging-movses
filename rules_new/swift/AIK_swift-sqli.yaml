@@ -24,21 +24,21 @@ rules:
                     "$SQL" + $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                    regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
             - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
                     "$SQL" + ... + $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                    regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
             - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
                     "$SQL\($EXPR)..."
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                    regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
             - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
@@ -47,7 +47,7 @@ rules:
                     $STR.append(<...$EXPR...>)
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                    regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
             - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
@@ -56,11 +56,11 @@ rules:
                     $STR += $EXPR
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                    regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
             - patterns:
                 - focus-metavariable: $EXPR
                 - pattern: |
                     String(format: "$SQL", ..., $EXPR, ...)
                 - metavariable-regex:
                     metavariable: $SQL
-                    regex: (?s)^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+                    regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
