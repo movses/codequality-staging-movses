@@ -1,0 +1,76 @@
+rules:
+  - id: AIK_Elixir-path-traversal
+    message: "Potential Path Traversal vulnerability detected: user input passed to file handling methods."
+    severity: INFO
+    languages:
+      - elixir
+    mode: taint
+    options:
+        taint_assume_safe_functions: true
+        taint_assume_safe_numbers: true
+        taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              def $FUNC(..., $X, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %{..., $ATM: $X, ...}, ...) do
+              ...
+              end
+          - pattern-inside: |
+              def $FUNC(..., %$ATOM{...} = $X, ...) do
+              ...
+              end
+        - pattern: $X
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+          - pattern-either:
+            - pattern: $METHOD.$MODULE(..., $TAINTED, ...)
+            - pattern: $METHOD.$MODULE!(..., $TAINTED, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(File|Path)$
+          - metavariable-regex:
+              metavariable: $MODULE
+              regex: ^(read|write|absname|join|relative|relative_to)$
+          - pattern: $TAINTED
+        - patterns:
+          - pattern-either:
+            - pattern: send_download(..., $TAINTED, ...)
+            - pattern: send_file(..., $TAINTED, ...)
+          - pattern: $TAINTED
+    pattern-sanitizers:
+      - pattern-either:
+        - pattern: send_download(..., {:binary, ...}, ...)
+        - pattern: String.replace(...)
+        - patterns:
+          - pattern: Regex.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(escape|replace)$
+        - patterns:
+          - metavariable-regex:
+              metavariable: $CLASS
+              regex: ^(defmodule|use)$
+          - metavariable-regex:
+              metavariable: $BUILD
+              regex: ^(Release|Loadable|Task|Worker|Application|GenServer)$
+          - pattern-either:
+            - pattern-inside: |
+                $CLASS $STRUCT.$BUILD do
+                ...
+            - pattern-inside: |
+                $CLASS $BUILD
+                ...
+        - patterns:
+          - pattern-either:
+            - pattern: |
+                if <... String.contains?($_, $UNSAFE) ...> do
+                  ...
+          - metavariable-regex:
+              metavariable: $UNSAFE
+              regex: ^(\"\/\"|\"\.\.\"|\"\\\\\"|\"~\"|\"\\0\"|\"%00\"|\[.*(\"\.\.\"|\"\/\"|\"\\\\\").*\])$

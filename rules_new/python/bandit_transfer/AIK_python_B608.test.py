@@ -392,6 +392,17 @@ def banditExamples(identifier: str, value: str):
     SET value = 'b'
     WHERE id = '%s'""", identifier)
 
+def unsafe_fetch_user_by_id_formatted(self) -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    query = "SELECT * FROM users WHERE id = ? AND company_id = " + self.company_id
+    # ruleid: AIK_python_B608
+    query = "SELECT * FROM users WHERE id = 1 AND company_id = " + self.company_id
+    cursor.execute(query, [user_id])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
 
 def delete_permissions(cursor, schema, database):
     username = f'{schema}_geco'
@@ -414,6 +425,32 @@ def delete_permissions(cursor, schema, database):
         cursor.execute(revoke_table_privileges)
     except ProgrammingError:
         pass
+
+    def update_role(self, project: str, role: Role):
+        # ok: AIK_python_B608
+        print(f"UPDATE ROLE {role}..")
+
+    def fetch_user_by_id_formatted(user_id: str) -> str:
+        # ruleid: AIK_python_B608
+        query = "SELECT * FROM users WHERE id = " + user_id
+        print(query)
+        return query
+
+    def _related_file_contents_generator(self, hours_between_reports=HOURS_BETWEEN_RELATED_REPORTS):
+        try:
+            with self.message_db.snapshot() as snapshot:
+                srs = snapshot.execute_sql(
+                    f"""
+                    SELECT
+                        file_path
+                    FROM
+                        message_logs
+                    WHERE
+                        # ruleid: AIK_python_B608
+                        extract_datetime_utc >= TIMESTAMP_SUB(@extract_datetime_utc, INTERVAL {hours_between_reports} HOUR)
+                    """).fetchall()
+        finally:
+            self.message_logs_db.close()
 
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy

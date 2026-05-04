@@ -21,7 +21,7 @@ def test_start_scanns_unexpected_file_exception(run, get_scm_repo):
     run.return_value = SAFIR
     with pytest.raises(BadFileError, match="Unexpecded filename"):
         # default message should include scanners
-        handler.start_scanns({"scanners": ["default"]})
+        handler.start_scanns({"scanners": ["semgrep_opengrep"]})
 
 
 SAFIR = """

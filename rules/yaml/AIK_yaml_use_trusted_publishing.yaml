@@ -1,0 +1,19 @@
+rules:
+  - id: AIK_yaml_use_trusted_publishing
+    languages:
+      - yaml
+    message: |
+      It is recommended to use a trusted action for publishing to NPM to ensure security and reliability.
+    severity: "WARNING"
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern-inside: |
+            env:
+              ... 
+      - pattern: | 
+            NODE_AUTH_TOKEN: $TOKEN
+      - pattern-not: |
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

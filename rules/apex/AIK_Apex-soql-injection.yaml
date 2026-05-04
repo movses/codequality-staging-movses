@@ -1,0 +1,72 @@
+rules:
+  - id: AIK_Apex-soql-injection
+    mode: taint
+    severity: ERROR
+    languages:
+      - apex
+    options:
+      taint_assume_safe_numbers: true
+    message: Potential SOQL Injection detected.
+    pattern-sources:
+        - pattern-either:
+           - pattern: $REQ.getParameters.get($Y);
+           - pattern: $REQ.getUrl()
+           - pattern: $REQ.requestURI
+           - pattern: $REQ.requestBody
+           - pattern: $REQ.params.get($Y)
+           - pattern: PageReference $FUNC() { ... }
+           - patterns:
+             - focus-metavariable: $X
+# See the docs: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_primitives.htm
+             - metavariable-regex:
+                 metavariable: $TYPE
+                 regex: ^(AnyType|Blob|Currency|Object|String)
+             - pattern-either:
+               - pattern: $RET $FUNC(..., $TYPE $X, ...) {...}
+               - pattern: $FUNC(..., $TYPE $X, ...) {...}
+    pattern-sanitizers:
+      - pattern: String.escapeSingleQuotes(...)
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+            - pattern-either:
+              - pattern: |
+                    '$SQL' + $X
+              - pattern: |
+                    '$SQL' + String.join(..., $X, ...)
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*
+        - patterns:
+            - pattern-inside: |
+                  String $STRING = '$SQL';
+                  ...
+            - pattern-either:
+                - pattern: String.join($STRING, ..., $X, ...)
+                - pattern: $STRING += $X
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*
+        - patterns:
+            - pattern: String.format('$SQL', <... $X ...>)
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*
+        - patterns:
+            - pattern-inside: |
+                  StringBuilder $BUILDER = new StringBuilder();
+                  ...
+                  $BUILDER.append('$SQL');
+                  ...
+            - pattern-either:
+                - pattern: $BUILDER.append($X)
+                - pattern: $BUILDER.$APPEND(...).append($X)
+                - pattern: $BUILDER.$APPEND(...).$APPEND(...).append($X)
+                - pattern: $BUILDER.$APPEND(...).$APPEND(...).$APPEND(...).append($X)
+            - focus-metavariable: $X
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|EXEC|exec)\s.*

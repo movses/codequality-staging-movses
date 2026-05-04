@@ -7,18 +7,22 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - focus-metavariable: $SOURCE
+          - pattern: $SOURCE
           - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
       - patterns:
-          - pattern: |
-              $SOURCE := os.Getenv(...)
-              ...
+          - pattern: $SOURCE
+          - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
       - patterns:
-          - pattern: |
-              $IN := bufio.NewReader(os.Stdin)
-              ...
-              $SOURCE, ... := $IN.ReadString(...)
-              ...
+          - pattern: $SOURCE
+          - pattern: func (..., $SOURCE $ANY, ...) { ... }
+      - pattern-either:
+          - pattern: os.Args[...]
+          - pattern: os.Getenv(...)
+      - pattern: |
+          $IN := bufio.NewReader(os.Stdin)
+          ...
+          $SOURCE, ... := $IN.ReadString(...)
+          ...
     pattern-sinks:
       - patterns:
         - pattern-either:
@@ -35,10 +39,7 @@ rules:
                     regex: ^(Get|Head|Post|PostForm)$
             - patterns:
                 - pattern: |
-                    http.NewRequest("$METHOD", $URL, ...)
-                - metavariable-regex:
-                    metavariable: $METHOD
-                    regex: ^(GET|HEAD|POST|POSTFORM)$
+                    http.NewRequest($METHOD, $URL, ...)
         - focus-metavariable: $URL
     pattern-sanitizers:
       - patterns:

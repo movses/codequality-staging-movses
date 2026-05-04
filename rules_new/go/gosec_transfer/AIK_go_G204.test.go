@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"os"
-	"os/exec"
 	aa "os/exec"
 	"syscall"
 )
@@ -31,7 +29,7 @@ func sendSlackCommand(message string) {
 // NOTE: We might want to flag this in the future, depending on whether you could achieve reliable argument injection this way? 
 func pingIPAddress(ipaddress string) {
 	// ruleid: AIK_go_G204
-	cmd := exec.Command("ping", ipaddress)
+	cmd := aa.Command("ping", ipaddress)
 	err := cmd.Run()
 	if err != nil {
 		panic(err)
@@ -219,4 +217,44 @@ func main() {
 	log.Printf("Waiting for command to finish...")
 	err = cmd.Wait()
 	log.Printf("Command finished with error: %v", err)
+}
+
+func main() {
+	engine := html.New("./views", ".html")
+	app := fiber.New(fiber.Config{
+		Views: engine,
+	})
+
+	app.Use(recover.New())
+
+	app.Get("/", func(c *fiber.Ctx) error {
+		//Rendering the templates
+		return c.Render("index", fiber.Map{
+			"Title": "Ping Your Servers",
+		})
+	})
+
+	app.Post("/", func(c *fiber.Ctx) error {
+		endpoint := c.FormValue("endpoint")
+// ruleid: AIK_go_G204
+		cmd := exec.Command("sh", "-c", "ping -c 2 "+endpoint)
+
+		type error interface {
+			Error() string
+		}
+		var finalOutput string
+		//run the command
+		if output, err := cmd.Output(); err != nil {
+			finalOutput = err.Error()
+		} else {
+			finalOutput = string(output)
+		}
+
+		return c.Render("index", fiber.Map{
+			"Title":  "Ping Your Servers",
+			"Output": finalOutput,
+		})
+	})
+
+	app.Listen("0.0.0.0:80")
 }

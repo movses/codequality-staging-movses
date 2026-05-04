@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import { trusted } from 'mongoose';
 var ems = require('express-mongo-sanitize')
 var mongoSanitize = require('mongo-sanitize')
 var user = require('User').ObjectId
@@ -7,6 +8,12 @@ const Solution = require('./../src/models/solution');
 module.exports = function trackOrder () {
     return (req: Request, res: Response) => {
         const id = foo.a() ? String(req.params.id) : req.params.id
+
+        // ruleid: AIK_node_nosqli_injection
+        this.dbRepository.find(id);
+
+        // ok: AIK_node_nosqli_injection
+        const arepo = state.repositories.find(r => r.import.id === id);
 
         // ruleid: AIK_node_nosqli_injection
         Solution.findOne({ $where: `this.orderId === '${id}'` })
@@ -24,6 +31,16 @@ module.exports = function trackOrder () {
         Solution.findById({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
         Solution.findByIdAndDelete({ _id: req.body.id })
+
+        // ruleid: AIK_node_nosqli_injection
+        Solution.findByIdAndRemove({ _id: { $eq: req.body.id } , username: req.body.user, password: req.body.pass, isActive: true})
+
+        // ok: AIK_node_nosqli_injection
+        Solution.findByIdAndRemove({ _id: { $eq: req.body.id } });
+
+        // ok: AIK_node_nosqli_injection
+        Solution.findByIdAndUpdate({ _id: { $eq: req.body.id } , username: String(req.body.user), isActive: true})
+
         // ruleid: AIK_node_nosqli_injection
         Solution.findByIdAndRemove({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
@@ -84,6 +101,38 @@ module.exports = function trackOrder () {
     }
 }
 
+async function authenticate2(req, res){
+    const query = {
+        // ruleid: AIK_node_nosqli_injection
+        $where: `this.username.match(/${req.params.id}/)`
+    };
+    const query2 = {
+        // ok: AIK_node_nosqli_injection
+        $eq: `this.username.match(/${req.params.id}/)`
+    };
+
+    try {
+        let users = await User.find(query);
+        users = await User.find({
+                $and: [
+                    { orderDate: { $gte: new Date('2024-01-01') } },
+                    { status: 'completed' },
+                    // ruleid: AIK_node_nosqli_injection
+                    { $where: `this.username.match(/${req.params.id}/)`}
+                    ]
+                }
+        );
+        // ruleid: AIK_node_nosqli_injection
+        users = await User.find({$where: `this.username.match(/${req.params.id}/)`});
+        users = await User.find(req.params.id);
+        // ok: AIK_node_nosqli_injection
+        users = await User.find(query2);
+    }
+    catch (err) {
+        console.log(err);
+    }
+}
+
 function authenticate(req, res){
     mongo.connect('mongodb://me:96/users', function(err, db){
         // ruleid: AIK_node_nosqli_injection
@@ -127,3 +176,19 @@ module.exports = koaRouter()
                     )
                 })
         })
+
+async function mongooseSanitizeFilterTests(req, res){
+  /* Mongoose's trusted() is used together with mongoose's global sanitizeFilter option (via mongoose.set('sanitizeFilter', true)) to
+   * disable mongoose's sanitization on a per-filter basis. When a filter includes a hard-coded operator (like $in; but not $and or
+   * $or), then operator injection is impossible as mongo doesn't support nested operators for $in.
+   * Using trusted() doesn't impact this and is in fact required with the global sanitizeFilter option to avoid mongoose sanitizing
+   * the hard-coded operator.
+   */
+  // ok: AIK_node_nosqli_injection
+  this.userRepository.find({ _id: { $in: req.body.ids } });
+  // ok: AIK_node_nosqli_injection
+  this.userRepository.find({ _id: trusted({ $in: req.body.ids }) });
+  // no hard-coded operator, so this remains vulnerable:
+  // ruleid: AIK_node_nosqli_injection
+  this.userRepository.find(trusted({ _id: req.body.ids }));
+}

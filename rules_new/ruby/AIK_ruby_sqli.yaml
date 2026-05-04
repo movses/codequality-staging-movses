@@ -1,0 +1,140 @@
+rules:
+  - id: AIK_ruby_sqli
+    message: SQL injection
+    languages:
+      - ruby
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+          - patterns:
+              - focus-metavariable: $SOURCE
+              - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
+          - pattern-either:
+              - pattern: params
+              - pattern: cookies
+              - pattern: request.env
+    pattern-sinks:
+    - pattern-either:
+      - pattern: Arel.sql(...)
+      - patterns:
+        - pattern: |
+            "$SQLSTR".concat($EXPR)
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            $EXPR.prepend("$SQLSTR")
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            "$SQLSTR#{$EXPR}..."
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            "$SQLSTR" << $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            "$SQLSTR" << ... << $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            "$SQLSTR" + $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            "$SQLSTR" + ... + $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            $VAR = "$SQLSTR"
+            ...
+            $VAR += $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            $VAR = "$SQLSTR"
+            ...
+            $VAR + $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+      - patterns:
+        - pattern: |
+            $VAR = "$SQLSTR"
+            ...
+            $VAR << $EXPR
+        - metavariable-regex:
+            metavariable: $SQLSTR
+            regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))\s(\s|.)*
+        - focus-metavariable: $EXPR
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+          - pattern: $X.to_i
+          - pattern: $X.to_i(...)
+          - pattern: $X.to_f
+          - pattern: $X.to_h
+          - pattern: $X.to_h
+          - pattern: $X.to_c
+          - pattern: $X.month
+          - pattern: $X.mon
+          - pattern: $X.year
+          - pattern: $X.day
+          - pattern: $X.mday
+          - pattern: $X.yday
+          - pattern: $X.hour
+          - pattern: $X.sec
+          - pattern: $X.nsec
+          - pattern: $X.strftime(...)
+          - pattern: $X.localTime
+          - pattern: $X.localTime(...)
+          - pattern: $X.map(&:to_i)
+          - pattern: $X.map(&:to_f)
+          - pattern: $X.map(&:to_h)
+          - pattern: $X.map(&:to_h)
+          - pattern: $X.map(&:to_c)
+          - pattern: print $X
+          - pattern: raise ..., $X
+          - patterns:
+            - pattern-either:
+              - pattern: $METHOD($X)
+              - pattern: $ANY.$METHOD($X)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^((.*(?i)(sanitize))|(quote).*)|(error)$
+          - patterns:
+            - pattern: $ANY.$METHOD($X)
+            - metavariable-regex:
+                metavariable: $ANY
+                regex: ^(Rails\.logger)$
+          - pattern: logger.$METHOD $X
+          - pattern: logger.$METHOD { $X }

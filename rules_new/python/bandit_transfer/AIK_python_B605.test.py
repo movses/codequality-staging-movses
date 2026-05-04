@@ -76,3 +76,15 @@ def do_call(input: str) -> str:
 def do_call(input: str) -> str:
     # ruleid: AIK_python_B605
     return subprocess.getstatusoutput(input)
+
+@app.route("/search")
+def search_file():
+    auth = request.authorization
+    if not auth or not check_auth(auth.username, auth.password):
+        return authenticate()
+
+    filename = request.args.get("filename", "")
+    command = f"ls -la | grep {filename}"
+    # ruleid: AIK_python_B605
+    result = os.popen(command).read()
+    return f"<pre>{result}</pre>"

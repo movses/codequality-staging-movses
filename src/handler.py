@@ -1,15 +1,15 @@
 from logger import logger as LOG
 
+import argparse as argp
 import subprocess
-import sys
 import tempfile
 import json
 import os
 import shutil
 import base64
 import zlib
+import asyncio
 from subprocess import call
-
 
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -18,10 +18,11 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
-    CORE_LAMBDA_AUTH,
     TRIGGER_PROCESSING_URL,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
+    APP_ENV,
+    IS_BATCH,
 )
 from sarif import (
     enlarge_snippets,
@@ -34,7 +35,9 @@ from sarif import (
 )
 from downloadViaGit import with_retry_on_error
 
-from progress import ProgressTracker
+from sendMessageToSqs import push_message_to_sqs
+from uploadToS3 import encrypt_and_upload_to_s3
+from full_repo_codequality import start_codequality_scan_from_full_repo
 
 
 def payload_from_event(event):
@@ -86,9 +89,9 @@ def post_to_core(data, name, args):
 
     headers = {
         "content-type": "application/json",
-        "lambdaApiAuth": CORE_LAMBDA_AUTH,
         "sysGroupId": args["sys_group_id"],
         "X-SCAN-ID": args.get("scan_id"),
+        "lambdaCallbackAuth": args.get("callback_jwt"),
     }
 
     params = {
@@ -141,54 +144,83 @@ def run(command, cwd, check=False):
     return result.stdout
 
 
-def run_semgrep(args, working_dir, valid_files):
-    raw_results = run(
-        [
-            sys.executable, "-m", "semgrep",
-            "--sarif",
-            "--config", "auto",
-            "--metrics", "off",
-            "."
-        ],
-        cwd=working_dir,
+def runWithEnv(command, cwd, env, check=False):
+    """Wrapper around subprocess with custom environment.
+
+    If check is true, and the process exits with a non-zero exit code,
+    a CalledProcessError exception will be raised."""
+    LOG.info(command)
+    result = subprocess.run(
+        command,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=cwd,
+        env=env,
+        check=check,
     )
-    sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
-    post_to_core(sarif, "semgrep", args)
+    if result.stderr:
+        LOG.info(result.stderr)
+
+    return result.stdout
 
 
-def run_semgrep_custom(args, working_dir, valid_files):
-    # run semgrep custom rules
+def run_opengrep(args, working_dir, valid_files, featureflags):
+
+    command = []
+    command.append("opengrep")
+    command.append("--dataflow-traces")
+    command.append("--sarif")
+    command.append("--config")
+    command.append("/var/lib/rules/")
+    if "enable_pulumi_rules" in featureflags:
+        command.append("--config")
+        command.append("/var/lib/rules_pulumi/")
+    command.append("--timeout")
+    if "lower_sast_rule_timeout" in featureflags:
+        command.append("5")
+    else:
+        command.append("9")
+    command.append("--max-memory")
+    command.append("7000")
+    command.append("--allow-rule-timeout-control")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
+    command.append(".")
+
+    # run opengrep custom rules
     raw_results = run(
-        [
-            sys.executable,
-            "-m",
-            "semgrep",
-            "--sarif",
-            "--config",
-            "/var/lib/rules/",
-            "--metrics",
-            "off",
-            ".",
-        ],
+        command,
         cwd=working_dir,
     )
     sarif = prepare_results(raw_results, valid_files, filters=[clean_up_rule_id])
     post_to_core(sarif, "semgrep-custom", args)
 
 
-def run_semgrep_new_custom(args, working_dir, valid_files):
-    # run semgrep custom rules with latest semgrep engine
+def run_semgrep(args, working_dir, valid_files, featureflags):
+    """Originally semgrep but now switched to opengrep.
+    We will run 2 opengrep instances simultaneously for now. (with feature flag)"""
+    command = []
+    command.append("opengrep")
+    command.append("--dataflow-traces")
+    command.append("--sarif")
+    command.append("--config")
+    command.append("/var/lib/rules_new/")
+    command.append("--timeout")
+    if "lower_sast_rule_timeout" in featureflags:
+        command.append("5")
+    else:
+        command.append("9")
+    command.append("--max-memory")
+    command.append("7000")
+    command.append("--allow-rule-timeout-control")
+    command.append("--opengrep-ignore-pattern")
+    command.append("(noaikido|nosec)")
+    command.append(".")
+
+    # run opengrep custom rules
     raw_results = run(
-        [
-            "semgrep",
-            "--dataflow-traces",
-            "--sarif",
-            "--config",
-            "/var/lib/rules_new/",
-            "--metrics",
-            "off",
-            ".",
-        ],
+        command,
         cwd=working_dir,
     )
     sarif = prepare_results(
@@ -200,7 +232,7 @@ def run_semgrep_new_custom(args, working_dir, valid_files):
 
 
 def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
-    # run latest semgrep engine with user defined rules
+    # run latest opengrep engine with user defined rules
     decoded_rules_str = base64.b64decode(rules_str)
     decompressed_rules_str = zlib.decompress(decoded_rules_str, 32 + zlib.MAX_WBITS)
     rules = json.loads(decompressed_rules_str)
@@ -213,16 +245,24 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
             f.write(rule_yaml)
             f.close()
 
+        command = []
+        command.append("opengrep")
+        command.append("--dataflow-traces")
+        command.append("--sarif")
+        command.append("--config")
+        command.append(temp_rules_dir)
+        command.append("--timeout")
+        command.append("9")
+        command.append("--max-memory")
+        command.append("7000")
+        command.append("--allow-rule-timeout-control")
+        command.append("--opengrep-ignore-pattern")
+        command.append("(noaikido|nosec)")
+        command.append(".")
+
+        # run opengrep custom rules
         raw_results = run(
-            [
-                "semgrep",
-                "--sarif",
-                "--config",
-                temp_rules_dir,
-                "--metrics",
-                "off",
-                ".",
-            ],
+            command,
             cwd=working_dir,
         )
 
@@ -230,7 +270,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         post_to_core(sarif, "semgrep-user", args)
 
 
-def run_checkov(args, working_dir, valid_files):
+def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     # if skip_iac_scan isset and it's 1 we skip checkov
     if args.get("skip_iac_scan", 0) == 1:
@@ -241,25 +281,39 @@ def run_checkov(args, working_dir, valid_files):
         # we do not have to do this hsere
         return
 
-    """Checkov has a bug with selecting oytput file name.
+    """Checkov has a bug with selecting output file name.
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
-    run(
-        [
-            "checkov",
-            "--skip-framework",
-            "secrets",
-            "kustomize",
-            "sca_image",
-            "sca_package",
-            "--skip-download",
-            "--output",
-            "sarif",
-            "-d",
-            ".",
-        ],
+
+    env = None
+    # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
+    if featureflags and "boost_checkov" in featureflags:
+        env = os.environ.copy()
+        env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
+        env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
+        env["RENDER_ASYNC_MAX_WORKERS"] = "100"
+        env["AIKIDO_PARALLELIZE_TERRAFORM_MODULE_LOADER"] = "true"
+        LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
+
+    command = [
+        "checkov",
+        "--skip-framework",
+        "secrets",
+        "kustomize",
+        "sca_image",
+        "sca_package",
+        "--skip-download",
+        "--output",
+        "sarif",
+        "-d",
+        ".",
+    ]
+
+    runWithEnv(
+        command,
         cwd=working_dir,
+        env=env,
     )
 
     raw_results = ""
@@ -274,27 +328,6 @@ def run_checkov(args, working_dir, valid_files):
         sanitize_virtual_compile_file_paths(working_dir)
     ])
     post_to_core(sarif, "checkov", args)
-
-
-def run_njsscan(args, working_dir, valid_files):
-    # --missing-controls enables additional checks
-    raw_results = run(
-        [sys.executable, "-m", "njsscan", "--sarif", "--missing-controls", "."],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files, filters=[trim_snippets])
-    post_to_core(sarif, "njsscan", args)
-
-
-def run_aikido_sast(args, working_dir, valid_files):
-    LOG.info("Running aikido sast")
-    # only js_dangerous_calls rule for now
-    raw_results = run(
-        ["node", "/app/sast/index.js", "/app/sast/rules/", "./"],
-        cwd=working_dir,
-    )
-    sarif = prepare_results(raw_results, valid_files)
-    post_to_core(sarif, "aikido", args)
 
 
 def fetch_aikido_data(args, working_dir):
@@ -319,19 +352,12 @@ def handler(raw_event_data, context):
     del context  # unused
     event = payload_from_event(raw_event_data)
     LOG.info("Scanning repo ID %s", event.get("repo_id"))
-
-    progress_tracker = ProgressTracker(
-        sys_group_id=event.get("sys_group_id"), repository_id=event.get("repo_id")
-    )
-
-    LOG.info("processing scan with id [%s]", event.get("scan_id"))
+    LOG.info("Scan ID %s", event.get("scan_id"))
 
     try:
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        progress_tracker.send_failure_event("sast-scan")
-        progress_tracker.send_failure_event("iac-scan")
     finally:
 
         print_tmp_folder()
@@ -346,6 +372,7 @@ def start_scanns(event):
 
     scanners = event.get("scanners")
     skippable_directories = event.get("skippable_directories", [])
+    featureflags = event.get("featureflags", [])
 
     with tempfile.TemporaryDirectory(None, None, "/tmp") as temp_extract_dir:
 
@@ -353,7 +380,7 @@ def start_scanns(event):
 
         zipFolder = get_scm_repo(event.get("scm_type"), event)
 
-        zipFolder.extract_all_to(temp_extract_dir, skippable_directories)
+        zipFolder.extract_all_to(temp_extract_dir, skippable_directories, featureflags)
 
         # check if a single root folder is present inside of the zip
         # if so, we should use this as working dir
@@ -368,27 +395,62 @@ def start_scanns(event):
 
         valid_files = [str(file_name) for file_name in zipFolder.file_pathes()]
 
-        if "default" in scanners:
+        if "code-quality-ai" in scanners:
+            if event.get("changed_files") and len(event["changed_files"]) > 0:
+                cache_repo_in_s3_for_codequality(zipFolder, event)
+            elif event.get("source", "pr") == "full_repo":
+                start_codequality_scan_from_full_repo(event, working_dir)
+            else:
+                LOG.info(
+                    "No changed files were detected. Repository is not cached in S3 for codequality."
+                )
+
+        zipFolder.zip_file.close()
+        del zipFolder
+
+        if "checkov" in scanners:
             # first, collect some data about repo
-            fetch_aikido_data(event, working_dir)
+            # Only do this for full scans, not for CI scans where we only pull changed files (it would report partial info)
+            if is_full_scan(event):
+                fetch_aikido_data(event, working_dir)
 
-            LOG.info("running default scanners")
+            LOG.info("running checkov scanner")
+            run_checkov(event, working_dir, valid_files, featureflags)
 
-            run_checkov(event, working_dir, valid_files)
-            run_semgrep_custom(event, working_dir, valid_files)
-            # run_njsscan(event, working_dir, valid_files) - deprecrated
-            # run_semgrep(event, working_dir, valid_files)
+        if "semgrep_opengrep" in scanners or "opengrep" in scanners:
+            run_opengrep(event, working_dir, valid_files, featureflags)
 
-        if "aikido" in scanners:
-            run_aikido_sast(event, working_dir, valid_files)
-
-        if "semgrep-custom-v1" in scanners:
-            run_semgrep_new_custom(event, working_dir, valid_files)
+        if "semgrep_opengrep" in scanners or "semgrep" in scanners:
+            run_semgrep(event, working_dir, valid_files, featureflags)
 
         if "semgrep_user_defined" in scanners:
             run_semgrep_user_defined(
                 event, working_dir, valid_files, event.get("semgrep_rules")
             )
+
+
+def cache_repo_in_s3_for_codequality(zipFolder, event):
+    if zipFolder.zip_bytes is None:
+        LOG.error("zip_bytes is None, cannot upload to S3. Failing the operation.")
+
+    LOG.info("Uploading zipfolder to S3")
+    try:
+        BUCKET = os.getenv("S3_BUCKET")
+        S3_KEY = f"{event.get('sys_group_id')}/{event.get('scan_id')}/scm-repo-encrypted.zip"
+        encrypt_and_upload_to_s3(zipFolder.zip_bytes, BUCKET, S3_KEY)
+
+        # Run the async function in a new event loop
+        try:
+            success, message = asyncio.run(push_message_to_sqs(event))
+            if success:
+                LOG.info(f"SQS message sent successfully: {message}")
+            else:
+                LOG.error(f"Failed to send SQS message: {message}")
+        except Exception as e:
+            LOG.error(f"Error sending SQS message: {e}")
+
+    except Exception as e:
+        LOG.warning("Failed to upload to S3: %s. Continuing with scan...", str(e))
 
 
 def clear_tmp_folder():
@@ -415,13 +477,36 @@ def print_tmp_folder():
     LOG.info("done printing tmp folder")
 
 
+def is_full_scan(event):
+    if event.get("changed_files") and len(event["changed_files"]) > 0:
+        return False
+
+    return True
+
+
+if __name__ == "__main__":
+    # ok this means we are running the script directly (Batch job)
+    # we need to parse the args object from the command line
+    if IS_BATCH == "true":
+        argparse = argp.ArgumentParser(description="SAST")
+        argparse.add_argument("--args_object", type=str, required=True, help="Args object json stringified")
+        args = argparse.parse_args()
+        args_object_str = args.args_object
+        # change all '||||' to ' '. (core translates the spaces to '||||' to avoid batch command crashes)
+        args_object_str = args_object_str.replace('||||', ' ')
+        event = json.loads(args_object_str)
+        handler(event, None)
+
+
 if SENTRY_DSN:
     # we load sentry only if configured
     import sentry_sdk
     from sentry_sdk.integrations.aws_lambda import AwsLambdaIntegration
 
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[AwsLambdaIntegration()],
-        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
-    )
+    if APP_ENV in ["production", "staging"]:
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[AwsLambdaIntegration()],
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            environment=APP_ENV,
+        )

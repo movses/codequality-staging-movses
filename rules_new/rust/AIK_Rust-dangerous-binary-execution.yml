@@ -1,0 +1,67 @@
+rules:
+  - id: AIK_Rust-dangerous-binary-execution
+    message: "The output of std::env::current_exe() should not be trusted for security-sensitive operations, as it can be manipulated by malicious actors."
+    mode: taint
+    pattern-sources:
+      - patterns:
+        - pattern-not-inside: |
+            #[cfg(test)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(test)]
+            mod tests {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(any(test, feature = "testing"))]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-either:
+          - pattern: std::env::current_exe()
+          - patterns: 
+              - pattern-inside: |
+                  use std::env;
+                  ...
+              - pattern: let $FILE = current_exe()
+    pattern-sinks:
+      - patterns:
+        - focus-metavariable: $X
+        - pattern-either:
+            - pattern: std::fs::File::open($X)
+            - pattern: std::fs::File::$METHOD(...). ... .open($X)
+            - pattern: tokio::fs::File::open($X)
+            - pattern: std::process::Command::new($X)
+            - pattern: $TASK::Command::new(..., $X, ...)
+            - pattern: $TASK::ExecutableCommand::new(..., $X, ...)
+            - patterns:
+                - pattern-either:
+                    - pattern: std::process::Command::new("$CMD"). ... .arg("-c"). ... .arg($X)
+                    - pattern: std::process::Command::new("$CMD"). ... .args([..., $X, ...])
+                    - patterns:
+                      - pattern-inside: $COMMAND = std::process::Command::new("$CMD"); ...
+                      - pattern-inside: $COMMAND.arg("-c"); ...
+                      - pattern: $COMMAND.arg("$X")
+                - metavariable-regex:
+                    metavariable: $CMD
+                    regex: ^(.*\/)?(sh|bash|ksh|csh|tcsh|zsh|cmd.exe|bat)$
+    languages:
+      - rust
+    severity: INFO

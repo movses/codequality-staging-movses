@@ -1,28 +1,36 @@
-FROM public.ecr.aws/lambda/python:3.11.2025.02.28.06
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.04.29.23@sha256:946e380bb90dc47008f933870923d8ef7685c7f97098dfad59e77a4fce8a5f6e
 
-RUN yum install -y tar gzip git gcc which
+# Update system packages
+RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
+
+RUN dnf install -y tar gzip git gcc which
 
 # helm
-RUN yum install -y openssl-1.0.2k-24.amzn2.0.14
-RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+RUN dnf install -y openssl
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && \
+    echo "38b65f882d9cae3891755bdb03becc6a01ae6f9cb24826c191f219ddfee70a5d  get_helm.sh" | sha256sum -c -
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
-
-# semgrep 1.10.0
+# pip installations
 COPY requirements.txt  .
 RUN pip3 install -r requirements.txt
 
-# Custom semgrep rules
-COPY rules/ /var/lib/rules/
+# ensure correct version of setuptools is installed for checkov to work
+RUN python3 -m pip install "setuptools==81.0.0"
 
-# Node v16x
+# verify if checkov is working
+RUN checkov --version
+
+# Node v22x
 # Latest thet supported by Amazon linux
-RUN yum install https://rpm.nodesource.com/pub_16.x/nodistro/repo/nodesource-release-nodistro-1.noarch.rpm -y
-RUN yum install nodejs -y --setopt=nodesource-nodejs.module_hotfixes=1
+RUN curl -fsSL -o setup_22.x https://rpm.nodesource.com/setup_22.x && \
+    echo "2357fc47ef544c2e1de2f045d9ed99111dcc9d85d86a6935480d4a569980d178  setup_22.x" | sha256sum -c - && \
+    bash setup_22.x
+RUN dnf install -y nodejs
 
 # make and gcc-c++ for building gyp
-RUN yum install -y gcc-c++ make
+RUN dnf install -y gcc-c++ make
 
 # Prepare the SAST deps
 COPY aikido-sast/package* /app/sast/
@@ -32,7 +40,7 @@ RUN npm --prefix /app/sast/ install
 COPY aikido-sast/ /app/sast/
 
 # Copy function code
-COPY src/*.py ${LAMBDA_TASK_ROOT}/
+COPY src/ ${LAMBDA_TASK_ROOT}/
 
 # Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
 CMD [ "handler.handler" ]

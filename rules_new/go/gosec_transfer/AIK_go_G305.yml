@@ -6,16 +6,18 @@ rules:
     severity: ERROR
     mode: taint
     pattern-sources:
-        - patterns:
-              - pattern: $SOURCE
-              - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
-        - pattern-either:
-              - pattern: $SOURCE = os.Args[...]
-              - pattern: $SOURCE := os.Args[...]
-              - pattern: os.Args[...]
-              - pattern: $SOURCE = os.Getenv(...)
-              - pattern: $SOURCE := os.Getenv(...)
-              - pattern: os.Getenv(...)
+      - patterns:
+          - pattern: $SOURCE
+          - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
+      - patterns:
+          - pattern: $SOURCE
+          - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
+      - patterns:
+          - pattern: $SOURCE
+          - pattern: func (..., $SOURCE $ANY, ...) { ... }
+      - pattern-either:
+          - pattern: os.Args[...]
+          - pattern: os.Getenv(...)
     pattern-sinks:
         - patterns:
             - pattern-either:
@@ -41,3 +43,4 @@ rules:
                       filepath.Join($SOURCE, $FILENAME)
             - pattern-not-regex: .*#\s?nosec\s*
             - pattern-not-regex: .*#\s?nosec\s* |
+            - focus-metavariable: $FILE

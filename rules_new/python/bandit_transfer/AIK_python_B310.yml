@@ -11,6 +11,10 @@ rules:
           - pattern: |
                 def $FUNC(..., $PARAM, ...):
                     ...
+      - patterns:
+          - pattern-either:
+              - pattern: request
+              - pattern: session
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -42,46 +46,88 @@ rules:
                   regex: ^(urlopen|Request)$
               - pattern-not-regex: .*#\s?nosec\s*
               - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+                - pattern-inside: |
+                        import requests
+                        ...
+                - pattern-either:
+                      - pattern: requests.$FUNC($PARAM, ...)
+                      - pattern: requests.$FUNC(..., url=$PARAM, ...)
+                - metavariable-regex:
+                      metavariable: $FUNC
+                      regex: ^(head|get|post|put|patch|delete)$
+                - focus-metavariable: $PARAM
+          - patterns:
+                - pattern-inside: |
+                        import requests
+                        ...
+                - pattern-either:
+                      - pattern: requests.request($METHOD, $PARAM, ...)
+                      - pattern: requests.request(..., url=$PARAM, ...)
+                - focus-metavariable: $PARAM
     pattern-sanitizers:
       - patterns:
-          - pattern: |
-              "$HOST" + $URL
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  "$HOST" + $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              f"$HOST{$URL}..."
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  "$HOST" + $URL + ...
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              $STR.join("$HOST", $URL)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  f"$HOST{$URL}..."
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              $STR % ("$HOST", $URL)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                    f"{$HOST}$ANY{$URL}..."
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                    metavariable: $ANY
+                    regex: ^(\/.+\/)$
       - patterns:
-          - pattern: |
-              $STR.format("$HOST", $URL)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  $STR.join("$HOST", ..., $URL, ...)
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
       - patterns:
-          - pattern: |
-              "$HOST".format($URL, ...)
-          - focus-metavariable: $URL
-          - metavariable-regex:
-              metavariable: $HOST
-              regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+            - pattern: |
+                  $STR % ("$HOST", ..., $URL, ...)
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$STR" % $URL
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $STR
+                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$STR" % (..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $STR
+                  regex: ^((?!https?://$|//$|%s.*$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  $STR.format("$HOST", ..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$).+(/|=))|(^/[^/]*.*)$
+      - patterns:
+            - pattern: |
+                  "$HOST".format(..., $URL, ...)
+            - focus-metavariable: $URL
+            - metavariable-regex:
+                  metavariable: $HOST
+                  regex: ^((?!https?://$|//$|{.*}.*$).+(/|=))|(^/[^/]*.*)$

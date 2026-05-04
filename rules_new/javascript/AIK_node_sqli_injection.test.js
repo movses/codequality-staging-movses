@@ -35,6 +35,13 @@ function vuln(id) {
     con.execute(query);
 }
 
+function vuln(date) {
+    const start = new Date(date);
+    // ok: AIK_node_sqli_injection
+    const query = ` SELECT * from ${start}`;
+    con.execute(query);
+}
+
 function vuln(tableName, id) {
     // ruleid: AIK_node_sqli_injection
     const query = `SELECT * FROM ${tableName} WHERE id = ?`;
@@ -53,6 +60,13 @@ function vuln(tableName, id) {
 function vuln2(id) {
     // ruleid: AIK_node_sqli_injection
     con.execute(`SELECT * from ${id}`);
+}
+
+function vuln3Function({ id, name, address, loves_food }) {
+    return this.query({
+	  // ruleid: AIK_node_sqli_injection
+      text: `INSERT INTO users (id, name, address, loves_food) VALUES (${id}, "${name}", "${address}", "${loves_food}")`,
+    }).then(() => id);
 }
 
 
@@ -270,7 +284,80 @@ router.get('/example2/user/:id',  (req,res) => {
     // ruleid: AIK_node_sqli_injection
     db.execute(sql`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(sql`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(sql`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // ruleid: AIK_node_sqli_injection
+    db.execute(this.dbConnection.prodInstance`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(this.dbConnection.prodInstance`INSERT INTO ${tableName} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(this.dbConnection.prodInstance`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(Prisma.$queryRaw`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(Prisma.Sql`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_node_sqli_injection
+    db.execute(Prisma.$queryRawUnsafe`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(prismaObject`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(this._prismaService.$queryRaw<CmlRow[]>`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ok: AIK_node_sqli_injection
+    db.execute(this._prismaService.$queryRaw10`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_node_sqli_injection
+    db.execute( `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_node_sqli_injection
+    db.execute("blabla" + `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_node_sqli_injection
+    const test = `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`;
+
+    // ruleid: AIK_node_sqli_injection
+    db.execute(`INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+    // ruleid: AIK_node_sqli_injection
+    db.execute(`INSERT INTO tableName (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // typeorm EntityManager is not safe if not parametrized.
+    // ruleid: AIK_node_sqli_injection
+    const eventsFromPlan = await entityManager.query(`
+      INSERT INTO ${sql.raw(tableName)} (created, gpsDeviceID, serNo, records)
+        VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});
+    `);
 })
+
+function __getEntityById(entityId) {
+    this.setClientInstance();
+    // ok: AIK_node_sqli_injection
+    const entity = await this
+        .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
+    return entity[0] || undefined;
+  }
+
+function __getEntityById(entityId) {
+    this.setClientInstance();
+    // ok: AIK_node_sqli_injection
+    const entity = await this //some comments
+        .clientInstance`SELECT * from entities WHERE id = ${entityId}`;
+    return entity[0] || undefined;
+  }
 
 router.get('/example3/user/:id',  (req,res) => {
     let userId = req.params.id;
@@ -352,6 +439,133 @@ function whereBuilder(filterArray: any[]) {
             builder.orderByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
             // ruleid: AIK_node_sqli_injection
             builder.groupByRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_node_sqli_injection
+            builder.orWhereRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
+            // ruleid: AIK_node_sqli_injection
+            builder.joinRaw(`${columnName} < ?::date + INTERVAL '1 day'`, [dateValue]);
         });
     };
 }
+
+function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = loginSchema.safeParse(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_node_sqli_injection
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
+
+function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = parseSafe(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_node_sqli_injection
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
+
+import sqlite3 from 'sqlite3';
+import { exec } from 'child_process';
+
+
+function vuln(id) {
+    // ruleid: AIK_node_sqli_injection
+    const query = `SELECT * from ${id}`;
+    con.run(query);
+}
+
+function vuln2(id) {
+    // ruleid: AIK_node_sqli_injection
+    con.get(`SELECT * from ${id}`);
+}
+
+function ok1() {
+    const id = 1;
+    const query = `SELECT * from ${id}`;
+    // ok: AIK_node_sqli_injection
+    con.all(query);
+}
+function vuln3( id) {
+
+    var test = "test" + id;
+    let con = null;
+
+     // ruleid: AIK_node_sqli_injection
+    con.each('SELECT * from '+test);
+}
+
+function vuln_good( id) {
+
+    var test = "test" + id;
+
+    // ruleid: AIK_node_sqli_injection
+    con.exec(`SELECT * from ${test}`);
+}
+
+function vuln4( id) {
+
+    var test = id;
+    test = "test" + "tests";
+    let con = null;
+
+    // ok: AIK_node_sqli_injection
+    con.prepare('SELECT * from '+test);
+}
+
+function ok2() {
+    const id = 2;
+    const query = `SELECT * from ${id}`;
+    // ok: AIK_node_sqli_injection
+    con.map(query);
+}
+
+function ok2(id) {
+    // ok: AIK_node_sqli_injection
+    db.run("UPDATE tbl SET name = ? WHERE id = ?", id, 2);
+}
+
+export function runCommand(userInput) {
+    // ok: AIK_node_sqli_injection
+    exec(`ls ${userInput}`, (err, stdout, stderr) => {
+        if (err) {
+            console.error(err);
+            return;
+        }
+        console.log(stdout);
+    });
+}
+
+function testParseInt(req, res) {
+    const userId = req.query.id;
+
+    // ruleid: AIK_node_sqli_injection
+    db.all("SELECT * FROM users WHERE id = " + userId, (err, rows) => {
+        console.log(rows);
+    });
+
+    const safeId = parseInt(userId, 10);
+    // ok: AIK_node_sqli_injection
+    db.all("SELECT * FROM users WHERE id = " + safeId, (err, rows) => {
+        console.log(rows);
+    });
+
+    // ok: AIK_node_sqli_injection
+    db.all("SELECT * FROM users WHERE id = ?", [userId], (err, rows) => {
+        console.log(rows);
+    });
+
+    // ruleid: AIK_node_sqli_injection
+    db.execute("DELETE FROM users WHERE id = " + Number(userId) + " OR id2 = " + Number(userId) + " OR id3 = " + Number(userId) + " OR name = " + req.query.name);
+}
+

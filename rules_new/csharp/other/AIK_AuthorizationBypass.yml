@@ -1,34 +1,36 @@
 rules:
-- id: "AIK_csharp_other_AuthorizationBypass"
+- id: AIK_csharp_other_AuthorizationBypass
   languages:
-  - "csharp"
-  message: |
-    The endpoint is potentially accessible to not authorized users. If it contains sensitive
-    information, like log files for example, it may lead to privilege escalation.
-  metadata:
-    category: "security"
-    cwe: "CWE-284"
-    shortDescription: "Improper Access Control"
+  - csharp
+  message: The endpoint is potentially accessible to not authorized users.
+  severity: WARNING
   patterns:
-    - pattern-inside: |
-        using System.Web.Mvc;
-        ...
+    - pattern-either:
+      - pattern-inside: |
+          using System.Web.Mvc;
+          ...
+      - pattern-inside: |
+          using Microsoft.AspNetCore.Mvc;
+          ...
     - pattern-either:
       - pattern: |
           [$ANNO]
-          class $CLASS : Controller{ ... }
+          class $CLASS : $CONTROLLER{ ... }
       - pattern: |
-          class $CLASS : Controller{ ... }
+          class $CLASS : $CONTROLLER{ ... }
     - pattern-not: |
         [AllowAnonymous]
-        class $CLASS : Controller{ ... }
+        class $CLASS : $CONTROLLER{ ... }
     - pattern-not: |
         [Authorize]
-        class $CLASS : Controller{ ... }
+        class $CLASS : $CONTROLLER{ ... }
     - pattern-not: |
         [Authorize($FIELD = ...), $ANY]
-        class $CLASS : Controller{ ... }
+        class $CLASS : $CONTROLLER{ ... }
     - pattern-not: |
         [Authorize($FIELD = ...)]
-        class $CLASS : Controller{ ... }
-  severity: "WARNING"
+        class $CLASS : $CONTROLLER{ ... }
+    - metavariable-regex:
+        metavariable: $CONTROLLER
+        regex: ^.*Controller.*$
+    - focus-metavariable: $CLASS

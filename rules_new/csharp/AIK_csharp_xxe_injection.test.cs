@@ -5,6 +5,39 @@ namespace consoleAppDNF4.CSharp.Injection
 {
     internal class XXEInjection : IScenarioRunner
     {
+        private string _payloadRender;
+        private object configuration;
+        public Dictionary<string, List<MappingItem>> GetProductMappings()
+        {
+            var dictionary = new Dictionary<string, List<MappingItem>>();
+
+            var doc = new XmlDocument();
+            // ruleid: AIK_csharp_xxe_injection
+            doc.Load(this.configuration.Mappings);
+        }
+
+        public XXEInjection(string XMLPayloadRender, object configuration)
+        {
+            _payloadRender = XMLPayloadRender;
+            this.configuration = configuration;
+        }
+
+        /// <summary>
+        /// return list of columns defined by XML Payload Render xml
+        /// </summary>
+        /// <returns>List of DataColumns</returns>
+        private List<DataColumn> GetDataColumns()
+        {
+            List<DataColumn> dcs = new List<DataColumn>();
+
+            if (!string.IsNullOrEmpty(_payloadRender))
+            {
+                XmlDocument doc = new XmlDocument();
+                // Works with taint intrafile active
+                // ruleid: AIK_csharp_xxe_injection
+                doc.LoadXml(_payloadRender);
+            }
+        }
         private void TestReaderSettings(string path)
         {
             try
@@ -154,7 +187,7 @@ namespace consoleAppDNF4.CSharp.Injection
 
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
 
 
 
@@ -184,7 +217,7 @@ namespace consoleAppDNF4.CSharp.Injection
 
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
 
           public void TestReaderSettingsSafeWithXmlTextReader(string path)
         {
@@ -215,7 +248,7 @@ namespace consoleAppDNF4.CSharp.Injection
         {
             try
             {
-                // ok: AIK_csharp_xxe_injection
+                // ruleid: AIK_csharp_xxe_injection
                 XmlReader reader = XmlReader.Create(path);
 
                 while (reader.Read())
@@ -230,6 +263,41 @@ namespace consoleAppDNF4.CSharp.Injection
             {
                 Console.WriteLine(ex.Message.ToString());
             }
+        }
+
+        [HttpPost("rss/aggregate")]
+        public async Task<IActionResult> AggregateRssFeeds([FromBody] RssAggregation request)
+        {
+            var results = new List<object>();
+
+            foreach (var feedUrl in request.FeedUrls)
+            {
+                try
+                {
+                    var response = await _unsafeClient.GetAsync(feedUrl);
+                    var xml = await response.Content.ReadAsStringAsync();
+
+                    var settings = new XmlReaderSettings
+                    {
+                        DtdProcessing = DtdProcessing.Parse,
+                        XmlResolver = new XmlUrlResolver(),
+                        MaxCharactersFromEntities = long.MaxValue
+                    };
+
+                    using var stringReader = new StringReader(xml);
+// ruleid: AIK_csharp_xxe_injection
+                    using var xmlReader = XmlReader.Create(stringReader, settings);
+
+                    var feed = SyndicationFeed.Load(xmlReader);
+
+                }
+                catch (Exception ex)
+                {
+                    results.Add(new { error = ex.Message });
+                }
+            }
+
+            return Ok(new { feeds = results, totalProcessed = request.FeedUrls.Count });
         }
 
         // Aikido's Customer case
@@ -262,6 +330,57 @@ namespace consoleAppDNF4.CSharp.Injection
             // Example output to show the loaded document.
             Console.WriteLine("Loaded XML:");
             Console.WriteLine(document.OuterXml);
-        }   
+        }
+
+        public IActionResult XXE()
+        {
+            string xml = RequestUtils.GetIfDefined(Request, "xml");
+
+            if (xml.Length <= 0)
+            {
+                @ViewData["result"] = "upload your request";
+            }
+            else
+            {
+                var resolver = new XmlUrlResolver();
+                resolver.Credentials = CredentialCache.DefaultCredentials;
+                var xmlDoc = new XmlDocument();
+                xmlDoc.XmlResolver = resolver;
+
+                try
+                {
+                    // ruleid: AIK_csharp_xxe_injection
+                    xmlDoc.LoadXml(xml);
+                    // ruleid: AIK_csharp_xxe_injection
+                    xmlDoc.Load(xml);
+                }
+                catch (Exception)
+                {
+                }
+
+                Show("Results of your request: " + string.Empty);
+
+                foreach (XmlNode xn in xmlDoc)
+                {
+                    if (xn.Name == "user") Show("Results of your request: " + _javaScriptEncoder.Encode(xn.InnerText));
+                }
+            }
+
+            group.MapPost("/parse-xml", async (HttpRequest request) =>
+            {
+                using var reader = new StreamReader(request.Body);
+                var xmlContent = await reader.ReadToEndAsync();
+
+                var xmlDoc = new XmlDocument();
+                xmlDoc.XmlResolver = new XmlUrlResolver();
+                    // ruleid: AIK_csharp_xxe_injection
+                xmlDoc.LoadXml(xmlContent);
+
+                return Results.Ok(new { root = xmlDoc.DocumentElement?.Name, content = xmlDoc.InnerText });
+            });
+
+            return View();
+        }
+
     }
 }

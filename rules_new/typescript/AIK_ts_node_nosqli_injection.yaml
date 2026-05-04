@@ -11,44 +11,49 @@ rules:
   severity: ERROR
   pattern-sinks:
     - patterns:
-      - pattern-either:
-        - patterns:
-          - patterns:
-            - pattern-either:
-              - pattern-inside: |
-                    $DB = require('$IMPORT')
-                    ...
-              - pattern-inside: |
-                    import { ...,$DB,... } from '$IMPORT'
-                    ...
-              - pattern-inside: |
-                    import * as $DB from '$IMPORT'
-                    ...
-              - pattern-inside: |
-                    import $DB from '$IMPORT'
-                    ...
-            - metavariable-regex:
-                  metavariable: $IMPORT
-                  regex: .*(mongoose|mongodb|mongojs|mongoist|monk|native-mongo)
-          - pattern-not-inside: |
-                $APP.use(mongoSanitize())
-                ...
-          - pattern: $DB. ... .$METHOD($INPUT,...)
-          - metavariable-regex:
-                metavariable: $METHOD
-                regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-          - focus-metavariable: $INPUT
-        - patterns:
-          - pattern-either:
+        - pattern-not-inside: |
+            $APP.use(mongoSanitize())
+            ...
+        - pattern-either:
+# Adding new sink to cover Owasp Juice Shop case
             - patterns:
-                  - pattern: $DB. ... .findOne($INPUT,...)
-                  - focus-metavariable: $INPUT
+              - metavariable-regex:
+                  metavariable: $MONGO
+                  regex: .*(mongodb|mongoose)$
+              - pattern-either:
+                - pattern-inside: |
+                    import * as $_ from '$MONGO'
+                    ...
+                - pattern-inside: |
+                    import { ... } from '$MONGO'
+                    ...
+                - pattern-inside: |
+                    const $_ = require('$MONGO')
+                    ...
+              - pattern: |
+                    $_.update(..., {$X: $INPUT},...)
+              - pattern-not: |
+                    $_.update(..., {$X: {...}},...)
             - patterns:
-                  - pattern: $DB. ... .$METHOD($INPUT,...)
-                  - metavariable-regex:
-                        metavariable: $METHOD
-                        regex: ^(deleteMany|deleteOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
-                  - focus-metavariable: $INPUT
+              - pattern: $DB. ... .$METHOD($INPUT,...)
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+            - patterns:
+              - pattern-either:
+                - pattern: "$DB. ... .find(<...{$where: $INPUT}...>,...)"
+                - pattern: |
+                    $QUERY = <...{$where: $INPUT}...>;
+                    ...
+                    $DB. ... .find($QUERY,...)
+        - focus-metavariable: $INPUT
+    - patterns:
+        - pattern: $DB.$REPO.find($QUERY, ...)
+        - pattern-not: $DB.$REPO.find(($ANY) => ..., ...)
+        - metavariable-regex:
+            metavariable: $REPO
+            regex: '(?i).*repo.*'
+        - focus-metavariable: $QUERY
   pattern-sources:
     - patterns:
       - pattern-either:
@@ -58,16 +63,23 @@ rules:
                 - pattern: $REQ.$QUERY
                 - pattern: $REQ.$BODY.$PARAM
         - patterns:
-          - pattern-inside: |
+          - pattern-either:
+            - pattern-inside: |
                 function $FUN(..., $INPUT, ...) {
-                  ...
+                ...
                 }
-          - pattern: $INPUT
-        - patterns:
-          - pattern-inside: |
-                (..., $INPUT, ...) => {
-                  ...
-                }
+            - pattern-inside: |
+                    function $FUN(..., { $INPUT } : $ANY, ...) {
+                    ...
+                    }
+            - pattern-inside: |
+                    function $FUN(..., { $INPUT }, ...) {
+                    ...
+                    }
+            - pattern-inside: |
+                    (..., $INPUT, ...) => {
+                    ...
+                    }
           - pattern: $INPUT
   pattern-sanitizers:
     - patterns:
@@ -115,3 +127,14 @@ rules:
       - metavariable-regex:
             metavariable: $HASH
             regex: (hash|md5|sha1|sha256)
+    - patterns:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+                { ..., $PROP: { $OPERATOR: $INPUT, ... }, ... }
+          - pattern-inside: |
+                trusted({ $OPERATOR: $INPUT, ... })
+        - metavariable-regex:
+              metavariable: $OPERATOR
+              regex: ^(\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)$
+        - pattern: $INPUT

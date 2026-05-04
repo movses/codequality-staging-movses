@@ -1,0 +1,48 @@
+rules:
+  - id: AIK_js_pulumi-redis-cache-with-public-access
+    message: Ensure security by disabling public network access to Azure Redis Cache
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., redis, ... } from $AZURE
+              ...
+      - pattern-either:
+        - patterns:
+          - pattern-inside:  |
+              new $AZURE.redis.Redis("$REDIS", { ... }, ...)
+          - pattern: |
+              publicNetworkAccess: $ACCESS
+          - pattern-not: |
+              publicNetworkAccess: "Disabled"
+          - pattern-not: |
+              publicNetworkAccess: $AZURE.redis.PublicNetworkAccess.Disabled
+        - patterns:
+          - pattern-inside:  |
+              new $AZURE.redis.Redis("$REDIS", { ... }, ...)
+          - pattern-not-inside: |
+              new $AZURE.redis.Redis("$REDIS", { ..., publicNetworkAccess: $ACCESS, ... }, ...)

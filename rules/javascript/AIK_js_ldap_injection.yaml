@@ -1,0 +1,112 @@
+rules:
+  - id: AIK_js_ldap_injection
+    message: "Possible LDAP injection"
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      function $_(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      function $_() {
+                      ({..., $INPUT, ...}: Request, ...) => {
+                        ...
+                        }
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+    pattern-sinks:
+      - patterns:
+        - pattern-either:
+# mapping sinks of the most popular Ldap packages in NPM - ldapjs, ldapts, ldap-authentication, activedirectory2, and ldap (ps: some of them are unmaintained but we still have high usage on PP)
+          - patterns:
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $AD
+                  regex: ^(ldapjs|ldapts|ldap-authentication|activedirectory2|ldap)$
+              - pattern-either:
+                  - pattern-inside: |
+                      $_ = require('$AD')
+                      ...
+                  - pattern-inside: |
+                      $_ = require('$AD').$FUNC(...)
+                      ...
+                  - pattern-inside: |
+                      import $_ from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $_, ... } from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import $_,{ ... } from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import * as $_ from '$AD'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $AD, ... } from $_
+                      ...
+              - pattern-either:
+                - patterns:
+                  - focus-metavariable: $TAINTED
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(search|isUserMemberOf)$
+                  - pattern-either:
+                    - pattern: |
+                        $_.$METHOD(..., { filter: $TAINTED, ... }, ...)
+                    - pattern: |
+                        $_.$METHOD(..., $TAINTED, ...)
+                - patterns:
+                  - focus-metavariable: $TAINTED
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(bind|change|modify|modifyDn|del|add|addDn|find|findUsers|findUser|findGroups|findGroup)$
+                  - pattern: $_.$METHOD($TAINTED, ...)
+          - patterns:
+              - focus-metavariable: $TAINTED
+              - pattern: |
+                  "$LDAPSTR" + $TAINTED
+              - metavariable-regex:
+                  metavariable: $LDAPSTR
+                  regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+          - patterns:
+              - focus-metavariable: $TAINTED
+              - pattern: |
+                  `$LDAPSTR${$TAINTED}...`
+              - metavariable-regex:
+                  metavariable: $LDAPSTR
+                  regex: (?i).*\((objectClass|objectCategory|cn|sn|givenName|uid|mail|memberOf|member|distinguishedName|sAMAccountName|userPrincipalName|dc|ou|o|l|st|c|telephoneNumber|description|displayName|groupType|userAccountControl)=.*
+    pattern-sanitizers:
+      - pattern-either:
+        - pattern: ldapEscape.filter(...)
+        - pattern: ldapEscape.dn(...)
+        - pattern: ldapEscape.filter`...`
+        - pattern: ldapEscape.dn`...`
+        - pattern: new Date(...)
+        - pattern: Number(...)
+        - pattern: parseInt(...)
+        - pattern: parseFloat(...)
+        - patterns:
+            - pattern: $SANITIZER(...)
+            - metavariable-regex:
+                metavariable: $SANITIZER
+                regex: ^(sanitize|escape|encode).*$
+        - patterns:
+            - pattern: $LOG(...)
+            - metavariable-regex:
+                metavariable: $LOG
+                regex: ^.*(log(?!in)|debug).*$

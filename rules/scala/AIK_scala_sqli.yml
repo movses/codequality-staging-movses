@@ -1,0 +1,203 @@
+rules:
+- id: AIK_scala_sqli
+  languages:
+  - scala
+  message: |
+    The input values included in SQL queries need to be passed in safely. Bind
+    variables in prepared statements can be used to easily mitigate the risk of
+    SQL injection.
+  severity: ERROR
+  mode: taint
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+    - patterns:
+      - pattern-either:
+        - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: "def $METHOD(..., $PARAM: $TYPE, ...) = ..."
+        - patterns:
+          - pattern: $REQ
+          - pattern-inside: |
+              $REQ: Request[$T] => 
+                  ...
+  pattern-sinks:
+    - pattern-either:
+        - patterns:
+            - focus-metavariable: $EXPR
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: (?s)^\s*\|?((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$).*$
+            - pattern-either:
+                - pattern: s"$SQL...${$EXPR}..."
+                - pattern: |
+                    s"$SQL..." + ... + s"...${$EXPR}..."
+                - pattern: f"$SQL...${$EXPR}..."
+                - pattern: |
+                    f"$SQL..." + ... + s"...${$EXPR}..."
+                - patterns:
+                    - pattern: sql"$SQL...${$EXPR}..."
+                    - pattern-not-inside: |
+                        import scalikejdbc
+                        ...
+                    - pattern-not-inside: |
+                        import scalikejdbc.given //fix for semgrep scala parser not up to date with scala 3
+                        ...
+        - patterns:
+            - focus-metavariable: $EXPR
+            - metavariable-regex:
+                metavariable: $SQL
+                regex: ^\s*((SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call)|(?i)(REPLACE INTO))(?:\s+|[\r\n]+|$)([\s\S]*)?$
+            - pattern-either:
+                - pattern: |
+                    "$SQL" + $EXPR
+                - pattern: |
+                    "$SQL" + ... + $EXPR
+                - pattern: |
+                    "$SQL" ++ $EXPR
+                - pattern: |
+                    "$SQL" ++ ... ++ $EXPR
+                - pattern: |
+                    val $STR = "$SQL"
+                    ...
+                    $STR.concat(<...$EXPR...>)
+                - pattern: |
+                    "$SQL".concat(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuilder
+                    ...
+                    $STR.append("$SQL")
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuilder
+                    ...
+                    $STR ++= "$SQL"
+                    ...
+                    $STR ++= <...$EXPR...>
+                - pattern: |
+                    $STR = new StringBuilder
+                    ...
+                    $STR.append("$SQL"). ... .append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuilder("$SQL")
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuilder("$SQL")
+                    ...
+                    $STR ++= <...$EXPR...>
+                - pattern: |
+                    $STR = new StringBuilder("$SQL")
+                    ...
+                    $STR.append(...). ... .append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuffer
+                    ...
+                    $STR.append("$SQL")
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuffer
+                    ...
+                    $STR ++= "$SQL"
+                    ...
+                    $STR ++= <...$EXPR...>
+                - pattern: |
+                    $STR = new StringBuffer
+                    ...
+                    $STR.append("$SQL"). ... .append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuffer("$SQL")
+                    ...
+                    $STR.append(<...$EXPR...>)
+                - pattern: |
+                    $STR = new StringBuffer("$SQL")
+                    ...
+                    $STR ++= <...$EXPR...>
+                - pattern: |
+                    $STR = new StringBuffer("$SQL")
+                    ...
+                    $STR.append(...). ... .append(<...$EXPR...>)
+                - pattern: |
+                    "$SQL".format(..., $EXPR, ...)
+                - pattern: |
+                    val $STRING = "$SQL"
+                    ...
+                    $STRING.format(..., $EXPR, ...)
+  pattern-sanitizers:
+    - patterns:
+      - focus-metavariable: $VAR
+      - pattern-either:
+        - pattern: $VAR.toInt
+        - pattern: $VAR.toLong
+        - pattern: $VAR.toDouble
+        - pattern: $VAR.toFloat
+        - pattern: $VAR.size
+        - pattern: $VAR.length
+        - pattern: "$VAR: Int"
+        - pattern: "$VAR: Long"
+        - pattern: "$VAR: Double"
+        - pattern: "$VAR: Float"
+        - pattern: "$VAR: DateTime"
+        - pattern: "$VAR: LocalDate"
+        - pattern: "$VAR: UUID"
+        - pattern: "$VAR: Option[Int]"
+        - pattern: "$VAR: Option[Long]"
+        - pattern: "$VAR: Option[Double]"
+        - pattern: "$VAR: Option[Float]"
+        - pattern: "$VAR: Option[DateTime]"
+        - pattern: "$VAR: Option[LocalDate]"
+        - pattern: "$VAR: Option[UUID]"
+        - pattern: "$VAR: NonEmptySet[UUID]"
+        - pattern: $VAR.toIntOption
+        - pattern: $VAR.toLongOption
+        - pattern: $VAR.toDoubleOption
+        - pattern: $VAR.toFloatOption
+        - pattern: Integer.parseInt($VAR)
+        - pattern: Double.parseInt($VAR)
+        - pattern: Long.parseLong($VAR)
+        - pattern: Float.parseFloat($VAR)
+        - pattern: Boolean.parseBoolean($VAR)
+        - patterns:
+          - pattern: $LOG.$METHOD(..., $VAR, ...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log).*$
+        - patterns:
+          - pattern: $LOG(..., $VAR, ...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log|print|debug|exception|bugFound).*$
+        - patterns:
+          - pattern: new $EXCEPTION(..., $VAR, ...)
+          - metavariable-regex:
+              metavariable: $EXCEPTION
+              regex: ^.*(?i)(exception).*$
+    - patterns:
+      - pattern-either:
+        - patterns:
+          - pattern-either:
+            - pattern: $LOG.$METHOD(...,s"...",...)
+            - pattern: $LOG.$METHOD(...,f"...",...)
+            - pattern: $LOG.$METHOD(...,sql"...",...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log(ger)?).*$
+        - patterns:
+          - pattern-either:
+            - pattern: $LOG(...,s"...",...)
+            - pattern: $LOG(...,f"...",...)
+            - pattern: $LOG(...,sql"...",...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^.*(?i)(log|print|debug|exception|error).*$
+    - patterns:
+      - focus-metavariable: $VAR
+      - pattern: |
+          $CTX.prepareStatement(
+            ...
+          )
+          ...
+          $STATEMENT.setString($L, $VAR)

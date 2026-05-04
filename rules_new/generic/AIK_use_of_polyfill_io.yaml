@@ -36,8 +36,23 @@ rules:
         - pattern: "https://cdn.staticfile.org"
         - pattern: "http://cdn.staticfile.org"
         - pattern: "//cdn.staticfile.org"
+        - pattern: "https://unionadjs.com"
+        - pattern: "http://unionadjs.com"
+        - pattern: "//unionadjs.com"
+        - pattern: "https://xhsbpza.com"
+        - pattern: "http://xhsbpza.com"
+        - pattern: "//xhsbpza.com"
+        - pattern: "https://union.macoms.la"
+        - pattern: "http://union.macoms.la"
+        - pattern: "//union.macoms.la"
+        - pattern: "https://newcrbpc.com"
+        - pattern: "http://newcrbpc.com"
+        - pattern: "//newcrbpc.com"
     languages:
       - generic
     paths:
       exclude:
         - "*.yaml"
+        - "*.json"
+        - "*.xml"
+        - "*.md"

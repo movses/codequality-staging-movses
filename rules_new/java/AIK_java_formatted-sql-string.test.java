@@ -11,6 +11,8 @@ import javax.persistence.EntityManagerFactory;
 import javax.persistence.Persistence;
 import javax.persistence.Query;
 import javax.persistence.criteria.CriteriaBuilder;
+import java.util.Scanner;
+import java.io.BufferedReader;
 
 public class SqlExample {
     public void staticQuery() throws SQLException {
@@ -22,7 +24,13 @@ public class SqlExample {
     public void getAllFields(String tableName) throws SQLException {
         Connection c = DB.getConnection();
         // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("EXEC " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("exec " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery("SELECT * FROM " + tableName);
+        // ruleid:AIK_java_formatted-sql-string
+        ResultSet rs = c.createStatement().executeQuery("Select * FROM " + tableName);
         // ruleid:AIK_java_formatted-sql-string
         ResultSet rs = c.createStatement().executeQuery(" select * FROM " + tableName);
         // ruleid:AIK_java_formatted-sql-string
@@ -150,6 +158,10 @@ public class SqlExample {
         System.err.println("SELECT * FROM " + tableName);
         // ok:AIK_java_formatted-sql-string
         logger.error("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        log.error("SELECT * FROM " + tableName);
+        // ok:AIK_java_formatted-sql-string
+        LOG.error("SELECT * FROM " + tableName);
     }
 
     public void findAccountsById(String id) throws SQLException {
@@ -380,6 +392,48 @@ public class SQLStringBuilderBuffer {
         ResultSet rs = c.createStatement().execute(sb.toString());
     }
 
+    public void testScanner() {
+        Scanner scanner = new Scanner(System.in);
+        String tableName = scanner.nextLine();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String tableName = reader.readLine();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        String tableName = System.console().readLine();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
+    public void testScanner() {
+        String tableName = System.in.read();
+        Connection c = db.getConnection();
+        StringBuffer sb = new StringBuffer("SELECT * FROM " + 12);
+        sb.append("TEST");
+        // ruleid:AIK_java_formatted-sql-string
+        sb.append(tableName);
+        ResultSet rs = c.createStatement().execute(sb.toString());
+    }
+
     public static String printEventLogg(Connection dbConn, int days, String eventType) {
         StringBuffer result = new StringBuffer();
         String style = "tableColorLight";
@@ -391,6 +445,30 @@ public class SQLStringBuilderBuffer {
         SQL +=" ORDER BY REGTIME DESC";
         PreparedStatement stmt;
         Event e = new Event();
+
+        namedJdbcTemplate.query(
+        """
+            SELECT
+              e.name as eventName,
+              e.start as startDate,
+              e.end as endDate,
+              n.name as networkName,
+              count(er.*) as attendees
+            FROM event e
+            JOIN network n on n.id = e.network_id
+            LEFT JOIN event_registrant er ON er.event_id = e.id
+            WHERE (:search::text IS NULL OR (
+              e.name ILIKE :search OR
+              n.name ILIKE :search
+            ))
+            AND e.archived = false
+            AND (n.id IN (:networkIds))
+            AND e.start >= :from
+            AND e.start < :to
+            AND er.left_at IS NULL
+            GROUP BY e.id, eventName, startDate, endDate, networkName
+            """ // ruleid:AIK_java_formatted-sql-string
+            + eventType);
     }
 
 }

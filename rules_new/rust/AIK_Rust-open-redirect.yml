@@ -1,0 +1,266 @@
+rules:
+  - id: AIK_Rust-open-redirect
+    message: Possible Open Redirect vulnerability detected
+    severity: ERROR
+    languages:
+      - rust
+    mode: taint
+    options:
+      symbolic_propagation: true
+      taint_assume_safe_booleans: true
+      taint_assume_safe_numbers: true
+    pattern-sources:
+      - patterns:
+        - pattern-not-inside: |
+            #[cfg(test)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(test)]
+            mod tests {
+            ...
+            }
+        - pattern-not-inside: |
+            #[cfg(any(test, feature = "testing"))]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-not-inside: |
+            #[$CRATE::test(...)]
+            fn $FUNC(...) {
+            ...
+            }
+        - pattern-either:
+          - patterns:
+            - focus-metavariable: $SOURCE
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(actix_web::Either|actix_web::Result|actix_web::web::Path|actix_web::Responder|actix_web::HttpResponse|actix_web::CustomizeResponder|web_lab::Redirect|Redirect|HttpResponse|Responder)$
+            - pattern-not-inside: |
+                fn $FUNC(..., $SOURCE: PathBuf, ...) {
+                  ...
+                }
+            - pattern-not-inside: |
+                fn $FUNC(..., $SOURCE: &PathBuf, ...) {
+                  ...
+                }
+            - pattern-not-inside: |
+                fn $FUNC(..., $SOURCE: actix_web::web::Data<$T>, ...) {
+                  ...
+                }
+            - pattern-either:
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> impl $RETTYPE {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> Self::$OPTS {
+                    ...
+                  }
+              - pattern-inside: |
+                  #[actix_web::$METHOD($X)]
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE<$L,$R>
+                  {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) -> $RETTYPE<$RES>
+                  {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $RETTYPE<$T>, ...) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  ($RETTYPE, $S) {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Option<$RETTYPE> {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Result<$RETTYPE, $ERR> {
+                    ...
+                  }
+              - pattern-inside: |
+                  fn $FUNC(..., $SOURCE: $TYPE, ...) ->
+                  Option<$RETTYPE<$T>> {
+                    ...
+                  }
+          - patterns: 
+            - focus-metavariable: $SOURCE
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(rocket::request::Form|rocket::http::Cookies|rocket::http::CookieJar|rocket::serde::json::Json|String|str|RawStr|OsStr|OsString)$
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(get|put|post|delete|head|patch|options)$
+            - pattern-either:
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : $RETTYPE<$T>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : $RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : &$RETTYPE<'$T>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : &$RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Vec<$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Vec<&$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<$RETTYPE<$T>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<&$RETTYPE<'$T>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<&$RETTYPE>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<Vec<$RETTYPE>>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    #[$METHOD($...ROUTE)]
+                    fn $FUNC(..., $SOURCE : Option<Vec<&$RETTYPE>>, ...) {
+                      ...
+                    }
+          - patterns:
+            - focus-metavariable: $REQ
+            - metavariable-regex:
+                metavariable: $RETTYPE
+                regex: (?i)^(rocket::Request|rocket::request::Request|actix_web::HttpRequest)$
+            - pattern-either:
+                - pattern-inside: |
+                    fn $FUNC(..., $REQ : &'r $RETTYPE<'_>, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    fn $FUNC(..., $REQ : &$RETTYPE, ...) {
+                      ...
+                    }
+                - pattern-inside: |
+                    fn $FUNC(..., $REQ: $RETTYPE, ...) {
+                      ...
+                    }
+          - patterns:
+            - pattern-either:
+                - pattern: $REQ.headers()
+                - pattern: $REQ.headers_mut()
+                - pattern: $REQ.path()
+                - pattern: $REQ.query_string()
+                - pattern: $REQ.cookies()
+                - pattern: $REQ.cookie(...)
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+          - focus-metavariable: $X
+          - pattern-either:
+            - patterns:
+              - pattern-not: web_lab::redirect($X, "...")
+              - pattern-either:
+                - patterns:
+                  - metavariable-regex:
+                      metavariable: $PATH
+                      regex: ^(/)$
+                  - pattern-either:
+                    - pattern: web_lab::redirect("$PATH", format!(..., $X, ...)) 
+                    - pattern: web_lab::redirect("$PATH".into(), $X)
+                    - pattern: web_lab::redirect("$PATH", $X)
+                - pattern: web_lab::redirect(format!(..., $X, ...))
+                - pattern: web_lab::redirect($X, ...)
+            - patterns:
+              - pattern-not: web::redirect($X, "...")
+              - pattern-either:
+                - patterns:
+                  - metavariable-regex:
+                      metavariable: $PATH
+                      regex: ^(/)$
+                  - pattern-either:
+                    - pattern: web::redirect("$PATH", format!(..., $X, ...)) 
+                    - pattern: web::redirect("$PATH".into(), $X)
+                    - pattern: web::redirect("$PATH", $X)
+                - pattern: web::redirect(format!(..., $X, ...))
+                - pattern: web::redirect($X, ...)
+            - patterns:
+              - pattern-not: Redirect::new($X, "...")
+              - pattern-either: 
+                - patterns:
+                  - metavariable-regex:
+                      metavariable: $PATH
+                      regex: ^(/)$
+                  - pattern-either:
+                    - pattern: Redirect::new("$PATH", format!(..., $X, ...)) 
+                    - pattern: Redirect::new("$PATH".into(), $X)
+                    - pattern: Redirect::new("$PATH", $X)
+                - pattern: Redirect::new(format!(..., $X, ...))
+                - pattern: Redirect::new($X, ...)
+            - patterns:
+              - pattern: Redirect::to($X)
+              - pattern-not: Redirect::to(format!(...))
+            - patterns:
+              - pattern: Redirect::to(format!("$PATH", $X))
+              - metavariable-regex:
+                  metavariable: $PATH
+                  regex: ^(/).*
+            - pattern: HttpResponse::$METHOD(). ... .insert_header((http::header::LOCATION, $X))
+    pattern-sanitizers:
+      - pattern: uri!(...)
+      - pattern: web::scope(...). ... .service(...)
+      - pattern: Err(...)
+      - pattern: err(...)

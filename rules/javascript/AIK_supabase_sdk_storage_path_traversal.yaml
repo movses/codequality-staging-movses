@@ -1,0 +1,81 @@
+rules:
+  - id: AIK_supabase_sdk_storage_path_traversal
+    message: Possible path traversal via Supabase Storage API with user-controlled path
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $PATH
+          - pattern: $_.storage.from($_).$METHOD($PATH, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(download|createSignedUploadUrl|uploadToSignedUrl|createSignedUrls|createSignedUrl|remove|move|update|upload)$
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      function $_(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $_.replace(...)
+          - pattern: replace(...)
+          - pattern: $_.basename(...)
+          - pattern: basename(...)
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      if (... || !$_.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $_.$FUNC("../") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("../") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || !$_.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... || $_.$FUNC("..") || ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (... && !$_.$FUNC("..") && ...) { ... }
+                      ...
+                  - pattern-inside: |
+                      if ($_.$FUNC("..")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$_.$FUNC("..")) { ... }
+                  - pattern-inside: |
+                      if ($_.$FUNC("../")) { ... }
+                      ...
+                  - pattern-inside: |
+                      if (!$_.$FUNC("../")) { ... }
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: ^(indexOf|includes|startsWith)$
+          - pattern-inside: |
+              $NORM = path.normalize(userId);
+              ...
+              $RES = path.join($BASE, $NORM);
+              ...
+              if (!$RES.startsWith(path.resolve($BASE))) { ... }
+              ...
+          - pattern-inside: |
+              $NORM = path.normalize(userId);
+              ...
+              $RES = path.join($BASE, $NORM);
+              ...
+              if ($RES.startsWith(path.resolve($BASE))) { ... }

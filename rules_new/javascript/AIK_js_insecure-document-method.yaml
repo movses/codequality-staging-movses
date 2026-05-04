@@ -2,80 +2,61 @@ rules:
   - id: AIK_js_insecure-document-method
     languages:
       - javascript
-      - typescript
-    message: User controlled data in methods like `innerHTML`, `outerHTML` or `document.write`
-      is an anti-pattern that can lead to XSS vulnerabilities
+    message: Potential XSS vulnerability
     mode: taint
-    options:
-      symbolic_propagation: true
     severity: ERROR
     pattern-sources:
       - patterns:
-        - pattern-either:
-          - pattern: location.hash
-          - pattern: location.search
-          - pattern: location.href
-          - pattern: location.pathname
-          - pattern: document.URL
-          - pattern: document.documentURI
-          - pattern: document.location.hash
-          - pattern: document.location.search
-          - pattern: document.location.href
-          - pattern: document.location.pathname
-          - pattern: document.location
-  
-      - patterns:
-        - pattern-either:
-          - pattern: $GLOBAL.location.hash
-          - pattern: $GLOBAL.location.search
-          - pattern: $GLOBAL.location.href
-          - pattern: $GLOBAL.location.pathname
-          - pattern: $GLOBAL.location
-        - metavariable-regex:
-            metavariable: $GLOBAL
-            regex: ^(document|window|self|parent)$
-
-      - patterns:
-        - pattern-either:
-          - pattern: $GLOBAL.document.documentURI
-          - pattern: $GLOBAL.document.location.hash
-          - pattern: $GLOBAL.document.location.search
-          - pattern: $GLOBAL.document.location.href
-          - pattern: $GLOBAL.document.location.pathname
-          - pattern: $GLOBAL.document.location
-        - metavariable-regex:
-            metavariable: $GLOBAL
-            regex: ^(window|self|parent)$
-
+          - pattern-either:
+              - pattern: $GLOBAL.location.$PROP
+              - pattern: $GLOBAL.document.location.$PROP
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(hash|search|href|pathname)$
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
       - patterns:
           - pattern-either:
-              - patterns:
-                  - pattern-inside: function ... ($REQ, $RES) {...}
-                  - pattern-either:
-                      - pattern: $REQ.$QUERY
-                      - pattern: $REQ.$BODY.$PARAM
+              - pattern: $GLOBAL.location
+              - pattern: $GLOBAL.document.documentURI
+              - pattern: $GLOBAL.document.location
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
+      - patterns:
+        - pattern: location.$PROP
+        - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(hash|search|href|pathname)$
+      - patterns:
+        - pattern-either:
+          - pattern: document.URL
+          - pattern: document.referrer
+          - pattern: window.name
+          - pattern: document.documentURI
+      - patterns:
+          - pattern-either:
+              - pattern: this.props.$_
               - patterns:
                   - pattern-inside: |
-                      function $FUN(..., $INPUT, ...) {
+                      function $_(..., $INPUT, ...) {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
               - patterns:
                   - pattern-inside: |
                       (..., $INPUT, ...) => {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
           - focus-metavariable: $INPUT
           - pattern-either:
-              - pattern: $EL.innerHTML = $INPUT;
-              - pattern: $EL.outerHTML = $INPUT;
+              - pattern: $_.innerHTML = $INPUT;
+              - pattern: $_.outerHTML = $INPUT;
               - pattern: document.write($INPUT)
-          - pattern-not: $EL.innerHTML = "...";
-          - pattern-not: $EL.outerHTML = "...";
-          - pattern-not: document.write("...")
     pattern-sanitizers:
       - patterns:
         - pattern-either:
@@ -83,16 +64,16 @@ rules:
             - pattern: htmlEscape(...)
             - pattern: sanitizeHtml(...)
             - pattern: attrEscape(...)
-            - pattern: location.hostname
-            - pattern: location.origin
-            - pattern: location.port
-            - pattern: location.protocol
+      - patterns:
+          - pattern: DOMPurify.sanitize(...)
+          - pattern-not: "DOMPurify.sanitize(..., { SAFE_FOR_TEMPLATES: { html: true } })"
       - patterns:
           - pattern-either:
-            - pattern: $GLOBAL.location.hostname
-            - pattern: $GLOBAL.location.origin
-            - pattern: $GLOBAL.location.port
-            - pattern: $GLOBAL.location.protocol
+            - pattern: $GLOBAL.location.$ANY
+            - pattern: $GLOBAL.document.location.$ANY
           - metavariable-regex:
               metavariable: $GLOBAL
-              regex: ^(document|window|self)$
+              regex: ^(document|window|self|parent)$
+          - metavariable-regex:
+              metavariable: $ANY
+              regex: ^(?!(hash|search|href|pathname)$).*$

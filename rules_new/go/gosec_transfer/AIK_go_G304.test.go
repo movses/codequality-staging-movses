@@ -153,3 +153,55 @@ func createFile(file string) *os.File {
 	}
 	return f
 }
+
+func (o *Options) Validate() (bool, error) {
+	// ruleid: AIK_go_G304
+	f, err := os.Create(o.file)
+	return true, err
+}
+
+func test(filePath string) {
+	var function = func(o *Options) (bool, error) {
+		// ruleid: AIK_go_G304
+		f, err := os.Create(o.file)
+		return true, err
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+		// ruleid: AIK_go_G304
+		f, err := os.Create(o.file)
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+	    if strings.Contains(o.file, "../") || strings.Contains(o.file, "..\\") {
+    		fmt.Println("Invalid file path")
+    		return nil
+    	}
+		// ok: AIK_go_G304
+		f, err := os.Create(o.file)
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+	    if strings.Contains(o.file, "../") {
+    		fmt.Println("Invalid file path")
+    		return nil
+    	}
+		// ok: AIK_go_G304
+		f, err := os.Create(o.file)
+	}
+}
+
+func test(filePath string) {
+	var function = func(o *Options) {
+	    if !strings.Contains(o.file, "../") && !strings.Contains(o.file, "..\\") {
+            // ok: AIK_go_G304
+            f, err := os.Create(o.file)
+        }
+	}
+}

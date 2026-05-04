@@ -18,9 +18,30 @@ namespace DifferentNamespace.Controllers
          [HttpGet]
         public ActionResult UnsafeRedirect(string returnUrl)
         {
+            group.MapGet("/redirect", (string url) =>
+            {
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                return Results.Redirect(url);
+            });
             // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
             return Redirect(returnUrl);
         }
+
+        [HttpGet]
+        public ActionResult UnsafeRedirect(string returnUrl)
+        {
+            // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return (url.IsLocalUrl(returnUrl)) ? Nothing(returnUrl) : Redirect(returnUrl);
+        }
+
+
+        [HttpGet]
+        public ActionResult UnsafeRedirect(string returnUrl)
+        {
+            // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return (url.IsLocalUrl(returnUrl)) ? Redirect(returnUrl) : RedirectToAction("home");
+        }
+
 
         [HttpGet]
         public ActionResult UnsafeRedirect(string returnUrl)

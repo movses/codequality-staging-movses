@@ -140,12 +140,14 @@ rules:
                   ...
       - patterns:
           - pattern-either:
+              - pattern: self
               - pattern: request
               - pattern: session
     pattern-sanitizers:
       - pattern-either:
           - pattern: int(...)
           - pattern: float(...)
+          - pattern: print(...)
           - pattern: $SOURCE.__dataclass_fields__
           - pattern-regex: .*#\s?nosec\s*
           - pattern-regex: .*#\s?nosec\s* |

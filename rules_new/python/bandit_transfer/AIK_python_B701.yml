@@ -5,9 +5,14 @@ rules:
     languages:
       - python
     patterns:
-        - pattern: jinja2.Environment(...)
+        - pattern-either:
+            - pattern: jinja2.Environment(...)
+            - pattern: jinja2.Template(...)
         - pattern-not: jinja2.Environment(..., autoescape=True, ...)
         - pattern-not: jinja2.Environment(..., autoescape=select_autoescape(), ...)
         - pattern-not: jinja2.Environment(..., autoescape=$JINJA.select_autoescape(), ...)
+        - pattern-not: jinja2.Template(..., autoescape=True, ...)
+        - pattern-not: jinja2.Template(..., autoescape=select_autoescape(), ...)
+        - pattern-not: jinja2.Template(..., autoescape=$JINJA.select_autoescape(), ...)
         - pattern-not-regex: .*#\s?nosec\s*
         - pattern-not-regex: .*#\s?nosec\s* |

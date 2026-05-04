@@ -27,12 +27,15 @@ rules:
                   $RES.getOutputStream().$METHOD(...);
                   ...
                   $RES.setContentType("application/xml");
-    # - patterns:
-    #   - pattern: |
-    #               $TYPE $VAR = $RES.getWriter();
-    #               ...
-    #               $VAR.$METHOD(...);
-  
+#    - patterns:
+#        - pattern: |
+#                $TYPE $VAR = $RES.getWriter();
+#                ...
+#                $VAR.$METHOD(..., $SOURCE, ...);
+#        - focus-metavariable: $SOURCE
+    - patterns:
+        - pattern: return "..." + $SOURCE + ...;
+        - focus-metavariable: $SOURCE
   pattern-sources:
     - patterns:
       - focus-metavariable: $REQ
@@ -43,3 +46,6 @@ rules:
     - patterns:
       - focus-metavariable: $SOURCE
       - pattern: $FUNC(..., String $SOURCE , ... , HttpServletResponse $RES , ...) { ... }
+    - patterns:
+      - focus-metavariable: $SOURCE
+      - pattern: $FUNC(..., @RequestParam(...) String $SOURCE, ... ) { ... }

@@ -1,0 +1,41 @@
+# Image for opengrep. It's called spotbugs for legacy reasons
+FROM --platform=linux/amd64 amazonlinux:2023.11.20260413.0@sha256:ceeab7e010ed03ea155cfbbfd7140672eba5a49e1110b8b4ed35342312c3f21a
+
+# Update system packages
+RUN dnf update -y
+
+# Install Python 3.13 and other dependencies
+RUN dnf install -y python3.13 python3.13-pip
+
+# sentry_sdk, pusher
+COPY requirements.spotbugs.txt  .
+RUN pip3.13 install -r requirements.spotbugs.txt
+
+# ---- Remove pip from final runtime layer (system) to avoid CVEs ----
+# Keep already-installed site-packages (semgrep + deps), but remove pip itself.
+RUN set -eux; \
+    for p in pip pip3 pip3.13; do \
+      if command -v "$p" >/dev/null 2>&1; then rm -f "$(command -v "$p")"; fi; \
+    done; \
+    for SITE in $(python3.13 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
+      rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info "$SITE"/pip-*.egg-info; \
+    done; \
+    rm -rf /root/.cache/pip
+
+# Custom opengrep rules
+COPY rules_new/ /var/lib/rules_new/
+COPY rules/ /var/lib/rules/
+COPY rules_pulumi/ /var/lib/rules_pulumi/
+
+# Opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.18.0/opengrep_manylinux_x86 /usr/local/bin/opengrep
+RUN opengrep --version
+
+# Copy function code and modules
+COPY src/ /app/src/
+
+# Set working directory
+WORKDIR /app
+
+# Set the CMD to run the handler script
+ENTRYPOINT [ "python3.13", "src/handler.py" ]

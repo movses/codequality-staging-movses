@@ -1,0 +1,19 @@
+rules:
+  - id: AIK_python_pulumi-storage-account-with-public-access
+    message: Ensure security by disabling public network access to Azure Storage Account
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - metavariable-regex:
+          metavariable: $AZURE
+          regex: (pulumi_azure_native|pulumi_azure)
+      - metavariable-regex:
+          metavariable: $ACCESS
+          regex: (public_network_access)
+      - pattern-either:
+        - pattern-inside:  |
+            $AZURE.storage.StorageAccount("$NAME", ..., $ACCESS="Enabled", ...)
+        - pattern-inside:  |
+            $AZURE.storage.StorageAccount("$NAME", ..., $ACCESS=$AZURE.storage.PublicNetworkAccess.ENABLED, ...)
+      - focus-metavariable: $ACCESS

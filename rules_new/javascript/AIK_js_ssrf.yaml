@@ -151,7 +151,9 @@ rules:
           - pattern-either:
               - patterns:
                   # axios.get(url);
-                  - pattern: $LIB.$METHOD($URL, ...)
+                  - pattern-either:
+                    - pattern: $LIB.$METHOD($URL, ...)
+                    - pattern: (await $LIB.$METHOD)($URL, ...)
                   - focus-metavariable: $URL
                   - metavariable-regex:
                       metavariable: $METHOD
@@ -237,17 +239,7 @@ rules:
                   - pattern: $LIB($URL)
                   - focus-metavariable: $URL
       # fetch
+      # Also a nodejs native lib, can be casted without explicit imports
       - patterns:
-          # check for import
-          - pattern-either:
-              - pattern-inside: |
-                  $LIB = require('node-fetch')
-                  ...
-              - pattern-inside: |
-                  import $LIB from 'node-fetch'
-                  ...
-          - pattern-either:
-              - patterns:
-                  # fetch(url, ...);
-                  - pattern: $LIB($URL)
-                  - focus-metavariable: $URL
+          - pattern: fetch($URL)
+          - focus-metavariable: $URL

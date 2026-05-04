@@ -1,0 +1,29 @@
+rules:
+  - id: AIK_js-bypass-security-trust-url
+    message: "Calling this method with untrusted user data exposes your application to XSS security risks"
+    severity: INFO
+    languages:
+      - javascript
+    metadata:
+      category: security
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+    pattern-sources:
+      - patterns:
+        - pattern-inside: |
+            function $FUNC(..., $URL, ...) { ... }
+        - focus-metavariable: $URL
+      - patterns:
+        - pattern-inside: |
+            export class $CLASS {
+              $SOURCE: $TYPE = $ANY;
+            }
+        - focus-metavariable: $SOURCE
+    pattern-sinks:
+      - patterns:
+# Adding new sinks based on DomSanitizer risky methods, see the docs: https://angular.dev/api/platform-browser/DomSanitizer
+        - metavariable-regex:
+            metavariable: $BYPASS
+            regex: ^(bypassSecurityTrustHtml|bypassSecurityTrustStyle|bypassSecurityTrustScript|bypassSecurityTrustResourceUrl|bypassSecurityTrustUrl)$
+        - pattern: $DOMSANITIZER.$BYPASS($URL);

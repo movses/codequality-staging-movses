@@ -1,0 +1,72 @@
+rules:
+  - id: AIK_ts_eval_nodejs
+    message: User controlled data in eval() or similar functions may result in Server Side Injection or Remote Code Injection
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                      ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      function $_(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - pattern: document.querySelector
+              - pattern: document.forms
+              - pattern: document.cookie
+              - pattern: new URLSearchParams(...)
+              - pattern: localStorage
+              - pattern: sessionStorage
+              - pattern: fetch(...)
+              - pattern: context.searchParams
+              - pattern: context.params
+              - pattern: useRouter
+              - pattern: useSearchParams
+              - pattern: useParams
+              - pattern: usePathname
+              - pattern: useLocation
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  new Function(..., <...$INPUT...>, ...)
+              - pattern: |
+                  eval(<...$INPUT...>)
+          - pattern-not: |
+              new Function(function $_(...){...}, ...)
+          - pattern-not: |
+              eval(function $_(...){...})
+          - focus-metavariable: $INPUT
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $FUN("..." + $INPUT + ..., $_)
+              - pattern: |
+                  $FUN($INPUT + "...", $_)
+              - pattern: |
+                  $FUN("..." + $INPUT, $_)
+              - pattern: |
+                  $FUN(`...${$INPUT}...`, $_)
+          - pattern-not: |
+              $FUN(function $_(...){...}, $_)
+          - pattern-not: |
+              $FUN($_(...), $_)
+          - focus-metavariable: $INPUT
+          - metavariable-regex:
+              metavariable: $FUN
+              regex: ^(setTimeout|setInterval)$
+    pattern-sanitizers:
+      - pattern: Math.$FUNC(...)
+      - pattern: parseInt(...)

@@ -1,0 +1,44 @@
+rules:
+- id: "AIK_c_Strcpy"
+  languages:
+  - "c"
+  mode: taint
+  message: strcpy found
+  pattern-sources:
+    - patterns:
+      - pattern-either:
+        - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM[], ...) { ... }
+        - pattern-inside: $RETURN $FUNC(..., $TYPE *$PARAM, ...) { ... }
+        - pattern-inside: $RETURN $FUNC(..., $TYPE $PARAM, ...) { ... }
+      - pattern: $PARAM
+  pattern-sinks:
+    - patterns:
+      - pattern: strcpy(..., $PARAM)
+      - focus-metavariable: $PARAM
+  pattern-sanitizers:
+    - pattern: strlen(...)
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            *$ALLOC = malloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            $ALLOC = malloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            *$ALLOC = calloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
+    - patterns:
+      # Likely the correct size is allocated based on the length of the source
+      - pattern-inside: |
+            $ALLOC = calloc(...);
+            ...
+      - pattern: strcpy($ALLOC, $PARAM);
+  severity: "ERROR"

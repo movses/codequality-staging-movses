@@ -33,6 +33,22 @@ jobs:
       - name: Checkout Repository
         # ruleid: AIK_yaml_tj_actions_compromised_action
         uses: tj-actions/changed-files@v2
+      
+      - name: Checkout Repository
+        # ruleid: AIK_yaml_tj_actions_compromised_action
+        uses: tj-actions/changed-files@v43
+
+      - name: Checkout Repository
+        # ruleid: AIK_yaml_tj_actions_compromised_action
+        uses: tj-actions/changed-files@v45.9.9
+      
+      - name: Checkout Repository
+        # ruleid: AIK_yaml_tj_actions_compromised_action
+        uses: tj-actions/changed-files@v44
+
+      - name: Checkout Repository
+        # ok: AIK_yaml_tj_actions_compromised_action
+        uses: tj-actions/changed-files@v46.0.1
 
       - name: Set Up Node.js
         # ruleid: AIK_yaml_tj_actions_compromised_action

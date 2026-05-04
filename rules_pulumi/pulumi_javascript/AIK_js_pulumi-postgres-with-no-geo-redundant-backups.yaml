@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_js_pulumi-postgres-with-no-geo-redundant-backups
+    message: Ensure security by enabling Geo-Redundant Backups in Azure PostgreSQL
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., dbforpostgresql, ... } from $AZURE
+              ...
+      - patterns:
+        - pattern-inside:  |
+            new $AZURE.dbforpostgresql.Server("$POSTGRES", { ... }, ...)
+        - pattern: |
+            geoRedundantBackup: $ACCESS
+        - pattern-not: |
+            geoRedundantBackup: "Enabled"
+        - pattern-not: |
+            geoRedundantBackup: $AZURE.dbforpostgresql.GeoRedundantBackupEnum.Enabled

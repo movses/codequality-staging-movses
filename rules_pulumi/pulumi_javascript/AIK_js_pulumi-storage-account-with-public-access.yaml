@@ -1,0 +1,41 @@
+rules:
+  - id: AIK_js_pulumi-storage-account-with-public-access
+    message: Ensure security by disabling public network access to Azure Storage Account
+    languages:
+      - javascript
+    severity: ERROR
+    patterns:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $PULUMI
+            regex: (@pulumi/.*)
+        - pattern-either:
+          - pattern-inside: |
+              $AZURE = require('$PULUMI')
+              ...
+          - pattern-inside: |
+              $AZURE = require('$PULUMI').$FUNC(...)
+              ...
+          - pattern-inside: |
+              import $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., $AZURE, ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import $AZURE,{ ... } from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import * as $AZURE from '$PULUMI'
+              ...
+          - pattern-inside: |
+              import { ..., storage, ... } from $AZURE
+              ...
+      - patterns:
+        - pattern-inside:  |
+            new $AZURE.storage.StorageAccount("$NAME", { ... }, ...)
+        - pattern-either:
+            - pattern: |
+                publicNetworkAccess: "Enabled"
+            - pattern: |
+                publicNetworkAccess: $AZURE.storage.PublicNetworkAccess.Enabled

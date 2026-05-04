@@ -16,7 +16,7 @@ rules:
       - pattern-not: |
           free($VAR);
           ...
-          return $OK;
+          return ...;
           ...
           free($VAR);
       - pattern-inside: |

@@ -1,0 +1,47 @@
+rules:
+  - id: AIK_Rust-hardcoded-tmp-dir
+    message: Insecure temporary directory creation detected
+    languages:
+      - rust
+    severity: WARNING
+    patterns:
+      - pattern-not-inside: |
+          #[cfg(test)]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod tests {
+          ...
+          }
+      - pattern-not-inside: |
+          #[cfg(any(test, feature = "testing"))]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test]
+          fn $FUNC(...) {
+          ...
+          }
+      - pattern-not-inside: |
+          #[$CRATE::test(...)]
+          fn $FUNC(...) {
+          ...
+          }
+      - patterns:
+          - metavariable-regex:
+              metavariable: $TMP
+              regex: (?i)^(tmp|/tmp|temp|/temp).*
+          - pattern-either:
+            - pattern: std::fs::create_dir_all("$TMP");
+            - pattern: std::fs::create_dir("$TMP");
+            - pattern: std::fs::File::create("$TMP");
+            - pattern: std::fs::File::create_new("$TMP");
+            - pattern: std::fs::File::create_buffered("$TMP");

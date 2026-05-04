@@ -1,0 +1,13 @@
+rules:
+  - id: AIK_python_pulumi-azure-registry-admin-enabled
+    message: Ensure security by disabling ACR admin account
+    languages:
+      - python
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern:  |
+              pulumi_azure_native.containerregistry.Registry(..., admin_user_enabled=True, ...)
+          - pattern:  |
+              pulumi_azure.containerregistry.Registry(..., admin_user_enabled=True, ...)
+      - pattern: "True"

@@ -1,8 +1,12 @@
-import lxml
+import lxml.etree as etree
 
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B320
     return lxml.etree.parse(user_id)
+
+def fetch_user_by_id() -> str:
+    # ruleid: AIK_python_B320
+    return lxml.etree.parse(request.form.get('code'))
 
 def fetch_user_by_id(user_id: str) -> str:
     # ruleid: AIK_python_B320

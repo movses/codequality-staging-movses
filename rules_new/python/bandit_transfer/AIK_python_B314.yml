@@ -8,19 +8,22 @@ rules:
     pattern-sources:
       - patterns:
           - pattern: $PARAM
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+          - pattern-not-regex: .*#\s?nosec\s* |
+          - pattern-not-regex: .*#\s?nosec\s*
+      - patterns:
           - pattern-either:
-              - pattern-inside: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
+              - pattern: request
+              - pattern: session
           - pattern-not-regex: .*#\s?nosec\s* |
           - pattern-not-regex: .*#\s?nosec\s*
     pattern-sinks:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern-either:
-                  - pattern: xml.etree.ElementTree.$METHOD($PARAM, ...)
-                  - pattern: etree.ElementTree.$METHOD($PARAM, ...)
+              - pattern: xml.etree.ElementTree.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(parse|fromstring|iterparse|XMLParser)$

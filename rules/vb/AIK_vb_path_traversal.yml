@@ -1,0 +1,132 @@
+rules:
+  - id: AIK_vb_path_traversal
+    languages:
+      - vb
+    severity: ERROR
+    message: The application dynamically constructs file or path information which can lead to Path Traversal.
+    mode: taint
+    paths:
+        exclude:
+            - "*.designer.vb"
+            - "*.Designer.vb"
+    pattern-sources:
+        - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-inside: |
+                    Sub $METHOD(..., $PARAM, ...)
+                      ...
+                    End Sub
+        - pattern: $INPUT.ReadLine()
+        - pattern: HttpContext.Current.Request.$QUERY(...)
+        - pattern: $INPUT.Text
+        - pattern: Clipboard.GetText()
+        - pattern: Environment.GetCommandLineArgs()
+        - patterns:
+              - pattern-inside: |
+                    Class $CLASS
+                      Inherits Controller
+                      ...
+                    End Class
+              - pattern: Request
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: System.IO.Directory.$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?i)^(Delete|GetFiles)$
+              - patterns:
+                  - pattern: ($E As System.IO.FileInfo).$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?i)^(CopyTo|MoveTo|Replace)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: |
+                          Dim $FILE = New System.IO.FileInfo($PARAM)
+                          ...
+                          $FILE.$METHOD(...)
+                      - pattern: |
+                          Dim $FILE = New FileInfo($PARAM)
+                          ...
+                          $FILE.$METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?i)^(CopyTo|MoveTo|Replace|Open|OpenRead|OpenWrite|Create|Delete)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: New $CLASS($PARAM, ...)
+                      - pattern: New System.IO.$CLASS($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $CLASS
+                      regex: ^(StreamReader|StreamWriter|FileStream)$
+              - patterns:
+                  - pattern: System.IO.File.$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(AppendText|CreateText|Delete|OpenRead|OpenText|OpenWrite|ReadAllBytes(Async)?|AppendAllLines(Async)?|AppendAllText(Async)?|Create|Open|ReadAllLines(Async)?|ReadAllText(Async)?|ReadLines|WriteAllBytes(Async)?|WriteAllLines(Async)?|WriteAllText(Async)?|SetAccessControl)$
+              - patterns:
+                  - pattern: System.IO.File.$METHOD(..., $PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(Copy|Move|Replace)$
+              - patterns:
+                  - pattern: System.Reflection.Assembly.$METHOD($PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(LoadFile|ReflectionOnlyLoadFrom|UnsafeLoadFrom|LoadFrom)$
+              - patterns:
+                  - pattern: ($E As System.Net.WebClient).$METHOD($SSRF, $PARAM, ...) # first parameter is a URL, not vulnerable to Path Traversal
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(DownloadFile((Task)?Async)?)$
+              - patterns:
+                  - pattern: ($E As System.IO.Compression.ZipFileExtensions).$METHOD(..., $PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(CreateEntryFromFile|ExtractToDirectory)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: ($E As System.Web.HttpResponse).$METHOD($PARAM)
+                      - pattern: ($E As System.Web.HttpResponseBase).$METHOD($PARAM)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: (?)^(TransmitFile|WriteFile)$
+              - pattern: System.Xml.XmlReader.Create($PARAM, ...)
+              - pattern: ($E As System.IO.Compression.ZipFileExtensions).ExtractToFile($PARAM, ...)
+              - pattern: System.IO.Directory.Move(..., $PARAM, ...)
+              - pattern: System.AppDomain.AppendPrivatePath($PARAM)
+              - pattern: New System.Web.Mvc.FilePathResult($PARAM, ...)
+              - pattern: New Microsoft.AspNetCore.Mvc.PhysicalFileResult($PARAM, ...)
+              - pattern: ($E As Microsoft.AspNetCore.Mvc.RazorPages.PageModel).PhysicalFile($PARAM, ...)
+              - pattern: PhysicalFile($PARAM, ...)
+              - pattern: ($E As System.Web.UI.WebControls.FileUpload).SaveAs($PARAM)
+          - focus-metavariable: $PARAM
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: ($E As Microsoft.Extensions.FileProviders.PhysicalFileProvider).GetFileInfo(...)
+          - pattern: ($E As System.Web.HttpServerUtility).MapPath(...)
+          - pattern: ($E As System.Web.HttpServerUtilityBase).MapPath(...)
+          - pattern: ($E As System.Web.HttpRequest).MapPath(...)
+          - patterns:
+              - pattern-either:
+                  - pattern: New System.IO.$CLASS(...)
+                  - pattern: New $CLASS(...)
+              - metavariable-regex:
+                  metavariable: $CLASS
+                  regex: (?i)^(StringReader|TextReader|Stream)$
+          # This method prevents path traversal attacks by extracting only the filename (the last path segment) and ignoring
+          # navigation attempts (such as ../). For more details, refer to the documentation:
+          # https://learn.microsoft.com/en-us/dotnet/api/system.io.path.getfilename?view=net-9.0#system-io-path-getfilename(system-string)
+          - pattern: System.IO.Path.GetFileName(...)
+          - pattern: System.IO.Directory.GetFiles(...).Count
+          - pattern: System.IO.Directory.GetFiles(...).Length
+#          - pattern-inside: | Not possible with current opengrep version
+#              If ... OrElse $PARAM.Contains("../") OrElse ... Then
+#                ...
+#              End If
+#          - pattern-inside: |
+#              If ... AndAlso $PARAM.Contains("../") AndAlso ... Then
+#                ...
+#              End If
