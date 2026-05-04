@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import shutil
 import zipfile
+from config import IS_ISOLATED_LAMBDA
 from patch_parser import parse_diff
 from logger import logger as LOG
 
@@ -18,6 +19,11 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
       - end_zip: zip of end files
       - added_lines: array of added line numbers per file
     """
+    if IS_ISOLATED_LAMBDA != "1":
+        raise RuntimeError(
+            "sparse_clone_and_extract requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
+        )
+
     if not git_url:
         raise ValueError("git_url is required for sparse clone")
 
@@ -33,7 +39,7 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
         _run_git(["-C", repo_dir, "sparse-checkout", "init", "--no-cone"])
-        _run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone"] + all_changed_files)
+        _run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone", "--"] + all_changed_files)
 
         # 3. Checkout start_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out start_sha")
