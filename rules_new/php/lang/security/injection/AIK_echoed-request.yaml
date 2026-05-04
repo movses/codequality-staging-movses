@@ -27,6 +27,8 @@ rules:
   metadata:
     technology:
     - php
+    options:
+      max_match_per_file: 50
     cwe:
     - "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
     owasp:
