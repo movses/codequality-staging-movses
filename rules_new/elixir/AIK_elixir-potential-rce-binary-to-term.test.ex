@@ -22,7 +22,7 @@ end
 
 def deserialize_data(data) when is_list(data) do
   for line <- data do
-    # todo: AIK_elixir-potential-rce-binary-to-term opengrep problem
+    # ruleid: AIK_elixir-potential-rce-binary-to-term
     line
     |> Base.decode64!()
     |> :erlang.binary_to_term()

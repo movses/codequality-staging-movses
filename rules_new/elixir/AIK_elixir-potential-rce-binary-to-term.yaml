@@ -28,7 +28,6 @@ rules:
       - patterns:
         - pattern-either:
           - pattern: :erlang.binary_to_term(...)
-          - pattern: $X |> :erlang.binary_to_term(...)
     pattern-sanitizers:
       - pattern-either:
         - pattern: String.replace(...)
