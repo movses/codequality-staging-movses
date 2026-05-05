@@ -1,5 +1,5 @@
 # Image for opengrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 amazonlinux:2023
+FROM --platform=linux/amd64 amazonlinux:2023.11.20260427.1@sha256:82085f72b15db462da227bd8a45c925c72f9d6f25965d22f1c31c47e0a803d80
 
 # Update system packages
 RUN dnf update -y
@@ -10,7 +10,6 @@ RUN dnf install -y python3.13 python3.13-pip
 # sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3.13 install -r requirements.spotbugs.txt
-RUN semgrep --version
 
 # ---- Remove pip from final runtime layer (system) to avoid CVEs ----
 # Keep already-installed site-packages (semgrep + deps), but remove pip itself.
@@ -29,7 +28,7 @@ COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep
-ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.16.3/opengrep_manylinux_x86 /usr/local/bin/opengrep
+ADD --chmod=755 https://github.com/opengrep/opengrep/releases/download/v1.20.0/opengrep_manylinux_x86 /usr/local/bin/opengrep
 RUN opengrep --version
 
 # Copy function code and modules
