@@ -51,7 +51,7 @@ rules:
               - pattern: ($_ As HttpClient).$FUNC($URL, ...)
               - metavariable-regex:
                   metavariable: $FUNC
-                  regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync|PostAsync|Send|SendAsync)$
+                  regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync|PostAsync)$
             - patterns:
               - pattern: ($_ As WebClient).$FUNC($URL, ...)
               - metavariable-regex:
@@ -64,6 +64,7 @@ rules:
           - pattern: New TcpClient($URL, ...)
           - pattern: New System.Net.Sockets.TcpClient($URL, ...)
           - pattern: New Uri($URL, ...)
+          - pattern: New HttpRequestMessage($_, $URL, ...)
   pattern-sanitizers:
     - pattern-either:
       - patterns:
