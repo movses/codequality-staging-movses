@@ -2,10 +2,7 @@ rules:
   - id: AIK_swift-sqli
     languages:
       - swift
-    message: |
-      The input values included in SQL queries need to be passed in safely. Bind
-      variables in prepared statements can be used to easily mitigate the risk of
-      SQL injection.
+    message: SQL injection possible
     severity: ERROR
     mode: taint
     options:
@@ -13,111 +10,61 @@ rules:
       taint_assume_safe_booleans: true
     pattern-sources:
       - pattern-either:
-        - patterns:
-            - focus-metavariable: $PARAM
-            - pattern-either:
-                - pattern-inside: |
-                    func $_(..., $PARAM: $_, ...) {...}
-        - pattern: $PARAM = $_.text ?? ""
-        - pattern: $PARAM = $_.text
-        - pattern: $PARAM = readLine()
-        - pattern: $PARAM = readLine() ?? ""
-        - pattern: $PARAM = UIPasteboard.general.string ?? ""
-        - pattern: $PARAM = UIPasteboard.general.string
-        - pattern: $PARAM = CommandLine.arguments[$_]
-        - pattern: $PARAM = CommandLine.arguments[$_] ?? ""
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-either:
+                  - pattern-inside: |
+                      func $_(..., $PARAM: $_, ...) {...}
+          - pattern: $_.text
+          - pattern: readLine()
+          - pattern: UIPasteboard.general.string
+          - pattern: CommandLine.arguments[$_]
     pattern-sinks:
       - patterns:
+          - focus-metavariable: $EXPR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
           - pattern-either:
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL" + $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL" + ... + $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL\($EXPR)..."
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      $_ = "$SQL"
-                      ...
-                      $_.append(<...$EXPR...>)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL".append(<...$EXPR...>)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      $_ = "$SQL"
-                      ...
-                      $_.appending(<...$EXPR...>)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      "$SQL".appending(<...$EXPR...>)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      $_ = "$SQL"
-                      ...
-                      $_ += $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      String(format: "$SQL", ..., $EXPR, ...)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
-              - patterns:
-                  - focus-metavariable: $EXPR
-                  - pattern: |
-                      $_ =  ["$SQL", ..., $EXPR, ...].joined(separator: "$_")
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+              - pattern: |
+                  "$SQL" + $EXPR
+              - pattern: |
+                  "$SQL" + ... + $EXPR
+              - pattern: |
+                  "$SQL\($EXPR)..."
+              - pattern: |
+                  $_ = "$SQL"
+                  ...
+                  $_.append(<...$EXPR...>)
+              - pattern: |
+                  "$SQL".append(<...$EXPR...>)
+              - pattern: |
+                  $_ = "$SQL"
+                  ...
+                  $_.appending(<...$EXPR...>)
+              - pattern: |
+                  "$SQL".appending(<...$EXPR...>)
+              - pattern: |
+                  $_ = "$SQL"
+                  ...
+                  $_ += $EXPR
+              - pattern: |
+                  String(format: "$SQL", ..., $EXPR, ...)
+              - pattern: |
+                  $_ =  ["$SQL", ..., $EXPR, ...].joined(separator: "$_")
     pattern-sanitizers:
       - pattern-either:
           - pattern: |
               $_.replacing(...)
           - pattern: |
               print(...)
-# Added just in case
+          # Added just in case
           - patterns:
               - metavariable-regex:
                   metavariable: $LOG
                   regex: ^(log|debug|trace|error|info|warning|fault|critical|notice)$
               - pattern: |
-                   $_.$LOG(...)
-# guard statement not working yet (see docs for guard statements in Swift: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#Guard-Statement)
-         # - pattern: |
-           #   guard (try? $_.wholeMatch(in: $INPUT)) # != nil
+                  $_.$LOG(...)
+          # guard statement not working yet (see docs for guard statements in Swift: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#Guard-Statement)
+          # - pattern: |
+          #   guard (try? $_.wholeMatch(in: $INPUT)) # != nil
