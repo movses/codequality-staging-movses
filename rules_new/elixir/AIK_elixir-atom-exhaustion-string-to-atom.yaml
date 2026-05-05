@@ -40,6 +40,5 @@ rules:
           - focus-metavariable: $X
           - pattern-either:
               - pattern: String.to_atom($X)
-              - pattern: $X |> String.to_atom()
     pattern-sanitizers:
       - pattern: Enum.find(...)
