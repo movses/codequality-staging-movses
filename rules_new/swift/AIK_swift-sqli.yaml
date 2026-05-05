@@ -55,16 +55,34 @@ rules:
     pattern-sanitizers:
       - pattern-either:
           - pattern: |
+              SQLiteDatabase.quote($_)
+# It should not be considered a sanitizer in all cases, but we may have customers wanting to use this as a first defensive measure (https://ssojet.com/escaping/sql-escaping-in-swift#safely-handling-string-literals-in-sql)
+          - pattern: |
+              $_.replacingOccurrences(of: "$_", with: "$_")
+          - pattern: |
               $_.replacing(...)
           - pattern: |
               print(...)
+          - pattern: |
+              $_(.error, ...)
+          - pattern: |
+              $_(message: ...)
           # Added just in case
           - patterns:
               - metavariable-regex:
                   metavariable: $LOG
-                  regex: ^(log|debug|trace|error|info|warning|fault|critical|notice)$
+                  regex: ^(debug|trace|error|info|warning|fault|critical|notice|print|verbose)$
               - pattern: |
                   $_.$LOG(...)
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: ^(log|logger|Logger|Log|NSLog|OSLog|os_log)$
+              - pattern-either:
+                - pattern: |
+                    $LOG.$_(...)
+                - pattern: |
+                    $LOG(...)
           - patterns:
               - pattern-inside: |
                   guard <... $_.contains($SAFE_EXPR) ...> else { ... }

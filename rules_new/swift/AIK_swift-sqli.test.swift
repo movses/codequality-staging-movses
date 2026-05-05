@@ -6,6 +6,14 @@ import SQLite
 import SQLite3
 import UIKit
 import Vapor
+import NSLog
+import XLogger
+import SCLogger
+import os.log
+import OSLog
+
+// OSLog set (real-life scenario)
+let netLogger = Logger(subsystem: "com.myapp.network", category: "HTTP")
 
 func findUser(byUsername username: String) {
     var db: OpaquePointer?
@@ -131,6 +139,16 @@ class Bridge: NSObject, WKScriptMessageHandler {
         // ruleid: AIK_swift-sqli
         let sql = "UPDATE prefs SET v = '\(payload)' WHERE k = 'x'"
         _ = sql
+        // ok: AIK_swift-sqli
+        Logger.promptYesNo("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
+        // ok: AIK_swift-sqli
+        NSLog("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
+        // ok: AIK_swift-sqli
+        logSqlError(message: "UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
+        // ok: AIK_swift-sqli
+        netLogger.info("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
+        // ok: AIK_swift-sqli
+        os_log("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'", log: networkLog, type: .info, id)
     }
 }
 
@@ -265,18 +283,26 @@ func parameterBinding(db: OpaquePointer, name: String) {
 }
 
 func notSanitizers(db: OpaquePointer, t: String) {
+// (see the docs https://developer.apple.com/documentation/foundation/nscharacterset/urlqueryallowed)
     let a =
         t.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
     // ruleid: AIK_swift-sqli
     let s1 = "SELECT * FROM x WHERE c = '\(a)'"
     let b = t.replacingOccurrences(of: "'", with: "''")
 
-    // ruleid: AIK_swift-sqli
+    // ok: AIK_swift-sqli
     let s2 = "SELECT * FROM x WHERE c = '\(b)'"
 
     let c = t.trimmingCharacters(in: .whitespaces).lowercased()
     // ruleid: AIK_swift-sqli
     let s3 = "SELECT * FROM x WHERE c = '\(c)'"
+
+    // ok: AIK_swift-sqli
+    let count = try db.fetchOne(Int.self, SQLRequest("SELECT COUNT(*) FROM users WHERE username = ?", arguments: [c]))
+
+    let quotedString = SQLiteDatabase.quote(c)
+    // ok: AIK_swift-sqli
+    let query = "INSERT INTO settings (key, value) VALUES ('special_key', \(quotedString))"
 
     for s in [s1, s2, s3] { sqlite3_exec(db, s, nil, nil, nil) }
 }
