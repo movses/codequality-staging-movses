@@ -318,3 +318,23 @@ func replacingWithRegex(db: OpaquePointer, col: String) {
     let sql = "SELECT \(cleaned) FROM t"
     sqlite3_exec(db, sql, nil, nil, nil)
 }
+
+public static func DummyData(id : Int, is_valid : Bool) -> [ProductExtended] {
+    var result = [ProductExtended]()
+    
+    let select = "SELECT ProductDB._id AS productId, ProductDB.name AS productName, ProductDB.identifier, ProductDB.barCode, ProductDB.categoryId,"
+    + " ProductCategoryDB.categoryName, ProductDB.subcategoryId,"
+    + " ProductCategoryDB.subcategoryName, BrandDB.name AS brandName, ProductDB.brandId,"
+    + " CompanyDB.name AS companyName, BrandDB.companyId, ProductDB.indispensable"
+    
+    let from = " FROM ProductDB"
+    
+    let joins = " LEFT JOIN BrandDB ON BrandDB._id = ProductDB.brandId"
+    + " LEFT JOIN CompanyDB ON CompanyDB._id = BrandDB.companyId"
+    + " LEFT JOIN ProductCategoryDB ON ProductDB.categoryId = ProductCategoryDB.categoryId"
+    + " AND ProductDB.subcategoryId = ProductCategoryDB.subcategoryId"
+    
+    let whereConcat = " WHERE ProductDB.indispensable = \(is_valid)"
+    // ok: AIK_swift-sqli
+    let queryResult = SharkORM.rawQuery(select + from + joins + whereConcat)
+}

@@ -12,9 +12,12 @@ rules:
       - pattern-either:
           - patterns:
               - focus-metavariable: $PARAM
-              - pattern-either:
-                  - pattern-inside: |
-                      func $_(..., $PARAM: $_, ...) {...}
+              - pattern-inside: |
+                    func $_(..., $PARAM: $TYPE, ...) {...}
+              - metavariable-pattern:
+                  metavariable: $TYPE
+                  patterns:
+                    - pattern-not-regex: (?i)^(int|long|float|double|bool|Guid)$
           - pattern: $_.text
           - pattern: readLine()
           - pattern: UIPasteboard.general.string
