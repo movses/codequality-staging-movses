@@ -243,7 +243,7 @@ func allowlistOrder(db: Database, dirRaw: String) throws {
     let allowed: Set<String> = ["asc", "desc"]
     guard allowed.contains(dirRaw.lowercased()) else { return }
     let dir = dirRaw.lowercased()
-    // todook: AIK_swift-sqli
+    // ok: AIK_swift-sqli
     try db.execute(sql: "SELECT * FROM t ORDER BY name \(dir)")
 }
 
@@ -251,7 +251,7 @@ func regexAllowlist(db: Database, col: String) throws {
     let regexValidation = #/^[A-Za-z][A-Za-z0-9]{0,30}$/#
     guard (try? regexValidation.wholeMatch(in: col)) != nil
     else { return }
-    // todook: AIK_swift-sqli
+    // ok: AIK_swift-sqli
     try db.execute(sql: "SELECT \(col) FROM t")
 }
 

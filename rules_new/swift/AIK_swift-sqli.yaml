@@ -65,6 +65,13 @@ rules:
                   regex: ^(log|debug|trace|error|info|warning|fault|critical|notice)$
               - pattern: |
                   $_.$LOG(...)
-          # guard statement not working yet (see docs for guard statements in Swift: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#Guard-Statement)
-          # - pattern: |
-          #   guard (try? $_.wholeMatch(in: $INPUT)) # != nil
+          - patterns:
+              - pattern-inside: |
+                  guard <... $_.contains($SAFE_EXPR) ...> else { ... }
+                  ...
+              - pattern: $SAFE_EXPR
+          - patterns:
+              - pattern-inside: |
+                  guard <... $_.wholeMatch(in: $SAFE_EXPR) ...> else { ... }
+                  ...
+              - pattern: $SAFE_EXPR
