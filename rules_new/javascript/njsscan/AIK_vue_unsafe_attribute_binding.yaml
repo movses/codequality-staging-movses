@@ -9,30 +9,7 @@ rules:
     paths:
       include:
         - "*.vue"
-        - "*.html"
-    pattern-either:
-      - patterns:
-        - pattern: |
-            <script ...>$...JS</script>
-        - focus-metavariable: $VAR
-        - metavariable-pattern:
-            language: javascript
-            metavariable: $...JS
-            patterns:
-              - focus-metavariable: $VAR
-# Add restriction to prevent FPs from other cdn like libs
-              - pattern-either:
-                - pattern-inside: new Vue(...)
-                - pattern-inside: Vue.createApp(...)
-                - pattern-inside: |
-                    import { ... } from 'vue'
-                    ...
-              - pattern-either:
-                - pattern: this.$data.$X = $VAR;
-                - pattern: $X.value = $VAR;
-                - patterns:
-                  - pattern: $VAR = ref($_);
-                  - pattern-not: $VAR = ref({});
+    patterns:
       - patterns:
         - focus-metavariable: $X
         - metavariable-regex:

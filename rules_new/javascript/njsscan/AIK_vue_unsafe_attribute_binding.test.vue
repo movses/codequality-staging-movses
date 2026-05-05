@@ -24,7 +24,6 @@
       <a :style="sanitizeHtml(userinput)">COlouRFuL</a>
     </div>
 
-<!-- todoruleid: AIK_vue_unsafe_attribute_binding -->
     <script>
       var app = new Vue({
         el: "#app",
@@ -39,7 +38,6 @@
 
           if (s) {
             console.log("style: " + s);
-    <!-- ruleid: AIK_vue_unsafe_attribute_binding -->
             this.$data.userinput = s;
           }
         },
@@ -56,7 +54,6 @@
       <a v-bind:href="sanitizeHTML(returnUrl)">Visit Link</a>
     </div>
 
-<!-- todoruleid: AIK_vue_unsafe_attribute_binding -->
     <script>
       var app = new Vue({
         el: "#app",
@@ -71,7 +68,6 @@
 
           if (u) {
             console.log("returnUrl: " + u);
-            // ruleid: AIK_vue_unsafe_attribute_binding
             this.$data.returnUrl = u;
           }
         },
@@ -83,7 +79,6 @@
    <a :href="returnUrl">Visit Link</a>
 </div>
 
-<!-- todoruleid: AIK_vue_unsafe_attribute_binding -->
     <script>
       var app = new Vue({
         el: "#app",
@@ -98,7 +93,6 @@
 
           if (u) {
             console.log("returnUrl: " + u);
-            // ruleid: AIK_vue_unsafe_attribute_binding
             this.$data.returnUrl = u;
           }
         },
@@ -111,7 +105,7 @@
         <a :href="link.url">Continue</a>
       </div>
     </template>
-<!-- todoruleid: AIK_vue_unsafe_attribute_binding -->
+
     <script setup>
       import { ref, onMounted } from "vue";
       import axios from "axios";
@@ -120,7 +114,6 @@
 
       onMounted(async () => {
         const res = await axios.get("/api/link");
-        // ruleid: AIK_vue_unsafe_attribute_binding
         link.value = res.data;
       });
     </script>
@@ -133,7 +126,6 @@
     <script>
       import { ref } from "vue";
       const params = new URLSearchParams(window.location.search);
-        // ruleid: AIK_vue_unsafe_attribute_binding
       var redirect = ref(params.get("redirect"));
     </script>
   </body>
