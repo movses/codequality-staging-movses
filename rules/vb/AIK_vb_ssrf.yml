@@ -64,7 +64,6 @@ rules:
           - pattern: New TcpClient($URL, ...)
           - pattern: New System.Net.Sockets.TcpClient($URL, ...)
           - pattern: New Uri($URL, ...)
-          - pattern: New HttpRequestMessage($_, $URL, ...)
   pattern-sanitizers:
     - pattern-either:
       - patterns:
