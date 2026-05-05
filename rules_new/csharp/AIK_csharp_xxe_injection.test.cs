@@ -34,7 +34,7 @@ namespace consoleAppDNF4.CSharp.Injection
             {
                 XmlDocument doc = new XmlDocument();
                 // Works with taint intrafile active
-                // todoruleid: AIK_csharp_xxe_injection
+                // ruleid: AIK_csharp_xxe_injection
                 doc.LoadXml(_payloadRender);
             }
         }

@@ -1,41 +1,43 @@
 rules:
   - id: AIK_csharp_SSRF
-    message: Untrusted input might be used to build an HTTP request, which can lead
-      to a Server-side request forgery (SSRF) vulnerability.
+    message: Potential Server-Side Request Forgery (SSRF) vulnerability.
     severity: ERROR
     languages:
       - csharp
     mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
     pattern-sources:
-        - patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  [Controller]
-                  class $CLASS {
-                    ...
-                  }
-              - pattern-inside: |
-                  class $CLASS : Controller {
-                    ...
-                  }
-              - pattern-inside: |
-                  class $CLASS : ControllerBase {
-                    ...
-                  }
-          - pattern-either:
-              - patterns:
-                  - focus-metavariable: $PARAM
-                  - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-              - pattern: (HttpContext $C).Request
-              - patterns:
-                  - focus-metavariable: $PARAM
-                  - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
-        - patterns:
-            - focus-metavariable: $PARAM
-            - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
-            - metavariable-regex:
-                metavariable: $METHOD
-                regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
+      - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                [Controller]
+                class $CLASS {
+                  ...
+                }
+            - pattern-inside: |
+                class $CLASS : Controller {
+                  ...
+                }
+            - pattern-inside: |
+                class $CLASS : ControllerBase {
+                  ...
+                }
+        - pattern-either:
+            - patterns:
+                - focus-metavariable: $PARAM
+                - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+            - pattern: (HttpContext $C).Request
+            - patterns:
+                - focus-metavariable: $PARAM
+                - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
     pattern-sinks:
       - patterns:
           - focus-metavariable: $URL
@@ -52,45 +54,54 @@ rules:
                       regex: ^(DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
               - pattern: new Uri($URL, ...)
               - pattern: new HttpRequestMessage($X, $URL, ...)
+              - pattern: WebRequest.Create($URL, ...)
+              - pattern: System.Net.WebRequest.Create($URL, ...)
+              - pattern: HttpWebRequest.Create($URL, ...)
+              - pattern: System.Net.HttpWebRequest.Create($URL, ...)
+              - pattern: new TcpClient($URL, ...)
+              - pattern: new System.Net.Sockets.TcpClient($URL, ...)
     pattern-sanitizers:
-        - patterns:
-              - pattern: Convert.$METHOD(...)
-              - metavariable-regex:
-                    metavariable: $METHOD
-                    regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
-        - patterns:
-              - pattern-either:
-                    - pattern: $INT.Parse(...)
-                    - pattern: $INT.TryParse(...)
-                    - pattern: $INT.TryParseExact(...)
-              - metavariable-regex:
-                    metavariable: $INT
-                    regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
-        - patterns:
-              - pattern-either:
-                    - pattern: (int $NUM)
-                    - pattern: (long $NUM)
-                    - pattern: (float $NUM)
-                    - pattern: (double $NUM)
-                    - pattern: (bool $NUM)
-                    - pattern: (Guid $NUM)
-                    - pattern: (DateTime $NUM)
-                    - pattern: var $X = (int) ...;
-                    - pattern: var $X = (long) ...;
-                    - pattern: var $X = (float) ...;
-                    - pattern: var $X = (double) ...;
-                    - pattern: var $X = (bool) ...;
-                    - pattern: var $X = (Guid) ...;
-                    - pattern: var $X = (DateTime) ...;
-        - patterns:
-              - pattern-either:
-                    - pattern: ($LIST<int> $VAR)
-                    - pattern: ($LIST<long> $VAR)
-                    - pattern: ($LIST<float> $VAR)
-                    - pattern: ($LIST<bool> $VAR)
-                    - pattern: ($LIST<Guid> $VAR)
-                    - pattern: ($LIST<DateTime> $VAR)
-        - patterns:
-              - pattern-either:
-                    - pattern: nameof(...)
-                    - pattern: new DateTime(...)
+      - patterns:
+          - pattern: Convert.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \bTo(?:Base64(?:Char(Array|String)|String)|Boolean|DateTime|Decimal|Double|Int(?:16|32|64)|SByte|Single|UInt(?:16|32|64))\b
+      - patterns:
+          - pattern-either:
+              - pattern: $INT.Parse(...)
+              - pattern: $INT.TryParse(...)
+              - pattern: $INT.TryParseExact(...)
+          - metavariable-regex:
+              metavariable: $INT
+              regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
+      - patterns:
+          - pattern-either:
+              - pattern: (int $NUM)
+              - pattern: (long $NUM)
+              - pattern: (float $NUM)
+              - pattern: (double $NUM)
+              - pattern: (bool $NUM)
+              - pattern: (Guid $NUM)
+              - pattern: (DateTime $NUM)
+              - pattern: var $X = (int) ...;
+              - pattern: var $X = (long) ...;
+              - pattern: var $X = (float) ...;
+              - pattern: var $X = (double) ...;
+              - pattern: var $X = (bool) ...;
+              - pattern: var $X = (Guid) ...;
+              - pattern: var $X = (DateTime) ...;
+      - patterns:
+          - pattern-either:
+              - pattern: ($LIST<int> $VAR)
+              - pattern: ($LIST<long> $VAR)
+              - pattern: ($LIST<float> $VAR)
+              - pattern: ($LIST<bool> $VAR)
+              - pattern: ($LIST<Guid> $VAR)
+              - pattern: ($LIST<DateTime> $VAR)
+      - patterns:
+          - pattern-either:
+                - pattern: nameof(...)
+                - pattern: new DateTime(...)
+      - pattern: System.IO.Path.GetFileName(...)
+      - pattern: System.IO.Path.GetFileNameWithoutExtension(...)
+      - pattern: $_.ComputeHash(...)
