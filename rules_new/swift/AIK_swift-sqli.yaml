@@ -35,18 +35,17 @@ rules:
                   "$SQL" + ... + $EXPR
               - pattern: |
                   "$SQL\($EXPR)..."
-              - pattern: |
-                  $_ = "$SQL"
-                  ...
-                  $_.append(<...$EXPR...>)
-              - pattern: |
-                  "$SQL".append(<...$EXPR...>)
-              - pattern: |
-                  $_ = "$SQL"
-                  ...
-                  $_.appending(<...$EXPR...>)
-              - pattern: |
-                  "$SQL".appending(<...$EXPR...>)
+              - patterns:
+                - metavariable-regex:
+                    metavariable: $APPEND
+                    regex: ^(append|appending)$
+                - pattern-either:
+                    - pattern: |
+                        $_ = "$SQL"
+                        ...
+                        $_.$APPEND(<...$EXPR...>)
+                    - pattern: |
+                        "$SQL".$APPEND(<...$EXPR...>)
               - pattern: |
                   $_ = "$SQL"
                   ...

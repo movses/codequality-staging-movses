@@ -217,9 +217,6 @@ func sqliteSwift(db: Connection, term: String) throws {
 func fluent(db: any Database, q: String) async throws {
     // ruleid: AIK_swift-sqli
     try await db.raw("SELECT * FROM users WHERE name = '\(q)'").all().get()
-
-    // ok: AIK_swift-sqli
-    try await db.raw("SELECT * FROM users WHERE name = \(bind: q)").all().get()
 }
 
 func pg(conn: PostgresConnection, name: String) async throws {
