@@ -18,50 +18,68 @@ rules:
           - pattern-inside: |
               $ALLOC = new char [<...std::strlen($PARAM)...>];
               ...
-          - pattern: std::strcpy(<...$ALLOC...>, $PARAM);
+          - pattern-either:
+              - pattern: std::strcpy(<...$ALLOC...>, $PARAM);
+              - pattern: strcpy(<...$ALLOC...>, $PARAM);
       - patterns:
           - pattern-inside: |
               $ALLOC = new char [<...$PARAM.size()...>];
               ...
-          - pattern: std::strcpy(<...$ALLOC...>, $PARAM.c_str());
+          - pattern-either:
+              - pattern: std::strcpy(<...$ALLOC...>, $PARAM.c_str());
+              - pattern: strcpy(<...$ALLOC...>, $PARAM.c_str());
       - patterns:
           - pattern-inside: |
               $ALLOC = new char [<...$PARAM.length()...>];
               ...
-          - pattern: std::strcpy(<...$ALLOC...>, $PARAM.c_str());
+          - pattern-either:
+              - pattern: std::strcpy(<...$ALLOC...>, $PARAM.c_str());
+              - pattern: strcpy(<...$ALLOC...>, $PARAM.c_str());
       - patterns:
           - pattern-inside: |
               $ALLOC = new char [<...std::strlen($PARAM)...>];
               ...
               $ALLOC2 = $ALLOC;
               ...
-          - pattern: std::strcpy(<...$ALLOC2...>, $PARAM);
+          - pattern-either:
+              - pattern: std::strcpy(<...$ALLOC2...>, $PARAM);
+              - pattern: strcpy(<...$ALLOC2...>, $PARAM);
       - patterns:
           # Likely the correct size is allocated based on the length of the source
           - pattern-inside: |
               $ALLOC = std::malloc(...);
               ...
-          - pattern: std::strcpy(<...$ALLOC...>, $PARAM);
+          - pattern-either:
+              - pattern: std::strcpy(<...$ALLOC...>, $PARAM);
+              - pattern: strcpy(<...$ALLOC...>, $PARAM);
       - patterns:
           # Likely the correct size is allocated based on the length of the source
           - pattern-inside: |
               $ALLOC = <...$ANY...>(std::malloc(...));
               ...
-          - pattern: std::strcpy($ALLOC, $PARAM);
+          - pattern-either:
+              - pattern: std::strcpy($ALLOC, $PARAM);
+              - pattern: strcpy($ALLOC, $PARAM);
       - patterns:
           # Likely the correct size is allocated based on the length of the source
           - pattern-inside: |
               $ALLOC = malloc(...);
               ...
-          - pattern: std::strcpy($ALLOC, $PARAM);
+          - pattern-either:
+              - pattern: std::strcpy($ALLOC, $PARAM);
+              - pattern: strcpy($ALLOC, $PARAM);
       - patterns:
           # Likely the correct size is allocated based on the length of the source
           - pattern-inside: |
               $ALLOC = sqlite3_malloc64(...);
               ...
-          - pattern: std::strcpy($ALLOC, $PARAM);
+          - pattern-either:
+              - pattern: std::strcpy($ALLOC, $PARAM);
+              - pattern: strcpy($ALLOC, $PARAM);
     pattern-sinks:
       - patterns:
-          - pattern: std::strcpy(..., $PARAM)
+          - pattern-either:
+              - pattern: std::strcpy(..., $PARAM)
+              - pattern: strcpy(..., $PARAM)
           - focus-metavariable: $PARAM
     severity: "ERROR"
