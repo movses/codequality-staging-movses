@@ -17,7 +17,7 @@ rules:
               - metavariable-pattern:
                   metavariable: $TYPE
                   patterns:
-                    - pattern-not-regex: (?i)^(int|long|float|double|bool)$
+                    - pattern-not-regex: (?i)^(int|long|float|double|bool)
           - pattern: $_.text
           - pattern: readLine()
           - pattern: UIPasteboard.general.string
@@ -27,7 +27,7 @@ rules:
           - focus-metavariable: $EXPR
           - metavariable-regex:
               metavariable: $SQL
-              regex: (?i)^\s*(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE INTO)\s+[\s\S]*$
+              regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE INTO|replace into)\s+[\s\S]*$
           - pattern-either:
               - pattern: |
                   "$SQL" + $EXPR

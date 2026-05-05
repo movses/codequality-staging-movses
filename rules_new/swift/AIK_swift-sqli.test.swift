@@ -338,3 +338,31 @@ public static func DummyData(id : Int, is_valid : Bool) -> [ProductExtended] {
     // ok: AIK_swift-sqli
     let queryResult = SharkORM.rawQuery(select + from + joins + whereConcat)
 }
+
+private func getFooBardata(from foobar: FooBarKey) -> String {
+    var metadata = [String]()
+    metadata.append("Key: \(foobar.key ?? "nil")")
+// ok: AIK_swift-sqli
+    metadata.append("Update at: \(foobar.updatedAt?.toISO() ?? "nil")")
+
+    return metadata
+}
+
+public static func getFooBardata2(id : Int, section : Int, itemOffset : Int32, itemCountToLoad : Int32, is_valid : Bool) -> [ProductExtended] {
+    var result = [ProductExtended]()
+    
+    let select = "SELECT ProductDB._id AS productId, ProductDB.name AS productName, ProductDB.identifier, ProductDB.barCode, ProductDB.categoryId,"
+    + " ProductCategoryDB.categoryName, PointOfInterestProductDB.theoricalStock, PointOfInterestProductDB.theoricalPrice,"
+    
+    let from = " FROM ProductDB JOIN PointOfInterestProductDB ON PointOfInterestProductDB.productId = ProductDB._id"
+    
+    let joins = " LEFT JOIN BrandDB ON BrandDB._id = ProductDB.brandId"
+    + " LEFT JOIN CompanyDB ON CompanyDB._id = BrandDB.companyId"
+    
+    let whereConcat = " WHERE PointOfInterestProductDB.pointOfInterestId = \(id)"
+    + " AND SectionProductDB.section = \(section) AND ProductDB.indispensable = \(is_valid)"
+    
+    let limit = " LIMIT \(itemCountToLoad) OFFSET \(itemOffset)"
+    // ok: AIK_swift-sqli
+    let queryResult = SharkORM.rawQuery(select + from + joins + whereConcat + limit)
+}
