@@ -149,6 +149,10 @@ class Bridge: NSObject, WKScriptMessageHandler {
         netLogger.info("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
         // ok: AIK_swift-sqli
         os_log("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'", log: networkLog, type: .info, id)
+        // ok: AIK_swift-sqli
+        debugPrint("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
+        // ok: AIK_swift-sqli
+        Logger.shared.debugPrint("UPDATE prefs SET v = '\(payload)' WHERE k = 'x'")
     }
 }
 

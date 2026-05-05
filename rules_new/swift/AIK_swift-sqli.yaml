@@ -71,16 +71,12 @@ rules:
           - patterns:
               - metavariable-regex:
                   metavariable: $LOG
-                  regex: ^(debug|trace|error|info|warning|fault|critical|notice|print|verbose)$
-              - pattern: |
-                  $_.$LOG(...)
-          - patterns:
-              - metavariable-regex:
-                  metavariable: $LOG
-                  regex: ^(log|logger|Logger|Log|NSLog|OSLog|os_log)$
+                  regex: (?i)^(debug|trace|error|info|warning|fault|critical|notice|print|verbose|log|logger|nslog|oslog|os_log)
               - pattern-either:
                 - pattern: |
                     $LOG.$_(...)
+                - pattern: |
+                    $_.$LOG(...)
                 - pattern: |
                     $LOG(...)
           - patterns:
