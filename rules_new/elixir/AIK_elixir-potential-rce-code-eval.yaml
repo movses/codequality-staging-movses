@@ -28,7 +28,6 @@ rules:
       - patterns:
           - pattern-either: 
             - pattern: Code.$MODULE($TAINTED, ...)
-            - pattern: $TAINTED |> Code.$MODULE()
           - metavariable-regex:
               metavariable: $MODULE
               regex: ^(eval_string|eval_file|eval_quoted)$
