@@ -165,6 +165,8 @@ def test_is_skippable_directory_true():
     assert is_skippable_directory("jlsdfjvendorsdlkfjlsd", ["vendor"]) is True
     assert is_skippable_directory("vendor", []) is False
     assert is_skippable_directory("vendor", ["node_modules"]) is False
+    assert is_skippable_directory("vendor/x", ["vendor", None]) is True
+    assert is_skippable_directory("vendor/x", [None]) is False
 
 
 def test_is_auto_generated():

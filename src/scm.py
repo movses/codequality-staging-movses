@@ -279,8 +279,10 @@ def is_auto_generated(file_contents) -> bool:
 
 
 def is_skippable_directory(filename, skippable_directories):
+    if not filename or not skippable_directories:
+        return False
     for directory in skippable_directories:
-        if directory in filename:
+        if isinstance(directory, str) and directory and directory in filename:
             return True
 
     return False
