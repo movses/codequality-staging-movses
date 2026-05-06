@@ -11,27 +11,27 @@ rules:
   pattern-sources:
     - pattern-either:
       - pattern-either:
-        - pattern: ... .Request. ...
-        - pattern: Request. ...
+        - pattern: $_.Request.$_
+        - pattern: Request.$_
       - patterns:
         - pattern-either:
           - patterns:
             - pattern-either:
-              - pattern-inside: |
-                  ... Function $_(..., $PARAM, ...)
+              - pattern: |
+                  Function $_(..., $PARAM, ...)
                     ...
                   End Function
-              - pattern-inside: | 
-                  ... Function $_(..., $PARAM As $TYPE, ...)
+              - pattern: | 
+                  Function $_(..., $PARAM As $TYPE, ...)
                     ...
                   End Function
           - patterns:
             - pattern-either:
-              - pattern-inside: | 
+              - pattern: | 
                   $_.$METHOD(..., Function(..., $PARAM, ...)
                     ...
                   End Function, ...)
-              - pattern-inside: | 
+              - pattern: | 
                   $_.$METHOD(..., Function(..., $PARAM As $TYPE, ...)
                     ...
                   End Function, ...)
@@ -57,10 +57,10 @@ rules:
               - metavariable-regex:
                   metavariable: $FUNC
                   regex: ^(DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
-          - pattern: WebRequest.Create($URL, ...)
-          - pattern: System.Net.WebRequest.Create($URL, ...)
-          - pattern: HttpWebRequest.Create($URL, ...)
-          - pattern: System.Net.HttpWebRequest.Create($URL, ...)
+          - pattern: WebRequest.Create($URL)
+          - pattern: System.Net.WebRequest.Create($URL)
+          - pattern: HttpWebRequest.Create($URL)
+          - pattern: System.Net.HttpWebRequest.Create($URL)
           - pattern: New TcpClient($URL, ...)
           - pattern: New System.Net.Sockets.TcpClient($URL, ...)
           - pattern: New Uri($URL, ...)
@@ -93,22 +93,23 @@ rules:
               - pattern: CShort($_)
       - patterns:
           - pattern-either:
-              - pattern: DirectCast(..., $SAFE_TYPE)
-              - pattern: TryCast(..., $SAFE_TYPE)
-              - pattern: CType(..., $SAFE_TYPE)
+              - pattern: DirectCast($_, $SAFE_TYPE)
+              - pattern: TryCast($_, $SAFE_TYPE)
+              - pattern: CType($_, $SAFE_TYPE)
           - metavariable-regex:
               metavariable: $SAFE_TYPE
               regex: ^(List\(Of\s)*(Integer|Long|Short|Single|Double|Boolean|Guid|DateTime|Decimal|Byte)+(\?)*(\))*$
       - patterns:
-          - pattern: Dim $VAR As List(Of $SAFE_TYPE) = ...
+          - pattern: |
+              Dim $_ As List(Of $SAFE_TYPE) = $RHS
           - metavariable-regex:
               metavariable: $SAFE_TYPE
               regex: ^(Integer|Long|Short|Single|Double|Boolean|Guid|DateTime|Decimal|Byte)+(\?)*$
-          - focus-metavariable: $VAR
+          - focus-metavariable: $RHS
       - patterns:
           - pattern-either:
-              - pattern: NameOf(...)
+              - pattern: NameOf($_)
               - pattern: New DateTime(...)
-      - pattern: System.IO.Path.GetFileName(...)
-      - pattern: System.IO.Path.GetFileNameWithoutExtension(...)
+      - pattern: System.IO.Path.GetFileName($_)
+      - pattern: System.IO.Path.GetFileNameWithoutExtension($_)
       - pattern: $_.ComputeHash(...)

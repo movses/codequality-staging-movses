@@ -762,3 +762,70 @@ Public Class SsrfTests
     End Sub
 
 End Class
+
+
+Public Class SsrfSanitizerTests
+    Dim client As New WebClient()
+
+    Public Sub TestCastingSanitizers(untrustedInput As Object)
+
+        Dim safeInt = DirectCast(untrustedInput, Integer)
+        ' ok: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & safeInt.ToString())
+
+        Dim safeNullableGuid = TryCast(untrustedInput, Guid?)
+        ' ok: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & safeNullableGuid.ToString())
+
+        Dim safeList = CType(untrustedInput, List(Of DateTime))
+        ' ok: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & safeList(0).ToString("yyyyMMdd"))
+
+        Dim safeNullableDecimal = DirectCast(untrustedInput, Decimal?)
+        ' ok: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & safeNullableDecimal.ToString())
+
+        Dim unsafeString = DirectCast(untrustedInput, String)
+        ' ruleid: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & unsafeString)
+
+        Dim unsafeObject = CType(untrustedInput, Object)
+        ' ruleid: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & unsafeObject.ToString())
+
+        Dim unsafeListString = TryCast(untrustedInput, List(Of String))
+        ' ruleid: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/data/" & unsafeListString(0))
+        
+    End Sub
+
+
+    Public Sub TestListDeclarationSanitizers(untrustedInput As Object)
+
+        Dim safeIds As List(Of Long) = CType(untrustedInput, List(Of Long))
+        ' ok: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/users?id=" & safeIds(0).ToString())
+
+        Dim safeBools As List(Of Boolean?) = GetUntrustedList(untrustedInput)
+        ' ok: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/status?flag=" & safeBools(0).ToString())
+
+        Dim unsafeUrls As List(Of String) = GetUntrustedList(untrustedInput)
+        ' ruleid: AIK_vb_ssrf
+        client.DownloadString("https://internal.api/proxy?target=" & unsafeUrls(0))
+
+    End Sub
+
+    Private Function GetUntrustedList(data as Object) As Object
+        Return Nothing
+    End Function
+
+    Private Function TestEllipsis(ByVal url As String, ByVal port As Int32) As Boolean
+        Try
+            sb.Length = 0
+            ' ruleid: AIK_vb_ssrf
+            client = New TcpClient(url, port) With {.ReceiveTimeout = 1000}
+            End Try
+    End Function
+
+End Class
