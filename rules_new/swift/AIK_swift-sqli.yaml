@@ -1,0 +1,93 @@
+rules:
+  - id: AIK_swift-sqli
+    languages:
+      - swift
+    message: SQL injection possible
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern-inside: |
+                    func $_(..., $PARAM: $TYPE, ...) {...}
+              - metavariable-pattern:
+                  metavariable: $TYPE
+                  patterns:
+                    - pattern-not-regex: (?i)^(int|long|float|double|bool)
+          - pattern: $_.text
+          - pattern: readLine()
+          - pattern: UIPasteboard.general.string
+          - pattern: CommandLine.arguments[$_]
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $EXPR
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE INTO|replace into)\s+[\s\S]*$
+          - pattern-either:
+              - pattern: |
+                  "$SQL" + $EXPR
+              - pattern: |
+                  "$SQL" + ... + $EXPR
+              - pattern: |
+                  "$SQL\($EXPR)..."
+              - patterns:
+                - metavariable-regex:
+                    metavariable: $APPEND
+                    regex: ^(append|appending)$
+                - pattern-either:
+                    - pattern: |
+                        $_ = "$SQL"
+                        ...
+                        $_.$APPEND(<...$EXPR...>)
+                    - pattern: |
+                        "$SQL".$APPEND(<...$EXPR...>)
+              - pattern: |
+                  $_ = "$SQL"
+                  ...
+                  $_ += $EXPR
+              - pattern: |
+                  String(format: "$SQL", ..., $EXPR, ...)
+              - pattern: |
+                  $_ =  ["$SQL", ..., $EXPR, ...].joined(separator: "$_")
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: |
+              SQLiteDatabase.quote($_)
+# It should not be considered a sanitizer in all cases, but we may have customers wanting to use this as a first defensive measure (https://ssojet.com/escaping/sql-escaping-in-swift#safely-handling-string-literals-in-sql)
+          - pattern: |
+              $_.replacingOccurrences(of: "$_", with: "$_")
+          - pattern: |
+              $_.replacing(...)
+          - pattern: |
+              print(...)
+          - pattern: |
+              $_(.error, ...)
+          - pattern: |
+              $_(message: ...)
+          # Added just in case
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $LOG
+                  regex: (?i)^(debug|trace|error|info|warning|fault|critical|notice|print|verbose|log|logger|nslog|oslog|os_log)
+              - pattern-either:
+                - pattern: |
+                    $LOG.$_(...)
+                - pattern: |
+                    $_.$LOG(...)
+                - pattern: |
+                    $LOG(...)
+          - patterns:
+              - pattern-inside: |
+                  guard <... $_.contains($SAFE_EXPR) ...> else { ... }
+                  ...
+              - pattern: $SAFE_EXPR
+          - patterns:
+              - pattern-inside: |
+                  guard <... $_.wholeMatch(in: $SAFE_EXPR) ...> else { ... }
+                  ...
+              - pattern: $SAFE_EXPR
