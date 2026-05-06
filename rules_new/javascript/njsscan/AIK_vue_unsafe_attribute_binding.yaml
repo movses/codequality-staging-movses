@@ -1,11 +1,9 @@
 rules:
   - id: AIK_vue_unsafe_attribute_binding
-    message: This vulnerability occurs when user-controlled data is passed without proper sanitization to dynamic attribute bindings like :href. An attacker can exploit this by injecting malicious JavaScript URLs or CSS expressions, leading to cross-site scripting (XSS) or style injection attacks.
+    message: Unsafe attribute binding detected.
     languages:
       - generic
     severity: WARNING
-    options:
-      generic_ellipsis_max_span: 500
     paths:
       include:
         - "*.vue"
@@ -16,13 +14,9 @@ rules:
             metavariable: $X
             regex: (?i)(^|[^{},;])\b([a-z]\w*)\b(?:[^{},;]|$)
         - pattern-either:
-          - patterns:
-            - pattern-either:
-              - pattern: <a ... v-bind:href="$X" ... >
-              - pattern: <a ... v-bind:href="$X.$URL" ... >
-              - pattern: <a ... :href="$X" ... >
-              - pattern: <a ... :href="$X.$URL" ... >
-          - patterns:
-            - pattern-either:
-              - pattern: <$TAG ... v-bind:style="$X" ... >
-              - pattern: <$TAG ... :style="$X" ... >
+          - pattern: <a ... v-bind:href="$X" ... >
+          - pattern: <a ... v-bind:href="$X.$URL" ... >
+          - pattern: <a ... :href="$X" ... >
+          - pattern: <a ... :href="$X.$URL" ... >
+          - pattern: <$TAG ... v-bind:style="$X" ... >
+          - pattern: <$TAG ... :style="$X" ... >
