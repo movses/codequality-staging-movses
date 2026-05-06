@@ -12,21 +12,21 @@ rules:
     pattern-sources:
       - patterns:
           - focus-metavariable: $PARAM
-          - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
+          - pattern-inside: $_(..., $PARAM, ...) { ... }
     pattern-sinks:
       - patterns:
           - focus-metavariable: $PARAM
           - pattern-either:
-              - pattern: $RUNTIME.getRuntime().exec($PARAM, ...)
-              - pattern: (Runtime $RUNTIME).exec($PARAM, ...)
-              - pattern: (ProcessBuilder $PROC_BUILDER).command($PARAM, ...)
+              - pattern: $_.getRuntime().exec($PARAM, ...)
+              - pattern: (Runtime $_).exec($PARAM, ...)
+              - pattern: (ProcessBuilder $_).command($PARAM, ...)
               - pattern: new ProcessBuilder($PARAM, ...)
               - patterns:
                   - pattern-either:
-                    - pattern: $RUNTIME.getRuntime().exec("$SHELL", ..., $PARAM, ...)
-                    - pattern: (Runtime $RUNTIME).exec("$SHELL", ..., $PARAM, ...)
+                    - pattern: $_.getRuntime().exec("$SHELL", ..., $PARAM, ...)
+                    - pattern: (Runtime $_).exec("$SHELL", ..., $PARAM, ...)
                     - pattern: new ProcessBuilder("$SHELL", ..., $PARAM, ...);
-                    - pattern: (ProcessBuilder $PROC_BUILDER).command("$SHELL", ..., $PARAM, ...)
+                    - pattern: (ProcessBuilder $_).command("$SHELL", ..., $PARAM, ...)
                   - metavariable-regex:
                       metavariable: $SHELL
                       regex: .*(cmd|bat|sh|bash|ksh|csh|tcsh|zsh|powershell|pwsh|cscript|wscript|mshta|rundll32|regsvr32|python3?|perl|ruby|node|php|java).*
