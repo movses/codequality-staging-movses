@@ -18,6 +18,18 @@ def get_excluded_paths_from_dot_aikido_file(zip_file):
         return []
 
 
+def _normalize_exclude_paths(paths):
+    """Keep only non-empty strings; YAML lists may contain null or other types."""
+    normalized = []
+    for p in paths:
+        if not isinstance(p, str):
+            continue
+        s = p.strip()
+        if s:
+            normalized.append(s)
+    return normalized
+
+
 def get_excluded_paths_from_dot_aikido_yaml(dot_aikido_yaml):
     dot_aikido_content = yaml.safe_load(dot_aikido_yaml)
     excluded_paths = dot_aikido_content.get('exclude', {}).get('paths', [])
@@ -25,10 +37,14 @@ def get_excluded_paths_from_dot_aikido_yaml(dot_aikido_yaml):
     if not excluded_paths:
         return []
 
-    LOG.info(f"Detected .aikido file with excluded paths: {excluded_paths}")
-
     if not isinstance(excluded_paths, list):
         LOG.info(f"Excluded paths from .aikido is not a list: {excluded_paths}")
         return []
 
-    return excluded_paths
+    normalized = _normalize_exclude_paths(excluded_paths)
+    if not normalized:
+        return []
+
+    LOG.info(f"Detected .aikido file with excluded paths: {normalized}")
+
+    return normalized
