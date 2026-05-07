@@ -106,8 +106,8 @@ rules:
                   - pattern-either:
                       - pattern: $_.Deserialize(..., $X, ...)
                       - pattern: $_.Deserialize(Of $_)(..., $X, ...)
-                      - pattern: $_.ToObject(..., $_)
-                      - pattern: $_.ToObject(Of $_)(..., $_)
+                      - pattern: $X.ToObject(..., $_)
+                      - pattern: $X.ToObject(Of $_)(..., $_)
               - patterns:
                   - pattern-inside: |
                       Dim $SETTINGS As New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... }
@@ -117,8 +117,8 @@ rules:
                   - pattern-either:
                       - pattern: $_.Deserialize(..., $X, ...)
                       - pattern: $_.Deserialize(Of $_)(..., $X, ...)
-                      - pattern: $_.ToObject(..., $_)
-                      - pattern: $_.ToObject(Of $_)(..., $_)
+                      - pattern: $X.ToObject(..., $_)
+                      - pattern: $X.ToObject(Of $_)(..., $_)
               - patterns:
                   - pattern-inside: |
                       $SETTINGS.TypeNameHandling = TypeNameHandling.$VALUE
@@ -128,8 +128,8 @@ rules:
                   - pattern-either:
                       - pattern: $_.Deserialize(..., $X, ...)
                       - pattern: $_.Deserialize(Of $_)(..., $X, ...)
-                      - pattern: $_.ToObject(..., $_)
-                      - pattern: $_.ToObject(Of $_)(..., $_)
+                      - pattern: $X.ToObject(..., $_)
+                      - pattern: $X.ToObject(Of $_)(..., $_)
           - focus-metavariable: $X
       - patterns:
           - pattern-inside: |
