@@ -9,6 +9,10 @@ rules:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
       taint_intrafile: true
+    pattern-propagators:
+      - pattern: (StringBuilder $S).append($X)
+        from: $X
+        to: $S
     pattern-sources:
       - patterns:
           - focus-metavariable: $PARAM
