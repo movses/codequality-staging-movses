@@ -422,6 +422,19 @@ Namespace InsecureDeserialization
         End Function
     End Class
 
+    Public Class DeserializationTests
+        <TestCase("{""$type"":""System.IO.FileInfo, mscorlib"",""IsReadOnly"":true}")>
+        <TestCase("{""$type"":""Some.Harmless.Class, MyAssembly""}")>
+        Public Function TestVulnerableDeserialization(payload As String) As Boolean
+            Dim settings As New JsonSerializerSettings With {
+                .TypeNameHandling = TypeNameHandling.All
+            }
+            ' ok: AIK_vb_insecure_deserialization
+            Dim result = JsonConvert.DeserializeObject(payload, settings)
+            Return result IsNot Nothing
+            
+        End Function
+    End Class
 End Namespace
 
 Namespace Domain.Vulnerabilities
