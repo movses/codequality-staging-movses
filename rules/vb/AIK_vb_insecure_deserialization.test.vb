@@ -63,7 +63,7 @@ Namespace InsecureDeserialization
 
             Dim token As JToken = JToken.Parse(json)
             
-            ' ruleid: AIK_vb_insecure_deserialization (TypeNameHandling is Auto with no binder)
+            ' ruleid: AIK_vb_insecure_deserialization
             Dim o As Object = token.ToObject(Of Object)(serializer)
         End Sub
 
