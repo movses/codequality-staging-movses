@@ -10,17 +10,22 @@ rules:
     taint_assume_safe_booleans: true
   pattern-sources:
   - patterns:
-    - pattern: $PARAM
-    - pattern-inside: |
-        public class $CLASS : Controller {
-          ...
-        }
-    - pattern-inside: |
-        [$HTTP_ANNO]
-        public $TYPE $METHOD(...,$PARAM,...){...}
-    - metavariable-regex:
-        metavariable: $HTTP_ANNO
-        regex: ^(Http).*$
+    - focus-metavariable: $PARAM
+    - patterns:
+      - pattern-inside: |
+          public class $CLASS : $CONTROLLER {
+            ...
+          }
+      - metavariable-regex:
+          metavariable: $CONTROLLER
+          regex: ^.*Controller.*$
+    - patterns:
+      - pattern-inside: |
+          [$HTTP(...)]
+          public $TYPE $METHOD(...,$PARAM,...){...}
+      - metavariable-regex:
+          metavariable: $HTTP
+          regex: ^Http.*$
   pattern-sinks:
   - patterns:
     - focus-metavariable: $INPUT

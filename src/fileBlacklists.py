@@ -65,14 +65,37 @@ CONTAINS_BLACK_LIST = [
     "/pdfjs/",
     "/lib/pdf.js",
     "jquery.js",
+    "grid.jqueryui.js",
     "jquery-3.5.1.js",
     "jquery.dataTables.mjs",
+    ".pnp.loader.mjs",
     "fontawesome.js",
     "hogan_3.0.1.js",
     "angular-locale",
     "underscore.js",
     "underscore-1.13.1.js",
     "knockout-2.3.0.debug.js",
+    "knockout-2.1.0.debug.js",
+    "knockout-2.2.0.debug.js",
+    "knockout-2.2.1.debug.js",
+    "knockout-2.2.1.js",
+    "knockout-2.3.0.js",
+    "knockout-2.1.0.js",
+    "knockout-2.2.0.js",
+    "/dbnetgrid_lite.js",
+    "/dbnetsearch.js",
+    "/MicrosoftMvcAjax.js",
+    "/dbnetedit.js",
+    "/dbnetgrid.js",
+    "/overlib_csstyle_mini.js",
+    "/overlib_cssstyle.js",
+    "/overlib.js",
+    "/overlib_anchor_mini.js",
+    "log4javascript_production.js",
+    "/overlib_shadow.js",
+    "/APS.Web.UI.Knockout.js",
+    "/APS.Web.UI.Namespaces.js",
+    "/require.js",
     "bootstrap.bundle.js",
     "bootstrap.esm.js",
     "bootstrap4.bundle.js",
@@ -92,13 +115,14 @@ CONTAINS_BLACK_LIST = [
     ".spec.js",
     ".spec.json",
     ".spec.ts",
-    "_ide_helper.php",
-    """ huge file just intended for IDE autocomplete """ "_spec.rb",
+    "-spec.ts",
+    "_ide_helper.php",  # huge file just intended for IDE autocomplete,
+    "_spec.rb",
     ".test.ts",
-    "gulpfile.js",
-    """ local compilation tasks """ "gulpfile.ts",
-    """ local compilation tasks """ "gulpfile.mjs",
-    """ local compilation tasks """ ".test.php",
+    "gulpfile.js",  # local compilation tasks
+    "gulpfile.ts",  # local compilation tasks
+    "gulpfile.mjs",  # local compilation tasks
+    ".test.php",
     "_test.php",
     "/mock/",
     "/test/",
@@ -122,6 +146,7 @@ CONTAINS_BLACK_LIST = [
     "Third Party/",
     "/migrations/",
     "/Migrations/",
+    "/migration.sql",
     "database_migrations/",
     "scripts/migration/",
     "Migrations.Python/",
@@ -130,20 +155,38 @@ CONTAINS_BLACK_LIST = [
     "index.rst.txt",
     "_test.py",
     ".test.py",
+    ".story.exs",
     "/tests.py",
     "/lib/Doctrine/",
     "Tests.cs",
+    ".Designer.cs",
     "_test.go",
+    ".capnp.go",
+    "_test.rs",
     "/smoketests/",
     "/__fixtures__/",
     "/__mocks__/",
     "/mocks/",
+    "/wire-mock/",
     "ckeditor.js",
     "codemirror.js",
     "editor.worker.js",
     "/plugins/image/dialogs/image.js",
     "Test.cls",
-    "test.cls"
+    "test.cls",
+    "/integrationTest/",
+    "/integrationtest/",
+    "/integration-test/",
+    "/integration_test/",
+    "/integrationTests/",
+    "/integrationtests/",
+    "/integration-tests/",
+    "/integration_tests/",
+    "/jest-transform-cache-",
+    "/mxEditor.js",
+    "/mxUtils.js",
+    "/system.src.js",
+    "/system-csp-production.src.js",
 ]
 
 
@@ -159,6 +202,18 @@ def is_blacklisted_file(file_path):
         # also check file_path with starting slash (e.g. tests/ -> /tests/)
         if black_list in f"/{file_path}":
             return True
+
+    if 'locale/' in file_path and file_path.endswith('.json'):
+        return True
+    
+    if 'locales/' in file_path and file_path.endswith('.json'):
+        return True
+    
+    if 'i18n/' in file_path and file_path.endswith('.json'):
+        return True
+    
+    if 'internationalization/' in file_path and file_path.endswith('.json'):
+        return True
 
     return False
 

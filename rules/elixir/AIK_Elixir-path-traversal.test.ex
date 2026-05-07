@@ -28,17 +28,19 @@ defmodule Carafe.Accounts.User do
   end
 
   defp download(conn, %Upload{size: size, uploaded: uploaded} = upload) when size == upload do
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# todoruleid: AIK_Elixir-path-traversal
+# ruleid: AIK_Elixir-path-traversal
     |> send_file(:ok, upload)
   end
 
-  defp download(conn, %{"size": size, "uploaded": upload})  do
+  defp download1(conn, %{"size": size, "uploaded": upload})  do
 # ruleid: AIK_Elixir-path-traversal
     send_file(:ok, upload)
 # ruleid: AIK_Elixir-path-traversal
     Path.join(["/", "foo", size])
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
 # ruleid: AIK_Elixir-path-traversal
@@ -46,9 +48,9 @@ defmodule Carafe.Accounts.User do
   end
 
   defp safe_download(conn, %{"size": size, "uploaded": upload})  do
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# ok: AIK_Elixir-path-traversal
     |> send_file(:ok, String.replace(upload.path, ~r/(\.\.\/|\.\.\\)/, ""))
   end
 
@@ -70,7 +72,7 @@ defmodule Carafe.Accounts.User do
   remote_path = Path.join(store.remote_path, path)
 
   case GoogleCloudStorage.download_file(store.gcs, remote_path, local_path) do
-  # ok: AIK_Elixir-path-traversal
+  # ruleid: AIK_Elixir-path-traversal
     :ok -> File.read(local_path)
     end
   end
@@ -85,9 +87,28 @@ defmodule Carafe.Accounts.User do
 
   defp safe_download2(conn, %{"size": size, "uploaded": upload})  do
     sanitized_path = sanitize_path_component(upload.path)
+# ruleid: AIK_Elixir-path-traversal
     conn
     |> set_headers(upload.name)
-# ok: AIK_Elixir-path-traversal
+# ruleid: AIK_Elixir-path-traversal
     |> send_file(:ok, sanitized_path)
+  end
+
+  defp unsafe_path_building(bucket, items) do
+    Enum.map(items, fn %{"Key" => name, "Size" => bytes} ->
+    # ruleid: AIK_Elixir-path-traversal
+    %FileSummary{path: @s3_protocol <> Path.join(bucket, name), bytes: bytes})
+  end
+
+  defp safe_path_building(bucket, items) do
+    safe_bucket =
+        if String.contains?(bucket, "..") or String.contains?(bucket, "/") do
+        ""
+        else
+        bucket
+        end
+    Enum.map(items, fn %{"Key" => name, "Size" => bytes} ->
+    # ruleid: AIK_Elixir-path-traversal
+    %FileSummary{path: @s3_protocol <> Path.join(safe_bucket, name), bytes: bytes})
   end
 end

@@ -26,7 +26,7 @@ rules:
                   $SPRINTF("$SQLSTR", ...)
               - metavariable-regex:
                   metavariable: $SQLSTR
-                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                  regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
           - patterns:
                 - pattern-either:
                       - pattern-inside: |
@@ -42,66 +42,52 @@ rules:
                       $UTIL.format("$SQLSTR", ...)
                 - metavariable-regex:
                       metavariable: $SQLSTR
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
           - patterns:
                 - pattern-either:
                       - pattern-inside: |
-                            $KNEX = require('knex')
+                            $_ = require('knex')
                             ...
                       - pattern-inside: |
-                            import $KNEX from 'knex';
+                            import $_ from 'knex';
                             ...
                       - pattern-inside: |
-                            import {..., $KNEX, ...} from 'knex';
+                            import {..., $_, ...} from 'knex';
                             ...
                 - pattern: |
-                      $KNEX_BUILDER.$METHOD($INPUT, ...)
+                      $_.$METHOD($INPUT, ...)
                 - focus-metavariable: $INPUT
                 - metavariable-regex:
                       metavariable: $METHOD
-                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw)$
-          - pattern-either:
-              - patterns:
-                  - pattern: |
-                      "$SQL". ... .replace(..., $EXPR)
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: \s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
-              - patterns:
-                  - pattern: |
-                      `$SQL${$EXPR}...`
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
-              - patterns:
-                  - pattern: |
-                      $FUNC`$SQL${$EXPR}...`
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
-              - patterns:
-                  - pattern: |
-                      "$SQL" + $EXPR
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
-              - patterns:
-                  - pattern: |
-                      "$SQL" + $EXPR + ...
-                  - metavariable-regex:
-                      metavariable: $SQL
-                      regex: ^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)\s.*
+                      regex: ^(whereRaw|raw|havingRaw|orderByRaw|groupByRaw|orWhereRaw|joinRaw)$
+          - patterns:
+              - pattern-either:
+                - patterns:
+                  - pattern-either:
+                    - pattern: |
+                        "$SQL". ... .replace(..., $EXPR)
+                    - pattern: |
+                        "$SQL" + $EXPR
+                    - pattern: |
+                        "$SQL" + ... + $EXPR
+                    - pattern: |
+                        "$SQL" + $EXPR + ...
+                    - pattern: |
+                        "$SQL" + ... + $EXPR + ...
+                  - focus-metavariable: $EXPR
+                - pattern: |
+                    `$SQL${$_}...`
+                - pattern: |
+                    $_`$SQL${$_}...`                
+              - metavariable-regex:
+                  metavariable: $SQL
+                  regex: \s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace|PRAGMA|pragma|EXEC|exec|EXECUTE|execute|WITH)\s.*
     pattern-sources:
       - patterns:
           - pattern-either:
               - patterns:
-                  - pattern-inside: function ... ($REQ, $RES) {...}
-                  - pattern-either:
-                      - pattern: $REQ.$QUERY
-                      - pattern: $REQ.$BODY.$PARAM
-              - patterns:
                   - pattern-inside: |
-                      function $FUN(..., $INPUT, ...) {
+                      function $_(..., $INPUT, ...) {
                         ...
                       }
                   - focus-metavariable: $INPUT
@@ -113,11 +99,14 @@ rules:
                   - focus-metavariable: $INPUT
     pattern-sanitizers:
       - pattern: new Date(...)
+      - pattern: Number(...)
+      - pattern: parseInt(...)
+      - pattern: parseFloat(...)
       - patterns:
           - pattern: $SANITIZER(...)
           - metavariable-regex:
               metavariable: $SANITIZER
-              regex: ^(parse|sanitize|escape|encode).*$
+              regex: ^(sanitize|escape|encode).*$
       - patterns:
           - pattern-either:
               - pattern-inside: |
@@ -152,4 +141,4 @@ rules:
           - pattern: $LOG(...)
           - metavariable-regex:
               metavariable: $LOG
-              regex: ^.*(log|debug).*$
+              regex: ^.*(log(?!in)|debug).*$

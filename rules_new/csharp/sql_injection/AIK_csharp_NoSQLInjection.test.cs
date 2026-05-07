@@ -314,3 +314,18 @@ public class ApiConroller : ControllerBase
         return results.Select(doc => BsonTypeMapper.MapToDotNetValue(doc)).ToList();
     }
 }
+
+public static class UserEndpoints
+{
+    public static void MapUserEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/users").WithTags("Users");
+
+        group.MapGet("/search", async (string name, SampleDbContext db) =>
+        {
+           // ruleid: AIK_csharp_NoSQLInjection
+            var filter = BsonSerializer.Deserialize<BsonDocument>(name);
+            return Results.Ok(users);
+        });
+    }
+}

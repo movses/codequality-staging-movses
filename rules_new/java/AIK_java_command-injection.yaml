@@ -5,18 +5,32 @@ rules:
       - java
     severity: ERROR
     mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+      taint_intrafile: true
+    pattern-propagators:
+      - pattern: (StringBuilder $S).append($X)
+        from: $X
+        to: $S
     pattern-sources:
-        - patterns:
-            - pattern: $PARAM
-            - pattern-inside: $FUNC(..., $PARAM, ...) { ... }
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: $_(..., $PARAM, ...) { ... }
     pattern-sinks:
-        - pattern-either:
-            - pattern-inside: (java.lang.Runtime $RUNTIME).exec(...)
-            - pattern-inside: $RUNTIME.getRuntime().exec(...)
-            - pattern-inside: (Runtime $RUNTIME).exec(...)
-            - pattern-inside: (ProcessBuilder $PROC_BUILDER).command(...)
-            - patterns:   
-              - pattern-inside: new ProcessBuilder("$SHELL", ...);
-              - metavariable-regex:
-                  metavariable: $SHELL
-                  regex: .*(powershell|bash|zsh|cmd).*
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern: $_.getRuntime().exec($PARAM, ...)
+              - pattern: (Runtime $_).exec($PARAM, ...)
+              - pattern: (ProcessBuilder $_).command($PARAM, ...)
+              - pattern: new ProcessBuilder($PARAM, ...)
+              - patterns:
+                  - pattern-either:
+                    - pattern: $_.getRuntime().exec("$SHELL", ..., $PARAM, ...)
+                    - pattern: (Runtime $_).exec("$SHELL", ..., $PARAM, ...)
+                    - pattern: new ProcessBuilder("$SHELL", ..., $PARAM, ...);
+                    - pattern: (ProcessBuilder $_).command("$SHELL", ..., $PARAM, ...)
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: .*(cmd|bat|sh|bash|ksh|csh|tcsh|zsh|powershell|pwsh|cscript|wscript|mshta|rundll32|regsvr32|python3?|perl|ruby|node|php|java).*

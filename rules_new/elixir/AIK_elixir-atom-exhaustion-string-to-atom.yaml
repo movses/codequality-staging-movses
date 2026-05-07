@@ -1,110 +1,44 @@
 rules:
   - id: AIK_elixir-atom-exhaustion-string-to-atom
-    message: "MESSAGE"
-    severity: INFO
+    message: Uncontrolled resource consumption because of bad use of String.to_atom
+    severity: WARNING
     languages:
-      - generic
-    metadata:
-      category: security
-      owasp:
-        - A04:2021 - Insecure Design
-      references:
-        - https://erlef.github.io/security-wg/secure_coding_and_deployment_hardening/atom_exhaustion
-    mode: search
-    patterns:
-      - pattern-not-inside: |
-          defmodule $STRUCT.Release do
-          ...
-      - pattern-not-inside: |
-          defmodule $STRUCT.Loadable do
-          ...
-      - pattern-not-inside: |
-          use Application
-          ...
-      - pattern-not-inside: |
-          use Mix.Task
-          ...
-      - pattern-not-inside: |
-          use GenServer
-          ...
-      - pattern-not-inside: |
-          use Oban.Worker
-          ...
-      - pattern-not-inside: |
-          test "..." do
-          ...
-          end
-      - pattern-not-inside: |
-          describe "..." do
-          setup do
-          ...
-          end
-      - pattern-not-inside: |
-          Application.get_env(...) ....
-          ...
-          end
-      - pattern-not-inside: |
-          $STRING = "..." |> String.to_atom()
-          ...
-          end
-      - pattern-not-inside: Enum.find(....)
-      - pattern-either: 
-        - pattern-inside: |
-            $DEF $FUNCTION({...}) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION($INPUT) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION($INPUT, ...) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(..., $INPUT) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(..., $INPUT, ...) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(conn, %{"..." => $INPUT}) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(%{"..." => $INPUT}) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(..., %{"..." => $INPUT, ....}) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(conn) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(params) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(conn, params) .... do
-            ...
-            end
-        - pattern-inside: |
-            $DEF $FUNCTION(conn, _params) .... do
-            ...
-            end
+      - elixir
+    mode: taint
+    pattern-sources:
       - patterns:
-        - pattern-either:
-          - pattern: String.to_atom(...)
-          - pattern: :string_to_atom(...)
-    options:
-      generic_comment_style: "shell"
-      generic_engine: aliengrep
-      generic_caseless: true
-    paths:
-      include:
-        - "*.ex"
+          - pattern-not-inside: |
+              defmodule $_.Release do
+              ...
+          - pattern-not-inside: |
+              defmodule $_.Loadable do
+              ...
+          - pattern-not-inside: |
+              use Application
+              ...
+          - pattern-not-inside: |
+              use Mix.Task
+              ...
+          - pattern-not-inside: |
+              use GenServer
+              ...
+          - pattern-not-inside: |
+              use Oban.Worker
+              ...
+          - pattern-either:
+              - pattern-inside: |
+                  def $_(..., $X, ...) do
+                  ...
+                  end
+              - pattern-inside: |
+                  fn ..., $X, ... ->
+                  ...
+                  end
+          - focus-metavariable: $X
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $X
+          - pattern-either:
+              - pattern: String.to_atom($X)
+    pattern-sanitizers:
+      - pattern: Enum.find(...)

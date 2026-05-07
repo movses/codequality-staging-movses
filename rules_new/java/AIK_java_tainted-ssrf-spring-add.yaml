@@ -30,18 +30,29 @@ rules:
                   - pattern: |
                       $R = HttpRequest. ... .$FUNC($URL). ... .build();
                       ...
-                      (HttpClient $CLIENT).send($R, ...);
+                      ($CLASS $CLIENT).send($R, ...);
                   - metavariable-regex:
                       metavariable: $FUNC
                       regex: ^(newBuilder|uri)$
-              - pattern: |
-                  $R = new GetMethod($URL);
-                  ...
-                  (HttpClient $CLIENT). ... .executeMethod($R, ...);
-              - pattern: |
-                  $R = new HttpGet($URL);
-                  ...
-                  (HttpClient $CLIENT). ... .execute($R, ...);
+                  - metavariable-regex:
+                      metavariable: $CLASS
+                      regex: ^.*(HttpClient)$
+              - patterns:
+                - pattern: |
+                    $R = new GetMethod($URL);
+                    ...
+                    ($CLASS $CLIENT). ... .executeMethod($R, ...);
+                - metavariable-regex:
+                    metavariable: $CLASS
+                    regex: ^.*(HttpClient)$
+              - patterns:
+                - pattern: |
+                    $R = new HttpGet($URL);
+                    ...
+                    ($CLASS $CLIENT). ... .execute($R, ...);
+                - metavariable-regex:
+                    metavariable: $CLASS
+                    regex: ^.*(HttpClient)$
               - patterns:
                   - pattern: |
                       Jsoup.connect($URL). ... .$SOUPFUNC(...);

@@ -116,3 +116,11 @@ export function renderMessages(messageTemplate, recipients) {
     const messages = recipients.map(templateFunction);
     return messages;
 }
+
+function Btn_clickCB(index)
+{
+    var btn=Btn_inst[index]
+    if (btn && !btn.isGray)
+    // ruleid: AIK_ts_eval_nodejs
+        setTimeout("Btn_delayClickCB("+index+")",1)
+}

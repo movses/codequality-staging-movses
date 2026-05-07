@@ -200,6 +200,17 @@ namespace YourNamespace.Controllers
                 resb.WriteFile(xmlContent);
 
 
+                group.MapGet("/download", (string filename) =>
+                {
+                    var filePath = Path.Combine("/uploads", filename);
+                    if (File.Exists(filePath))
+                    {
+                        // ruleid: AIK_csharp_path_rule_PathTraversal
+                        return Results.File(filePath);
+                    }
+                    return Results.NotFound();
+                });
+
         }
         
         [HttpPost("parse")]

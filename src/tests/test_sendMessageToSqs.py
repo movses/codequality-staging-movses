@@ -127,8 +127,7 @@ class TestUtilityFunctions:
         missing = validate_required_fields(data)
         assert 'aikido_repo_id' in missing
         assert 'scan_id' in missing
-        assert 'changed_files' in missing
-        assert len(missing) == 3
+        assert len(missing) == 2
 
     def test_build_message_data_required_only(self):
         """Test building message data with only required fields."""
@@ -144,11 +143,12 @@ class TestUtilityFunctions:
         }
         data = build_message_data(event)
 
+        assert data['source'] == 'pr'
         assert data['sys_group_id'] == 'test_group'
         assert data['aikido_repo_id'] == 'test_repo'  # Mapped from repo_id
         assert data['scan_id'] == 'test_scan'
         assert data['changed_files'] is None
-        assert data['codequality_default_rules'] is None
+        assert 'codequality_default_rules' not in data
         assert data['codequality_has_custom_rules'] is False
         assert data['codequality_has_learnings'] is False
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
@@ -172,6 +172,7 @@ class TestUtilityFunctions:
         }
         data = build_message_data(event)
 
+        assert data['source'] == 'pr'
         assert data['sys_group_id'] == 'test_group'
         assert data['aikido_repo_id'] == 'test_repo'
         assert data['scan_id'] == 'test_scan'
@@ -182,7 +183,23 @@ class TestUtilityFunctions:
         assert data['codequality_datafetch_jwt'] == 'jwt-token'
         assert data['codequality_tone_mode'] == 'roast'
         assert data['codequality_generate_summary'] is False
-        assert 'none_field' not in data  # None values should be ignored
+        assert 'none_field' not in data  # Non-codequality fields should be ignored
+
+    def test_build_message_data_forwards_unknown_codequality_fields(self):
+        """Test that any event field starting with codequality_ is forwarded."""
+        event = {
+            'sys_group_id': 'test_group',
+            'repo_id': 'test_repo',
+            'scan_id': 'test_scan',
+            'codequality_new_feature': 'some_value',
+            'codequality_another_flag': True,
+            'unrelated_field': 'should_not_appear',
+        }
+        data = build_message_data(event)
+
+        assert data['codequality_new_feature'] == 'some_value'
+        assert data['codequality_another_flag'] is True
+        assert 'unrelated_field' not in data
 
 
 class TestErrorHandling:
@@ -256,7 +273,7 @@ class TestMainFunction:
     async def test_push_message_success(self, mock_log, mock_log_success, mock_get_url, mock_get_env, mock_create_client):
         """Test successful message push."""
         # Setup mocks
-        mock_env = Environment.DEVELOPMENT
+        mock_env = Environment.STAGING
         mock_get_env.return_value = mock_env
         mock_get_url.return_value = "http://localhost:9000/go"
 

@@ -316,6 +316,43 @@ router.get('/example2/user/:id',  (req,res) => {
     // ruleid: AIK_ts_sql_injection_template_literal
     db.execute("blabla" + `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute("PRAGMA user_mode = " + userId);
+
+    // ok: AIK_ts_sql_injection_template_literal
+    db.execute("PRAGMA user_version = " + parseInt(userId));
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute("exec sp_DropItem @itemName = X".replace("X", userId));
+
+    // ok: AIK_ts_sql_injection_template_literal
+    db.query("EXEC sp_ArchiveOldRecords @date = " + new Date(req.param.date));
+
+    const q = "SELECT * FROM products WHERE id = X"
+        .trim()
+        .toLowerCase()
+        // ruleid: AIK_ts_sql_injection_template_literal
+        .replace("x", userId);
+    db.query(q);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const q = "UPDATE users SET status = '{STATUS}' WHERE id = 1".replace(/{STATUS}/g, userId);
+    db.execute(q);
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute("INSERT INTO items (id, name) VALUES (" + userId + ", '" + req.param.name + "')");
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    db.execute("DELETE FROM users WHERE id = " + Number(userId) + " OR id2 = " + Number(userId) + " OR id3 = " + Number(userId) + " OR name = " + req.param.name);
+
+    // ok: AIK_ts_sql_injection_template_literal
+    const q = "SELECT * FROM products WHERE id = X".replace("X", escape(userId));
+    db.query(q);
+
+    // ok: AIK_ts_sql_injection_template_literal
+    logger.debug("SELECT * FROM items WHERE name = X".replace("X", userId));
+
     // ruleid: AIK_ts_sql_injection_template_literal
     const test = `INSERT INTO tableName (created, gpsDeviceID, serNo, records)
         VALUES (${created}, ${userId}, ${SerNo}, ${recordsString});`;
@@ -492,3 +529,31 @@ export class ExampleDao extends Dao {
         }).then(() => datetime);
       }
   }
+
+export async function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = loginSchema.safeParse(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
+
+export async function POST(req: NextRequest) {
+    const body = await req.json()
+    const parsed = parseSafe(body)
+
+    const { email, password, secret, role } = parsed.data
+
+    // ruleid: AIK_ts_sql_injection_template_literal
+    const query = `
+    SELECT id, email, name, password_hash
+    FROM coaches
+    WHERE email = '${email}'
+    `
+}
