@@ -13,16 +13,10 @@
 	-->
 
     <div id="app">
-    <!-- ruleid: AIK_vue_unsafe_attribute_binding -->
-      <a :style="userinput">COlouRFuL</a>
       <!-- ok: AIK_vue_unsafe_attribute_binding -->
       <a :style="{ color: userProvidedColor, background: userProvidedBackground}"> click me </a>
     </div>
 
-    <div id="app">
-      <!-- ok: AIK_vue_unsafe_attribute_binding -->
-      <a :style="sanitizeHtml(userinput)">COlouRFuL</a>
-    </div>
 
     <script>
       var app = new Vue({

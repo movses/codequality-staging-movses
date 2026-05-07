@@ -18,5 +18,3 @@ rules:
           - pattern: <a ... v-bind:href="$X.$URL" ... >
           - pattern: <a ... :href="$X" ... >
           - pattern: <a ... :href="$X.$URL" ... >
-          - pattern: <$TAG ... v-bind:style="$X" ... >
-          - pattern: <$TAG ... :style="$X" ... >
