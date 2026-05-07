@@ -132,11 +132,15 @@ rules:
                       - pattern: $X.ToObject(Of $_)(..., $_)
           - focus-metavariable: $X
       - patterns:
-          - pattern-inside: |
-              Dim $RESOLVER As New SimpleTypeResolver(...)
-              ...
-              Dim $OBJ As New JavaScriptSerializer($RESOLVER)
-              ...
+          - pattern-either:
+              - pattern-inside: |
+                  Dim $RESOLVER As New SimpleTypeResolver(...)
+                  ...
+                  Dim $OBJ As New JavaScriptSerializer($RESOLVER)
+                  ...
+              - pattern-inside: |
+                      Dim $OBJ As New JavaScriptSerializer(New SimpleTypeResolver(...))
+                      ...
           - pattern-either:
               - pattern: $OBJ.Deserialize(..., $X, ...)
               - pattern: $OBJ.Deserialize(Of $_)(..., $X, ...)

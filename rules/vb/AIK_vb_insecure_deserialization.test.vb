@@ -435,6 +435,49 @@ Namespace InsecureDeserialization
             
         End Function
     End Class
+
+    Public Class ExtraTests
+
+        Public Sub UnsafeDataContractSerializerSettingsWith(xml As String)
+            Dim settings As New DataContractSerializerSettings With {
+                .DataContractResolver = New MyInsecureResolver()
+            }
+            Dim dcs As New DataContractSerializer(GetType(Object), settings)
+            Using fs As New MemoryStream(Encoding.UTF8.GetBytes(xml))
+                ' ruleid: AIK_vb_insecure_deserialization
+                Dim obj = dcs.ReadObject(fs)
+            End Using
+        End Sub
+
+        Public Sub InsecureJsonInlineSettings(json As String)
+            ' ruleid: AIK_vb_insecure_deserialization
+            Dim result = JsonConvert.DeserializeObject(json, New JsonSerializerSettings With {
+                .TypeNameHandling = TypeNameHandling.Objects
+            })
+        End Sub
+
+        Public Sub InsecureJsonPropertyAssignment(json As String)
+            Dim settings As New JsonSerializerSettings()
+            settings.TypeNameHandling = TypeNameHandling.Arrays
+            
+            ' ruleid: AIK_vb_insecure_deserialization
+            Dim result = JsonConvert.DeserializeObject(json, settings)
+        End Sub
+
+        Public Sub NetDataContractInlineCast(stream As Stream, formatter As Object)
+            
+            ' ruleid: AIK_vb_insecure_deserialization
+            Dim obj = (TryCast(formatter, NetDataContractSerializer)).ReadObject(stream)
+        End Sub
+
+        Public Sub JavaScriptSerializerInlineResolver(json As String)
+            Dim serializer As New JavaScriptSerializer(New SimpleTypeResolver())
+            
+            ' ruleid: AIK_vb_insecure_deserialization
+            Dim obj = serializer.Deserialize(Of Object)(json)
+        End Sub
+
+    End Class
 End Namespace
 
 Namespace Domain.Vulnerabilities
