@@ -1,0 +1,244 @@
+rules:
+  - id: AIK_jquery-insecure-method
+    message: Possible DOM XSS vulnerability
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    options:
+      symbolic_propagation: true
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-propagators:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $.$_($FROM, function(..., $TO, ...){ ... })
+              - pattern: |
+                  $.$_($FROM, function(..., { ..., $_: $TO, ... }, ...) { ... })
+              - pattern: |
+                  $FROM.$_(function(..., $TO, ...) { ... })
+              - pattern: |
+                  $FROM.$_((..., { ..., $TO, ... }, ...) => { ... })
+              - pattern: |
+                  $FROM.$_((..., { ..., $_: $TO, ... }, ...) => { ... })
+              - pattern: |
+                  $FROM.$_(function(..., { ..., $TO, ... }, ...) { ... })
+              - pattern: |
+                  $FROM.$_(function(..., { ..., $_: $TO, ... }, ...) { ... })
+        from: $FROM
+        to: $TO
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $(...).$METHOD()
+              - pattern: jQuery(...).$METHOD()
+              - pattern: $_.$METHOD()
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(val|html)$
+      - patterns:
+          - pattern-either:
+              - pattern: $GLOBAL.location.$PROP
+              - pattern: $GLOBAL.document.location.$PROP
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(hash|search|href|pathname)$
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
+      - patterns:
+          - pattern-either:
+              - pattern: $GLOBAL.location
+              - pattern: $GLOBAL.document.documentURI
+              - pattern: $GLOBAL.document.location
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
+      - patterns:
+        - pattern: location.$PROP
+        - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(hash|search|href|pathname)$
+      - patterns:
+        - pattern-either:
+          - pattern: document.URL
+          - pattern: document.referrer
+          - pattern: window.name
+          - pattern: document.documentURI
+          - pattern: document.cookie
+          - pattern: new URLSearchParams(...).get(...)
+      - patterns:
+          - pattern-either:
+              - pattern: localStorage.getItem(...)
+              - pattern: sessionStorage.getItem(...)
+              - pattern: window.localStorage.getItem(...)
+              - pattern: window.sessionStorage.getItem(...)
+      - patterns:
+          - pattern-inside: |
+              window.addEventListener("message", function(..., $EVENT, ...) { ... })
+          - pattern: $EVENT.data
+      - patterns:
+          - pattern: $_. ... .$VALUE
+          - pattern-not-inside: |
+              $_. ... .$VALUE = ...
+          - metavariable-regex:
+              metavariable: $VALUE
+              regex: ^(innerHTML|outerHTML|value|textContent)$
+      - patterns:
+          - pattern: |
+              $.ajax({..., success: function (..., $RES, ...){...}, ... })
+          - focus-metavariable: $RES
+      - patterns:
+          - pattern: |
+              $.$METHOD(..., function(..., $RES, ...) { ... }, ...)
+          - focus-metavariable: $RES
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|ajax)$
+      - patterns:
+          - pattern: $.ajax(...). ... .$METHOD(function(..., $RES, ...) { ... })
+          - focus-metavariable: $RES
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(done|fail|then)$
+      - patterns:
+          - pattern: await $.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|ajax)$
+      - patterns:
+          - pattern-inside: |
+              fetch(...). ... .$METHOD(function(..., $RES, ...) { ... })
+          - focus-metavariable: $RES
+      - patterns:
+          - pattern-either:
+              - pattern: await fetch(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $_.responseText
+              - pattern: $_.responseXML
+          - pattern-inside: |
+              $_ = new XMLHttpRequest();
+              ...
+    pattern-sinks:
+      - pattern-either:
+        - patterns:
+          - pattern-either:
+            - pattern: |
+                $(...).attr("$ATTR", $SINK)
+            - pattern: |
+                jQuery(...).attr("$ATTR", $SINK)
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: ^(href|src|formaction|on.*)$
+          - pattern-not:
+                patterns:
+                  - pattern-either:
+                      - pattern: $(...).attr("$ATTR", "$PREFIX" + ...)
+                      - pattern: jQuery(...).attr("$ATTR", "$PREFIX" + ...)
+                      - pattern: $(...).attr("$ATTR", `$PREFIX${...}...`)
+                      - pattern: jQuery(...).attr("$ATTR", `$PREFIX${...}...`)
+                  - metavariable-regex:
+                      metavariable: $PREFIX
+                      regex: ^(/|http://|https://|mailto:)
+          - focus-metavariable: $SINK
+        - patterns:
+          - pattern-either:
+            - pattern: $(...).prop("$PROP", $SINK)
+            - pattern: jQuery(...).prop("$PROP", $SINK)
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(innerHTML|outerHTML)$
+          - focus-metavariable: $SINK
+        - patterns:
+            - pattern-either:
+                - pattern: $.$METHOD($SINK, ...)
+                - pattern: $(...).$METHOD($SINK, ...)
+                - pattern: jQuery.$METHOD($SINK, ...)
+                - pattern: jQuery(...).$METHOD($SINK, ...)
+            - pattern-not-inside: $(...). ... .$_()
+            - pattern-not-inside: |
+                $ELEM.replaceWith($ELEM.html());
+            - pattern-not-inside: |
+                $ELEM.replaceWith($ELEM.html(). ... .$_(...));
+            - pattern-not-inside: |
+                $ELEM.html($ELEM.html());
+            - pattern-not-inside: |
+                $ELEM.html($ELEM.html(). ... .$_(...));
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(html|append|prepend|wrap|wrapInner|wrapAll|before|after|replaceWith|replaceAll|appendTo|insertAfter|insertBefore|prependTo|add)$
+            - focus-metavariable: $SINK
+        - patterns:
+            - pattern-either:
+                - pattern: $.$METHOD($SINK, ...)
+                - pattern: jQuery.$METHOD($SINK, ...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(globalEval|getScript)$
+            - focus-metavariable: $SINK
+        - patterns:
+          - focus-metavariable: $SINK
+          - pattern-either:
+              - pattern: $($SINK, ...)
+              - pattern: jQuery($SINK, ...)
+          - pattern-not: $(function(...) { ... })
+          - pattern-not: jQuery(function(...) { ... })
+          - pattern-not: $((...) => { ... })
+          - pattern-not: jQuery((...) => { ... })
+          - pattern-not-inside: $(...). ... .$_()
+          - pattern-not-inside: jQuery(...). ... .$_()
+          - pattern-not-inside: $($_[$_.val()])
+          - pattern-not-inside: jQuery($_[$_.val()])
+          - pattern-not-inside:
+              patterns:
+                - pattern-either:
+                    - pattern: jQuery(...). ... [$_].$VALUE
+                    - pattern: $(...). ... [$_].$VALUE
+                    - pattern: jQuery(...). ... .$VALUE
+                    - pattern: $(...). ... .$VALUE
+                - metavariable-regex:
+                    metavariable: $VALUE
+                    regex: ^(innerHTML|outerHTML|value|textContent)$
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern: $("$START" + ...)
+                    - pattern: jQuery("$START" + ...)
+                    - pattern: $(`$START${...}...`)
+                    - pattern: jQuery(`$START${...}...`)
+                - metavariable-regex:
+                    metavariable: $START
+                    regex: ^(#|\.|\[|[a-zA-Z0-9])
+    pattern-sanitizers:
+      - patterns:
+        - pattern-either:
+            - pattern: parseInt(...)
+            - pattern: parseFloat(...)
+            - pattern: Number(...)
+            - pattern: htmlEscape(...)
+            - pattern: sanitizeHtml(...)
+            - pattern: attrEscape(...)
+            - pattern: Math.floor(...)
+            - pattern: Math.ceil(...)
+            - pattern: Math.round(...)
+            - pattern: Math.trunc(...)
+            - pattern: Math.abs(...)
+            - pattern: encodeURIComponent(...)
+            - pattern: encodeURI(...)
+            - pattern: escape(...)
+            - pattern: $_.toDataURL(...)
+      - patterns:
+          - pattern-either:
+            - pattern: $GLOBAL.location.$ANY
+            - pattern: $GLOBAL.document.location.$ANY
+          - metavariable-regex:
+              metavariable: $GLOBAL
+              regex: ^(document|window|self|parent)$
+          - metavariable-regex:
+              metavariable: $ANY
+              regex: ^(?!(hash|search|href|pathname)$).*$
+      - patterns:
+          - pattern: DOMPurify.sanitize(...)
+          - pattern-not: "DOMPurify.sanitize(..., { SAFE_FOR_TEMPLATES: { html: true } })"
