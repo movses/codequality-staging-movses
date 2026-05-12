@@ -24,14 +24,17 @@ rules:
               End Function
     pattern-sinks:
       - patterns:
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: ^(Deserialize|ReadObject)$
-          - metavariable-regex:
-              metavariable: $FORMATTER
-              regex: (.*\.)?(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter|NetDataContractSerializer)$
-          - pattern: |
-              ($_ As $FORMATTER).$METHOD(..., $X, ...)
+          - pattern-either:
+              - patterns:
+                  - metavariable-regex:
+                      metavariable: $FORMATTER
+                      regex: (.*\.)?(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter)$
+                  - pattern: ($_ As $FORMATTER).Deserialize(..., $X, ...)
+              - patterns:
+                  - metavariable-regex:
+                      metavariable: $FORMATTER
+                      regex: (.*\.)?NetDataContractSerializer$
+                  - pattern: ($_ As $FORMATTER).ReadObject(..., $X, ...)
           - focus-metavariable: $X
       - patterns:
           - pattern: New System.Resources.ResourceReader(..., $X, ...)
