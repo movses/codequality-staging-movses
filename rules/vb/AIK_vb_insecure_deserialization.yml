@@ -29,15 +29,15 @@ rules:
                   - metavariable-regex:
                       metavariable: $FORMATTER
                       regex: (.*\.)?(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter)$
-                  - pattern: ($_ As $FORMATTER).Deserialize(..., $X, ...)
+                  - pattern: ($_ As $FORMATTER).Deserialize($X, ...)
               - patterns:
                   - metavariable-regex:
                       metavariable: $FORMATTER
                       regex: (.*\.)?NetDataContractSerializer$
-                  - pattern: ($_ As $FORMATTER).ReadObject(..., $X, ...)
+                  - pattern: ($_ As $FORMATTER).ReadObject($X, ...)
           - focus-metavariable: $X
       - patterns:
-          - pattern: New System.Resources.ResourceReader(..., $X, ...)
+          - pattern: New System.Resources.ResourceReader($X)
           - focus-metavariable: $X
       - patterns:
           - pattern-either:
@@ -61,13 +61,13 @@ rules:
                   ...
                   Dim $OBJ As New System.Runtime.Serialization.DataContractSerializer($_, $SETTINGS)
                   ...
-          - pattern: $OBJ.ReadObject($X)
+          - pattern: $OBJ.ReadObject($X, ...)
           - focus-metavariable: $X
       - patterns: 
           - metavariable-regex:
               metavariable: $FORMATTER
               regex: (.*\.)?(XmlMessageFormatter|BinaryMessageFormatter)$
-          - pattern: ($_ As $FORMATTER).Read(..., $X, ...)
+          - pattern: ($_ As $FORMATTER).Read($X)
           - focus-metavariable: $X
       - patterns:
           - metavariable-regex:
@@ -80,26 +80,26 @@ rules:
               metavariable: $VALUE
               regex: ^(Objects|Arrays|All|Auto)$
           - pattern-either:
-              - pattern: JsonConvert.DeserializeObject(..., $X, New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... })
-              - pattern: JsonConvert.DeserializeObject(Of $_)(..., $X, New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... })
-              - pattern: Newtonsoft.Json.JsonConvert.DeserializeObject(..., $X, New Newtonsoft.Json.JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
-              - pattern: Newtonsoft.Json.JsonConvert.DeserializeObject(Of $_)(..., $X, New Newtonsoft.Json.JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
-              - pattern: JsonConvert.DeserializeObject(..., $X, New JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
-              - pattern: JsonConvert.DeserializeObject(Of $_)(..., $X, New JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... })
+              - pattern: Newtonsoft.Json.JsonConvert.DeserializeObject($X, ..., New Newtonsoft.Json.JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: Newtonsoft.Json.JsonConvert.DeserializeObject(Of $_)($X, ..., New Newtonsoft.Json.JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
               - patterns:
                   - pattern-inside: |
                       Dim $_ As New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... }
                       ...
                   - pattern-either:
-                      - pattern: JsonConvert.DeserializeObject(..., $X, $_)
-                      - pattern: JsonConvert.DeserializeObject(Of $_)(..., $X, $_)
+                      - pattern: JsonConvert.DeserializeObject($X, ..., $_)
+                      - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., $_)
               - patterns:
                   - pattern-inside: |
                       $_.TypeNameHandling = TypeNameHandling.$VALUE
                       ...
                   - pattern-either:
-                      - pattern: JsonConvert.DeserializeObject(..., $X, $_)
-                      - pattern: JsonConvert.DeserializeObject(Of $_)(..., $X, $_)
+                      - pattern: JsonConvert.DeserializeObject($X, ..., $_)
+                      - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., $_)
               - patterns:
                   - pattern-inside: |
                       Dim $SERIALIZER As New JsonSerializer()
@@ -107,8 +107,8 @@ rules:
                       $SERIALIZER.TypeNameHandling = TypeNameHandling.$VALUE
                       ...
                   - pattern-either:
-                      - pattern: $_.Deserialize(..., $X, ...)
-                      - pattern: $_.Deserialize(Of $_)(..., $X, ...)
+                      - pattern: $_.Deserialize($X, ...)
+                      - pattern: $_.Deserialize(Of $_)($X, ...)
                       - pattern: $X.ToObject(..., $_)
                       - pattern: $X.ToObject(Of $_)(..., $_)
               - patterns:
@@ -118,8 +118,8 @@ rules:
                       Dim $_ As JsonSerializer = JsonSerializer.Create($SETTINGS)
                       ...
                   - pattern-either:
-                      - pattern: $_.Deserialize(..., $X, ...)
-                      - pattern: $_.Deserialize(Of $_)(..., $X, ...)
+                      - pattern: $_.Deserialize($X, ...)
+                      - pattern: $_.Deserialize(Of $_)($X, ...)
                       - pattern: $X.ToObject(..., $_)
                       - pattern: $X.ToObject(Of $_)(..., $_)
               - patterns:
@@ -129,8 +129,8 @@ rules:
                       Dim $_ As JsonSerializer = JsonSerializer.Create($SETTINGS)
                       ...
                   - pattern-either:
-                      - pattern: $_.Deserialize(..., $X, ...)
-                      - pattern: $_.Deserialize(Of $_)(..., $X, ...)
+                      - pattern: $_.Deserialize($X, ...)
+                      - pattern: $_.Deserialize(Of $_)($X, ...)
                       - pattern: $X.ToObject(..., $_)
                       - pattern: $X.ToObject(Of $_)(..., $_)
           - focus-metavariable: $X
@@ -145,8 +145,8 @@ rules:
                       Dim $OBJ As New JavaScriptSerializer(New SimpleTypeResolver(...))
                       ...
           - pattern-either:
-              - pattern: $OBJ.Deserialize(..., $X, ...)
-              - pattern: $OBJ.Deserialize(Of $_)(..., $X, ...)
+              - pattern: $OBJ.Deserialize($X, ...)
+              - pattern: $OBJ.Deserialize(Of $_)($X)
           - focus-metavariable: $X
     pattern-sanitizers:
       - pattern: |
@@ -173,12 +173,12 @@ rules:
               }
               ...
           - pattern-either:
-              - pattern: JsonConvert.DeserializeObject(..., $_, $_)
-              - pattern: JsonConvert.DeserializeObject(Of $_)(..., $_, $_)
+              - pattern: JsonConvert.DeserializeObject($_, ..., $_)
+              - pattern: JsonConvert.DeserializeObject(Of $_)($_, ..., $_)
       - patterns:
           - pattern-inside: |
               $_.SerializationBinder = $_
               ...
           - pattern-either:
-              - pattern: JsonConvert.DeserializeObject(..., $_, $_)
-              - pattern: JsonConvert.DeserializeObject(Of $_)(..., $_, $_)
+              - pattern: JsonConvert.DeserializeObject($_, ..., $_)
+              - pattern: JsonConvert.DeserializeObject(Of $_)($_, ..., $_)
