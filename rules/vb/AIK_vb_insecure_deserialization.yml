@@ -1,0 +1,184 @@
+rules:
+  - id: AIK_vb_insecure_deserialization
+    mode: taint
+    languages:
+      - vb
+    message: Deserialization attacks exploit insecure object instantiation.
+    severity: WARNING
+    pattern-sources:
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-either:
+              - pattern-inside: |
+                  Function $_(..., $PARAM, ...)
+                    ...
+                  End Function
+              - pattern-inside: |
+                  Function $_(..., $PARAM As $_, ...)
+                    ...
+                  End Function
+          - pattern-not-inside: |
+              <TestCase(...)>
+              Function $_(...)
+                ...
+              End Function
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - metavariable-regex:
+                      metavariable: $FORMATTER
+                      regex: (.*\.)?(BinaryFormatter|SoapFormatter|Formatter|IFormatter|ObjectStateFormatter|LosFormatter)$
+                  - pattern: ($_ As $FORMATTER).Deserialize($X, ...)
+              - patterns:
+                  - metavariable-regex:
+                      metavariable: $FORMATTER
+                      regex: (.*\.)?NetDataContractSerializer$
+                  - pattern: ($_ As $FORMATTER).ReadObject($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: New System.Resources.ResourceReader($X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  Dim $OBJ As New System.Runtime.Serialization.DataContractSerializer($_, $_, $_, $_, $_, $_, $_)
+                  ...
+              - pattern-inside: |
+                  Dim $OBJ As New System.Runtime.Serialization.DataContractSerializer($_, $_, $_, $_, $_, $_, $_, $_, $_)
+                  ...
+              - pattern-inside: |
+                  $SETTINGS.DataContractResolver = $_
+                  ...
+                  Dim $OBJ As New System.Runtime.Serialization.DataContractSerializer($_, $SETTINGS)
+                  ...
+              - pattern-inside: |
+                  Dim $SETTINGS As New System.Runtime.Serialization.DataContractSerializerSettings With {
+                    ...,
+                    .DataContractResolver = $_,
+                    ...
+                  }
+                  ...
+                  Dim $OBJ As New System.Runtime.Serialization.DataContractSerializer($_, $SETTINGS)
+                  ...
+          - pattern: $OBJ.ReadObject($X, ...)
+          - focus-metavariable: $X
+      - patterns: 
+          - metavariable-regex:
+              metavariable: $FORMATTER
+              regex: (.*\.)?(XmlMessageFormatter|BinaryMessageFormatter)$
+          - pattern: ($_ As $FORMATTER).Read($X)
+          - focus-metavariable: $X
+      - patterns:
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(UnsafeDeserialize|DeserializeFromString|DeserializeFromReader|DeserializeFromStream|DeserializeRequest|DeserializeResponse)$
+          - pattern: $_.$METHOD(..., $X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - metavariable-regex:
+              metavariable: $VALUE
+              regex: ^(Objects|Arrays|All|Auto)$
+          - pattern-either:
+              - pattern: JsonConvert.DeserializeObject($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... })
+              - pattern: Newtonsoft.Json.JsonConvert.DeserializeObject($X, ..., New Newtonsoft.Json.JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: Newtonsoft.Json.JsonConvert.DeserializeObject(Of $_)($X, ..., New Newtonsoft.Json.JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., New JsonSerializerSettings With { ..., .TypeNameHandling = Newtonsoft.Json.TypeNameHandling.$VALUE, ... })
+              - patterns:
+                  - pattern-inside: |
+                      Dim $_ As New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... }
+                      ...
+                  - pattern-either:
+                      - pattern: JsonConvert.DeserializeObject($X, ..., $_)
+                      - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., $_)
+              - patterns:
+                  - pattern-inside: |
+                      $_.TypeNameHandling = TypeNameHandling.$VALUE
+                      ...
+                  - pattern-either:
+                      - pattern: JsonConvert.DeserializeObject($X, ..., $_)
+                      - pattern: JsonConvert.DeserializeObject(Of $_)($X, ..., $_)
+              - patterns:
+                  - pattern-inside: |
+                      Dim $SERIALIZER As New JsonSerializer()
+                      ...
+                      $SERIALIZER.TypeNameHandling = TypeNameHandling.$VALUE
+                      ...
+                  - pattern-either:
+                      - pattern: $_.Deserialize($X, ...)
+                      - pattern: $_.Deserialize(Of $_)($X, ...)
+                      - pattern: $X.ToObject(..., $_)
+                      - pattern: $X.ToObject(Of $_)(..., $_)
+              - patterns:
+                  - pattern-inside: |
+                      Dim $SETTINGS As New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... }
+                      ...
+                      Dim $_ As JsonSerializer = JsonSerializer.Create($SETTINGS)
+                      ...
+                  - pattern-either:
+                      - pattern: $_.Deserialize($X, ...)
+                      - pattern: $_.Deserialize(Of $_)($X, ...)
+                      - pattern: $X.ToObject(..., $_)
+                      - pattern: $X.ToObject(Of $_)(..., $_)
+              - patterns:
+                  - pattern-inside: |
+                      $SETTINGS.TypeNameHandling = TypeNameHandling.$VALUE
+                      ...
+                      Dim $_ As JsonSerializer = JsonSerializer.Create($SETTINGS)
+                      ...
+                  - pattern-either:
+                      - pattern: $_.Deserialize($X, ...)
+                      - pattern: $_.Deserialize(Of $_)($X, ...)
+                      - pattern: $X.ToObject(..., $_)
+                      - pattern: $X.ToObject(Of $_)(..., $_)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  Dim $RESOLVER As New SimpleTypeResolver(...)
+                  ...
+                  Dim $OBJ As New JavaScriptSerializer($RESOLVER)
+                  ...
+              - pattern-inside: |
+                      Dim $OBJ As New JavaScriptSerializer(New SimpleTypeResolver(...))
+                      ...
+          - pattern-either:
+              - pattern: $OBJ.Deserialize($X, ...)
+              - pattern: $OBJ.Deserialize(Of $_)($X)
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern: |
+          [Enum].ToObject(...)
+      - pattern: |
+          System.Enum.ToObject(...)
+      - pattern: |
+          ($OBJ As NetDataContractSerializer).Binder = $_
+          ...
+          ($OBJ As NetDataContractSerializer).ReadObject(...)
+      - patterns:
+          - pattern-inside: |
+              Dim $OBJ As New NetDataContractSerializer()
+              ...
+              $OBJ.Binder = $_
+              ...
+          - pattern: $OBJ.ReadObject(...)
+      - patterns:
+          - pattern-inside: |
+              Dim $_ As New JsonSerializerSettings With { 
+                ...,
+                .SerializationBinder = $_,
+                ...
+              }
+              ...
+          - pattern-either:
+              - pattern: JsonConvert.DeserializeObject($_, ..., $_)
+              - pattern: JsonConvert.DeserializeObject(Of $_)($_, ..., $_)
+      - patterns:
+          - pattern-inside: |
+              $_.SerializationBinder = $_
+              ...
+          - pattern-either:
+              - pattern: JsonConvert.DeserializeObject($_, ..., $_)
+              - pattern: JsonConvert.DeserializeObject(Of $_)($_, ..., $_)
