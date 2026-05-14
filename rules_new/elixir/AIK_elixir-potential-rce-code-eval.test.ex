@@ -267,8 +267,8 @@ defmodule Avoid.Macro.Env do
       key,
       fallback,
       fn item ->
+        # ruleid: AIK_elixir-potential-rce-code-eval
         item
-        # ok: AIK_elixir-potential-rce-code-eval
         |> Code.eval_quoted([], env)
         |> elem(0)
       end
