@@ -28,6 +28,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
     start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
     return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
+
 def _download_start_and_end_commit_files_via_api(params: dict):
     """Download start and end commit files in parallel via API."""
     with ThreadPoolExecutor(max_workers=2) as executor:
@@ -42,6 +43,7 @@ def _download_start_and_end_commit_files_via_api(params: dict):
         start_commit_files = start_future.result()
         end_commit_files = end_future.result()
         return start_commit_files, end_commit_files
+
 
 def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
