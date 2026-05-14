@@ -39,7 +39,9 @@ def _download_start_and_end_commit_files_via_api(params: dict):
             download_repository_specific_files, params, params["commit_sha"],
             files=params.get("changed_files_for_end_commit", None),
         )
-        return start_future.result(), end_future.result()
+        start_commit_files = start_future.result()
+        end_commit_files = end_future.result()
+        return start_commit_files, end_commit_files
 
 def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
