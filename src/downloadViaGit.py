@@ -13,7 +13,7 @@ from logger import logger as LOG
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
-    # Azure DevOps: single blobless clone with sparse checkout
+    # Azure DevOps in isolated mode: use sparse clone with early return
     if (params.get("scm_type") == "azure_devops"
             and params.get("previous_scan_commit_sha")
             and params.get("codequality_azure_sparse_clone")
@@ -23,25 +23,22 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         except Exception as e:
             LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
             start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
-    else:
-        start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
+        return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
-    # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
-    # we're just adding 2 subdirectories to detect it's a compare for later on
+    # Download start and end commit files in parallel
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        start_future = executor.submit(
+            download_repository_specific_files, params, params["start_commit_sha"],
+            files=params.get("changed_files_for_start_commit", None),
+        )
+        end_future = executor.submit(
+            download_repository_specific_files, params, params["commit_sha"],
+            files=params.get("changed_files_for_end_commit", None),
+        )
+        start_commit_files = start_future.result()
+        end_commit_files = end_future.result()
 
-    merged_zip_buffer = io.BytesIO()
-    with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
-        with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
-            for file in start_commit_zip.filelist:
-                zipf.writestr(f"aikido_compare_startcommit/{file.filename}", start_commit_zip.read(file.filename))
-        with zipfile.ZipFile(io.BytesIO(end_commit_files), "r") as end_commit_zip:
-            for file in end_commit_zip.filelist:
-                zipf.writestr(f"aikido_compare_endcommit/{file.filename}", end_commit_zip.read(file.filename))
-                if file.filename == ".aikido":
-                    zipf.writestr(".aikido", end_commit_zip.read(file.filename))
-
-    merged_zip_buffer.seek(0)
-    return merged_zip_buffer.read()
+    return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
 
 def download_repository_specific_files(params: dict, commit_sha: str, files=None) -> bytes:
@@ -238,6 +235,23 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
             sleep_time_seconds = sleep_time_ms / 1000
             print(f"Sleeping for {sleep_time_seconds} s")
             time.sleep(sleep_time_ms / 1000)
+
+
+def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
+    """Merge start/end commit zips into subdirectories for comparison."""
+    merged_zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
+        with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
+            for file in start_commit_zip.filelist:
+                zipf.writestr(f"aikido_compare_startcommit/{file.filename}", start_commit_zip.read(file.filename))
+        with zipfile.ZipFile(io.BytesIO(end_commit_files), "r") as end_commit_zip:
+            for file in end_commit_zip.filelist:
+                zipf.writestr(f"aikido_compare_endcommit/{file.filename}", end_commit_zip.read(file.filename))
+                if file.filename == ".aikido":
+                    zipf.writestr(".aikido", end_commit_zip.read(file.filename))
+
+    merged_zip_buffer.seek(0)
+    return merged_zip_buffer.read()
 
 
 def _download_start_and_end_commit_files_via_api(params: dict):
