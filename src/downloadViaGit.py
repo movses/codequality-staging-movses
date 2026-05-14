@@ -25,7 +25,11 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
         return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
-    # Download start and end commit files in parallel
+    start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
+    return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+
+def _download_start_and_end_commit_files_via_api(params: dict):
+    """Download start and end commit files in parallel via API."""
     with ThreadPoolExecutor(max_workers=2) as executor:
         start_future = executor.submit(
             download_repository_specific_files, params, params["start_commit_sha"],
@@ -35,10 +39,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             download_repository_specific_files, params, params["commit_sha"],
             files=params.get("changed_files_for_end_commit", None),
         )
-        start_commit_files = start_future.result()
-        end_commit_files = end_future.result()
-
-    return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        return start_future.result(), end_future.result()
 
 def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
@@ -253,20 +254,6 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
             sleep_time_seconds = sleep_time_ms / 1000
             print(f"Sleeping for {sleep_time_seconds} s")
             time.sleep(sleep_time_ms / 1000)
-
-
-def _download_start_and_end_commit_files_via_api(params: dict):
-    """Download start and end commit files in parallel via API."""
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        start_future = executor.submit(
-            download_repository_specific_files, params, params["start_commit_sha"],
-            files=params.get("changed_files_for_start_commit", None),
-        )
-        end_future = executor.submit(
-            download_repository_specific_files, params, params["commit_sha"],
-            files=params.get("changed_files_for_end_commit", None),
-        )
-        return start_future.result(), end_future.result()
 
 
 def _download_via_sparse_clone(params: dict) -> tuple:
