@@ -16,6 +16,7 @@ SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
 SENTRY_TRACES_SAMPLE_RATE = float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.0"))
 
 IS_BATCH = os.environ.get("IS_BATCH", "false")
+IS_ISOLATED_LAMBDA = os.environ.get("IS_ISOLATED_LAMBDA", "0")
 
 APP_ENV = os.environ.get("APP_ENV")
 if APP_ENV is None:

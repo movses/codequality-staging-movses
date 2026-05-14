@@ -1,0 +1,109 @@
+import io
+import os
+import subprocess
+import tempfile
+import shutil
+import zipfile
+from config import IS_ISOLATED_LAMBDA
+from patch_parser import parse_diff
+from logger import logger as LOG
+
+
+def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
+                             prev_scan_sha: str, start_files: list, end_files: list) -> dict:
+
+    """blobless clone with sparse checkout.
+
+        Returns:
+      - start_zip: zip of start files
+      - end_zip: zip of end files
+      - added_lines: array of added line numbers per file
+    """
+    if IS_ISOLATED_LAMBDA != "1":
+        raise RuntimeError(
+            "sparse_clone_and_extract requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
+        )
+
+    if not git_url:
+        raise ValueError("git_url is required for sparse clone")
+
+    repo_dir = tempfile.mkdtemp(prefix="git_sparse_", dir="/tmp")
+    try:
+        # 0. Union of all files for sparse checkout
+        all_changed_files = list(set(start_files + end_files))
+
+        # 1. Blobless clone (all commits/trees, zero blobs)
+        LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
+        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir])
+
+        # 2. Sparse checkout for specific files only
+        LOG.info("sparse checkout setup for filepaths")
+        _run_git(["-C", repo_dir, "sparse-checkout", "init", "--no-cone"])
+        _run_git(["-C", repo_dir, "sparse-checkout", "set", "--no-cone", "--"] + all_changed_files)
+
+        # 3. Checkout start_sha, zip those files (lazily fetches only these blobs)
+        LOG.info("sparse_clone_and_extract: checking out start_sha")
+        _run_git(["-C", repo_dir, "checkout", start_sha])
+        start_zip = _zip_working_tree(repo_dir, start_files)
+
+        # 4. Checkout end_sha, zip those files (lazily fetches only these blobs)
+        LOG.info("sparse_clone_and_extract: checking out end_sha")
+        _run_git(["-C", repo_dir, "checkout", end_sha])
+        end_zip = _zip_working_tree(repo_dir, end_files)
+
+        # 5. Diff via git CLI (handles lazy blob fetch) + pygit2 parsing
+        LOG.info("sparse_clone_and_extract: computing diff")
+        added_lines = _get_changed_lines(repo_dir, prev_scan_sha, end_sha, end_files)
+
+        return {
+            "start_zip": start_zip,
+            "end_zip": end_zip,
+            "added_lines": added_lines,
+        }
+    except Exception as e:
+        LOG.error("sparse_clone_and_extract failed: %s", e)
+        raise
+    finally:
+        shutil.rmtree(repo_dir, ignore_errors=True)
+
+
+def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
+    """Create zip bytes from files present in the working tree. """
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zipf:
+        for f in file_list:
+            filepath = os.path.join(repo_dir, f)
+            if os.path.exists(filepath):
+                with open(filepath, "rb") as fh:
+                    zipf.writestr(f, fh.read())
+
+    buf.seek(0)
+    return buf.read()
+
+
+def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
+                       file_list: list = None) -> dict:
+    """Run git diff and parse into added_lines per file."""
+    cmd = ["-C", repo_dir, "diff", "-M", old_sha, new_sha]
+    if file_list:
+        cmd.append("--")
+        cmd.extend(file_list)
+    diff_text = _run_git(cmd)
+    return parse_diff(diff_text)
+
+
+def _run_git(args: list, timeout: int = 30) -> str:
+    """Run a git command and return stdout as text."""
+    cmd = ["git"] + args
+
+    # Fail fast on auth errors instead of hanging for interactive password input
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=timeout,
+        env=env
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
+    return result.stdout

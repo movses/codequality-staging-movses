@@ -5,13 +5,31 @@ import zipfile
 import io
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from config import IS_ISOLATED_LAMBDA
 from downloadViaZip import fetch_repo_zip
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
+from git_cli import sparse_clone_and_extract
 from logger import logger as LOG
 
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
-    # Download start and end commit files in parallel
+    # Azure DevOps in isolated mode: use sparse clone with early return
+    if (params.get("scm_type") == "azure_devops"
+            and params.get("previous_scan_commit_sha")
+            and params.get("codequality_azure_sparse_clone")
+            and IS_ISOLATED_LAMBDA == "1"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+            return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        except Exception as e:
+            LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+
+    start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
+    return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+
+
+def _download_start_and_end_commit_files_via_api(params: dict):
+    """Download start and end commit files in parallel via API."""
     with ThreadPoolExecutor(max_workers=2) as executor:
         start_future = executor.submit(
             download_repository_specific_files, params, params["start_commit_sha"],
@@ -23,10 +41,13 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         )
         start_commit_files = start_future.result()
         end_commit_files = end_future.result()
+        return start_commit_files, end_commit_files
 
+
+def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
-
+    
     merged_zip_buffer = io.BytesIO()
     with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
@@ -236,3 +257,33 @@ def with_retry_on_error(func, max_attempts: int = 8, backoff_ms: int = 2000, ign
             sleep_time_seconds = sleep_time_ms / 1000
             print(f"Sleeping for {sleep_time_seconds} s")
             time.sleep(sleep_time_ms / 1000)
+
+
+def _download_via_sparse_clone(params: dict) -> tuple:
+    """Azure DevOps: blobless clone + sparse checkout for specific files only."""
+
+    start_files = list(params.get("changed_files_for_start_commit") or [])
+    end_files = list(params.get("changed_files_for_end_commit") or [])
+
+    # Always include .aikido
+    for flist in [start_files, end_files]:
+        if ".aikido" not in flist:
+            flist.append(".aikido")
+
+    start_files = [f for f in start_files if not is_blacklisted_file(f)]
+    end_files = [f for f in end_files if not is_blacklisted_file(f)]
+
+    git_url = params.get("scm_repo_url")
+    result = sparse_clone_and_extract(
+        git_url=git_url,
+        start_sha=params["start_commit_sha"],
+        end_sha=params["commit_sha"],
+        prev_scan_sha=params["previous_scan_commit_sha"],
+        start_files=start_files,
+        end_files=end_files,
+    )
+
+    params["added_lines_since_latest_scan"] = result["added_lines"]
+    LOG.info("Computed added_lines via sparse clone diff (%d files)", len(result["added_lines"]))
+
+    return result["start_zip"], result["end_zip"]

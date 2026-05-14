@@ -6,3 +6,4 @@ python-dotenv==1.2.2
 boto3==1.39.10
 h11==0.16.0
 cryptography==46.0.7
+pygit2==1.19.0
