@@ -3,23 +3,12 @@ rules:
     message: Possible Spring Expression Language (SpEL) Injection
     severity: ERROR
     languages:
-      - java
+    - java
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern-either:
-              - pattern: |
-                  $_(..., HttpServletRequest $SOURCE, ...){...}
-              - pattern: |
-                  $_(..., WebRequest $SOURCE, ...){...}
-              - pattern: |
-                  $_(..., @RequestParam(...) $_ $SOURCE, ...){...}
-              - pattern: |
-                  $_(..., @PathVariable(...) $_ $SOURCE, ...){...}
-              - pattern: |
-                  $_(..., @RequestHeader(...) $_ $SOURCE, ...){...}
-              - pattern: |
-                  $_(..., @RequestBody $_ $SOURCE, ...){...}
+          - pattern: |
+              $_(..., $SOURCE, ...){...}
           - focus-metavariable: $SOURCE
     pattern-sinks:
       - patterns:
