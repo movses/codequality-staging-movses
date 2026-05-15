@@ -4,6 +4,9 @@ FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.04.17.16@sha2
 # Update system packages
 RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
 
+# Git is needed for Azure DevOps line filtering
+RUN dnf install -y git
+
 # sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
 RUN pip3 install -r requirements.spotbugs.txt
