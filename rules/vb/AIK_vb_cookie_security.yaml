@@ -1,0 +1,68 @@
+rules:
+- id: AIK_vb_cookie_security
+  languages:
+    - vb
+  message: Cookie Security Misconfiguration Detected
+  severity: ERROR
+  patterns:
+    - pattern-either:
+      - pattern: |
+          $_.Secure = False
+      - pattern: |
+          $_.HttpOnly = False
+      - pattern: |
+          $_.SameSite = SameSiteMode.None
+      - patterns:
+        - pattern-either:
+          - pattern: $_.Expires = DateTimeOffset.UtcNow.AddDays($VALUE)
+          - pattern: $_.Expires = DateTime.Now.AddDays($VALUE)
+          - pattern: $_.Expires = New DateTimeOffset(DateTime.Now.AddDays($VALUE))
+          - pattern: $_.MaxAge = TimeSpan.FromDays($VALUE)
+        - metavariable-comparison:
+            comparison: $VALUE >= 365
+            metavariable: $VALUE
+      - patterns:
+        - pattern-either:
+          - pattern: $_.Expires = DateTimeOffset.UtcNow.AddMonths($VALUE)
+          - pattern: $_.Expires = DateTime.Now.AddMonths($VALUE)
+          - pattern: $_.Expires = New DateTimeOffset(DateTime.Now.AddMonths($VALUE))
+        - metavariable-comparison:
+            comparison: $VALUE >= 12
+            metavariable: $VALUE
+      - pattern: $_.Expires = DateTimeOffset.UtcNow.AddYears($VALUE)
+      - pattern: $_.Expires = DateTime.Now.AddYears($VALUE)
+      - pattern: $_.Expires = New DateTimeOffset(DateTime.Now.AddYears($VALUE))
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              New CookieOptions With { ... }
+          - pattern-inside: |
+              New CookieOptions() With { ... }
+          - pattern-inside: |
+              With $_
+                ...
+              End With
+        - pattern-either:
+            - pattern: Secure = False
+            - pattern: HttpOnly = False
+            - pattern: SameSite = SameSiteMode.None
+            - patterns:
+              - pattern-either:
+                - pattern: Expires = DateTimeOffset.UtcNow.AddDays($VALUE)
+                - pattern: Expires = DateTime.Now.AddDays($VALUE)
+                - pattern: Expires = New DateTimeOffset(DateTime.Now.AddDays($VALUE))
+                - pattern: MaxAge = TimeSpan.FromDays($VALUE)
+              - metavariable-comparison:
+                  comparison: $VALUE >= 365
+                  metavariable: $VALUE
+            - patterns:
+              - pattern-either:
+                - pattern: Expires = DateTimeOffset.UtcNow.AddMonths($VALUE)
+                - pattern: Expires = DateTime.Now.AddMonths($VALUE)
+                - pattern: Expires = New DateTimeOffset(DateTime.Now.AddMonths($VALUE))
+              - metavariable-comparison:
+                  comparison: $VALUE >= 12
+                  metavariable: $VALUE
+            - pattern: Expires = DateTimeOffset.UtcNow.AddYears($VALUE)
+            - pattern: Expires = DateTime.Now.AddYears($VALUE)
+            - pattern: Expires = New DateTimeOffset(DateTime.Now.AddYears($VALUE))
