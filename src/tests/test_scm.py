@@ -1,6 +1,8 @@
 import os
 import tempfile
+from unittest.mock import patch
 
+import scm
 from scm import ZipFolder, non_binary_or_big, is_minified, is_skippable_directory, is_auto_generated
 from zipfile import ZipInfo
 
@@ -167,6 +169,15 @@ def test_is_skippable_directory_true():
     assert is_skippable_directory("vendor", ["node_modules"]) is False
     assert is_skippable_directory("vendor/x", ["vendor", None]) is True
     assert is_skippable_directory("vendor/x", [None]) is False
+
+
+def test_get_repo_via_clone_uses_native_shallow_clone():
+    """get_repo_via_clone must go through the local git_cli helper, not HTTP."""
+    with patch("scm.shallow_clone_and_zip", return_value=b"zipbytes") as mock_clone:
+        result = scm.get_repo_via_clone("https://example.com/r.git", "deadbeef")
+
+    mock_clone.assert_called_once_with("https://example.com/r.git", "deadbeef")
+    assert result == b"zipbytes"
 
 
 def test_is_auto_generated():
