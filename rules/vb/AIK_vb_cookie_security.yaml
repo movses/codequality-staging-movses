@@ -29,9 +29,14 @@ rules:
         - metavariable-comparison:
             comparison: $VALUE >= 12
             metavariable: $VALUE
-      - pattern: $_.Expires = DateTimeOffset.UtcNow.AddYears($VALUE)
-      - pattern: $_.Expires = DateTime.Now.AddYears($VALUE)
-      - pattern: $_.Expires = New DateTimeOffset(DateTime.Now.AddYears($VALUE))
+      - patterns:
+        - pattern-either:
+          - pattern: $_.Expires = DateTimeOffset.UtcNow.AddYears($VALUE)
+          - pattern: $_.Expires = DateTime.Now.AddYears($VALUE)
+          - pattern: $_.Expires = New DateTimeOffset(DateTime.Now.AddYears($VALUE))
+        - metavariable-comparison:
+            comparison: $VALUE >= 1
+            metavariable: $VALUE
       - patterns:
         - pattern-either:
           - pattern-inside: |
@@ -63,6 +68,11 @@ rules:
               - metavariable-comparison:
                   comparison: $VALUE >= 12
                   metavariable: $VALUE
-            - pattern: Expires = DateTimeOffset.UtcNow.AddYears($VALUE)
-            - pattern: Expires = DateTime.Now.AddYears($VALUE)
-            - pattern: Expires = New DateTimeOffset(DateTime.Now.AddYears($VALUE))
+            - patterns:
+              - pattern-either:
+                - pattern: Expires = DateTimeOffset.UtcNow.AddYears($VALUE)
+                - pattern: Expires = DateTime.Now.AddYears($VALUE)
+                - pattern: Expires = New DateTimeOffset(DateTime.Now.AddYears($VALUE))
+              - metavariable-comparison:
+                  comparison: $VALUE >= 1
+                  metavariable: $VALUE

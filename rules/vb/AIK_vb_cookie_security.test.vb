@@ -286,6 +286,12 @@ Namespace SastUnitTests.Samples
             response.Cookies.Append("secure_session", "value", opt)
         End Sub
 
+        Public Shared Sub CookieDeletion(response As HttpResponse)
+            Dim cookie As HttpCookie = New HttpCookie("cookie", "")
+            ' ok: AIK_vb_cookie_security
+	        cookie.Expires = DateTime.Now.AddYears(-1)
+        End Sub
+
     End Class
 End Namespace
 
