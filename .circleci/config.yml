@@ -232,7 +232,7 @@ workflows:
                   requires:
                       - deploy_production
             - deploy_production_sydney:
-                  name: "Deploy to us-east-1"
+                  name: "Deploy to ap-southeast-2"
                   filters:
                       branches:
                           only:
