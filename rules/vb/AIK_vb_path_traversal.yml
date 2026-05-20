@@ -16,6 +16,10 @@ rules:
                     Sub $METHOD(..., $PARAM, ...)
                       ...
                     End Sub
+              - pattern-not-inside: |
+                    Sub $METHOD(..., $PARAM As Stream, ...)
+                      ...
+                    End Sub
         - pattern: $INPUT.ReadLine()
         - pattern: HttpContext.Current.Request.$QUERY(...)
         - pattern: $INPUT.Text
@@ -61,6 +65,9 @@ rules:
                   - metavariable-regex:
                       metavariable: $CLASS
                       regex: ^(StreamReader|StreamWriter|FileStream)$
+                  - pattern-not-inside: |
+                      Dim $PARAM As Stream = ...
+                      ...
               - patterns:
                   - pattern: System.IO.File.$METHOD($PARAM, ...)
                   - metavariable-regex:
