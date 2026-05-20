@@ -276,6 +276,31 @@ Namespace Services.Dataroom.EntityFramework.Migrations.Scripts
             migrationBuilder.Sql(File.ReadAllText(scriptPath))
         End Sub
 
+        Public Function Read(ByVal stream As Stream, encoding As Text.Encoding) As Boolean
+            ' ok: AIK_vb_path_traversal
+            Dim reader As New StreamReader(stream)
+        End Function
+
+        Public Function GetReportHTMLTemplate(template As String) As String
+
+            Dim stream As Stream = Assembly.GetExecutingAssembly.GetManifestResourceStream("IBA.iQ.Core." & template & ".html")
+            ' ok: AIK_vb_path_traversal
+            Dim reader As New StreamReader(stream)
+        End Function
+
+        Public Function ReadStream(ByVal url As String, unsafeString As String) As Task(Of String)
+            Dim request As WebRequest = WebRequest.Create(url)
+            Dim dataStream As Stream = Nothing
+            Dim response As WebResponse = Nothing
+
+            response = request.GetResponse()
+            dataStream = response.GetResponseStream()
+            ' ok: AIK_vb_path_traversal
+            Dim reader As StreamReader = New StreamReader(dataStream)
+            ' ruleid: AIK_vb_path_traversal
+            Dim reader2 As New StreamReader(unsafeString)
+        End Function
+
     End Class
 
 End Namespace
