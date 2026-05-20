@@ -33,6 +33,35 @@ RUN curl https://github.com/bazelbuild/bazelisk/releases/download/v1.26.0/bazeli
     echo "6539c12842ad76966f3d493e8f80d67caa84ec4a000e220d5459833c967c12bc  /usr/local/bin/bazel" \
     sha256sum -c - || exit 1 && \
     chmod +x /usr/local/bin/bazel
+
+# ok: AIK_binary_integrity_check_missing
+RUN curl https://github.com/bazelbuild/bazelisk/releases/download/v1.26.0/bazelisk-linux-amd64 -o /usr/local/bin/bazel \
+    echo "6539c12842ad76966f3d493e8f80d67caa84ec4a000e220d5459833c967c12bc  /usr/local/bin/bazel" \
+    sha512sum -c - || exit 1 && \
+    chmod +x /usr/local/bin/bazel
+
+# ok: AIK_binary_integrity_check_missing
+RUN curl --proto '=https' --tlsv1.2 -sSfL -o /tmp/example.sh https://example.com/install.sh && \
+    printf '%s  %s\n' "${EXAMPLE_SHA512}" /tmp/example.sh > /tmp/example.sh.sha512 && \
+    sha512sum -c /tmp/example.sh.sha512 && \
+    bash /tmp/example.sh --tag "${EXAMPLE}" --to /usr/local/bin && \
+    test "$(example --version)" = "example ${EXAMPLE}" && \
+    rm /tmp/example-install.sh /tmp/example-install.sh.sha512
+
+# ok: AIK_binary_integrity_check_missing
+RUN curl --proto '=https' --tlsv1.2 -sSfL \
+        -o /tmp/example.sh \
+        https://example.com/install.sh && \
+    curl --proto '=https' --tlsv1.2 -sSfL \
+        -o /tmp/example.sh.asc \
+        https://example.com/install.sh.asc && \
+    export GNUPGHOME="$(mktemp -d)" && \
+    gpg --keyserver hkps://keys.openpgp.org \
+        --recv-keys "${EXAMPLE_GPG_KEY}" && \
+    gpg --verify /tmp/example.sh.asc /tmp/example.sh && \
+    bash /tmp/example.sh --tag "${EXAMPLE}" --to /usr/local/bin && \
+    test "$(example --version)" = "example ${EXAMPLE}" && \
+    rm -rf "$GNUPGHOME" /tmp/example.sh /tmp/example.sh.asc
     
 COPY . ./
 
