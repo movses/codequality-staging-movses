@@ -1,0 +1,11 @@
+rules:
+- id: AIK_vb_weak_cipher
+  message: Use of Weak Cipher Detected
+  severity: ERROR
+  languages:
+  - vb
+  patterns:
+  - metavariable-regex:
+      metavariable: $CIPHER
+      regex: "^(ECB|CBC|OFB|CFB|CTS)$"
+  - pattern: $_.$CIPHER
