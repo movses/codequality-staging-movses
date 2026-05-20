@@ -51,7 +51,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSfL -o /tmp/example.sh https://example.com
 # ok: AIK_binary_integrity_check_missing
 RUN curl --proto '=https' --tlsv1.2 -sSfL -o /tmp/example.sh https://example.com/install.sh && \
     printf '%s  %s\n' "${EXAMPLE_SHA512}" /tmp/example.sh > /tmp/example.sh.sha512 && \
-    md5sum -c /tmp/example.sh.md5sum && \
+    gpg --verify /tmp/example.sh.md5sum && \
     bash /tmp/example.sh --tag "${EXAMPLE}" --to /usr/local/bin && \
     test "$(example --version)" = "example ${EXAMPLE}" && \
     rm /tmp/example-install.sh /tmp/example-install.sh.sha512
