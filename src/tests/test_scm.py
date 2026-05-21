@@ -171,13 +171,24 @@ def test_is_skippable_directory_true():
     assert is_skippable_directory("vendor/x", [None]) is False
 
 
-def test_get_repo_via_clone_uses_native_shallow_clone():
-    """get_repo_via_clone must go through the local git_cli helper, not HTTP."""
-    with patch("scm.shallow_clone_and_zip", return_value=b"zipbytes") as mock_clone:
-        result = scm.get_repo_via_clone("https://example.com/r.git", "deadbeef")
+def test_get_scm_repo_uses_native_shallow_clone(tmp_path):
+    """When `git_url` + `commit_sha` are present, get_scm_repo must call the
+    local shallow-clone helper directly (no clone-proxy HTTP)."""
+    # Minimum viable zip so ZipFolder construction succeeds.
+    sample_zip = open(TEST_ROOT + "/assets/sample.zip", "rb").read()
+
+    with patch("scm.shallow_clone_and_zip", return_value=sample_zip) as mock_clone:
+        scm.get_scm_repo(
+            "github",
+            {
+                "git_url": "https://example.com/r.git",
+                "commit_sha": "deadbeef",
+                "scm_repo_download_url": "https://example.com/zip",
+                "scm_repo_uid": "uid",
+            },
+        )
 
     mock_clone.assert_called_once_with("https://example.com/r.git", "deadbeef")
-    assert result == b"zipbytes"
 
 
 def test_is_auto_generated():

@@ -15,17 +15,6 @@ from fileBlacklists import EXTENSIONS_BLACK_LIST, CONTAINS_BLACK_LIST
 from git_cli import shallow_clone_and_zip
 
 
-def get_repo_via_clone(git_url: str, commit_sha: str) -> bytes:
-    """Download a git repository via a native shallow clone.
-
-    Returns the bytes of a zip archive containing the repo contents (with the
-    `.git` directory stripped), matching the layout previously produced by the
-    external clone-proxy service.
-    """
-    LOG.info("get_repo_via_clone")
-    return shallow_clone_and_zip(git_url, commit_sha)
-
-
 def get_github_repo(url, access_token):
     """Load zip from github repo."""
     request = Request(url)
@@ -367,7 +356,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
 
     if params.get("git_url") and params.get("commit_sha"):
         try:
-            zip_bytes = get_repo_via_clone(params["git_url"], params["commit_sha"])
+            zip_bytes = shallow_clone_and_zip(params["git_url"], params["commit_sha"])
             return ZipFolder(BytesIO(zip_bytes), scm_type, scm_repo_uid)
         except Exception as e:
             LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)

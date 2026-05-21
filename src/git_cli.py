@@ -103,10 +103,9 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
 def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
     """Shallow-clone a repo at a specific commit and return a zip of its working tree.
 
-    Replaces the external clone-proxy service: we fetch only the requested
-    commit (depth 1), strip the .git directory, and zip the contents under a
-    `repo/` prefix so the resulting layout matches what clone-proxy used to
-    return (and what `ZipFolder.find_root` expects).
+    We fetch only the requested commit (depth 1), strip the .git directory, and zip 
+    the contents under a `repo/` prefix so the resulting layout matches what clone-proxy
+    used to return (and what `ZipFolder.find_root` expects).
     """
     if not git_url:
         raise ValueError("git_url is required for shallow clone")
