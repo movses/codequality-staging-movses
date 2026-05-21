@@ -1,5 +1,5 @@
 # Image for opengrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.04.17.16@sha256:0eb7617a732e1b094ed84bc47fcff185d4d8ace8468f8347029979ffe410fcad
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.05.20.17@sha256:bc49d8c94c9c3406549a5919901afc3126a23b4b03ecdcc379ba50b06ae4366e
 
 # Update system packages
 RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
