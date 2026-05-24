@@ -113,6 +113,12 @@ def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
         raise ValueError("commit_sha is required for shallow clone")
 
     repo_dir = tempfile.mkdtemp(prefix="git_shallow_", dir="/tmp")
+    
+    if IS_ISOLATED_LAMBDA != "1":
+        raise RuntimeError(
+            "shallow_clone_and_zip requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
+        )
+    
     try:
         # Fetch the specific commit only. Works for any commit reachable on
         # the remote when the server allows uploadpack.allowReachableSHA1InWant
