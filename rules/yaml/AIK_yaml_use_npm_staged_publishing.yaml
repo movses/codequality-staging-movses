@@ -1,0 +1,13 @@
+rules:
+  - id: AIK_yaml_use_npm_staged_publishing
+    languages:
+      - yaml
+    message: |
+      It is recommended to use staged publishing in NPM, as this adds an approval step before packages go live on the registry. 
+    severity: "WARNING"
+    paths:
+      include:
+        - .github/workflows/*.yaml
+        - .github/workflows/*.yml
+    patterns:
+      - pattern: npm publish
