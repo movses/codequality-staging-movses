@@ -19,6 +19,7 @@ from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
     TRIGGER_PROCESSING_URL,
+    IS_ISOLATED_LAMBDA,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
     APP_ENV,
@@ -297,7 +298,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
 
     frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
-    if featureflags and "kustomize" in featureflags:
+    if featureflags and "kustomize" in featureflags and IS_ISOLATED_LAMBDA == "1":
         frameworks_to_disable.remove("kustomize")
     
     command = [
