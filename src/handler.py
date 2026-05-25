@@ -299,6 +299,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
     if featureflags and "kustomize" in featureflags and IS_ISOLATED_LAMBDA == "1":
+        LOG.info("Enabling kustomize framework as we run in an isolated lambda (IS_ISOLATED_LAMBDA = 1).")
         frameworks_to_disable.remove("kustomize")
     
     command = [
