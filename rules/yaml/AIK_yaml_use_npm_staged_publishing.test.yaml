@@ -1,0 +1,32 @@
+# https://raw.githubusercontent.com/react-ui-kit/expo-ui-kit/88ef87c674dd905f4903119a943673e4292b3ba5/npmpublish.yml
+name: NPM Publish
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: codfish/semantic-release-action@master
+        with:
+          node-version: "12.x"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm install
+      # ruleid: AIK_yaml_use_npm_staged_publishing
+      - run: npm publish
+  
+  build2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: codfish/semantic-release-action@master
+        with:
+          node-version: "12.x"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm install
+      # ok: AIK_yaml_use_npm_staged_publishing
+      - run: npm stage publish
