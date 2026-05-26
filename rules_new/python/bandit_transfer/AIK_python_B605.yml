@@ -7,14 +7,18 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
+          - focus-metavariable: $PARAM
           - pattern: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
+              def $_(..., $PARAM, ...):
+                  ...
       - patterns:
-        - pattern-either:  
-            - pattern: request
-            - pattern: session  
+          - pattern: self
+          - pattern: |
+              def $_(self, ...):
+                  ...
+      - pattern-either:  
+          - pattern: request
+          - pattern: session  
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -23,16 +27,12 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(system|popen|popen2|popen3|popen4)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: popen2.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(popen2|popen3|popen4|Popen3|Popen4)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: $LIB.$METHOD($PARAM, ...)
@@ -42,5 +42,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(getoutput|getstatusoutput)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
+          - patterns:
+              - focus-metavariable: $PARAM
+              - pattern: asyncio.create_subprocess_shell($PARAM, ...)
