@@ -16,16 +16,6 @@ def do_call(input: str) -> str:
     return os.system("input")
 
 def do_call(input: str) -> str:
-    # ok: AIK_python_B605
-    return os.system(input) #nosec
-
-def do_call(input: str) -> str:
-    # ok: AIK_python_B605
-    return os.system(
-        input #nosec
-    )
-
-def do_call(input: str) -> str:
     # ruleid: AIK_python_B605
     return os.popen(input)
 
@@ -119,10 +109,6 @@ async def test_hardcoded_safe_string(user_input):
         "echo 'Hello World'", 
         stdout=asyncio.subprocess.PIPE
     )
-
-async def test_nosec_comment(user_input):
-    # ok: AIK_python_B605
-    proc = await asyncio.create_subprocess_shell(user_input) # nosec
 
 async def test_safe_exec_alternative(user_input):
     # ok: AIK_python_B605

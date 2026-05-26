@@ -27,16 +27,12 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(system|popen|popen2|popen3|popen4)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: popen2.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(popen2|popen3|popen4|Popen3|Popen4)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: $LIB.$METHOD($PARAM, ...)
@@ -46,10 +42,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(getoutput|getstatusoutput)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: asyncio.create_subprocess_shell($PARAM, ...)
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
