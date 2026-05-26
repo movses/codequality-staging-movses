@@ -8,6 +8,14 @@ from config import IS_ISOLATED_LAMBDA
 from patch_parser import parse_diff
 from logger import logger as LOG
 
+# Customer repos may contain malicious git hooks under .git/hooks. We point
+# core.hooksPath at /dev/null so checkout/merge/etc. never execute them.
+_HOOK_DISABLE_ARGS = ["-c", "core.hooksPath=/dev/null"]
+
+# Full shallow clones of customer repos can be much larger than the partial
+# sparse fetches, so they get their own (longer) timeout budget.
+SHALLOW_CLONE_TIMEOUT = 600  # 10 minutes
+
 
 def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
                              prev_scan_sha: str, start_files: list, end_files: list) -> dict:
@@ -92,9 +100,73 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     return parse_diff(diff_text)
 
 
+def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
+    """Shallow-clone a repo at a specific commit and return a zip of its working tree.
+
+    We fetch only the requested commit (depth 1), strip the .git directory, and zip 
+    the contents under a `repo/` prefix so the resulting layout matches what clone-proxy
+    used to return (and what `ZipFolder.find_root` expects).
+    """
+    if not git_url:
+        raise ValueError("git_url is required for shallow clone")
+    if not commit_sha:
+        raise ValueError("commit_sha is required for shallow clone")
+
+    repo_dir = tempfile.mkdtemp(prefix="git_shallow_", dir="/tmp")
+    
+    if IS_ISOLATED_LAMBDA != "1":
+        raise RuntimeError(
+            "shallow_clone_and_zip requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
+        )
+    
+    try:
+        # Fetch the specific commit only. Works for any commit reachable on
+        # the remote when the server allows uploadpack.allowReachableSHA1InWant
+        # (default on GitHub, GitLab, Bitbucket, Azure DevOps).
+        LOG.info("shallow_clone_and_zip: init + fetch depth=1")
+        _run_git(["init", "--quiet", repo_dir])
+        _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
+        _run_git(
+            ["-C", repo_dir, "fetch", "--depth=1", "origin", commit_sha],
+            timeout=SHALLOW_CLONE_TIMEOUT,
+        )
+        _run_git(
+            ["-C", repo_dir, "checkout", "--quiet", "FETCH_HEAD"],
+            timeout=SHALLOW_CLONE_TIMEOUT,
+        )
+
+        # Strip .git so neither hook scripts nor metadata reach scanners.
+        shutil.rmtree(os.path.join(repo_dir, ".git"), ignore_errors=True)
+
+        return _zip_directory(repo_dir, arcname_prefix="repo")
+    except Exception as e:
+        LOG.error("shallow_clone_and_zip failed: %s", e)
+        raise
+    finally:
+        shutil.rmtree(repo_dir, ignore_errors=True)
+
+
+def _zip_directory(root_dir: str, arcname_prefix: str = "") -> bytes:
+    """Zip every file under `root_dir`, optionally placing them under a prefix."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zipf:
+        for dirpath, _dirnames, filenames in os.walk(root_dir):
+            for filename in filenames:
+                filepath = os.path.join(dirpath, filename)
+                rel = os.path.relpath(filepath, root_dir)
+                arcname = os.path.join(arcname_prefix, rel) if arcname_prefix else rel
+                zipf.write(filepath, arcname=arcname)
+    buf.seek(0)
+    return buf.read()
+
+
 def _run_git(args: list, timeout: int = 30) -> str:
-    """Run a git command and return stdout as text."""
-    cmd = ["git"] + args
+    """Run a git command and return stdout as text.
+
+    All invocations run with `core.hooksPath=/dev/null` to prevent execution
+    of any hook scripts that may live in customer repos.
+    """
+    cmd = ["git"] + _HOOK_DISABLE_ARGS + args
 
     # Fail fast on auth errors instead of hanging for interactive password input
     env = os.environ.copy()
