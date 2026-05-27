@@ -1,0 +1,20 @@
+rules:
+  - id: AIK_vue_unsafe_attribute_binding
+    message: Unsafe attribute binding detected.
+    languages:
+      - generic
+    severity: WARNING
+    paths:
+      include:
+        - "*.vue"
+    patterns:
+      - patterns:
+        - focus-metavariable: $X
+        - metavariable-regex:
+            metavariable: $X
+            regex: (?i)(^|[^{},;])\b([a-z]\w*)\b(?:[^{},;]|$)
+        - pattern-either:
+          - pattern: <a ... v-bind:href="$X" ... >
+          - pattern: <a ... v-bind:href="$X.$URL" ... >
+          - pattern: <a ... :href="$X" ... >
+          - pattern: <a ... :href="$X.$URL" ... >
