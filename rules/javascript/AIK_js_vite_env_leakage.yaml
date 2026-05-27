@@ -1,0 +1,10 @@
+rules:
+  - id: AIK_js_vite_env_leakage
+    message: LoadEnv with the third parameter set to '' can leak sensitive data
+    languages:
+      - javascript
+    severity: ERROR
+    path:
+      include:
+        - "*.vite.config.*"
+    pattern: loadEnv($_, process.cwd(), '')
