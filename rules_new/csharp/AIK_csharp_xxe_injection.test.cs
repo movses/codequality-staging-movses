@@ -384,3 +384,22 @@ namespace consoleAppDNF4.CSharp.Injection
 
     }
 }
+
+namespace consoleAppDNF4.CSharp.Injection
+{
+    internal class XXEInjection : IScenarioRunner
+    {
+        private static readonly XmlReaderSettings settings = new()
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+        };
+        private void ReadOutXML2(string[] args)
+        {
+
+            // ok: AIK_csharp_xxe_injection
+            XmlReader.Create(args, settings);
+
+        }
+
+    }
+}
