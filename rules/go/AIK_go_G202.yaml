@@ -47,6 +47,8 @@ rules:
                     - metavariable-regex:
                         metavariable: $Q
                         regex: ^[\s\S]*\?[\s\S]*$
+                # gorm.io/gen (and similar): column.Eq(value) binds value; not string concat
+                - pattern: $_.Eq(...)
                 - patterns:
                     - pattern-either:
                         - pattern: $_.$METHOD(&$_{...})

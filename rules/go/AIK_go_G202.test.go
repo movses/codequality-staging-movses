@@ -856,6 +856,27 @@ func gormWhereSafe(username string, db *gorm.DB) {
 	db.Table("users").Where("username = ?", username).Find(&[]User{})
 }
 
+// minimal stand-in for gorm.io/gen field API (column.Eq binds the value)
+type genStringField string
+
+func (genStringField) Eq(string) {}
+
+type genUsersQuery struct {
+	Username genStringField
+}
+
+var genUsersQ = genUsersQuery{Username: "username"}
+
+func gormGenEqWhereSafe(username string, db *gorm.DB) {
+	// ok: AIK_go_G202
+	db.Table("users").Where(genUsersQ.Username.Eq(username)).Find(&[]User{})
+}
+
+func gormGenEqUpdatesSafe(id string, db *gorm.DB) {
+	// ok: AIK_go_G202
+	db.Model(&User{}).Where(genUsersQ.Username.Eq(id)).Updates(map[string]interface{}{"name": "x"})
+}
+
 func gormHavingSink(threshold string, db *gorm.DB) {
 	havingClause := "COUNT(*) > " + threshold
 	// ruleid: AIK_go_G202
