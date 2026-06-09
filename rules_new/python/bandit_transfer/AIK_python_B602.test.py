@@ -54,11 +54,11 @@ def do_call(file):
     output = subprocess.check_output(file, shell=True)
     
 def do_call(file):
-    # ok: AIK_python_B602
+    # ruleid: AIK_python_B602
     output = subprocess.call(file)#nosec
 
 def do_call(file):
-    # ok: AIK_python_B602
+    # ruleid: AIK_python_B602
     output = subprocess.call( # nosec
         file
     )
