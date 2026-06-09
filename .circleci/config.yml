@@ -123,19 +123,11 @@ jobs:
             - run:
                   name: Deploy lambdas in US
                   command: |
-                      set -euo pipefail
-                      
-                      update_lambdas() {
-                        local region="$1"                      
-                        aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-                      
-                        return 0
-                      }
-                      
-                      update_lambdas "us-east-1"
+                        set -euo pipefail                  
+                        aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+                        aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_production_sydney:
         docker: *base_image
@@ -148,19 +140,11 @@ jobs:
             - run:
                   name: Deploy lambdas in Sydney
                   command: |
-                      set -euo pipefail
-                      
-                      update_lambdas() {
-                        local region="$1"                      
-                        aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.${region}.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-                      
-                        return 0
-                      }
-                      
-                      update_lambdas "ap-southeast-2"
+                        set -euo pipefail                  
+                        aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+                        aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
 workflows:
     version: 2
@@ -207,24 +191,8 @@ workflows:
                               - production
                   requires:
                       - test
-            - approve_deploy_production_us:
-                  type: approval
-                  filters:
-                      branches:
-                          only:
-                              - production
-                  requires:
-                      - deploy_production
             - deploy_production_us:
                   name: "Deploy to us-east-1"
-                  filters:
-                      branches:
-                          only:
-                              - production
-                  requires:
-                      - approve_deploy_production_us
-            - approve_deploy_production_sydney:
-                  type: approval
                   filters:
                       branches:
                           only:
@@ -238,7 +206,7 @@ workflows:
                           only:
                               - production
                   requires:
-                      - approve_deploy_production_sydney
+                      - deploy_production
     deploy_any_branch_to_staging:
         # This workflow can be only trigerred by UI in circle CI
         when: { equal: [ api, << pipeline.trigger_source >> ] }
