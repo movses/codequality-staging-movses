@@ -28,6 +28,4 @@ rules:
             metavariable: $METHOD
             regex: ^(Popen|call|run|check_call|check_output)$
     pattern-sanitizers:
-        - pattern-regex: .*#\s?nosec\s*
-        - pattern-regex: .*#\s?nosec\s* |
         - pattern: subprocess.$METHOD(..., shell=False, ...)
