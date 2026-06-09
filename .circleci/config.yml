@@ -195,6 +195,7 @@ workflows:
                       - test
             - deploy_production_us:
                   name: "Deploy to us-east-1"
+                  context: aws-creds-production-lambda
                   filters:
                       branches:
                           only:
@@ -203,6 +204,7 @@ workflows:
                       - deploy_production
             - deploy_production_sydney:
                   name: "Deploy to ap-southeast-2"
+                  context: aws-creds-production-lambda
                   filters:
                       branches:
                           only:
