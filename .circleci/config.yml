@@ -118,6 +118,7 @@ jobs:
         circleci_ip_ranges: false # this should be set to TRUE
         environment:
             SLEEP_SECONDS: 20
+            AWS_DEFAULT_REGION: us-east-1
         steps:
             - aws-cli/install
             - run:
@@ -135,6 +136,7 @@ jobs:
         circleci_ip_ranges: false # this should be set to TRUE
         environment:
             SLEEP_SECONDS: 20
+            AWS_DEFAULT_REGION: ap-southeast-2
         steps:
             - aws-cli/install
             - run:
