@@ -117,36 +117,34 @@ jobs:
         resource_class: small
         circleci_ip_ranges: false # this should be set to TRUE
         environment:
-            SLEEP_SECONDS: 20
-            AWS_DEFAULT_REGION: us-east-1
+            SLEEP_SECONDS: 60
         steps:
             - aws-cli/install
             - run:
                   name: Deploy lambdas in US
                   command: |
                         set -euo pipefail                  
-                        aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region us-east-1 --function-name lambda-iac --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_production_sydney:
         docker: *base_image
         resource_class: small
         circleci_ip_ranges: false # this should be set to TRUE
         environment:
-            SLEEP_SECONDS: 20
-            AWS_DEFAULT_REGION: ap-southeast-2
+            SLEEP_SECONDS: 60
         steps:
             - aws-cli/install
             - run:
                   name: Deploy lambdas in Sydney
                   command: |
                         set -euo pipefail                  
-                        aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-                        aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-iac --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
+                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
 workflows:
     version: 2
