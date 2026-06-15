@@ -4,7 +4,7 @@ FROM --platform=linux/amd64 amazonlinux:2023.11.20260526.0@sha256:ad882807c6c88f
 RUN dnf update -y
 
 # Install Python 3.13 and other dependencies
-RUN dnf install -y python3.13 python3.13-pip tar gzip git gcc which
+RUN dnf install -y python3.14 python3.14-pip tar gzip git gcc which
 
 # helm
 RUN dnf install -y openssl
