@@ -3,7 +3,7 @@ FROM --platform=linux/amd64 amazonlinux:2023.11.20260526.0@sha256:ad882807c6c88f
 # Update system packages
 RUN dnf update -y
 
-# Install Python 3.13 and other dependencies
+# Install Python 3.14 and other dependencies
 RUN dnf install -y python3.14 python3.14-pip tar gzip git gcc which
 
 # helm
@@ -24,10 +24,10 @@ RUN curl -L -o kustomize.tar.gz \
 
 # pip installations
 COPY requirements.txt  .
-RUN pip3.13 install -r requirements.txt
+RUN pip3.14 install -r requirements.txt
 
 # ensure correct version of setuptools is installed for checkov to work
-RUN pip3.13 install "setuptools==81.0.0"
+RUN pip3.14 install "setuptools==81.0.0"
 
 # verify if checkov is working
 RUN checkov --version
@@ -35,10 +35,10 @@ RUN checkov --version
 # ---- Remove pip from final runtime layer (system) to avoid CVEs ----
 # Keep already-installed site-packages, but remove pip itself.
 RUN set -eux; \
-    for p in pip pip3 pip3.13; do \
+    for p in pip pip3 pip3.14; do \
       if command -v "$p" >/dev/null 2>&1; then rm -f "$(command -v "$p")"; fi; \
     done; \
-    for SITE in $(python3.13 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
+    for SITE in $(python3.14 -c 'import site; print(" ".join(site.getsitepackages()))'); do \
       rm -rf "$SITE/pip" "$SITE"/pip-*.dist-info "$SITE"/pip-*.egg-info; \
     done; \
     rm -rf /root/.cache/pip
@@ -65,4 +65,4 @@ COPY src/ /app/src/
 WORKDIR /app
 
 # Set the CMD to run the handler script
-ENTRYPOINT [ "python3.13", "src/handler.py" ]
+ENTRYPOINT [ "python3.14", "src/handler.py" ]
