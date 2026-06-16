@@ -32,11 +32,18 @@ rules:
   pattern-sources:
     - patterns:
         - pattern-either:
-            - pattern-inside: |
-                function ...({..., $X, ...}) { ... }
-            - pattern-inside: |
-                function ...(..., $X, ...) { ... }
-        - focus-metavariable: $X
+            - patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        function ...({..., $X, ...}) { ... }
+                    - pattern-inside: |
+                        function ...(..., $X, ...) { ... }
+                - focus-metavariable: $X
+            - pattern: |
+                $X = useLocation();
+                ...
+                $X.search
+            - pattern: fetch(...)
   pattern-sinks:
   - patterns:
     - focus-metavariable: $X
