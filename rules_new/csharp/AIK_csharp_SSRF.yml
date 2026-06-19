@@ -11,33 +11,38 @@ rules:
     pattern-sources:
       - patterns:
         - pattern-either:
-            - pattern-inside: |
-                [Controller]
-                class $CLASS {
-                  ...
-                }
-            - pattern-inside: |
-                class $CLASS : Controller {
-                  ...
-                }
-            - pattern-inside: |
-                class $CLASS : ControllerBase {
-                  ...
-                }
-        - pattern-either:
+            - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      [Controller]
+                      class $CLASS {
+                        ...
+                      }
+                  - pattern-inside: |
+                      class $CLASS : Controller {
+                        ...
+                      }
+                  - pattern-inside: |
+                      class $CLASS : ControllerBase {
+                        ...
+                      }
+              - pattern-either:
+                  - patterns:
+                      - focus-metavariable: $PARAM
+                      - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
+                  - pattern: (HttpContext $C).Request
+                  - patterns:
+                      - focus-metavariable: $PARAM
+                      - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
             - patterns:
                 - focus-metavariable: $PARAM
-                - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-            - pattern: (HttpContext $C).Request
-            - patterns:
-                - focus-metavariable: $PARAM
-                - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
-      - patterns:
-          - focus-metavariable: $PARAM
-          - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
-          - metavariable-regex:
-              metavariable: $METHOD
-              regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
+                - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
+                - metavariable-regex:
+                    metavariable: $METHOD
+                    regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
+            - patterns: 
+                - focus-metavariable: $X
+                - pattern-inside: Task<$_> $_(..., $X, ...) { ... }
     pattern-sinks:
       - patterns:
           - focus-metavariable: $URL
@@ -60,6 +65,7 @@ rules:
               - pattern: System.Net.HttpWebRequest.Create($URL, ...)
               - pattern: new TcpClient($URL, ...)
               - pattern: new System.Net.Sockets.TcpClient($URL, ...)
+              - pattern: new OkObjectResult($URL)
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
