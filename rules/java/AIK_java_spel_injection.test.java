@@ -1,6 +1,5 @@
 package com.example.speltest;
 
-import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
@@ -44,6 +43,51 @@ public final class SpelTemplateEvaluator {
         return out.toString();
     }
 
+}
+
+public final class ExpressionUtils {
+
+    public static Integer evaluateToInteger(String expression, Map<String, Object> variables) {
+        Object value;
+        try {
+            value = evaluate(expression, variables);
+        } catch (RuntimeException exception) {
+            return null;
+        }
+
+        if (value instanceof Integer) {
+            return (Integer) value;
+        }
+        return value instanceof Number ? ((Number) value).intValue() : null;
+    }
+
+    public static Object evaluate(String expression, Map<String, Object> variables) {
+        EvaluationContext evaluationContext =
+                (new SimpleEvaluationContext.Builder(new org.springframework.expression.PropertyAccessor[0])).build();
+        variables.forEach(evaluationContext::setVariable);
+        return evaluate(expression, evaluationContext);
+    }
+
+    public static Object evaluateParserChain(String expression, Map<String, Object> variables) {
+        EvaluationContext evaluationContext =
+                (new SimpleEvaluationContext.Builder(new org.springframework.expression.PropertyAccessor[0])).build();
+        variables.forEach(evaluationContext::setVariable);
+        ExpressionParser parser = new SpelExpressionParser();
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression(expression).getValue(evaluationContext);
+    }
+
+    public static Object evaluate(String expression, EvaluationContext evaluationContext) {
+        ExpressionParser parser = new SpelExpressionParser();
+        Expression expr = parser.parseExpression(expression);
+
+        try {
+            //ok: AIK_java_spel_injection
+            return expr.getValue(evaluationContext);
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
 }
 
 @Component
@@ -352,6 +396,14 @@ public class SpelInjectionApplication {
         EvaluationContext ctx = SimpleEvaluationContext.forReadOnlyDataBinding().build();
         //ok: AIK_java_spel_injection
         return parser.parseExpression(userInput).getValue(ctx);
+    }
+
+    @GetMapping("/safe/simpleContextParamAtSink")
+    public Object safeSimpleContextParamAtSink(
+            SimpleEvaluationContext userCtx,
+            @RequestParam String userInput) {
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(userCtx);
     }
 
     @GetMapping("/safe/expressionSimpleContextTyped")
