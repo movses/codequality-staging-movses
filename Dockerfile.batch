@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 amazonlinux:2023.11.20260526.0@sha256:ad882807c6c88f478186fa2632637380e06071a303e2b3bd96ab71846a77c6a3
+FROM --platform=linux/amd64 amazonlinux:2023.11.20260526.0@sha256:d09f1353c3c0844852cff7bf103498a205532f5bca444e1ed6406e3c5402bb26
 
 # Update system packages
 RUN dnf update -y
