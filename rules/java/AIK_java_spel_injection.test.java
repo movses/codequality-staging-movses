@@ -346,6 +346,29 @@ public class SpelInjectionApplication {
         return parser.parseExpression(userInput).getValue();
     }
 
+    @GetMapping("/safe/simpleContextWithStandardInScope")
+    public Object safeSimpleContextWithStandardInScope(@RequestParam String userInput) {
+        StandardEvaluationContext unusedPower = new StandardEvaluationContext();
+        EvaluationContext ctx = SimpleEvaluationContext.forReadOnlyDataBinding().build();
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(ctx);
+    }
+
+    @GetMapping("/safe/expressionSimpleContextTyped")
+    public Object safeExpressionSimpleContextTyped(@RequestParam String userInput) {
+        Expression expr = parser.parseExpression(userInput);
+        SimpleEvaluationContext context = SimpleEvaluationContext.forReadOnlyDataBinding().build();
+        //ok: AIK_java_spel_injection
+        return expr.getValue(context);
+    }
+
+    @GetMapping("/safe/expressionSimpleContextInline")
+    public Object safeExpressionSimpleContextInline(@RequestParam String userInput) {
+        Expression expr = parser.parseExpression(userInput);
+        //ok: AIK_java_spel_injection
+        return expr.getValue(SimpleEvaluationContext.forReadOnlyDataBinding().build());
+    }
+
     @GetMapping("/safe/simpleContextCrossMethod")
     public Object safeSimpleContextCrossMethod(@RequestParam String userInput) {
         Expression expr = parser.parseExpression(userInput);

@@ -50,17 +50,6 @@ rules:
                       metavariable: $PARSING
                       regex: ^(parseExpression|parseRaw)$
               - pattern: (org.springframework.expression.Expression $_).$METHOD($CTX, ...)
-          - pattern-not: $_.$PARSING(...).$METHOD((<... org.springframework.expression.spel.support.SimpleEvaluationContext ...>), ...)
-          - pattern-not: $_.$PARSING(...).$METHOD((SimpleEvaluationContext $C), ...)
-          - pattern-not: $_.$METHOD((<... org.springframework.expression.spel.support.SimpleEvaluationContext ...>), ...)
-          - pattern-not-inside: |
-              $CTX = <... org.springframework.expression.spel.support.SimpleEvaluationContext ...>;
-              ...
-              $_.$PARSING(...).$METHOD($CTX, ...);
-          - pattern-not-inside: |
-              $CTX = <... org.springframework.expression.spel.support.SimpleEvaluationContext ...>;
-              ...
-              $_.$METHOD($CTX, ...);
           - metavariable-regex:
               metavariable: $METHOD
               regex: ^(getValue|setValue|getValueType|getValueTypeDescriptor)$
