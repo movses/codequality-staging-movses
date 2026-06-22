@@ -1,17 +1,82 @@
 package com.example.speltest;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.expression.EvaluationContext;
-import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.Expression;
-import org.springframework.expression.common.TemplateParserContext;
+import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.SimpleEvaluationContext;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+
+@Component
+public final class SpelTemplateEvaluator {
+
+    private final ExpressionParser parser = new SpelExpressionParser();
+
+    public String evaluate(String template, Map<String, Object> context) {
+        if (template == null) {
+            return null;
+        }
+        EvaluationContext ctx = buildRestrictedContext(context);
+        return replaceSpelBlocks(template, ctx);
+    }
+
+    private static EvaluationContext buildRestrictedContext(Map<String, Object> context) {
+        SimpleEvaluationContext ctx = SimpleEvaluationContext.forReadOnlyDataBinding().build();
+        if (context != null) {
+            context.forEach(ctx::setVariable);
+        }
+        return ctx;
+    }
+
+    private String replaceSpelBlocks(String template, EvaluationContext ctx) {
+        StringBuilder out = new StringBuilder();
+        try {
+            Expression expr = parser.parseExpression(template);
+            //ok: AIK_java_spel_injection
+            Object value = expr.getValue(ctx);
+            String replacement = value != null ? value.toString() : "";
+            out.append(replacement);
+        } catch (Exception e) {
+            out.append("");
+        }
+        return out.toString();
+    }
+
+}
+
+@Component
+final class SpelStandardContextEvaluator {
+
+    private final ExpressionParser parser = new SpelExpressionParser();
+
+    public Object evaluate(String userInput) {
+        EvaluationContext ctx = buildStandardContext();
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(ctx);
+    }
+
+    private static EvaluationContext buildStandardContext() {
+        return new StandardEvaluationContext();
+    }
+}
+
+@Component
+final class SpelSimpleContextHelper {
+
+    private final ExpressionParser parser = new SpelExpressionParser();
+
+    public Object evaluate(String userInput) {
+        EvaluationContext ctx = buildSimpleContext();
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(ctx);
+    }
+
+    private static EvaluationContext buildSimpleContext() {
+        return SimpleEvaluationContext.forReadOnlyDataBinding().build();
+    }
+}
 
 @SpringBootApplication
 @RestController
@@ -126,6 +191,190 @@ public class SpelInjectionApplication {
         //ruleid: AIK_java_spel_injection
         return spelParser.parseRaw(userInput).getValue();
     }
+
+    @GetMapping("/bad/getValueType")
+    public Class<?> badGetValueType(@RequestParam String userInput) {
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValueType();
+    }
+
+    @GetMapping("/bad/inlineStandardContext")
+    public Object badInlineStandardContext(@RequestParam String userInput) {
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(new StandardEvaluationContext());
+    }
+
+    @GetMapping("/bad/setValueStandardContext")
+    public void badSetValueStandardContext(
+            @RequestParam String userInput,
+            @RequestParam String newValue) {
+        EvaluationContext context = new StandardEvaluationContext();
+        DummyObject dummy = new DummyObject();
+        //ruleid: AIK_java_spel_injection
+        parser.parseExpression(userInput).setValue(context, dummy, newValue);
+    }
+
+    @GetMapping("/bad/setValueSplitExpression")
+    public void badSetValueSplitExpression(
+            @RequestParam String userInput,
+            @RequestParam String newValue) {
+        Expression expr = parser.parseExpression(userInput);
+        DummyObject dummy = new DummyObject();
+        //ruleid: AIK_java_spel_injection
+        expr.setValue(dummy, newValue);
+    }
+
+    @GetMapping("/bad/expressionVariableStandardContext")
+    public Object badExpressionVariableStandardContext(@RequestParam String userInput) {
+        Expression expr = parser.parseExpression(userInput);
+        EvaluationContext context = new StandardEvaluationContext();
+        //ruleid: AIK_java_spel_injection
+        return expr.getValue(context);
+    }
+
+    @GetMapping("/safe/getValueTypeSimpleContext")
+    public Class<?> safeGetValueTypeSimpleContext(@RequestParam String userInput) {
+        EvaluationContext context = SimpleEvaluationContext.forReadOnlyDataBinding().build();
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValueType(context);
+    }
+
+    @GetMapping("/safe/setValueSimpleContext")
+    public void safeSetValueSimpleContext(
+            @RequestParam String userInput,
+            @RequestParam String newValue) {
+        SimpleEvaluationContext context = SimpleEvaluationContext.forReadOnlyDataBinding().build();
+        DummyObject dummy = new DummyObject();
+        //ok: AIK_java_spel_injection
+        parser.parseExpression(userInput).setValue(context, dummy, newValue);
+    }
+
+    @GetMapping("/safe/hardcodedStandardContext")
+    public Object safeHardcodedStandardContext(@RequestParam String unused) {
+        StandardEvaluationContext context = new StandardEvaluationContext();
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression("1 + 1").getValue(context);
+    }
+
+    @GetMapping("/bad/stringFormat")
+    public Object badStringFormat(@RequestParam String userInput) {
+        String expr = String.format("#this == '%s'", userInput);
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(expr).getValue();
+    }
+
+    @GetMapping("/bad/parseRawStandardContext")
+    public Object badParseRawStandardContext(@RequestParam String userInput) {
+        //ruleid: AIK_java_spel_injection
+        return parser.parseRaw(userInput).getValue(new StandardEvaluationContext());
+    }
+
+    @GetMapping("/bad/delegatedEval")
+    public Object badDelegatedEval(@RequestParam String userInput) {
+        return evaluateExpression(userInput);
+    }
+
+    private Object evaluateExpression(String expr) {
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(expr).getValue();
+    }
+
+    @GetMapping("/bad/crossMethodSplit")
+    public Object badCrossMethodSplit(@RequestParam String userInput) {
+        Expression expr = parseUserExpression(userInput);
+        return runExpression(expr);
+    }
+
+    private Expression parseUserExpression(String input) {
+        return parser.parseExpression(input);
+    }
+
+    private Object runExpression(Expression expr) {
+        //ruleid: AIK_java_spel_injection
+        return expr.getValue();
+    }
+
+    @GetMapping("/bad/mapGet")
+    public Object badMapGet(@RequestParam Map<String, String> params) {
+        String expr = params.get("expression");
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(expr).getValue();
+    }
+
+    @GetMapping("/bad/fieldStorage")
+    public Object badFieldStorage(@RequestParam String userInput) {
+        this.cachedExpr = userInput;
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(cachedExpr).getValue();
+    }
+
+    @GetMapping("/bad/standardContextWithRoot")
+    public Object badStandardContextWithRoot(
+            @RequestParam String userInput,
+            @RequestParam String rootName) {
+        Object root = new Object();
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(new StandardEvaluationContext(root));
+    }
+
+    @GetMapping("/bad/standardContextCrossMethod")
+    public Object badStandardContextCrossMethod(@RequestParam String userInput) {
+        Expression expr = parser.parseExpression(userInput);
+        return evaluateWithStandardContext(expr);
+    }
+
+    private EvaluationContext createStandardContext() {
+        return new StandardEvaluationContext();
+    }
+
+    private Object evaluateWithStandardContext(Expression expr) {
+        EvaluationContext ctx = createStandardContext();
+        //ruleid: AIK_java_spel_injection
+        return expr.getValue(ctx);
+    }
+
+    @GetMapping("/bad/fieldStandardContext")
+    public Object badFieldStandardContext(@RequestParam String userInput) {
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(powerContext);
+    }
+
+    @GetMapping("/bad/requestParameter")
+    public Object badRequestParameter(HttpServletRequest request) {
+        String userInput = request.getParameter("expr");
+        //ruleid: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue();
+    }
+
+    @GetMapping("/safe/simpleContextCrossMethod")
+    public Object safeSimpleContextCrossMethod(@RequestParam String userInput) {
+        Expression expr = parser.parseExpression(userInput);
+        return evaluateWithSimpleContext(expr);
+    }
+
+    private EvaluationContext createSimpleContext() {
+        return SimpleEvaluationContext.forReadOnlyDataBinding().build();
+    }
+
+    private Object evaluateWithSimpleContext(Expression expr) {
+        EvaluationContext ctx = createSimpleContext();
+        //ok: AIK_java_spel_injection
+        return expr.getValue(ctx);
+    }
+
+    @GetMapping("/safe/ternarySimpleContextOnly")
+    public Object safeTernarySimpleContextOnly(
+            @RequestParam String userInput,
+            @RequestParam boolean unused) {
+        EvaluationContext ctx = unused
+                ? SimpleEvaluationContext.forReadOnlyDataBinding().build()
+                : SimpleEvaluationContext.forPropertyAccessors().build();
+        //ok: AIK_java_spel_injection
+        return parser.parseExpression(userInput).getValue(ctx);
+    }
+
+    private String cachedExpr;
+    private final StandardEvaluationContext powerContext = new StandardEvaluationContext();
 
     public static class DummyObject {
         public String property;
