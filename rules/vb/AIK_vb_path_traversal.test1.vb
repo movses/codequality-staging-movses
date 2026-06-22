@@ -301,6 +301,15 @@ Namespace Services.Dataroom.EntityFramework.Migrations.Scripts
             Dim reader2 As New StreamReader(unsafeString)
         End Function
 
+        Public Function ReadInlineResponseStream(ByVal url As String) As String
+            Dim request As WebRequest = WebRequest.Create(url)
+
+            ' ok: AIK_vb_path_traversal
+            Dim reader As New StreamReader(request.GetResponse().GetResponseStream())
+            ' ok: AIK_vb_path_traversal
+            Dim reader2 As New System.IO.StreamReader(request.GetResponse().GetResponseStream())
+        End Function
+
     End Class
 
 End Namespace
