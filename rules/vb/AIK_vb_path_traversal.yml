@@ -68,8 +68,7 @@ rules:
                   - pattern-not-inside: |
                       Dim $PARAM As Stream = ...
                       ...
-                  - pattern-not: New $CLASS($X.GetResponseStream(...), ...)
-                  - pattern-not: New System.IO.$CLASS($X.GetResponseStream(...), ...)
+                  - pattern-not: New $_($X.GetResponseStream(...), ...)
               - patterns:
                   - pattern: System.IO.File.$METHOD($PARAM, ...)
                   - metavariable-regex:
