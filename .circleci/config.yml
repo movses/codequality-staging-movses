@@ -39,7 +39,7 @@ jobs:
             - run:
                   name: Install opengrep
                   command: |
-                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.20.0/opengrep_manylinux_x86
+                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.23.0/opengrep_manylinux_x86
                     sudo chmod +x /usr/local/bin/opengrep
                     opengrep --version
             # validate and test opengrep rules/
