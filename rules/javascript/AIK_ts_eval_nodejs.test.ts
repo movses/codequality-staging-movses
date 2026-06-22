@@ -121,12 +121,12 @@ app.get("/", (req, res) => {
 });
 
 const fn = ([first, {inner}]) => {
-    // todo: -> needs a fix from opengrep
+    // ruleid: AIK_ts_eval_nodejs
     return eval(first);
 };
 
 function sum(...nums) {
-    // todo: -> needs a fix from opengrep
+    // ruleid: AIK_ts_eval_nodejs
     return eval(nums[0]);
 }
 
