@@ -5,27 +5,50 @@ rules:
     languages:
     - java
     mode: taint
+    options:
+      taint_intrafile: true
     pattern-sources:
-      - patterns:
-          - pattern: |
+      - label: EXPR
+        patterns:
+          - pattern-inside: |
               $_(..., $SOURCE, ...){...}
           - focus-metavariable: $SOURCE
+      - label: POWERCTX
+        patterns:
+          - pattern: new StandardEvaluationContext(...)
     pattern-sinks:
-      - patterns:
+      - requires: EXPR
+        patterns:
           - pattern-either:
               - patterns:
                   - pattern-either:
                       - pattern: (org.springframework.expression.ExpressionParser $_).$PARSING(...).$METHOD(...)
-                      - pattern: (org.springframework.expression.spel.standard.SpelExpressionParser $_).$PARSING(...).$METHOD(...)
+                      - pattern: (SpelExpressionParser $_).$PARSING(...).$METHOD(...)
+                  - pattern-not: $_.$PARSING(...).$METHOD((EvaluationContext $_), ...)
+                  - pattern-not: $_.$PARSING(...).$METHOD((SimpleEvaluationContext $_), ...)
+                  - pattern-not: $_.$PARSING(...).$METHOD((<... SimpleEvaluationContext ...>), ...)
+                  - metavariable-regex:
+                      metavariable: $PARSING
+                      regex: ^(parseExpression|parseRaw)$
+              - patterns:
+                  - pattern: (org.springframework.expression.Expression $_).$METHOD(...)
+                  - pattern-not: (org.springframework.expression.Expression $_).$METHOD((EvaluationContext $_), ...)
+                  - pattern-not: (org.springframework.expression.Expression $_).$METHOD((SimpleEvaluationContext $_), ...)
+                  - pattern-not: (org.springframework.expression.Expression $_).$METHOD((<... SimpleEvaluationContext ...>), ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(getValue|setValue|getValueType|getValueTypeDescriptor)$
+      - requires: EXPR and POWERCTX
+        patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: (org.springframework.expression.ExpressionParser $_).$PARSING(...).$METHOD(...)
+                      - pattern: (SpelExpressionParser $_).$PARSING(...).$METHOD(...)
                   - metavariable-regex:
                       metavariable: $PARSING
                       regex: ^(parseExpression|parseRaw)$
               - pattern: (org.springframework.expression.Expression $_).$METHOD(...)
-          - pattern-not: $_.$METHOD((<... org.springframework.expression.spel.support.SimpleEvaluationContext ...>), ...)
-          - pattern-not-inside: |
-              $CTX = <... org.springframework.expression.spel.support.SimpleEvaluationContext ...>;
-              ...
-              $_.$METHOD($CTX, ...);
           - metavariable-regex:
               metavariable: $METHOD
               regex: ^(getValue|setValue|getValueType|getValueTypeDescriptor)$
