@@ -11,61 +11,62 @@ rules:
     pattern-sources:
       - patterns:
         - pattern-either:
-            - patterns:
-              - pattern-either:
-                  - pattern-inside: |
-                      [Controller]
-                      class $CLASS {
-                        ...
-                      }
-                  - pattern-inside: |
-                      class $CLASS : Controller {
-                        ...
-                      }
-                  - pattern-inside: |
-                      class $CLASS : ControllerBase {
-                        ...
-                      }
-              - pattern-either:
-                  - patterns:
-                      - focus-metavariable: $PARAM
-                      - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
-                  - pattern: (HttpContext $C).Request
-                  - patterns:
-                      - focus-metavariable: $PARAM
-                      - pattern-inside: $APP.$METHOD($ROUTE, (..., $T $PARAM, ...) => {...})
+            - pattern-inside: |
+                [Controller]
+                class $_ {
+                  ...
+                }
+            - pattern-inside: |
+                class $_ : Controller {
+                  ...
+                }
+            - pattern-inside: |
+                class $_ : ControllerBase {
+                  ...
+                }
+            - pattern-inside: |
+                class $_ (..., IHttpClientFactory $_, ...) : $_ {
+                  ...
+                }
+        - pattern-either:
             - patterns:
                 - focus-metavariable: $PARAM
-                - pattern-inside: $GROUP.$METHOD(..., (..., $PARAM, ...) => { ... })
-                - metavariable-regex:
-                    metavariable: $METHOD
-                    regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
-            - patterns: 
-                - focus-metavariable: $X
-                - pattern-inside: Task<$_> $_(..., $X, ...) { ... }
+                - pattern-inside: $_ $_(..., $PARAM, ...) { ... }
+            - pattern: (HttpContext $_).Request
+            - patterns:
+                - focus-metavariable: $PARAM
+                - pattern-inside: $_.$_($_, (..., $_ $PARAM, ...) => {...})
+      - patterns:
+          - focus-metavariable: $PARAM
+          - pattern-inside: $_.$METHOD(..., (..., $PARAM, ...) => { ... })
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: \b(MapPost|MapGet|MapPut|MapDelete|MapMethods)\b
     pattern-sinks:
       - patterns:
           - focus-metavariable: $URL
           - pattern-either:
               - patterns:
-                  - pattern: (HttpClient $C).$FUNC($URL, ...)
+                  - pattern: (HttpClient $_).$FUNC($URL, ...)
                   - metavariable-regex:
                       metavariable: $FUNC
                       regex: ^(GetAsync|GetByteArrayAsync|GetStreamAsync|GetStringAsync|PatchAsync|GetPostAsync|PutAsync|PostAsync)$
               - patterns:
-                  - pattern: (WebClient $C).$FUNC($URL, ...)
+                  - pattern: (WebClient $_).$FUNC($URL, ...)
                   - metavariable-regex:
                       metavariable: $FUNC
                       regex: ^(DownloadString|DownloadData|DownloadFile|OpenRead|OpenWrite|UploadString|UploadData|UploadFile|UploadValues)$
-              - pattern: new Uri($URL, ...)
-              - pattern: new HttpRequestMessage($X, $URL, ...)
-              - pattern: WebRequest.Create($URL, ...)
-              - pattern: System.Net.WebRequest.Create($URL, ...)
-              - pattern: HttpWebRequest.Create($URL, ...)
-              - pattern: System.Net.HttpWebRequest.Create($URL, ...)
-              - pattern: new TcpClient($URL, ...)
-              - pattern: new System.Net.Sockets.TcpClient($URL, ...)
-              - pattern: new OkObjectResult($URL)
+              - patterns:
+                  - pattern: new $OBJ($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $OBJ
+                      regex: ^(Uri|TcpClient|System.Net.Sockets.TcpClient|OkObjectResult)$
+              - patterns:
+                  - pattern: $LIB.Create($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $LIB
+                      regex: ^(System.Net.HttpWebRequest|HttpWebRequest|System.Net.WebRequest|WebRequest)$
+              - pattern: new HttpRequestMessage($_, $URL, ...)
     pattern-sanitizers:
       - patterns:
           - pattern: Convert.$METHOD(...)
@@ -82,28 +83,28 @@ rules:
               regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
       - patterns:
           - pattern-either:
-              - pattern: (int $NUM)
-              - pattern: (long $NUM)
-              - pattern: (float $NUM)
-              - pattern: (double $NUM)
-              - pattern: (bool $NUM)
-              - pattern: (Guid $NUM)
-              - pattern: (DateTime $NUM)
-              - pattern: var $X = (int) ...;
-              - pattern: var $X = (long) ...;
-              - pattern: var $X = (float) ...;
-              - pattern: var $X = (double) ...;
-              - pattern: var $X = (bool) ...;
-              - pattern: var $X = (Guid) ...;
-              - pattern: var $X = (DateTime) ...;
+              - pattern: (int $_)
+              - pattern: (long $_)
+              - pattern: (float $_)
+              - pattern: (double $_)
+              - pattern: (bool $_)
+              - pattern: (Guid $_)
+              - pattern: (DateTime $_)
+              - pattern: var $_ = (int) ...;
+              - pattern: var $_ = (long) ...;
+              - pattern: var $_ = (float) ...;
+              - pattern: var $_ = (double) ...;
+              - pattern: var $_ = (bool) ...;
+              - pattern: var $_ = (Guid) ...;
+              - pattern: var $_ = (DateTime) ...;
       - patterns:
           - pattern-either:
-              - pattern: ($LIST<int> $VAR)
-              - pattern: ($LIST<long> $VAR)
-              - pattern: ($LIST<float> $VAR)
-              - pattern: ($LIST<bool> $VAR)
-              - pattern: ($LIST<Guid> $VAR)
-              - pattern: ($LIST<DateTime> $VAR)
+              - pattern: ($_<int> $VAR)
+              - pattern: ($_<long> $VAR)
+              - pattern: ($_<float> $VAR)
+              - pattern: ($_<bool> $VAR)
+              - pattern: ($_<Guid> $VAR)
+              - pattern: ($_<DateTime> $VAR)
       - patterns:
           - pattern-either:
                 - pattern: nameof(...)
