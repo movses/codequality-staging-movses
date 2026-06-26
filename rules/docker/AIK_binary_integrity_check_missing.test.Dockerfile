@@ -63,6 +63,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSfL \
     test "$(example --version)" = "example ${EXAMPLE}" && \
     rm -rf "$GNUPGHOME" /tmp/example.sh /tmp/example.sh.asc
 
+# ok: AIK_binary_integrity_check_missing
 RUN apt-get update && \
     apt-get install -y curl unzip gnupg && \
     curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
