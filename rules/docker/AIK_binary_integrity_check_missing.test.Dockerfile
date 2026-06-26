@@ -62,7 +62,13 @@ RUN curl --proto '=https' --tlsv1.2 -sSfL \
     bash /tmp/example.sh --tag "${EXAMPLE}" --to /usr/local/bin && \
     test "$(example --version)" = "example ${EXAMPLE}" && \
     rm -rf "$GNUPGHOME" /tmp/example.sh /tmp/example.sh.asc
-    
+
+RUN apt-get update && \
+    apt-get install -y curl unzip gnupg && \
+    curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
+    curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip.sig" -o "awscliv2.sig"
+RUN gpg --import awscliv2.pub && gpg --verify awscliv2.sig awscliv2.zip
+
 COPY . ./
 
 RUN npm ci
