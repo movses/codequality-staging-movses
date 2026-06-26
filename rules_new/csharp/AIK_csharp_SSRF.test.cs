@@ -49,7 +49,7 @@ public class GreeterService : Controller
         // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + request.Name));
         // ok: AIK_csharp_SSRF
-        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + (bool) request.Name));
+        await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + (bool)request.Name));
         // ok: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, "https://" + Double.TryParseExact(request.Name)));
         // ruleid: AIK_csharp_SSRF
@@ -150,7 +150,7 @@ public class GreeterService : Controller
         });
     }
 
-    public override async Task StreamingFromServer(ExampleRequest request,IServerStreamWriter<ExampleResponse> responseStream,ServerCallContext context
+    public override async Task StreamingFromServer(ExampleRequest request, IServerStreamWriter<ExampleResponse> responseStream, ServerCallContext context
     )
     {
         HttpClient client = new HttpClient();
@@ -196,7 +196,7 @@ public class GreeterService : Controller
 
         return Task.FromResult(new HelloReply
         {
-        Message = "Hello " + request.Name
+            Message = "Hello " + request.Name
         });
     }
 
@@ -217,7 +217,7 @@ public class GreeterService : Controller
 
         return Task.FromResult(new HelloReply
         {
-        Message = "Hello " + request.Name
+            Message = "Hello " + request.Name
         });
     }
 
@@ -245,7 +245,7 @@ public class GreeterService : Controller
     }
 }
 
-class Utils: Controller
+class Utils : Controller
 {
 
     private readonly HttpClient _httpClient;
@@ -255,12 +255,14 @@ class Utils: Controller
         _httpClient = new HttpClient();
     }
 
-    public Something SetupTheApp() {
+    public Something SetupTheApp()
+    {
         var builder = WebApplication.CreateBuilder(args);
 
         var app = builder.Build();
 
-        app.MapGet("/users/{userId}/books/{bookId}", (string userId, int bookId) => {
+        app.MapGet("/users/{userId}/books/{bookId}", (string userId, int bookId) =>
+        {
             HttpClient client = new HttpClient();
             // ruleid: AIK_csharp_SSRF
             await client.GetAsync(userId);
@@ -291,16 +293,18 @@ class Utils: Controller
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://{0}/yo", inputVal)));
         // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, String.Format("https://google.com/yo", inputVal)));
-        return View(users);return View();
+        return View(users); return View();
     }
 
 
-    public Something SetupTheApp() {
+    public Something SetupTheApp()
+    {
         var builder = WebApplication.CreateBuilder(args);
 
         var app = builder.Build();
 
-        app.MapGet("/users/{userId}/books/{bookId}", (string userId, int bookId) => {
+        app.MapGet("/users/{userId}/books/{bookId}", (string userId, int bookId) =>
+        {
             HttpClient client = new HttpClient();
             // ruleid: AIK_csharp_SSRF
             await client.GetAsync(String.Format("https://{0}/yo", userId));
@@ -507,40 +511,40 @@ namespace VulnerableApp
 public class ExtraCoverageController : ControllerBase
 {
     private readonly HttpClient _httpClient = new HttpClient();
-    
+
     [HttpGet("direct-context")]
     public void TestHttpContextSource()
     {
         var urlFromQuery = HttpContext.Request.Query["target"];
         var client = new WebClient();
-        
+
         // ruleid: AIK_csharp_SSRF
-        client.DownloadData(urlFromQuery); 
+        client.DownloadData(urlFromQuery);
     }
 
     [HttpPost("other-sinks")]
     public void TestOtherSinks(string userInput)
     {
         using var webClient = new WebClient();
-        
+
         // ruleid: AIK_csharp_SSRF
         webClient.DownloadFile(userInput, "temp.txt");
-        
+
         // ruleid: AIK_csharp_SSRF
         webClient.UploadString(userInput, "some payload");
 
         // ruleid: AIK_csharp_SSRF
         var req1 = WebRequest.Create(userInput);
-        
+
         // ruleid: AIK_csharp_SSRF
         var req2 = System.Net.WebRequest.Create(userInput);
-        
+
         // ruleid: AIK_csharp_SSRF
         var req3 = HttpWebRequest.Create(userInput);
 
         // ruleid: AIK_csharp_SSRF
         using var tcp1 = new TcpClient(userInput, 80);
-        
+
         // ruleid: AIK_csharp_SSRF
         using var tcp2 = new System.Net.Sockets.TcpClient(userInput, 443);
     }
@@ -576,7 +580,7 @@ public class ExtraCoverageController : ControllerBase
         // ok: AIK_csharp_SSRF
         await _httpClient.GetAsync($"https://internal-api.com/props/{nameof(userInput)}");
 
-        var castedId = (long)userInput.Length; 
+        var castedId = (long)userInput.Length;
         // ok: AIK_csharp_SSRF
         await _httpClient.GetAsync($"https://internal-api.com/counts/{castedId}");
 
@@ -587,5 +591,32 @@ public class ExtraCoverageController : ControllerBase
         await _httpClient.GetAsync($"https://internal-api.com/verify/{safeHash}");
 
         return Ok();
+    }
+}
+
+public sealed class TenantServiceAdapter(IAccessTokenProviderPort infoniqaIdAccessTokenProviderAdapter, IHttpClientFactory clientFactory) : ITenantServicePort
+{
+    public async Task<HttpResponseMessage> GetAsync(string path, CancellationToken cancellationToken = default)
+    {
+        var client = clientFactory.CreateClient("TenantServiceClient");
+        var token = await infoniqaIdAccessTokenProviderAdapter.GetAccessTokenAsync(cancellationToken);
+        // ruleid: AIK_csharp_SSRF
+        using var requestMessage = new HttpRequestMessage(HttpMethod.Get, path);
+        requestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var response = await client.SendAsync(requestMessage, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return response;
+    }
+
+    [Function("TenantDiagnostics")]
+    public async Task<IActionResult> RunDiagnostics(
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "Diagnostics")] HttpRequest req,
+        CancellationToken cancellationToken)
+    {
+        var endpoint = req.Query["endpoint"].ToString();
+        using var response = await tenantServicePort.GetAsync(endpoint, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        // ruleid: AIK_csharp_SSRF
+        return new OkObjectResult(body);
     }
 }
