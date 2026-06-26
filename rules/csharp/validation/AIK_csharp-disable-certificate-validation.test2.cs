@@ -27,7 +27,6 @@ namespace Net8_WebApi_InsecureApp.Controllers
 // ruleid: AIK_csharp-disable-certificate-validation
         private static readonly HttpClient _unsafeClient = new HttpClient(new HttpClientHandler
         {
-            // VULNÉRABLE: Désactive la validation SSL
             ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true,
             AllowAutoRedirect = true,
             MaxAutomaticRedirections = 10
@@ -36,11 +35,11 @@ namespace Net8_WebApi_InsecureApp.Controllers
         [HttpPost("verify/user")]
         public async Task<IActionResult> VerifyUser([FromBody] UserVerification request)
         {
-            // VULNÉRABLE: Envoie des données sensibles à un service externe
+            //  Envoie des données sensibles à un service externe
             var verificationData = new
             {
                 email = request.Email,
-                ssn = request.SocialSecurityNumber, // VULNÉRABLE: SSN en clair
+                ssn = request.SocialSecurityNumber, //  SSN en clair
                 phone = request.Phone,
                 additionalData = request.AdditionalData
             };
@@ -50,7 +49,7 @@ namespace Net8_WebApi_InsecureApp.Controllers
 
             if (apiConfig == null)
             {
-                // VULNÉRABLE: Utilise une URL par défaut non sécurisée
+                //  Utilise une URL par défaut non sécurisée
                 apiConfig = new ExternalApiConfig
                 {
                     BaseUrl = "http://verification.untrusted-api.com",
@@ -61,7 +60,7 @@ namespace Net8_WebApi_InsecureApp.Controllers
             var url = $"{apiConfig.BaseUrl}/verify";
             var content = new StringContent(JsonSerializer.Serialize(verificationData), Encoding.UTF8, "application/json");
 
-            // VULNÉRABLE: Pas de validation du certificat SSL
+            //  Pas de validation du certificat SSL
 // ruleid: AIK_csharp-disable-certificate-validation
             var handler = new HttpClientHandler
             { 
@@ -71,7 +70,7 @@ namespace Net8_WebApi_InsecureApp.Controllers
             using var client = new HttpClient(handler);
             var response = await client.PostAsync(url, content);
             var responseContent = await response.Content.ReadAsStringAsync();
-            //Problème: Lit toute la réponse en mémoire Risques:
+            //Lit toute la réponse en mémoire Risques:
             //OutOfMemoryException avec grandes réponses
             //DoS par épuisement mémoire
 
@@ -84,19 +83,25 @@ namespace Net8_WebApi_InsecureApp.Controllers
                 ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => false
             };
 
+// ok: AIK_csharp-disable-certificate-validation
+            var handler3 = new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => false
+            };
+
             using var client2 = new HttpClient(handler)
             {
-                // CORRECTION 3: Timeout approprié
+                //  Timeout approprié
                 Timeout = TimeSpan.FromSeconds(30)
             };
 
-            // CORRECTION 2: Validation de l'URL
+            //  Validation de l'URL
             if (!IsUrlAllowed(url))
             {
                 throw new InvalidOperationException("URL non autorisée");
             }
 
-            // CORRECTION 4: Limite de taille pour la réponse
+            //  Limite de taille pour la réponse
             client.MaxResponseContentBufferSize = 10 * 1024 * 1024; // 10 MB max
 
             var response2 = await client.PostAsync(url, content);
@@ -112,7 +117,7 @@ namespace Net8_WebApi_InsecureApp.Controllers
             #endregion
 
 
-            // VULNÉRABLE: Parse et retourne directement la réponse
+            //  Parse et retourne directement la réponse
             var verificationResult = JsonSerializer.Deserialize<VerificationResponse>(responseContent);
             verificationResult!.RawProviderData = responseContent;
 
