@@ -106,4 +106,10 @@ class DnsSettings
             // Make your request...
         }
     }
+
+    public void DisableTlsValidation()
+    {
+        ServicePointManager.ServerCertificateValidationCallback =
+            (sender, cert, chain, errors) => true;
+    }
 }
