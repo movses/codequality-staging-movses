@@ -35,7 +35,7 @@ rules:
             - pattern: (HttpContext $_).Request
             - patterns:
                 - focus-metavariable: $PARAM
-                - pattern-inside: $_.$_($_, (..., $_ $PARAM, ...) => {...})
+                - pattern-inside: $_($_, (..., $_ $PARAM, ...) => {...})
       - patterns:
           - focus-metavariable: $PARAM
           - pattern-inside: $_.$METHOD(..., (..., $PARAM, ...) => { ... })
