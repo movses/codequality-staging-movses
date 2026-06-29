@@ -1,5 +1,5 @@
 # Image for opengrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 amazonlinux:2023.11.20260526.0@sha256:ad882807c6c88f478186fa2632637380e06071a303e2b3bd96ab71846a77c6a3
+FROM --platform=linux/amd64 amazonlinux:2023.12.20260611.0@sha256:32f61af6a24e178e8142fb7b0079f4af3a5cda6816cd53d2c611a921ef029ca0
 
 # Update system packages
 RUN dnf update -y
