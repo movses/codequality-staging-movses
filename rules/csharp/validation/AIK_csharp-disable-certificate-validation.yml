@@ -4,22 +4,23 @@ rules:
     - "csharp"
     message: "Improper Certificate Validation Detected"
     severity: "INFO"
-    metadata: 
-      category: "security"
-      cwe: "CWE-295"
     patterns:
       - pattern-either:
-        - pattern: ServicePointManager.ServerCertificateValidationCallback += ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
-        - pattern: ServicePointManager.ServerCertificateValidationCallback += ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
+        - pattern: ServicePointManager.ServerCertificateValidationCallback += ($_, $_, $_, $_) => { return true; };
+        - pattern: ServicePointManager.ServerCertificateValidationCallback += ($_, $_, $_, $_) => true;
+        - pattern: ServicePointManager.ServerCertificateValidationCallback = ($_, $_, $_, $_) => { return true; };
+        - pattern: ServicePointManager.ServerCertificateValidationCallback = ($_, $_, $_, $_) => true;
 # Adding another method that can disable certificate validation with cases that won't raise the rule complexity for now (See discussion: https://stackoverflow.com/questions/38138952/bypass-invalid-ssl-certificate-in-net-core)
-        - pattern: $HANDLER.ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
-        - pattern: $HANDLER.ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
-        - pattern: $HANDLER.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+        - pattern: $_.ServerCertificateCustomValidationCallback = ($_, $_, $_, $_) => { return true; };
+        - pattern: $_.ServerCertificateCustomValidationCallback = ($_, $_, $_, $_) => true;
+        - pattern: $_.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
 # Adding methods to catch implicitly imports
-        - pattern: ServerCertificateValidationCallback += ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
-        - pattern: ServerCertificateValidationCallback += ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
-        - pattern: ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => { return true; };
-        - pattern: ServerCertificateCustomValidationCallback = ($SENDER, $CERT, $CHAIN, $ERRORS) => true;
+        - pattern: ServerCertificateValidationCallback += ($_, $_, $_, $_) => { return true; };
+        - pattern: ServerCertificateValidationCallback += ($_, $_, $_, $_) => true;
+        - pattern: ServerCertificateValidationCallback = ($_, $_, $_, $_) => { return true; };
+        - pattern: ServerCertificateValidationCallback = ($_, $_, $_, $_) => true;
+        - pattern: ServerCertificateCustomValidationCallback = ($_, $_, $_, $_) => { return true; };
+        - pattern: ServerCertificateCustomValidationCallback = ($_, $_, $_, $_) => true;
         - pattern: ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;          
 # if it is a debug we should not flag it by default since it won't affect production envs
       - pattern-not-inside: |
@@ -28,4 +29,5 @@ rules:
           #endif
       - pattern-not-inside: |
           [System.Diagnostics.Conditional("DEBUG")]
-          $TYPE $FUNC(...) { ... }
+          $_ $_(...) { ... }
+# ($_, $_, $_, $_) means (sender, cert, chain, erros)
