@@ -1,49 +1,44 @@
 rules:
   - id: AIK_csharp_CommandInjection
+    message: "OS command injection possible"
+    severity: "ERROR"
     languages:
       - "csharp"
     mode: taint
-    pattern-sources:
+    pattern-sources: 
       - patterns:
-          - pattern-inside: |
-              using System.Diagnostics;
-              ...
           - pattern-either:
-              - pattern-inside: $TYPE $METHOD(..., $X $VAR, ...) { ... }
-              - pattern-inside: (..., $X $VAR, ...) => { ... }
+              - pattern-inside: $_ $_(..., $_ $VAR, ...) { ... }
+              - pattern-inside: (..., $_ $VAR, ...) => { ... }
           - focus-metavariable: $VAR
-          - metavariable-pattern:
-              metavariable: $X
-              patterns:
-                - pattern-not-regex: (int|long|float|double|bool|Guid)
-      - pattern: $INPUT.ReadLine()
-      - pattern: HttpContext.Request.$QUERY[...]
-      - pattern: $INPUT.Text
+      - pattern: $_.ReadLine()
+      - pattern: HttpContext.Request.$_[...]
+      - pattern: $_.Text
       - pattern: Clipboard.GetText()
       - pattern: Environment.GetCommandLineArgs()
     pattern-sinks:
       - patterns:
         - focus-metavariable: $VAR
         - pattern-either:
-            - pattern: Process.Start($VAR, ...)
+            - pattern: (Process $_).Start($VAR, ...)
             - patterns:
-                - pattern: Process.Start("$EXEC", $VAR, ...)
+                - pattern: (Process $_).Start("$EXEC", $VAR, ...)
                 - metavariable-regex:
                     metavariable: $EXEC
                     regex: .*(cmd|bat|sh|bash|ksh|csh|tcsh|zsh|powershell|pwsh|cscript|wscript|mshta|rundll32|regsvr32|python3?|perl|ruby|node|php|java).*
             - pattern: |
-                (Process $PROC).StartInfo.FileName = $VAR;
+                (Process $_).StartInfo.FileName = $VAR;
             - pattern: |
-                (Process $PROC).StartInfo.Arguments = $VAR;
+                (Process $_).StartInfo.Arguments = $VAR;
             - pattern-inside: |
-                var $PROC = new Process()
+                var $_ = new Process()
                 {
                     ...,
                     StartInfo = $VAR,
                     ...
                 };
             - pattern-inside: |
-                $PROC = new Process()
+                $_ = new Process()
                 {
                     ...,
                     StartInfo = $VAR,
@@ -65,35 +60,42 @@ rules:
               regex: (Int32|Int128|Int16|Int64|IntPtr|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt128|UInt16|UInt32|UInt64|UIntPtr)
       - patterns:
           - pattern-either:
-              - pattern: (int $NUM)
-              - pattern: (long $NUM)
-              - pattern: (float $NUM)
-              - pattern: (double $NUM)
-              - pattern: (bool $NUM)
-              - pattern: (Guid $NUM)
-              - pattern: var $X = (int) ...;
-              - pattern: var $X = (long) ...;
-              - pattern: var $X = (float) ...;
-              - pattern: var $X = (double) ...;
-              - pattern: var $X = (bool) ...;
-              - pattern: var $X = (Guid) ...;
+              - pattern: (int $_)
+              - pattern: (int? $_)
+              - pattern: (long $_)
+              - pattern: (long? $_)
+              - pattern: (float $_)
+              - pattern: (float? $_)
+              - pattern: (double $_)
+              - pattern: (double? $_)
+              - pattern: (bool $_)
+              - pattern: (bool? $_)
+              - pattern: (Guid $_)
+              - pattern: (Guid? $_)
+              - pattern: (DateTime $_)
+              - pattern: (DateTime? $_)
+              - pattern: var $_ = (int) ...;
+              - pattern: var $_ = (long) ...;
+              - pattern: var $_ = (float) ...;
+              - pattern: var $_ = (double) ...;
+              - pattern: var $_ = (bool) ...;
+              - pattern: var $_ = (Guid) ...;
+              - pattern: var $_ = (DateTime) ...;
       - patterns:
           - pattern-either:
-              - pattern: var $X = new File(..., $FILENAME, ...);
-              - pattern: var $X = new DirectoryInfo(..., $FILENAME, ...);
-              - pattern: var $X = new Path(..., $FILENAME, ...);
-              - pattern: File.$FUNCTION(..., $FILENAME, ...)
-              - pattern: Path.$FUNCTION(..., $FILENAME, ...)
+              - pattern: ($_<int> $_)
+              - pattern: ($_<long> $_)
+              - pattern: ($_<float> $_)
+              - pattern: ($_<bool> $_)
+              - pattern: ($_<Guid> $_)
+              - pattern: ($_<DateTime> $_)
+      - patterns:
+          - pattern-either:
+              - pattern: var $_ = new File(..., $FILENAME, ...);
+              - pattern: var $_ = new DirectoryInfo(..., $FILENAME, ...);
+              - pattern: var $_ = new Path(..., $FILENAME, ...);
+              - pattern: File.$_(..., $FILENAME, ...)
+              - pattern: Path.$_(..., $FILENAME, ...)
               - pattern: System.IO.File.Exists($FILENAME)
           - focus-metavariable: $FILENAME
         by-side-effect: true
-    message: |
-      OS command injection is a critical vulnerability that can lead to a full system
-      compromise as it may allow an adversary to pass in arbitrary commands or arguments
-      to be executed.
-    severity: "ERROR"
-    metadata:
-      shortDescription: "Improper neutralization of special elements used in an OS command
-      ('OS Command Injection')"
-      category: "security"
-      cwe: "CWE-78"

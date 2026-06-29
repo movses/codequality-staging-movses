@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 public class Home
 {
 
@@ -34,6 +32,12 @@ public class Home
         pi.FileName = inputVal;
         // ruleid: AIK_csharp_CommandInjection
         Process.Start(pi);
+    }
+
+    public void ExecutePing(string host) // Command Injection
+    {
+// ruleid: AIK_csharp_CommandInjection
+        System.Diagnostics.Process.Start("cmd.exe", "/c ping " + host);
     }
 
     public void Test9(string inputVal)
@@ -74,6 +78,22 @@ public class Home
         ProcessStartInfo pi = new ProcessStartInfo();
         pi.Arguments = "dssgd" + inputVal;
         // ruleid: AIK_csharp_CommandInjection
+        Process.Start(pi);
+    }
+
+    public void TestINT(int inputVal)
+    {
+        ProcessStartInfo pi = new ProcessStartInfo();
+        pi.Arguments = inputVal;
+        // ok: AIK_csharp_CommandInjection
+        Process.Start(pi);
+    }
+
+    public void TestGuid(Guid inputVal)
+    {
+        ProcessStartInfo pi = new ProcessStartInfo();
+        pi.Arguments = inputVal;
+        // ok: AIK_csharp_CommandInjection
         Process.Start(pi);
     }
 
