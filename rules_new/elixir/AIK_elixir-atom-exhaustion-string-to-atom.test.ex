@@ -99,7 +99,7 @@ defmodule FooBar.Utils.AtomConverter do
         order_by(query, ^field)
     end
 
-    def sort_field(params) do
+    def sort_field1(params) do
         field =
         # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
             params["sort"] |> String.to_charlist() |> String.to_atom()
@@ -223,7 +223,7 @@ defmodule FooBar.Utils.AtomConverter do
         # ruleid: AIK_elixir-atom-exhaustion-string-to-atom
         func = String.to_atom(function_name)
 # we might need a pattern propagator here to catch the taint flow inside Enum.map
-        # todo: AIK_elixir-atom-exhaustion-string-to-atom
+        # todo: AIK_elixir-atom-exhaustion-string-to-atom works with intrafile!
         cols = Enum.map(function_name, &String.to_atom(&1))
     end
 
