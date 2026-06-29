@@ -106,4 +106,11 @@ class DnsSettings
             // Make your request...
         }
     }
+
+    public void DisableTlsValidation()
+    {
+        // ruleid: AIK_csharp-disable-certificate-validation
+        ServicePointManager.ServerCertificateValidationCallback =
+            (sender, cert, chain, errors) => true;
+    }
 }
