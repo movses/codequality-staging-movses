@@ -7,6 +7,6 @@ rules:
     patterns:
       - pattern-either:
         - pattern: |
-                  $CONTROLLER(). ... .addJavaScriptChannel(...)
+                  $_(). ... .addJavaScriptChannel(...)
         - pattern: |
-                  $CONTROLLER.addJavaScriptChannel(...)
+                  $_.addJavaScriptChannel(...)
