@@ -2,7 +2,6 @@ import 'package:sqflite/sqflite.dart';
 
 class _WebViewExampleState {
 
-  // ruleid: AIK_dart_sqflite-injection
   String writeToDB(String name, String other) {
     final database = openDatabase(
       // Set the path to the database. Note: Using the `join` function from the
@@ -11,8 +10,8 @@ class _WebViewExampleState {
       join(await getDatabasesPath(), 'doggie_database.db'),
       // When the database is first created, create a table to store dogs.
       onCreate: (db, version) {
-        // Run the CREATE TABLE statement on the database.
         return db.execute(
+  // ruleid: AIK_dart_sqflite-injection
           'CREATE TABLE ' + name + '(id INTEGER PRIMARY KEY, name TEXT, age INTEGER)',
         );
       },
@@ -22,9 +21,9 @@ class _WebViewExampleState {
     );
   }
 
-  // ruleid: AIK_dart_sqflite-injection
-  String writeToDB(String name, String other) {
+    writeToDB(String name, String other) {
         return db.execute(
+// ruleid: AIK_dart_sqflite-injection
           'CREATE TABLE ' + name + '(id INTEGER PRIMARY KEY, name TEXT, age INTEGER)',
         );
   }

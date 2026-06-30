@@ -2,36 +2,23 @@ rules:
   - id: AIK_dart_sqflite-injection
     message: SQL injection in Sqflite database
     languages:
-      - generic
+      - dart
     severity: ERROR
-    paths:
-      include:
-        - "*.dart"
+    mode: taint
     options:
-      generic_comment_style: c
-      generic_engine: aliengrep
-    patterns:
-      - pattern-inside: |
-          import 'package:sqflite/sqflite.dart';
-          ...
-      - pattern-either:
-          - pattern: |
-              $FUNC(... $TYPE $PARAM ...) {
-                ...
-                $DB.execute(... $PARAM ...);
-                ...
-              }
-          - pattern: |
-              $FUNC(... $TYPE $PARAM ...) {
-                ...
-                (
-                  ...
-                  {
-                    ...
-                    $DB.execute(... $PARAM ...);
-                    ...
-                  }
-                  ...
-                );
-                ...
-              }
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+      taint_intrafile: true
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $_(..., $_ $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+        - pattern-inside: |
+            import 'package:sqflite/sqflite.dart';
+            ...
+        - pattern: |
+            $_.execute(..., $PARAM, ...)
+        - focus-metavariable: $PARAM
