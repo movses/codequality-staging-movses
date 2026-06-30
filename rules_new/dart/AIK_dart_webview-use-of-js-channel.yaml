@@ -5,8 +5,5 @@ rules:
     languages:
       - dart
     patterns:
-      - pattern-either:
-        - pattern: |
-                  $_(). ... .addJavaScriptChannel(...)
-        - pattern: |
-                  $_.addJavaScriptChannel(...)
+      - pattern: |
+          $_.addJavaScriptChannel(...)
