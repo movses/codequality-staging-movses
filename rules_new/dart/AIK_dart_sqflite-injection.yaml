@@ -8,7 +8,6 @@ rules:
     options:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
-      taint_intrafile: true
     pattern-sources:
       - patterns:
           - pattern-inside: |
