@@ -383,15 +383,6 @@ def report_codequality_scan_error(event):
         LOG.error("Failed to report codequality scan error to core: %s", e)
 
 
-def handle_exception(event):
-    scanners = event.get("scanners") or []
-    is_codequality = "code-quality-ai" in scanners
-    is_full_repo = event.get("source", "pr") == "full_repo"
-    
-    if is_codequality and is_full_repo:
-        report_codequality_scan_error(event)
-
-
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
