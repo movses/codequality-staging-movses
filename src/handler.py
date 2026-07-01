@@ -349,8 +349,12 @@ def fetch_aikido_data(args, working_dir):
 def report_codequality_scan_error(event):
     lambda_call_stats_id = event.get("codequality_lambda_call_stats_id")
     datafetch_jwt = event.get("codequality_datafetch_jwt")
-    if not lambda_call_stats_id or not datafetch_jwt:
-        LOG.error("Cannot report codequality scan error: missing lambda_call_stats_id or datafetch_jwt")
+
+    if not lambda_call_stats_id:
+        LOG.error("Cannot report codequality scan error: missing codequality_lambda_call_stats_id")
+        return
+    if not datafetch_jwt:
+        LOG.error("Cannot report codequality scan error: missing codequality_datafetch_jwt")
         return
 
     headers = {
