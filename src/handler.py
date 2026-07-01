@@ -347,6 +347,12 @@ def fetch_aikido_data(args, working_dir):
 
 
 def report_codequality_scan_error(event):
+    scanners = event.get("scanners") or []
+    is_codequality = "code-quality-ai" in scanners
+    is_full_repo = event.get("source", "pr") == "full_repo"
+    if not (is_codequality and is_full_repo):
+        return
+
     lambda_call_stats_id = event.get("codequality_lambda_call_stats_id")
     datafetch_jwt = event.get("codequality_datafetch_jwt")
 
@@ -402,7 +408,7 @@ def handler(raw_event_data, context):
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        handle_exception(event)
+        report_codequality_scan_error(event)
     finally:
 
         print_tmp_folder()
