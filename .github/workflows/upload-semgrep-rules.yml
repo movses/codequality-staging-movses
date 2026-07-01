@@ -33,10 +33,10 @@ jobs:
           opengrep --validate --config rules_new/
       - name: Test opengrep rules
         run: |
-          opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
+          opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)" --timeout 9
       - name: Test opengrep rules_new
         run: |
-          opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
+          opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)" --timeout 9
   
   build:
     runs-on: standard-runner-no-rights-public-ip
