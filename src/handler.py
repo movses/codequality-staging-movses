@@ -346,7 +346,7 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
-def report_codequality_scan_error(event):
+def report_full_repo_codequality_error_if_relevant(event):
     scanners = event.get("scanners") or []
     is_codequality = "code-quality-ai" in scanners
     is_full_repo = event.get("source", "pr") == "full_repo"
