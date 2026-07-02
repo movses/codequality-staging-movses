@@ -44,10 +44,10 @@ jobs:
                     opengrep --version
             # validate and test opengrep rules/
             - run: opengrep --validate --config rules/
-            - run: opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)" --timeout 9
+            - run: opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
             # validate and test opengrep rules_new/
             - run: opengrep --validate --config rules_new/
-            - run: opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)" --timeout 9
+            - run: opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
     deploy_staging:
         docker: *base_image
         resource_class: small
