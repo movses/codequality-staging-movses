@@ -399,7 +399,7 @@ def handler(raw_event_data, context):
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
-        report_codequality_scan_error(event)
+        report_full_repo_codequality_error_if_relevant(event)
     finally:
 
         print_tmp_folder()
