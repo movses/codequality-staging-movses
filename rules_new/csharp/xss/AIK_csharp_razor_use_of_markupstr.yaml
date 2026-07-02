@@ -7,8 +7,8 @@ rules:
       category: security
     languages:
       - generic
-    path:
-      include: 
+    paths:
+      include:
         - "*.cshtml"
         - "*.razor"
     message: "Found usage of MarkupStr function."
