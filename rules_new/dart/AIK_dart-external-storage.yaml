@@ -2,13 +2,8 @@ rules:
   - id: AIK_dart-external-storage
     message: "Accessing Android external storage is security-sensitive"
     languages:
-      - generic
+      - dart
     severity: ERROR
-    paths:
-      include:
-        - "*.dart"
-    options:
-      generic_comment_style: c
     patterns:
       - pattern-either:
           - pattern: getExternalStorageDirectories(...)
