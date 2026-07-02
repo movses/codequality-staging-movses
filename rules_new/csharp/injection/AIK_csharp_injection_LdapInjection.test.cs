@@ -22,6 +22,12 @@ namespace AdSearchExample
                 } catch(Exception e) {}
             });
         }
+
+        public string SearchLdap(string userInput)
+        {
+            // ruleid: AIK_csharp_injection_LdapInjection
+            return "(&(objectClass=user)(uid=" + userInput + "))";
+        }
         static void Main(string[] args)
         {
             // Example inputs (could come from args, UI, etc.)
