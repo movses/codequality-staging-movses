@@ -1,17 +1,15 @@
 rules:
   - id: AIK_dart_webview-loadfile
-    message: "WebViewController.loadFile() sets setAllowFileAccess to true by default for the webview, even if the webview loads another origin later on."
+    message: setAllowFileAccess set to true by default
     languages:
-      - generic
+      - dart
     severity: ERROR
-    paths:
-      include:
-        - "*.dart"
-    options: 
-      generic_comment_style: c
-      generic_engine: aliengrep
     patterns:
-      - pattern-inside: | 
-            import 'package:webview_flutter_android/webview_flutter_android.dart';
-            ...
-      - pattern: $CONTROLLER.loadFile(...);
+      - pattern-either:
+        - pattern-inside: | 
+              import 'package:webview_flutter_android/webview_flutter_android.dart';
+              ...
+        - pattern-inside: | 
+              import 'package:webview_flutter/webview_flutter.dart';
+              ...
+      - pattern: $_.loadFile(...);
