@@ -31,8 +31,8 @@ class _HomepageState extends State<Homepage> {
   void initState() {
     // ruleid: AIK_dart_webview-js-enabled
     webC = WebViewController()
-      ..loadRequest(Uri.parse("https://habibahmad.my.id"));
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadRequest(Uri.parse("https://habibahmad.my.id"))
+      ..setJavaScriptMode(JavaScriptMode.unrestricted);
   }
 
   @override
