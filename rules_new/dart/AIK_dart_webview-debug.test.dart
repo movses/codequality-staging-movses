@@ -51,3 +51,36 @@ class _WebViewExampleState extends State<WebViewExample> {
     );
   }
 }
+class WebViewDebugAwaitExample {
+  Future<void> enable() async {
+    // ruleid: AIK_dart_webview-debug
+    await AndroidWebViewController.enableDebugging(true);
+  }
+}
+
+class WebViewDebugVariableExample {
+  void enable() {
+    final enabled = true;
+    // ruleid: AIK_dart_webview-debug
+    AndroidWebViewController.enableDebugging(enabled);
+  }
+}
+
+
+class WebViewDebugIfDebugModeExample {
+  void enable() {
+    if (kDebugMode) {
+      // ok: AIK_dart_webview-debug
+      AndroidWebViewController.enableDebugging(true);
+    }
+  }
+}
+
+class WebViewDebugSafeExample {
+  void disableOrGuardDebug() {
+    // ok: AIK_dart_webview-debug
+    AndroidWebViewController.enableDebugging(false);
+    // ok: AIK_dart_webview-debug
+    AndroidWebViewController.enableDebugging(kDebugMode);
+  }
+}

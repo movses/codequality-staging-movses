@@ -2,20 +2,13 @@ rules:
   - id: AIK_dart_webview-js-enabled
     message: "Enabling JavaScript support for WebViews is security-sensitive. Only enable it if required."
     languages:
-      - generic
+      - dart
     severity: ERROR
-    paths:
-      include:
-        - "*.dart"
-    options: 
-      generic_comment_style: c
     patterns:
       - pattern-either:
         - pattern: |
                   WebView(..., javascriptMode: JavascriptMode.unrestricted ,...)
         - pattern: |
-                  $CONTROLLER(). ... .setJavaScriptMode(JavaScriptMode.unrestricted)
+                  $_(). ... .setJavaScriptMode(JavaScriptMode.unrestricted)
         - pattern: |
-                  $CONTROLLER.setJavaScriptMode(JavaScriptMode.unrestricted)
-
-    
+                  $_.setJavaScriptMode(JavaScriptMode.unrestricted)
