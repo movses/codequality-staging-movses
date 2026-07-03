@@ -21,7 +21,10 @@ rules:
   - pattern: intval(...)
   - pattern: (int)(...)
   - pattern: empty(...)
-  - pattern: $X = $_(...);
+  - pattern: esc_html(...)
+  - pattern: esc_attr(...)
+  - pattern: wp_kses(...)
+  - pattern: $_ = $_(...);
   - patterns:
     - pattern-inside: echo <... $ANYFUNC(...) ...>;
     - pattern: $ANYFUNC(...)
