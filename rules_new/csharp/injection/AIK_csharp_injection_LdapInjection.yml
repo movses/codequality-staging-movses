@@ -75,39 +75,39 @@ rules:
                 }
             - pattern-either:
                 - pattern: |
-                    StringBuilder $_ = new StringBuilder();
+                    StringBuilder $SB = new StringBuilder();
                     ...
-                    $_.Append("$LDAP");
+                    $SB.Append("$LDAP");
                     ...
-                    $_. ... .Append($EXPR);
+                    $SB. ... .Append($EXPR);
                 - pattern: |
-                    StringBuilder $_ = new StringBuilder();
+                    StringBuilder $SB = new StringBuilder();
                     ...
-                    $_.Append("$LDAP"). ... .Append($EXPR);
+                    $SB.Append("$LDAP"). ... .Append($EXPR);
                 - pattern: |
-                    StringBuilder $_ = new StringBuilder("$LDAP");
+                    StringBuilder $SB = new StringBuilder("$LDAP");
                     ...
-                    $_. ... .Append($EXPR);
+                    $SB. ... .Append($EXPR);
                 - pattern: |
                     "$LDAP" + $EXPR
                 - pattern: |
                     "$LDAP" + ... + $EXPR
                 - pattern: |
-                    string $_ = "$LDAP";
+                    string $STRING = "$LDAP";
                     ...
-                    $_ += $EXPR;
+                    $STRING += $EXPR;
                 - pattern: |
                     string.Concat("$LDAP", ..., $EXPR, ...)
                 - pattern: |
-                    string $_ = "$LDAP";
+                    string $STRING = "$LDAP";
                     ...
-                    string.Concat($_, ..., $EXPR, ...)
+                    string.Concat($STRING, ..., $EXPR, ...)
                 - pattern: |
                     string.Format("$LDAP", ..., $EXPR, ...)
                 - pattern: |
-                    string $_ = "$LDAP";
+                    string $STRING = "$LDAP";
                     ...
-                    string.Format($_, ..., $EXPR, ...)
+                    string.Format($STRING, ..., $EXPR, ...)
                 - pattern: $"$LDAP{$EXPR}..."
                 - pattern: $"$LDAP{...}...{$EXPR}..."
             - metavariable-regex:
