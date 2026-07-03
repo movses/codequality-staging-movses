@@ -355,12 +355,16 @@ def report_full_repo_codequality_error_if_relevant(event):
 
     lambda_call_stats_id = event.get("codequality_lambda_call_stats_id")
     datafetch_jwt = event.get("codequality_datafetch_jwt")
+    scan_id = event.get("scan_id")
 
     if not lambda_call_stats_id:
         LOG.error("Cannot report codequality scan error: missing codequality_lambda_call_stats_id")
         return
     if not datafetch_jwt:
         LOG.error("Cannot report codequality scan error: missing codequality_datafetch_jwt")
+        return
+    if not scan_id:
+        LOG.error("Cannot report codequality scan error: missing scan_id")
         return
 
     headers = {
@@ -369,6 +373,7 @@ def report_full_repo_codequality_error_if_relevant(event):
     }
     payload = {
         "codequality_lambda_call_stats_id": lambda_call_stats_id,
+        "scan_id": scan_id,
         "status": "error",
     }
     request = Request(
