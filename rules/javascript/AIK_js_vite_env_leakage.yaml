@@ -4,7 +4,7 @@ rules:
     languages:
       - javascript
     severity: ERROR
-    path:
+    paths:
       include:
         - "*.vite.config.*"
     pattern: loadEnv($_, process.cwd(), '')
