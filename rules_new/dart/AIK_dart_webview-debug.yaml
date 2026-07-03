@@ -1,19 +1,10 @@
 rules:
   - id: AIK_dart_webview-debug
-    message: "Webview debugging appears to be enabled for Android in Flutter, which is security-sensitive."
+    message: Webview debugging is enabled
     languages:
-      - generic
+      - dart
     severity: ERROR
-    paths:
-      include:
-        - "*.dart"
-    options: 
-      generic_comment_style: c
-      # generic_engine: aliengrep
     patterns:
-      # Since AndroidWebViewController's enableDebugging method is only accessed via a static method
-      # We comment this out (in favour of performance of the rule)
-      # - pattern-inside: | 
-      #        import 'package:webview_flutter_android/webview_flutter_android.dart';
-      #        ...
       - pattern: AndroidWebViewController.enableDebugging(true);
+      - pattern-not-inside: |
+            if (kDebugMode) { ... }
