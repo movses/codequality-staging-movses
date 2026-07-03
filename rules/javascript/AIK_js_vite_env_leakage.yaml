@@ -6,5 +6,5 @@ rules:
     severity: ERROR
     paths:
       include:
-        - "*.vite.config.*"
+        - "*vite.config.*"
     pattern: loadEnv($_, process.cwd(), '')
