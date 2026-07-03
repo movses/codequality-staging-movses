@@ -3,6 +3,7 @@ rules:
   mode: taint
   options:
     max_match_per_file: 50
+    taint_intrafile: true
   message: Echoing user input risks cross-site scripting vulnerability. You should use htmlentities().
   languages: [php]
   severity: ERROR
@@ -20,7 +21,7 @@ rules:
   - pattern: intval(...)
   - pattern: (int)(...)
   - pattern: empty(...)
-  - pattern: $X = $ANYFUNC(...);
+  - pattern: $X = $_(...);
   - patterns:
     - pattern-inside: echo <... $ANYFUNC(...) ...>;
     - pattern: $ANYFUNC(...)
