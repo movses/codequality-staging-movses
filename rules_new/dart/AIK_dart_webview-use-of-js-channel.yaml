@@ -1,12 +1,18 @@
 rules:
   - id: AIK_dart_webview-use-of-js-channel
     message: "Enabling JavaScript channel for web views should only be used if you load trusted pages."
-    severity: ERROR
     languages:
-      - dart
+      - generic
+    severity: ERROR
+    paths:
+      include:
+        - "*.dart"
+    options: 
+      generic_comment_style: c
     patterns:
       - pattern-either:
         - pattern: |
-                  $_(). ... .addJavaScriptChannel(...)
+                  $CONTROLLER(). ... .addJavaScriptChannel(...)
         - pattern: |
-                  $_.addJavaScriptChannel(...)
+                  $CONTROLLER.addJavaScriptChannel(...)
+    
