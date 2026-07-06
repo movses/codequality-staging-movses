@@ -16,7 +16,6 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
     # Azure DevOps in isolated mode: use sparse clone with early return
     if (params.get("scm_type") == "azure_devops"
             and params.get("previous_scan_commit_sha")
-            and params.get("codequality_azure_sparse_clone")
             and IS_ISOLATED_LAMBDA == "1"):
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
