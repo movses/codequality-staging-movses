@@ -17,4 +17,4 @@ rules:
       - pattern: "uses: $ACTION"
       - metavariable-regex:
           metavariable: $ACTION
-          regex: ^(?!\.?((\/?actions)|dependabot|aws-actions|docker|azure|microsoft|AikidoSec|github\/codeql-action|.*\/\.github)?\/.*)(?!.*@(([0-9a-f]{40}(?![0-9a-f]))|(sha256:[0-9a-f]{64}(?![0-9a-f])))).*$
+          regex: ^(?!['"]?\.?((\/?actions)|dependabot|aws-actions|docker|azure|microsoft|AikidoSec|github\/codeql-action|.*\/\.github)?\/.*)(?!.*@(([0-9a-f]{40}(?![0-9a-f]))|(sha256:[0-9a-f]{64}(?![0-9a-f])))).*$
