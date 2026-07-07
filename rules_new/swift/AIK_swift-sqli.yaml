@@ -41,15 +41,15 @@ rules:
                     regex: ^(append|appending)$
                 - pattern-either:
                     - pattern: |
-                        $_ = "$SQL"
+                        $STRING = "$SQL"
                         ...
-                        $_.$APPEND(<...$EXPR...>)
+                        $STRING.$APPEND(<...$EXPR...>)
                     - pattern: |
                         "$SQL".$APPEND(<...$EXPR...>)
               - pattern: |
-                  $_ = "$SQL"
+                  $STRING = "$SQL"
                   ...
-                  $_ += $EXPR
+                  $STRING += $EXPR
               - pattern: |
                   String(format: "$SQL", ..., $EXPR, ...)
               - pattern: |
