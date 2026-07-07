@@ -82,7 +82,7 @@ def get_azure_repo(url, access_token):
             return response
         except HTTPError as e:
             LOG.info("HTTPError: %s", e.code)
-            if e.code == 429:
+            if e.code == 429 or e.code == 503:
                 if attempt < max_retries - 1:
                     retry_delay = delay_multiplier * (attempt + 1)
                     LOG.info("Rate limit exceeded, retrying in %d seconds", retry_delay)
