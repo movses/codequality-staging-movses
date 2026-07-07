@@ -63,6 +63,16 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: './actions/checkout'  # v3
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+      - uses: "./actions/checkout"  # v3
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
       - uses: azure/login
         with:
           fetch-depth: 0
