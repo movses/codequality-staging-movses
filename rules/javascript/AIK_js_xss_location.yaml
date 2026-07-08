@@ -6,9 +6,10 @@ rules:
     severity: WARNING
     mode: taint
     pattern-sources:
+      - pattern: new URLSearchParams(...)
       - patterns:
           - pattern-inside: |
-              function $FUN(..., $INPUT, ...) {
+              function $_(..., $INPUT, ...) {
                 ...
               }
           - focus-metavariable: $INPUT
@@ -24,6 +25,8 @@ rules:
           - pattern-either:
             - pattern: |
                 window.location.href = <...$INPUT...>
+            - pattern: |
+                window.open(..., $INPUT, ...)
 #            - pattern: |
 #                location.href = <...$INPUT...>
 #            - pattern: |
