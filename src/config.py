@@ -7,6 +7,7 @@ CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportSastAnalysis")
 FETCH_DATA_CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportDataFetching")
 # trigger results processing
 TRIGGER_PROCESSING_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/triggerProcessing")
+CODE_QUALITY_SCAN_STATUS_URL = urljoin(CORE_URL, "/api/lambdas/datafetch/reportCodeQualityScanStatus")
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
