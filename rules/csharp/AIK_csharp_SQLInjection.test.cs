@@ -403,6 +403,37 @@ public class ThisIsCtrller
         return View();
     }
 
+    public static DataTable getTranslationDropDownList(string IDColumnName, string CodeDescriptionName, string tableName, string language, bool IncludeFirstLineEmpty)
+	{
+			string strSQL = "";
+
+			if (IncludeFirstLineEmpty) {
+            // ruleid: AIK_csharp_SQLInjection
+				strSQL = "SELECT 0 AS " + IDColumnName + ", '' AS  " + CodeDescriptionName + " UNION ";
+			}
+			if (!System.Text.RegularExpressions.Regex.IsMatch(IDColumnName, "^[a-zA-Z0-9_]+$")) {
+				throw new ArgumentException("Invalid input");
+			}
+			if (!System.Text.RegularExpressions.Regex.IsMatch(CodeDescriptionName, "^[a-zA-Z0-9_]+$")) {
+				throw new ArgumentException("Invalid input");
+			}
+			if (!System.Text.RegularExpressions.Regex.IsMatch(tableName, "^[a-zA-Z0-9_]+$")) {
+				throw new ArgumentException("Invalid input");
+
+			}
+// ok: AIK_csharp_SQLInjection
+			strSQL += " SELECT " + IDColumnName + ", isnull(LabelText, " + tableName + "." + CodeDescriptionName + ") as " + CodeDescriptionName;
+            strSQL += " FROM " + tableName;
+            strSQL += " LEFT JOIN Languages ON Languages.LanguageCode = @language ";
+			strSQL += " LEFT JOIN LabelTranslations ON LabelTranslations.IDLabel = " + tableName + ".IDLabelDescription AND LabelTranslations.IDLanguage = Languages.IDLanguage ";
+            IDbDataParameter[] @params = new IDbDataParameter[1];
+            @params[0] = new System.Data.SqlClient.SqlParameter("@language", SqlDbType.VarChar);
+            @params[0].Value = language;
+            DataTable dt = DbManager.FillDataTableFromQuery(AppConfig.ConnectionString, strSQL, "resultTable", @params);
+
+            return dt;
+		}
+
     public IActionResult Test67(string inputVal)
     {
         // ruleid: AIK_csharp_SQLInjection
