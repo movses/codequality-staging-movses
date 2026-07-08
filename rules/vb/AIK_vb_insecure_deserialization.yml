@@ -107,21 +107,21 @@ rules:
                       $SERIALIZER.TypeNameHandling = TypeNameHandling.$VALUE
                       ...
                   - pattern-either:
-                      - pattern: $_.Deserialize($X, ...)
-                      - pattern: $_.Deserialize(Of $_)($X, ...)
-                      - pattern: $X.ToObject(..., $_)
-                      - pattern: $X.ToObject(Of $_)(..., $_)
+                      - pattern: $SERIALIZER.Deserialize($X, ...)
+                      - pattern: $SERIALIZER.Deserialize(Of $_)($X, ...)
+                      - pattern: $X.ToObject(..., $SERIALIZER)
+                      - pattern: $X.ToObject(Of $_)(..., $SERIALIZER)
               - patterns:
                   - pattern-inside: |
                       Dim $SETTINGS As New JsonSerializerSettings With { ..., .TypeNameHandling = TypeNameHandling.$VALUE, ... }
                       ...
-                      Dim $_ As JsonSerializer = JsonSerializer.Create($SETTINGS)
+                      Dim $SERIALIZER As JsonSerializer = JsonSerializer.Create($SETTINGS)
                       ...
                   - pattern-either:
-                      - pattern: $_.Deserialize($X, ...)
-                      - pattern: $_.Deserialize(Of $_)($X, ...)
-                      - pattern: $X.ToObject(..., $_)
-                      - pattern: $X.ToObject(Of $_)(..., $_)
+                      - pattern: $SERIALIZER.Deserialize($X, ...)
+                      - pattern: $SERIALIZER.Deserialize(Of $_)($X, ...)
+                      - pattern: $X.ToObject(..., $SERIALIZER)
+                      - pattern: $X.ToObject(Of $_)(..., $SERIALIZER)
               - patterns:
                   - pattern-inside: |
                       $SETTINGS.TypeNameHandling = TypeNameHandling.$VALUE
