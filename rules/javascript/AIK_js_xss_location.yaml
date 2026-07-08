@@ -26,7 +26,7 @@ rules:
             - pattern: |
                 window.location.href = <...$INPUT...>
             - pattern: |
-                window.open(..., $INPUT, ...)
+                window.open($INPUT, ...)
 #            - pattern: |
 #                location.href = <...$INPUT...>
 #            - pattern: |
