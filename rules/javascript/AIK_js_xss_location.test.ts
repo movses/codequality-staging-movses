@@ -147,6 +147,8 @@ function App() {
                   hasRedirected.current = true;
 // ruleid: AIK_js_xss_location
                   window.open(redirectURL, '_blank');
+// ok: AIK_js_xss_location
+                  window.open('safe_url', redirectURL);
                 }
               } else {
 // ruleid: AIK_js_xss_location
