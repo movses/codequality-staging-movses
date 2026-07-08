@@ -1,7 +1,3 @@
-import { useEffect, useRef } from 'react';
-import logo from './logo.svg';
-import { Spinner } from "./Spinner";
-
 export function redirectUser(menuActionRedirectLinks: any) {
   // ruleid: AIK_js_xss_location
   window.location.href = menuActionRedirectLinks.proxyAsUserPage;
@@ -11,6 +7,10 @@ export function redirectUserSafe(menuActionRedirectLinks: any) {
   // ok: AIK_js_xss_location
   window.location.href = "https://aikido.dev";
 }
+
+import { useEffect, useRef } from 'react';
+import logo from './logo.svg';
+import { Spinner } from "./Spinner";
 
 function getSardineUrl() {
   switch (document.location.host) {
@@ -182,21 +182,7 @@ function App() {
     document.body.appendChild(script);
   }, []);
 
-  return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#F8FAFD' }}>
-      <div className="text-center">
-        <img
-          src={logo}
-          alt="Sardine Logo"
-          className="rounded-lg mb-6 w-32 h-auto mx-auto"
-        />
-        <Spinner />
-        <h1 className="text-lg text-gray-400 mt-4">
-          {loadingText}
-        </h1>
-      </div>
-    </div>
-  );
+  return
 }
 
 export default App;
