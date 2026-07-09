@@ -1,0 +1,26 @@
+rules:
+  - id: AIK_java_unsigned_jwt
+    message: Detected use of unsigned jwt token
+    languages:
+      - java
+    severity: ERROR
+    pattern-either:
+      - patterns:
+        - metavariable-regex:
+            metavariable: $JWT
+            regex: ^(builder|parserBuilder|parser)$
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: ^(compact|build)$
+        - pattern: |
+            Jwts.$JWT(). ... .$METHOD()
+        - pattern-not: |
+            Jwts.$JWT(). ... .signWith(...). ... .$METHOD()
+        - pattern-not: |
+            Jwts.$JWT(). ... .setSigningKey(...). ... .$METHOD()
+        - pattern-not: |
+            Jwts.$JWT(). ... .verifyWith(...). ... .$METHOD()
+      - pattern: new com.nimbusds.jwt.PlainJWT(...)
+      - pattern: new PlainJWT(...)
+      - pattern: com.nimbusds.jwt.PlainJWT.parse(...)
+      - pattern: PlainJWT.parse(...)
