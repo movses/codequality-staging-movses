@@ -32,6 +32,20 @@ public class UnsignedJwtTestCases {
                 .compact();
     }
 
+     public void initParserWithKeyLocator() {
+        // ok: AIK_java_unsigned_jwt
+        this.jwtParser = Jwts.parser().keyLocator(header -> {
+                    String kid = getKid(header);
+                    if (StringUtils.isNotBlank(kid)) {
+                        return secretKeyMap.get(kid);
+                    } else {
+                        return secretKeyMap.get(JwtConstants.DEFAULT_KID);
+                    }
+                })
+                .json(new JacksonDeserializer<>(objectMapper))
+                .build();
+    }
+
     public Claims parseTokenWithoutVerification(String token) {
         // ruleid: AIK_java_unsigned_jwt
         return Jwts.parserBuilder()

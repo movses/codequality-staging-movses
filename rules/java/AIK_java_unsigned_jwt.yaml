@@ -20,6 +20,8 @@ rules:
             Jwts.$JWT(). ... .setSigningKey(...). ... .$METHOD()
         - pattern-not: |
             Jwts.$JWT(). ... .verifyWith(...). ... .$METHOD()
+        - pattern-not: |
+            Jwts.$JWT(). ... .keyLocator(...). ... .$METHOD()
       - pattern: new com.nimbusds.jwt.PlainJWT(...)
       - pattern: new PlainJWT(...)
       - pattern: com.nimbusds.jwt.PlainJWT.parse(...)
