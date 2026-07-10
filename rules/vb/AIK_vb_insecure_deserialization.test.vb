@@ -60,11 +60,15 @@ Namespace InsecureDeserialization
                 .SerializationBinder = Nothing
             }
             Dim serializer As JsonSerializer = JsonSerializer.Create(settings)
-
-            Dim token As JToken = JToken.Parse(json)
-            
+			Dim settings2 As New JsonSerializerSettings With {
+				.TypeNameHandling = TypeNameHandling.None
+            }
+			Dim foobar As JsonSerializer = JsonSerializer.Create(settings2)
+            Dim token As JToken = JToken.Parse(json)        
             ' ruleid: AIK_vb_insecure_deserialization
             Dim o As Object = token.ToObject(Of Object)(serializer)
+            ' ok: AIK_vb_insecure_deserialization
+			Dim o2 As Object = token.ToObject(Of Object)(foobar)
         End Sub
 
         Public Sub DeserializeSafeNoSettings(json As String)
@@ -116,8 +120,18 @@ Namespace InsecureDeserialization
         Public Function DeserializeBookRecord(reader As JsonReader) As Object
             Dim jsonSerializer As New JsonSerializer()
             jsonSerializer.TypeNameHandling = TypeNameHandling.Auto
-            
+            ' ok: AIK_vb_insecure_deserialization
+			jsonSerializer2.Deserialize(Of Object)(reader)
+
             ' ruleid: AIK_vb_insecure_deserialization
+            Return jsonSerializer.Deserialize(Of Object)(reader)
+        End Function
+
+		Public Function DeserializeBookRecord2(reader As JsonReader) As Object
+			Dim jsonSerializer2 As New JsonSerializer()
+' ok:  AIK_vb_insecure_deserialization
+			jsonSerializer2.Deserialize(Of Object)(reader)
+
             Return jsonSerializer.Deserialize(Of Object)(reader)
         End Function
 
