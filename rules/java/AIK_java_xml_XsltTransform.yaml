@@ -1,0 +1,38 @@
+# yamllint disable
+# License: MIT (c) GitLab Inc.
+# yamllint enable
+---
+rules:
+- id: AIK_java_xml_XsltTransform
+  message: |
+    The application performs XSLT translation with potentially malicious input. An adversary who is able to influence the loaded XSL document could call XSL functions or exploit External XML Entity (XXE) attacks.
+  languages:
+  - "java"
+  severity: ERROR
+  mode: "taint"
+  options:
+    taint_assume_safe_numbers: true
+    taint_assume_safe_booleans: true
+  pattern-sources:
+  - patterns:
+    - focus-metavariable: $VAR
+    - pattern-inside: |
+        $_(..., $_ $VAR, ...) {
+          ...
+        }
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $XSLT
+    - pattern-either:
+      - pattern-either:
+        - pattern: |
+            (javax.xml.transform.TransformerFactory $T).newTransformer($XSLT, ...)
+        - pattern: |
+            TransformerFactory.newInstance().newTransformer($XSLT, ...)
+        - pattern: |
+            (javax.xml.transform.Transformer $T).transform($XSLT, ...)
+  pattern-sanitizers:
+  - patterns:
+    - pattern-inside: |
+        $FACTORY.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        ...
