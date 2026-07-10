@@ -143,13 +143,14 @@ rules:
               metavariable: $LOG
               regex: ^.*(?i)(log|print|debug|exception).*$
       - patterns: 
-          - pattern-inside: |
-              if (!$REG.IsMatch($SAFE, $_)) { ... }
-              ...
+          - pattern-either:
+            - pattern-inside: |
+                if (!System.Text.RegularExpressions.Regex.IsMatch($SAFE, $_)) { ... }
+                ...
+            - pattern-inside: |
+                if (!System.Text.Regex.IsMatch($SAFE, $_)) { ... }
+                ...
           - pattern: $SAFE
-          - metavariable-regex:
-              metavariable: $REG
-              regex: \b((?:System.Text.RegularExpressions.)?Regex)\b
       - patterns:
           - pattern: throw new $EXC(...)
           - metavariable-regex:
