@@ -1,0 +1,42 @@
+rules:
+  - id: AIK_Elixir_unsigned-jwt
+    languages: 
+      - elixir
+    severity: ERROR
+    message: Unsigned JWT detected.
+    patterns:
+      - pattern-either:
+        - patterns:
+            - pattern: JOSE.JWT.$METHOD(...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(peek|peek_payload|peek_protected)$
+        - patterns:
+# Mixing both Joken APIs (V1x and V2x)
+            - pattern: Joken.$METHOD(...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(peek|peek_claims|peek_header|without_validation)$
+        - patterns:
+# erlang JOSE JWT APIs
+            - pattern: :jose_jwt.$METHOD(...)
+            - metavariable-regex:
+                metavariable: $METHOD
+                regex: ^(peek|peek_payload|peek_protected)$
+# Elixir validation bypass, it expects :ok or :error and receives _, which means that either conditions are accepted, potentially enabling unsigned JWTs usage.
+        - patterns:
+          - metavariable-regex:
+              metavariable: $BYPASS
+              regex: ^\_.*
+          - focus-metavariable: $TOKEN
+          - pattern-either:
+            - pattern: |
+                {$BYPASS, ..., $TOKEN, ...} = JOSE.JWT.$_(...)
+                ...
+            - pattern: |
+                {$BYPASS, ..., $TOKEN, ...} = :jose_jwt.$_(...)
+                ...
+            - pattern: |
+                {$BYPASS, ..., $TOKEN, ...} = Joken.$_(...)
+                ...
+        - pattern: Joken.token(...) |> Joken.get_compact()
