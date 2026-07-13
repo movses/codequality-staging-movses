@@ -1,6 +1,10 @@
 package main
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -12,6 +16,7 @@ func buildTokenWithNoneAlgorithm(subject string) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodNone, jwt.MapClaims{
 		"sub": subject,
 	})
+	// ok: AIK_go_unsigned_jwt
 	return token.SignedString(jwt.UnsafeAllowNoneSignatureType)
 }
 
@@ -29,6 +34,47 @@ func parseTokenWithoutVerification(tokenString string) (*jwt.Token, error) {
 	// ruleid: AIK_go_unsigned_jwt
 	token, _, err := jwt.NewParser().ParseUnverified(tokenString, jwt.MapClaims{})
 	return token, err
+}
+
+func buildManualNoneHeaderToken(payload string) string {
+	// ruleid: AIK_go_unsigned_jwt
+	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"none","typ":"JWT"}`))
+	body := base64.RawURLEncoding.EncodeToString([]byte(payload))
+	return header + "." + body + "."
+}
+
+func buildManualNoneHeaderViaMap(payload string) (string, error) {
+	// ruleid: AIK_go_unsigned_jwt
+	headerBytes, err := json.Marshal(map[string]string{"alg": "none", "typ": "JWT"})
+	if err != nil {
+		return "", err
+	}
+	header := base64.RawURLEncoding.EncodeToString(headerBytes)
+	body := base64.RawURLEncoding.EncodeToString([]byte(payload))
+	return header + "." + body + ".", nil
+}
+
+func buildManualNoneHeaderWithSpacingAndCase(payload string) string {
+	// ruleid: AIK_go_unsigned_jwt
+	header := base64.RawURLEncoding.EncodeToString([]byte(`{ "ALG"  :  "NONE" , "typ":"JWT" }`))
+	body := base64.RawURLEncoding.EncodeToString([]byte(payload))
+	return header + "." + body + "."
+}
+
+func buildManualSignedHeaderToken(payload string) string {
+	// ok: AIK_go_unsigned_jwt
+	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
+	body := base64.RawURLEncoding.EncodeToString([]byte(payload))
+	signingInput := header + "." + body
+	mac := hmac.New(sha256.New, testSecret)
+	mac.Write([]byte(signingInput))
+	signature := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+	return signingInput + "." + signature
+}
+
+func referenceToUnrelatedAlgorithmField() string {
+	// ok: AIK_go_unsigned_jwt
+	return `{"algorithm":"none-standard","typ":"JWT"}`
 }
 
 func buildSignedToken(subject string) (string, error) {
