@@ -1,0 +1,103 @@
+rules:
+  - id: AIK_php_unsigned_jwt
+    message: Detected use of unsigned jwt token
+    languages:
+      - php
+    severity: ERROR
+    mode: taint
+    options:
+      taint_intrafile: true
+    pattern-sources:
+      # lcobucci/jwt — unsigned builder instances
+      - label: UNSIGNED_BUILDER
+        pattern-either:
+          - pattern: new Lcobucci\JWT\Builder(...)
+          - pattern: new \Lcobucci\JWT\Builder(...)
+      
+      # lcobucci/jwt — explicit None signer
+      - label: SIGNER_NONE
+        pattern-either:
+          - pattern: new Lcobucci\JWT\Signer\None(...)
+          - pattern: new \Lcobucci\JWT\Signer\None(...)
+
+      # firebase/php-jwt & adhocore/jwt — 'none' algorithm
+      - label: ALG_NONE
+        pattern-either:
+          - pattern: "'none'"
+          - pattern: "['none', ...]"
+          - pattern: "[..., 'none', ...]"
+
+      # web-token/jwt-framework — explicit None algorithm class
+      - label: JOSE_NONE_ALG
+        pattern-either:
+          - pattern: new Jose\Component\Signature\Algorithm\None(...)
+          - pattern: new \Jose\Component\Signature\Algorithm\None(...)
+      
+      # namshi/jose — header array with alg=none
+      - label: JWS_NONE_HEADER
+        pattern-either:
+          - pattern: "['alg' => 'none', ...]"
+          - pattern: "[..., 'alg' => 'none', ...]"
+
+    pattern-sanitizers:
+      - label: UNSIGNED_BUILDER
+        pattern: $B->sign(...)
+
+    pattern-sinks:
+      # lcobucci/jwt — getToken() without prior sign()
+      - requires: UNSIGNED_BUILDER
+        pattern: $B->getToken()
+      
+      # lcobucci/jwt — None signer instantiation
+      - requires: SIGNER_NONE
+        pattern-either:
+          - pattern: new Lcobucci\JWT\Signer\None(...)
+          - pattern: new \Lcobucci\JWT\Signer\None(...)
+      
+      # firebase/php-jwt — encode with 'none' algorithm
+      - requires: ALG_NONE
+        patterns:
+          - pattern-either:
+              - pattern: Firebase\JWT\JWT::encode($_, $_, $ALG, ...)
+              - pattern: \Firebase\JWT\JWT::encode($_, $_, $ALG, ...)
+              - pattern: JWT::encode($_, $_, $ALG, ...) # Keeping bare JWT as it's often called statically without 'use'
+          - focus-metavariable: $ALG
+      
+      # firebase/php-jwt — decode allowing 'none' algorithm
+      - requires: ALG_NONE
+        patterns:
+          - pattern-either:
+              - pattern: Firebase\JWT\JWT::decode($_, $ALGS, ...)
+              - pattern: \Firebase\JWT\JWT::decode($_, $ALGS, ...)
+              - pattern: JWT::decode($_, $ALGS, ...)
+          - focus-metavariable: $ALGS
+      
+      # firebase/php-jwt — Key object with 'none' algorithm
+      - requires: ALG_NONE
+        patterns:
+          - pattern-either:
+              - pattern: new Firebase\JWT\Key($_, $ALG)
+              - pattern: new \Firebase\JWT\Key($_, $ALG)
+          - focus-metavariable: $ALG
+      
+      # adhocore/jwt — instantiation with 'none' algorithm
+      - requires: ALG_NONE
+        patterns:
+          - pattern-either:
+              - pattern: new Ahc\Jwt\JWT($_, $ALG, ...)
+              - pattern: new \Ahc\Jwt\JWT($_, $ALG, ...)
+          - focus-metavariable: $ALG
+      
+      # web-token/jwt-framework — None algorithm instantiation
+      - requires: JOSE_NONE_ALG
+        pattern-either:
+          - pattern: new Jose\Component\Signature\Algorithm\None(...)
+          - pattern: new \Jose\Component\Signature\Algorithm\None(...)
+
+      # namshi/jose — JWS with unsigned header
+      - requires: JWS_NONE_HEADER
+        patterns:
+          - pattern-either:
+              - pattern: new Namshi\JOSE\JWS($HEADERS, ...)
+              - pattern: new \Namshi\JOSE\JWS($HEADERS, ...)
+          - focus-metavariable: $HEADERS
