@@ -5,7 +5,6 @@ rules:
       - go
     severity: ERROR
     pattern-either:
-      - pattern: $PKG.NewWithClaims($PKG.SigningMethodNone, ...)
       - pattern: $_.SigningMethodNone
       - patterns:
           - pattern: $_.UnsafeAllowNoneSignatureType
@@ -13,3 +12,4 @@ rules:
               $TOKEN := $PKG.NewWithClaims($PKG.SigningMethodNone, ...)
               ...
       - pattern: $_.ParseUnverified(...)
+      - pattern-regex: (?i)"alg"\s*:\s*"none"
