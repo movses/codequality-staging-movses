@@ -148,7 +148,7 @@ rules:
                 if (!System.Text.RegularExpressions.Regex.IsMatch($SAFE, $_)) { ... }
                 ...
             - pattern-inside: |
-                if (!System.Text.Regex.IsMatch($SAFE, $_)) { ... }
+                if (!Regex.IsMatch($SAFE, $_)) { ... }
                 ...
           - pattern: $SAFE
       - patterns:

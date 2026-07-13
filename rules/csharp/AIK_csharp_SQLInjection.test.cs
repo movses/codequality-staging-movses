@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MvcMovie.Models;
 using System;
-using System.Text;
 using System.Data;
 using System.Data.OleDb;
 using System.Data.SqlClient;
