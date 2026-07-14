@@ -13,3 +13,18 @@ rules:
               ...
       - pattern: $_.ParseUnverified(...)
       - pattern-regex: (?i)"alg"\s*:\s*"none"
+      - pattern: |
+          $HEADER := $_.EncodeToString(...)
+          ...
+          $BODY := $_.EncodeToString(...)
+          ...
+          return $HEADER + "." + $BODY + "."
+      - pattern: |
+          $HEADER := $_.EncodeToString(...)
+          ...
+          $BODY := $_.EncodeToString(...)
+          ...
+          $_ := $HEADER + "." + $BODY + "."
+      - patterns:
+          - pattern: $_.EncodeToString(...) + "." + $_.EncodeToString(...) + "."
+          - pattern-not-inside: $_.EncodeToString(...) + "." + $_.EncodeToString(...) + "." + $_

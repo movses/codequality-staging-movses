@@ -103,3 +103,49 @@ func parseTokenPlain(tokenString string) (*jwt.Token, error) {
 		return testSecret, nil
 	})
 }
+
+func buildManualUnsignedToken() string {
+	// ruleid: AIK_go_unsigned_jwt
+	header := base64.RawURLEncoding.EncodeToString(
+		[]byte(`{"alg":"HS256","typ":"JWT"}`),
+	)
+
+	payload := base64.RawURLEncoding.EncodeToString(
+		[]byte(`{"sub":"alice"}`),
+	)
+
+	jwtString := header + "." + payload + "."
+
+	return jwtString
+}
+
+func buildManualSignedToken() string {
+	// ok: AIK_go_unsigned_jwt
+	header := base64.RawURLEncoding.EncodeToString(
+		[]byte(`{"alg":"HS256","typ":"JWT"}`),
+	)
+
+	payload := base64.RawURLEncoding.EncodeToString(
+		[]byte(`{"sub":"alice"}`),
+	)
+
+	mac := hmac.New(sha256.New, testSecret)
+	mac.Write([]byte(header + "." + payload))
+	signature := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+
+	jwtString := header + "." + payload + "." + signature
+
+	return jwtString
+}
+
+func buildInlineUnsignedToken() string {
+	// ruleid: AIK_go_unsigned_jwt
+	return base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`)) + "." +
+		base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"alice"}`)) + "."
+}
+
+func buildInlineSignedToken(signature string) string {
+	// ok: AIK_go_unsigned_jwt
+	return base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`)) + "." +
+		base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"alice"}`)) + "." + signature
+}
