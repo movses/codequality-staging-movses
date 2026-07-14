@@ -1,0 +1,14 @@
+rules:
+  - id: AIK_go_unsigned_jwt
+    message: Detected use of unsigned JWT (alg "none") or signature-less JWT parsing
+    languages:
+      - go
+    severity: ERROR
+    pattern-either:
+      - pattern: $_.SigningMethodNone
+      - patterns:
+          - pattern: $_.UnsafeAllowNoneSignatureType
+          - pattern-not-inside: |
+              $TOKEN := $PKG.NewWithClaims($PKG.SigningMethodNone, ...)
+              ...
+      - pattern: $_.ParseUnverified(...)
