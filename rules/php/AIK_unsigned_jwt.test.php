@@ -247,12 +247,10 @@ class ManualJwtTest {
         // ruleid: AIK_php_unsigned_jwt
         $payloadArray = base64_decode($parts[1]);
 
-        // List destructuring
         list($header, $payload, $sig) = explode('.', $accessToken);
         // ruleid: AIK_php_unsigned_jwt
         $payloadDestruct = base64_decode($payload);
 
-        // Array destructuring (PHP 7.1+)
         [$hdr, $pld, $signature] = explode('.', $accessToken);
         // ruleid: AIK_php_unsigned_jwt
         $payloadDestructShort = base64_decode($pld);
@@ -314,12 +312,10 @@ class ManualJwtTest {
     public function testHashEquals($jwtToken, $secret) {
         list($header, $body, $signature) = explode('.', $token);
 
-        // Verify signature matches the supplied payload.
         if (!$this->verifySignature($this->decodeString($signature), sprintf('%s.%s', $header, $body))) {
             throw new wfJWTException('Invalid signature.');
         }
 
-        // Test that the token is valid and not expired.
         $decodedHeader = base64_decode($header);
 
         if (!(is_string($decodedHeader) && $decodedHeader)) {
@@ -397,28 +393,23 @@ class ManualJwtTest {
     public function ppTest(){
         $header = json_encode(['typ' => 'JWT', 'alg' => 'HS256']);
 
-        // Create token payload as a JSON string
         $payload = json_encode([
             "api_key" => $this->api_key,
             "exp" => $exp,
         ]);
 
-        // Encode Header to Base64Url String
         $base64UrlHeader = str_replace(
             ['+', '/', '='], ['-', '_', ''], base64_encode($header)
         );
 
-        // Encode Payload to Base64Url String
         $base64UrlPayload = str_replace(
             ['+', '/', '='], ['-', '_', ''], base64_encode($payload)
         );
 
-        // Create Signature Hash
         $signature = hash_hmac(
             'sha256', $base64UrlHeader . "." . $base64UrlPayload, $this->api_secret, true
         );
 
-        // Encode Signature to Base64Url String
         $base64UrlSignature = str_replace(
             ['+', '/', '='], ['-', '_', ''], base64_encode($signature)
         );
