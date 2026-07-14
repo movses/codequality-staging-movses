@@ -1,0 +1,281 @@
+rules:
+  - id: AIK_kotlin_unsigned_jwt
+    message: Detected use of unsigned/insecure jwt token
+    languages:
+      - kotlin
+    severity: ERROR
+    mode: taint
+    options:
+      taint_intrafile: true
+    pattern-propagators:
+      - from: $B
+        to: $RET
+        patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $RET = $B.$M1 { ... }
+              - patterns:
+                  - pattern: $RET = $B.$M1 { ... }. ... .$M2 { ... }
+                  - metavariable-regex:
+                      metavariable: $M2
+                      regex: ^(apply|also|let|run)$
+          - metavariable-regex:
+              metavariable: $M1
+              regex: ^(apply|also|let|run)$
+    pattern-sources:
+      - label: JJWT_BUILDER
+        pattern-either:
+          - pattern: Jwts.builder(...)
+          - pattern: io.jsonwebtoken.Jwts.builder(...)
+      - label: AUTH0_NONE
+        pattern-either:
+          - pattern: Algorithm.none()
+          - pattern: com.auth0.jwt.algorithms.Algorithm.none()
+      - label: NIMBUS_PLAIN
+        pattern-either:
+          - pattern: PlainJWT(...)
+          - pattern: com.nimbusds.jwt.PlainJWT(...)
+          - pattern: PlainJWT.parse(...)
+          - pattern: com.nimbusds.jwt.PlainJWT.parse(...)
+          
+      - label: MANUAL_DECODE_DIRECT
+        patterns:
+          - pattern-either:
+              - pattern: $STRING.split($DELIM, ...)[1]
+              - pattern: $STRING.substringAfter($DELIM, ...).substringBefore($DELIM, ...)
+              - patterns:
+                  - pattern: $STRING.split($DELIM, ...).$GET(...)
+                  - metavariable-regex:
+                      metavariable: $GET
+                      regex: ^(get|elementAt|component2)$
+              - patterns:
+                  - pattern: $STRING.split($DELIM, ...).drop(1).$FIRST(...)
+                  - metavariable-regex:
+                      metavariable: $FIRST
+                      regex: ^(first|firstOrNull)$
+              - patterns:
+                  - pattern: $PAYLOAD
+                  - pattern-inside: |
+                      val ($_, $PAYLOAD, $_) = $STRING.split($DELIM, ...)
+                      ...
+          - metavariable-pattern:
+              metavariable: $DELIM
+              pattern-either:
+                - pattern: '"."'
+                - pattern: '"\\."'
+          - metavariable-regex:
+              metavariable: $STRING
+              regex: ^(?!(?i)(state|hmac|hash|csv|dpop|id_?token|oidc)).*$
+                
+      - label: MANUAL_DECODE_ARRAY
+        patterns:
+          - pattern: $STRING.split($DELIM, ...)
+          - metavariable-pattern:
+              metavariable: $DELIM
+              pattern-either:
+                - pattern: '"."'
+                - pattern: '"\\."'
+          - metavariable-regex:
+              metavariable: $STRING
+              regex: ^(?!(?i)(state|hmac|hash|csv|dpop|id_?token|oidc)).*$
+
+      - label: MANUAL_ENCODE_HEADER
+        pattern-either:
+          - pattern: mapOf(..., "alg" to $_, ...)
+          - pattern: mapOf(..., "typ" to "JWT", ...)
+                
+    pattern-sanitizers:
+      - label: JJWT_BUILDER
+        by-side-effect: true
+        pattern-either:
+          - pattern: $_.signWith(...)
+          - patterns:
+              - pattern: |
+                  $VAR.$METHOD {
+                    ...
+                    signWith(...)
+                    ...
+                  }
+              - focus-metavariable: $VAR
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(apply|run)$
+          - patterns:
+              - pattern: |
+                  $VAR.$METHOD {
+                    ...
+                    it.signWith(...)
+                    ...
+                  }
+              - focus-metavariable: $VAR
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: ^(also|let)$
+                  
+    pattern-sinks:
+      - requires: JJWT_BUILDER
+        patterns:
+         - pattern: $_.compact(...)
+         - pattern-not-inside: |
+              $VAR.signWith(...)
+              ...
+              $VAR.compact(...)
+      - requires: AUTH0_NONE
+        pattern-either:
+          - pattern: Algorithm.none()
+          - pattern: com.auth0.jwt.algorithms.Algorithm.none()
+      - requires: NIMBUS_PLAIN
+        pattern-either:
+          - pattern: PlainJWT(...)
+          - pattern: com.nimbusds.jwt.PlainJWT(...)
+          - pattern: PlainJWT.parse(...)
+          - pattern: com.nimbusds.jwt.PlainJWT.parse(...)
+          
+      - requires: MANUAL_DECODE_DIRECT
+        patterns:
+          - pattern-either:
+              - pattern: $_.$DECODE_METHOD($SINK, ...)
+              - pattern: $SINK.$DECODE_METHOD(...)
+          - metavariable-regex:
+              metavariable: $DECODE_METHOD
+              regex: ^(decode|decodeToString|decodeBase64)$
+          - focus-metavariable: $SINK
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $OBJ.getInstance(...) 
+                          ... 
+                        }
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $OBJ.parser(...) 
+                          ... 
+                        }
+                - metavariable-regex:
+                    metavariable: $OBJ
+                    regex: ^(Mac|Signature|Jwts|io\.jsonwebtoken\.Jwts)$
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $CRYPTO(...)
+                          ... 
+                        }
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $_.$CRYPTO(...)
+                          ... 
+                        }
+                - metavariable-regex:
+                    metavariable: $CRYPTO
+                    regex: (?i)(.*hmac.*|.*verify.*|.*signature.*|^sign$)
+          
+      - requires: MANUAL_DECODE_ARRAY
+        patterns:
+          - focus-metavariable: $ARRAY
+          - pattern-inside: $_.$DECODE_METHOD(...)
+          - pattern-either:
+              - pattern-inside: $_.$DECODE_METHOD($ARRAY[1], ...)
+              - pattern-inside: $ARRAY[1].$DECODE_METHOD(...)
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: $_.$DECODE_METHOD($ARRAY.$GET(...), ...)
+                      - pattern-inside: $ARRAY.$GET(...).$DECODE_METHOD(...)
+                  - metavariable-regex:
+                      metavariable: $GET
+                      regex: ^(get|elementAt|component2)$
+          - metavariable-regex:
+              metavariable: $DECODE_METHOD
+              regex: ^(decode|decodeToString|decodeBase64)$
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $OBJ.getInstance(...) 
+                          ... 
+                        }
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $OBJ.parser(...) 
+                          ... 
+                        }
+                - metavariable-regex:
+                    metavariable: $OBJ
+                    regex: ^(Mac|Signature|Jwts|io\.jsonwebtoken\.Jwts)$
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $CRYPTO(...)
+                          ... 
+                        }
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $_.$CRYPTO(...)
+                          ... 
+                        }
+                - metavariable-regex:
+                    metavariable: $CRYPTO
+                    regex: (?i)(.*hmac.*|.*verify.*|.*signature.*|^sign$)
+
+      - requires: MANUAL_ENCODE_HEADER
+        patterns:
+          - focus-metavariable: $SINK
+          - pattern-either:
+              - pattern-inside: '"${$SINK}.${$_}"'
+              - pattern-inside: '"${$_}.${$SINK}"'
+              - pattern-inside: '"${$SINK}.${$_}.${$_}"'
+              - pattern-inside: '"${$_}.${$SINK}.${$_}"'
+              - pattern-inside: $SINK + "." + $_
+              - pattern-inside: $_ + "." + $SINK
+              - pattern-inside: listOf(..., $SINK, ...).joinToString(".", ...)
+              - pattern-inside: arrayOf(..., $SINK, ...).joinToString(".", ...)
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $OBJ.getInstance(...) 
+                          ... 
+                        }
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $OBJ.parser(...) 
+                          ... 
+                        }
+                - metavariable-regex:
+                    metavariable: $OBJ
+                    regex: ^(Mac|Signature|Jwts|io\.jsonwebtoken\.Jwts)$
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $CRYPTO(...)
+                          ... 
+                        }
+                    - pattern-inside: |
+                        fun $_(...) { 
+                          ... 
+                          $_.$CRYPTO(...)
+                          ... 
+                        }
+                - metavariable-regex:
+                    metavariable: $CRYPTO
+                    regex: (?i)(.*hmac.*|.*verify.*|.*signature.*|^sign$)
