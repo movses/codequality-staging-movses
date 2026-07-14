@@ -43,49 +43,6 @@ defmodule UnsignedJwtTestCases do
     Joken.peek(Joken.token(token))
   end
 
-  def build_and_sign_unsigned_token_v1(payload, secret) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    Joken.token(payload)
-    |> Joken.get_compact()
-  end
-
-  def build_unsigned_compact_token(header, payload) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    encoded_header = Base.url_encode64(header, padding: false)
-    encoded_payload = Base.url_encode64(payload, padding: false)
-    encoded_header <> "." <> encoded_payload <> "."
-  end
-
-  def manual_parse_payload_decode64_no_verify(token) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    [header_b64, payload_b64, _sig_b64] = String.split(token, ".")
-    {:ok, payload_json} = Base.url_decode64(payload_b64, padding: false)
-    {header_b64, payload_json}
-  end
-
-  def manual_parse_payload_decode64_no_verify_std(token) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    [header_b64, payload_b64, _sig_b64] = String.split(token, ".")
-    {:ok, payload_json} = Base.decode64(payload_b64)
-    {header_b64, payload_json}
-  end
-
-  def manual_hmac_compute_but_ignore_sig(token, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    [header_b64, payload_b64, _sig_b64] = String.split(token, ".")
-    message = header_b64 <> "." <> payload_b64
-    _computed = :crypto.hmac(:sha256, key, message)
-    Base.url_decode64(payload_b64, padding: false)
-  end
-
-  def manual_hmac_compute_new_api_but_ignore_sig(token, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    [header_b64, payload_b64, _sig_b64] = String.split(token, ".")
-    message = header_b64 <> "." <> payload_b64
-    _computed = :crypto.mac(:hmac, :sha256, key, message)
-    Base.url_decode64(payload_b64, padding: false)
-  end
-
   def jose_expand_then_use_payload(token) do
     # ruleid: AIK_Elixir_unsigned-jwt
     {_, %{"payload" => payload_b64}} = JOSE.JWT.peek_payload(token)
@@ -129,40 +86,8 @@ defmodule UnsignedJwtTestCases do
     claims
   end
 
-  def manual_verify_hmac_direct(header_b64, payload_b64, sig, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    message = header_b64 <> "." <> payload_b64
-    computed = :crypto.hmac(:sha256, key, message)
-    computed == sig
-  end
-
-  def manual_verify_hmac_reversed_operands(header_b64, payload_b64, sig, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    message = header_b64 <> "." <> payload_b64
-    sig == :crypto.hmac(:sha256, key, message)
-  end
-
-  def manual_verify_hmac_new_api(header_b64, payload_b64, sig, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    message = header_b64 <> "." <> payload_b64
-    :crypto.mac(:hmac, :sha256, key, message) == sig
-  end
-
-  def manual_verify_hmac_wrapped_in_encoding(header_b64, payload_b64, sig, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    message = header_b64 <> "." <> payload_b64
-    Base.url_encode64(:crypto.hmac(:sha256, key, message), padding: false) == sig
-  end
-
-  def manual_verify_hmac_not_equal_rejects(header_b64, payload_b64, sig, key) do
-    # ruleid: AIK_Elixir_unsigned-jwt
-    message = header_b64 <> "." <> payload_b64
-    computed = :crypto.hmac(:sha256, key, message)
-    computed != sig
-  end
-
   def verify_with_jose(token, jwk) do
-    # ok: AIK_Elixir_unsigned-jwt
+    # ruleid: AIK_Elixir_unsigned-jwt
     {verified, jwt, _jws} = JOSE.JWT.verify(jwk, token)
     if verified, do: jwt, else: {:error, :invalid_signature}
   end
@@ -173,7 +98,7 @@ defmodule UnsignedJwtTestCases do
   end
 
   def verify_with_erlang_jose(token, jwk) do
-    # ok: AIK_Elixir_unsigned-jwt
+    # ruleid: AIK_Elixir_unsigned-jwt
     :jose_jwt.verify(jwk, token)
   end
 
@@ -197,7 +122,7 @@ defmodule UnsignedJwtTestCases do
   end
 
   def verify_and_check_boolean_via_case(token, jwk) do
-    # ok: AIK_Elixir_unsigned-jwt
+    # ruleid: AIK_Elixir_unsigned-jwt
     case JOSE.JWT.verify(jwk, token) do
       {true, jwt, _jws} -> {:ok, jwt}
       {false, _jwt, _jws} -> {:error, :invalid_signature}

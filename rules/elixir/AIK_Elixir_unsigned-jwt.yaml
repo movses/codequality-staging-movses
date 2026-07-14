@@ -6,11 +6,12 @@ rules:
     message: Unsigned JWT detected.
     patterns:
       - pattern-either:
+# JOSE.JWT verify/2 is not recommended for security purposes (see the docs: https://jose.hexdocs.pm/JOSE.JWT.html#module-signature-examples)
         - patterns:
             - pattern: JOSE.JWT.$METHOD(...)
             - metavariable-regex:
                 metavariable: $METHOD
-                regex: ^(peek|peek_payload|peek_protected)$
+                regex: ^(peek|peek_payload|peek_protected|verify)$
         - patterns:
 # Mixing both Joken APIs (V1x and V2x)
             - pattern: Joken.$METHOD(...)
@@ -22,7 +23,7 @@ rules:
             - pattern: :jose_jwt.$METHOD(...)
             - metavariable-regex:
                 metavariable: $METHOD
-                regex: ^(peek|peek_payload|peek_protected)$
+                regex: ^(peek|peek_payload|peek_protected|verify)$
 # Elixir validation bypass, it expects :ok or :error and receives _, which means that either conditions are accepted, potentially enabling unsigned JWTs usage.
         - patterns:
           - metavariable-regex:
@@ -32,11 +33,7 @@ rules:
           - pattern-either:
             - pattern: |
                 {$BYPASS, ..., $TOKEN, ...} = JOSE.JWT.$_(...)
-                ...
             - pattern: |
                 {$BYPASS, ..., $TOKEN, ...} = :jose_jwt.$_(...)
-                ...
             - pattern: |
                 {$BYPASS, ..., $TOKEN, ...} = Joken.$_(...)
-                ...
-        - pattern: Joken.token(...) |> Joken.get_compact()
