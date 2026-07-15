@@ -152,5 +152,49 @@ namespace TestCases
             // ok: AIK_csharp_unsigned_jwt
             return new JwtSecurityToken(tokenString);
         }
+
+        public SigningCredentials BuildNoneAlgorithmCredentials()
+        {
+            // ruleid: AIK_csharp_unsigned_jwt
+            return new SigningCredentials(signingKey, SecurityAlgorithms.None);
+        }
+
+        public string BuildTokenWithNoneAlgorithmCredentials(string subject)
+        {
+            // ruleid: AIK_csharp_unsigned_jwt
+            var noneCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.None);
+            var token = new JwtSecurityToken(
+                issuer: "foobar",
+                audience: "foobar-clients",
+                claims: new List<Claim> { new Claim(ClaimTypes.Name, subject) },
+                expires: DateTime.UtcNow.AddMinutes(30),
+                signingCredentials: noneCredentials);
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        public JwtSecurityToken ReadTokenWithoutValidating(string tokenString)
+        {
+            // ruleid: AIK_csharp_unsigned_jwt
+            return new JwtSecurityTokenHandler().ReadJwtToken(tokenString);
+        }
+
+        public SigningCredentials BuildHmacAlgorithmCredentials()
+        {
+            // ok: AIK_csharp_unsigned_jwt
+            return new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
+        }
+
+        public ClaimsPrincipal ReadTokenSafely(string tokenString, TokenValidationParameters parameters)
+        {
+            // ok: AIK_csharp_unsigned_jwt
+            var handler = new JwtSecurityTokenHandler();
+            return handler.ValidateToken(tokenString, parameters, out _);
+        }
+
+        public string SerializeWithFormatting(object payload)
+        {
+            // ok: AIK_csharp_unsigned_jwt
+            return JsonConvert.SerializeObject(payload, Formatting.None);
+        }
     }
 }
