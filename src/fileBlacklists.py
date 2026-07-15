@@ -56,6 +56,7 @@ EXTENSIONS_BLACK_LIST = [
     "asmdef",
     "exe",
     "bnk",
+    "pyi",
 ]
 
 # File path patterns blacklisted for static analysis
