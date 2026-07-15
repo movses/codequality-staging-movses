@@ -178,6 +178,48 @@ namespace TestCases
             return new JwtSecurityTokenHandler().ReadJwtToken(tokenString);
         }
 
+        public JwtSecurityToken ReadTokenDirectly(string tokenString)
+        {
+            // ruleid: AIK_csharp_unsigned_jwt
+            return (JwtSecurityToken)new JwtSecurityTokenHandler().ReadToken(tokenString);
+        }
+
+        public JwtSecurityToken ReadTokenViaVariable(string tokenString)
+        {
+            var handler = new JwtSecurityTokenHandler();
+            // ruleid: AIK_csharp_unsigned_jwt
+            return (JwtSecurityToken)handler.ReadToken(tokenString);
+        }
+
+        public JwtSecurityToken ReadTokenViaHandlerParameter(JwtSecurityTokenHandler handler, string tokenString)
+        {
+            // ruleid: AIK_csharp_unsigned_jwt
+            return (JwtSecurityToken)handler.ReadToken(tokenString);
+        }
+
+        public TokenValidationParameters BuildParametersWithSigningKeyResolver(string[] validAudiences)
+        {
+            // ok: AIK_csharp_unsigned_jwt
+            var validationParameters = new TokenValidationParameters
+            {
+                ValidateAudience = true,
+                ValidAudiences = validAudiences,
+                IssuerSigningKeyResolver = (tokenStr, securityToken, kid, vp) =>
+                {
+                    var jwt = securityToken as JwtSecurityToken
+                        ?? new JwtSecurityTokenHandler().ReadJwtToken(tokenStr);
+                    return new List<SecurityKey> { signingKey };
+                }
+            };
+            return validationParameters;
+        }
+
+        public object ReadTokenOnUnrelatedType(SomeOtherHandler handler, string tokenString)
+        {
+            // ok: AIK_csharp_unsigned_jwt
+            return handler.ReadToken(tokenString);
+        }
+
         public SigningCredentials BuildHmacAlgorithmCredentials()
         {
             // ok: AIK_csharp_unsigned_jwt
@@ -196,5 +238,11 @@ namespace TestCases
             // ok: AIK_csharp_unsigned_jwt
             return JsonConvert.SerializeObject(payload, Formatting.None);
         }
+    }
+
+    public class SomeOtherHandler
+    {
+        // ok: AIK_csharp_unsigned_jwt
+        public object ReadToken(string tokenString) => null;
     }
 }

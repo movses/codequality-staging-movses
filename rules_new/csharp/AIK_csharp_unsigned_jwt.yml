@@ -17,5 +17,20 @@ rules:
       - pattern: $_.ValidateIssuerSigningKey = false
       - pattern: $_.SignatureValidator = $_
       - pattern: SecurityAlgorithms.None
-      - pattern: $_.ReadJwtToken(...)
       - pattern-regex: (?i)\\?['"]alg\\?['"]\s*:\s*\\?['"]none\\?['"]
+      - patterns:
+          - pattern-either:
+              - pattern: $_.ReadJwtToken(...)
+              - pattern: new JwtSecurityTokenHandler().ReadToken(...)
+              - patterns:
+                  - pattern: $HANDLER.ReadToken(...)
+                  - pattern-inside: |
+                      var $HANDLER = new JwtSecurityTokenHandler(...);
+                      ...
+              - patterns:
+                  - pattern: $HANDLER.ReadToken(...)
+                  - pattern-inside: |
+                      $RET $M(..., JwtSecurityTokenHandler $HANDLER, ...) {
+                        ...
+                      }
+          - pattern-not-inside: new TokenValidationParameters { ... }
