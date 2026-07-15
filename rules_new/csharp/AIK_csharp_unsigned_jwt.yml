@@ -16,4 +16,6 @@ rules:
       - pattern: $_.RequireSignedTokens = false
       - pattern: $_.ValidateIssuerSigningKey = false
       - pattern: $_.SignatureValidator = $_
+      - pattern: SecurityAlgorithms.None
+      - pattern: $_.ReadJwtToken(...)
       - pattern-regex: (?i)\\?['"]alg\\?['"]\s*:\s*\\?['"]none\\?['"]
