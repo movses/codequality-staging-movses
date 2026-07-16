@@ -21,16 +21,5 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: $_.ReadJwtToken(...)
-              - pattern: new JwtSecurityTokenHandler().ReadToken(...)
-              - patterns:
-                  - pattern: $HANDLER.ReadToken(...)
-                  - pattern-inside: |
-                      var $HANDLER = new JwtSecurityTokenHandler(...);
-                      ...
-              - patterns:
-                  - pattern: $HANDLER.ReadToken(...)
-                  - pattern-inside: |
-                      $RET $M(..., JwtSecurityTokenHandler $HANDLER, ...) {
-                        ...
-                      }
+              - pattern: (JwtSecurityTokenHandler $_).ReadToken(...)
           - pattern-not-inside: new TokenValidationParameters { ... }
