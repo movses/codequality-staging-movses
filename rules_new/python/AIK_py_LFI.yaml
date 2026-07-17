@@ -7,6 +7,7 @@ rules:
           - pattern-either:
               - pattern: open( $INPUT,  ...)
               - pattern: $INPUT.write_text(...)
+              - pattern: FileResponse(..., $_=$INPUT, ...)
     pattern-sources:
       - patterns:
           - pattern-either:

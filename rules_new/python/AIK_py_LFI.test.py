@@ -168,3 +168,30 @@ def safe_path2(filename: str) -> Path:
         with open(candidate, 'r') as sql_file:
             content = f.read()
         return f"{content}"
+
+@router.get("/static/{path:path}")
+def serve_static_file(path: str):
+    """Serve static files from the static directory"""
+    file_path = static_path / path
+
+    if file_path.exists() and file_path.is_file():
+        should_download = file_path.suffix.lower() in [
+            ".pdf",
+            ".zip",
+            ".tar",
+            ".gz",
+            ".doc",
+            ".docx",
+            ".xls",
+            ".xlsx",
+        ]
+
+        return FileResponse(
+# ruleid: AIK_py_LFI
+            path=str(file_path),
+# ruleid: AIK_py_LFI
+            filename=file_path.name if should_download else None,
+            media_type=None,
+        )
+    else:
+        raise HTTPException(status_code=404, detail="File not found")
