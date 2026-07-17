@@ -1,0 +1,20 @@
+rules:
+  - id: AIK_clojure-unsigned-jwt
+    languages: 
+      - clojure
+    severity: ERROR
+    message: Unsigned JWT usage detected
+    patterns:
+      - pattern-either:
+          - pattern: (jws/decode-header ...)
+          - pattern: (buddy.sign.jws/decode-header ...)
+          - pattern: (jwt/decode-header ...)
+          - pattern: (buddy.sign.jwt/decode-header ...)
+          - pattern: (:claims (str->jwt ...))
+          - pattern: (-> $_ str->jwt :claims)
+          - pattern: (:claims (clj-jwt.core/str->jwt ...))
+          - pattern: (-> $_ clj-jwt.core/str->jwt :claims)
+          - pattern: (-> $_ jwt to-str)
+          - pattern: (-> $_ clj-jwt.core/jwt clj-jwt.core/to-str)
+          - pattern: (JWT/decode ...)
+          - pattern: (com.auth0.jwt.JWT/decode ...)
