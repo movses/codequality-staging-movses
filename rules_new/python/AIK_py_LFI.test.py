@@ -1,3 +1,7 @@
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+
+app = FastAPI()
 
 @app.route('/files/<fname>')
 
@@ -189,9 +193,13 @@ def serve_static_file(path: str):
         return FileResponse(
 # ruleid: AIK_py_LFI
             path=str(file_path),
-# ruleid: AIK_py_LFI
             filename=file_path.name if should_download else None,
             media_type=None,
         )
     else:
         raise HTTPException(status_code=404, detail="File not found")
+
+@app.get("/profile/{path:path}")
+async def get_file(path: str):
+# ruleid: AIK_py_LFI
+    return FileResponse(path)
