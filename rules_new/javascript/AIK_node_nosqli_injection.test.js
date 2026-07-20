@@ -61,6 +61,18 @@ module.exports = function trackOrder () {
         Solution.replaceOne({ _id: req.body.id })
         // ruleid: AIK_node_nosqli_injection
         Solution.updateMany({ _id: req.body.id })
+        // ruleid: AIK_node_nosqli_injection
+        Solution.distinct("email", { org: req.body.org })
+        // ruleid: AIK_node_nosqli_injection
+        Solution.distinct("status", req.body.filter)
+        // ok: AIK_node_nosqli_injection
+        Solution.distinct("email", { org: "aikido" })
+        // ok: AIK_node_nosqli_injection
+        Solution.distinct("email", { org: String(req.body.org) })
+        // ok: AIK_node_nosqli_injection
+        Solution.distinct("email", { org: { $eq: req.body.org } })
+        // ok: AIK_node_nosqli_injection
+        Solution.distinct("_id", { _id: ObjectId(req.body.id) })
         // ok: AIK_node_nosqli_injection
         Solution.findOne({ $where: "this.orderId" === req.params.id.toString() })
         // ok: AIK_node_nosqli_injection
