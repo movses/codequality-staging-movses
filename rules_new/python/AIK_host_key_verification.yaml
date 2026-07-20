@@ -36,4 +36,3 @@ rules:
               - metavariable-regex:
                   metavariable: $NONE_FALSE
                   regex: ^(None|False)$
-      - pattern-not-regex: .*#\s?nosec\s*
