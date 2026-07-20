@@ -10,7 +10,7 @@ rules:
         - pattern-not-inside: |
             val $VAR = JwtOptions(...)
             ...
-            $OBJ.$METHOD(..., $VAR)
+            $_(..., $VAR)
       - patterns:
           - pattern-either:
               - pattern: $OBJ.$METHOD($_)
