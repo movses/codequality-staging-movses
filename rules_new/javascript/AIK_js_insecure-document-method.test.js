@@ -205,3 +205,48 @@ Something.something = function (param1, param2, failCallback, successCallback) {
         el.innerHTML = param2;
     }
 }
+
+function setup_time() {
+    reqFlightId = getParameterByName("flight_id");
+
+    // Unrelated time setup omitted; the same reqFlightId flows below.
+
+    var reqFlightIdStr = "";
+    if (reqFlightId) {
+        reqFlightIdStr = "&flight_id=" + reqFlightId;
+    }
+
+    prev_next_str +=
+        "<a href='/static/combined.html?nest_id=" +
+        nest_id +
+        "&year=" +
+        prevTime.getUTCFullYear() +
+        "&month=" +
+        (prevTime.getUTCMonth() + 1) +
+        "&day=" +
+        prevTime.getUTCDate() +
+        "&hour=" +
+        prevTime.getUTCHours() +
+        "&minute=" +
+        prevTime.getUTCMinutes() +
+        "&v=10" +
+        reqFlightIdStr +
+        "'> Prev 15 minutes </a> | " +
+        "<a href='/static/combined.html?nest_id=" +
+        nest_id +
+        "&year=" +
+        nextTime.getUTCFullYear() +
+        "&month=" +
+        (nextTime.getUTCMonth() + 1) +
+        "&day=" +
+        nextTime.getUTCDate() +
+        "&hour=" +
+        nextTime.getUTCHours() +
+        "&minute=" +
+        nextTime.getUTCMinutes() +
+        "&v=10" +
+        reqFlightIdStr +
+        "'> Next 15 minutes </a>";
+// ruleid: AIK_js_insecure-document-method
+    document.getElementById("archivePrevNext").innerHTML = prev_next_str;
+}

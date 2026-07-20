@@ -37,6 +37,7 @@ rules:
           - pattern: document.documentURI
       - patterns:
           - pattern-either:
+              - pattern: getParameterByName($_)
               - pattern: this.props.$_
               - patterns:
                   - pattern-inside: |
