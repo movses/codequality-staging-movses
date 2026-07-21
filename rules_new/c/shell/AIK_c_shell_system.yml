@@ -1,31 +1,182 @@
-# yamllint disable
-# The ruleset is generated from flawfinder official rule repository hosted on github.
-# License: GPL 2.0 (c) 1989, 1991 Free Software Foundation, Inc.
-# source: https://github.com/david-a-wheeler/flawfinder/blob/e0d8827c3b714a883ce8036edc832721f4619524/flawfinder.py
-# yamllint enable
----
 rules:
-- id: "AIK_c_shell_system"
+- id: AIK_c_shell_system
   languages:
-  - "c"
-  - "cpp"
-  message: |
-    It is generally not recommended to call out to the operating system to execute commands.
-    When the application is executing file system based commands, user input should never be used
-    in
-    constructing commands or command arguments. If possible, determine if a library can be used
-    instead to provide the same functionality. Otherwise, consider hard coding both the command
-    and arguments to be used, or at the very least restricting which arguments can be passed
-    to the command execution function.
-
-    For more information please see:
-    https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177
-  metadata:
-    shortDescription: "Potential for OS command injection"
-    cwe: "CWE-78"
-    owasp: "A1:2017-Injection"
-  patterns:
-    - pattern: system(...)
-    - pattern-not: system("...")
-    - pattern-not: system()
-  severity: "ERROR"
+    - c
+    - cpp
+  message: Potential for OS command injection.
+  severity: ERROR
+  mode: taint
+  # strcpy/sprintf into a stack buffer do not reliably propagate taint in
+  # current opengrep/C; use combined sinks for those. strdup/strndup do.
+  pattern-propagators:
+    - pattern: $TO = strdup($FROM)
+      from: $FROM
+      to: $TO
+    - pattern: $TO = strndup($FROM, ...)
+      from: $FROM
+      to: $TO
+    # C++ std::string construction / concat / c_str()
+    - pattern: $X.c_str()
+      from: $X
+      to: return
+    - pattern: $X + $Y
+      from: $X
+      to: return
+    - pattern: $X + $Y
+      from: $Y
+      to: return
+    - pattern: std::string($FROM)
+      from: $FROM
+      to: return
+    - pattern: string($FROM)
+      from: $FROM
+      to: return
+  pattern-sources:
+    - pattern: argv[...]
+    - pattern: getenv(...)
+    # Any function/method parameter (C and C++)
+    - patterns:
+        - pattern-inside: |
+            $RET $FUN(..., $T $ARG, ...) {
+              ...
+            }
+        - focus-metavariable: $ARG
+    - patterns:
+        - pattern: fgets($BUF, ...)
+        - focus-metavariable: $BUF
+    - patterns:
+        - pattern: scanf(..., $BUF, ...)
+        - focus-metavariable: $BUF
+    - patterns:
+        - pattern: recv(..., $BUF, ...)
+        - focus-metavariable: $BUF
+    - patterns:
+        - pattern: read(..., $BUF, ...)
+        - focus-metavariable: $BUF
+    - patterns:
+        - pattern: fread($BUF, ...)
+        - focus-metavariable: $BUF
+  pattern-sinks:
+    - patterns:
+        - pattern-either:
+            - pattern: system($SINK)
+            - pattern: popen($SINK, ...)
+            - pattern: _popen($SINK, ...)
+            - pattern: _wsystem($SINK)
+            - pattern: WinExec($SINK, ...)
+            - pattern: ShellExecute(..., $SINK, ...)
+            - pattern: g_spawn_command_line_sync($SINK, ...)
+            - pattern: execv($SINK, ...)
+            - pattern: execve($SINK, ...)
+            - pattern: execvp($SINK, ...)
+            - pattern: posix_spawn(..., $SINK, ...)
+            - pattern: CreateProcess($SINK, ...)
+            - pattern: CreateProcessW($SINK, ...)
+        - focus-metavariable: $SINK
+    - patterns:
+        - pattern-either:
+            - pattern: |
+                snprintf($CMD, ..., $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                sprintf($CMD, ..., $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                vsnprintf($CMD, ..., $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                vsprintf($CMD, ..., $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                snprintf($CMD, ..., $SINK, ...);
+                ...
+                popen($CMD, ...);
+            - pattern: |
+                sprintf($CMD, ..., $SINK, ...);
+                ...
+                popen($CMD, ...);
+            - pattern: |
+                snprintf($CMD, ..., $SINK, ...);
+                ...
+                _popen($CMD, ...);
+            - pattern: |
+                sprintf($CMD, ..., $SINK, ...);
+                ...
+                _popen($CMD, ...);
+            - pattern: |
+                snprintf($CMD, ..., $SINK, ...);
+                ...
+                g_spawn_command_line_sync($CMD, ...);
+            - pattern: |
+                sprintf($CMD, ..., $SINK, ...);
+                ...
+                g_spawn_command_line_sync($CMD, ...);
+            - pattern: |
+                strcpy($CMD, $SINK);
+                ...
+                system($CMD);
+            - pattern: |
+                strncpy($CMD, $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                strcat($CMD, $SINK);
+                ...
+                system($CMD);
+            - pattern: |
+                strncat($CMD, $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                stpcpy($CMD, $SINK);
+                ...
+                system($CMD);
+            - pattern: |
+                strlcpy($CMD, $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                strlcat($CMD, $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                memcpy($CMD, $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                memmove($CMD, $SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                $CMD = strdup($SINK);
+                ...
+                system($CMD);
+            - pattern: |
+                $CMD = strndup($SINK, ...);
+                ...
+                system($CMD);
+            - pattern: |
+                strcpy($CMD, $SINK);
+                ...
+                popen($CMD, ...);
+            - pattern: |
+                strncpy($CMD, $SINK, ...);
+                ...
+                popen($CMD, ...);
+            - pattern: |
+                strcat($CMD, $SINK);
+                ...
+                popen($CMD, ...);
+            - pattern: |
+                strncat($CMD, $SINK, ...);
+                ...
+                popen($CMD, ...);
+            - pattern: |
+                $CMD = strdup($SINK);
+                ...
+                popen($CMD, ...);
+        - focus-metavariable: $SINK
