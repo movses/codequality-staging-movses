@@ -140,6 +140,11 @@ rules:
 
     - patterns:
         - pattern: $SQL
+        - metavariable-pattern:
+            metavariable: $SQL
+            patterns:
+              - pattern-not: |
+                  [ ... ]
         - pattern-either:
             - pattern-inside: $_->createCommand($SQL, ...)
             - pattern-inside: $_->setSql($SQL, ...)

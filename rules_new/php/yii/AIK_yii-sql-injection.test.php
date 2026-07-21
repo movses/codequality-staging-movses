@@ -460,3 +460,74 @@ class SanitizerTestController extends Controller
         User::find()->where("balance > " . $unsafe_input)->all();
     }
 }
+
+class ParameterBindingTestController extends Controller
+{
+    public function actionTestQueryBuilderSafe()
+    {
+        $request = Yii::$app->request;
+        $username = $request->post('username');
+        $status = $request->get('status');
+
+        // ok: AIK_yii-sql-injection
+        User::find()->where(['username' => $username])->one();
+
+        // ok: AIK_yii-sql-injection
+        User::find()->andWhere(['like', 'username', $username])->all();
+
+        // ok: AIK_yii-sql-injection
+        User::find()->orWhere('status = :status', [':status' => $status])->all();
+    }
+
+    public function actionTestCommandBuilderSafe()
+    {
+        $id = Yii::$app->request->get('id');
+        $email = Yii::$app->request->post('email');
+
+        // ok: AIK_yii-sql-injection
+        Yii::$app->db->createCommand('SELECT * FROM users WHERE id = :id')
+            ->bindValue(':id', $id)
+            ->queryOne();
+
+        // ok: AIK_yii-sql-injection
+        Yii::$app->db->createCommand('UPDATE users SET email = :email WHERE id = :id', [
+            ':email' => $email,
+            ':id' => $id
+        ])->execute();
+
+        // ok: AIK_yii-sql-injection
+        Yii::$app->db->createCommand()->update('users', ['email' => $email], ['id' => $id])->execute();
+        
+        // ok: AIK_yii-sql-injection
+        Yii::$app->db->createCommand()->delete('users', ['email' => $email])->execute();
+    }
+
+    public function actionTestActiveRecordBulkSafe()
+    {
+        $role = Yii::$app->request->post('role');
+        $banned = Yii::$app->request->post('is_banned');
+
+        // ok: AIK_yii-sql-injection
+        User::updateAll(['status' => 0], ['role' => $role]);
+
+        // ok: AIK_yii-sql-injection
+        User::deleteAll('is_banned = :banned', [':banned' => $banned]);
+    }
+    
+    public function actionTestJoinsSafe()
+    {
+        $roleName = Yii::$app->request->get('role_name');
+        
+        // ok: AIK_yii-sql-injection
+        User::find()
+            ->innerJoinWith('role')
+            ->onCondition(['role.name' => $roleName])
+            ->all();
+            
+        // ok: AIK_yii-sql-injection
+        User::find()
+            ->joinWith('profile')
+            ->andOnCondition('profile.type = :type', [':type' => $roleName])
+            ->all();
+    }
+}
