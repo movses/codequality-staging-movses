@@ -1,0 +1,205 @@
+rules:
+- id: AIK_yii-sql-injection
+  severity: ERROR
+  message: SQL Injection in Yii
+  languages:
+  - php
+  mode: taint
+  options:
+    taint_assume_safe_booleans: true
+    taint_assume_safe_numbers: true
+    taint_intrafile: true 
+  pattern-sources:
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern-inside: function $YII_FUNC(..., $SOURCE, ...) { ... }
+          - metavariable-regex:
+              metavariable: $YII_FUNC
+              regex: '^action[a-zA-Z0-9_]+'
+          - pattern-inside: |
+              class $_ extends $EXTENDED { ... }
+          - metavariable-regex:
+              metavariable: $EXTENDED
+              regex: '.*Controller$'
+      - patterns:
+          - focus-metavariable: $SOURCE
+          - pattern-inside: function $_(..., $SOURCE, ...) { ... }
+          - pattern-inside: |
+              class $_ extends $EXTENDED { ... }
+          - metavariable-regex:
+              metavariable: $EXTENDED
+              regex: '.*(ActiveRecord|Model)$'
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_COOKIE
+          - pattern: $_REQUEST
+          - pattern: $argv
+          - pattern: Yii::$app->request->get(...)
+          - pattern: Yii::$app->request->post(...)
+          - pattern: Yii::$app->request->getBodyParam(...)
+          - pattern: Yii::$app->request->getQueryParam(...)
+          - pattern: Yii::$app->request->getBodyParams()
+          - pattern: Yii::$app->request->getQueryParams()
+          - pattern: Yii::$app->request->headers->get(...)
+          - pattern: Yii::$app->request->cookies->getValue(...)
+          - pattern: Yii::$app->request->userAgent
+          - pattern: Yii::$app->request->referrer
+          - pattern: $request->get(...)
+          - pattern: $request->post(...)
+          - pattern: $request->getBodyParam(...)
+          - pattern: $request->getQueryParam(...)
+          - pattern: $request->getBodyParams()
+          - pattern: $request->getQueryParams()
+          - pattern: $request->headers->get(...)
+          - pattern: $request->cookies->getValue(...)
+  pattern-sinks:
+    - patterns:
+        - pattern: $SQL
+        - metavariable-pattern:
+            metavariable: $SQL
+            patterns:
+              - pattern-not: |
+                  [ ... ]
+        - pattern-either:
+            - pattern-inside: $_::find()->...->$METHOD($SQL, ...)
+            - pattern-inside: (new Query(...))->...->$METHOD($SQL, ...)
+            - pattern-inside: (new \yii\db\Query(...))->...->$METHOD($SQL, ...)
+            - pattern-inside: (new yii\db\Query(...))->...->$METHOD($SQL, ...)
+            - pattern-inside: Yii::$app->db->...->$METHOD($SQL, ...)
+            - pattern-inside: Yii::$app->getDb()->...->$METHOD($SQL, ...)
+            - pattern-inside: |
+                $Q = $_::find(...);
+                ...
+                $Q->$METHOD($SQL, ...);
+            - pattern-inside: |
+                $Q = new Query(...);
+                ...
+                $Q->$METHOD($SQL, ...);
+            - pattern-inside: |
+                $Q = new \yii\db\Query(...);
+                ...
+                $Q->$METHOD($SQL, ...);
+            - pattern-inside: |
+                $Q = new yii\db\Query(...);
+                ...
+                $Q->$METHOD($SQL, ...);
+            - pattern-inside: |
+                $Q = Yii::$app->db;
+                ...
+                $Q->$METHOD($SQL, ...);
+            - pattern-inside: |
+                $Q = Yii::$app->getDb();
+                ...
+                $Q->$METHOD($SQL, ...);
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: '^(where|andWhere|orWhere|filterWhere|andFilterWhere|orFilterWhere|having|andHaving|orHaving|orderBy|groupBy|select|addSelect|from|onCondition|andOnCondition|orOnCondition|sum|average|max|min|count)$'
+
+    - patterns:
+        - pattern: $SQL
+        - metavariable-pattern:
+            metavariable: $SQL
+            patterns:
+              - pattern-not: |
+                  [ ... ]
+        - pattern-either:
+            - pattern-inside: $_::find()->...->$METHOD($_, $_, $SQL, ...)
+            - pattern-inside: (new Query(...))->...->$METHOD($_, $_, $SQL, ...)
+            - pattern-inside: (new \yii\db\Query(...))->...->$METHOD($_, $_, $SQL, ...)
+            - pattern-inside: (new yii\db\Query(...))->...->$METHOD($_, $_, $SQL, ...)
+            - pattern-inside: Yii::$app->db->...->$METHOD($_, $_, $SQL, ...)
+            - pattern-inside: Yii::$app->getDb()->...->$METHOD($_, $_, $SQL, ...)
+            - pattern-inside: |
+                $Q = $_::find(...);
+                ...
+                $Q->$METHOD($_, $_, $SQL, ...);
+            - pattern-inside: |
+                $Q = new Query(...);
+                ...
+                $Q->$METHOD($_, $_, $SQL, ...);
+            - pattern-inside: |
+                $Q = new \yii\db\Query(...);
+                ...
+                $Q->$METHOD($_, $_, $SQL, ...);
+            - pattern-inside: |
+                $Q = new yii\db\Query(...);
+                ...
+                $Q->$METHOD($_, $_, $SQL, ...);
+            - pattern-inside: |
+                $Q = Yii::$app->db;
+                ...
+                $Q->$METHOD($_, $_, $SQL, ...);
+            - pattern-inside: |
+                $Q = Yii::$app->getDb();
+                ...
+                $Q->$METHOD($_, $_, $SQL, ...);
+        - metavariable-regex:
+            metavariable: $METHOD
+            regex: '^(join|innerJoin|leftJoin|rightJoin)$'
+
+    - patterns:
+        - pattern: $SQL
+        - pattern-either:
+            - pattern-inside: $_->createCommand($SQL, ...)
+            - pattern-inside: $_->setSql($SQL, ...)
+            - pattern-inside: $_::findBySql($SQL, ...)
+            - pattern-inside: new Expression($SQL, ...)
+            - pattern-inside: new \yii\db\Expression($SQL, ...)
+            - pattern-inside: new yii\db\Expression($SQL, ...)
+            - pattern-inside: $_::updateAll($_, $SQL, ...)
+            - pattern-inside: $_::deleteAll($SQL, ...)
+            - pattern-inside: $_::updateAllCounters($_, $SQL, ...)
+            - pattern-inside: $_->masterPdo->query($SQL, ...)
+            - pattern-inside: $_->masterPdo->exec($SQL, ...)
+    - patterns:
+        - pattern: $SQL
+        - metavariable-pattern:
+            metavariable: $SQL
+            patterns:
+              - pattern-not: |
+                  [ ... ]
+        - pattern-either:
+            - pattern-inside: $_->createCommand(...)->...->delete($_, $SQL, ...)
+            - pattern-inside: Yii::$app->db->createCommand(...)->...->delete($_, $SQL, ...)
+            - pattern-inside: $_->createCommand(...)->...->update($_, $_, $SQL, ...)
+            - pattern-inside: Yii::$app->db->createCommand(...)->...->update($_, $_, $SQL, ...)
+            - pattern-inside: |
+                $CMD = $_->createCommand(...);
+                ...
+                $CMD->delete($_, $SQL, ...);
+            - pattern-inside: |
+                $CMD = Yii::$app->db->createCommand(...);
+                ...
+                $CMD->delete($_, $SQL, ...);
+            - pattern-inside: |
+                $CMD = $_->createCommand(...);
+                ...
+                $CMD->update($_, $_, $SQL, ...);
+            - pattern-inside: |
+                $CMD = Yii::$app->db->createCommand(...);
+                ...
+                $CMD->update($_, $_, $SQL, ...);
+  pattern-sanitizers:
+    - pattern: $Y=(int)$_;
+    - pattern: (int)$_
+    - pattern: intval($_)
+    - pattern: $Y=(float)$_;
+    - pattern: (float)$_
+    - pattern: floatval($_)
+    - pattern: $Y=(bool)$_;
+    - pattern: (bool)$_
+    - pattern: $_->quoteValue($_, ...)
+    - pattern: Yii::$app->db->quoteValue($_, ...)
+    - pattern: $_->quoteColumnName($_, ...)
+    - pattern: Yii::$app->db->quoteColumnName($_, ...)
+    - pattern: $_->quoteTableName($_, ...)
+    - pattern: Yii::$app->db->quoteTableName($_, ...)
+    - pattern: $_->masterPdo->quote($_, ...)
+    - pattern: $_->pdo->quote($_, ...)
+    - pattern: md5($_)
+    - pattern: sha1($_)
+    - pattern: hash($_, ...)
+    - pattern: Yii::$app->security->generatePasswordHash($_)
+    - pattern: filter_var($_, FILTER_SANITIZE_NUMBER_INT)
+    - pattern: filter_var($_, FILTER_SANITIZE_NUMBER_FLOAT)
