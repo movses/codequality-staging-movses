@@ -146,17 +146,9 @@ rules:
               - pattern-not: |
                   [ ... ]
         - pattern-either:
-            - pattern-inside: $_->createCommand($SQL, ...)
-            - pattern-inside: $_->setSql($SQL, ...)
-            - pattern-inside: $_::findBySql($SQL, ...)
-            - pattern-inside: new Expression($SQL, ...)
-            - pattern-inside: new \yii\db\Expression($SQL, ...)
-            - pattern-inside: new yii\db\Expression($SQL, ...)
             - pattern-inside: $_::updateAll($_, $SQL, ...)
             - pattern-inside: $_::deleteAll($SQL, ...)
             - pattern-inside: $_::updateAllCounters($_, $SQL, ...)
-            - pattern-inside: $_->masterPdo->query($SQL, ...)
-            - pattern-inside: $_->masterPdo->exec($SQL, ...)
     - patterns:
         - pattern: $SQL
         - metavariable-pattern:

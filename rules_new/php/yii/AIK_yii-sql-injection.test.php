@@ -63,16 +63,8 @@ class DataController extends Controller
         $sql = $request->post('sql');
 
         // ruleid: AIK_yii-sql-injection
-        $a = Yii::$app->db->createCommand($sql)->queryAll();
-
-        // ruleid: AIK_yii-sql-injection
-        $b = User::findBySql($sql)->all();
-
-        // ruleid: AIK_yii-sql-injection
         $c = (new Query())->select(new Expression($sql))->from('user')->all();
 
-        // ruleid: AIK_yii-sql-injection
-        $d = new Expression($sql);
     }
 
     public function actionSuperglobals()
@@ -184,11 +176,6 @@ class ExtraCoverageController extends Controller
         User::find()->where('name = ' . $queryParams['name'])->one();
     }
 
-    public function actionMoreSinks($tainted)
-    {
-        // ruleid: AIK_yii-sql-injection
-        Yii::$app->db->createCommand()->setSql("SELECT * FROM users WHERE id = " . $tainted)->queryAll();
-    }
 
     public function actionMoreSanitizers($tainted)
     {
@@ -215,20 +202,6 @@ class ExtraCoverageController extends Controller
     }
 }
 
-class CustomActiveRecord extends \yii\db\ActiveRecord
-{
-    public function searchBad($untrustedInput)
-    {
-        // ruleid: AIK_yii-sql-injection
-        return $this->findBySql("SELECT * FROM " . static::tableName() . " WHERE id = " . $untrustedInput)->all();
-    }
-
-    public static function searchBadStatic($untrustedInput)
-    {
-        // ruleid: AIK_yii-sql-injection
-        return static::findBySql("SELECT * FROM table WHERE id = " . $untrustedInput)->all();
-    }
-}
 
 class CustomModel extends \yii\base\Model
 {
@@ -344,18 +317,6 @@ class TrackingController extends \yii\web\Controller
     }
 }
 
-class RawDbController extends \yii\web\Controller
-{
-    public function actionRawExecute()
-    {
-        $sql = Yii::$app->request->post('raw_export_query');
-
-        // ruleid: AIK_yii-sql-injection 
-        Yii::$app->db->masterPdo->query($sql);
-        // ruleid: AIK_yii-sql-injection 
-        Yii::$app->db->masterPdo->exec($sql);
-    }
-}
 
 class CommandController extends Controller
 {
