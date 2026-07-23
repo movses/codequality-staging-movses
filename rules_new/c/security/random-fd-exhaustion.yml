@@ -15,7 +15,7 @@ rules:
           - pattern-not: |
               $FD = open("/dev/urandom", ...);
               ...
-              $BYTES_READ = read($FD, ...);
+              $_ = read($FD, ...);
       - patterns:
           - pattern: |
               $FD = open("/dev/random", ...);
@@ -24,4 +24,4 @@ rules:
           - pattern-not: |
               $FD = open("/dev/random", ...);
               ...
-              $BYTES_READ = read($FD, ...);
+              $_ = read($FD, ...);
