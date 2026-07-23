@@ -13,6 +13,8 @@ rules:
       - patterns:
           - focus-metavariable: $SOURCE
           - pattern-inside: function $YII_FUNC(..., $SOURCE, ...) { ... }
+          - pattern-not-inside: function $YII_FUNC(..., array $SOURCE, ...) { ... }
+          - pattern-not-inside: function $YII_FUNC(..., ?array $SOURCE, ...) { ... }
           - metavariable-regex:
               metavariable: $YII_FUNC
               regex: '^action[a-zA-Z0-9_]+'
@@ -24,6 +26,8 @@ rules:
       - patterns:
           - focus-metavariable: $SOURCE
           - pattern-inside: function $_(..., $SOURCE, ...) { ... }
+          - pattern-not-inside: function $_(..., array $SOURCE, ...) { ... }
+          - pattern-not-inside: function $_(..., ?array $SOURCE, ...) { ... }
           - pattern-inside: |
               class $_ extends $EXTENDED { ... }
           - metavariable-regex:
@@ -61,6 +65,8 @@ rules:
             patterns:
               - pattern-not: |
                   [ ... ]
+              - pattern-not: |
+                  array(...)
         - pattern-either:
             - pattern-inside: $_::find()->...->$METHOD($SQL, ...)
             - pattern-inside: (new Query(...))->...->$METHOD($SQL, ...)
@@ -103,6 +109,8 @@ rules:
             patterns:
               - pattern-not: |
                   [ ... ]
+              - pattern-not: |
+                  array(...)
         - pattern-either:
             - pattern-inside: $_::find()->...->$METHOD($_, $_, $SQL, ...)
             - pattern-inside: (new Query(...))->...->$METHOD($_, $_, $SQL, ...)
@@ -145,6 +153,8 @@ rules:
             patterns:
               - pattern-not: |
                   [ ... ]
+              - pattern-not: |
+                  array(...)
         - pattern-either:
             - pattern-inside: $_::updateAll($_, $SQL, ...)
             - pattern-inside: $_::deleteAll($SQL, ...)
@@ -156,6 +166,8 @@ rules:
             patterns:
               - pattern-not: |
                   [ ... ]
+              - pattern-not: |
+                  array(...)
         - pattern-either:
             - pattern-inside: $_->createCommand(...)->...->delete($_, $SQL, ...)
             - pattern-inside: Yii::$app->db->createCommand(...)->...->delete($_, $SQL, ...)
@@ -178,6 +190,10 @@ rules:
                 ...
                 $CMD->update($_, $_, $SQL, ...);
   pattern-sanitizers:
+    - pattern: | 
+        [ ... ]
+    - pattern: $_[...] = $_
+    - pattern: array(...)
     - pattern: $Y=(int)$_;
     - pattern: (int)$_
     - pattern: intval($_)

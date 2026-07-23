@@ -492,3 +492,122 @@ class ParameterBindingTestController extends Controller
             ->all();
     }
 }
+
+class ConnectionManager extends ActiveRecord
+{
+
+    public function updateConnections(?array $connections, $model, $className, array $attributes = [])
+    {
+        $conModel = new $className();
+
+        $conditions = [
+            'ref_table_id' => $model::tableName(),
+            'ref_rec_id'   => $model->primaryKey,
+        ];
+
+        if ($conModel->hasAttribute('location_id') && !empty($attributes['location_id'])) {
+            $conditions['location_id'] = $attributes['location_id'];
+        }
+
+        // ok: AIK_yii-sql-injection
+        $conModel::deleteAll($conditions);
+
+        // ok: AIK_yii-sql-injection
+        $conModel::deleteAll(['status' => $attributes['status'] ?? 1]);
+
+        // ok: AIK_yii-sql-injection
+        self::updateAll(
+            array('updated_at' => time()),
+            array('type' => $attributes['type'])
+        );
+    }
+
+    public function updateConnectionsVulnerable($attributes)
+    {
+        // ruleid: AIK_yii-sql-injection
+        self::deleteAll("location_id = " . $attributes['location_id']);
+    }
+}
+
+class CustomActiveRecordHelper extends ActiveRecord
+{
+
+    public static function deleteAllWithEventsSafe(array $condition): int
+    {
+        // ok: AIK_yii-sql-injection
+        $query = static::find()->where($condition);
+        
+        return 0;
+    }
+
+
+    public static function deleteNullableEvents(?array $condition): int
+    {
+        if ($condition === null) {
+            return 0;
+        }
+
+        // ok: AIK_yii-sql-injection
+        $query = static::find()->where($condition);
+
+        return 0;
+    }
+
+
+    public static function deleteAllWithEventsVulnerable($condition): int
+    {
+        // ruleid: AIK_yii-sql-injection
+        $query = static::find()->where($condition);
+
+        return 0;
+    }
+}
+
+class DualFlowTestModel extends ActiveRecord
+{
+    /**
+     * Test demonstrating safe array flows alongside vulnerable string flows.
+     */
+    public function processBatchRequests(array $safeAttributes, $rawInput)
+    {
+        $request = Yii::$app->request;
+        $userStatus = $request->get('status');
+        $userRole = $request->post('role');
+
+        // ok: AIK_yii-sql-injection
+        $q1 = static::find()->where($safeAttributes)->all();
+
+        // ok: AIK_yii-sql-injection
+        $q2 = static::find()->where(['status' => $userStatus, 'role' => $userRole])->all();
+
+        // ok: AIK_yii-sql-injection
+        $q3 = static::find()->andWhere(array('status' => $userStatus))->all();
+
+        $conditions = ['status' => 1];
+        if (!empty($userRole)) {
+            $conditions['role'] = $userRole;
+        }
+        // ok: AIK_yii-sql-injection
+        static::deleteAll($conditions);
+
+        // ok: AIK_yii-sql-injection
+        $q4 = static::find()->where('status = :status AND role = :role', [
+            ':status' => $userStatus,
+            ':role'   => $userRole
+        ])->all();
+
+
+        // ruleid: AIK_yii-sql-injection
+        $v1 = static::find()->where("status = " . $userStatus)->all();
+
+        // ruleid: AIK_yii-sql-injection
+        $v2 = static::find()->andWhere("role = '" . $rawInput . "'")->all();
+
+        // ruleid: AIK_yii-sql-injection
+        static::deleteAll("status = " . $userStatus . " AND role = '" . $userRole . "'");
+
+        $dangerSql = "status = " . $request->get('status');
+        // ruleid: AIK_yii-sql-injection
+        static::updateAll(['updated_at' => time()], $dangerSql);
+    }
+}
