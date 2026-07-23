@@ -8,9 +8,10 @@ rules:
       - java
     pattern-either:
       - patterns:
+# exclude RSA from the pool (see ref: https://stackoverflow.com/questions/32161720/breaking-down-rsa-ecb-oaepwithsha-256andmgf1padding)
         - metavariable-regex:
             metavariable: $MODE
-            regex: .*(ECB|CBC|OFB|CFB|CTS).*
+            regex: ^(?!RSA/).*(ECB|CBC|OFB|CFB|CTS).*
         - pattern-either:
           - pattern: (javax.crypto.Cipher $CIPHER).getInstance("$MODE")
           - pattern: (crypto.Cipher $CIPHER).getInstance("$MODE")
