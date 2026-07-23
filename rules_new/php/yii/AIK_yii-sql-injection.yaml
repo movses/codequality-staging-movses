@@ -15,7 +15,6 @@ rules:
           - pattern-inside: function $YII_FUNC(..., $SOURCE, ...) { ... }
           - pattern-not-inside: function $YII_FUNC(..., array $SOURCE, ...) { ... }
           - pattern-not-inside: function $YII_FUNC(..., ?array $SOURCE, ...) { ... }
-          - pattern-not-inside: function $YII_FUNC(..., $SOURCE = [], ...) { ... }
           - metavariable-regex:
               metavariable: $YII_FUNC
               regex: '^action[a-zA-Z0-9_]+'
@@ -29,7 +28,6 @@ rules:
           - pattern-inside: function $_(..., $SOURCE, ...) { ... }
           - pattern-not-inside: function $_(..., array $SOURCE, ...) { ... }
           - pattern-not-inside: function $_(..., ?array $SOURCE, ...) { ... }
-          - pattern-not-inside: function $_(..., $SOURCE = [], ...) { ... }
           - pattern-inside: |
               class $_ extends $EXTENDED { ... }
           - metavariable-regex:
