@@ -492,3 +492,40 @@ class ParameterBindingTestController extends Controller
             ->all();
     }
 }
+
+class ConnectionManager extends ActiveRecord
+{
+
+    public function updateConnections(?array $connections, $model, $className, array $attributes = [])
+    {
+        $conModel = new $className();
+
+        $conditions = [
+            'ref_table_id' => $model::tableName(),
+            'ref_rec_id'   => $model->primaryKey,
+        ];
+
+        if ($conModel->hasAttribute('location_id') && !empty($attributes['location_id'])) {
+            $conditions['location_id'] = $attributes['location_id'];
+        }
+
+        // ok: AIK_yii-sql-injection
+        $conModel::deleteAll($conditions);
+
+        // ok: AIK_yii-sql-injection
+        $conModel::deleteAll(['status' => $attributes['status'] ?? 1]);
+
+        // ok: AIK_yii-sql-injection
+        self::updateAll(
+            array('updated_at' => time()),
+            array('type' => $attributes['type'])
+        );
+    }
+
+    public function updateConnectionsVulnerable($attributes)
+    {
+        // ruleid: AIK_yii-sql-injection
+        self::deleteAll("location_id = " . $attributes['location_id']);
+    }
+}
+
