@@ -22,7 +22,9 @@ jobs:
           python-version: 3.11
       - name: Install opengrep
         run: |
+          OPENGREP_SHA256="sha256:40c21299eeddabf743b856daa843d24f9d4a027130671cd45b3b21776fd9ab26"
           sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.26.0/opengrep_manylinux_x86
+          echo "${OPENGREP_SHA256}  opengrep" | sha256sum --check
           sudo chmod +x /usr/local/bin/opengrep
           opengrep --version
       - name: Validate opengrep rules

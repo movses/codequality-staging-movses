@@ -22,8 +22,7 @@ if (!empty($_GET['status'])) {
     $conditions[] = "status = '{$_GET['status']}'"; // Unsafe!
 }
 $whereClause = implode(' AND ', $conditions);
-// TODO bug in SEMGREP https://github.com/opengrep/opengrep/issues/95
-// ok: AIK_php_aura_sql_sqli
+// ruleid: AIK_php_aura_sql_sqli
 $select = $queryFactory->newSelect()->cols(['*'])->from('users')->where($whereClause);
 
 $select2 = $queryFactory->newSelect();
