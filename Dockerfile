@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.06.28.12@sha256:73ab389bb3a63c3dcea1fb0674026a191b758963bd48f674f66e4ab31545e3b2
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.07.27.13@sha256:d9fdb7a2ab12758852282d500ff6de488ddbf452d49cc0d7141165f4e9bc8cb6
 
 # Update system packages
 RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
