@@ -1,7 +1,7 @@
 rules:
   - id: AIK_java_xml_XsltTransform
     message: |
-      The application performs XSLT translation with potentially malicious input. An adversary who is able to influence the loaded XSL document could call XSL functions or exploit External XML Entity (XXE) attacks.
+      The application performs XSLT translation with potentially malicious input. An adversary who is able to influence the loaded XSL document could call XSL functions.
     languages:
     - "java"
     severity: ERROR
