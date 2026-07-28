@@ -35,5 +35,5 @@ rules:
             $FACTORY.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             ...
         - pattern-inside: |
-            $FACTORY.setFeature("=~/.*secure-processing.*/", true);
+            $_.setFeature("=~/.*secure-processing.*/", true);
             ...
