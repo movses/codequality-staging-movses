@@ -19,16 +19,15 @@ rules:
     pattern-sinks:
     - patterns:
       - focus-metavariable: $XSLT
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(newTransformer|newTemplates)$
       - pattern-either:
         - pattern-either:
           - pattern: |
-              (javax.xml.transform.TransformerFactory $_).newTransformer($XSLT, ...)
+              (javax.xml.transform.TransformerFactory $_).$METHOD($XSLT, ...)
           - pattern: |
-              (javax.xml.transform.TransformerFactory $_).newTemplates($XSLT, ...)
-          - pattern: |
-              javax.xml.transform.TransformerFactory.newInstance().newTransformer($XSLT, ...)
-          - pattern: |
-              javax.xml.transform.TransformerFactory.newInstance().newTemplates($XSLT, ...)
+              javax.xml.transform.TransformerFactory.newInstance().$METHOD($XSLT, ...)
     pattern-sanitizers:
     - patterns:
       - pattern-either:
@@ -36,5 +35,5 @@ rules:
             $FACTORY.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             ...
         - pattern-inside: |
-            $FACTORY.setFeature("http://javax.xml.XMLConstants/feature/secure-processing", true);
+            $FACTORY.setFeature("=~/.*secure-processing.*/", true);
             ...
