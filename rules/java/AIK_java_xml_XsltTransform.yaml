@@ -3,12 +3,9 @@ rules:
     message: |
       The application performs XSLT translation with potentially malicious input. An adversary who is able to influence the loaded XSL document could call XSL functions.
     languages:
-    - "java"
+    - java
     severity: ERROR
-    mode: "taint"
-    options:
-      taint_assume_safe_numbers: true
-      taint_assume_safe_booleans: true
+    mode: taint
     pattern-sources:
     - patterns:
       - focus-metavariable: $VAR
@@ -32,7 +29,7 @@ rules:
     - patterns:
       - pattern-either:
         - pattern-inside: |
-            $FACTORY.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            $_.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             ...
         - pattern-inside: |
             $_.setFeature("=~/.*secure-processing.*/", true);
