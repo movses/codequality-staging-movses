@@ -142,6 +142,8 @@ def fetch_file_content(git_secret: str, commit_sha: str, file_path: str, scm_typ
         return gitlab_get_repo_contents_for_ref(git_secret, api_base_url, scm_repo_uid, file_path, commit_sha)
     if scm_type == "bitbucket":
         return bitbucket_get_repo_contents_for_ref(git_secret, scm_org_id, scm_repo_uid, file_path, commit_sha)
+    if scm_type == "bitbucket_server":
+        return bitbucket_server_get_repo_contents_for_ref(git_secret, api_base_url, scm_org_id, scm_repo_uid, file_path, commit_sha)
     if scm_type == "azure_devops":
         return azuredevops_get_repo_contents_for_ref(git_secret, api_base_url, scm_repo_uid, file_path, commit_sha)
     raise ValueError("Unknown SCM type")
@@ -211,6 +213,24 @@ def bitbucket_get_repo_contents_for_ref(access_token: str, scm_org_id: str, scm_
     url = f"https://api.bitbucket.org/2.0/repositories/{sanitized_org_id}/{sanitized_repo_uid}/src/{ref}/{file_path}"
 
     response = requests.get(url, headers=headers)
+    response.raise_for_status()
+    return response.content
+
+
+def bitbucket_server_get_repo_contents_for_ref(access_token: str, base_url: str, scm_org_id: str, scm_repo_uid: str, file_path: str, ref: str) -> bytes:
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {access_token}"
+    }
+
+    sanitized_project_key = urllib.parse.quote(scm_org_id, safe='')
+    sanitized_repo_slug = urllib.parse.quote(scm_repo_uid.split("/")[1], safe='')
+    # keep slashes so the file path is treated as real URL path segments (unlike gitlab)
+    sanitized_file_path = urllib.parse.quote(file_path, safe='/')
+
+    url = f"{base_url}/rest/api/1.0/projects/{sanitized_project_key}/repos/{sanitized_repo_slug}/raw/{sanitized_file_path}"
+
+    response = requests.get(url, headers=headers, params={"at": ref})
     response.raise_for_status()
     return response.content
 

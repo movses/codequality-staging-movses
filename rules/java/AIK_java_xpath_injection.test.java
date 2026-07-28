@@ -269,3 +269,55 @@ class VulnTernary {
         XPathFactory.newInstance().newXPath().evaluate(date, "doc");
     }
 }
+
+class XPathIntrafileScannerReturn {
+    private String readSearchTerm() {
+        Scanner sc = new Scanner(System.in);
+        return sc.nextLine();
+    }
+
+    void searchByReturnedScannerInput(Document doc) throws Exception {
+        String term = readSearchTerm();
+        String expr = "/users/user[@name='" + term + "']";
+        // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expr, doc);
+    }
+}
+
+class XPathIntrafileReaderReturn {
+    private String readExpressionFragment() throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        return br.readLine();
+    }
+
+    void searchByReturnedReaderInput(Document doc) throws Exception {
+        String fragment = readExpressionFragment();
+        String expression = "/Employees/Employee[@name='" + fragment + "']";
+        // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expression, doc);
+    }
+}
+
+class XPathIntrafileConsoleReturn {
+    private String readConsoleFilter() {
+        return System.console().readLine();
+    }
+
+    void compileFromReturnedConsoleInput() throws Exception {
+        String filter = readConsoleFilter();
+        // ruleid: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().compile("/records/record[@id='" + filter + "']");
+    }
+}
+
+class XPathIntrafileSafeBuilder {
+    private String buildStaticQuery() {
+        return "/Employees/Employee[@active='true']";
+    }
+
+    void searchBySafeReturnedExpression(Document doc) throws Exception {
+        String expression = buildStaticQuery();
+        // ok: AIK_java_xpath_injection
+        XPathFactory.newInstance().newXPath().evaluate(expression, doc);
+    }
+}

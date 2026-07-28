@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.06.28.12@sha256:73ab389bb3a63c3dcea1fb0674026a191b758963bd48f674f66e4ab31545e3b2
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.07.27.13@sha256:d9fdb7a2ab12758852282d500ff6de488ddbf452d49cc0d7141165f4e9bc8cb6
 
 # Update system packages
 RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
@@ -35,7 +35,7 @@ RUN checkov --version
 # Node v22x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL -o setup_22.x https://rpm.nodesource.com/setup_22.x && \
-    echo "2357fc47ef544c2e1de2f045d9ed99111dcc9d85d86a6935480d4a569980d178  setup_22.x" | sha256sum -c - && \
+    echo "b0ed2b9b66002e7ee802e8777cf3a92b25f1ecc0129812dc6f59a43a536810cc  setup_22.x" | sha256sum -c - && \
     bash setup_22.x
 RUN dnf install -y nodejs
 

@@ -100,3 +100,135 @@ $get_file = file_get_contents("/var/www/html/users/" . $_FILES[$somevar]['name']
 //         $user = file_get_contents($aws_path);
 //     }
 // }
+
+namespace app\controllers;
+
+use Yii;
+use yii\web\Controller;
+
+class FileTestController extends Controller
+{
+
+    public function actionYiiRequestSources()
+    {
+        $request = Yii::$app->request;
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . Yii::$app->request->get('file'));
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . Yii::$app->request->post('path'));
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . Yii::$app->request->headers->get('X-Custom-Path'));
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . Yii::$app->request->cookies->getValue('user_theme'));
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . $request->getQueryParam('doc'));
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . $request->getBodyParam('avatar'));
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . $request->rawBody);
+
+        # ruleid: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . $request->userAgent);
+
+        # ok: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . basename($request->get('file')));
+
+        # ok: AIK_php-file-operations
+        file_get_contents("/var/www/html/" . md5(Yii::$app->request->post('path')));
+    }
+}
+
+class IntrafileFileTestController extends Controller
+{
+    public function actionDownload($filename)
+    {
+        // ok: AIK_php-file-operations
+        $data = file_get_contents("/var/www/uploads/" . $filename);
+    }
+
+    public function actionProcessDocument()
+    {
+        $rawPath = Yii::$app->request->get('doc_path');
+        
+        $this->processPath($rawPath);
+    }
+
+    private function processPath($path)
+    {
+        # ruleid: AIK_php-file-operations
+        return file_get_contents("/var/www/html/docs/" . $path);
+    }
+
+    public function actionExportReport()
+    {
+        $request = Yii::$app->request;
+        $reportName = $request->post('report_name');
+
+        self::readReportFile($reportName);
+    }
+
+    private static function readReportFile($file)
+    {
+        # ruleid: AIK_php-file-operations
+        return readfile("/var/www/reports/" . $file);
+    }
+
+    public function actionSafeDownload()
+    {
+        $userInput = Yii::$app->request->get('file');
+
+        $this->readSanitizedFile($userInput);
+    }
+
+    private function readSanitizedFile($file)
+    {
+        $safe = basename($file);
+
+        # ok: AIK_php-file-operations
+        return file_get_contents("/var/www/uploads/" . $safe);
+    }
+}
+
+class FileReaderTestController extends Controller
+{
+    public function actionProcessLayout()
+    {
+        $request = Yii::$app->request;
+        
+        $sample_file = $request->get('samplefile');
+        
+        $customer_folder = "/var/www/html/uploads/customers/123";
+
+        $file_path = $customer_folder . '/' . $sample_file;
+
+        $delimiters = [',', ';'];
+        $file_limit = 100;
+        $delimiter = ';';
+
+        if (!empty($sample_file) && file_exists($file_path)) {
+            $file_reader = new FileReader($delimiters);
+            $file_reader->read($file_path, $delimiter, $file_limit);
+        }
+    }
+}
+
+class FileReader
+{
+    public function read(string $file_path, ?string $delimiter, int $file_limit)
+    {
+        # ruleid: AIK_php-file-operations
+        $handle = fopen($file_path, 'r');
+
+        if ($handle !== false && empty($delimiter)) {
+            $buffer[] = fgets($handle);
+            fclose($handle);
+        }
+    }
+}

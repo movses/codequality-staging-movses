@@ -1,0 +1,171 @@
+rules:
+  - id: AIK_php_unsigned_jwt
+    message: Detected use of unsigned jwt token
+    languages:
+      - php
+    severity: ERROR
+    mode: taint
+    options:
+      taint_intrafile: true
+    pattern-sources:
+      - label: UNSIGNED_BUILDER
+        pattern-either:
+          - pattern: new Lcobucci\JWT\Builder(...)
+          - pattern: new \Lcobucci\JWT\Builder(...)
+      
+      - label: SIGNER_NONE
+        pattern-either:
+          - pattern: new Lcobucci\JWT\Signer\None(...)
+          - pattern: new \Lcobucci\JWT\Signer\None(...)
+
+      - label: ALG_NONE
+        pattern-either:
+          - pattern: "'none'"
+          - pattern: "[..., 'none', ...]"
+
+      - label: JOSE_NONE_ALG
+        pattern-either:
+          - pattern: new Jose\Component\Signature\Algorithm\None(...)
+          - pattern: new \Jose\Component\Signature\Algorithm\None(...)
+      
+      - label: JWS_NONE_HEADER
+        pattern-either:
+          - pattern: "[..., 'alg' => 'none', ...]"
+
+      - label: MANUAL_DECODE_DIRECT
+        patterns:
+          - pattern-either:
+              - pattern: explode('.', $STR)[1]
+              - patterns:
+                  - pattern: $PAYLOAD
+                  - pattern-inside: |
+                      list($_, $PAYLOAD, $_) = explode('.', $STR);
+                      ...
+              - patterns:
+                  - pattern: $PAYLOAD
+                  - pattern-inside: |
+                      [$_, $PAYLOAD, $_] = explode('.', $STR);
+                      ...
+          - metavariable-regex:
+              metavariable: $STR
+              regex: ^\$(?!(?i).*(state|hmac|hash|csv|dpop|id_?token|oidc)).*$
+
+      - label: MANUAL_DECODE_ARRAY
+        patterns:
+          - pattern: explode('.', $STR)
+          - metavariable-regex:
+              metavariable: $STR
+              regex: ^\$(?!(?i).*(state|hmac|hash|csv|dpop|id_?token|oidc)).*$
+
+      - label: MANUAL_ENCODE_HEADER
+        pattern-either:
+          - pattern: "[..., 'alg' => $_, ...]"
+          - pattern: "[..., 'typ' => 'JWT', ...]"
+
+    pattern-sanitizers:
+      - label: UNSIGNED_BUILDER
+        pattern: $B->sign(...)
+      - label: MANUAL_DECODE_DIRECT
+        pattern-either:
+          - pattern: hash_hmac(...)
+          - pattern: openssl_verify(...)
+      - label: MANUAL_DECODE_ARRAY
+        pattern-either:
+          - pattern: hash_hmac(...)
+          - pattern: openssl_verify(...)
+      - label: MANUAL_ENCODE_HEADER
+        pattern-either:
+          - pattern: hash_hmac(...)
+          - pattern: openssl_verify(...)
+
+    pattern-sinks:
+      - requires: UNSIGNED_BUILDER
+        pattern: $B->getToken()
+      
+      - requires: SIGNER_NONE
+        pattern-either:
+          - pattern: new Lcobucci\JWT\Signer\None(...)
+          - pattern: new \Lcobucci\JWT\Signer\None(...)
+      
+      - requires: ALG_NONE
+        patterns:
+          - pattern-either:
+              - pattern: Firebase\JWT\JWT::encode($_, $_, $ALG, ...)
+              - pattern: \Firebase\JWT\JWT::encode($_, $_, $ALG, ...)
+              - pattern: JWT::encode($_, $_, $ALG, ...) 
+              - pattern: Firebase\JWT\JWT::decode($_, $ALG, ...)
+              - pattern: \Firebase\JWT\JWT::decode($_, $ALG, ...)
+              - pattern: JWT::decode($_, $ALG, ...)
+              - pattern: new Firebase\JWT\Key($_, $ALG)
+              - pattern: new \Firebase\JWT\Key($_, $ALG)
+              - pattern: new Ahc\Jwt\JWT($_, $ALG, ...)
+              - pattern: new \Ahc\Jwt\JWT($_, $ALG, ...)
+          - focus-metavariable: $ALG
+      
+      - requires: JOSE_NONE_ALG
+        pattern-either:
+          - pattern: new Jose\Component\Signature\Algorithm\None(...)
+          - pattern: new \Jose\Component\Signature\Algorithm\None(...)
+
+      - requires: JWS_NONE_HEADER
+        patterns:
+          - pattern-either:
+              - pattern: new Namshi\JOSE\JWS($HEADERS, ...)
+              - pattern: new \Namshi\JOSE\JWS($HEADERS, ...)
+          - focus-metavariable: $HEADERS
+
+      - requires: MANUAL_DECODE_DIRECT
+        patterns:
+          - pattern: base64_decode($SINK, ...)
+          - focus-metavariable: $SINK
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        function $_(...) { ... <... $CRYPTO(...) ...>; ... }
+                    - pattern-inside: |
+                        function $_(...) { ... <... $_->$CRYPTO(...) ...>; ... }
+                    - pattern-inside: |
+                        function $_(...) { ... <... $_::$CRYPTO(...) ...>; ... }
+                - metavariable-regex:
+                    metavariable: $CRYPTO
+                    regex: (?i)(.*hmac.*|hash_equals|.*verify.*|.*signature.*|.*openssl_sign.*|.*crypto_sign.*|^sign$)
+
+      - requires: MANUAL_DECODE_ARRAY
+        patterns:
+          - pattern: $ARRAY
+          - pattern-inside: base64_decode($ARRAY[1], ...)
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        function $_(...) { ... <... $CRYPTO(...) ...>; ... }
+                    - pattern-inside: |
+                        function $_(...) { ... <... $_->$CRYPTO(...) ...>; ... }
+                    - pattern-inside: |
+                        function $_(...) { ... <... $_::$CRYPTO(...) ...>; ... }
+                - metavariable-regex:
+                    metavariable: $CRYPTO
+                    regex: (?i)(.*hmac.*|hash_equals|.*verify.*|.*signature.*|.*openssl_sign.*|.*crypto_sign.*|^sign$)
+
+      - requires: MANUAL_ENCODE_HEADER
+        patterns:
+          - pattern: $SINK
+          - pattern-either:
+              - pattern-inside: $SINK . '.' . $_
+              - pattern-inside: $_ . '.' . $SINK
+              - pattern-inside: implode('.', ...)
+              - pattern-inside: sprintf('%s.%s', ...)
+              - pattern-inside: sprintf('%s.%s.%s', ...)
+          - pattern-not:
+              patterns:
+                - pattern-either:
+                    - pattern-inside: |
+                        function $_(...) { ... <... $CRYPTO(...) ...>; ... }
+                    - pattern-inside: |
+                        function $_(...) { ... <... $_->$CRYPTO(...) ...>; ... }
+                    - pattern-inside: |
+                        function $_(...) { ... <... $_::$CRYPTO(...) ...>; ... }
+                - metavariable-regex:
+                    metavariable: $CRYPTO
+                    regex: (?i)(.*hmac.*|hash_equals|.*verify.*|.*signature.*|.*openssl_sign.*|.*crypto_sign.*|^sign$)

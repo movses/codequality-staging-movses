@@ -1,0 +1,26 @@
+rules:
+  - id: AIK_vb_unsigned_jwt
+    message: Detected creation or acceptance of an unsigned JWT
+    languages:
+      - vb
+    severity: ERROR
+    pattern-either:
+      - patterns:
+          - pattern: New JwtSecurityToken(...)
+          - pattern-not: New JwtSecurityToken($_)
+          - pattern-not: 'New JwtSecurityToken(..., signingCredentials:=$_, ...)'
+          - pattern-not: New JwtSecurityToken($_, $_, $_, $_, $_, $_)
+      - patterns:
+          - pattern: New SecurityTokenDescriptor With { ... }
+          - pattern-not: New SecurityTokenDescriptor With { ..., .SigningCredentials = $_, ... }
+      - pattern: $_.RequireSignedTokens = False
+      - pattern: $_.ValidateIssuerSigningKey = False
+      - pattern: $_.SignatureValidator = $_
+      - pattern: SecurityAlgorithms.None
+      - pattern-regex: (?i)['"]{1,2}alg['"]{1,2}\s*:\s*['"]{1,2}none['"]{1,2}
+      - patterns:
+          - pattern: ($_ As JwtSecurityTokenHandler).$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: (?i)^(ReadJwtToken|ReadToken)$
+          - pattern-not-inside: New TokenValidationParameters With { ... }

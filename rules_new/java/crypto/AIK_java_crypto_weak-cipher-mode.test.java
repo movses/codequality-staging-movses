@@ -280,6 +280,23 @@ class AES{
   }
 }
 
+class RSA{
+  public void useofRSA() {
+    // ok: AIK_java_crypto_weak-cipher-mode
+    Cipher.getInstance("RSA/ECB/OAEPPadding");
+  }
+
+  public void useofRSA2() {
+    // ok: AIK_java_crypto_weak-cipher-mode
+    useCipher(Cipher.getInstance("RSA/ECB/PKCS1Padding"));
+  }
+
+  public void isOK() {
+    // ok: AIK_java_crypto_weak-cipher-mode
+    Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+  }
+}
+
 class AES{
   public void useofDefault() {
     // ruleid: AIK_java_crypto_weak-cipher-mode

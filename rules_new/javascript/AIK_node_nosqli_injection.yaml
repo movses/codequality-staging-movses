@@ -72,6 +72,9 @@ rules:
                     $QUERY = <...{$where: $INPUT}...>;
                     ...
                     $_.find($QUERY,...)
+            - patterns:
+                - pattern: |
+                    $_.distinct($X, $INPUT, ...)
         - focus-metavariable: $INPUT
     - patterns:
         - pattern: $DB.$REPO.find($QUERY, ...)
