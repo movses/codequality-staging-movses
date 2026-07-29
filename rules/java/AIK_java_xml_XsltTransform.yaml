@@ -1,0 +1,36 @@
+rules:
+  - id: AIK_java_xml_XsltTransform
+    message: |
+      The application performs XSLT translation with potentially malicious input. An adversary who is able to influence the loaded XSL document could call XSL functions.
+    languages:
+    - java
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+    - patterns:
+      - focus-metavariable: $VAR
+      - pattern-inside: |
+          $_(..., $_ $VAR, ...) {
+            ...
+          }
+    pattern-sinks:
+    - patterns:
+      - focus-metavariable: $XSLT
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(newTransformer|newTemplates)$
+      - pattern-either:
+        - pattern-either:
+          - pattern: |
+              (javax.xml.transform.TransformerFactory $_).$METHOD($XSLT, ...)
+          - pattern: |
+              javax.xml.transform.TransformerFactory.newInstance().$METHOD($XSLT, ...)
+    pattern-sanitizers:
+    - patterns:
+      - pattern-either:
+        - pattern-inside: |
+            $_.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            ...
+        - pattern-inside: |
+            $_.setFeature("=~/.*secure-processing.*/", true);
+            ...
