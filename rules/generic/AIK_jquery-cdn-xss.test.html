@@ -256,6 +256,101 @@ var maliciousEl2 = jQuery("<span>" + userData + "</span>");
 // ruleid: AIK_jquery-cdn-xss
 fileErrorsSpan.html("<span>" + userData + "</span>");
 
+
+// ============================================================================
+//  SECTION 7: jQuery OBJECT AS SINK ARG — static $("<tag>") vs dynamic HTML
+// ============================================================================
+
+// ok: AIK_jquery-cdn-xss
+$("#output").append($("<td>"));
+
+// ok: AIK_jquery-cdn-xss
+$("#output").append($("<td>").text(userInput));
+
+// ok: AIK_jquery-cdn-xss
+$("#output").prepend($("<li>").text(userData));
+
+// ok: AIK_jquery-cdn-xss
+$("#output").after($("<span>").text(userInput));
+
+// ok: AIK_jquery-cdn-xss
+$("#output").before($("<p>").text(userData));
+
+// ok: AIK_jquery-cdn-xss
+$("#output").replaceWith($("<div>").text(userInput));
+
+// ok: AIK_jquery-cdn-xss
+$("#container").append($("<div>").attr("class", userInput).text(userData));
+
+// ok: AIK_jquery-cdn-xss
+$('#output').append($('<td>'));
+
+// ok: AIK_jquery-cdn-xss
+$('#output').append($('<td>').text(userInput));
+
+// ok: AIK_jquery-cdn-xss
+$('#output').prepend($('<li>').text(userData));
+
+// ok: AIK_jquery-cdn-xss
+$('#output').after($('<span>').text(userInput));
+
+// ok: AIK_jquery-cdn-xss
+$('#output').before($('<p>').text(userData));
+
+// ok: AIK_jquery-cdn-xss
+$('#output').replaceWith($('<div>').text(userInput));
+
+// ok: AIK_jquery-cdn-xss
+$('#container').append($('<div>').attr('class', userInput).text(userData));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").append($(userInput));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").after($(userData));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").append($("<div>" + userInput + "</div>"));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").prepend($("<li class='item'>" + userData + "</li>"));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").after($("<p>" + userInput));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").replaceWith($("<div>" + userData + "</div>"));
+
+// ruleid: AIK_jquery-cdn-xss
+$("#output").html($("<span>" + userInput + "</span>"));
+
+// ruleid: AIK_jquery-cdn-xss
+$('<tr>').html(userInput);
+
+// ruleid: AIK_jquery-cdn-xss
+$('<td>').append(userData);
+
+// ruleid: AIK_jquery-cdn-xss
+$('#output').append($('<div>' + userInput + '</div>'));
+
+// ruleid: AIK_jquery-cdn-xss
+$('#output').prepend($('<li class="item">' + userData + '</li>'));
+
+// ruleid: AIK_jquery-cdn-xss
+$('#output').after($('<p>' + userInput));
+
+// ruleid: AIK_jquery-cdn-xss
+$('#output').replaceWith($('<div>' + userData + '</div>'));
+
+// ruleid: AIK_jquery-cdn-xss
+$('#output').html($('<span>' + userInput + '</span>'));
+
+// ruleid: AIK_jquery-cdn-xss
+$("<tr>").html(userInput);
+
+// ruleid: AIK_jquery-cdn-xss
+$("<td>").append(userData);
+
 </script>
 
 </body>
