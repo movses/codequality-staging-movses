@@ -8,7 +8,8 @@ RUN dnf install -y python3.14 python3.14-pip tar gzip git gcc which
 
 # helm
 RUN dnf install -y openssl
-RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && \
+    echo "08edc9569a7115a22fdc4ec164a653d072440ad14a8dbe51ca9b321c903c59a9  get_helm.sh" | sha256sum -c -
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
