@@ -187,6 +187,8 @@ rules:
           - pattern-not: jQuery(function(...) { ... })
           - pattern-not: $((...) => { ... })
           - pattern-not: jQuery((...) => { ... })
+          - pattern-not: $(function(...) { ... }(jQuery))
+          - pattern-not: jQuery(function(...) { ... }(jQuery))
           - pattern-not-inside: $(...). ... .$_()
           - pattern-not-inside: jQuery(...). ... .$_()
           - pattern-not-inside: $($_[$_.val()])
