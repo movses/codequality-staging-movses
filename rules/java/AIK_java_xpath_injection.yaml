@@ -8,20 +8,21 @@ rules:
     options:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
+      taint_intrafile: true
     pattern-sources:
       - pattern-either:
         - patterns:
             - focus-metavariable: $SOURCE
-            - pattern: $_(..., $TYPE $SOURCE, ...) { ... }
-        - pattern: (java.util.Scanner $SCANNER).nextLine()
-        - pattern: (java.io.BufferedReader $READER).readLine()
+            - pattern: $_(..., $_ $SOURCE, ...) { ... }
+        - pattern: (java.util.Scanner $_).nextLine()
+        - pattern: (java.io.BufferedReader $_).readLine()
         - pattern: System.console().readLine()
     pattern-sinks:
       - patterns:
         - focus-metavariable: $EXPR
         - pattern-either:
-          - pattern: (javax.xml.xpath.XPath $XP).evaluate($EXPR, ...)
-          - pattern: (javax.xml.xpath.XPath $XP).compile($EXPR)
+          - pattern: (javax.xml.xpath.XPath $_).evaluate($EXPR, ...)
+          - pattern: (javax.xml.xpath.XPath $_).compile($EXPR)
           - pattern: XPathFactory.newInstance().newXPath().evaluate($EXPR, ...)
           - pattern: XPathFactory.newInstance().newXPath().compile($EXPR)
     pattern-sanitizers:

@@ -1,0 +1,28 @@
+rules:
+  - id: AIK_scala_unsigned_jwt
+    message: Detected creation or acceptance of an unsigned JWT
+    languages:
+      - scala
+    severity: ERROR
+    pattern-either:
+      - patterns:
+        - pattern: JwtOptions(..., signature = false, ...)
+        - pattern-not-inside: |
+            val $VAR = JwtOptions(...)
+            ...
+            $_(..., $VAR)
+      - patterns:
+          - pattern-either:
+              - pattern: $OBJ.$METHOD($_)
+              - pattern: $OBJ.$METHOD($_, $_)
+          - metavariable-pattern:
+              metavariable: $OBJ
+              patterns:
+                - pattern-either:
+                    - pattern: Jwt
+                    - pattern: JwtJson
+                    - pattern: JwtCirce
+          - pattern-not: $OBJ.$METHOD($_, JwtOptions(..., signature = false, ...))
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(encode|decode|decodeAll|decodeRaw|decodeRawAll|decodeJson|decodeJsonAll|isValid)$

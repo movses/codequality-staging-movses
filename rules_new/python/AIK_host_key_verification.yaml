@@ -1,0 +1,38 @@
+rules:
+  - id: AIK_python_host_key_verification
+    message: SSH/SFTP host key verification is disabled
+    severity: ERROR
+    languages:
+      - python
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: $_.set_missing_host_key_policy($BAD_POLICY)
+                  - pattern: $_.set_missing_host_key_policy(policy=$BAD_POLICY)
+                  - patterns:
+                      - pattern-inside: |
+                          $VAR = $BAD_POLICY
+                          ...
+                      - pattern-either:
+                          - pattern: $_.set_missing_host_key_policy($VAR)
+                          - pattern: $_.set_missing_host_key_policy(policy=$VAR)
+              - metavariable-regex:
+                  metavariable: $BAD_POLICY
+                  regex: '^(?!(?:paramiko\.)?(?:client\.)?RejectPolicy(?:\(\))?$).*$'
+          - pattern: env.reject_unknown_hosts = False
+          - patterns:
+              - pattern-either:
+                  - pattern: $_.hostkeys = $NONE_FALSE
+                  - pattern: asyncssh.connect(..., known_hosts=$NONE_FALSE, ...)
+                  - pattern: asyncssh.create_connection(..., known_hosts=$NONE_FALSE, ...)
+                  - patterns:
+                      - pattern-inside: |
+                          $OPTS = {..., "known_hosts": $NONE_FALSE, ...}
+                          ...
+                      - pattern-either:
+                          - pattern: asyncssh.connect(..., **$OPTS)
+                          - pattern: asyncssh.create_connection(..., **$OPTS)
+              - metavariable-regex:
+                  metavariable: $NONE_FALSE
+                  regex: ^(None|False)$

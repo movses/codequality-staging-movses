@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 amazonlinux:2023.12.20260611.0@sha256:32f61af6a24e178e8142fb7b0079f4af3a5cda6816cd53d2c611a921ef029ca0
+FROM --platform=linux/amd64 amazonlinux:2023.12.20260724.0@sha256:c4b0d324eaacbc5805ab5f147ba71963184752da90340bf0803c1034a170c8d1
 
 # Update system packages
 RUN dnf update -y
@@ -8,15 +8,16 @@ RUN dnf install -y python3.14 python3.14-pip tar gzip git gcc which
 
 # helm
 RUN dnf install -y openssl
-RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && \
+    echo "08edc9569a7115a22fdc4ec164a653d072440ad14a8dbe51ca9b321c903c59a9  get_helm.sh" | sha256sum -c -
 RUN chmod 700 get_helm.sh
 RUN ./get_helm.sh
 
 
 # kustomize
 RUN curl -L -o kustomize.tar.gz \
-      https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.7.1/kustomize_v5.7.1_linux_amd64.tar.gz \
-    && echo "ea375e7372f9aa029129d4b2d16c66b7750b7f1213c4f66f910d981c895818d8  kustomize.tar.gz" | sha256sum -c - \
+      https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.1/kustomize_v5.8.1_linux_amd64.tar.gz \
+    && echo "029a7f0f4e1932c52a0476cf02a0fd855c0bb85694b82c338fc648dcb53a819d  kustomize.tar.gz" | sha256sum -c - \
     && tar -xzf kustomize.tar.gz \
     && mv kustomize /usr/local/bin/kustomize \
     && chmod +x /usr/local/bin/kustomize \

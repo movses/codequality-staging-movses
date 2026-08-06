@@ -19,6 +19,7 @@ from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
     TRIGGER_PROCESSING_URL,
+    CODE_QUALITY_SCAN_STATUS_URL,
     IS_ISOLATED_LAMBDA,
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
@@ -345,6 +346,48 @@ def fetch_aikido_data(args, working_dir):
         LOG.exception("Exception on fetch_aikido_data: %s", e)
 
 
+def report_full_repo_codequality_error_if_relevant(event):
+    scanners = event.get("scanners") or []
+    is_codequality = "code-quality-ai" in scanners
+    is_full_repo = event.get("source", "pr") == "full_repo"
+    if not (is_codequality and is_full_repo):
+        return
+
+    lambda_call_stats_id = event.get("codequality_lambda_call_stats_id")
+    datafetch_jwt = event.get("codequality_datafetch_jwt")
+    scan_id = event.get("scan_id")
+
+    if not lambda_call_stats_id:
+        LOG.error("Cannot report codequality scan error: missing codequality_lambda_call_stats_id")
+        return
+    if not datafetch_jwt:
+        LOG.error("Cannot report codequality scan error: missing codequality_datafetch_jwt")
+        return
+    if not scan_id:
+        LOG.error("Cannot report codequality scan error: missing scan_id")
+        return
+
+    headers = {
+        "content-type": "application/json",
+        "lambdaDatafetchAuth": datafetch_jwt,
+    }
+    payload = {
+        "codequality_lambda_call_stats_id": lambda_call_stats_id,
+        "scan_id": scan_id,
+        "status": "error",
+    }
+    request = Request(
+        CODE_QUALITY_SCAN_STATUS_URL,
+        data=json.dumps(payload).encode("utf8"),
+        headers=headers,
+    )
+    try:
+        with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
+        LOG.info("Reported full-repo codequality scan error to core")
+    except Exception as e:
+        LOG.error("Failed to report codequality scan error to core: %s", e)
+
+
 def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
@@ -361,6 +404,7 @@ def handler(raw_event_data, context):
         start_scanns(event)
     except Exception as e:
         LOG.exception("Exception on start_scanns %s", e)
+        report_full_repo_codequality_error_if_relevant(event)
     finally:
 
         print_tmp_folder()

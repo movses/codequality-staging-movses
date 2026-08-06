@@ -119,5 +119,19 @@ namespace DifferentNamespace.Controllers
                 return View(model);
             }
         }
+
+        [HttpGet]
+        public ActionResult SafeRedirect(string returnUrl)
+        {
+            // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return Redirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/error");
+        }
+
+        [HttpGet]
+        public ActionResult SafeRedirect(string returnUrl)
+        {
+            // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+            return Redirect(IsLocalUrl(returnUrl) ? returnUrl : "/error");
+        }
     }
 }

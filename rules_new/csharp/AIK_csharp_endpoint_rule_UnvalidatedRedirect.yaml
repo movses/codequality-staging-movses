@@ -38,6 +38,10 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(Redirect|RedirectPermanent)$
+          - pattern: |
+                $URL.IsLocalUrl($SAFE) ? $SAFE : $_
+          - pattern: |
+                IsLocalUrl($SAFE) ? $SAFE : $_
     pattern-sinks:
       - patterns:
           - focus-metavariable: $PARAM
