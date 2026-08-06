@@ -109,3 +109,32 @@ jobs:
       - name: Install via package manager
   # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
         run: sudo apt-get install -y jq
+
+  safe-action-pinned-sha-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+      - name: Install via package manager
+        # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          set -euo pipefail
+
+          PWSH_VERSION="7.4.1"
+          PWSH_TARBALL="powershell-${PWSH_VERSION}-linux-x64.tar.gz"
+          PWSH_BASE_URL="https://github.com/PowerShell/PowerShell/releases/download/v${PWSH_VERSION}"
+
+          mkdir -p ~/.local/powershell
+          curl -sSL -o "/tmp/${PWSH_TARBALL}" "${PWSH_BASE_URL}/${PWSH_TARBALL}"
+          curl -sSL -o /tmp/hashes.sha256 "${PWSH_BASE_URL}/hashes.sha256"
+
+          # Verify the downloaded tarball against the official published checksum before extracting,
+          # so a compromised/tampered release artifact fails the build instead of being silently installed.
+          EXPECTED_SHA256=$(grep " ${PWSH_TARBALL}\$" /tmp/hashes.sha256 | awk '{print $1}')
+          if [ -z "${EXPECTED_SHA256}" ]; then
+            echo "::error::Could not find a published checksum for ${PWSH_TARBALL}"
+            exit 1
+          fi
+          echo "${EXPECTED_SHA256}  /tmp/${PWSH_TARBALL}" | sha256sum -c -
+
+          tar -zxf "/tmp/${PWSH_TARBALL}" -C ~/.local/powershell
+          echo "$HOME/.local/powershell" >> $GITHUB_PATH
