@@ -876,3 +876,16 @@ function testGenericMethodRenamedDestructuring() {
       
   });
 }
+
+// ok: AIK_jquery-insecure-method
+$(function($) {
+    var privateDataGoAway = {
+        setup: function(mySetup, yourSetup) {
+            function matchSetupDate() {
+                if (mySetup.val() === '') {
+                    mySetup.val(yourSetup.val());
+                }
+            }
+        }
+    };
+}(jQuery));
