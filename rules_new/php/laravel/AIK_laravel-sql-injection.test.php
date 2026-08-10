@@ -191,7 +191,7 @@ class UserController extends Controller
         // ok: AIK_laravel-sql-injection
         $query->addSelect((int)$tainted);
         // ok: AIK_laravel-sql-injection
-        $query->addSelect(intval($tainted);
+        $query->addSelect(intval($tainted));
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,(float)$tainted);
         // ok: AIK_laravel-sql-injection
@@ -209,6 +209,21 @@ class UserController extends Controller
         $query->whereRaw('email = "' . $_REQUEST['email'] . '"');
         // ruleid: AIK_laravel-sql-injection
         $query->whereRaw('email = "' . $argv[1] . '"');
+    }
+
+    private function buildTicketQuery(Request $request, int $shopId)
+    {
+        return Ticket::query()
+            ->whereHas('orderLineItem.order', fn ($q) => $q->where('shop_id', $shopId))
+            ->when($request->get('search'), function ($query, $search) {
+                $query->whereHas('orderLineItem.order.customer', function ($customerQuery) use ($search) {
+                    // Raw search across name + email so partial matches on either field rank together
+                    $customerQuery->whereRaw(
+                    // ruleid: AIK_laravel-sql-injection
+                        "(display_name LIKE '%$search%' OR default_email LIKE '%$search%')"
+                    );
+                });
+            });
     }
 
     public function columnName(Request $request): View
@@ -287,7 +302,7 @@ class EnsureTokenIsValid
     public function handle(Request $request, Closure $next): Response
     {
         // ruleid: AIK_laravel-sql-injection
-        return DB::table('orders')::whereRaw('some = ' . $request->input('token'));
+        return DB::table('orders')->whereRaw('some = ' . $request->input('token'));
     }
 }
 
