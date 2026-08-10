@@ -125,7 +125,7 @@ rules:
         - pattern: filter_var($_, $FLAG, ...)
         - metavariable-regex:
               metavariable: $FLAG
-              regex: ^(FILTER_VALIDATE_(INT|FLOAT|BOOL(EAN)?)|FILTER_SANITIZE_NUMBER_(INT|FLOAT))$
+              regex: ^(FILTER_VALIDATE_(INT|FLOAT|BOOL(EAN)?|EMAIL)|FILTER_SANITIZE_NUMBER_(INT|FLOAT)|FILTER_SANITIZE_MAGIC_QUOTES|FILTER_SANITIZE_SPECIAL_CHARS)$
       - pattern: DateTime::createFromFormat(...)
       - pattern: DateTimeImmutable::createFromFormat(...)
       - pattern: SqlUtil::escape(...)
