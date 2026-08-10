@@ -198,6 +198,96 @@ class UserController extends Controller
         $query->forPageAfterId(4,5,(bool)$tainted);
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,$tainted?'yes':'no');
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(real_escape_string($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(db_escape_string($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(array_map('real_escape_string', [$tainted]));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(array_map('db_escape_string', [$tainted]));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(intval($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(floatval($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((int)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((float)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((double)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((bool)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(new DateTime($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(DateTimeImmutable::createFromFormat('Y-m-d',$tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(new DateTimeImmutable($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($mysqli->real_escape_string($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($pdo->quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($this->db->escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($db->escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(sql_quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(Sql_Quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(sanitise_db_input($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($db->sql_quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($db->Sql_Quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(mysql_quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(Sql_Escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($db->Sql_Escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_INT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_FLOAT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_BOOL));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_BOOLEAN));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_SANITIZE_NUMBER_INT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_SANITIZE_NUMBER_FLOAT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(DateTime::createFromFormat('Y-m-d', $tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(SqlUtil::escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(date('Y-m-d', strtotime($tainted)));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(hash('sha256', $tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(tep_db_input($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(dbescape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(mysqli_escape_string($mysqli, $tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($db->escape_value($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(date_create($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(new DateTime($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(count([$tainted]));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(md5($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($tainted->count());
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($tainted->timestamp);
 
         // ruleid: AIK_laravel-sql-injection
         $query->whereRaw('email = "' . $_GET['email'] . '"');

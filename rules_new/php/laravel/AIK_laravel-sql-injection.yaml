@@ -155,9 +155,6 @@ rules:
                 - pattern: (float)(...)
                 - pattern: (double)(...)
                 - pattern: (bool)(...)
-                - pattern: (DateTime)(...)
-                - pattern: (DateTimeInterface)(...)
-                - pattern: (DateTimeImmutable)(...)
                 - pattern: $_->real_escape_string(...)
                 - pattern: $_->quote(...)
                 - pattern: $this->db->escape(...)
@@ -170,8 +167,13 @@ rules:
                 - pattern: mysql_quote(...)
                 - pattern: Sql_Escape(...)
                 - pattern: $_->Sql_Escape(...)
-                - pattern: filter_var(...)
+                - patterns:
+                      - pattern: filter_var($_, $FLAG, ...)
+                      - metavariable-regex:
+                            metavariable: $FLAG
+                            regex: ^(FILTER_VALIDATE_(INT|FLOAT|BOOL(EAN)?)|FILTER_SANITIZE_NUMBER_(INT|FLOAT))$
                 - pattern: DateTime::createFromFormat(...)
+                - pattern: DateTimeImmutable::createFromFormat(...)
                 - pattern: SqlUtil::escape(...)
                 - pattern: date(...)
                 - pattern: hash(...)
@@ -181,14 +183,8 @@ rules:
                 - pattern: $_->escape_value(...)
                 - pattern: date_create(...)
                 - pattern: new DateTime(...)
-                - pattern: error_log(...)
-                - pattern: syslog(...)
+                - pattern: new DateTimeImmutable(...)
                 - pattern: count(...)
                 - pattern: md5(...)
                 - pattern: $_->count()
                 - pattern: $_->timestamp
-                - patterns:
-                      - pattern: $_->$LOG(...)
-                      - metavariable-regex:
-                            metavariable: $LOG
-                            regex: ^(info|log|error|warning)$
