@@ -64,7 +64,7 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . mysql_quote($_GET[
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . Sql_Escape($_GET['author_id']);
 // ok: AIK_tainted-sql-string
-$sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_GET['author_id']);
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_GET['author_id'],FILTER_VALIDATE_BOOLEAN);
 // ok: AIK_tainted-sql-string
 syslog("SELECT * FROM articles WHERE id = AND author_id = " . $_GET['author_id']);
 // ok: AIK_tainted-sql-string
@@ -215,7 +215,7 @@ class Photo extends AppModel
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . $this->sqlDelegator->Sql_Escape($_POST['author_id']);
         // ok: AIK_tainted-sql-string
-        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_POST['author_id']);
+        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . filter_var($_POST['author_id'], FILTER_VALIDATE_INT);
 
         // ruleid: AIK_tainted-sql-string
         $sql = "DELETE * FROM articles WHERE id = AND author_id = " . $_POST['author_id'];
