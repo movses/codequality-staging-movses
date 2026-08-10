@@ -175,7 +175,6 @@ rules:
                 - pattern: DateTime::createFromFormat(...)
                 - pattern: DateTimeImmutable::createFromFormat(...)
                 - pattern: SqlUtil::escape(...)
-                - pattern: date(...)
                 - pattern: hash(...)
                 - pattern: tep_db_input(...)
                 - pattern: dbescape(...)

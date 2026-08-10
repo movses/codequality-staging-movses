@@ -265,8 +265,6 @@ class UserController extends Controller
         // ok: AIK_laravel-sql-injection
         $query->addSelect(SqlUtil::escape($tainted));
         // ok: AIK_laravel-sql-injection
-        $query->addSelect(date('Y-m-d', strtotime($tainted)));
-        // ok: AIK_laravel-sql-injection
         $query->addSelect(hash('sha256', $tainted));
         // ok: AIK_laravel-sql-injection
         $query->addSelect(tep_db_input($tainted));
