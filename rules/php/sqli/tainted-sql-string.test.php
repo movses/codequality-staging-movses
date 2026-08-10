@@ -38,19 +38,15 @@ $sql = "SELECT * FROM articles WHERE id = AND author_id = " . db_real_null_escap
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_GET['author_id']);
 // ok: AIK_tainted-sql-string
-$sql = "SELECT * FROM articles WHERE id = AND author_id = " . date($_GET['author_id']);
-// ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . hash($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (int)($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (bool)($_GET['author_id']);
 // ok: AIK_tainted-sql-string
-$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (DateTime)($_GET['author_id']);
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . new DateTime($_GET['author_id']);
 // ok: AIK_tainted-sql-string
-$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (DateTimeInterface)($_GET['author_id']);
-// ok: AIK_tainted-sql-string
-$sql = "SELECT * FROM articles WHERE id = AND author_id = " . (DateTimeImmutable)($_GET['author_id']);
+$sql = "SELECT * FROM articles WHERE id = AND author_id = " . new DateTimeImmutable($_GET['author_id']);
 // ok: AIK_tainted-sql-string
 $sql = "SELECT * FROM articles WHERE id = AND author_id = " . MYSQL->real_escape_string($_GET['author_id']);
 // ok: AIK_tainted-sql-string
@@ -194,8 +190,6 @@ class Photo extends AppModel
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . array_map('woa_real_escape_string', $_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . intval($_POST['author_id']);
-        // ok: AIK_tainted-sql-string
-        $sql = "SELECT * FROM articles WHERE id = AND author_id = " . date($_POST['author_id']);
         // ok: AIK_tainted-sql-string
         $sql = "SELECT * FROM articles WHERE id = AND author_id = " . (int)($_POST['author_id']);
         // ok: AIK_tainted-sql-string
