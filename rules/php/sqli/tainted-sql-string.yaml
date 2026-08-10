@@ -9,15 +9,22 @@ rules:
       - patterns:
           - focus-metavariable: $ARG
           - pattern-either:
-              - pattern-inside: function $FUNC(..., $ARG, ...) {...}
+              - pattern-inside: function $_(..., $ARG, ...) {...}
               - pattern-inside: function(..., $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., int $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., float $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., double $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., bool $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., DateTime $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., DateTimeInterface $ARG, ...) {...}
-          - pattern-not-inside: function $FUNC(..., DateTimeImmutable $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., int $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., float $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., double $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., bool $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., DateTime $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., DateTimeInterface $ARG, ...) {...}
+          - pattern-not-inside: function $_(..., DateTimeImmutable $ARG, ...) {...}
+          - pattern-not-inside: function(..., int $ARG, ...) {...}
+          - pattern-not-inside: function(..., float $ARG, ...) {...}
+          - pattern-not-inside: function(..., double $ARG, ...) {...}
+          - pattern-not-inside: function(..., bool $ARG, ...) {...}
+          - pattern-not-inside: function(..., DateTime $ARG, ...) {...}
+          - pattern-not-inside: function(..., DateTimeInterface $ARG, ...) {...}
+          - pattern-not-inside: function(..., DateTimeImmutable $ARG, ...) {...}
       - pattern: $_POST
       - pattern: $_COOKIE
       - pattern: $_REQUEST
