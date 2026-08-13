@@ -24,20 +24,28 @@ rules:
     pattern-sinks:
       - patterns:
           - pattern-either:
-              - pattern: |
-                  StringBuilder $BUILDER = new StringBuilder();
-                  ...
-                  $BUILDER.Append("$SQL");
-                  ...
-                  $BUILDER. ... .Append($EXPR);
-              - pattern: |
-                  StringBuilder $BUILDER = new StringBuilder();
-                  ...
-                  $BUILDER.Append("$SQL"). ... .Append($EXPR);
-              - pattern: |
-                  StringBuilder $BUILDER = new StringBuilder("$SQL");
-                  ...
-                  $BUILDER. ... .Append($EXPR);
+              - patterns:
+                  - pattern-inside: |
+                      var $BUILDER = new StringBuilder();
+                      ...
+                  - pattern-either:
+                      - pattern: |
+                          $BUILDER.$APPEND("$SQL");
+                          ...
+                          $BUILDER. ... .$APPEND($EXPR);
+                      - pattern: |
+                          $BUILDER.$APPEND("$SQL"). ... .$APPEND($EXPR);
+                  - metavariable-regex:
+                      metavariable: $APPEND
+                      regex: ^Append(Line)?$
+              - patterns:
+                  - pattern: |
+                      var $BUILDER = new StringBuilder("$SQL");
+                      ...
+                      $BUILDER. ... .$APPEND($EXPR);
+                  - metavariable-regex:
+                      metavariable: $APPEND
+                      regex: ^Append(Line)?$
               - pattern: |
                   "$SQL" + $EXPR
               - pattern: |
@@ -142,7 +150,7 @@ rules:
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log|print|debug|exception).*$
-      - patterns: 
+      - patterns:
           - pattern-either:
             - pattern-inside: |
                 if (!System.Text.RegularExpressions.Regex.IsMatch($SAFE, $_)) { ... }
