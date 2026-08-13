@@ -78,6 +78,113 @@ public class HomeCtrl : Controller
         return View(users);
     }
 
+    public IActionResult TestVarBuilder1(string inputVal)
+    {
+        var sb = new StringBuilder();
+        sb.Append("SELECT * FROM Orders WHERE Status = ");
+        sb.Append("'shipped' AND Code = ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append(inputVal);
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilder2(string inputVal)
+    {
+        var sb = new StringBuilder();
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append("SELECT * FROM Orders WHERE Code = '").Append(inputVal).Append("'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilder3(string inputVal)
+    {
+        var sb = new StringBuilder("SELECT * FROM Orders WHERE Code = '");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.Append(inputVal).Append("'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilderAppendLine1(string inputVal)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("SELECT * FROM Orders WHERE Status = ");
+        sb.AppendLine("'shipped' AND Code = ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine(inputVal);
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilderAppendLine2(string inputVal)
+    {
+        var sb = new StringBuilder();
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine("SELECT * FROM Orders WHERE Code = '").AppendLine(inputVal).AppendLine("'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilderAppendLine3(string inputVal)
+    {
+        var sb = new StringBuilder("SELECT * FROM Orders WHERE Code = '");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine(inputVal).AppendLine("'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestBuilderAppendLine1(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("SELECT * FROM Orders WHERE Status = ");
+        sb.AppendLine("'shipped' AND Code = ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine(inputVal);
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestBuilderAppendLine2(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder();
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine("SELECT * FROM Orders WHERE Code = '").AppendLine(inputVal).AppendLine("'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestBuilderAppendLine3(string inputVal)
+    {
+        StringBuilder sb = new StringBuilder("SELECT * FROM Orders WHERE Code = '");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine(inputVal).AppendLine("'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilderAppendLineConcatArg(string inputVal, string otherVal)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("SELECT * FROM Orders WHERE ");
+        // ruleid: AIK_csharp_SQLInjection
+        sb.AppendLine("Status = 'shipped' AND Code = '" + inputVal + "' OR Ref = '" + otherVal + "'");
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
+    public IActionResult TestVarBuilderAppendLineSanitized(string inputVal)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("SELECT * FROM Orders WHERE Id = ");
+        // ok: AIK_csharp_SQLInjection
+        sb.AppendLine(Int32.Parse(inputVal).ToString());
+        var orders = _context.Orders.FromSqlRaw(sb.ToString()).ToList();
+        return View(orders);
+    }
+
     public IActionResult Test1(string inputVal,string inputVal2)
     {
         string query = "SELECT * FROM Users WHERE Name LIKE ";
@@ -226,7 +333,7 @@ public class HomeCtrl : Controller
         info.log(query);
 
        var users = MySqlHelper.ExecuteDataRowAsync(query).ToList();
-        
+
         return View(users);
     }
 
