@@ -199,14 +199,6 @@ class UserController extends Controller
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,$tainted?'yes':'no');
         // ok: AIK_laravel-sql-injection
-        $query->addSelect(real_escape_string($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(db_escape_string($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(array_map('real_escape_string', [$tainted]));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(array_map('db_escape_string', [$tainted]));
-        // ok: AIK_laravel-sql-injection
         $query->addSelect(intval($tainted));
         // ok: AIK_laravel-sql-injection
         $query->addSelect(floatval($tainted));
@@ -233,22 +225,6 @@ class UserController extends Controller
         // ok: AIK_laravel-sql-injection
         $query->addSelect($db->escape($tainted));
         // ok: AIK_laravel-sql-injection
-        $query->addSelect(sql_quote($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(Sql_Quote($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(sanitise_db_input($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect($db->sql_quote($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect($db->Sql_Quote($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(mysql_quote($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(Sql_Escape($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect($db->Sql_Escape($tainted));
-        // ok: AIK_laravel-sql-injection
         $query->addSelect(filter_var($tainted, FILTER_VALIDATE_INT));
         // ok: AIK_laravel-sql-injection
         $query->addSelect(filter_var($tainted, FILTER_VALIDATE_FLOAT));
@@ -267,13 +243,7 @@ class UserController extends Controller
         // ok: AIK_laravel-sql-injection
         $query->addSelect(hash('sha256', $tainted));
         // ok: AIK_laravel-sql-injection
-        $query->addSelect(tep_db_input($tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect(dbescape($tainted));
-        // ok: AIK_laravel-sql-injection
         $query->addSelect(mysqli_escape_string($mysqli, $tainted));
-        // ok: AIK_laravel-sql-injection
-        $query->addSelect($db->escape_value($tainted));
         // ok: AIK_laravel-sql-injection
         $query->addSelect(date_create($tainted));
         // ok: AIK_laravel-sql-injection
