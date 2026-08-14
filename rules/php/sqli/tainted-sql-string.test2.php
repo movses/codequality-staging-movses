@@ -22,6 +22,28 @@ class Vulnerable extends Action
         $this->resourceConnection = $resourceConnection;
     }
 
+    function getUnpaidOrderCount(): int
+    {
+        $customerId = (int) $this->customerSession->getCustomerId();
+
+        if ($customerId === 0) {
+        return 0;
+        }
+
+        $connection = $this->resourceConnection->getConnection();
+        $select = 'SELECT COUNT(*) FROM ' . $this->resourceConnection->getTableName('sales_order')
+        . ' WHERE customer_id = ' . $customerId
+        . ' AND total_due > ' . self::ZERO_TOLERANCE;
+
+        $status = (string) $this->request->getParam('status', '');
+        if ($status !== '') {
+        //ruleid: AIK_tainted-sql-string
+        $select .= " AND status = '" . $status . "'";
+        }
+
+        return (int) $connection->fetchOne($select);
+    }
+
   public function execute()
   {
         $connection = $this->resourceConnection->getConnection();
@@ -52,6 +74,33 @@ class Vulnerable extends Action
 
         //ruleid: AIK_tainted-sql-string
         $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->getRequest()->getServer('QUERY_STRING');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getParam('id');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getParams()['id'];
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getPost('id');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getPostValue('id');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getQuery('id');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getContent();
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getHeader('X-Product-Id');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getCookie('product_id');
+
+        //ruleid: AIK_tainted-sql-string
+        $sql = "SELECT * FROM catalog_product_entity WHERE entity_id = " . $this->request->getServer('QUERY_STRING');
 
         $result = $connection->fetchRow($sql);
 
