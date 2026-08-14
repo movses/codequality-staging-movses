@@ -39,7 +39,9 @@ rules:
           - pattern-inside: |
               use Magento\$_;
               ...
-          - pattern: $this->getRequest()->$METHOD(...)
+          - pattern-either:
+              - pattern: $this->request->$METHOD(...)
+              - pattern: $this->getRequest()->$METHOD(...)
           - metavariable-regex:
               metavariable: $METHOD
               regex: ^(getParam|getParams|getPost|getPostValue|getQuery|getContent|getHeader|getCookie|getServer)$
@@ -79,11 +81,19 @@ rules:
               - pattern: |
                   "$SQLSTR". $EXPR
               - pattern: |
+                  $VAR = "$SQLSTR" . $_;
+                  ...
+                  $VAR .= $EXPR;
+              - pattern: |
                   $VAR = "$SQLSTR";
                   ...
                   $VAR .= $EXPR;
               - pattern: |
                   $VAR = "$SQLSTR";
+                  ...
+                  $VAR = $VAR . $EXPR;
+              - pattern: |
+                  $VAR = "$SQLSTR" . $_;
                   ...
                   $VAR = $VAR . $EXPR;
           - metavariable-regex:
