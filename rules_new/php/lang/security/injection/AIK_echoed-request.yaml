@@ -31,4 +31,6 @@ rules:
   - patterns:
     - pattern-inside: |
         if (<... is_numeric($X) ...>) { ... }
+    - pattern-not-inside: |
+        if (<... !is_numeric($X) ...>) { ... }
     - pattern: $X
