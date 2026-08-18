@@ -28,3 +28,7 @@ rules:
   - patterns:
     - pattern-inside: echo <... $ANYFUNC(...) ...>;
     - pattern: $ANYFUNC(...)
+  - patterns:
+    - pattern-inside: |
+        if (<... is_numeric($X) ...>) { ... }
+    - pattern: $X
