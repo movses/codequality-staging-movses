@@ -48,3 +48,13 @@ jobs:
         run: |
           echo "Deploying using secret token: ${{ secrets.DEPLOY_TOKEN }}"
           deploy --token "${{ secrets.DEPLOY_TOKEN }}" --site acme-website
+
+      - name: Package 
+        run:
+        # ok: AIK_yaml_github-workflow-template-injection
+            working-directory: ${{ inputs.folder }}
+
+      - name: indented working-directory
+        run: pwd
+        # ok: AIK_yaml_github-workflow-template-injection
+        working-directory:   ${{ github.event.pull_request.title }}
