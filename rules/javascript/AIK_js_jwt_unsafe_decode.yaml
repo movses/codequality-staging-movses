@@ -15,7 +15,7 @@ rules:
               $LIB.decode($JWT, ...)
           - metavariable-regex:
               metavariable: $LIB
-              regex: ^jsonwebtoken|jws|react-native-pure-jwt|expo-jwt$
+              regex: ^jsonwebtoken|jws|react-native-pure-jwt|expo-jwt|jwt$
         - patterns:
           - pattern: jsontokens.decodeToken($JWT, ...)
           - pattern-not-inside: |
