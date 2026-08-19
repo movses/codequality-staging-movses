@@ -54,6 +54,12 @@ jobs:
         # ok: AIK_yaml_github-workflow-template-injection
             working-directory: ${{ inputs.folder }}
 
+      - name: Package 2
+        defaults:
+          run:
+            # ok: AIK_yaml_github-workflow-template-injection
+              working-directory: ${{ inputs.folder }}
+
       - name: indented working-directory
         run: pwd
         # ok: AIK_yaml_github-workflow-template-injection
