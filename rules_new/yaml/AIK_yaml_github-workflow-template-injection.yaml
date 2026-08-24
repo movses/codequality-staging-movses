@@ -18,5 +18,5 @@ rules:
           run: $RUN_CONTENT
       - metavariable-pattern:
           metavariable: $RUN_CONTENT
-          pattern-regex: '\${{\s*(?:github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)|github\.[^}]*\.inputs\.[^}\s]+|inputs\.[^}\s]+)\s*}}'
+          pattern-regex: '(?s)^(?!\s*working-directory\s*:).*?\${{\s*(?:github\.[^}]*\.(?:body|default_branch|email|head_ref|label|message|name|page_name|ref|title)|github\.[^}]*\.inputs\.[^}\s]+|inputs\.[^}\s]+)\s*}}'
       - focus-metavariable: $RUN_CONTENT
