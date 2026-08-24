@@ -29,156 +29,80 @@ rules:
   pattern-sinks:
     - patterns:
         - pattern-either:
-            - pattern: system($SINK)
-            - pattern: popen($SINK, $_)
-            - pattern: _popen($SINK, $_)
-            - pattern: _wsystem($SINK)
-            - pattern: WinExec($SINK, $_)
-            - pattern: ShellExecute($_, $_, $SINK, $_, $_, $_)
-            - pattern: g_spawn_command_line_sync($SINK, ...)
-            - pattern: execv($SINK, $_)
-            - pattern: execve($SINK, $_, $_)
-            - pattern: execvp($SINK, $_)
-            - pattern: posix_spawn($_, $SINK, $_, $_, $_, $_)
-            - pattern: CreateProcess($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
-            - pattern: CreateProcess($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
-            - pattern: CreateProcessW($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
-            - pattern: CreateProcessW($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
-            - pattern: CreateProcessA($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
-            - pattern: CreateProcessA($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
+            - patterns:
+                - pattern: $EXEC($SINK, ...)
+                - metavariable-regex:
+                    metavariable: $EXEC
+                    regex: ^(::)?(std::)?(_wsystem|_popen|system|popen|WinExec|execve?|execvp|g_spawn_command_line_sync)$
+            - patterns:
+                - pattern: $SHELL($_, $_, $SINK, $_, $_, $_)
+                - metavariable-regex:
+                    metavariable: $SHELL
+                    regex: ^(::)?(std::)?ShellExecute[AW]?$
+            - patterns:
+                - pattern: $SPAWN($_, $SINK, $_, $_, $_, $_)
+                - metavariable-regex:
+                    metavariable: $SPAWN
+                    regex: ^(::)?(std::)?posix_spawnp?$
+            - patterns:
+                - pattern-either:
+                    - pattern: $CREATE($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
+                    - pattern: $CREATE($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
+                - metavariable-regex:
+                    metavariable: $CREATE
+                    regex: ^(::)?(std::)?CreateProcess[AW]?$
         - focus-metavariable: $SINK
     - patterns:
         - pattern-either:
             - pattern: |
                 snprintf($CMD, $_, $SINK, ...);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 snprintf($CMD, $_, $_, ..., $SINK, ...);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 sprintf($CMD, $SINK, ...);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 sprintf($CMD, $_, ..., $SINK, ...);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 vsnprintf($CMD, $_, $SINK, $_);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 vsnprintf($CMD, $_, $_, $SINK);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 vsprintf($CMD, $SINK, $_);
                 ...
-                system($CMD);
+                $EXEC($CMD, ...);
             - pattern: |
                 vsprintf($CMD, $_, $SINK);
                 ...
-                system($CMD);
-            - pattern: |
-                snprintf($CMD, $_, $SINK, ...);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                snprintf($CMD, $_, $_, ..., $SINK, ...);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                sprintf($CMD, $SINK, ...);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                sprintf($CMD, $_, ..., $SINK, ...);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                snprintf($CMD, $_, $SINK, ...);
-                ...
-                _popen($CMD, ...);
-            - pattern: |
-                snprintf($CMD, $_, $_, ..., $SINK, ...);
-                ...
-                _popen($CMD, ...);
-            - pattern: |
-                sprintf($CMD, $SINK, ...);
-                ...
-                _popen($CMD, ...);
-            - pattern: |
-                sprintf($CMD, $_, ..., $SINK, ...);
-                ...
-                _popen($CMD, ...);
-            - pattern: |
-                snprintf($CMD, $_, $SINK, ...);
-                ...
-                g_spawn_command_line_sync($CMD, ...);
-            - pattern: |
-                snprintf($CMD, $_, $_, ..., $SINK, ...);
-                ...
-                g_spawn_command_line_sync($CMD, ...);
-            - pattern: |
-                sprintf($CMD, $SINK, ...);
-                ...
-                g_spawn_command_line_sync($CMD, ...);
-            - pattern: |
-                sprintf($CMD, $_, ..., $SINK, ...);
-                ...
-                g_spawn_command_line_sync($CMD, ...);
-            - pattern: |
-                strcpy($CMD, $SINK);
-                ...
-                system($CMD);
-            - pattern: |
-                strncpy($CMD, $SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
-                strcat($CMD, $SINK);
-                ...
-                system($CMD);
-            - pattern: |
-                strncat($CMD, $SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
-                stpcpy($CMD, $SINK);
-                ...
-                system($CMD);
-            - pattern: |
-                strlcpy($CMD, $SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
-                strlcat($CMD, $SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
-                memcpy($CMD, $SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
-                memmove($CMD, $SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
-                strcpy($CMD, $SINK);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                strncpy($CMD, $SINK, ...);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                strcat($CMD, $SINK);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                strncat($CMD, $SINK, ...);
-                ...
-                popen($CMD, ...);
+                $EXEC($CMD, ...);
+            - patterns:
+                - pattern: |
+                    $COPY($CMD, $SINK);
+                    ...
+                    $EXEC($CMD, ...);
+                - metavariable-regex:
+                    metavariable: $COPY
+                    regex: ^(::)?(std::)?(strcpy|stpcpy|strcat)$
+            - patterns:
+                - pattern: |
+                    $COPYN($CMD, $SINK, ...);
+                    ...
+                    $EXEC($CMD, ...);
+                - metavariable-regex:
+                    metavariable: $COPYN
+                    regex: ^(::)?(std::)?(strncpy|strncat|strlcpy|strlcat|memcpy|memmove)$
+        - metavariable-regex:
+            metavariable: $EXEC
+            regex: ^(::)?(std::)?(_wsystem|_popen|system|popen|WinExec|execve?|execvp|g_spawn_command_line_sync)$
         - focus-metavariable: $SINK

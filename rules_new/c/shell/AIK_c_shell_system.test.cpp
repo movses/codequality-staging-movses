@@ -46,6 +46,34 @@ void system_argv_bad(int argc, char **argv) {
     system(argv[1]);
 }
 
+void qualified_exec_argv_bad(int argc, char **argv) {
+    char *args[] = { argv[1], NULL };
+    // ruleid: AIK_c_shell_system
+    ::system(argv[1]);
+    // ruleid: AIK_c_shell_system
+    ::popen(argv[1], "r");
+    // ruleid: AIK_c_shell_system
+    ::execv(argv[1], args);
+    // ruleid: AIK_c_shell_system
+    ::execve(argv[1], args, NULL);
+    // ruleid: AIK_c_shell_system
+    ::execvp(argv[1], args);
+}
+
+void std_qualified_exec_argv_bad(int argc, char **argv) {
+    char *args[] = { argv[1], NULL };
+    // ruleid: AIK_c_shell_system
+    std::system(argv[1]);
+    // ruleid: AIK_c_shell_system
+    std::popen(argv[1], "r");
+    // ruleid: AIK_c_shell_system
+    std::execv(argv[1], args);
+    // ruleid: AIK_c_shell_system
+    std::execve(argv[1], args, NULL);
+    // ruleid: AIK_c_shell_system
+    std::execvp(argv[1], args);
+}
+
 void system_getenv_bad() {
     char *cmd = getenv("CMD");
     // ruleid: AIK_c_shell_system
@@ -129,6 +157,15 @@ void posix_spawn_argv_bad(int argc, char **argv) {
     char *args[] = { argv[1], NULL };
     // ruleid: AIK_c_shell_system
     posix_spawn(&pid, argv[1], NULL, NULL, args, NULL);
+    // ruleid: AIK_c_shell_system
+    ::posix_spawn(&pid, argv[1], NULL, NULL, args, NULL);
+}
+
+void shellexecute_qualified_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    ::ShellExecute(NULL, "open", argv[1], NULL, NULL, 1);
+    // ruleid: AIK_c_shell_system
+    std::ShellExecute(NULL, "open", argv[1], NULL, NULL, 1);
 }
 
 void posix_spawn_non_path_params_ok(posix_spawn_file_actions_t *file_actions,
@@ -171,6 +208,17 @@ void createprocess_non_path_ok(int inherit, unsigned flags, void *env, char *cwd
                                void *startup, void *info) {
     // ok: AIK_c_shell_system
     CreateProcess("proc.exe", NULL, NULL, NULL, inherit, flags, env, cwd, startup, info);
+}
+
+void createprocess_qualified_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    ::CreateProcess(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+
+    // ruleid: AIK_c_shell_system
+    ::CreateProcessA("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+
+    // ruleid: AIK_c_shell_system
+    ::CreateProcessW("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 }
 
 void popen_ok_literal() {
@@ -238,6 +286,13 @@ void system_strcpy_argv_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
     strcpy(cmd, argv[1]);
     system(cmd);
+}
+
+void std_system_strcpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    std::strcpy(cmd, argv[1]);
+    std::system(cmd);
 }
 
 void system_strcat_argv_bad(int argc, char **argv) {
