@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
+#include <wchar.h>
 #include <unistd.h>
 #include <spawn.h>
 
@@ -340,6 +341,32 @@ void popen_mode_ok(char *mode) {
 void shellexecute_non_path_ok(char *operation, char *params, char *dir) {
     // ok: AIK_c_shell_system
     ShellExecute(NULL, operation, "fixed.exe", params, dir, 1);
+}
+
+void shellexecutea_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    ShellExecuteA(NULL, "open", argv[1], NULL, NULL, 1);
+}
+
+void shellexecutea_getenv_bad(void) {
+    char *path = getenv("EXE");
+    // ruleid: AIK_c_shell_system
+    ShellExecuteA(NULL, "open", path, NULL, NULL, 1);
+}
+
+void shellexecutew_param_bad(wchar_t *path) {
+    // ruleid: AIK_c_shell_system
+    ShellExecuteW(NULL, L"open", path, NULL, NULL, 1);
+}
+
+void shellexecutea_show_ok(int show) {
+    // ok: AIK_c_shell_system
+    ShellExecuteA(NULL, "open", "fixed.exe", NULL, NULL, show);
+}
+
+void shellexecutew_non_path_ok(wchar_t *operation, wchar_t *params, wchar_t *dir) {
+    // ok: AIK_c_shell_system
+    ShellExecuteW(NULL, operation, L"fixed.exe", params, dir, 1);
 }
 
 void execve_non_path_ok(char **args, char **envp) {

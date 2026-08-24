@@ -8,7 +8,11 @@ rules:
   mode: taint
   pattern-sources:
     - pattern: argv[...]
-    - pattern: getenv(...)
+    - patterns:
+        - pattern: $GETENV(...)
+        - metavariable-regex:
+            metavariable: $GETENV
+            regex: ^((::)?(std::)?getenv)$
     - patterns:
         - pattern-inside: |
             $_ $_(..., $_ $ARG, ...) {
@@ -17,13 +21,26 @@ rules:
         - focus-metavariable: $ARG
     - patterns:
         - pattern-either:
-            - pattern: fgets($BUF, ...)
-            - pattern: scanf($_, $BUF, ...)
-            - pattern: recv($_, $BUF, ...)
-            - pattern: read($_, $BUF, ...)
-            - pattern: fread($BUF, ...)
-            - pattern: fscanf($_, $_, $BUF, ...)
-            - pattern: gets($BUF)
+            - patterns:
+                - pattern: $STDIO($BUF, ...)
+                - metavariable-regex:
+                    metavariable: $STDIO
+                    regex: ^((::)?(std::)?(fgets|fread)|(::)?gets)$
+            - patterns:
+                - pattern: $SCANF($_, $BUF, ...)
+                - metavariable-regex:
+                    metavariable: $SCANF
+                    regex: ^((::)?(std::)?scanf)$
+            - patterns:
+                - pattern: $FSCANF($_, $_, $BUF, ...)
+                - metavariable-regex:
+                    metavariable: $FSCANF
+                    regex: ^((::)?(std::)?fscanf)$
+            - patterns:
+                - pattern: $POSIX($_, $BUF, ...)
+                - metavariable-regex:
+                    metavariable: $POSIX
+                    regex: ^(::)?(recv|read)$
         - focus-metavariable: $BUF
       by-side-effect: true
   pattern-sinks:
@@ -33,39 +50,39 @@ rules:
                 - pattern: $EXEC1($SINK)
                 - metavariable-regex:
                     metavariable: $EXEC1
-                    regex: ^(::)?(std::)?(system|_wsystem)$
+                    regex: ^((::)?(std::)?system|(::)?_wsystem)$
             - patterns:
                 - pattern: $EXEC2($SINK, $_)
                 - metavariable-regex:
                     metavariable: $EXEC2
-                    regex: ^(::)?(std::)?(popen|_popen|WinExec|execv|execvp)$
+                    regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
             - patterns:
                 - pattern: $EXEC3($SINK, $_, $_)
                 - metavariable-regex:
                     metavariable: $EXEC3
-                    regex: ^(::)?(std::)?execve$
+                    regex: ^(::)?execve$
             - patterns:
                 - pattern: $GSPAWN($SINK, ...)
                 - metavariable-regex:
                     metavariable: $GSPAWN
-                    regex: ^(::)?(std::)?g_spawn_command_line_sync$
+                    regex: ^(::)?g_spawn_command_line_sync$
             - patterns:
                 - pattern: $SHELL($_, $_, $SINK, $_, $_, $_)
                 - metavariable-regex:
                     metavariable: $SHELL
-                    regex: ^(::)?(std::)?ShellExecute[AW]?$
+                    regex: ^(::)?ShellExecute[AW]?$
             - patterns:
                 - pattern: $SPAWN($_, $SINK, $_, $_, $_, $_)
                 - metavariable-regex:
                     metavariable: $SPAWN
-                    regex: ^(::)?(std::)?posix_spawnp?$
+                    regex: ^(::)?posix_spawnp?$
             - patterns:
                 - pattern-either:
                     - pattern: $CREATE($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
                     - pattern: $CREATE($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
                 - metavariable-regex:
                     metavariable: $CREATE
-                    regex: ^(::)?(std::)?CreateProcess[AW]?$
+                    regex: ^(::)?CreateProcess[AW]?$
         - focus-metavariable: $SINK
     - patterns:
         - pattern-either:
@@ -75,38 +92,58 @@ rules:
                     $EXEC1($CMD);
                 - metavariable-regex:
                     metavariable: $EXEC1
-                    regex: ^(::)?(std::)?(system|_wsystem)$
+                    regex: ^((::)?(std::)?system|(::)?_wsystem)$
             - patterns:
                 - pattern-inside: |
                     ...
                     $EXEC2($CMD, $_);
                 - metavariable-regex:
                     metavariable: $EXEC2
-                    regex: ^(::)?(std::)?(popen|_popen)$
+                    regex: ^(::)?(popen|_popen)$
             - patterns:
                 - pattern-inside: |
                     ...
                     $GSPAWN($CMD, ...);
                 - metavariable-regex:
                     metavariable: $GSPAWN
-                    regex: ^(::)?(std::)?g_spawn_command_line_sync$
+                    regex: ^(::)?g_spawn_command_line_sync$
         - pattern-either:
-            - pattern: snprintf($CMD, $_, $SINK, ...)
-            - pattern: snprintf($CMD, $_, $_, ..., $SINK, ...)
-            - pattern: sprintf($CMD, $SINK, ...)
-            - pattern: sprintf($CMD, $_, ..., $SINK, ...)
-            - pattern: vsnprintf($CMD, $_, $SINK, $_)
-            - pattern: vsnprintf($CMD, $_, $_, $SINK)
-            - pattern: vsprintf($CMD, $SINK, $_)
-            - pattern: vsprintf($CMD, $_, $SINK)
+            - patterns:
+                - pattern-either:
+                    - pattern: $SNPRINTF($CMD, $_, $SINK, ...)
+                    - pattern: $SNPRINTF($CMD, $_, $_, ..., $SINK, ...)
+                - metavariable-regex:
+                    metavariable: $SNPRINTF
+                    regex: ^((::)?(std::)?snprintf)$
+            - patterns:
+                - pattern-either:
+                    - pattern: $SPRINTF($CMD, $SINK, ...)
+                    - pattern: $SPRINTF($CMD, $_, ..., $SINK, ...)
+                - metavariable-regex:
+                    metavariable: $SPRINTF
+                    regex: ^((::)?(std::)?sprintf)$
+            - patterns:
+                - pattern-either:
+                    - pattern: $VSNPRINTF($CMD, $_, $SINK, $_)
+                    - pattern: $VSNPRINTF($CMD, $_, $_, $SINK)
+                - metavariable-regex:
+                    metavariable: $VSNPRINTF
+                    regex: ^((::)?(std::)?vsnprintf)$
+            - patterns:
+                - pattern-either:
+                    - pattern: $VSPRINTF($CMD, $SINK, $_)
+                    - pattern: $VSPRINTF($CMD, $_, $SINK)
+                - metavariable-regex:
+                    metavariable: $VSPRINTF
+                    regex: ^((::)?(std::)?vsprintf)$
             - patterns:
                 - pattern: $COPY($CMD, $SINK)
                 - metavariable-regex:
                     metavariable: $COPY
-                    regex: ^(::)?(std::)?(strcpy|stpcpy|strcat)$
+                    regex: ^((::)?(std::)?(strcpy|strcat)|(::)?stpcpy)$
             - patterns:
                 - pattern: $COPYN($CMD, $SINK, $_)
                 - metavariable-regex:
                     metavariable: $COPYN
-                    regex: ^(::)?(std::)?(strncpy|strncat|strlcpy|strlcat|memcpy|memmove)$
+                    regex: ^((::)?(std::)?(strncpy|strncat|memcpy|memmove)|(::)?(strlcpy|strlcat))$
         - focus-metavariable: $SINK

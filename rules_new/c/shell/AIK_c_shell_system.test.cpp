@@ -1,6 +1,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
+#include <cstdarg>
 #include <string>
 #include <unistd.h>
 #include <spawn.h>
@@ -61,17 +62,19 @@ void qualified_exec_argv_bad(int argc, char **argv) {
 }
 
 void std_qualified_exec_argv_bad(int argc, char **argv) {
-    char *args[] = { argv[1], NULL };
     // ruleid: AIK_c_shell_system
     std::system(argv[1]);
+}
+
+void global_qualified_platform_exec_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
-    std::popen(argv[1], "r");
+    ::_wsystem(argv[1]);
     // ruleid: AIK_c_shell_system
-    std::execv(argv[1], args);
+    ::_popen(argv[1], "r");
     // ruleid: AIK_c_shell_system
-    std::execve(argv[1], args, NULL);
+    ::WinExec(argv[1], 1);
     // ruleid: AIK_c_shell_system
-    std::execvp(argv[1], args);
+    ::g_spawn_command_line_sync(argv[1], NULL, NULL, NULL, NULL);
 }
 
 void system_getenv_bad() {
@@ -164,8 +167,30 @@ void posix_spawn_argv_bad(int argc, char **argv) {
 void shellexecute_qualified_argv_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
     ::ShellExecute(NULL, "open", argv[1], NULL, NULL, 1);
+}
+
+void shellexecutea_argv_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
-    std::ShellExecute(NULL, "open", argv[1], NULL, NULL, 1);
+    ShellExecuteA(NULL, "open", argv[1], NULL, NULL, 1);
+    // ruleid: AIK_c_shell_system
+    ::ShellExecuteA(NULL, "open", argv[1], NULL, NULL, 1);
+}
+
+void shellexecutew_param_bad(wchar_t *path) {
+    // ruleid: AIK_c_shell_system
+    ShellExecuteW(NULL, L"open", path, NULL, NULL, 1);
+    // ruleid: AIK_c_shell_system
+    ::ShellExecuteW(NULL, L"open", path, NULL, NULL, 1);
+}
+
+void shellexecutea_show_ok(int show) {
+    // ok: AIK_c_shell_system
+    ShellExecuteA(NULL, "open", "fixed.exe", NULL, NULL, show);
+}
+
+void shellexecutew_non_path_ok(wchar_t *operation, wchar_t *params, wchar_t *dir) {
+    // ok: AIK_c_shell_system
+    ShellExecuteW(NULL, operation, L"fixed.exe", params, dir, 1);
 }
 
 void posix_spawn_non_path_params_ok(posix_spawn_file_actions_t *file_actions,
@@ -254,6 +279,57 @@ void system_scanf_bad() {
     system(buf);
 }
 
+void std_stdio_sources_bad() {
+    char buf[256];
+    char *env = std::getenv("CMD");
+    // ruleid: AIK_c_shell_system
+    system(env);
+    std::fgets(buf, sizeof(buf), stdin);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    std::scanf("%255s", buf);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    std::fread(buf, 1, sizeof(buf) - 1, stdin);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    std::fscanf(stdin, "%255s", buf);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+}
+
+void global_stdio_sources_bad() {
+    char buf[256];
+    char *env = ::getenv("CMD");
+    // ruleid: AIK_c_shell_system
+    system(env);
+    ::fgets(buf, sizeof(buf), stdin);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    ::scanf("%255s", buf);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    ::fread(buf, 1, sizeof(buf) - 1, stdin);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    ::fscanf(stdin, "%255s", buf);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    ::gets(buf);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+}
+
+void global_posix_sources_bad(int sock, int fd) {
+    char buf[256];
+    ::recv(sock, buf, sizeof(buf) - 1, 0);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+    ::read(fd, buf, sizeof(buf) - 1);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+}
+
 void system_param_cmd_bad(char *cmd) {
     // ruleid: AIK_c_shell_system
     system(cmd);
@@ -272,6 +348,66 @@ void system_sprintf_getenv_bad() {
     // ruleid: AIK_c_shell_system
     sprintf(cmd, "cat %s", file);
     system(cmd);
+}
+
+void std_format_builders_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    std::snprintf(cmd, sizeof(cmd), "ls %s", argv[1]);
+    std::system(cmd);
+    // ruleid: AIK_c_shell_system
+    std::sprintf(cmd, "cat %s", argv[1]);
+    std::system(cmd);
+}
+
+void global_format_builders_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    ::snprintf(cmd, sizeof(cmd), "ls %s", argv[1]);
+    ::system(cmd);
+    // ruleid: AIK_c_shell_system
+    ::sprintf(cmd, "cat %s", argv[1]);
+    ::system(cmd);
+}
+
+void std_vsnprintf_fmt_bad(char *fmt, ...) {
+    char cmd[256];
+    va_list ap;
+    va_start(ap, fmt);
+    // ruleid: AIK_c_shell_system
+    std::vsnprintf(cmd, sizeof(cmd), fmt, ap);
+    std::system(cmd);
+    va_end(ap);
+}
+
+void global_vsprintf_fmt_bad(char *fmt, ...) {
+    char cmd[256];
+    va_list ap;
+    va_start(ap, fmt);
+    // ruleid: AIK_c_shell_system
+    ::vsprintf(cmd, fmt, ap);
+    ::system(cmd);
+    va_end(ap);
+}
+
+void std_vsprintf_fmt_bad(char *fmt, ...) {
+    char cmd[256];
+    va_list ap;
+    va_start(ap, fmt);
+    // ruleid: AIK_c_shell_system
+    std::vsprintf(cmd, fmt, ap);
+    std::system(cmd);
+    va_end(ap);
+}
+
+void global_vsnprintf_fmt_bad(char *fmt, ...) {
+    char cmd[256];
+    va_list ap;
+    va_start(ap, fmt);
+    // ruleid: AIK_c_shell_system
+    ::vsnprintf(cmd, sizeof(cmd), fmt, ap);
+    ::system(cmd);
+    va_end(ap);
 }
 
 void popen_snprintf_argv_bad(int argc, char **argv) {
@@ -349,6 +485,81 @@ void system_memmove_argv_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
     memmove(cmd, argv[1], 64);
     system(cmd);
+}
+
+void system_strncpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    strncpy(cmd, argv[1], sizeof(cmd) - 1);
+    system(cmd);
+}
+
+void popen_strncat_argv_bad(int argc, char **argv) {
+    char cmd[256] = "cat ";
+    // ruleid: AIK_c_shell_system
+    strncat(cmd, argv[1], 100);
+    popen(cmd, "r");
+}
+
+void system_strlcat_argv_bad(int argc, char **argv) {
+    char cmd[256] = "ls ";
+    // ruleid: AIK_c_shell_system
+    strlcat(cmd, argv[1], sizeof(cmd));
+    system(cmd);
+}
+
+void global_copy_family_argv_bad(int argc, char **argv) {
+    char a[256], b[256] = "ls ", c[256];
+    // ruleid: AIK_c_shell_system
+    ::strcpy(a, argv[1]);
+    system(a);
+    // ruleid: AIK_c_shell_system
+    ::strcat(b, argv[1]);
+    system(b);
+    // ruleid: AIK_c_shell_system
+    ::stpcpy(c, argv[1]);
+    system(c);
+}
+
+void global_copyn_family_argv_bad(int argc, char **argv) {
+    char a[256], b[256] = "ls ", c[256], d[256] = "cat ", e[256], f[256];
+    // ruleid: AIK_c_shell_system
+    ::strncpy(a, argv[1], sizeof(a) - 1);
+    system(a);
+    // ruleid: AIK_c_shell_system
+    ::strncat(b, argv[1], 100);
+    system(b);
+    // ruleid: AIK_c_shell_system
+    ::strlcpy(c, argv[1], sizeof(c));
+    system(c);
+    // ruleid: AIK_c_shell_system
+    ::strlcat(d, argv[1], sizeof(d));
+    system(d);
+    // ruleid: AIK_c_shell_system
+    ::memcpy(e, argv[1], 64);
+    system(e);
+    // ruleid: AIK_c_shell_system
+    ::memmove(f, argv[1], 64);
+    system(f);
+}
+
+void std_copy_family_argv_bad(int argc, char **argv) {
+    char a[256] = "ls ", b[256], c[256] = "cat ", d[256], e[256];
+    // ruleid: AIK_c_shell_system
+    std::strcat(a, argv[1]);
+    system(a);
+    // ruleid: AIK_c_shell_system
+    std::strncpy(b, argv[1], sizeof(b) - 1);
+    system(b);
+    // ruleid: AIK_c_shell_system
+    std::strncat(c, argv[1], 100);
+    system(c);
+    // ruleid: AIK_c_shell_system
+    std::memcpy(d, argv[1], 64);
+    system(d);
+    // ruleid: AIK_c_shell_system
+    std::memmove(e, argv[1], 64);
+    system(e);
 }
 
 void system_snprintf_size_ok(int n) {
