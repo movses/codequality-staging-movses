@@ -26,7 +26,6 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
     # GitHub in isolated mode with feature flag: use sparse clone
     if (params.get("scm_type") == "github"
             and params.get("scm_repo_url")
-            and params.get("previous_scan_commit_sha")
             and params.get("codequality_github_sparse_clone")
             and IS_ISOLATED_LAMBDA == "1"):
         try:
@@ -305,11 +304,14 @@ def _download_via_sparse_clone(params: dict) -> tuple:
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
 
     git_url = params.get("scm_repo_url")
+    # On the first scan there is no previous_scan_commit_sha yet; fall back to
+    # start_commit_sha so the diff covers all lines changed in this PR.
+    prev_scan_sha = params.get("previous_scan_commit_sha") or params["start_commit_sha"]
     result = sparse_clone_and_extract(
         git_url=git_url,
         start_sha=params["start_commit_sha"],
         end_sha=params["commit_sha"],
-        prev_scan_sha=params["previous_scan_commit_sha"],
+        prev_scan_sha=prev_scan_sha,
         start_files=start_files,
         end_files=end_files,
     )
