@@ -372,3 +372,41 @@ void system_strcpy_ok_literal() {
     // ok: AIK_c_shell_system
     system(cmd);
 }
+
+namespace jobs {
+    int system(const char *label, int flags);
+    int popen(const char *label, const char *mode, int flags);
+    int execv(const char *label, char **fields, int flags);
+}
+
+using namespace jobs;
+
+void overloaded_system_ok(int argc, char **argv) {
+    // ok: AIK_c_shell_system
+    system(argv[1], 0);
+}
+
+void overloaded_popen_ok(int argc, char **argv) {
+    // ok: AIK_c_shell_system
+    popen(argv[1], "r", 0);
+}
+
+void overloaded_execv_ok(int argc, char **argv) {
+    char *fields[] = { argv[1], NULL };
+    // ok: AIK_c_shell_system
+    execv(argv[1], fields, 0);
+}
+
+void overloaded_system_after_sprintf_ok(int argc, char **argv) {
+    char label[256];
+    // ok: AIK_c_shell_system
+    snprintf(label, sizeof(label), "job %s", argv[1]);
+    system(label, 0);
+}
+
+void overloaded_system_after_strcpy_ok(int argc, char **argv) {
+    char label[256];
+    // ok: AIK_c_shell_system
+    strcpy(label, argv[1]);
+    system(label, 0);
+}
