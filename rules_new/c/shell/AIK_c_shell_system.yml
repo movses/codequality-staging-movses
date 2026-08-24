@@ -104,5 +104,5 @@ rules:
                     regex: ^(::)?(std::)?(strncpy|strncat|strlcpy|strlcat|memcpy|memmove)$
         - metavariable-regex:
             metavariable: $EXEC
-            regex: ^(::)?(std::)?(_wsystem|_popen|system|popen|WinExec|execve?|execvp|g_spawn_command_line_sync)$
+            regex: ^(::)?(std::)?(_wsystem|_popen|system|popen|WinExec|execve?|execvp)$
         - focus-metavariable: $SINK
