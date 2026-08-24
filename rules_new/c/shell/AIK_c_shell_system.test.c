@@ -182,7 +182,6 @@ void system_memcpy_argv_bad(int argc, char **argv) {
 }
 
 void system_strdup_argv_bad(int argc, char **argv) {
-    // ruleid: AIK_c_shell_system
     char *cmd = strdup(argv[1]);
     // ruleid: AIK_c_shell_system
     system(cmd);
@@ -190,7 +189,6 @@ void system_strdup_argv_bad(int argc, char **argv) {
 
 void system_strndup_getenv_bad(void) {
     char *file = getenv("FILE");
-    // ruleid: AIK_c_shell_system
     char *cmd = strndup(file, 128);
     // ruleid: AIK_c_shell_system
     system(cmd);

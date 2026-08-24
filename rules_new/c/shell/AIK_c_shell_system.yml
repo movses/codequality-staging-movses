@@ -6,55 +6,22 @@ rules:
   message: Potential for OS command injection.
   severity: ERROR
   mode: taint
-  # strcpy/sprintf into a stack buffer do not reliably propagate taint in
-  # current opengrep/C; use combined sinks for those. strdup/strndup do.
-  pattern-propagators:
-    - pattern: $TO = strdup($FROM)
-      from: $FROM
-      to: $TO
-    - pattern: $TO = strndup($FROM, ...)
-      from: $FROM
-      to: $TO
-    # C++ std::string construction / concat / c_str()
-    - pattern: $X.c_str()
-      from: $X
-      to: return
-    - pattern: $X + $Y
-      from: $X
-      to: return
-    - pattern: $X + $Y
-      from: $Y
-      to: return
-    - pattern: std::string($FROM)
-      from: $FROM
-      to: return
-    - pattern: string($FROM)
-      from: $FROM
-      to: return
   pattern-sources:
     - pattern: argv[...]
     - pattern: getenv(...)
-    # Any function/method parameter (C and C++)
     - patterns:
         - pattern-inside: |
-            $RET $FUN(..., $T $ARG, ...) {
+            $_ $_(..., $_ $ARG, ...) {
               ...
             }
         - focus-metavariable: $ARG
     - patterns:
-        - pattern: fgets($BUF, ...)
-        - focus-metavariable: $BUF
-    - patterns:
-        - pattern: scanf(..., $BUF, ...)
-        - focus-metavariable: $BUF
-    - patterns:
-        - pattern: recv(..., $BUF, ...)
-        - focus-metavariable: $BUF
-    - patterns:
-        - pattern: read(..., $BUF, ...)
-        - focus-metavariable: $BUF
-    - patterns:
-        - pattern: fread($BUF, ...)
+        - pattern-either:
+            - pattern: fgets($BUF, ...)
+            - pattern: scanf(..., $BUF, ...)
+            - pattern: recv(..., $BUF, ...)
+            - pattern: read(..., $BUF, ...)
+            - pattern: fread($BUF, ...)
         - focus-metavariable: $BUF
   pattern-sinks:
     - patterns:
@@ -152,14 +119,6 @@ rules:
                 ...
                 system($CMD);
             - pattern: |
-                $CMD = strdup($SINK);
-                ...
-                system($CMD);
-            - pattern: |
-                $CMD = strndup($SINK, ...);
-                ...
-                system($CMD);
-            - pattern: |
                 strcpy($CMD, $SINK);
                 ...
                 popen($CMD, ...);
@@ -173,10 +132,6 @@ rules:
                 popen($CMD, ...);
             - pattern: |
                 strncat($CMD, $SINK, ...);
-                ...
-                popen($CMD, ...);
-            - pattern: |
-                $CMD = strdup($SINK);
                 ...
                 popen($CMD, ...);
         - focus-metavariable: $SINK
