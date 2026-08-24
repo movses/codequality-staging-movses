@@ -307,6 +307,10 @@ def _download_via_sparse_clone(params: dict) -> tuple:
     # On the first scan there is no previous_scan_commit_sha yet; fall back to
     # start_commit_sha so the diff covers all lines changed in this PR.
     prev_scan_sha = params.get("previous_scan_commit_sha") or params["start_commit_sha"]
+    # This function will do the following:
+    # 1) Do a sparse checkout (limited file set including history since start_commit)
+    # 2) Zip both start_commit and end_commit
+    # 3) Compare prev_sha vs end_commit_sha for code quality line filtering
     result = sparse_clone_and_extract(
         git_url=git_url,
         start_sha=params["start_commit_sha"],
