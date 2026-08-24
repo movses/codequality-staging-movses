@@ -33,7 +33,7 @@ rules:
                 - pattern: $EXEC($SINK, ...)
                 - metavariable-regex:
                     metavariable: $EXEC
-                    regex: ^(::)?(std::)?(_wsystem|_popen|system|popen|WinExec|execve?|execvp|g_spawn_command_line_sync)$
+                    regex: ^(::)?(std::)?(_wsystem|_popen|system|popen|WinExec|execve?|execvp)$
             - patterns:
                 - pattern: $SHELL($_, $_, $SINK, $_, $_, $_)
                 - metavariable-regex:
