@@ -1,5 +1,9 @@
 #include <cstdlib>
+#include <cstdio>
+#include <cstring>
 #include <string>
+#include <unistd.h>
+#include <spawn.h>
 
 using namespace std;
 
@@ -35,4 +39,281 @@ void prop_solve_ok() {
 void system_ok_literal_cpp() {
     // ok: AIK_c_shell_system
     system("ls -la");
+}
+
+void system_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    system(argv[1]);
+}
+
+void system_getenv_bad() {
+    char *cmd = getenv("CMD");
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void popen_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    popen(argv[1], "r");
+}
+
+void _popen_getenv_bad() {
+    char *cmd = getenv("CMD");
+    // ruleid: AIK_c_shell_system
+    _popen(cmd, "r");
+}
+
+void _wsystem_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    _wsystem(argv[1]);
+}
+
+void winexec_getenv_bad() {
+    char *cmd = getenv("WIN_CMD");
+    // ruleid: AIK_c_shell_system
+    WinExec(cmd, 1);
+}
+
+void winexec_show_ok(int show) {
+    // ok: AIK_c_shell_system
+    WinExec("fixed.exe", show);
+}
+
+void shellexecute_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    ShellExecute(NULL, "open", argv[1], NULL, NULL, 1);
+}
+
+void shellexecute_show_ok(int show) {
+    // ok: AIK_c_shell_system
+    ShellExecute(NULL, "open", "fixed.exe", NULL, NULL, show);
+}
+
+void shellexecute_non_path_ok(char *operation, char *params, char *dir) {
+    // ok: AIK_c_shell_system
+    ShellExecute(NULL, operation, "fixed.exe", params, dir, 1);
+}
+
+void g_spawn_getenv_bad() {
+    char *cmd = getenv("GCMD");
+    // ruleid: AIK_c_shell_system
+    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
+}
+
+void execv_argv_bad(int argc, char **argv) {
+    char *args[] = { argv[1], NULL };
+    // ruleid: AIK_c_shell_system
+    execv(argv[1], args);
+}
+
+void execve_getenv_bad() {
+    char *path = getenv("BIN");
+    char *args[] = { path, NULL };
+    // ruleid: AIK_c_shell_system
+    execve(path, args, NULL);
+}
+
+void execvp_argv_bad(int argc, char **argv) {
+    char *args[] = { argv[1], NULL };
+    // ruleid: AIK_c_shell_system
+    execvp(argv[1], args);
+}
+
+void execve_non_path_ok(char **args, char **envp) {
+    // ok: AIK_c_shell_system
+    execve("/bin/ls", args, envp);
+}
+
+void posix_spawn_argv_bad(int argc, char **argv) {
+    pid_t pid;
+    char *args[] = { argv[1], NULL };
+    // ruleid: AIK_c_shell_system
+    posix_spawn(&pid, argv[1], NULL, NULL, args, NULL);
+}
+
+void posix_spawn_non_path_params_ok(posix_spawn_file_actions_t *file_actions,
+                                    posix_spawnattr_t *attributes,
+                                    char **spawn_argv,
+                                    char **envp) {
+    pid_t pid;
+    // ok: AIK_c_shell_system
+    posix_spawn(&pid, "/bin/echo", file_actions, attributes, spawn_argv, envp);
+}
+
+void createprocess_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    CreateProcess(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+
+    // ruleid: AIK_c_shell_system
+    CreateProcess("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+}
+
+void createprocessa_argv_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    CreateProcessA(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+
+    // ruleid: AIK_c_shell_system
+    CreateProcessA("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+}
+
+void createprocessw_getenv_bad() {
+    char *cmd = getenv("WCMD");
+    // ruleid: AIK_c_shell_system
+    CreateProcessW(cmd, NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+}
+
+void createprocessw_cmdline_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system
+    CreateProcessW("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+}
+
+void createprocess_non_path_ok(int inherit, unsigned flags, void *env, char *cwd,
+                               void *startup, void *info) {
+    // ok: AIK_c_shell_system
+    CreateProcess("proc.exe", NULL, NULL, NULL, inherit, flags, env, cwd, startup, info);
+}
+
+void popen_ok_literal() {
+    // ok: AIK_c_shell_system
+    FILE *fp = popen("cat /etc/hosts", "r");
+    if (fp) {
+        pclose(fp);
+    }
+}
+
+void popen_mode_ok(char *mode) {
+    // ok: AIK_c_shell_system
+    popen("ls -la", mode);
+}
+
+void execv_ok_literal() {
+    char *args[] = { "/bin/ls", "-l", NULL };
+    // ok: AIK_c_shell_system
+    execv("/bin/ls", args);
+}
+
+void system_fgets_bad() {
+    char buf[256];
+    fgets(buf, sizeof(buf), stdin);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+}
+
+void system_scanf_bad() {
+    char buf[256];
+    scanf("%255s", buf);
+    // ruleid: AIK_c_shell_system
+    system(buf);
+}
+
+void system_param_cmd_bad(char *cmd) {
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_snprintf_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    snprintf(cmd, sizeof(cmd), "ls %s", argv[1]);
+    system(cmd);
+}
+
+void system_sprintf_getenv_bad() {
+    char cmd[256];
+    char *file = getenv("FILE");
+    // ruleid: AIK_c_shell_system
+    sprintf(cmd, "cat %s", file);
+    system(cmd);
+}
+
+void popen_snprintf_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    snprintf(cmd, sizeof(cmd), "cat %s", argv[1]);
+    popen(cmd, "r");
+}
+
+void system_strcpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    strcpy(cmd, argv[1]);
+    system(cmd);
+}
+
+void system_strcat_argv_bad(int argc, char **argv) {
+    char cmd[256] = "ls ";
+    // ruleid: AIK_c_shell_system
+    strcat(cmd, argv[1]);
+    system(cmd);
+}
+
+void system_memcpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    memcpy(cmd, argv[1], 64);
+    system(cmd);
+}
+
+void popen_strcpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    strcpy(cmd, argv[1]);
+    popen(cmd, "r");
+}
+
+void _popen_snprintf_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    snprintf(cmd, sizeof(cmd), "cat %s", argv[1]);
+    _popen(cmd, "r");
+}
+
+void g_spawn_sprintf_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    sprintf(cmd, "cat %s", argv[1]);
+    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
+}
+
+void system_stpcpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    stpcpy(cmd, argv[1]);
+    system(cmd);
+}
+
+void system_strlcpy_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    strlcpy(cmd, argv[1], sizeof(cmd));
+    system(cmd);
+}
+
+void system_memmove_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    memmove(cmd, argv[1], 64);
+    system(cmd);
+}
+
+void system_snprintf_size_ok(int n) {
+    char cmd[256];
+    snprintf(cmd, n, "ls -la");
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_snprintf_fmt_bad(char *fmt) {
+    char cmd[256];
+    // ruleid: AIK_c_shell_system
+    snprintf(cmd, sizeof(cmd), fmt);
+    system(cmd);
+}
+
+void system_strcpy_ok_literal() {
+    char cmd[256];
+    // ok: AIK_c_shell_system
+    strcpy(cmd, "ls -la");
+    // ok: AIK_c_shell_system
+    system(cmd);
 }
