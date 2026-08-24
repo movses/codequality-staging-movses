@@ -351,16 +351,19 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
     LOG.info("---- scm_repo_download_url: %s", url)
 
     if params.get("changed_files") and len(params["changed_files"]) > 0:
+        LOG.info("get_scm_repo route: specific changed files (start/end commits)")
         response = download_repository_specific_files_for_start_and_end_commits(params)
         return ZipFolder(BytesIO(response), scm_type, scm_repo_uid, set_zip_bytes=True)
 
     if params.get("git_url") and params.get("commit_sha"):
+        LOG.info("get_scm_repo route: shallow clone")
         try:
             zip_bytes = shallow_clone_and_zip(params["git_url"], params["commit_sha"])
             return ZipFolder(BytesIO(zip_bytes), scm_type, scm_repo_uid)
         except Exception as e:
             LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
 
+    LOG.info("get_scm_repo route: full repo download via API (scm_type=%s)", scm_type)
     if scm_type == "azure_devops":
         response = get_azure_repo(url, access_token)
     elif scm_type == "github" or scm_type == "github_server":
