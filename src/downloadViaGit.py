@@ -27,7 +27,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
     if (params.get("scm_type") == "github"
             and params.get("scm_repo_url")
             and params.get("previous_scan_commit_sha")
-            and "use_github_sparse_clone" in params.get("featureflags", [])
+            and params.get("codequality_github_sparse_clone")
             and IS_ISOLATED_LAMBDA == "1"):
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
@@ -58,7 +58,7 @@ def _download_start_and_end_commit_files_via_api(params: dict):
 def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
-    
+
     merged_zip_buffer = io.BytesIO()
     with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
