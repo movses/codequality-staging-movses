@@ -11,8 +11,27 @@ from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from git_cli import sparse_clone_and_extract
 from logger import logger as LOG
 
+# Non-sensitive fields that decide whether a sparse clone runs. Logged to debug
+# why it does/doesn't trigger. Tokens, JWTs and tokenized git URLs are excluded.
+_SPARSE_CLONE_DEBUG_FIELDS = [
+    "scm_type",
+    "repo_id",
+    "scan_id",
+    "commit_sha",
+    "start_commit_sha",
+    "previous_scan_commit_sha",
+    "codequality_github_sparse_clone",
+    "codequality_azure_sparse_clone",
+    "use_zip_downloader",
+]
+
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
+    debug_fields = {key: params.get(key) for key in _SPARSE_CLONE_DEBUG_FIELDS}
+    # scm_repo_url embeds a token, so only log whether it's present.
+    debug_fields["has_scm_repo_url"] = bool(params.get("scm_repo_url"))
+    LOG.info("sparse clone debug fields: %s, is_isolated_lambda=%s", debug_fields, IS_ISOLATED_LAMBDA)
+
     # Azure DevOps in isolated mode: use sparse clone with early return
     if (params.get("scm_type") == "azure_devops"
             and params.get("previous_scan_commit_sha")
