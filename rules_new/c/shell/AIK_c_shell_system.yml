@@ -3,6 +3,10 @@ rules:
   languages:
     - c
     - cpp
+  paths:
+      exclude:
+        - "*.h"
+        - "*.hpp"
   message: Potential for OS command injection.
   severity: ERROR
   mode: taint
@@ -33,7 +37,7 @@ rules:
                         - pattern: $SCANF($FMT, $_, ..., $BUF, ...)
                         - metavariable-regex:
                             metavariable: $FMT
-                            regex: '^([^%]|%%|%\*[^%]*)*%[^%*]([^%]|%%|%\*[^%]*)*%[^%*]'
+                            regex: '^(?:[^"L]|L[^"]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
                 - metavariable-regex:
                     metavariable: $SCANF
                     regex: ^((::)?(std::)?scanf)$
@@ -44,7 +48,7 @@ rules:
                         - pattern: $FSCANF($_, $FMT, $_, ..., $BUF, ...)
                         - metavariable-regex:
                             metavariable: $FMT
-                            regex: '^([^%]|%%|%\*[^%]*)*%[^%*]([^%]|%%|%\*[^%]*)*%[^%*]'
+                            regex: '^(?:[^"L]|L[^"]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
                 - metavariable-regex:
                     metavariable: $FSCANF
                     regex: ^((::)?(std::)?fscanf)$
@@ -63,7 +67,7 @@ rules:
                 - pattern: $SSCANF($FROM, $FMT, $_, ..., $TO, ...)
                 - metavariable-regex:
                     metavariable: $FMT
-                    regex: '^([^%]|%%|%\*[^%]*)*%[^%*]([^%]|%%|%\*[^%]*)*%[^%*]'
+                    regex: '^(?:[^"L]|L[^"]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
         - metavariable-regex:
             metavariable: $SSCANF
             regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$

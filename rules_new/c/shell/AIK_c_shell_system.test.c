@@ -422,6 +422,56 @@ void system_sscanf_escaped_percent_two_conversions_bad(int argc, char **argv) {
     system(cmd);
 }
 
+void system_sscanf_dynamic_format_bad(char *line, const char *fmt) {
+    int n;
+    char cmd[256];
+    sscanf(line, fmt, &n, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_dynamic_format_bad(const char *fmt) {
+    char verb[64];
+    char cmd[256];
+    scanf(fmt, verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_fscanf_dynamic_format_bad(FILE *fp, const char *fmt) {
+    char verb[64];
+    char cmd[256];
+    fscanf(fp, fmt, verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_built_format_bad(char *line, int width) {
+    char fmt[32];
+    int n;
+    char cmd[256];
+    snprintf(fmt, sizeof(fmt), "%%d %%%ds", width);
+    sscanf(line, fmt, &n, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_swscanf_wide_extra_arg_ok(wchar_t *line) {
+    wchar_t verb[64];
+    wchar_t cmd[256];
+    swscanf(line, L"%63ls", verb, cmd);
+    // ok: AIK_c_shell_system
+    _wsystem(cmd);
+}
+
+void system_swscanf_wide_second_dest_bad(wchar_t *line) {
+    wchar_t verb[64];
+    wchar_t cmd[256];
+    swscanf(line, L"%63ls %255ls", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    _wsystem(cmd);
+}
+
 void system_scanf_third_dest_bad(void) {
     int n;
     char verb[64];

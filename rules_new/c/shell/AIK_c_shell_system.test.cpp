@@ -453,6 +453,30 @@ void std_sscanf_suppressed_plus_two_bad(const string& line) {
     std::system(cmd);
 }
 
+void std_sscanf_dynamic_format_bad(const string& line, const char *fmt) {
+    int n;
+    char cmd[256];
+    std::sscanf(line.c_str(), fmt, &n, cmd);
+    // ruleid: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void global_scanf_dynamic_format_bad(const char *fmt) {
+    char verb[64];
+    char cmd[256];
+    ::scanf(fmt, verb, cmd);
+    // ruleid: AIK_c_shell_system
+    ::system(cmd);
+}
+
+void std_fscanf_dynamic_format_bad(FILE *fp, const string& fmt) {
+    char verb[64];
+    char cmd[256];
+    std::fscanf(fp, fmt.c_str(), verb, cmd);
+    // ruleid: AIK_c_shell_system
+    std::system(cmd);
+}
+
 void global_scanf_third_dest_bad() {
     int n;
     char verb[64];
