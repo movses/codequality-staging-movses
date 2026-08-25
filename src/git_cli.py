@@ -177,10 +177,10 @@ def _run_git(args: list, timeout: int = 30) -> str:
             cmd, capture_output=True, text=True, timeout=timeout,
             env=env
         )
-    except subprocess.TimeoutExpired:
-        # If the above subprocess call gets logged, it would also log the cmd including the token. 
+    except Exception:
+        # If the above subprocess call gets logged, it would also log the cmd including the token.
         # This fallback avoids logging repo tokens
-        raise RuntimeError(f"git {' '.join(args[:2])} timed out after {timeout}s") from None
+        raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
     return result.stdout
