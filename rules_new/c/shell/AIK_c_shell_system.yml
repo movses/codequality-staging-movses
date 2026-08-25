@@ -29,14 +29,22 @@ rules:
             - patterns:
                 - pattern-either:
                     - pattern: $SCANF($_, $BUF, ...)
-                    - pattern: $SCANF($_, $_, ..., $BUF, ...)
+                    - patterns:
+                        - pattern: $SCANF($FMT, $_, ..., $BUF, ...)
+                        - metavariable-regex:
+                            metavariable: $FMT
+                            regex: '^([^%]|%%|%\*[^%]*)*%[^%*]([^%]|%%|%\*[^%]*)*%[^%*]'
                 - metavariable-regex:
                     metavariable: $SCANF
                     regex: ^((::)?(std::)?scanf)$
             - patterns:
                 - pattern-either:
                     - pattern: $FSCANF($_, $_, $BUF, ...)
-                    - pattern: $FSCANF($_, $_, $_, ..., $BUF, ...)
+                    - patterns:
+                        - pattern: $FSCANF($_, $FMT, $_, ..., $BUF, ...)
+                        - metavariable-regex:
+                            metavariable: $FMT
+                            regex: '^([^%]|%%|%\*[^%]*)*%[^%*]([^%]|%%|%\*[^%]*)*%[^%*]'
                 - metavariable-regex:
                     metavariable: $FSCANF
                     regex: ^((::)?(std::)?fscanf)$
@@ -51,7 +59,11 @@ rules:
     - patterns:
         - pattern-either:
             - pattern: $SSCANF($FROM, $_, $TO, ...)
-            - pattern: $SSCANF($FROM, $_, $_, ..., $TO, ...)
+            - patterns:
+                - pattern: $SSCANF($FROM, $FMT, $_, ..., $TO, ...)
+                - metavariable-regex:
+                    metavariable: $FMT
+                    regex: '^([^%]|%%|%\*[^%]*)*%[^%*]([^%]|%%|%\*[^%]*)*%[^%*]'
         - metavariable-regex:
             metavariable: $SSCANF
             regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$

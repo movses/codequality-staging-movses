@@ -405,6 +405,63 @@ void std_sscanf_literal_ok() {
     std::system(cmd);
 }
 
+void std_scanf_extra_arg_ok() {
+    char verb[64];
+    char cmd[256];
+    std::scanf("%63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void std_fscanf_extra_arg_ok(FILE *fp) {
+    char verb[64];
+    char cmd[256];
+    std::fscanf(fp, "%63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void std_sscanf_extra_arg_ok(const string& line) {
+    char verb[64];
+    char cmd[256];
+    std::sscanf(line.c_str(), "%63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void global_sscanf_suppressed_conversion_ok(int argc, char **argv) {
+    char verb[64];
+    char cmd[256];
+    ::sscanf(argv[1], "%*d %63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    ::system(cmd);
+}
+
+void std_sscanf_escaped_percent_ok(const string& line) {
+    char verb[64];
+    char cmd[256];
+    std::sscanf(line.c_str(), "100%% %63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void std_sscanf_suppressed_plus_two_bad(const string& line) {
+    char verb[64];
+    char cmd[256];
+    std::sscanf(line.c_str(), "%*d %63s %255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void global_scanf_third_dest_bad() {
+    int n;
+    char verb[64];
+    char cmd[256];
+    ::scanf("%d %63s %255s", &n, verb, cmd);
+    // ruleid: AIK_c_shell_system
+    ::system(cmd);
+}
+
 void global_posix_sources_bad(int sock, int fd) {
     char buf[256];
     ::recv(sock, buf, sizeof(buf) - 1, 0);

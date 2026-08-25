@@ -366,6 +366,71 @@ void system_sscanf_literal_ok(void) {
     system(cmd);
 }
 
+void system_scanf_extra_arg_ok(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("%63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_fscanf_extra_arg_ok(FILE *fp) {
+    char verb[64];
+    char cmd[256];
+    fscanf(fp, "%63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_extra_arg_ok(int argc, char **argv) {
+    char verb[64];
+    char cmd[256];
+    sscanf(argv[1], "%63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_suppressed_conversion_ok(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("%*d %63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_escaped_percent_ok(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("100%% %63s", verb, cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_suppressed_plus_two_bad(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("%*d %63s %255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_escaped_percent_two_conversions_bad(int argc, char **argv) {
+    char verb[64];
+    char cmd[256];
+    sscanf(argv[1], "100%% %63s %255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_third_dest_bad(void) {
+    int n;
+    char verb[64];
+    char cmd[256];
+    scanf("%d %63s %255s", &n, verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
 void system_fread_bad(void) {
     char buf[256];
     fread(buf, 1, sizeof(buf) - 1, stdin);
