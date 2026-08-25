@@ -52,12 +52,6 @@ void shellexecute_show_ok(int show) {
     ShellExecute(NULL, "open", "fixed.exe", NULL, NULL, show);
 }
 
-void g_spawn_getenv_bad(void) {
-    char *cmd = getenv("GCMD");
-    // ruleid: AIK_c_shell_system
-    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
-}
-
 void execv_argv_bad(int argc, char **argv) {
     char *args[] = { argv[1], NULL };
     // ruleid: AIK_c_shell_system
@@ -684,13 +678,6 @@ void _popen_snprintf_argv_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
     snprintf(cmd, sizeof(cmd), "cat %s", argv[1]);
     _popen(cmd, "r");
-}
-
-void g_spawn_sprintf_argv_bad(int argc, char **argv) {
-    char cmd[256];
-    // ruleid: AIK_c_shell_system
-    sprintf(cmd, "cat %s", argv[1]);
-    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
 }
 
 void popen_strncpy_argv_bad(int argc, char **argv) {

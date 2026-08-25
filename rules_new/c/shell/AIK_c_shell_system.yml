@@ -92,11 +92,6 @@ rules:
                     metavariable: $EXEC3
                     regex: ^(::)?execve$
             - patterns:
-                - pattern: $GSPAWN($SINK, ...)
-                - metavariable-regex:
-                    metavariable: $GSPAWN
-                    regex: ^(::)?g_spawn_command_line_sync$
-            - patterns:
                 - pattern: $SHELL($_, $_, $SINK, $_, $_, $_)
                 - metavariable-regex:
                     metavariable: $SHELL
@@ -130,13 +125,6 @@ rules:
                 - metavariable-regex:
                     metavariable: $EXEC2
                     regex: ^(::)?(popen|_popen)$
-            - patterns:
-                - pattern-inside: |
-                    ...
-                    $GSPAWN($CMD, ...);
-                - metavariable-regex:
-                    metavariable: $GSPAWN
-                    regex: ^(::)?g_spawn_command_line_sync$
         - pattern-either:
             - patterns:
                 - pattern-either:

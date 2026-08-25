@@ -66,17 +66,6 @@ void std_qualified_exec_argv_bad(int argc, char **argv) {
     std::system(argv[1]);
 }
 
-void global_qualified_platform_exec_bad(int argc, char **argv) {
-    // ruleid: AIK_c_shell_system
-    ::_wsystem(argv[1]);
-    // ruleid: AIK_c_shell_system
-    ::_popen(argv[1], "r");
-    // ruleid: AIK_c_shell_system
-    ::WinExec(argv[1], 1);
-    // ruleid: AIK_c_shell_system
-    ::g_spawn_command_line_sync(argv[1], NULL, NULL, NULL, NULL);
-}
-
 void system_getenv_bad() {
     char *cmd = getenv("CMD");
     // ruleid: AIK_c_shell_system
@@ -123,12 +112,6 @@ void shellexecute_show_ok(int show) {
 void shellexecute_non_path_ok(char *operation, char *params, char *dir) {
     // ok: AIK_c_shell_system
     ShellExecute(NULL, operation, "fixed.exe", params, dir, 1);
-}
-
-void g_spawn_getenv_bad() {
-    char *cmd = getenv("GCMD");
-    // ruleid: AIK_c_shell_system
-    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
 }
 
 void execv_argv_bad(int argc, char **argv) {
@@ -647,13 +630,6 @@ void _popen_snprintf_argv_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
     snprintf(cmd, sizeof(cmd), "cat %s", argv[1]);
     _popen(cmd, "r");
-}
-
-void g_spawn_sprintf_argv_bad(int argc, char **argv) {
-    char cmd[256];
-    // ruleid: AIK_c_shell_system
-    sprintf(cmd, "cat %s", argv[1]);
-    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
 }
 
 void system_stpcpy_argv_bad(int argc, char **argv) {
