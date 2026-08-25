@@ -1,167 +1,147 @@
 rules:
-- id: AIK_c_shell_system
-  languages:
-    - c
-    - cpp
-  paths:
-      exclude:
+  - id: AIK_c_shell_system
+    languages: 
+      - c
+      - cpp
+    paths:
+      exclude: 
         - "*.h"
         - "*.hpp"
-  message: Potential for OS command injection.
-  severity: ERROR
-  mode: taint
-  pattern-sources:
-    - pattern: argv[...]
-    - patterns:
-        - pattern: $GETENV(...)
-        - metavariable-regex:
-            metavariable: $GETENV
-            regex: ^((::)?(std::)?getenv)$
-    - patterns:
-        - pattern-inside: |
-            $_ $_(..., $_ $ARG, ...) {
-              ...
-            }
-        - focus-metavariable: $ARG
-    - patterns:
-        - pattern-either:
-            - patterns:
-                - pattern: $STDIO($BUF, ...)
-                - metavariable-regex:
-                    metavariable: $STDIO
-                    regex: ^((::)?(std::)?(fgets|fread)|(::)?gets)$
-            - patterns:
-                - pattern-either:
-                    - pattern: $SCANF($_, $BUF, ...)
-                    - patterns:
-                        - pattern: $SCANF($FMT, $_, ..., $BUF, ...)
-                        - metavariable-regex:
-                            metavariable: $FMT
-                            regex: '^(?:[^"L]|L[^"]|.*\\[0-9xuU]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
-                - metavariable-regex:
-                    metavariable: $SCANF
-                    regex: ^((::)?(std::)?scanf)$
-            - patterns:
-                - pattern-either:
-                    - pattern: $FSCANF($_, $_, $BUF, ...)
-                    - patterns:
-                        - pattern: $FSCANF($_, $FMT, $_, ..., $BUF, ...)
-                        - metavariable-regex:
-                            metavariable: $FMT
-                            regex: '^(?:[^"L]|L[^"]|.*\\[0-9xuU]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
-                - metavariable-regex:
-                    metavariable: $FSCANF
-                    regex: ^((::)?(std::)?fscanf)$
-            - patterns:
-                - pattern: $POSIX($_, $BUF, ...)
-                - metavariable-regex:
-                    metavariable: $POSIX
-                    regex: ^(::)?(recv|read)$
-        - focus-metavariable: $BUF
-      by-side-effect: true
-  pattern-propagators:
-    - patterns:
-        - pattern-either:
-            - pattern: $SSCANF($FROM, $_, $TO, ...)
-            - patterns:
-                - pattern: $SSCANF($FROM, $FMT, $_, ..., $TO, ...)
-                - metavariable-regex:
-                    metavariable: $FMT
-                    regex: '^(?:[^"L]|L[^"]|.*\\[0-9xuU]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
-        - metavariable-regex:
-            metavariable: $SSCANF
-            regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$
-      from: $FROM
-      to: $TO
-  pattern-sinks:
-    - patterns:
-        - pattern-either:
-            - patterns:
-                - pattern: $EXEC1($SINK)
-                - metavariable-regex:
-                    metavariable: $EXEC1
-                    regex: ^((::)?(std::)?system|(::)?_wsystem)$
-            - patterns:
-                - pattern: $EXEC2($SINK, $_)
-                - metavariable-regex:
-                    metavariable: $EXEC2
-                    regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
-            - patterns:
-                - pattern: $EXEC3($SINK, $_, $_)
-                - metavariable-regex:
-                    metavariable: $EXEC3
-                    regex: ^(::)?execve$
-            - patterns:
-                - pattern: $SHELL($_, $_, $SINK, $_, $_, $_)
-                - metavariable-regex:
-                    metavariable: $SHELL
-                    regex: ^(::)?ShellExecute[AW]?$
-            - patterns:
-                - pattern: $SPAWN($_, $SINK, $_, $_, $_, $_)
-                - metavariable-regex:
-                    metavariable: $SPAWN
-                    regex: ^(::)?posix_spawnp?$
-            - patterns:
-                - pattern-either:
-                    - pattern: $CREATE($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
-                    - pattern: $CREATE($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
-                - metavariable-regex:
-                    metavariable: $CREATE
-                    regex: ^(::)?CreateProcess[AW]?$
-        - focus-metavariable: $SINK
-    - patterns:
-        - pattern-either:
-            - patterns:
-                - pattern-inside: |
-                    ...
-                    $EXEC1($CMD);
-                - metavariable-regex:
-                    metavariable: $EXEC1
-                    regex: ^((::)?(std::)?system|(::)?_wsystem)$
-            - patterns:
-                - pattern-inside: |
-                    ...
-                    $EXEC2($CMD, $_);
-                - metavariable-regex:
-                    metavariable: $EXEC2
-                    regex: ^(::)?(popen|_popen)$
-        - pattern-either:
-            - patterns:
-                - pattern-either:
-                    - pattern: $SNPRINTF($CMD, $_, $SINK, ...)
-                    - pattern: $SNPRINTF($CMD, $_, $_, ..., $SINK, ...)
-                - metavariable-regex:
-                    metavariable: $SNPRINTF
-                    regex: ^((::)?(std::)?snprintf)$
-            - patterns:
-                - pattern-either:
-                    - pattern: $SPRINTF($CMD, $SINK, ...)
-                    - pattern: $SPRINTF($CMD, $_, ..., $SINK, ...)
-                - metavariable-regex:
-                    metavariable: $SPRINTF
-                    regex: ^((::)?(std::)?sprintf)$
-            - patterns:
-                - pattern-either:
-                    - pattern: $VSNPRINTF($CMD, $_, $SINK, $_)
-                    - pattern: $VSNPRINTF($CMD, $_, $_, $SINK)
-                - metavariable-regex:
-                    metavariable: $VSNPRINTF
-                    regex: ^((::)?(std::)?vsnprintf)$
-            - patterns:
-                - pattern-either:
-                    - pattern: $VSPRINTF($CMD, $SINK, $_)
-                    - pattern: $VSPRINTF($CMD, $_, $SINK)
-                - metavariable-regex:
-                    metavariable: $VSPRINTF
-                    regex: ^((::)?(std::)?vsprintf)$
-            - patterns:
-                - pattern: $COPY($CMD, $SINK)
-                - metavariable-regex:
-                    metavariable: $COPY
-                    regex: ^((::)?(std::)?(strcpy|strcat)|(::)?stpcpy)$
-            - patterns:
-                - pattern: $COPYN($CMD, $SINK, $_)
-                - metavariable-regex:
-                    metavariable: $COPYN
-                    regex: ^((::)?(std::)?(strncpy|strncat|memcpy|memmove)|(::)?(strlcpy|strlcat))$
-        - focus-metavariable: $SINK
+    message: Potential for OS command injection.
+    severity: ERROR
+    pattern-either:
+      - patterns:
+          - pattern-inside: |
+              $_ $FUNC(..., $TYPE $ARG, ...) {
+                ...
+              }
+          - pattern-either:
+              - patterns:
+                  - pattern: $EXEC1(<... $ARG ...>)
+                  - metavariable-regex:
+                      metavariable: $EXEC1
+                      regex: ^((::)?(std::)?system|(::)?_wsystem)$
+              - patterns:
+                  - pattern: $EXEC2(<... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC2
+                      regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
+              - patterns:
+                  - pattern: $EXEC3(<... $ARG ...>, ..., ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC3
+                      regex: ^(::)?execve$
+              - patterns:
+                  - pattern: $SHELL(..., ..., <... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(::)?ShellExecute[AW]?$
+              - patterns:
+                  - pattern: $SPAWN(..., <... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $SPAWN
+                      regex: ^(::)?posix_spawnp?$
+              - patterns:
+                  - pattern: $CREATE(<... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
+              - patterns:
+                  - pattern: $CREATE(..., <... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
+
+      - patterns:
+          - pattern-inside: |
+              $_ $FUNC(..., $TYPE $ARG, ...) {
+                ...
+                $BUILD($CMD, ..., <... $ARG ...>, ...);
+                ...
+              }
+          - metavariable-regex:
+              metavariable: $BUILD
+              regex: ^((::)?(std::)?(sprintf|snprintf|vsprintf|vsnprintf|strcpy|strcat|strncpy|strncat|memcpy|memmove)|(::)?(stpcpy|strlcpy|strlcat))$
+          - pattern-either:
+              - patterns:
+                  - pattern: $EXEC1($CMD)
+                  - metavariable-regex:
+                      metavariable: $EXEC1
+                      regex: ^((::)?(std::)?system|(::)?_wsystem)$
+              - patterns:
+                  - pattern: $EXEC2($CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC2
+                      regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
+              - patterns:
+                  - pattern: $EXEC3($CMD, ..., ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC3
+                      regex: ^(::)?execve$
+              - patterns:
+                  - pattern: $SHELL(..., ..., $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(::)?ShellExecute[AW]?$
+              - patterns:
+                  - pattern: $SPAWN(..., $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $SPAWN
+                      regex: ^(::)?posix_spawnp?$
+              - patterns:
+                  - pattern: $CREATE($CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
+              - patterns:
+                  - pattern: $CREATE(..., $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
+
+      - patterns:
+          - pattern-inside: |
+              $_ $FUNC(..., $TYPE $ARG, ...) {
+                ...
+                $SSCANF(<... $ARG ...>, ..., $CMD, ...);
+                ...
+              }
+          - metavariable-regex:
+              metavariable: $SSCANF
+              regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$
+          - pattern-either:
+              - patterns:
+                  - pattern: $EXEC1($CMD)
+                  - metavariable-regex:
+                      metavariable: $EXEC1
+                      regex: ^((::)?(std::)?system|(::)?_wsystem)$
+              - patterns:
+                  - pattern: $EXEC2($CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC2
+                      regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
+              - patterns:
+                  - pattern: $EXEC3($CMD, ..., ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC3
+                      regex: ^(::)?execve$
+              - patterns:
+                  - pattern: $SHELL(..., ..., $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(::)?ShellExecute[AW]?$
+              - patterns:
+                  - pattern: $SPAWN(..., $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $SPAWN
+                      regex: ^(::)?posix_spawnp?$
+              - patterns:
+                  - pattern: $CREATE($CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
+              - patterns:
+                  - pattern: $CREATE(..., $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
