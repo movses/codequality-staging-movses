@@ -28,8 +28,9 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(log_obj)
 
 logger = logging.getLogger("lambda-sast")
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
+formatter = JsonFormatter()
 # formatter = logging.Formatter(
 #     "%(asctime)s Lambda-SAST: %(levelname)s[%(name)s] %(message)s",
 #     datefmt="%b %d %H:%M:%S",
@@ -41,7 +42,7 @@ root_logger.handlers.clear()
 
 handler = logging.StreamHandler()
 
-handler.setFormatter(JsonFormatter())
-handler.setLevel(getattr(logging, LOG_LEVEL, logging.INFO))
+handler.setFormatter(formatter)
+handler.setLevel(logging.DEBUG)
 
 root_logger.addHandler(handler)
