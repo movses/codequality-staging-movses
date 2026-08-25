@@ -35,15 +35,13 @@ formatter = logging.Formatter(
     datefmt="%b %d %H:%M:%S",
 )
 
-
+root_logger = logging.getLogger()
+root_logger.setLevel(logging.INFO)
+root_logger.handlers.clear()
 
 handler = logging.StreamHandler()
 
 handler.setFormatter(JsonFormatter())
 handler.setLevel(logging.DEBUG)
-
-root_logger = logging.getLogger()
-root_logger.setLevel(logging.INFO)
-root_logger.handlers.clear()
 
 root_logger.addHandler(handler)
