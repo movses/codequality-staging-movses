@@ -27,12 +27,16 @@ rules:
                     metavariable: $STDIO
                     regex: ^((::)?(std::)?(fgets|fread)|(::)?gets)$
             - patterns:
-                - pattern: $SCANF($_, $BUF, ...)
+                - pattern-either:
+                    - pattern: $SCANF($_, $BUF, ...)
+                    - pattern: $SCANF($_, $_, ..., $BUF, ...)
                 - metavariable-regex:
                     metavariable: $SCANF
                     regex: ^((::)?(std::)?scanf)$
             - patterns:
-                - pattern: $FSCANF($_, $_, $BUF, ...)
+                - pattern-either:
+                    - pattern: $FSCANF($_, $_, $BUF, ...)
+                    - pattern: $FSCANF($_, $_, $_, ..., $BUF, ...)
                 - metavariable-regex:
                     metavariable: $FSCANF
                     regex: ^((::)?(std::)?fscanf)$
@@ -43,6 +47,16 @@ rules:
                     regex: ^(::)?(recv|read)$
         - focus-metavariable: $BUF
       by-side-effect: true
+  pattern-propagators:
+    - patterns:
+        - pattern-either:
+            - pattern: $SSCANF($FROM, $_, $TO, ...)
+            - pattern: $SSCANF($FROM, $_, $_, ..., $TO, ...)
+        - metavariable-regex:
+            metavariable: $SSCANF
+            regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$
+      from: $FROM
+      to: $TO
   pattern-sinks:
     - patterns:
         - pattern-either:

@@ -300,6 +300,72 @@ void system_fscanf_bad(FILE *fp) {
     system(buf);
 }
 
+void system_scanf_second_dest_bad(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("%63s %255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_fscanf_second_dest_bad(FILE *fp) {
+    char verb[64];
+    char cmd[256];
+    fscanf(fp, "%63s %255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    sscanf(argv[1], "%255s", cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_param_bad(char *line) {
+    char cmd[256];
+    sscanf(line, "%255s", cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_second_dest_bad(int argc, char **argv) {
+    char verb[64];
+    char cmd[256];
+    sscanf(argv[1], "%63s %255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void popen_sscanf_getenv_bad(void) {
+    char cmd[256];
+    sscanf(getenv("REQUEST"), "%255s", cmd);
+    // ruleid: AIK_c_shell_system
+    popen(cmd, "r");
+}
+
+void system_sscanf_s_argv_bad(int argc, char **argv) {
+    char cmd[256];
+    sscanf_s(argv[1], "%255s", cmd, sizeof(cmd));
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_swscanf_param_bad(wchar_t *line) {
+    wchar_t cmd[256];
+    swscanf(line, L"%255ls", cmd);
+    // ruleid: AIK_c_shell_system
+    _wsystem(cmd);
+}
+
+void system_sscanf_literal_ok(void) {
+    char cmd[256];
+    sscanf("ls -la", "%255s", cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
 void system_fread_bad(void) {
     char buf[256];
     fread(buf, 1, sizeof(buf) - 1, stdin);
