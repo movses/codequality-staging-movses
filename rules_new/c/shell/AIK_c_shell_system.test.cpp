@@ -453,6 +453,30 @@ void std_sscanf_suppressed_plus_two_bad(const string& line) {
     std::system(cmd);
 }
 
+void std_sscanf_octal_percent_escape_bad(const string& line) {
+    char verb[64];
+    char cmd[256];
+    std::sscanf(line.c_str(), "\04563s \045255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    std::system(cmd);
+}
+
+void global_scanf_hex_percent_escape_bad() {
+    char verb[64];
+    char cmd[256];
+    ::scanf("\x25s \x25s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    ::system(cmd);
+}
+
+void std_scanf_newline_escape_ok() {
+    char verb[64];
+    char cmd[256];
+    std::scanf("%63s\n", verb, cmd);
+    // ok: AIK_c_shell_system
+    std::system(cmd);
+}
+
 void std_sscanf_dynamic_format_bad(const string& line, const char *fmt) {
     int n;
     char cmd[256];

@@ -422,6 +422,57 @@ void system_sscanf_escaped_percent_two_conversions_bad(int argc, char **argv) {
     system(cmd);
 }
 
+void system_scanf_octal_percent_escape_bad(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("\04563s \045255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_sscanf_hex_percent_escape_bad(char *line) {
+    char verb[64];
+    char cmd[256];
+    sscanf(line, "\x25s \x25s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_fscanf_octal_percent_escape_bad(FILE *fp) {
+    char verb[64];
+    char cmd[256];
+    fscanf(fp, "\04563s \045255s", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
+// A numeric escape can decode to a percent, so the conversions in this format
+// cannot be counted from its source spelling and the destination is treated as
+// written. Here the decoded format is "%63s", which never fills cmd.
+void system_scanf_octal_percent_escape_single_conversion_ok(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("\04563s", verb, cmd);
+    // todook: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_newline_escape_ok(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("%63s\n", verb, cmd);
+    // ok: AIK_c_shell_system
+    system(cmd);
+}
+
+void system_scanf_newline_escape_second_dest_bad(void) {
+    char verb[64];
+    char cmd[256];
+    scanf("%63s %255s\n", verb, cmd);
+    // ruleid: AIK_c_shell_system
+    system(cmd);
+}
+
 void system_sscanf_dynamic_format_bad(char *line, const char *fmt) {
     int n;
     char cmd[256];

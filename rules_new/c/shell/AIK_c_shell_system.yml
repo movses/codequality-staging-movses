@@ -37,7 +37,7 @@ rules:
                         - pattern: $SCANF($FMT, $_, ..., $BUF, ...)
                         - metavariable-regex:
                             metavariable: $FMT
-                            regex: '^(?:[^"L]|L[^"]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
+                            regex: '^(?:[^"L]|L[^"]|.*\\[0-9xuU]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
                 - metavariable-regex:
                     metavariable: $SCANF
                     regex: ^((::)?(std::)?scanf)$
@@ -48,7 +48,7 @@ rules:
                         - pattern: $FSCANF($_, $FMT, $_, ..., $BUF, ...)
                         - metavariable-regex:
                             metavariable: $FMT
-                            regex: '^(?:[^"L]|L[^"]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
+                            regex: '^(?:[^"L]|L[^"]|.*\\[0-9xuU]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
                 - metavariable-regex:
                     metavariable: $FSCANF
                     regex: ^((::)?(std::)?fscanf)$
@@ -67,7 +67,7 @@ rules:
                 - pattern: $SSCANF($FROM, $FMT, $_, ..., $TO, ...)
                 - metavariable-regex:
                     metavariable: $FMT
-                    regex: '^(?:[^"L]|L[^"]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
+                    regex: '^(?:[^"L]|L[^"]|.*\\[0-9xuU]|(?:[^%]|%%|%\*[^%]*)*%[^%*](?:[^%]|%%|%\*[^%]*)*%[^%*])'
         - metavariable-regex:
             metavariable: $SSCANF
             regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$
