@@ -2,7 +2,6 @@ import json
 import logging
 
 from config import LOG_LEVEL
-from context_store import ContextStore, ContextKeys
 
 class JsonFormatter(logging.Formatter):
     def format(self, record):
@@ -11,11 +10,6 @@ class JsonFormatter(logging.Formatter):
             "filename": record.filename,
             "line": record.lineno,
             "message": record.getMessage(),
-            "args": str(record.args),
-            "requestId": ContextStore.get(ContextKeys.REQUEST_ID, "-"),
-            "sysGroupId": ContextStore.get(ContextKeys.SYS_GROUP_ID, "-"),
-            "scanId": ContextStore.get(ContextKeys.SCAN_ID, "-"),
-            "taskId": ContextStore.get(ContextKeys.TASK_ID, "-"),
             "timestamp": self.formatTime(record, self.datefmt),
         }
 
