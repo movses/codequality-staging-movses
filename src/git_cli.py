@@ -172,10 +172,13 @@ def _run_git(args: list, timeout: int = 30) -> str:
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
 
-    result = subprocess.run(
-        cmd, capture_output=True, text=True, timeout=timeout,
-        env=env
-    )
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout,
+            env=env
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"git {' '.join(args[:2])} timed out after {timeout}s") from None
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
     return result.stdout
