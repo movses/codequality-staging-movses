@@ -55,7 +55,6 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         except Exception as e:
             LOG.error("Error during GitHub sparse clone, falling back to API download without line-filtering mode: %s", str(e))
 
-
     # Bitbucket in isolated mode with feature flag: use sparse clone
     if (params.get("scm_type") == "bitbucket"
             and params.get("scm_repo_url")
