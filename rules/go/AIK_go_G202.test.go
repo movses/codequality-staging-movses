@@ -25,9 +25,13 @@ type User struct {
 	id   int64
 }
 
+const(
+GLOBAL = "SELECT * FROM users WHERE username = "
+)
+
 func CheckIfUserExists(user User) error {
 	// ruleid: AIK_go_G202
-	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name + " AND password =123")
+	rows, err := db.Query(GLOBAL + user.name + " AND password =123")
 	if err != nil {
 		return nil, err
 	}
@@ -774,7 +778,7 @@ func (r *ProxyRegistrar) RegisterSchema(schema dbv1alpha1.Schema) error {
 	return fmt.Errorf("blabla")
 }
 
-func (r *ProxyRegistrar) RegisterSchema(schema int8) error {
+func (r *ProxyRegistrar) RegisterSchema(schema int) error {
 	if pingErr := r.Ping(); pingErr != nil {
 		return fmt.Errorf("proxysql register usschemaer: could not ping ProxySQL: %w", pingErr)
 	}
