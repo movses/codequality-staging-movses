@@ -23,7 +23,7 @@ jobs:
       - name: Install opengrep
         run: |
           OPENGREP_SHA256="9d47d7de3f22ec5a93b25af9126648191e3d3b5d759dd4f699006138724719b3"
-          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.27.0/opengrep_manylinux_x86
+          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.28.0/opengrep_manylinux_x86
           echo "${OPENGREP_SHA256}  /usr/local/bin/opengrep" | sha256sum --check
           sudo chmod +x /usr/local/bin/opengrep
           opengrep --version
