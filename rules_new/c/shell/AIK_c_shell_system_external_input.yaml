@@ -71,32 +71,29 @@ rules:
                       metavariable: $EXEC1
                       regex: ^((::)?(std::)?system|(::)?_wsystem)$
               - patterns:
-                  - pattern: $EXEC2($SINK, ...)
+                  - pattern: $EXEC2($SINK, $_)
                   - metavariable-regex:
                       metavariable: $EXEC2
                       regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
               - patterns:
-                  - pattern: $EXEC3($SINK, ..., ...)
+                  - pattern: $EXEC3($SINK, $_, $_)
                   - metavariable-regex:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
               - patterns:
-                  - pattern: $SHELL(..., ..., $SINK, ...)
+                  - pattern: $SHELL($_, $_, $SINK, $_, $_, $_)
                   - metavariable-regex:
                       metavariable: $SHELL
                       regex: ^(::)?ShellExecute[AW]?$
               - patterns:
-                  - pattern: $SPAWN(..., $SINK, ...)
+                  - pattern: $SPAWN($_, $SINK, $_, $_, $_, $_)
                   - metavariable-regex:
                       metavariable: $SPAWN
                       regex: ^(::)?posix_spawnp?$
               - patterns:
-                  - pattern: $CREATE($SINK, ...)
-                  - metavariable-regex:
-                      metavariable: $CREATE
-                      regex: ^(::)?CreateProcess[AW]?$
-              - patterns:
-                  - pattern: $CREATE(..., $SINK, ...)
+                  - pattern-either:
+                      - pattern: $CREATE($SINK, $_, $_, $_, $_, $_, $_, $_, $_, $_)
+                      - pattern: $CREATE($_, $SINK, $_, $_, $_, $_, $_, $_, $_, $_)
                   - metavariable-regex:
                       metavariable: $CREATE
                       regex: ^(::)?CreateProcess[AW]?$

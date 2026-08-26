@@ -76,12 +76,12 @@ void shellexecute_argv_bad(int argc, char **argv) {
 }
 
 void shellexecute_show_ok(int show) {
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     ShellExecute(NULL, "open", "fixed.exe", NULL, NULL, show);
 }
 
 void shellexecute_non_path_ok(char *operation, char *params, char *dir) {
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     ShellExecute(NULL, operation, "fixed.exe", params, dir, 1);
 }
 
@@ -131,12 +131,12 @@ void shellexecutew_param_bad(wchar_t *path) {
 }
 
 void shellexecutea_show_ok(int show) {
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     ShellExecuteA(NULL, "open", "fixed.exe", NULL, NULL, show);
 }
 
 void shellexecutew_non_path_ok(wchar_t *operation, wchar_t *params, wchar_t *dir) {
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     ShellExecuteW(NULL, operation, L"fixed.exe", params, dir, 1);
 }
 
@@ -145,7 +145,7 @@ void posix_spawn_non_path_params_ok(posix_spawn_file_actions_t *file_actions,
                                     char **spawn_argv,
                                     char **envp) {
     pid_t pid;
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     posix_spawn(&pid, "/bin/echo", file_actions, attributes, spawn_argv, envp);
 }
 
@@ -172,7 +172,7 @@ void createprocessw_cmdline_bad(int argc, char **argv) {
 
 void createprocess_non_path_ok(int inherit, unsigned flags, void *env, char *cwd,
                                void *startup, void *info) {
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     CreateProcess("proc.exe", NULL, NULL, NULL, inherit, flags, env, cwd, startup, info);
 }
 
@@ -483,13 +483,13 @@ void overloaded_system_ok(int argc, char **argv) {
 }
 
 void overloaded_popen_ok(int argc, char **argv) {
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     popen(argv[1], "r", 0);
 }
 
 void overloaded_execv_ok(int argc, char **argv) {
     char *fields[] = { argv[1], NULL };
-    // ruleid: AIK_c_shell_system
+    // ok: AIK_c_shell_system
     execv(argv[1], fields, 0);
 }
 
