@@ -48,6 +48,11 @@ def test_non_binary_or_big():
     assert non_binary_or_big(ZipInfo(filename="proxy_test.go")) is False
     assert non_binary_or_big(ZipInfo(filename="attest.go")) is True
 
+    # Go third-party deps: module cache and gopkg.in vanity imports
+    assert non_binary_or_big(ZipInfo(filename="go/pkg/mod/github.com/foo/bar@v1.0.0/bar.go")) is False
+    assert non_binary_or_big(ZipInfo(filename="vendor/gopkg.in/foo.v2/bar.go")) is False
+    assert non_binary_or_big(ZipInfo(filename="foo/bar.go")) is True
+
 
 def test_non_binary_or_big_edge():
     # big php is ok
