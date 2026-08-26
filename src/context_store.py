@@ -23,8 +23,7 @@ class ContextStore:
 
     @classmethod
     def set(cls, key: str, value: Any) -> None:
-        data = cls._get_data()
-        data[key] = value
+        cls._data.set({**cls._get_data(), key: value})
 
     @classmethod
     def get(cls, key: str, default: Any = None) -> Any:
