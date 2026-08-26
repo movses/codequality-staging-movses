@@ -49,6 +49,5 @@ else:
     handler = logging.StreamHandler()
 
     handler.setFormatter(JsonFormatter())
-    handler.setLevel(logging.DEBUG)
 
     root_logger.addHandler(handler)
