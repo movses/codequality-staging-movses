@@ -21,11 +21,8 @@ _SPARSE_CLONE_DEBUG_FIELDS = [
     "start_commit_sha",
     "previous_scan_commit_sha",
     "codequality_github_sparse_clone",
-<<<<<<< HEAD
     "codequality_bitbucket_sparse_clone",
-=======
     "codequality_gitlab_sparse_clone",
->>>>>>> main
     "codequality_azure_sparse_clone",
     "use_zip_downloader",
 ]
