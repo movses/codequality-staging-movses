@@ -1,6 +1,7 @@
 import json
 import logging
 
+from config import APP_ENV
 from context_store import ContextStore, ContextKeys
 
 class JsonFormatter(logging.Formatter):
@@ -27,18 +28,27 @@ class JsonFormatter(logging.Formatter):
 logger = logging.getLogger("lambda-sast")
 logger.setLevel(logging.INFO)
 
-# formatter = logging.Formatter(
-#     "%(asctime)s Lambda-SAST: %(levelname)s[%(name)s] %(message)s",
-#     datefmt="%b %d %H:%M:%S",
-# )
+formatter = logging.Formatter(
+    "%(asctime)s Lambda-SAST: %(levelname)s[%(name)s] %(message)s",
+    datefmt="%b %d %H:%M:%S",
+)
 
-root_logger = logging.getLogger()
-root_logger.setLevel(logging.INFO)
-root_logger.handlers.clear()
+if APP_ENV != "production":
+    # local run
+    handler = logging.StreamHandler()
 
-handler = logging.StreamHandler()
+    handler.setFormatter(formatter)
+    handler.setLevel(logging.DEBUG)
 
-handler.setFormatter(JsonFormatter())
-handler.setLevel(logging.DEBUG)
+    logger.addHandler(handler)
+else:
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.INFO)
+    root_logger.handlers.clear()
 
-root_logger.addHandler(handler)
+    handler = logging.StreamHandler()
+
+    handler.setFormatter(JsonFormatter())
+    handler.setLevel(logging.DEBUG)
+
+    root_logger.addHandler(handler)
