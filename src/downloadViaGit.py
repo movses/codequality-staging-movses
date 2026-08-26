@@ -21,6 +21,7 @@ _SPARSE_CLONE_DEBUG_FIELDS = [
     "start_commit_sha",
     "previous_scan_commit_sha",
     "codequality_github_sparse_clone",
+    "codequality_gitlab_sparse_clone",
     "codequality_azure_sparse_clone",
     "use_zip_downloader",
 ]
@@ -52,6 +53,17 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
         except Exception as e:
             LOG.error("Error during GitHub sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+
+    # GitLab in isolated mode with feature flag: use sparse clone
+    if (params.get("scm_type") == "gitlab"
+            and params.get("scm_repo_url")
+            and params.get("codequality_gitlab_sparse_clone")
+            and IS_ISOLATED_LAMBDA == "1"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+            return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        except Exception as e:
+            LOG.error("Error during GitLab sparse clone, falling back to API download without line-filtering mode: %s", str(e))
 
     start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
     return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
