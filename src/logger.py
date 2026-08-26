@@ -27,10 +27,10 @@ class JsonFormatter(logging.Formatter):
 logger = logging.getLogger("lambda-sast")
 logger.setLevel(logging.INFO)
 
-formatter = logging.Formatter(
-    "%(asctime)s Lambda-SAST: %(levelname)s[%(name)s] %(message)s",
-    datefmt="%b %d %H:%M:%S",
-)
+# formatter = logging.Formatter(
+#     "%(asctime)s Lambda-SAST: %(levelname)s[%(name)s] %(message)s",
+#     datefmt="%b %d %H:%M:%S",
+# )
 
 root_logger = logging.getLogger()
 root_logger.setLevel(logging.INFO)
