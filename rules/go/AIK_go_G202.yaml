@@ -119,6 +119,29 @@ rules:
                   - metavariable-regex:
                       metavariable: $SQL
                       regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+              - patterns:
+                  - pattern-either:
+                      - pattern: $_.Replace("$SQL", $_, $EXPR, ...)
+                      - pattern: $_.ReplaceAll("$SQL", $_, $EXPR)
+                      - pattern: |
+                          $QUERY := "$SQL"
+                          ...
+                          $_.Replace($QUERY, $_, $EXPR, ...)
+                      - pattern: |
+                          $QUERY = "$SQL"
+                          ...
+                          $_.Replace($QUERY, $_, $EXPR, ...)
+                      - pattern: |
+                          $QUERY := "$SQL"
+                          ...
+                          $_.ReplaceAll($QUERY, $_, $EXPR)
+                      - pattern: |
+                          $QUERY = "$SQL"
+                          ...
+                          $_.ReplaceAll($QUERY, $_, $EXPR)
+                  - metavariable-regex:
+                      metavariable: $SQL
+                      regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
           - patterns:
               - pattern-inside: |
                   import (

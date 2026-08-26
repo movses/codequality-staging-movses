@@ -931,3 +931,48 @@ func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture
 	// ok: AIK_go_G202
 	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
 }
+
+func replaceSqlTemplate(table string) string {
+	// ruleid: AIK_go_G202
+	return strings.Replace("SELECT * FROM #TABLE#", "#TABLE#", table, 1)
+}
+
+func replaceAllSqlTemplate(column string) string {
+	// ruleid: AIK_go_G202
+	return strings.ReplaceAll("SELECT #COLUMN# FROM users", "#COLUMN#", column)
+}
+
+func replaceAssignedSqlTemplate(condition string) string {
+	query := "SELECT * FROM users WHERE #CONDITION#"
+	// ruleid: AIK_go_G202
+	return strings.Replace(query, "#CONDITION#", condition, 1)
+}
+
+func replaceSqlTemplateWithQuotedIdentifier(table string) string {
+	// ok: AIK_go_G202
+	return strings.Replace("SELECT * FROM #TABLE#", "#TABLE#", pq.QuoteIdentifier(table), 1)
+}
+
+func replaceSqlTemplateWithStaticValue() string {
+	// ok: AIK_go_G202
+	return strings.Replace("SELECT * FROM #TABLE#", "#TABLE#", "users", 1)
+}
+
+func trimOnly(value string) string {
+	// ok: AIK_go_G202
+	return strings.TrimSpace(value)
+}
+
+func trimBeforeSqlConcatenation(value string) string {
+	trimmed := strings.TrimSuffix(
+		strings.TrimPrefix(
+			strings.TrimSpace(
+				strings.Trim(value, " "),
+			),
+			"'",
+		),
+		"'",
+	)
+	// ruleid: AIK_go_G202
+	return "SELECT * FROM users WHERE name = '" + trimmed
+}
