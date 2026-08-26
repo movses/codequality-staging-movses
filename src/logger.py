@@ -1,6 +1,8 @@
 import json
 import logging
 
+from context_store import ContextStore, ContextKeys
+
 class JsonFormatter(logging.Formatter):
     def format(self, record):
         log_obj = {
@@ -8,6 +10,9 @@ class JsonFormatter(logging.Formatter):
             "filename": record.filename,
             "line": record.lineno,
             "message": record.getMessage(),
+            "requestId": ContextStore.get(ContextKeys.REQUEST_ID, "-"),
+            "sysGroupId": ContextStore.get(ContextKeys.SYS_GROUP_ID, "-"),
+            "scanId": ContextStore.get(ContextKeys.SCAN_ID, "-"),
             "timestamp": self.formatTime(record, self.datefmt),
         }
 
