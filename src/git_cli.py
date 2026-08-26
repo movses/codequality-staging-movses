@@ -172,10 +172,15 @@ def _run_git(args: list, timeout: int = 30) -> str:
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
 
-    result = subprocess.run(
-        cmd, capture_output=True, text=True, timeout=timeout,
-        env=env
-    )
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout,
+            env=env
+        )
+    except Exception:
+        # If the above subprocess call gets logged, it would also log the cmd including the token.
+        # This fallback avoids logging repo tokens
+        raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
     return result.stdout
