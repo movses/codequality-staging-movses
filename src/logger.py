@@ -33,7 +33,7 @@ formatter = logging.Formatter(
     datefmt="%b %d %H:%M:%S",
 )
 
-if APP_ENV != "production":
+if APP_ENV != "production" and APP_ENV != "staging":
     # local run
     handler = logging.StreamHandler()
 
