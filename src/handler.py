@@ -397,7 +397,6 @@ def handler(raw_event_data, context):
 
     print_tmp_folder()
 
-    # Batch runs call handler(event, None), so there is no lambda context there.
     ContextStore.set(ContextKeys.REQUEST_ID, context.aws_request_id if context else None)
 
     del context  # unused
