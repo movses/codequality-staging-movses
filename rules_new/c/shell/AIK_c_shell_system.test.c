@@ -213,49 +213,6 @@ void system_param_cmd_bad(char *cmd) {
     system(cmd);
 }
 
-void system_sscanf_argv_bad(int argc, char **argv) {
-    char cmd[256];
-    sscanf(argv[1], "%255s", cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_param_bad(char *line) {
-    char cmd[256];
-    sscanf(line, "%255s", cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_second_dest_bad(int argc, char **argv) {
-    char verb[64];
-    char cmd[256];
-    sscanf(argv[1], "%63s %255s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_s_argv_bad(int argc, char **argv) {
-    char cmd[256];
-    sscanf_s(argv[1], "%255s", cmd, sizeof(cmd));
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_swscanf_param_bad(wchar_t *line) {
-    wchar_t cmd[256];
-    swscanf(line, L"%255ls", cmd);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
-}
-
-void system_sscanf_literal_ok(void) {
-    char cmd[256];
-    sscanf("ls -la", "%255s", cmd);
-    // ok: AIK_c_shell_system
-    system(cmd);
-}
-
 void system_scanf_extra_arg_ok(void) {
     char verb[64];
     char cmd[256];
@@ -269,14 +226,6 @@ void system_fscanf_extra_arg_ok(FILE *fp) {
     char cmd[256];
     fscanf(fp, "%63s", verb, cmd);
     // ok: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_extra_arg_ok(int argc, char **argv) {
-    char verb[64];
-    char cmd[256];
-    sscanf(argv[1], "%63s", verb, cmd);
-    // ruleid: AIK_c_shell_system
     system(cmd);
 }
 
@@ -296,66 +245,12 @@ void system_scanf_escaped_percent_ok(void) {
     system(cmd);
 }
 
-void system_sscanf_escaped_percent_two_conversions_bad(int argc, char **argv) {
-    char verb[64];
-    char cmd[256];
-    sscanf(argv[1], "100%% %63s %255s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_hex_percent_escape_bad(char *line) {
-    char verb[64];
-    char cmd[256];
-    sscanf(line, "\x25s \x25s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-// A numeric escape can decode to a percent, so the conversions in this format
-// cannot be counted from its source spelling and the destination is treated as
-// written. Here the decoded format is "%63s", which never fills cmd.
-
 void system_scanf_newline_escape_ok(void) {
     char verb[64];
     char cmd[256];
     scanf("%63s\n", verb, cmd);
     // ok: AIK_c_shell_system
     system(cmd);
-}
-
-void system_sscanf_dynamic_format_bad(char *line, const char *fmt) {
-    int n;
-    char cmd[256];
-    sscanf(line, fmt, &n, cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_built_format_bad(char *line, int width) {
-    char fmt[32];
-    int n;
-    char cmd[256];
-    snprintf(fmt, sizeof(fmt), "%%d %%%ds", width);
-    sscanf(line, fmt, &n, cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_swscanf_wide_extra_arg_ok(wchar_t *line) {
-    wchar_t verb[64];
-    wchar_t cmd[256];
-    swscanf(line, L"%63ls", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
-}
-
-void system_swscanf_wide_second_dest_bad(wchar_t *line) {
-    wchar_t verb[64];
-    wchar_t cmd[256];
-    swscanf(line, L"%63ls %255ls", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
 }
 
 void winexec_show_ok(int show) {

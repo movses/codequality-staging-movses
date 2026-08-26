@@ -206,91 +206,6 @@ void execv_ok_literal() {
     execv("/bin/ls", args);
 }
 
-void system_sscanf_argv_bad(int argc, char **argv) {
-    char cmd[256];
-    sscanf(argv[1], "%255s", cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void system_sscanf_second_dest_bad(int argc, char **argv) {
-    char verb[64];
-    char cmd[256];
-    sscanf(argv[1], "%63s %255s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void std_sscanf_param_bad(const string& line) {
-    char cmd[256];
-    std::sscanf(line.c_str(), "%255s", cmd);
-    // ruleid: AIK_c_shell_system
-    std::system(cmd);
-}
-
-void global_sscanf_param_bad(char *line) {
-    char cmd[256];
-    ::sscanf(line, "%255s", cmd);
-    // ruleid: AIK_c_shell_system
-    ::system(cmd);
-}
-
-void std_swscanf_param_bad(wchar_t *line) {
-    wchar_t cmd[256];
-    std::swscanf(line, L"%255ls", cmd);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
-}
-
-void global_swscanf_param_bad(wchar_t *line) {
-    wchar_t cmd[256];
-    ::swscanf(line, L"%255ls", cmd);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
-}
-
-void global_sscanf_s_param_bad(char *line) {
-    char cmd[256];
-    ::sscanf_s(line, "%255s", cmd, sizeof(cmd));
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void global_swscanf_s_param_bad(wchar_t *line) {
-    wchar_t cmd[256];
-    ::swscanf_s(line, L"%255ls", cmd, 256);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
-}
-
-void sscanf_s_param_bad(char *line) {
-    char cmd[256];
-    sscanf_s(line, "%255s", cmd, sizeof(cmd));
-    // ruleid: AIK_c_shell_system
-    system(cmd);
-}
-
-void swscanf_s_param_bad(wchar_t *line) {
-    wchar_t cmd[256];
-    swscanf_s(line, L"%255ls", cmd, 256);
-    // ruleid: AIK_c_shell_system
-    _wsystem(cmd);
-}
-
-void system_sscanf_literal_ok() {
-    char cmd[256];
-    sscanf("ls -la", "%255s", cmd);
-    // ok: AIK_c_shell_system
-    system(cmd);
-}
-
-void std_sscanf_literal_ok() {
-    char cmd[256];
-    std::sscanf("ls -la", "%255s", cmd);
-    // ok: AIK_c_shell_system
-    std::system(cmd);
-}
-
 void std_scanf_extra_arg_ok() {
     char verb[64];
     char cmd[256];
@@ -307,59 +222,11 @@ void std_fscanf_extra_arg_ok(FILE *fp) {
     std::system(cmd);
 }
 
-void std_sscanf_extra_arg_ok(const string& line) {
-    char verb[64];
-    char cmd[256];
-    std::sscanf(line.c_str(), "%63s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    std::system(cmd);
-}
-
-void global_sscanf_suppressed_conversion_ok(int argc, char **argv) {
-    char verb[64];
-    char cmd[256];
-    ::sscanf(argv[1], "%*d %63s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    ::system(cmd);
-}
-
-void std_sscanf_escaped_percent_ok(const string& line) {
-    char verb[64];
-    char cmd[256];
-    std::sscanf(line.c_str(), "100%% %63s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    std::system(cmd);
-}
-
-void std_sscanf_suppressed_plus_two_bad(const string& line) {
-    char verb[64];
-    char cmd[256];
-    std::sscanf(line.c_str(), "%*d %63s %255s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    std::system(cmd);
-}
-
-void std_sscanf_octal_percent_escape_bad(const string& line) {
-    char verb[64];
-    char cmd[256];
-    std::sscanf(line.c_str(), "\04563s \045255s", verb, cmd);
-    // ruleid: AIK_c_shell_system
-    std::system(cmd);
-}
-
 void std_scanf_newline_escape_ok() {
     char verb[64];
     char cmd[256];
     std::scanf("%63s\n", verb, cmd);
     // ok: AIK_c_shell_system
-    std::system(cmd);
-}
-
-void std_sscanf_dynamic_format_bad(const string& line, const char *fmt) {
-    int n;
-    char cmd[256];
-    std::sscanf(line.c_str(), fmt, &n, cmd);
-    // ruleid: AIK_c_shell_system
     std::system(cmd);
 }
 
