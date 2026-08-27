@@ -1,5 +1,6 @@
 import io
 import os
+import subprocess
 import tempfile
 import zipfile
 from unittest.mock import patch
@@ -139,6 +140,161 @@ def test_shallow_clone_and_zip_requires_args():
         shallow_clone_and_zip("", "deadbeef")
     with pytest.raises(ValueError):
         shallow_clone_and_zip("https://example.com/r.git", "")
+
+
+def _init_repo_with_two_commits(root, files_before, files_after):
+    """Create a real git repo with two commits, return (repo_dir, sha1, sha2).
+
+    Uses real git so the tests exercise actual git output — the whole point
+    of the two-step diff strategy is compatibility with real git constructs
+    (empty files, renames, mode changes) that mocked output can't reproduce.
+    """
+    repo_dir = tempfile.mkdtemp(prefix="repo_", dir=root)
+
+    def run(*args):
+        subprocess.run(["git", "-C", repo_dir] + list(args), check=True,
+                       capture_output=True)
+
+    subprocess.run(["git", "init", "-q", repo_dir], check=True, capture_output=True)
+    run("config", "user.email", "t@t.t")
+    run("config", "user.name", "t")
+
+    def write_tree(files):
+        for path, content in files.items():
+            full = os.path.join(repo_dir, path)
+            os.makedirs(os.path.dirname(full), exist_ok=True) if os.path.dirname(path) else None
+            with open(full, "wb") as fh:
+                fh.write(content)
+
+    def rev_parse_head():
+        return subprocess.run(
+            ["git", "-C", repo_dir, "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+
+    write_tree(files_before)
+    run("add", "-A")
+    run("commit", "-qm", "before")
+    sha1 = rev_parse_head()
+
+    # wipe working tree of files that were before but not after (i.e. deletions)
+    for path in files_before:
+        if path not in files_after:
+            os.remove(os.path.join(repo_dir, path))
+
+    write_tree(files_after)
+    run("add", "-A")
+    run("commit", "-qm", "after")
+    sha2 = rev_parse_head()
+
+    return repo_dir, sha1, sha2
+
+
+def test_get_changed_lines_with_empty_added_file(workspace_tmpdir):
+    """Regression: empty added file (.gitkeep) alongside a modified file.
+
+    Prior behavior: full `git diff` was fed to pygit2, which raised
+    `GitError: invalid patch header at line N` because the empty file's
+    section has no ---/+++/hunk lines. The whole diff parse would fail,
+    causing sparse_clone_and_extract to bail and fall back to API download.
+
+    Now: empty files are filtered from the pathspec before `git diff` runs.
+    They're absent from the result — which is fine, they have no lines that
+    could produce a scanner finding.
+    """
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"existing.txt": b"hello\n"},
+        files_after={"existing.txt": b"hello\ncontent\n", "brand_new_empty.gitkeep": b""},
+    )
+
+    result = git_cli._get_changed_lines(
+        repo_dir, sha1, sha2,
+        file_list=["existing.txt", "brand_new_empty.gitkeep"],
+    )
+
+    assert "brand_new_empty.gitkeep" not in result
+    assert result["existing.txt"]["all_lines"] is False
+    assert result["existing.txt"]["added_lines"] == [2]
+
+
+def test_get_changed_lines_with_only_empty_added_file(workspace_tmpdir):
+    """Only an empty added file in the diff — must not raise."""
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"existing.txt": b"hello\n"},
+        files_after={"existing.txt": b"hello\n", "brand_new_empty.gitkeep": b""},
+    )
+
+    result = git_cli._get_changed_lines(
+        repo_dir, sha1, sha2,
+        file_list=["existing.txt", "brand_new_empty.gitkeep"],
+    )
+
+    assert result == {}
+
+
+def test_get_changed_lines_with_empty_deleted_file(workspace_tmpdir):
+    """Empty deleted file — must not appear in result, other files parse normally.
+
+    In production, deleted files aren't in `end_files` (nothing to download
+    from end_sha), so they never enter the pathspec. This test mirrors that.
+    """
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"existing.txt": b"hello\n", "to_delete.gitkeep": b""},
+        files_after={"existing.txt": b"hello\nmore\n"},
+    )
+
+    result = git_cli._get_changed_lines(
+        repo_dir, sha1, sha2,
+        file_list=["existing.txt"],  # matches production: deleted paths absent
+    )
+
+    assert "to_delete.gitkeep" not in result
+    assert result["existing.txt"]["added_lines"] == [2]
+
+
+def test_get_changed_lines_empty_at_old_content_at_new(workspace_tmpdir):
+    """File was empty at prev_scan, has content at end_sha (M with e69de29 old blob).
+
+    Guards against a subtle over-filtering: the empty-file filter checks the
+    working tree (at end_sha), NOT the old blob. A file whose OLD side was
+    empty but whose NEW side has content must pass through and have its
+    added lines correctly extracted — git produces a well-formed patch here
+    (`--- a/f`, `+++ b/f`, `@@ -0,0 +1,N @@`), so pygit2 parses it fine.
+    """
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"stub.py": b"", "other.txt": b"hello\n"},
+        files_after={"stub.py": b"import os\nprint(os.getcwd())\n", "other.txt": b"hello\n"},
+    )
+
+    result = git_cli._get_changed_lines(
+        repo_dir, sha1, sha2, file_list=["stub.py", "other.txt"],
+    )
+
+    assert result["stub.py"]["all_lines"] is False
+    assert result["stub.py"]["added_lines"] == [1, 2]
+
+
+def test_get_changed_lines_does_not_filter_symlink_to_empty_target(workspace_tmpdir):
+    """Symlinks are stored as blob content (the target string), not header-only.
+    A symlink whose target file is empty must NOT be filtered — its diff is fine."""
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"existing.txt": b"hello\n"},
+        files_after={"existing.txt": b"hello\nmore\n"},
+    )
+    # Add a symlink whose target is an empty file — the symlink itself is a
+    # non-empty blob (contains the target path), but os.path.getsize follows
+    # the link. The islink guard must prevent filtering.
+    empty_target = os.path.join(repo_dir, "empty_target")
+    open(empty_target, "wb").close()
+    os.symlink("empty_target", os.path.join(repo_dir, "link.txt"))
+
+    assert git_cli._is_empty_working_tree_file(repo_dir, "link.txt") is False
+    assert git_cli._is_empty_working_tree_file(repo_dir, "empty_target") is True
 
 
 def test_run_git_always_disables_hooks(workspace_tmpdir):

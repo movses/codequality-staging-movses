@@ -95,7 +95,17 @@ def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
 
 def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
                        file_list: list = None) -> dict:
-    """Run git diff and parse into added_lines per file."""
+    """Run git diff and parse into added_lines per file.
+
+    Empty (0-byte) regular files are stripped from the pathspec: they produce
+    header-only diff sections (no ---/+++/hunks) that trip libgit2's patch
+    parser, and they have no lines that could ever produce a scanner finding
+    anyway, so their absence from the result is behaviorally moot. Assumes
+    the working tree is at new_sha, which sparse_clone_and_extract guarantees
+    by calling `git checkout end_sha` before this function.
+    """
+    if file_list:
+        file_list = [f for f in file_list if not _is_empty_working_tree_file(repo_dir, f)]
     cmd = ["-C", repo_dir, "diff", "-M", old_sha, new_sha]
     if file_list:
         cmd.append("--")
@@ -104,10 +114,18 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     return parse_diff(diff_text)
 
 
+def _is_empty_working_tree_file(repo_dir: str, path: str) -> bool:
+    full = os.path.join(repo_dir, path)
+    if os.path.islink(full):
+        # symlinks diff as blob content (their target string), never header-only
+        return False
+    return os.path.isfile(full) and os.path.getsize(full) == 0
+
+
 def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
     """Shallow-clone a repo at a specific commit and return a zip of its working tree.
 
-    We fetch only the requested commit (depth 1), strip the .git directory, and zip 
+    We fetch only the requested commit (depth 1), strip the .git directory, and zip
     the contents under a `repo/` prefix so the resulting layout matches what clone-proxy
     used to return (and what `ZipFolder.find_root` expects).
     """
@@ -117,12 +135,12 @@ def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
         raise ValueError("commit_sha is required for shallow clone")
 
     repo_dir = tempfile.mkdtemp(prefix="git_shallow_", dir="/tmp")
-    
+
     if IS_ISOLATED_LAMBDA != "1":
         raise RuntimeError(
             "shallow_clone_and_zip requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
         )
-    
+
     try:
         # Fetch the specific commit only. Works for any commit reachable on
         # the remote when the server allows uploadpack.allowReachableSHA1InWant
