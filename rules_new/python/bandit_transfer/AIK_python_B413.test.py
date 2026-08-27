@@ -21,7 +21,7 @@ import Crypto.Signature
 # ruleid: AIK_python_B413
 import Crypto.Util
 # ok: AIK_python_B413
-import Crypto.Util #nosec
+import Crypto.Util #noopengrep
 # ok: AIK_python_B413
 import Crypto.Blabla
 

@@ -14,17 +14,17 @@ def add_and_execute(code):
 
 def add_and_execute(code):
     # ok: AIK_python_B307
-    eval("result = 5 + " + code) #nosec
+    eval("result = 5 + " + code) #noopengrep
     return True
 
 def add_and_execute3(code):
     # ok: AIK_python_B307
-    eval("result = 5 + " + code) # noqa
+    eval("result = 5 + " + code) # noopengrep
     return True
 
 def add_and_execute2(code):
     # ok: AIK_python_B307
-    eval("result = 5 + " + code) # noqa
+    eval("result = 5 + " + code) # noopengrep
     return True
 
 def add_and_execute(code):
@@ -34,15 +34,15 @@ def add_and_execute(code):
 
 def add_and_execute(code):
     # ok: AIK_python_B307
-    eval( #nosec
-        "result = 5 + " + code
+    eval(
+        "result = 5 + " + code #noopengrep
     )
     return True
 
 def add_and_execute(code):
-    eval( #nosec
+    eval(
         # ok: AIK_python_B307
-        "result = 5 + " + code
+        "result = 5 + " + code #noopengrep
     )
     return True
 

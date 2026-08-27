@@ -11,5 +11,3 @@ rules:
       - pattern: $QUERYSET.extra(...)
       - pattern-not: $QUERYSET.extra($ANY=['...'])
       - pattern-not: $QUERYSET.extra($ANY={'...'})
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |

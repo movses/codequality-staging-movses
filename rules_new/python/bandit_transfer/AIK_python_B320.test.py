@@ -18,12 +18,12 @@ def fetch_user_by_id(user_id: str) -> str:
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B320
-    return lxml.etree.RestrictedElement(user_id, "test") #nosec
+    return lxml.etree.RestrictedElement(user_id, "test") #noopengrep
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B320
-    return lxml.etree.RestrictedElement( #nosec
-        user_id, "test"
+    return lxml.etree.RestrictedElement(
+        user_id, "test" #noopengrep
     )
 
 def fetch_user_by_id(user_id: str) -> str:

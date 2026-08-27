@@ -19,20 +19,20 @@ def concatenate_and_execute(code):
 
 def concatenate_and_execute(code):
     # ok: AIK_python_B102
-    exec("concatenated = 'Prefix_' + " + code) # nosec
+    exec("concatenated = 'Prefix_' + " + code) # noopengrep
     return True
 
 def concatenate_and_execute(code):
     # ok: AIK_python_B102
-    exec( # nosec
-        "concatenated = 'Prefix_' + " + code
+    exec(
+        "concatenated = 'Prefix_' + " + code # noopengrep
     )
     return True
 
 def concatenate_and_execute(code):
-    exec( # nosec
+    exec(
         # ok: AIK_python_B102
-        "concatenated = 'Prefix_' + " + code
+        "concatenated = 'Prefix_' + " + code # noopengrep
     )
     return True
 

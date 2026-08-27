@@ -22,12 +22,12 @@ def fetch_user_by_id(user_id: str) -> str:
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B314
-    return xml.etree.ElementTree.XMLParser(user_id) #nosec
+    return xml.etree.ElementTree.XMLParser(user_id) #noopengrep
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B314
-    return xml.etree.ElementTree.XMLParser(# nosec
-        user_id
+    return xml.etree.ElementTree.XMLParser(
+        user_id # noopengrep
     )
 
 def fetch_user_by_id(user_id: str) -> str:
