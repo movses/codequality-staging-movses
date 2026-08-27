@@ -1,6 +1,6 @@
 rules:
 - id: AIK_go_G202
-  message: A SQL statement is being concatenated with a potentially user-controllable string, which could lead to a SQL injection vulnerability.
+  message: SQL injection vulnerability.
   mode: taint
   languages:
     - go
@@ -10,90 +10,32 @@ rules:
     taint_assume_safe_numbers: true
   pattern-sources:
     - patterns:
-        - pattern: $SOURCE
-        - pattern: func $FUNC(..., $SOURCE $ANY, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE int, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE int8, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE int16, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE int32, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE int64, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE uint, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE uint8, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE uint16, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE uint32, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE uint64, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE uintptr, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE byte, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE rune, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE bool, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE float32, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE float64, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE complex64, ...) { ... }
-        - pattern-not-inside: func $FUNC(..., $SOURCE complex128, ...) { ... }
-    - patterns:
-        - pattern: $SOURCE
-        - pattern: func (..., $SOURCE $ANY, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE int, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE int8, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE int16, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE int32, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE int64, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE uint, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE uint8, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE uint16, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE uint32, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE uint64, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE uintptr, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE byte, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE rune, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE bool, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE float32, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE float64, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE complex64, ...) { ... }
-        - pattern-not-inside: func (..., $SOURCE complex128, ...) { ... }
-    - patterns:
-        - pattern: $SOURCE
-        - pattern: func ($SOURCE $ANY) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE int) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE int8) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE int16) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE int32) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE int64) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE uint) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE uint8) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE uint16) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE uint32) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE uint64) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE uintptr) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE byte) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE rune) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE bool) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE float32) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE float64) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE complex64) $FUNC(...) { ... }
-        - pattern-not-inside: func ($SOURCE complex128) $FUNC(...) { ... }
+        - metavariable-regex:
+            metavariable: $TYPE
+            regex: ^(?!(u?int(8|16|32|64|ptr)?|byte|rune|bool|float(32|64)|complex(64|128))$)
+        - focus-metavariable: $SOURCE
+        - pattern-either:
+            - pattern: func $FUNC(..., $SOURCE $TYPE, ...) { ... }
+            - pattern: func (..., $SOURCE $TYPE, ...) { ... }
+            - pattern: func ($SOURCE $TYPE) $FUNC(...) { ... }
     - pattern-either:
-        - pattern: $SOURCE = os.Args[...]
-        - pattern: $SOURCE := os.Args[...]
         - pattern: os.Args[...]
-        - pattern: $SOURCE = os.Getenv(...)
-        - pattern: $SOURCE := os.Getenv(...)
         - pattern: os.Getenv(...)
-        - pattern: $REQ.FormValue(...)
-        - pattern: $SOURCE := $REQ.FormValue(...)
-        - pattern: $SOURCE = $REQ.FormValue(...)
-        - pattern-inside: |
-            var $SOURCE string
-            ...
-            fmt.Scanln(&$SOURCE)
-            ...
+        - pattern: $_.FormValue(...)
+        - patterns:
+            - pattern: $SOURCE
+            - pattern-inside: |
+                var $SOURCE string
+                ...
+                fmt.Scanln(&$SOURCE)
+                ...
   pattern-sinks:
     - patterns:
       - pattern-either:
         - patterns:
           - metavariable-regex:
-              metavariable: $SQL
-              regex: ^(?!.*\?)\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
+                metavariable: $SQL
+                regex: ^\s*(?i)(SELECT|DELETE|INSERT|UPDATE|CALL|REPLACE)\s.*
           - pattern-either:
             - pattern: $FMT.Sprintf("$SQL", ..., $EXPR, ...)
             - pattern: |
@@ -113,25 +55,19 @@ rules:
                 ...
                 $STRING += $EXPR
             - patterns:
+                - metavariable-regex:
+                    metavariable: $REPLACE
+                    regex: ^(Replace(All)?)$
                 - pattern-either:
-                    - pattern: $_.Replace("$SQL", $_, $EXPR, ...)
-                    - pattern: $_.ReplaceAll("$SQL", $_, $EXPR)
+                    - pattern: $_.$REPLACE("$SQL", $_, $EXPR, ...)
                     - pattern: |
                         $QUERY := "$SQL"
                         ...
-                        $_.Replace($QUERY, $_, $EXPR, ...)
+                        $_.$REPLACE($QUERY, $_, $EXPR, ...)
                     - pattern: |
                         $QUERY = "$SQL"
                         ...
-                        $_.Replace($QUERY, $_, $EXPR, ...)
-                    - pattern: |
-                        $QUERY := "$SQL"
-                        ...
-                        $_.ReplaceAll($QUERY, $_, $EXPR)
-                    - pattern: |
-                        $QUERY = "$SQL"
-                        ...
-                        $_.ReplaceAll($QUERY, $_, $EXPR)
+                        $_.$REPLACE($QUERY, $_, $EXPR, ...)
         - patterns:
               - pattern-inside: |
                   import (
@@ -164,7 +100,7 @@ rules:
                   ...
                 )
                 ...
-            - pattern-inside: strmangle.$METHOD(...)
+            - pattern-inside: strmangle.$_(...)
         - patterns:
             - pattern-inside: |
                 import (
