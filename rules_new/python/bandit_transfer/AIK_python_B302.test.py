@@ -14,12 +14,12 @@ def do_call(input: str) -> str:
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B302
-    return marshal.loads(input) #nosec
+    return marshal.loads(input) #noopengrep
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B302
     return marshal.loads(
-        input #nosec
+        input #noopengrep
     )
 
 def do_call(input: str) -> str:

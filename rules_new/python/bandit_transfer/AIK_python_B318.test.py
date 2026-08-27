@@ -14,12 +14,12 @@ def fetch_user_by_id(user_input: str) -> str:
 
 def fetch_user_by_id(user_input: str) -> str:
     # ok: AIK_python_B318
-    return minidom.parseString(user_input) # nosec
+    return minidom.parseString(user_input) # noopengrep
 
 def fetch_user_by_id(user_input: str) -> str:
     # ok: AIK_python_B318
-    return minidom.parseString(#nosec
-        user_input
+    return minidom.parseString(
+        user_input #noopengrep
     )
 
 def fetch_user_by_id(user_input: str) -> str:

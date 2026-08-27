@@ -14,5 +14,3 @@ rules:
         - pattern-not: jinja2.Template(..., autoescape=True, ...)
         - pattern-not: jinja2.Template(..., autoescape=select_autoescape(), ...)
         - pattern-not: jinja2.Template(..., autoescape=$JINJA.select_autoescape(), ...)
-        - pattern-not-regex: .*#\s?nosec\s*
-        - pattern-not-regex: .*#\s?nosec\s* |

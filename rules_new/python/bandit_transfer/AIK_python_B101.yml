@@ -7,7 +7,4 @@ rules:
     paths:
       exclude:
         - "test_*.py"
-    patterns:
-      - pattern: assert ...
-      - pattern-not-regex: .*#\s?nosec\s* |
-      - pattern-not-regex: .*#\s?nosec\s*
+    pattern: assert ...

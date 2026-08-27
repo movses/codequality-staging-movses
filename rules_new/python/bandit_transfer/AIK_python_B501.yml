@@ -17,5 +17,3 @@ rules:
           - pattern: (...).request(..., verify=False, ...)
           - pattern: (...).get(..., verify=False, ...)
           - pattern: (...).post(..., verify=False, ...)
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |

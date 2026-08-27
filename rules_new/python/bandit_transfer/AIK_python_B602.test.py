@@ -55,11 +55,11 @@ def do_call(file):
     
 def do_call(file):
     # ok: AIK_python_B602
-    output = subprocess.call(file)#nosec
+    output = subprocess.call(file)#noopengrep
 
 def do_call(file):
     # ok: AIK_python_B602
-    output = subprocess.call( # nosec
+    output = subprocess.call( # noopengrep
         file
     )
 

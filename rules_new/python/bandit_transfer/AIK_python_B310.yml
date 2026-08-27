@@ -7,14 +7,13 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern: |
-                def $FUNC(..., $PARAM, ...):
-                    ...
-      - patterns:
-          - pattern-either:
-              - pattern: request
-              - pattern: session
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+          - focus-metavariable: $PARAM
+      - pattern-either:
+          - pattern: request
+          - pattern: session
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -26,8 +25,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|urlretrieve|URLopener|FancyURLopener)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-either:
@@ -35,8 +32,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern-either:
@@ -44,8 +39,6 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(urlopen|Request)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
                 - pattern-inside: |
                         import requests

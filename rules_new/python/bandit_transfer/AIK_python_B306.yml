@@ -6,5 +6,3 @@ rules:
       - python
     patterns:
         - pattern: tempfile.mktemp(...)
-        - pattern-not-regex: .*#\s?nosec\s*
-        - pattern-not-regex: .*#\s?nosec\s* |
