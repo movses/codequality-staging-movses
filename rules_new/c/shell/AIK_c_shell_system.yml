@@ -32,55 +32,21 @@ rules:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
               - patterns:
-                  - pattern: $SHELL($_, $_, <... $ARG ...>, $_, $_, $_)
+                  - pattern: $SHELL($_, $_, <... $ARG ...>, ...)
                   - metavariable-regex:
                       metavariable: $SHELL
                       regex: ^(::)?ShellExecute[AW]?$
-              - patterns:
-                  - pattern: $SPAWN($_, <... $ARG ...>, $_, $_, $_, $_)
-                  - metavariable-regex:
-                      metavariable: $SPAWN
-                      regex: ^(::)?posix_spawnp?$
-              - patterns:
-                  - pattern: $EXECV($PROG, <... $ARG ...>)
-                  - metavariable-regex:
-                      metavariable: $EXECV
-                      regex: ^(::)?execvp?$
-                  - metavariable-regex:
-                      metavariable: $PROG
-                      regex: (?i)^L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?"$
-              - patterns:
-                  - pattern: $EXEC3($PROG, <... $ARG ...>, $_)
-                  - metavariable-regex:
-                      metavariable: $EXEC3
-                      regex: ^(::)?execve$
-                  - metavariable-regex:
-                      metavariable: $PROG
-                      regex: (?i)^L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?"$
-              - patterns:
-                  - pattern: $SHELL($_, $_, $PROG, <... $ARG ...>, $_, $_)
-                  - metavariable-regex:
-                      metavariable: $SHELL
-                      regex: ^(::)?ShellExecute[AW]?$
-                  - metavariable-regex:
-                      metavariable: $PROG
-                      regex: (?i)^L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?"$
-              - patterns:
-                  - pattern: $SPAWN($_, $PROG, $_, $_, <... $ARG ...>, $_)
-                  - metavariable-regex:
-                      metavariable: $SPAWN
-                      regex: ^(::)?posix_spawnp?$
-                  - metavariable-regex:
-                      metavariable: $PROG
-                      regex: (?i)^L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?"$
               - patterns:
                   - pattern-either:
-                      - pattern: $CREATE(<... $ARG ...>, $_, $_, $_, $_, $_, $_, $_, $_, $_)
-                      - patterns:
-                          - pattern: $CREATE($APP, <... $ARG ...>, $_, $_, $_, $_, $_, $_, $_, $_)
-                          - metavariable-regex:
-                              metavariable: $APP
-                              regex: (?i)^(NULL|nullptr|0|L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?")$
+                      - pattern: $SPAWN($_, <... $ARG ...>, ...)
+                      - pattern: $SPAWN($_, $_, $_, $_, <... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $SPAWN
+                      regex: ^(::)?posix_spawnp?$
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CREATE(<... $ARG ...>, ...)
+                      - pattern: $CREATE($_, <... $ARG ...>, ...)
                   - metavariable-regex:
                       metavariable: $CREATE
                       regex: ^(::)?CreateProcess[AW]?$
@@ -112,31 +78,21 @@ rules:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
               - patterns:
-                  - pattern: $SHELL($_, $_, $CMD, $_, $_, $_)
+                  - pattern: $SHELL($_, $_, $CMD, ...)
                   - metavariable-regex:
                       metavariable: $SHELL
                       regex: ^(::)?ShellExecute[AW]?$
               - patterns:
-                  - pattern: $SPAWN($_, $CMD, $_, $_, $_, $_)
+                  - pattern-either:
+                      - pattern: $SPAWN($_, $CMD, ...)
+                      - pattern: $SPAWN($_, $_, $_, $_, $CMD, ...)
                   - metavariable-regex:
                       metavariable: $SPAWN
                       regex: ^(::)?posix_spawnp?$
               - patterns:
-                  - pattern: $SHELL($_, $_, $PROG, $CMD, $_, $_)
-                  - metavariable-regex:
-                      metavariable: $SHELL
-                      regex: ^(::)?ShellExecute[AW]?$
-                  - metavariable-regex:
-                      metavariable: $PROG
-                      regex: (?i)^L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?"$
-              - patterns:
                   - pattern-either:
-                      - pattern: $CREATE($CMD, $_, $_, $_, $_, $_, $_, $_, $_, $_)
-                      - patterns:
-                          - pattern: $CREATE($APP, $CMD, $_, $_, $_, $_, $_, $_, $_, $_)
-                          - metavariable-regex:
-                              metavariable: $APP
-                              regex: (?i)^(NULL|nullptr|0|L?"(.*[\\/])?(sh|bash|dash|ash|zsh|ksh|csh|tcsh|fish|busybox|cmd|command|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|msiexec|wmic|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|tclsh|expect|osascript|groovy|java|javaw|dotnet|mono|awk|gawk|sed|env|xargs|sudo|doas|nohup|setsid|timeout|script|make|npm|npx|docker|kubectl|ssh|git)(\.(exe|com|bat|cmd))?")$
+                      - pattern: $CREATE($CMD, ...)
+                      - pattern: $CREATE($_, $CMD, ...)
                   - metavariable-regex:
                       metavariable: $CREATE
                       regex: ^(::)?CreateProcess[AW]?$

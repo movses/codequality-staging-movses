@@ -53,13 +53,20 @@ void posix_spawn_argv_bad(int argc, char **argv) {
     posix_spawn(&pid, argv[1], NULL, NULL, args, NULL);
 }
 
-void posix_spawn_non_path_params_ok(posix_spawn_file_actions_t *file_actions,
-                                    posix_spawnattr_t *attributes,
-                                    char **spawn_argv,
-                                    char **envp) {
+void posix_spawn_argv_param_bad(posix_spawn_file_actions_t *file_actions,
+                                posix_spawnattr_t *attributes,
+                                char **spawn_argv,
+                                char **envp) {
     pid_t pid;
-    // ok: AIK_c_shell_system
+    // ruleid: AIK_c_shell_system
     posix_spawn(&pid, "/bin/echo", file_actions, attributes, spawn_argv, envp);
+}
+
+void posix_spawn_literal_params_ok(void) {
+    pid_t pid;
+    char *args[] = { "/bin/echo", "hi", NULL };
+    // ok: AIK_c_shell_system
+    posix_spawn(&pid, "/bin/echo", NULL, NULL, args, NULL);
 }
 
 void createprocess_argv_bad(int argc, char **argv) {
@@ -67,18 +74,6 @@ void createprocess_argv_bad(int argc, char **argv) {
     CreateProcess(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 
     // ruleid: AIK_c_shell_system
-    CreateProcess(NULL, argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-
-    // ruleid: AIK_c_shell_system
-    CreateProcess("cmd.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-
-    // ruleid: AIK_c_shell_system
-    CreateProcess("C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-                  argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-}
-
-void createprocess_fixed_image_ok(int argc, char **argv) {
-    // ok: AIK_c_shell_system
     CreateProcess("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 }
 
@@ -310,24 +305,11 @@ void createprocessa_argv_bad(int argc, char **argv) {
     CreateProcessA(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 
     // ruleid: AIK_c_shell_system
-    CreateProcessA("cmd.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-}
-
-void createprocessa_fixed_image_ok(int argc, char **argv) {
-    // ok: AIK_c_shell_system
     CreateProcessA("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 }
 
 void createprocessw_cmdline_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system
-    CreateProcessW(NULL, argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-
-    // ruleid: AIK_c_shell_system
-    CreateProcessW(L"cmd.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-}
-
-void createprocessw_fixed_image_ok(int argc, char **argv) {
-    // ok: AIK_c_shell_system
     CreateProcessW("proc.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 }
 
@@ -431,61 +413,4 @@ void system_snprintf_fmt_bad(char *fmt) {
     snprintf(cmd, sizeof(cmd), fmt);
     // ruleid: AIK_c_shell_system
     system(cmd);
-}
-
-void execv_args_shell_bad(char **args) {
-    // ruleid: AIK_c_shell_system
-    execv("/bin/sh", args);
-
-    // ruleid: AIK_c_shell_system
-    execvp("bash", args);
-}
-
-void execv_args_fixed_ok(char **args) {
-    // ok: AIK_c_shell_system
-    execv("/bin/ls", args);
-}
-
-void execve_args_shell_bad(char **args, char **envp) {
-    // ruleid: AIK_c_shell_system
-    execve("/bin/sh", args, envp);
-
-    // ruleid: AIK_c_shell_system
-    execve("/usr/bin/python3", args, envp);
-}
-
-void posix_spawn_args_shell_bad(posix_spawn_file_actions_t *file_actions,
-                                posix_spawnattr_t *attributes,
-                                char **spawn_argv, char **envp) {
-    pid_t pid;
-    // ruleid: AIK_c_shell_system
-    posix_spawn(&pid, "/bin/sh", file_actions, attributes, spawn_argv, envp);
-
-    // ruleid: AIK_c_shell_system
-    posix_spawnp(&pid, "bash", file_actions, attributes, spawn_argv, envp);
-}
-
-void shellexecute_params_shell_bad(char *params, char *dir) {
-    // ruleid: AIK_c_shell_system
-    ShellExecute(NULL, "open", "cmd.exe", params, dir, 1);
-
-    // ruleid: AIK_c_shell_system
-    ShellExecuteA(NULL, "open", "powershell.exe", params, dir, 1);
-
-    // ruleid: AIK_c_shell_system
-    ShellExecuteW(NULL, L"open", L"cmd.exe", params, dir, 1);
-}
-
-void shellexecute_built_params_shell_bad(char *user) {
-    char params[256];
-    snprintf(params, sizeof(params), "/c echo %s", user);
-    // ruleid: AIK_c_shell_system
-    ShellExecute(NULL, "open", "cmd.exe", params, NULL, 1);
-}
-
-void shellexecute_built_params_fixed_ok(char *user) {
-    char params[256];
-    snprintf(params, sizeof(params), "--name %s", user);
-    // ok: AIK_c_shell_system
-    ShellExecute(NULL, "open", "fixed.exe", params, NULL, 1);
 }

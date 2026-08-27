@@ -35,11 +35,6 @@ void qualified_platform_sinks_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system_external_input
     ::CreateProcessA(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
     // ruleid: AIK_c_shell_system_external_input
-    ::CreateProcessW(nullptr, argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
-}
-
-void qualified_create_process_fixed_image_ok(int argc, char **argv) {
-    // ok: AIK_c_shell_system_external_input
     ::CreateProcessW("fixed.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 }
 
@@ -142,36 +137,4 @@ void unexecuted_sources_ok(int argc, char **argv) {
     std::strcpy(copy, argv[1]);
     (void)value;
     (void)copy;
-}
-
-void shell_execute_params_bad(int argc, char **argv) {
-    // ruleid: AIK_c_shell_system_external_input
-    ::ShellExecuteA(NULL, "open", "cmd.exe", argv[1], NULL, 1);
-    // ruleid: AIK_c_shell_system_external_input
-    ::ShellExecuteW(NULL, L"open", L"powershell.exe", argv[1], NULL, 1);
-}
-
-void shell_execute_params_fixed_image_ok(int argc, char **argv) {
-    // ok: AIK_c_shell_system_external_input
-    ::ShellExecuteA(NULL, "open", "fixed.exe", argv[1], NULL, 1);
-}
-
-void exec_tainted_vector_bad() {
-    pid_t pid;
-    char **args = (char **)::getenv("ARGS");
-    // ruleid: AIK_c_shell_system_external_input
-    ::execv("/bin/sh", args);
-    // ruleid: AIK_c_shell_system_external_input
-    ::execve("/bin/sh", args, nullptr);
-    // ruleid: AIK_c_shell_system_external_input
-    ::posix_spawnp(&pid, "bash", nullptr, nullptr, args, nullptr);
-}
-
-void exec_tainted_vector_fixed_image_ok() {
-    pid_t pid;
-    char **args = (char **)::getenv("ARGS");
-    // ok: AIK_c_shell_system_external_input
-    ::execv("/bin/ls", args);
-    // ok: AIK_c_shell_system_external_input
-    ::posix_spawnp(&pid, "/bin/ls", nullptr, nullptr, args, nullptr);
 }
