@@ -26,7 +26,7 @@ import (
 )
 
 // ok: AIK_go_G108
-import ( //#nosec
+import ( //#noopengrep
 "fmt/debug"
 "log"
 _ "net/http/pprof"
