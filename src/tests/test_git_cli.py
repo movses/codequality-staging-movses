@@ -118,6 +118,22 @@ def test_run_git_preserves_carriage_returns():
     assert out == "+foo\rbar\n"
 
 
+def test_zip_working_tree_skips_directories(workspace_tmpdir):
+    """Submodule gitlinks are checked out as empty dirs; they must be skipped,
+    not opened as files (would raise IsADirectoryError)."""
+    repo_dir = tempfile.mkdtemp(prefix="ziptest_", dir=workspace_tmpdir)
+    os.makedirs(os.path.join(repo_dir, "vendor/alarm-condition-module"))
+    with open(os.path.join(repo_dir, "app.py"), "wb") as fh:
+        fh.write(b"print('hi')\n")
+
+    zip_bytes = git_cli._zip_working_tree(
+        repo_dir, ["vendor/alarm-condition-module", "app.py", "missing.py"]
+    )
+
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+        assert zf.namelist() == ["app.py"]
+
+
 def test_shallow_clone_and_zip_requires_args():
     with pytest.raises(ValueError):
         shallow_clone_and_zip("", "deadbeef")

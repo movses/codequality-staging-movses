@@ -81,9 +81,13 @@ def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zipf:
         for f in file_list:
             filepath = os.path.join(repo_dir, f)
-            if os.path.exists(filepath):
+            # Changed paths can be non-files: submodule pointers (checked out
+            # as empty dirs) or symlinks resolving to dirs. Skip those.
+            if os.path.isfile(filepath):
                 with open(filepath, "rb") as fh:
                     zipf.writestr(f, fh.read())
+            elif os.path.exists(filepath):
+                LOG.info("_zip_working_tree: skipping non-file path %s", f)
 
     buf.seek(0)
     return buf.read()
