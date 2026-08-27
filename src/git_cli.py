@@ -173,8 +173,11 @@ def _run_git(args: list, timeout: int = 30) -> str:
     env["GIT_TERMINAL_PROMPT"] = "0"
 
     try:
+        # Capture bytes, not text: text=True enables universal newlines, which
+        # rewrites lone \r inside diff content lines to \n and corrupts the
+        # patch structure that parse_diff relies on.
         result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout,
+            cmd, capture_output=True, timeout=timeout,
             env=env
         )
     except Exception:
@@ -182,5 +185,11 @@ def _run_git(args: list, timeout: int = 30) -> str:
         # This fallback avoids logging repo tokens
         raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
+<<<<<<< Updated upstream
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
     return result.stdout
+=======
+        stderr = result.stderr.decode("utf-8", errors="replace")
+        raise RuntimeError(f"git {' '.join(args[:2])} failed: {stderr}")
+    return result.stdout.decode("utf-8", errors="replace")
+>>>>>>> Stashed changes
