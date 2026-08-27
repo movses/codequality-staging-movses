@@ -185,11 +185,6 @@ def _run_git(args: list, timeout: int = 30) -> str:
         # This fallback avoids logging repo tokens
         raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
-<<<<<<< Updated upstream
-        raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
-    return result.stdout
-=======
         stderr = result.stderr.decode("utf-8", errors="replace")
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {stderr}")
     return result.stdout.decode("utf-8", errors="replace")
->>>>>>> Stashed changes
