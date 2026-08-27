@@ -64,12 +64,12 @@ rules:
                       metavariable: $EXEC1
                       regex: ^((::)?(std::)?system|(::)?_wsystem)$
               - patterns:
-                  - pattern: $EXEC2($SINK, $_)
+                  - pattern: $EXEC2($SINK, ...)
                   - metavariable-regex:
                       metavariable: $EXEC2
                       regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
               - patterns:
-                  - pattern: $EXEC3($SINK, $_, $_)
+                  - pattern: $EXEC3($SINK, ...)
                   - metavariable-regex:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
@@ -80,8 +80,8 @@ rules:
                       regex: ^(::)?ShellExecute[AW]?$
               - patterns:
                   - pattern-either:
-                      - pattern: $SPAWN($_, $SINK, $_, $_, $_, $_)
-                      - pattern: $SPAWN($_, $_, $_, $_, $SINK, $_)
+                      - pattern: $SPAWN($_, $SINK, ...)
+                      - pattern: $SPAWN($_, $_, $_, $_, $SINK, ...)
                   - metavariable-regex:
                       metavariable: $SPAWN
                       regex: ^(::)?posix_spawnp?$
