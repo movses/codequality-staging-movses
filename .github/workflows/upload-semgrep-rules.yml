@@ -35,9 +35,13 @@ jobs:
           opengrep --validate --config rules_new/
       - name: Test opengrep rules
         run: |
+          # --opengrep-ignore-pattern is silently ignored under --test: it neither errors nor
+          # suppresses. Test files rely on the default markers (nosem, nosemgrep, noopengrep).
           opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
       - name: Test opengrep rules_new
         run: |
+          # --opengrep-ignore-pattern is silently ignored under --test: it neither errors nor
+          # suppresses. Test files rely on the default markers (nosem, nosemgrep, noopengrep).
           opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
   
   build:
