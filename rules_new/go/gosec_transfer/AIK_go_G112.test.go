@@ -61,7 +61,7 @@ func New(listenAddr string) *Server {
 
 	// ok: AIK_go_G112
 	return &Server{
-		hs: &http.Server{ // #nosec G112 - Not publicly exposed
+		hs: &http.Server{ // #noopengrep G112 - Not publicly exposed
 			Addr:    listenAddr,
 			Handler: mux,
 		},

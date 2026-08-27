@@ -61,5 +61,3 @@ rules:
                   - pattern: ioutil.WriteFile(filepath.Join(os.TempDir(), ...),...)
                   - pattern: os.WriteFile(filepath.Join(os.TempDir(), ...),...)
                   - pattern: os.Create(filepath.Join(os.TempDir(), ...),...)
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |
