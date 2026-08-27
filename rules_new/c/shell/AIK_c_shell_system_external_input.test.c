@@ -46,10 +46,17 @@ void create_process_sinks_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_system_external_input
     CreateProcess(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
     // ruleid: AIK_c_shell_system_external_input
-    CreateProcess("fixed.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+    CreateProcess(NULL, argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
     // ruleid: AIK_c_shell_system_external_input
     CreateProcessA(argv[1], NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
     // ruleid: AIK_c_shell_system_external_input
+    CreateProcessW("cmd.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+}
+
+void create_process_fixed_image_ok(int argc, char **argv) {
+    // ok: AIK_c_shell_system_external_input
+    CreateProcess("fixed.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
+    // ok: AIK_c_shell_system_external_input
     CreateProcessW("fixed.exe", argv[1], NULL, NULL, 0, 0, NULL, NULL, NULL, NULL);
 }
 
@@ -143,4 +150,38 @@ void unexecuted_input_ok(int argc, char **argv) {
     strcpy(copy, argv[1]);
     (void)value;
     (void)copy;
+}
+
+void shell_execute_params_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_system_external_input
+    ShellExecute(NULL, "open", "cmd.exe", argv[1], NULL, 1);
+    // ruleid: AIK_c_shell_system_external_input
+    ShellExecuteA(NULL, "open", "powershell.exe", argv[1], NULL, 1);
+    // ruleid: AIK_c_shell_system_external_input
+    ShellExecuteW(NULL, L"open", L"cmd.exe", argv[1], NULL, 1);
+}
+
+void shell_execute_params_fixed_image_ok(int argc, char **argv) {
+    // ok: AIK_c_shell_system_external_input
+    ShellExecute(NULL, "open", "fixed.exe", argv[1], NULL, 1);
+}
+
+void exec_tainted_vector_bad(void) {
+    pid_t pid;
+    char **args = (char **)getenv("ARGS");
+    // ruleid: AIK_c_shell_system_external_input
+    execv("/bin/sh", args);
+    // ruleid: AIK_c_shell_system_external_input
+    execve("/bin/sh", args, NULL);
+    // ruleid: AIK_c_shell_system_external_input
+    posix_spawnp(&pid, "bash", NULL, NULL, args, NULL);
+}
+
+void exec_tainted_vector_fixed_image_ok(void) {
+    pid_t pid;
+    char **args = (char **)getenv("ARGS");
+    // ok: AIK_c_shell_system_external_input
+    execv("/bin/ls", args);
+    // ok: AIK_c_shell_system_external_input
+    posix_spawnp(&pid, "/bin/ls", NULL, NULL, args, NULL);
 }
