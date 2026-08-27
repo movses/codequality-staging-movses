@@ -106,6 +106,9 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     """
     if file_list:
         file_list = [f for f in file_list if not _is_empty_working_tree_file(repo_dir, f)]
+        if not file_list:
+            return {}
+
     cmd = ["-C", repo_dir, "diff", "-M", old_sha, new_sha]
     if file_list:
         cmd.append("--")

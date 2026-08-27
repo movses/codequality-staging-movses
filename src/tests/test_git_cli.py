@@ -278,6 +278,66 @@ def test_get_changed_lines_empty_at_old_content_at_new(workspace_tmpdir):
     assert result["stub.py"]["added_lines"] == [1, 2]
 
 
+def test_get_changed_lines_when_every_requested_file_is_empty(workspace_tmpdir):
+    """Guard: when the empty-file filter empties `file_list` entirely, we must
+    NOT fall through into an unfiltered `git diff` of the whole commit pair.
+
+    Without the early return, the `if file_list` gate would silently drop the
+    `--` pathspec, causing git to diff every changed file in the two commits.
+    That both violates the sparse-clone scope (fetching blobs for unrequested
+    files) AND can re-trigger the exact header-only parser failure this filter
+    was added to prevent (if any of those unrequested files is an empty add).
+
+    Reachable in production: `.aikido` is auto-appended to `end_files` and can
+    legitimately be empty; if the only other requested files are `.gitkeep`
+    stubs, every requested path is 0-byte.
+    """
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"unrelated.py": b"hello\n", ".aikido": b""},
+        files_after={
+            "unrelated.py": b"goodbye\n",          # changed but NOT requested
+            ".aikido": b"",                        # requested, empty at end_sha
+            "new_stub.gitkeep": b"",               # requested, empty at end_sha
+        },
+    )
+
+    result = git_cli._get_changed_lines(
+        repo_dir, sha1, sha2,
+        file_list=[".aikido", "new_stub.gitkeep"],  # both empty at end_sha
+    )
+
+    # Must return empty — caller didn't ask about unrelated.py, and both
+    # requested files are empty (no lines that could produce findings).
+    assert result == {}
+
+
+def test_get_changed_lines_handles_empty_dot_aikido_gracefully(workspace_tmpdir):
+    """`.aikido` is auto-appended to end_files by the caller. In the common case
+    where it's an empty placeholder (or absent from a customer repo), the diff
+    pipeline must not blow up. The filter drops it and the modified code file
+    still parses normally.
+
+    Note: an ultra-rare edge case remains — if `.aikido` was empty at prev_scan
+    AND got deleted before end_sha, git emits a header-only deletion section
+    that libgit2 still can't parse. That case falls back to API download
+    (same behavior as before this fix), not silent corruption.
+    """
+    repo_dir, sha1, sha2 = _init_repo_with_two_commits(
+        workspace_tmpdir,
+        files_before={"app.py": b"hello\n", ".aikido": b""},
+        files_after={"app.py": b"changed\n", ".aikido": b""},
+    )
+
+    result = git_cli._get_changed_lines(
+        repo_dir, sha1, sha2,
+        file_list=["app.py", ".aikido"],  # matches production: .aikido always appended
+    )
+
+    assert ".aikido" not in result
+    assert result["app.py"]["added_lines"] == [1]
+
+
 def test_get_changed_lines_does_not_filter_symlink_to_empty_target(workspace_tmpdir):
     """Symlinks are stored as blob content (the target string), not header-only.
     A symlink whose target file is empty must NOT be filtered — its diff is fine."""
