@@ -23,6 +23,20 @@ index 0000000..abc1234
         assert result["new_file.py"]["all_lines"] is True
         assert "added_lines" not in result["new_file.py"]
 
+    def test_lone_carriage_return_in_content_line(self):
+        """A lone \\r inside a content line must not split it in two; git
+        counts it as one line and the hunk header reflects that."""
+        diff = ("diff --git a/a.js b/a.js\n"
+                "index 47132c2..ebe4eba 100644\n"
+                "--- a/a.js\n"
+                "+++ b/a.js\n"
+                "@@ -1 +1,3 @@\n"
+                " clean line\n"
+                "+foo\rbar\n"
+                "+another\n")
+        result = parse_diff(diff)
+        assert result["a.js"]["added_lines"] == [2, 3]
+
     def test_deleted_file_is_skipped(self):
         """PHP: test_deleted_file_is_skipped"""
         diff = """diff --git a/old_file.py b/old_file.py

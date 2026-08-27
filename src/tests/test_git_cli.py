@@ -107,6 +107,17 @@ def test_shallow_clone_and_zip_strips_dot_git(workspace_tmpdir):
     assert not any(".git" in name for name in names), names
 
 
+def test_run_git_preserves_carriage_returns():
+    """text=True would translate lone \\r in diff output to \\n, corrupting
+    the patch structure before parse_diff sees it."""
+    with patch("git_cli.subprocess.run") as mock_run:
+        mock_run.return_value.returncode = 0
+        mock_run.return_value.stdout = b"+foo\rbar\n"
+        out = git_cli._run_git(["diff"])
+
+    assert out == "+foo\rbar\n"
+
+
 def test_zip_working_tree_skips_directories(workspace_tmpdir):
     """Submodule gitlinks are checked out as empty dirs; they must be skipped,
     not opened as files (would raise IsADirectoryError)."""
@@ -154,7 +165,7 @@ def test_run_git_always_disables_hooks(workspace_tmpdir):
     # confirm the constant is wired into the actual subprocess call.
     with patch("git_cli.subprocess.run") as mock_run:
         mock_run.return_value.returncode = 0
-        mock_run.return_value.stdout = ""
+        mock_run.return_value.stdout = b""
         git_cli._run_git(["status"])
 
     invoked_argv = mock_run.call_args.args[0]
