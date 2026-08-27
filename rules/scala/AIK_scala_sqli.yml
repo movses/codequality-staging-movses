@@ -18,10 +18,10 @@ rules:
           - focus-metavariable: $PARAM
           - pattern-inside: "def $METHOD(..., $PARAM: $TYPE, ...) = ..."
         - patterns:
-          - pattern: $REQ
           - pattern-inside: |
-              $REQ: Request[$T] => 
+              $REQ: Request[$T] =>
                   ...
+          - focus-metavariable: $REQ
   pattern-sinks:
     - pattern-either:
         - patterns:
