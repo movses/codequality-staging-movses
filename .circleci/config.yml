@@ -46,14 +46,10 @@ jobs:
                     opengrep --version
             # validate and test opengrep rules/
             - run: opengrep --validate --config rules/
-            # --opengrep-ignore-pattern is silently ignored under --test: it neither errors nor
-            # suppresses. Test files rely on the default markers (nosem, nosemgrep, noopengrep).
-            - run: opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
+            - run: opengrep --test rules/
             # validate and test opengrep rules_new/
             - run: opengrep --validate --config rules_new/
-            # --opengrep-ignore-pattern is silently ignored under --test: it neither errors nor
-            # suppresses. Test files rely on the default markers (nosem, nosemgrep, noopengrep).
-            - run: opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
+            - run: opengrep --test rules_new/
     deploy_staging:
         docker: *base_image
         resource_class: small
