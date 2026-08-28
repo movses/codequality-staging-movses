@@ -105,7 +105,12 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     by calling `git checkout end_sha` before this function.
     """
     if file_list:
-        file_list = [f for f in file_list if not _is_empty_working_tree_file(repo_dir, f)]
+        non_empty_files = []
+        for path in file_list:
+            if _is_empty_working_tree_file(repo_dir, path):
+                continue
+            non_empty_files.append(path)
+        file_list = non_empty_files
         if not file_list:
             return {}
 
