@@ -10,5 +10,3 @@ rules:
           - pattern: import ftplib
         - pattern-not:
             pattern: from ftplib import FTP_TLS
-        - pattern-not-regex: .*#\s?nosec\s*
-        - pattern-not-regex: .*#\s?nosec\s* |

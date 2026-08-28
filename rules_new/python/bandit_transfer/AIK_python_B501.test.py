@@ -9,4 +9,4 @@ post("test", verify=False)
 # ok: AIK_python_B501
 requests.get("test", verify=True)
 # ok: AIK_python_B501
-requests.get("test", verify=False)#nosec
+requests.get("test", verify=False)#noopengrep
