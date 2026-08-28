@@ -431,7 +431,7 @@ func get(url string) {
 
 func get(url string) {
 	// ok: AIK_go_G107
-	resp, err := http.Get(url) //#nosec
+	resp, err := http.Get(url) //#noopengrep
 	if err != nil {
 		fmt.Println(err)
 	}

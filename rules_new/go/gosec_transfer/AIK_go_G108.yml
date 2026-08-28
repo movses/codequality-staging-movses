@@ -4,13 +4,10 @@ rules:
     severity: ERROR
     languages:
       - go
-    patterns:
-      - pattern-either:
-          - pattern: |
-              import( ... 
-              _ "net/http/pprof"
-              ...)
-          - pattern: |
-              import _ "net/http/pprof"
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |
+    pattern-either:
+      - pattern: |
+          import( ...
+          _ "net/http/pprof"
+          ...)
+      - pattern: |
+          import _ "net/http/pprof"
