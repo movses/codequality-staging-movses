@@ -22,12 +22,12 @@ def do_call(input: str) -> str:
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B610
-    return QuerySet.extra(input) #nosec
+    return QuerySet.extra(input) #noopengrep
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B610
-    return QuerySet.extra(
-        input #nosec
+    return QuerySet.extra( #noopengrep
+        input
     )
 
 def in_workflows(

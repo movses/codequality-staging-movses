@@ -134,25 +134,20 @@ rules:
               - focus-metavariable: $EXPR
     pattern-sources:
       - patterns:
-          - pattern: $SOURCE
           - pattern-inside: |
               def $FUNC(..., $SOURCE, ...):
                   ...
-      - patterns:
-          - pattern-either:
-              - pattern: self
-              - pattern: request
-              - pattern: session
+          - focus-metavariable: $SOURCE
+      - pattern-either:
+          - pattern: self
+          - pattern: request
+          - pattern: session
     pattern-sanitizers:
       - pattern-either:
           - pattern: int(...)
           - pattern: float(...)
           - pattern: print(...)
           - pattern: $SOURCE.__dataclass_fields__
-          - pattern-regex: .*#\s?nosec\s*
-          - pattern-regex: .*#\s?nosec\s* |
-          - pattern-regex: .*#\s?noqa:\s*
-          - pattern-regex: .*#\s?noqa:\s* |
           - patterns:
               - pattern-inside: |
                   $LOGGER.$METHOD(...)

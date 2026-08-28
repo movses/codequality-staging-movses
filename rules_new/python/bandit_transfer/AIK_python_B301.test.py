@@ -22,12 +22,12 @@ def do_call(input: str) -> str:
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B301
-    return pickle.loads(input) #nosec
+    return pickle.loads(input) #noopengrep
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B301
     return pickle.loads(
-        input #nosec
+        input #noopengrep
     )
 
 def do_call(input: str) -> str:

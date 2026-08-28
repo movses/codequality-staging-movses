@@ -99,12 +99,12 @@ def fetch_user_by_id(user_id: str) -> str:
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B310
-    return urllib2.Request(url=user_id, data=params, headers=headers)#nosec
+    return urllib2.Request(url=user_id, data=params, headers=headers)#noopengrep
 
 def fetch_user_by_id(user_id: str) -> str:
     # ok: AIK_python_B310
-    return urllib2.Request( # nosec
-        url=user_id, data=params, headers=headers
+    return urllib2.Request(
+        url=user_id, data=params, headers=headers # noopengrep
     )
 
 def put(self, **kwargs):

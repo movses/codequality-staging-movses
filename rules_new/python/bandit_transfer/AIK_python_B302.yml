@@ -12,5 +12,3 @@ rules:
           metavariable: $METHOD
           regex: ^(loads?)$
       - pattern-not: marshal.$METHOD("...")
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |

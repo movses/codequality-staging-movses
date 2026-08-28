@@ -10,7 +10,6 @@ rules:
         - pattern: from Crypto.$PACKAGE.$SUBCLASS import $CLASS
         - pattern: import Crypto.$PACKAGE.$CLASS
         - pattern: import Crypto.$PACKAGE
-      - pattern-not-regex: .*#\s?nosec\s*
       - metavariable-regex:
          metavariable: $PACKAGE
          regex: ^(Cipher|Hash|IO|Protocol|PublicKey|Random|Signature|Util)$
