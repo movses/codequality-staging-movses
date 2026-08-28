@@ -9,13 +9,13 @@ rules:
                       function $FUN(..., $INPUT, ...) {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
               - patterns:
                   - pattern-inside: |
                       (..., $INPUT, ...) => {
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
               - patterns:
                   - pattern-inside: |
                       function $FUN() {
@@ -24,7 +24,7 @@ rules:
                         }
                         ...
                       }
-                  - pattern: $INPUT
+                  - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
           - focus-metavariable: $INPUT
