@@ -79,7 +79,3 @@ rules:
           - metavariable-regex:
               metavariable: $FUNCTION
               regex: ^(Clean|Rel|EvalSymlinks)$
-      - patterns:
-          - pattern-either:
-              - pattern-regex: .*#\s?nosec\s*
-              - pattern-regex: .*#\s?nosec\s* |

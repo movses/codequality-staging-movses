@@ -11,5 +11,5 @@ func main() {
 
 func main() {
 	// ok: AIK_go_G106
-	_ = ssh.InsecureIgnoreHostKey() //#nosec
+	_ = ssh.InsecureIgnoreHostKey() //#noopengrep
 }

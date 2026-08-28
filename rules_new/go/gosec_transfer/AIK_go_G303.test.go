@@ -62,7 +62,7 @@ func main() {
 		fmt.Println("Error while writing!")
 	}
 	// ok: AIK_go_G303
-	err = os.WriteFile(filepath.Join(os.TempDir(), "demo2"), []byte("This is some data"), 0644) //#nosec
+	err = os.WriteFile(filepath.Join(os.TempDir(), "demo2"), []byte("This is some data"), 0644) //#noopengrep
 	if err != nil {
 		fmt.Println("Error while writing!")
 	}
