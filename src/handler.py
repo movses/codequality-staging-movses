@@ -188,7 +188,7 @@ def run_opengrep(args, working_dir, valid_files, featureflags):
     command.append("7000")
     command.append("--allow-rule-timeout-control")
     command.append("--opengrep-ignore-pattern")
-    command.append("(noaikido|nosec)")
+    command.append("(noaikido|nosec|noqa)")
     command.append(".")
 
     # run opengrep custom rules
@@ -218,7 +218,7 @@ def run_semgrep(args, working_dir, valid_files, featureflags):
     command.append("7000")
     command.append("--allow-rule-timeout-control")
     command.append("--opengrep-ignore-pattern")
-    command.append("(noaikido|nosec)")
+    command.append("(noaikido|nosec|noqa)")
     command.append(".")
 
     # run opengrep custom rules
@@ -260,7 +260,7 @@ def run_semgrep_user_defined(args, working_dir, valid_files, rules_str):
         command.append("7000")
         command.append("--allow-rule-timeout-control")
         command.append("--opengrep-ignore-pattern")
-        command.append("(noaikido|nosec)")
+        command.append("(noaikido|nosec|noqa)")
         command.append(".")
 
         # run opengrep custom rules

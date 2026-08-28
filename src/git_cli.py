@@ -81,9 +81,13 @@ def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zipf:
         for f in file_list:
             filepath = os.path.join(repo_dir, f)
-            if os.path.exists(filepath):
+            # Changed paths can be non-files: submodule pointers (checked out
+            # as empty dirs) or symlinks resolving to dirs. Skip those.
+            if os.path.isfile(filepath):
                 with open(filepath, "rb") as fh:
                     zipf.writestr(f, fh.read())
+            elif os.path.exists(filepath):
+                LOG.info("_zip_working_tree: skipping non-file path %s", f)
 
     buf.seek(0)
     return buf.read()
@@ -91,7 +95,25 @@ def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
 
 def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
                        file_list: list = None) -> dict:
-    """Run git diff and parse into added_lines per file."""
+    """Run git diff and parse into added_lines per file.
+
+    Empty (0-byte) regular files are stripped from the pathspec: they produce
+    header-only diff sections (no ---/+++/hunks) that trip libgit2's patch
+    parser, and they have no lines that could ever produce a scanner finding
+    anyway, so their absence from the result is behaviorally moot. Assumes
+    the working tree is at new_sha, which sparse_clone_and_extract guarantees
+    by calling `git checkout end_sha` before this function.
+    """
+    if file_list:
+        non_empty_files = []
+        for path in file_list:
+            if _is_empty_working_tree_file(repo_dir, path):
+                continue
+            non_empty_files.append(path)
+        file_list = non_empty_files
+        if not file_list:
+            return {}
+
     cmd = ["-C", repo_dir, "diff", "-M", old_sha, new_sha]
     if file_list:
         cmd.append("--")
@@ -100,10 +122,18 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     return parse_diff(diff_text)
 
 
+def _is_empty_working_tree_file(repo_dir: str, path: str) -> bool:
+    full = os.path.join(repo_dir, path)
+    if os.path.islink(full):
+        # symlinks diff as blob content (their target string), never header-only
+        return False
+    return os.path.isfile(full) and os.path.getsize(full) == 0
+
+
 def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
     """Shallow-clone a repo at a specific commit and return a zip of its working tree.
 
-    We fetch only the requested commit (depth 1), strip the .git directory, and zip 
+    We fetch only the requested commit (depth 1), strip the .git directory, and zip
     the contents under a `repo/` prefix so the resulting layout matches what clone-proxy
     used to return (and what `ZipFolder.find_root` expects).
     """
@@ -113,12 +143,12 @@ def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
         raise ValueError("commit_sha is required for shallow clone")
 
     repo_dir = tempfile.mkdtemp(prefix="git_shallow_", dir="/tmp")
-    
+
     if IS_ISOLATED_LAMBDA != "1":
         raise RuntimeError(
             "shallow_clone_and_zip requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
         )
-    
+
     try:
         # Fetch the specific commit only. Works for any commit reachable on
         # the remote when the server allows uploadpack.allowReachableSHA1InWant
@@ -173,8 +203,11 @@ def _run_git(args: list, timeout: int = 30) -> str:
     env["GIT_TERMINAL_PROMPT"] = "0"
 
     try:
+        # Capture bytes, not text: text=True enables universal newlines, which
+        # rewrites lone \r inside diff content lines to \n and corrupts the
+        # patch structure that parse_diff relies on.
         result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout,
+            cmd, capture_output=True, timeout=timeout,
             env=env
         )
     except Exception:
@@ -182,5 +215,6 @@ def _run_git(args: list, timeout: int = 30) -> str:
         # This fallback avoids logging repo tokens
         raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
-    return result.stdout
+        stderr = result.stderr.decode("utf-8", errors="replace")
+        raise RuntimeError(f"git {' '.join(args[:2])} failed: {stderr}")
+    return result.stdout.decode("utf-8", errors="replace")
