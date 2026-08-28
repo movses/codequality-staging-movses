@@ -54,6 +54,13 @@ rules:
               regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$
         from: $FROM
         to: $TO
+      - patterns:
+        - pattern: $PROP($TO, ..., $FROM, ...)
+        - metavariable-regex:
+              metavariable: $PROP
+              regex: ^((::)?(std::)?(sprintf|snprintf|vsprintf|vsnprintf|strcpy|strcat|strncpy|strncat|memcpy|memmove)|(::)?(stpcpy|strlcpy|strlcat))$
+        from: $FROM
+        to: $TO
 
     pattern-sinks:
       - patterns:

@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -111,6 +112,96 @@ void sscanf_propagators_bad(int argc, char **argv) {
     sscanf_s(argv[1], "%255s", cmd, sizeof(cmd));
     // ruleid: AIK_c_shell_system_external_input
     system(cmd);
+}
+
+void printf_propagators_bad(int argc, char **argv) {
+    char sprintf_cmd[256];
+    char snprintf_cmd[256];
+    sprintf(sprintf_cmd, "ls %s", argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    system(sprintf_cmd);
+    snprintf(snprintf_cmd, sizeof(snprintf_cmd), "ls %s", argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    system(snprintf_cmd);
+}
+
+void vprintf_propagators_bad(va_list ap) {
+    char vsprintf_cmd[256];
+    char vsnprintf_cmd[256];
+    char *fmt = getenv("FMT");
+    vsprintf(vsprintf_cmd, fmt, ap);
+    // ruleid: AIK_c_shell_system_external_input
+    system(vsprintf_cmd);
+    vsnprintf(vsnprintf_cmd, sizeof(vsnprintf_cmd), fmt, ap);
+    // ruleid: AIK_c_shell_system_external_input
+    system(vsnprintf_cmd);
+}
+
+void string_copy_propagators_bad(int argc, char **argv) {
+    char strcpy_cmd[256];
+    char stpcpy_cmd[256];
+    char strcat_cmd[256];
+    strcpy(strcpy_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    system(strcpy_cmd);
+    stpcpy(stpcpy_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    system(stpcpy_cmd);
+    strcat(strcat_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    system(strcat_cmd);
+}
+
+void bounded_copy_propagators_bad(int argc, char **argv) {
+    char strncpy_cmd[256];
+    char strncat_cmd[256];
+    char strlcpy_cmd[256];
+    char strlcat_cmd[256];
+    strncpy(strncpy_cmd, argv[1], sizeof(strncpy_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    system(strncpy_cmd);
+    strncat(strncat_cmd, argv[1], sizeof(strncat_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    system(strncat_cmd);
+    strlcpy(strlcpy_cmd, argv[1], sizeof(strlcpy_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    system(strlcpy_cmd);
+    strlcat(strlcat_cmd, argv[1], sizeof(strlcat_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    system(strlcat_cmd);
+}
+
+void memory_copy_propagators_bad(int argc, char **argv) {
+    char memcpy_cmd[256];
+    char memmove_cmd[256];
+    memcpy(memcpy_cmd, argv[1], sizeof(memcpy_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    system(memcpy_cmd);
+    memmove(memmove_cmd, argv[1], sizeof(memmove_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    system(memmove_cmd);
+}
+
+void propagator_to_other_sinks_bad(int argc, char **argv) {
+    char popen_cmd[256];
+    char shell_cmd[256];
+    strcpy(popen_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    popen(popen_cmd, "r");
+    snprintf(shell_cmd, sizeof(shell_cmd), "%s", argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    ShellExecute(NULL, "open", shell_cmd, NULL, NULL, 1);
+}
+
+void propagator_literal_sources_ok(void) {
+    char strcpy_cmd[256];
+    char snprintf_cmd[256];
+    strcpy(strcpy_cmd, "ls -la");
+    // ok: AIK_c_shell_system_external_input
+    system(strcpy_cmd);
+    snprintf(snprintf_cmd, sizeof(snprintf_cmd), "ls %s", "-la");
+    // ok: AIK_c_shell_system_external_input
+    system(snprintf_cmd);
 }
 
 void safe_literals_ok(void) {

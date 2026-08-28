@@ -103,6 +103,65 @@ void qualified_sscanf_propagators_bad(int argc, char **argv) {
     ::system(cmd);
 }
 
+void qualified_printf_propagators_bad(int argc, char **argv) {
+    char std_cmd[256];
+    char global_cmd[256];
+    std::snprintf(std_cmd, sizeof(std_cmd), "ls %s", argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    std::system(std_cmd);
+    ::sprintf(global_cmd, "ls %s", argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    ::system(global_cmd);
+}
+
+void qualified_string_copy_propagators_bad(int argc, char **argv) {
+    char strcpy_cmd[256];
+    char strcat_cmd[256];
+    char strncpy_cmd[256];
+    std::strcpy(strcpy_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    std::system(strcpy_cmd);
+    ::strcat(strcat_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    ::system(strcat_cmd);
+    std::strncpy(strncpy_cmd, argv[1], sizeof(strncpy_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    std::system(strncpy_cmd);
+}
+
+void global_only_copy_propagators_bad(int argc, char **argv) {
+    char stpcpy_cmd[256];
+    char strlcpy_cmd[256];
+    char strlcat_cmd[256];
+    ::stpcpy(stpcpy_cmd, argv[1]);
+    // ruleid: AIK_c_shell_system_external_input
+    ::system(stpcpy_cmd);
+    ::strlcpy(strlcpy_cmd, argv[1], sizeof(strlcpy_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    ::system(strlcpy_cmd);
+    ::strlcat(strlcat_cmd, argv[1], sizeof(strlcat_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    ::system(strlcat_cmd);
+}
+
+void qualified_memory_copy_propagators_bad(int argc, char **argv) {
+    char memcpy_cmd[256];
+    char memmove_cmd[256];
+    std::memcpy(memcpy_cmd, argv[1], sizeof(memcpy_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    std::system(memcpy_cmd);
+    ::memmove(memmove_cmd, argv[1], sizeof(memmove_cmd));
+    // ruleid: AIK_c_shell_system_external_input
+    ::system(memmove_cmd);
+}
+
+void qualified_propagator_literal_sources_ok() {
+    char cmd[256];
+    std::strcpy(cmd, "ls -la");
+    // ok: AIK_c_shell_system_external_input
+    std::system(cmd);
+}
+
 void safe_literals_ok() {
     char *args[] = {const_cast<char *>("/bin/ls"), nullptr};
     // ok: AIK_c_shell_system_external_input
