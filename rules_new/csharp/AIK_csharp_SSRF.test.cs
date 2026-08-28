@@ -58,7 +58,7 @@ public class GreeterService : Controller
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{request.Name}"));
         // ruleid: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"HTTPS://{request.Name}"));
-        String notBad = "notBad"
+        String notBad = "notBad";
         // ok: AIK_csharp_SSRF
         await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"HTTPS://{notBad}/"));
         // ruleid: AIK_csharp_SSRF

@@ -7,11 +7,11 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
           - pattern-inside: |
               Sub $METHOD(..., $PARAM, ...)
                 ...
               End Sub
+          - focus-metavariable: $PARAM
       - pattern: $INPUT.ReadLine()
       - pattern: HttpContext.Request.$QUERY(...)
       - pattern: HttpContext.Request.$QUERY.Item(...)
