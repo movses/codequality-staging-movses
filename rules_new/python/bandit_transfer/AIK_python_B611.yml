@@ -7,25 +7,20 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
-      - patterns:
-          - pattern-either:
-              - pattern: request
-              - pattern: session
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+          - focus-metavariable: $PARAM
+      - pattern-either:
+          - pattern: request
+          - pattern: session
     pattern-sinks:
       - patterns:
           - focus-metavariable: $PARAM
           - pattern: django.db.models.expressions.RawSQL($PARAM, ...)
-          - pattern-not-regex: .*#\s?nosec\s*
-          - pattern-not-regex: .*#\s?nosec\s* |
       - patterns:
           - focus-metavariable: $SOURCE
           - pattern: $MODEL.objects.raw($SOURCE, ...)
           - pattern-not: $MODEL.objects.raw(..., ( $SOURCE ,))
           - pattern-not: $MODEL.objects.raw(..., { $SOURCE })
           - pattern-not: $MODEL.objects.raw(..., [ $SOURCE ])
-          - pattern-not-regex: .*#\s?nosec\s*
-          - pattern-not-regex: .*#\s?nosec\s* |
