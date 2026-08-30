@@ -22,8 +22,8 @@ jobs:
           python-version: 3.11
       - name: Install opengrep
         run: |
-          OPENGREP_SHA256="85af2f34e5175995acbc431e1ca733e34062aad9640ad4308422abe1968b84cf"
-          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.28.0/opengrep_manylinux_x86
+          OPENGREP_SHA256="3365ef49d04893e01338d85d9bbd49b2bd5261ad4c9c0df0a6a0f8d44232ae13"
+          sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.29.0/opengrep_manylinux_x86
           echo "${OPENGREP_SHA256}  /usr/local/bin/opengrep" | sha256sum --check
           sudo chmod +x /usr/local/bin/opengrep
           opengrep --version
