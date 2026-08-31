@@ -190,7 +190,7 @@ def _zip_directory(root_dir: str, arcname_prefix: str = "") -> bytes:
     return buf.read()
 
 
-def _run_git(args: list, timeout: int = 30) -> str:
+def _run_git(args: list, timeout: int = 60) -> str:
     """Run a git command and return stdout as text.
 
     All invocations run with `core.hooksPath=/dev/null` to prevent execution
