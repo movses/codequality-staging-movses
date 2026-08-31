@@ -3,10 +3,6 @@ rules:
     languages: 
       - c
       - cpp
-    paths:
-      exclude: 
-        - "*.h"
-        - "*.hpp"
     message: Potential for OS command injection.
     severity: ERROR
     pattern-either:
