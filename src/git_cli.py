@@ -42,7 +42,7 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
 
         # 1. Blobless clone (all commits/trees, zero blobs)
         LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
-        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir])
+        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir], timeout=60)
 
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
@@ -51,12 +51,12 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
 
         # 3. Checkout start_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out start_sha")
-        _run_git(["-C", repo_dir, "checkout", start_sha])
+        _run_git(["-C", repo_dir, "checkout", start_sha], timeout=60)
         start_zip = _zip_working_tree(repo_dir, start_files)
 
         # 4. Checkout end_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out end_sha")
-        _run_git(["-C", repo_dir, "checkout", end_sha])
+        _run_git(["-C", repo_dir, "checkout", end_sha], timeout=60)
         end_zip = _zip_working_tree(repo_dir, end_files)
 
         # 5. Diff via git CLI (handles lazy blob fetch) + pygit2 parsing
@@ -190,7 +190,7 @@ def _zip_directory(root_dir: str, arcname_prefix: str = "") -> bytes:
     return buf.read()
 
 
-def _run_git(args: list, timeout: int = 60) -> str:
+def _run_git(args: list, timeout: int = 30) -> str:
     """Run a git command and return stdout as text.
 
     All invocations run with `core.hooksPath=/dev/null` to prevent execution
