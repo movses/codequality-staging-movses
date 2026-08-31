@@ -1,5 +1,6 @@
 import requests
 import base64
+import contextvars
 import time
 import zipfile
 import io
@@ -85,10 +86,12 @@ def _download_start_and_end_commit_files_via_api(params: dict):
     """Download start and end commit files in parallel via API."""
     with ThreadPoolExecutor(max_workers=2) as executor:
         start_future = executor.submit(
+            contextvars.copy_context().run,
             download_repository_specific_files, params, params["start_commit_sha"],
             files=params.get("changed_files_for_start_commit", None),
         )
         end_future = executor.submit(
+            contextvars.copy_context().run,
             download_repository_specific_files, params, params["commit_sha"],
             files=params.get("changed_files_for_end_commit", None),
         )

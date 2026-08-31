@@ -1,55 +1,55 @@
 rules:
   - id: AIK_use_of_polyfill_io
-    message: Found references to cdn.polyfill.io. 
+    message: Found references to cdn.polyfill.io.
     severity: ERROR
     options:
       symbolic_propagation: true
     patterns:
       - pattern-either:
-        - pattern: "https://cdn.polyfill.io"
-        - pattern: "http://cdn.polyfill.io"
-        - pattern: "https://polyfill.io"
-        - pattern: "http://polyfill.io"
-        - pattern: "//polyfill.io"
-        - pattern: "//cdn.polyfill.io"
-        - pattern: "https://bootcdn.net"
-        - pattern: "http://bootcdn.net"
-        - pattern: "//bootcdn.net"
-        - pattern: "https://bootcss.com"
-        - pattern: "http://bootcss.com"
-        - pattern: "//bootcss.com"
-        - pattern: "https://staticfile.net"
-        - pattern: "http://staticfile.net"
-        - pattern: "//staticfile.net"
-        - pattern: "https://staticfile.org"
-        - pattern: "http://staticfile.org"
-        - pattern: "//staticfile.org"
-        - pattern: "https://cdn.bootcdn.net"
-        - pattern: "http://cdn.bootcdn.net"
-        - pattern: "//cdn.bootcdn.net"
-        - pattern: "https://cdn.bootcss.com"
-        - pattern: "http://cdn.bootcss.com"
-        - pattern: "//cdn.bootcss.com"
-        - pattern: "https://cdn.staticfile.net"
-        - pattern: "http://cdn.staticfile.net"
-        - pattern: "//cdn.staticfile.net"
-        - pattern: "https://cdn.staticfile.org"
-        - pattern: "http://cdn.staticfile.org"
-        - pattern: "//cdn.staticfile.org"
-        - pattern: "https://unionadjs.com"
-        - pattern: "http://unionadjs.com"
-        - pattern: "//unionadjs.com"
-        - pattern: "https://xhsbpza.com"
-        - pattern: "http://xhsbpza.com"
-        - pattern: "//xhsbpza.com"
-        - pattern: "https://union.macoms.la"
-        - pattern: "http://union.macoms.la"
-        - pattern: "//union.macoms.la"
-        - pattern: "https://newcrbpc.com"
-        - pattern: "http://newcrbpc.com"
-        - pattern: "//newcrbpc.com"
+        - pattern-regex: '\bhttps://cdn\.polyfill\.io\b'
+        - pattern-regex: '\bhttp://cdn\.polyfill\.io\b'
+        - pattern-regex: '\bhttps://polyfill\.io\b'
+        - pattern-regex: '\bhttp://polyfill\.io\b'
+        - pattern-regex: '//polyfill\.io\b'
+        - pattern-regex: '//cdn\.polyfill\.io\b'
+        - pattern-regex: '\bhttps://bootcdn\.net\b'
+        - pattern-regex: '\bhttp://bootcdn\.net\b'
+        - pattern-regex: '//bootcdn\.net\b'
+        - pattern-regex: '\bhttps://bootcss\.com\b'
+        - pattern-regex: '\bhttp://bootcss\.com\b'
+        - pattern-regex: '//bootcss\.com\b'
+        - pattern-regex: '\bhttps://staticfile\.net\b'
+        - pattern-regex: '\bhttp://staticfile\.net\b'
+        - pattern-regex: '//staticfile\.net\b'
+        - pattern-regex: '\bhttps://staticfile\.org\b'
+        - pattern-regex: '\bhttp://staticfile\.org\b'
+        - pattern-regex: '//staticfile\.org\b'
+        - pattern-regex: '\bhttps://cdn\.bootcdn\.net\b'
+        - pattern-regex: '\bhttp://cdn\.bootcdn\.net\b'
+        - pattern-regex: '//cdn\.bootcdn\.net\b'
+        - pattern-regex: '\bhttps://cdn\.bootcss\.com\b'
+        - pattern-regex: '\bhttp://cdn\.bootcss\.com\b'
+        - pattern-regex: '//cdn\.bootcss\.com\b'
+        - pattern-regex: '\bhttps://cdn\.staticfile\.net\b'
+        - pattern-regex: '\bhttp://cdn\.staticfile\.net\b'
+        - pattern-regex: '//cdn\.staticfile\.net\b'
+        - pattern-regex: '\bhttps://cdn\.staticfile\.org\b'
+        - pattern-regex: '\bhttp://cdn\.staticfile\.org\b'
+        - pattern-regex: '//cdn\.staticfile\.org\b'
+        - pattern-regex: '\bhttps://unionadjs\.com\b'
+        - pattern-regex: '\bhttp://unionadjs\.com\b'
+        - pattern-regex: '//unionadjs\.com\b'
+        - pattern-regex: '\bhttps://xhsbpza\.com\b'
+        - pattern-regex: '\bhttp://xhsbpza\.com\b'
+        - pattern-regex: '//xhsbpza\.com\b'
+        - pattern-regex: '\bhttps://union\.macoms\.la\b'
+        - pattern-regex: '\bhttp://union\.macoms\.la\b'
+        - pattern-regex: '//union\.macoms\.la\b'
+        - pattern-regex: '\bhttps://newcrbpc\.com\b'
+        - pattern-regex: '\bhttp://newcrbpc\.com\b'
+        - pattern-regex: '//newcrbpc\.com\b'
     languages:
-      - generic
+      - regex
     paths:
       exclude:
         - "*.yaml"
