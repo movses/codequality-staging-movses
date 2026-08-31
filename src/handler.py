@@ -1,4 +1,5 @@
 from logger import logger as LOG
+from context_store import ContextStore, ContextKeys
 
 import argparse as argp
 import subprocess
@@ -392,11 +393,16 @@ def handler(raw_event_data, context):
     # always start by clearing /tmp folder just in case.
     # The only writeable part of the system
     call("rm -rf /tmp/* /tmp/.*", shell=True)
+    ContextStore.clear()
 
     print_tmp_folder()
 
+    ContextStore.set(ContextKeys.REQUEST_ID, context.aws_request_id if context else None)
+
     del context  # unused
     event = payload_from_event(raw_event_data)
+    ContextStore.set(ContextKeys.SYS_GROUP_ID, event.get("sys_group_id"))
+    ContextStore.set(ContextKeys.SCAN_ID, event.get("scan_id"))
     LOG.info("Scanning repo ID %s", event.get("repo_id"))
     LOG.info("Scan ID %s", event.get("scan_id"))
 
