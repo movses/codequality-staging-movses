@@ -2,6 +2,7 @@ import io
 import os
 import subprocess
 import tempfile
+import time
 import shutil
 import zipfile
 from config import IS_ISOLATED_LAMBDA
@@ -19,7 +20,6 @@ SHALLOW_CLONE_TIMEOUT = 600  # 10 minutes
 
 def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
                              prev_scan_sha: str, start_files: list, end_files: list) -> dict:
-
     """blobless clone with sparse checkout.
 
         Returns:
@@ -202,6 +202,7 @@ def _run_git(args: list, timeout: int = 30) -> str:
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
 
+    start = time.monotonic()
     try:
         # Capture bytes, not text: text=True enables universal newlines, which
         # rewrites lone \r inside diff content lines to \n and corrupts the
@@ -213,6 +214,9 @@ def _run_git(args: list, timeout: int = 30) -> str:
     except Exception:
         # If the above subprocess call gets logged, it would also log the cmd including the token.
         # This fallback avoids logging repo tokens
+        duration_ms = int((time.monotonic() - start) * 1000)
+        LOG.error(f"git {' '.join(args[:2])} failed", extra={"duration_ms": duration_ms})
+
         raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="replace")
