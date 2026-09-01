@@ -472,6 +472,30 @@ index aaa1111..bbb2222 100644
         result = parse_diff("   \n\n  ")
         assert result == {}
 
+    def test_nul_byte_in_hunk_content(self):
+        """Regression: a NUL inside a hunk body used to raise
+        `invalid patch instruction at line N`.
+
+        libgit2 stops at the first NUL, truncating the buffer mid-hunk so the
+        last surviving line looks unterminated. Git only sniffs the first 8000
+        bytes when classifying a blob as binary, so a file with a NUL past that
+        window is diffed as text and the NUL reaches the parser.
+        """
+        diff = (
+            "diff --git a/checks.ex b/checks.ex\n"
+            "index 1111111..2222222 100644\n"
+            "--- a/checks.ex\n"
+            "+++ b/checks.ex\n"
+            "@@ -1,1 +1,3 @@\n"
+            " ctx\n"
+            "+has\x00nul\n"
+            "+after_the_nul\n"
+        )
+        result = parse_diff(diff)
+        assert result["checks.ex"]["all_lines"] is False
+        # Both added lines survive: the NUL must not cut the hunk short.
+        assert result["checks.ex"]["added_lines"] == [2, 3]
+
     # ── Stress test (from codequality TestBuildGithubStyleDiffStress) ──
 
     def test_stress_large_diff(self):
