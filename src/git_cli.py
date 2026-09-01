@@ -20,6 +20,7 @@ SHALLOW_CLONE_TIMEOUT = 600  # 10 minutes
 
 def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
                              prev_scan_sha: str, start_files: list, end_files: list) -> dict:
+
     """blobless clone with sparse checkout.
 
         Returns:
