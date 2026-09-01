@@ -387,3 +387,38 @@ def test_run_git_always_disables_hooks(workspace_tmpdir):
     invoked_argv = mock_run.call_args.args[0]
     assert invoked_argv[:3] == ["git", "-c", "core.hooksPath=/dev/null"]
     assert invoked_argv[3:] == ["status"]
+
+
+def test_fetch_commits_blobless_never_does_a_full_clone():
+    """A full `git clone --filter=blob:none` still transfers every commit and
+    tree of every ref, which is what timed out on large repos."""
+    calls = []
+
+    def fake_run_git(args, timeout=30):
+        calls.append(list(args))
+        return ""
+
+    with patch("git_cli._run_git", side_effect=fake_run_git):
+        git_cli._fetch_commits_blobless(
+            "/tmp/repo", "https://example.com/r.git", ["sha_start", "sha_end"], timeout=60
+        )
+
+    assert not any("clone" in args for args in calls), calls
+
+    fetch = next(args for args in calls if "fetch" in args)
+    assert "--filter=blob:none" in fetch
+    assert "--depth=1" in fetch
+    # Only the commits we compare, never the remote's default refspec.
+    assert fetch[fetch.index("origin") + 1:] == ["sha_start", "sha_end"]
+
+
+def test_fetch_commits_blobless_rejects_empty_shas():
+    """`git fetch origin` with no refspec falls back to fetching everything,
+    which would silently reintroduce the full transfer."""
+    with patch("git_cli._run_git") as run_git:
+        with pytest.raises(ValueError):
+            git_cli._fetch_commits_blobless(
+                "/tmp/repo", "https://example.com/r.git", [], timeout=60
+            )
+
+    run_git.assert_not_called()
