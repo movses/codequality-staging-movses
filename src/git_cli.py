@@ -3,6 +3,7 @@ import os
 import subprocess
 import tempfile
 import time
+import sentry_sdk
 import shutil
 import zipfile
 from config import IS_ISOLATED_LAMBDA
@@ -216,7 +217,9 @@ def _run_git(args: list, timeout: int = 30) -> str:
         # If the above subprocess call gets logged, it would also log the cmd including the token.
         # This fallback avoids logging repo tokens
         duration_ms = int((time.monotonic() - start) * 1000)
-        raise RuntimeError(f"git {' '.join(args[:2])} failed after {duration_ms}ms")
+        sentry_sdk.set_extra("duration_ms", duration_ms)
+
+        raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="replace")
         raise RuntimeError(f"git {' '.join(args[:2])} failed: {stderr}")
