@@ -155,7 +155,12 @@ def _init_repo_with_two_commits(root, files_before, files_after):
         subprocess.run(["git", "-C", repo_dir] + list(args), check=True,
                        capture_output=True)
 
-    subprocess.run(["git", "init", "-q", repo_dir], check=True, capture_output=True)
+    # --template= skips copying sample hooks; some local sandboxes block
+    # writes under .git/hooks even when the repo itself is writable.
+    subprocess.run(
+        ["git", "init", "-q", "--template=", repo_dir],
+        check=True, capture_output=True,
+    )
     run("config", "user.email", "t@t.t")
     run("config", "user.name", "t")
 
@@ -188,6 +193,58 @@ def _init_repo_with_two_commits(root, files_before, files_after):
     sha2 = rev_parse_head()
 
     return repo_dir, sha1, sha2
+
+
+def _init_repo_with_commits(root, *file_snapshots):
+    """Create a real git repo with one commit per file snapshot.
+
+    Returns (repo_dir, [sha1, sha2, ...]) in commit order. Used by the sparse
+    clone tests that need three distinct shas (start / end / prev_scan).
+    """
+    if len(file_snapshots) < 1:
+        raise ValueError("need at least one file snapshot")
+
+    repo_dir = tempfile.mkdtemp(prefix="repo_", dir=root)
+
+    def run(*args):
+        subprocess.run(
+            ["git", "-C", repo_dir] + list(args),
+            check=True, capture_output=True,
+        )
+
+    subprocess.run(
+        ["git", "init", "-q", "--template=", repo_dir],
+        check=True, capture_output=True,
+    )
+    run("config", "user.email", "t@t.t")
+    run("config", "user.name", "t")
+
+    def write_tree(files):
+        for path, content in files.items():
+            full = os.path.join(repo_dir, path)
+            if os.path.dirname(path):
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "wb") as fh:
+                fh.write(content)
+
+    def rev_parse_head():
+        return subprocess.run(
+            ["git", "-C", repo_dir, "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+
+    shas = []
+    previous_paths = set()
+    for i, files in enumerate(file_snapshots):
+        for path in previous_paths - set(files):
+            os.remove(os.path.join(repo_dir, path))
+        write_tree(files)
+        run("add", "-A")
+        run("commit", "-qm", f"commit-{i}")
+        shas.append(rev_parse_head())
+        previous_paths = set(files)
+
+    return repo_dir, shas
 
 
 def test_get_changed_lines_with_empty_added_file(workspace_tmpdir):
@@ -422,3 +479,279 @@ def test_fetch_commits_blobless_rejects_empty_shas():
             )
 
     run_git.assert_not_called()
+
+
+def test_fetch_commits_blobless_command_sequence_and_timeout():
+    """init → remote add → filtered depth-1 fetch → detach HEAD onto first sha.
+
+    `git init` leaves HEAD unborn; without update-ref the later sparse-checkout
+    steps would not start from the same resolvable-HEAD state as the old
+    `clone --no-checkout` path.
+    """
+    calls = []
+
+    def fake_run_git(args, timeout=30):
+        calls.append((list(args), timeout))
+        return ""
+
+    with patch("git_cli._run_git", side_effect=fake_run_git):
+        git_cli._fetch_commits_blobless(
+            "/tmp/repo",
+            "https://tok@example.com/r.git",
+            ["sha_a", "sha_b"],
+            timeout=60,
+        )
+
+    assert [args for args, _ in calls] == [
+        ["init", "--quiet", "/tmp/repo"],
+        ["-C", "/tmp/repo", "remote", "add", "origin", "https://tok@example.com/r.git"],
+        ["-C", "/tmp/repo", "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+         "origin", "sha_a", "sha_b"],
+        ["-C", "/tmp/repo", "update-ref", "--no-deref", "HEAD", "sha_a"],
+    ]
+    # Only the network-bound fetch uses the caller's timeout budget.
+    fetch_timeout = next(timeout for args, timeout in calls if "fetch" in args)
+    assert fetch_timeout == 60
+
+
+def test_sparse_clone_and_extract_passes_deduped_nonempty_shas(monkeypatch, workspace_tmpdir):
+    """Caller builds the sha list once; duplicates (start==prev) and empty values
+    must not inflate the fetch refspec."""
+    monkeypatch.setattr(git_cli, "IS_ISOLATED_LAMBDA", "1")
+    captured = {}
+
+    def fake_fetch(repo_dir, git_url, shas, timeout):
+        captured["git_url"] = git_url
+        captured["shas"] = list(shas)
+        captured["timeout"] = timeout
+
+    with patch("git_cli._fetch_commits_blobless", side_effect=fake_fetch), \
+         patch("git_cli._run_git", return_value=""), \
+         patch("git_cli._zip_working_tree", return_value=b"zip"), \
+         patch("git_cli._get_changed_lines", return_value={"app.py": {"added_lines": [1], "all_lines": False}}):
+        result = git_cli.sparse_clone_and_extract(
+            git_url="https://example.com/r.git",
+            start_sha="aaa",
+            end_sha="bbb",
+            prev_scan_sha="aaa",  # same as start on first follow-up scan edge cases
+            start_files=["app.py"],
+            end_files=["app.py"],
+        )
+
+    assert captured["git_url"] == "https://example.com/r.git"
+    assert captured["shas"] == ["aaa", "bbb"]
+    assert captured["timeout"] == 60
+    assert result["start_zip"] == b"zip"
+    assert result["end_zip"] == b"zip"
+    assert result["added_lines"]["app.py"]["added_lines"] == [1]
+
+
+def test_sparse_clone_and_extract_omits_empty_prev_scan_sha(monkeypatch, workspace_tmpdir):
+    monkeypatch.setattr(git_cli, "IS_ISOLATED_LAMBDA", "1")
+    captured = {}
+
+    def fake_fetch(repo_dir, git_url, shas, timeout):
+        captured["shas"] = list(shas)
+
+    with patch("git_cli._fetch_commits_blobless", side_effect=fake_fetch), \
+         patch("git_cli._run_git", return_value=""), \
+         patch("git_cli._zip_working_tree", return_value=b"z"), \
+         patch("git_cli._get_changed_lines", return_value={}):
+        git_cli.sparse_clone_and_extract(
+            git_url="https://example.com/r.git",
+            start_sha="start",
+            end_sha="end",
+            prev_scan_sha="",
+            start_files=["f.py"],
+            end_files=["f.py"],
+        )
+
+    assert captured["shas"] == ["start", "end"]
+
+
+def test_sparse_clone_and_extract_fetches_all_three_distinct_shas(monkeypatch, workspace_tmpdir):
+    """When start, end and prev_scan are all different, the fetch refspec must
+    include every one of them — missing prev_scan would make line-filtering
+    diffs fall back to an incomplete object graph."""
+    monkeypatch.setattr(git_cli, "IS_ISOLATED_LAMBDA", "1")
+    captured = {}
+
+    def fake_fetch(repo_dir, git_url, shas, timeout):
+        captured["shas"] = list(shas)
+
+    with patch("git_cli._fetch_commits_blobless", side_effect=fake_fetch) as fetch_mock, \
+         patch("git_cli._run_git", return_value="") as run_git, \
+         patch("git_cli._zip_working_tree", side_effect=[b"start-zip", b"end-zip"]), \
+         patch("git_cli._get_changed_lines", return_value={"app.py": {"added_lines": [2], "all_lines": False}}) as diff_mock:
+        result = git_cli.sparse_clone_and_extract(
+            git_url="https://example.com/r.git",
+            start_sha="sha_start",
+            end_sha="sha_end",
+            prev_scan_sha="sha_prev",
+            start_files=["app.py"],
+            end_files=["app.py"],
+        )
+
+    fetch_mock.assert_called_once()
+    assert captured["shas"] == ["sha_start", "sha_end", "sha_prev"]
+
+    # Checkouts and the line-filter diff must also target those same three shas.
+    # _run_git takes its argv as a single list positional arg.
+    checkout_shas = [
+        argv[3]
+        for call in run_git.call_args_list
+        for argv in [call.args[0]]
+        if len(argv) >= 4 and argv[0] == "-C" and argv[2] == "checkout"
+    ]
+    assert checkout_shas == ["sha_start", "sha_end"]
+    diff_mock.assert_called_once()
+    assert diff_mock.call_args.args[1:3] == ("sha_prev", "sha_end")
+    assert result["start_zip"] == b"start-zip"
+    assert result["end_zip"] == b"end-zip"
+
+
+def test_sparse_clone_and_extract_requires_isolated_lambda(monkeypatch):
+    monkeypatch.setattr(git_cli, "IS_ISOLATED_LAMBDA", "0")
+    with pytest.raises(RuntimeError, match="IS_ISOLATED_LAMBDA=1"):
+        git_cli.sparse_clone_and_extract(
+            git_url="https://example.com/r.git",
+            start_sha="a",
+            end_sha="b",
+            prev_scan_sha="a",
+            start_files=["f.py"],
+            end_files=["f.py"],
+        )
+
+
+def _init_bare_remote_with_commits(root, *file_snapshots):
+    """Build a bare remote that serves filtered fetches by sha.
+
+    Mirrors production remotes (GitHub/GitLab/etc.) that advertise
+    uploadpack.allowFilter + allowReachableSHA1InWant.
+    """
+    source_dir, shas = _init_repo_with_commits(root, *file_snapshots)
+    bare_dir = tempfile.mkdtemp(prefix="bare_", dir=root)
+    # --template= avoids writing sandbox-blocked sample hooks.
+    subprocess.run(
+        ["git", "clone", "--quiet", "--bare", "--template=", source_dir, bare_dir],
+        check=True, capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", bare_dir, "config", "uploadpack.allowFilter", "true"],
+        check=True, capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", bare_dir, "config", "uploadpack.allowReachableSHA1InWant", "true"],
+        check=True, capture_output=True,
+    )
+    return bare_dir, shas
+
+
+def test_fetch_commits_blobless_lazy_checkout_from_local_remote(workspace_tmpdir):
+    """End-to-end: filtered fetch registers a promisor remote and checkout
+    can lazily materialize only the sparse-checked-out blobs.
+
+    This is the behavior the speed-up path depends on — without promisor
+    registration, checkout of real file content would fail.
+    """
+    bare_dir, shas = _init_bare_remote_with_commits(
+        workspace_tmpdir,
+        {"app.py": b"hello\n", "other.txt": b"ignore me\n"},
+        {"app.py": b"hello\nworld\n", "other.txt": b"ignore me\n"},
+    )
+    sha1, sha2 = shas
+    dest = tempfile.mkdtemp(prefix="dest_", dir=workspace_tmpdir)
+
+    git_cli._fetch_commits_blobless(
+        dest, bare_dir, [sha1, sha2], timeout=30,
+    )
+
+    # Filtered fetch must mark origin as a promisor remote (Git does this
+    # automatically when --filter is passed; we assert the result).
+    promisor = subprocess.run(
+        ["git", "-C", dest, "config", "--get", "remote.origin.promisor"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    assert promisor == "true"
+
+    # No blobs yet — only commits/trees from the filtered pack.
+    objects_before = subprocess.run(
+        ["git", "-C", dest, "cat-file", "--batch-check", "--batch-all-objects"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    blob_count_before = sum(
+        1 for line in objects_before.splitlines()
+        if len(line.split()) >= 2 and line.split()[1] == "blob"
+    )
+    assert blob_count_before == 0, objects_before
+
+    git_cli._run_git(["-C", dest, "sparse-checkout", "init", "--no-cone"])
+    git_cli._run_git(["-C", dest, "sparse-checkout", "set", "--no-cone", "--", "app.py"])
+    git_cli._run_git(["-C", dest, "checkout", sha2], timeout=30)
+
+    with open(os.path.join(dest, "app.py"), "rb") as fh:
+        assert fh.read() == b"hello\nworld\n"
+    # Unrequested path must stay out of the sparse working tree.
+    assert not os.path.exists(os.path.join(dest, "other.txt"))
+
+    added = git_cli._get_changed_lines(dest, sha1, sha2, file_list=["app.py"])
+    assert added["app.py"]["added_lines"] == [2]
+
+
+def test_sparse_clone_and_extract_grabs_data_from_all_three_shas(monkeypatch, workspace_tmpdir):
+    """Production path: start / end / prev_scan are three distinct commits.
+
+    Asserts the blobless fetch actually materializes all three commit objects
+    in the working repo, then that start_zip / end_zip / added_lines each come
+    from the right sha.
+    """
+    monkeypatch.setattr(git_cli, "IS_ISOLATED_LAMBDA", "1")
+
+    # Three successive states of app.py:
+    #   prev  -> "v1\n"
+    #   start -> "v1\nv2\n"   (PR base / merge-base)
+    #   end   -> "v1\nv2\nv3\n"
+    bare_dir, shas = _init_bare_remote_with_commits(
+        workspace_tmpdir,
+        {"app.py": b"v1\n"},
+        {"app.py": b"v1\nv2\n"},
+        {"app.py": b"v1\nv2\nv3\n"},
+    )
+    sha_prev, sha_start, sha_end = shas
+    assert len({sha_prev, sha_start, sha_end}) == 3
+
+    real_fetch = git_cli._fetch_commits_blobless
+    seen = {}
+
+    def fetch_and_assert(repo_dir, git_url, fetch_shas, timeout):
+        seen["shas"] = list(fetch_shas)
+        real_fetch(repo_dir, git_url, fetch_shas, timeout)
+        # Before sparse_clone's finally{} wipes the tempdir, confirm every
+        # requested sha is a real commit object in that same repo.
+        for sha in fetch_shas:
+            obj_type = subprocess.run(
+                ["git", "-C", repo_dir, "cat-file", "-t", sha],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            assert obj_type == "commit", sha
+
+    with patch("git_cli._fetch_commits_blobless", side_effect=fetch_and_assert):
+        result = git_cli.sparse_clone_and_extract(
+            git_url=bare_dir,
+            start_sha=sha_start,
+            end_sha=sha_end,
+            prev_scan_sha=sha_prev,
+            start_files=["app.py"],
+            end_files=["app.py"],
+        )
+
+    assert seen["shas"] == [sha_start, sha_end, sha_prev]
+
+    with zipfile.ZipFile(io.BytesIO(result["start_zip"])) as zf:
+        assert zf.read("app.py") == b"v1\nv2\n"
+    with zipfile.ZipFile(io.BytesIO(result["end_zip"])) as zf:
+        assert zf.read("app.py") == b"v1\nv2\nv3\n"
+
+    # Line filtering diffs prev_scan (v1) → end (v1/v2/v3), so both new lines
+    # since the previous scan are reported.
+    assert result["added_lines"]["app.py"]["added_lines"] == [2, 3]
