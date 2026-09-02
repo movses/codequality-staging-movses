@@ -215,7 +215,7 @@ def _run_git(args: list, timeout: int = 30) -> str:
         # If the above subprocess call gets logged, it would also log the cmd including the token.
         # This fallback avoids logging repo tokens
         duration_ms = int((time.monotonic() - start) * 1000)
-        LOG.error(f"git {' '.join(args[:2])} failed", extra={"duration_ms": duration_ms})
+        LOG.error(f"git {' '.join(args[:1])} failed", extra={"duration_ms": duration_ms, "arg2": args[1]})
 
         raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
