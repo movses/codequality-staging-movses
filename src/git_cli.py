@@ -40,9 +40,10 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         # 0. Union of all files for sparse checkout
         all_changed_files = list(set(start_files + end_files))
 
-        # 1. Blobless clone (all commits/trees, zero blobs)
-        LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
-        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir], timeout=60)
+        # 1. Blobless fetch of only the commits we compare (zero blobs)
+        fetch_shas = [sha for sha in dict.fromkeys([start_sha, end_sha, prev_scan_sha]) if sha]
+        LOG.info("sparse_clone_and_extract: blobless fetch of %d commit(s)", len(fetch_shas))
+        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=60)
 
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
@@ -73,6 +74,35 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         raise
     finally:
         shutil.rmtree(repo_dir, ignore_errors=True)
+
+
+def _fetch_commits_blobless(repo_dir: str, git_url: str, shas: list, timeout: int) -> None:
+    """Create a blobless partial repo holding only `shas`.
+
+    `git clone --filter=blob:none` still transfers every commit and tree of every
+    ref, which is what blows the timeout on large repos. We only ever compare a
+    handful of commits, so fetch exactly those at depth 1. Passing --filter on the
+    first fetch registers origin as a promisor remote, which is what lets the
+    sparse checkouts fetch blobs on demand.
+
+    Requires the remote to allow fetching by sha, same as shallow_clone_and_zip.
+    """
+    if not shas:
+        # An empty refspec list would make git fall back to its default refspec,
+        # i.e. the full fetch this function exists to avoid.
+        raise ValueError("blobless fetch requires at least one commit sha")
+
+    _run_git(["init", "--quiet", repo_dir])
+    _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
+    _run_git(
+        ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+         "origin", *shas],
+        timeout=timeout,
+    )
+    # `git clone --no-checkout` left HEAD resolvable, `git init` leaves it unborn.
+    # Detach it onto a fetched commit so the sparse-checkout steps below start from
+    # the same state they always did.
+    _run_git(["-C", repo_dir, "update-ref", "--no-deref", "HEAD", shas[0]])
 
 
 def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
