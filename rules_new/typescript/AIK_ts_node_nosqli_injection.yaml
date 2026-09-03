@@ -39,6 +39,21 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+              - pattern-not-inside: |
+                  import { ... } from '@prisma/client'
+                  ...
+              - pattern-not-inside: |
+                  import * as $P from '@prisma/client'
+                  ...
+              - pattern-not-inside: |
+                  import $P from '@prisma/client'
+                  ...
+              - pattern-not-inside: |
+                  const $P = require('@prisma/client')
+                  ...
+              - pattern-not-inside: |
+                  import { ..., PrismaClient, ... } from '$LIB'
+                  ...
             - patterns:
               - pattern-either:
                 - pattern: "$DB. ... .find(<...{$where: $INPUT}...>,...)"
@@ -57,11 +72,6 @@ rules:
   pattern-sources:
     - patterns:
       - pattern-either:
-        - patterns:
-          - pattern-inside: function ... ($REQ, $RES) {...}
-          - pattern-either:
-                - pattern: $REQ.$QUERY
-                - pattern: $REQ.$BODY.$PARAM
         - patterns:
           - pattern-either:
             - pattern-inside: |
