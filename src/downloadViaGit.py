@@ -6,7 +6,6 @@ import zipfile
 import io
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-import sentry_sdk
 from config import IS_ISOLATED_LAMBDA
 from downloadViaZip import fetch_repo_zip
 from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
@@ -91,7 +90,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
         and _non_aikido_files_in_zip(start_commit_files)
         and _non_aikido_files_in_zip(end_commit_files)
     ):
-        _report_sparse_clone_failed_fallback_succeeded(params)
+        LOG.error("Sparse clone failed; API fallback succeeded")
     return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
 
@@ -146,17 +145,6 @@ def _non_aikido_files_in_zip(zip_bytes) -> list:
             ]
     except (zipfile.BadZipFile, ValueError):
         return []
-
-
-def _report_sparse_clone_failed_fallback_succeeded(params: dict) -> None:
-    # Do not attach git stderr: it can embed the tokenized remote URL.
-    with sentry_sdk.push_scope() as scope:
-        scope.set_tag("scm_type", params.get("scm_type") or "")
-        scope.set_extra("repo_id", params.get("repo_id"))
-        scope.set_extra("scan_id", params.get("scan_id"))
-        sentry_sdk.capture_exception(
-            RuntimeError("Sparse clone failed; API fallback succeeded")
-        )
 
 
 def download_repository_specific_files(params: dict, commit_sha: str, files=None) -> bytes:

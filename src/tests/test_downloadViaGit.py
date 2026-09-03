@@ -61,7 +61,7 @@ def _make_zip(files: dict) -> bytes:
     return buf.getvalue()
 
 
-class TestSparseCloneFallbackSentry(unittest.TestCase):
+class TestSparseCloneFallbackLog(unittest.TestCase):
     _params = {
         "scm_type": "github",
         "scm_repo_url": "https://example.com/repo.git",
@@ -73,11 +73,11 @@ class TestSparseCloneFallbackSentry(unittest.TestCase):
     }
 
     @patch("downloadViaGit.IS_ISOLATED_LAMBDA", "1")
-    @patch("downloadViaGit.sentry_sdk.capture_exception")
+    @patch("downloadViaGit.LOG.error")
     @patch("downloadViaGit._download_start_and_end_commit_files_via_api")
     @patch("downloadViaGit._download_via_sparse_clone")
     def test_reports_when_sparse_clone_fails_and_fallback_succeeds(
-        self, sparse_clone, api_download, capture_exception
+        self, sparse_clone, api_download, log_error
     ):
         sparse_clone.side_effect = RuntimeError("auth failed")
         api_download.return_value = (
@@ -87,29 +87,31 @@ class TestSparseCloneFallbackSentry(unittest.TestCase):
 
         download_repository_specific_files_for_start_and_end_commits(self._params)
 
-        capture_exception.assert_called_once()
-        self.assertIsInstance(capture_exception.call_args[0][0], RuntimeError)
+        log_error.assert_any_call("Sparse clone failed; API fallback succeeded")
 
     @patch("downloadViaGit.IS_ISOLATED_LAMBDA", "1")
-    @patch("downloadViaGit.sentry_sdk.capture_exception")
+    @patch("downloadViaGit.LOG.error")
     @patch("downloadViaGit._download_start_and_end_commit_files_via_api")
     @patch("downloadViaGit._download_via_sparse_clone")
-    def test_skips_sentry_when_fallback_zips_are_empty(
-        self, sparse_clone, api_download, capture_exception
+    def test_skips_log_when_fallback_zips_are_empty(
+        self, sparse_clone, api_download, log_error
     ):
         sparse_clone.side_effect = RuntimeError("auth failed")
         api_download.return_value = (_make_zip({".aikido": b"x"}), _make_zip({}))
 
         download_repository_specific_files_for_start_and_end_commits(self._params)
 
-        capture_exception.assert_not_called()
+        self.assertNotIn(
+            "Sparse clone failed; API fallback succeeded",
+            [call.args[0] for call in log_error.call_args_list],
+        )
 
     @patch("downloadViaGit.IS_ISOLATED_LAMBDA", "1")
-    @patch("downloadViaGit.sentry_sdk.capture_exception")
+    @patch("downloadViaGit.LOG.error")
     @patch("downloadViaGit._download_start_and_end_commit_files_via_api")
     @patch("downloadViaGit._download_via_sparse_clone")
-    def test_skips_sentry_when_fallback_also_fails(
-        self, sparse_clone, api_download, capture_exception
+    def test_skips_log_when_fallback_also_fails(
+        self, sparse_clone, api_download, log_error
     ):
         sparse_clone.side_effect = RuntimeError("auth failed")
         api_download.side_effect = RuntimeError("api down")
@@ -117,17 +119,20 @@ class TestSparseCloneFallbackSentry(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             download_repository_specific_files_for_start_and_end_commits(self._params)
 
-        capture_exception.assert_not_called()
+        self.assertNotIn(
+            "Sparse clone failed; API fallback succeeded",
+            [call.args[0] for call in log_error.call_args_list],
+        )
 
     @patch("downloadViaGit.IS_ISOLATED_LAMBDA", "1")
-    @patch("downloadViaGit.sentry_sdk.capture_exception")
+    @patch("downloadViaGit.LOG.error")
     @patch("downloadViaGit._download_via_sparse_clone")
-    def test_skips_sentry_when_sparse_clone_succeeds(self, sparse_clone, capture_exception):
+    def test_skips_log_when_sparse_clone_succeeds(self, sparse_clone, log_error):
         sparse_clone.return_value = (_make_zip({}), _make_zip({"src/app.py": b"x"}))
 
         download_repository_specific_files_for_start_and_end_commits(self._params)
 
-        capture_exception.assert_not_called()
+        log_error.assert_not_called()
 
 
 if __name__ == "__main__":
