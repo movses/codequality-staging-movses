@@ -7,5 +7,3 @@ rules:
     patterns:
       - pattern: torch.load($PARAM, ...)
       - pattern-not: torch.load($PARAM, ..., weights_only=True, ...)
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |

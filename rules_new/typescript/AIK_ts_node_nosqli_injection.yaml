@@ -80,7 +80,7 @@ rules:
                     (..., $INPUT, ...) => {
                     ...
                     }
-          - pattern: $INPUT
+          - focus-metavariable: $INPUT
   pattern-sanitizers:
     - patterns:
       - pattern-inside: |

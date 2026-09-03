@@ -10,5 +10,3 @@ rules:
           metavariable: $FUNCTION
           regex: ^(CSS|HTML|HTMLAttr|JS|JSStr|Srcset|URL)$
       - pattern-not: template.$FUNCTION("...")
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |

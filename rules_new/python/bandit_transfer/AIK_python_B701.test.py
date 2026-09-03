@@ -17,7 +17,7 @@ safe2_env = Template(loader=loader, autoescape=select_autoescape())
 # ok: AIK_python_B701
 safe2_env = Environment(loader=loader, autoescape=jinja2.select_autoescape())
 # ok: AIK_python_B701
-safe3_env = Environment(loader=loader) #nosec
+safe3_env = Environment(loader=loader) #noopengrep
 
 def render_response_from_env(env):
     name = request.args.get('name', '')

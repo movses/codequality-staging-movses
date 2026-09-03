@@ -92,7 +92,7 @@ func main(a string) {
 	v := map[string]interface{}{
 		"Title": "Test <b>World</b>",
 		// ok: AIK_go_G203
-		"Body": template.URL(a), //#nosec
+		"Body": template.URL(a), //#noopengrep
 	}
 	t.Execute(os.Stdout, v)
 }

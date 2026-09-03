@@ -7,14 +7,13 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
-      - patterns:
-          - pattern-either:
-              - pattern: request
-              - pattern: session
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+          - focus-metavariable: $PARAM
+      - pattern-either:
+          - pattern: request
+          - pattern: session
     pattern-sinks:
       - pattern-either:
           - patterns:
@@ -27,31 +26,21 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(loads?|Unpickler)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: shelve.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(open|DbfilenameShelf)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: jsonpickle.unpickler.$METHOD($PARAM, ...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(decode|Unpickler)$
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: jsonpickle.decode($PARAM, ...)
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |
           - patterns:
               - focus-metavariable: $PARAM
               - pattern: pandas.read_pickle($PARAM, ...)
-              - pattern-not-regex: .*#\s?nosec\s*
-              - pattern-not-regex: .*#\s?nosec\s* |

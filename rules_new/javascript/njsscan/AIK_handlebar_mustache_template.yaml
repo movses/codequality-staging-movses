@@ -29,7 +29,7 @@ rules:
       vulnerability_class:
         - Cross-Site-Scripting (XSS)
     languages:
-      - generic
+      - regex
     severity: WARNING
     paths:
       include:

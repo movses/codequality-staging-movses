@@ -2,6 +2,7 @@ import io
 import os
 import subprocess
 import tempfile
+import time
 import shutil
 import zipfile
 from config import IS_ISOLATED_LAMBDA
@@ -19,7 +20,6 @@ SHALLOW_CLONE_TIMEOUT = 600  # 10 minutes
 
 def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
                              prev_scan_sha: str, start_files: list, end_files: list) -> dict:
-
     """blobless clone with sparse checkout.
 
         Returns:
@@ -40,9 +40,10 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         # 0. Union of all files for sparse checkout
         all_changed_files = list(set(start_files + end_files))
 
-        # 1. Blobless clone (all commits/trees, zero blobs)
-        LOG.info("sparse_clone_and_extract: cloning with --filter=blob:none")
-        _run_git(["clone", "--filter=blob:none", "--no-checkout", git_url, repo_dir])
+        # 1. Blobless fetch of only the commits we compare (zero blobs)
+        fetch_shas = [sha for sha in dict.fromkeys([start_sha, end_sha, prev_scan_sha]) if sha]
+        LOG.info("sparse_clone_and_extract: blobless fetch of %d commit(s)", len(fetch_shas))
+        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=60)
 
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
@@ -51,12 +52,12 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
 
         # 3. Checkout start_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out start_sha")
-        _run_git(["-C", repo_dir, "checkout", start_sha])
+        _run_git(["-C", repo_dir, "checkout", start_sha], timeout=60)
         start_zip = _zip_working_tree(repo_dir, start_files)
 
         # 4. Checkout end_sha, zip those files (lazily fetches only these blobs)
         LOG.info("sparse_clone_and_extract: checking out end_sha")
-        _run_git(["-C", repo_dir, "checkout", end_sha])
+        _run_git(["-C", repo_dir, "checkout", end_sha], timeout=60)
         end_zip = _zip_working_tree(repo_dir, end_files)
 
         # 5. Diff via git CLI (handles lazy blob fetch) + pygit2 parsing
@@ -75,15 +76,48 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         shutil.rmtree(repo_dir, ignore_errors=True)
 
 
+def _fetch_commits_blobless(repo_dir: str, git_url: str, shas: list, timeout: int) -> None:
+    """Create a blobless partial repo holding only `shas`.
+
+    `git clone --filter=blob:none` still transfers every commit and tree of every
+    ref, which is what blows the timeout on large repos. We only ever compare a
+    handful of commits, so fetch exactly those at depth 1. Passing --filter on the
+    first fetch registers origin as a promisor remote, which is what lets the
+    sparse checkouts fetch blobs on demand.
+
+    Requires the remote to allow fetching by sha, same as shallow_clone_and_zip.
+    """
+    if not shas:
+        # An empty refspec list would make git fall back to its default refspec,
+        # i.e. the full fetch this function exists to avoid.
+        raise ValueError("blobless fetch requires at least one commit sha")
+
+    _run_git(["init", "--quiet", repo_dir])
+    _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
+    _run_git(
+        ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+         "origin", *shas],
+        timeout=timeout,
+    )
+    # `git clone --no-checkout` left HEAD resolvable, `git init` leaves it unborn.
+    # Detach it onto a fetched commit so the sparse-checkout steps below start from
+    # the same state they always did.
+    _run_git(["-C", repo_dir, "update-ref", "--no-deref", "HEAD", shas[0]])
+
+
 def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
     """Create zip bytes from files present in the working tree. """
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zipf:
         for f in file_list:
             filepath = os.path.join(repo_dir, f)
-            if os.path.exists(filepath):
+            # Changed paths can be non-files: submodule pointers (checked out
+            # as empty dirs) or symlinks resolving to dirs. Skip those.
+            if os.path.isfile(filepath):
                 with open(filepath, "rb") as fh:
                     zipf.writestr(f, fh.read())
+            elif os.path.exists(filepath):
+                LOG.info("_zip_working_tree: skipping non-file path %s", f)
 
     buf.seek(0)
     return buf.read()
@@ -91,7 +125,25 @@ def _zip_working_tree(repo_dir: str, file_list: list) -> bytes:
 
 def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
                        file_list: list = None) -> dict:
-    """Run git diff and parse into added_lines per file."""
+    """Run git diff and parse into added_lines per file.
+
+    Empty (0-byte) regular files are stripped from the pathspec: they produce
+    header-only diff sections (no ---/+++/hunks) that trip libgit2's patch
+    parser, and they have no lines that could ever produce a scanner finding
+    anyway, so their absence from the result is behaviorally moot. Assumes
+    the working tree is at new_sha, which sparse_clone_and_extract guarantees
+    by calling `git checkout end_sha` before this function.
+    """
+    if file_list:
+        non_empty_files = []
+        for path in file_list:
+            if _is_empty_working_tree_file(repo_dir, path):
+                continue
+            non_empty_files.append(path)
+        file_list = non_empty_files
+        if not file_list:
+            return {}
+
     cmd = ["-C", repo_dir, "diff", "-M", old_sha, new_sha]
     if file_list:
         cmd.append("--")
@@ -100,10 +152,18 @@ def _get_changed_lines(repo_dir: str, old_sha: str, new_sha: str,
     return parse_diff(diff_text)
 
 
+def _is_empty_working_tree_file(repo_dir: str, path: str) -> bool:
+    full = os.path.join(repo_dir, path)
+    if os.path.islink(full):
+        # symlinks diff as blob content (their target string), never header-only
+        return False
+    return os.path.isfile(full) and os.path.getsize(full) == 0
+
+
 def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
     """Shallow-clone a repo at a specific commit and return a zip of its working tree.
 
-    We fetch only the requested commit (depth 1), strip the .git directory, and zip 
+    We fetch only the requested commit (depth 1), strip the .git directory, and zip
     the contents under a `repo/` prefix so the resulting layout matches what clone-proxy
     used to return (and what `ZipFolder.find_root` expects).
     """
@@ -113,12 +173,12 @@ def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
         raise ValueError("commit_sha is required for shallow clone")
 
     repo_dir = tempfile.mkdtemp(prefix="git_shallow_", dir="/tmp")
-    
+
     if IS_ISOLATED_LAMBDA != "1":
         raise RuntimeError(
             "shallow_clone_and_zip requires IS_ISOLATED_LAMBDA=1 (refusing to run in shared lambda)"
         )
-    
+
     try:
         # Fetch the specific commit only. Works for any commit reachable on
         # the remote when the server allows uploadpack.allowReachableSHA1InWant
@@ -172,10 +232,23 @@ def _run_git(args: list, timeout: int = 30) -> str:
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
 
-    result = subprocess.run(
-        cmd, capture_output=True, text=True, timeout=timeout,
-        env=env
-    )
+    start = time.monotonic()
+    try:
+        # Capture bytes, not text: text=True enables universal newlines, which
+        # rewrites lone \r inside diff content lines to \n and corrupts the
+        # patch structure that parse_diff relies on.
+        result = subprocess.run(
+            cmd, capture_output=True, timeout=timeout,
+            env=env
+        )
+    except Exception:
+        # If the above subprocess call gets logged, it would also log the cmd including the token.
+        # This fallback avoids logging repo tokens
+        duration_ms = int((time.monotonic() - start) * 1000)
+        LOG.error(f"git {' '.join(args[:1])} failed", extra={"duration_ms": duration_ms, "arg2": args[1]})
+
+        raise RuntimeError(f"git {' '.join(args[:2])} failed")
     if result.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args[:2])} failed: {result.stderr}")
-    return result.stdout
+        stderr = result.stderr.decode("utf-8", errors="replace")
+        raise RuntimeError(f"git {' '.join(args[:2])} failed: {stderr}")
+    return result.stdout.decode("utf-8", errors="replace")

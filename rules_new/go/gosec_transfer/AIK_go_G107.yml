@@ -62,7 +62,3 @@ rules:
                       Path: $INPUT,
                       ...,
                     }
-      - patterns:
-          - pattern-either:
-              - pattern-regex: .*#\s?nosec\s*
-              - pattern-regex: .*#\s?nosec\s* |

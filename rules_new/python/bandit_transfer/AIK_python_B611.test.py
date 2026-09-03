@@ -19,12 +19,12 @@ def do_call(input: str) -> str:
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B611
-    return RawSQL(input) #nosec
+    return RawSQL(input) #noopengrep
 
 def do_call(input: str) -> str:
     # ok: AIK_python_B611
     return RawSQL(
-        input #nosec
+        input #noopengrep
     )
 
 class Person(models.Model):

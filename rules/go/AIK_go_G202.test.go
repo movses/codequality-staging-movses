@@ -25,9 +25,13 @@ type User struct {
 	id   int64
 }
 
+const(
+GLOBAL = "SELECT * FROM users WHERE username = "
+)
+
 func CheckIfUserExists(user User) error {
 	// ruleid: AIK_go_G202
-	rows, err := db.Query("SELECT * FROM users WHERE username = " + user.name + " AND password =123")
+	rows, err := db.Query(GLOBAL + user.name + " AND password =123")
 	if err != nil {
 		return nil, err
 	}
@@ -774,7 +778,7 @@ func (r *ProxyRegistrar) RegisterSchema(schema dbv1alpha1.Schema) error {
 	return fmt.Errorf("blabla")
 }
 
-func (r *ProxyRegistrar) RegisterSchema(schema int8) error {
+func (r *ProxyRegistrar) RegisterSchema(schema int) error {
 	if pingErr := r.Ping(); pingErr != nil {
 		return fmt.Errorf("proxysql register usschemaer: could not ping ProxySQL: %w", pingErr)
 	}
@@ -930,4 +934,49 @@ func (c *capture) gormWhereSafe3(ctx context.Context, id string) (*model.Capture
 	var dbCapture dbmodel.Capture
 	// ok: AIK_go_G202
 	result := c.db.WithContext(ctx).Where(&dbmodel.Capture{ChargeID: id}).First(&dbCapture)
+}
+
+func replaceSqlTemplate(table string) string {
+	// ruleid: AIK_go_G202
+	return strings.Replace("SELECT * FROM #TABLE#", "#TABLE#", table, 1)
+}
+
+func replaceAllSqlTemplate(column string) string {
+	// ruleid: AIK_go_G202
+	return strings.ReplaceAll("SELECT #COLUMN# FROM users", "#COLUMN#", column)
+}
+
+func replaceAssignedSqlTemplate(condition string) string {
+	query := "SELECT * FROM users WHERE #CONDITION#"
+	// ruleid: AIK_go_G202
+	return strings.Replace(query, "#CONDITION#", condition, 1)
+}
+
+func replaceSqlTemplateWithQuotedIdentifier(table string) string {
+	// ok: AIK_go_G202
+	return strings.Replace("SELECT * FROM #TABLE#", "#TABLE#", pq.QuoteIdentifier(table), 1)
+}
+
+func replaceSqlTemplateWithStaticValue() string {
+	// ok: AIK_go_G202
+	return strings.Replace("SELECT * FROM #TABLE#", "#TABLE#", "users", 1)
+}
+
+func trimOnly(value string) string {
+	// ok: AIK_go_G202
+	return strings.TrimSpace(value)
+}
+
+func trimBeforeSqlConcatenation(value string) string {
+	trimmed := strings.TrimSuffix(
+		strings.TrimPrefix(
+			strings.TrimSpace(
+				strings.Trim(value, " "),
+			),
+			"'",
+		),
+		"'",
+	)
+	// ruleid: AIK_go_G202
+	return "SELECT * FROM users WHERE name = '" + trimmed
 }

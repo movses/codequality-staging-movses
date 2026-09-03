@@ -22,12 +22,12 @@ def fetch_user_by_id(user_input: str) -> str:
 
 def fetch_user_by_id(user_input: str) -> str:
     # ok: AIK_python_B317
-    return xml.sax.make_parser(user_input)#nosec
+    return xml.sax.make_parser(user_input)#noopengrep
 
 def fetch_user_by_id(user_input: str) -> str:
     # ok: AIK_python_B317
-    return xml.sax.make_parser( #nosec
-        user_input
+    return xml.sax.make_parser(
+        user_input #noopengrep
     )
 
 def fetch_user_by_id(user_input: str) -> str:

@@ -23,6 +23,20 @@ index 0000000..abc1234
         assert result["new_file.py"]["all_lines"] is True
         assert "added_lines" not in result["new_file.py"]
 
+    def test_lone_carriage_return_in_content_line(self):
+        """A lone \\r inside a content line must not split it in two; git
+        counts it as one line and the hunk header reflects that."""
+        diff = ("diff --git a/a.js b/a.js\n"
+                "index 47132c2..ebe4eba 100644\n"
+                "--- a/a.js\n"
+                "+++ b/a.js\n"
+                "@@ -1 +1,3 @@\n"
+                " clean line\n"
+                "+foo\rbar\n"
+                "+another\n")
+        result = parse_diff(diff)
+        assert result["a.js"]["added_lines"] == [2, 3]
+
     def test_deleted_file_is_skipped(self):
         """PHP: test_deleted_file_is_skipped"""
         diff = """diff --git a/old_file.py b/old_file.py
@@ -457,6 +471,30 @@ index aaa1111..bbb2222 100644
     def test_whitespace_only_diff(self):
         result = parse_diff("   \n\n  ")
         assert result == {}
+
+    def test_nul_byte_in_hunk_content(self):
+        """Regression: a NUL inside a hunk body used to raise
+        `invalid patch instruction at line N`.
+
+        libgit2 stops at the first NUL, truncating the buffer mid-hunk so the
+        last surviving line looks unterminated. Git only sniffs the first 8000
+        bytes when classifying a blob as binary, so a file with a NUL past that
+        window is diffed as text and the NUL reaches the parser.
+        """
+        diff = (
+            "diff --git a/checks.ex b/checks.ex\n"
+            "index 1111111..2222222 100644\n"
+            "--- a/checks.ex\n"
+            "+++ b/checks.ex\n"
+            "@@ -1,1 +1,3 @@\n"
+            " ctx\n"
+            "+has\x00nul\n"
+            "+after_the_nul\n"
+        )
+        result = parse_diff(diff)
+        assert result["checks.ex"]["all_lines"] is False
+        # Both added lines survive: the NUL must not cut the hunk short.
+        assert result["checks.ex"]["added_lines"] == [2, 3]
 
     # ── Stress test (from codequality TestBuildGithubStyleDiffStress) ──
 

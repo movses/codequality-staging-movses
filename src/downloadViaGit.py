@@ -1,5 +1,6 @@
 import requests
 import base64
+import contextvars
 import time
 import zipfile
 import io
@@ -11,18 +12,71 @@ from fileBlacklists import is_blacklisted_file, is_unused_by_checkov
 from git_cli import sparse_clone_and_extract
 from logger import logger as LOG
 
+# Non-sensitive fields that decide whether a sparse clone runs. Logged to debug
+# why it does/doesn't trigger. Tokens, JWTs and tokenized git URLs are excluded.
+_SPARSE_CLONE_DEBUG_FIELDS = [
+    "scm_type",
+    "repo_id",
+    "scan_id",
+    "commit_sha",
+    "start_commit_sha",
+    "previous_scan_commit_sha",
+    "codequality_github_sparse_clone",
+    "codequality_bitbucket_sparse_clone",
+    "codequality_gitlab_sparse_clone",
+    "codequality_azure_sparse_clone",
+    "use_zip_downloader",
+]
+
 
 def download_repository_specific_files_for_start_and_end_commits(params: dict) -> bytes:
+    debug_fields = {key: params.get(key) for key in _SPARSE_CLONE_DEBUG_FIELDS}
+    # scm_repo_url embeds a token, so only log whether it's present.
+    debug_fields["has_scm_repo_url"] = bool(params.get("scm_repo_url"))
+    LOG.info("sparse clone debug fields: %s, is_isolated_lambda=%s", debug_fields, IS_ISOLATED_LAMBDA)
+
     # Azure DevOps in isolated mode: use sparse clone with early return
     if (params.get("scm_type") == "azure_devops"
             and params.get("previous_scan_commit_sha")
-            and params.get("codequality_azure_sparse_clone")
             and IS_ISOLATED_LAMBDA == "1"):
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
             return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
         except Exception as e:
             LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+
+    # GitHub in isolated mode with feature flag: use sparse clone
+    if (params.get("scm_type") == "github"
+            and params.get("scm_repo_url")
+            and params.get("codequality_github_sparse_clone")
+            and IS_ISOLATED_LAMBDA == "1"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+            return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        except Exception as e:
+            LOG.error("Error during GitHub sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+
+    # Bitbucket in isolated mode with feature flag: use sparse clone
+    if (params.get("scm_type") == "bitbucket"
+            and params.get("scm_repo_url")
+            and params.get("codequality_bitbucket_sparse_clone")
+            and IS_ISOLATED_LAMBDA == "1"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+            return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        except Exception as e:
+            LOG.error("Error during Bitbucket sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+
+    # GitLab in isolated mode with feature flag: use sparse clone
+    if (params.get("scm_type") == "gitlab"
+            and params.get("scm_repo_url")
+            and params.get("codequality_gitlab_sparse_clone")
+            and IS_ISOLATED_LAMBDA == "1"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+            return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        except Exception as e:
+            LOG.error("Error during GitLab sparse clone, falling back to API download without line-filtering mode: %s", str(e))
 
     start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
     return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
@@ -32,10 +86,12 @@ def _download_start_and_end_commit_files_via_api(params: dict):
     """Download start and end commit files in parallel via API."""
     with ThreadPoolExecutor(max_workers=2) as executor:
         start_future = executor.submit(
+            contextvars.copy_context().run,
             download_repository_specific_files, params, params["start_commit_sha"],
             files=params.get("changed_files_for_start_commit", None),
         )
         end_future = executor.submit(
+            contextvars.copy_context().run,
             download_repository_specific_files, params, params["commit_sha"],
             files=params.get("changed_files_for_end_commit", None),
         )
@@ -47,7 +103,7 @@ def _download_start_and_end_commit_files_via_api(params: dict):
 def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files: bytes) -> bytes:
     # let's make sure all start commit files are in /aikido_compare_startcommit folder and all end commit files are in /aikido_compare_endcommit folder
     # we're just adding 2 subdirectories to detect it's a compare for later on
-    
+
     merged_zip_buffer = io.BytesIO()
     with zipfile.ZipFile(merged_zip_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
         with zipfile.ZipFile(io.BytesIO(start_commit_files), "r") as start_commit_zip:
@@ -294,11 +350,18 @@ def _download_via_sparse_clone(params: dict) -> tuple:
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
 
     git_url = params.get("scm_repo_url")
+    # On the first scan there is no previous_scan_commit_sha yet; fall back to
+    # start_commit_sha so the diff covers all lines changed in this PR.
+    prev_scan_sha = params.get("previous_scan_commit_sha") or params["start_commit_sha"]
+    # This function will do the following:
+    # 1) Do a sparse checkout (limited file set including history since start_commit)
+    # 2) Zip both start_commit and end_commit
+    # 3) Compare prev_sha vs end_commit_sha for code quality line filtering
     result = sparse_clone_and_extract(
         git_url=git_url,
         start_sha=params["start_commit_sha"],
         end_sha=params["commit_sha"],
-        prev_scan_sha=params["previous_scan_commit_sha"],
+        prev_scan_sha=prev_scan_sha,
         start_files=start_files,
         end_files=end_files,
     )

@@ -42,7 +42,3 @@ rules:
           - pattern: | 
                 $ASD.Header().Set(headers.NameContentType, headers.ValueTextPlain)
                 ...
-      - patterns:
-          - pattern-either:
-              - pattern-regex: .*#\s?nosec\s*
-              - pattern-regex: .*#\s?nosec\s* |

@@ -191,13 +191,71 @@ class UserController extends Controller
         // ok: AIK_laravel-sql-injection
         $query->addSelect((int)$tainted);
         // ok: AIK_laravel-sql-injection
-        $query->addSelect(intval($tainted);
+        $query->addSelect(intval($tainted));
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,(float)$tainted);
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,(bool)$tainted);
         // ok: AIK_laravel-sql-injection
         $query->forPageAfterId(4,5,$tainted?'yes':'no');
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(intval($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(floatval($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((int)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((float)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((double)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect((bool)$tainted);
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(new DateTime($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(DateTimeImmutable::createFromFormat('Y-m-d',$tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(new DateTimeImmutable($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($mysqli->real_escape_string($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($pdo->quote($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($this->db->escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($db->escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_INT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_FLOAT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_BOOL));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_VALIDATE_BOOLEAN));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_SANITIZE_NUMBER_INT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(filter_var($tainted, FILTER_SANITIZE_NUMBER_FLOAT));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(DateTime::createFromFormat('Y-m-d', $tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(SqlUtil::escape($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(hash('sha256', $tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(mysqli_escape_string($mysqli, $tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(date_create($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(new DateTime($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(count([$tainted]));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect(md5($tainted));
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($tainted->count());
+        // ok: AIK_laravel-sql-injection
+        $query->addSelect($tainted->timestamp);
 
         // ruleid: AIK_laravel-sql-injection
         $query->whereRaw('email = "' . $_GET['email'] . '"');
@@ -209,6 +267,21 @@ class UserController extends Controller
         $query->whereRaw('email = "' . $_REQUEST['email'] . '"');
         // ruleid: AIK_laravel-sql-injection
         $query->whereRaw('email = "' . $argv[1] . '"');
+    }
+
+    private function buildTicketQuery(Request $request, int $shopId)
+    {
+        return Ticket::query()
+            ->whereHas('orderLineItem.order', fn ($q) => $q->where('shop_id', $shopId))
+            ->when($request->get('search'), function ($query, $search) {
+                $query->whereHas('orderLineItem.order.customer', function ($customerQuery) use ($search) {
+                    // Raw search across name + email so partial matches on either field rank together
+                    $customerQuery->whereRaw(
+                    // ruleid: AIK_laravel-sql-injection
+                        "(display_name LIKE '%$search%' OR default_email LIKE '%$search%')"
+                    );
+                });
+            });
     }
 
     public function columnName(Request $request): View
@@ -287,7 +360,7 @@ class EnsureTokenIsValid
     public function handle(Request $request, Closure $next): Response
     {
         // ruleid: AIK_laravel-sql-injection
-        return DB::table('orders')::whereRaw('some = ' . $request->input('token'));
+        return DB::table('orders')->whereRaw('some = ' . $request->input('token'));
     }
 }
 
