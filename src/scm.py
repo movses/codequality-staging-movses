@@ -218,9 +218,7 @@ def non_binary_or_big(zip_info):
         return False
 
     # avoid scanning go 3rd party deps
-    if ".go" in zip_info.filename and (
-        "pkg/mod/" in zip_info.filename or "gopkg.in/" in zip_info.filename
-    ):
+    if "pkg/mod/" in zip_info.filename and ".go" in zip_info.filename:
         return False
 
     return True
