@@ -92,7 +92,9 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             or _non_aikido_files_in_zip(end_commit_files)
         )
     ):
-        _report_sparse_clone_failed_fallback_succeeded(params)
+        LOG.error("Sparse clone failed; API fallback succeeded")
+
+    return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
 
 def _download_start_and_end_commit_files_via_api(params: dict):
