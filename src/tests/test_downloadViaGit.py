@@ -80,12 +80,29 @@ class TestSparseCloneFallbackSentry(unittest.TestCase):
         self, sparse_clone, api_download, capture_exception
     ):
         sparse_clone.side_effect = RuntimeError("auth failed")
-        api_download.return_value = (_make_zip({}), _make_zip({"src/app.py": b"x"}))
+        api_download.return_value = (
+            _make_zip({"src/app.py": b"old"}),
+            _make_zip({"src/app.py": b"x"}),
+        )
 
         download_repository_specific_files_for_start_and_end_commits(self._params)
 
         capture_exception.assert_called_once()
         self.assertIsInstance(capture_exception.call_args[0][0], RuntimeError)
+
+    @patch("downloadViaGit.IS_ISOLATED_LAMBDA", "1")
+    @patch("downloadViaGit.sentry_sdk.capture_exception")
+    @patch("downloadViaGit._download_start_and_end_commit_files_via_api")
+    @patch("downloadViaGit._download_via_sparse_clone")
+    def test_skips_sentry_when_fallback_zips_are_empty(
+        self, sparse_clone, api_download, capture_exception
+    ):
+        sparse_clone.side_effect = RuntimeError("auth failed")
+        api_download.return_value = (_make_zip({".aikido": b"x"}), _make_zip({}))
+
+        download_repository_specific_files_for_start_and_end_commits(self._params)
+
+        capture_exception.assert_not_called()
 
     @patch("downloadViaGit.IS_ISOLATED_LAMBDA", "1")
     @patch("downloadViaGit.sentry_sdk.capture_exception")

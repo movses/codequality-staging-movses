@@ -86,7 +86,11 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             sparse_clone_failed = True
 
     start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
-    if sparse_clone_failed:
+    if (
+        sparse_clone_failed
+        and _non_aikido_files_in_zip(start_commit_files)
+        and _non_aikido_files_in_zip(end_commit_files)
+    ):
         _report_sparse_clone_failed_fallback_succeeded(params)
     return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
@@ -126,6 +130,22 @@ def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files
 
     merged_zip_buffer.seek(0)
     return merged_zip_buffer.read()
+
+
+def _non_aikido_files_in_zip(zip_bytes) -> list:
+    if not zip_bytes:
+        return []
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+            return [
+                info.filename
+                for info in zf.infolist()
+                if not info.is_dir()
+                and info.filename != ".aikido"
+                and not info.filename.endswith("/.aikido")
+            ]
+    except (zipfile.BadZipFile, ValueError):
+        return []
 
 
 def _report_sparse_clone_failed_fallback_succeeded(params: dict) -> None:
