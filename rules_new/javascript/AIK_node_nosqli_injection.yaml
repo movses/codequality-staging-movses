@@ -78,7 +78,16 @@ rules:
                   const $P = require('@prisma/client')
                   ...
               - pattern-not-inside: |
+                  const { ... } = require('@prisma/client')
+                  ...
+              - pattern-not-inside: |
                   import { ..., PrismaClient, ... } from '$LIB'
+                  ...
+              - pattern-not-inside: |
+                  const { ..., PrismaClient, ... } = require('$LIB')
+                  ...
+              - pattern-not-inside: |
+                  new PrismaClient(...)
                   ...
             - patterns:
               - pattern-either:
