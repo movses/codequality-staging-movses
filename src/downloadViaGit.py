@@ -35,6 +35,8 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
     debug_fields["has_scm_repo_url"] = bool(params.get("scm_repo_url"))
     LOG.info("sparse clone debug fields: %s, is_isolated_lambda=%s", debug_fields, IS_ISOLATED_LAMBDA)
 
+    sparse_clone_failed = False
+
     # Azure DevOps in isolated mode: use sparse clone with early return
     if (params.get("scm_type") == "azure_devops"
             and params.get("previous_scan_commit_sha")
@@ -44,6 +46,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
         except Exception as e:
             LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+            sparse_clone_failed = True
 
     # GitHub in isolated mode with feature flag: use sparse clone
     if (params.get("scm_type") == "github"
@@ -55,6 +58,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
         except Exception as e:
             LOG.error("Error during GitHub sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+            sparse_clone_failed = True
 
     # Bitbucket in isolated mode with feature flag: use sparse clone
     if (params.get("scm_type") == "bitbucket"
@@ -66,6 +70,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
         except Exception as e:
             LOG.error("Error during Bitbucket sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+            sparse_clone_failed = True
 
     # GitLab in isolated mode with feature flag: use sparse clone
     if (params.get("scm_type") == "gitlab"
@@ -77,8 +82,18 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
         except Exception as e:
             LOG.error("Error during GitLab sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+            sparse_clone_failed = True
 
     start_commit_files, end_commit_files = _download_start_and_end_commit_files_via_api(params)
+    if (
+        sparse_clone_failed
+        and (
+            _non_aikido_files_in_zip(start_commit_files)
+            or _non_aikido_files_in_zip(end_commit_files)
+        )
+    ):
+        LOG.error("Sparse clone failed; API fallback succeeded")
+
     return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
 
 
@@ -117,6 +132,22 @@ def _merge_start_and_end_commit_zips(start_commit_files: bytes, end_commit_files
 
     merged_zip_buffer.seek(0)
     return merged_zip_buffer.read()
+
+
+def _non_aikido_files_in_zip(zip_bytes) -> list:
+    if not zip_bytes:
+        return []
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+            return [
+                info.filename
+                for info in zf.infolist()
+                if not info.is_dir()
+                and info.filename != ".aikido"
+                and not info.filename.endswith("/.aikido")
+            ]
+    except (zipfile.BadZipFile, ValueError):
+        return []
 
 
 def download_repository_specific_files(params: dict, commit_sha: str, files=None) -> bytes:
