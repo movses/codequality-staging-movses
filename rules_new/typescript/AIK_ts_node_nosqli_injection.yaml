@@ -12,7 +12,7 @@ rules:
   pattern-sinks:
     - patterns:
         - pattern-not-inside: |
-            $APP.use(mongoSanitize())
+            $_.use(mongoSanitize())
             ...
         - pattern-either:
 # Adding new sink to cover Owasp Juice Shop case
@@ -35,21 +35,36 @@ rules:
               - pattern-not: |
                     $_.update(..., {$X: {...}},...)
             - patterns:
-              - pattern: $DB. ... .$METHOD($INPUT,...)
+              - pattern: $_.$METHOD($INPUT,...)
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^(deleteMany|deleteOne|findOne|findByIdAndDelete|findByIdAndRemove|findByIdAndUpdate|updateOne|findOneAndDelete|findOneAndRemove|findOneAndReplace|findOneAndUpdate|replaceOne|updateMany)$
+              - pattern-not-inside: |
+                  import { ... } from '@prisma/client'
+                  ...
+              - pattern-not-inside: |
+                  import * as $P from '@prisma/client'
+                  ...
+              - pattern-not-inside: |
+                  import $P from '@prisma/client'
+                  ...
+              - pattern-not-inside: |
+                  const $P = require('@prisma/client')
+                  ...
+              - pattern-not-inside: |
+                  import { ..., PrismaClient, ... } from '$LIB'
+                  ...
             - patterns:
               - pattern-either:
-                - pattern: "$DB. ... .find(<...{$where: $INPUT}...>,...)"
+                - pattern: "$_.find(<...{$where: $INPUT}...>,...)"
                 - pattern: |
                     $QUERY = <...{$where: $INPUT}...>;
                     ...
-                    $DB. ... .find($QUERY,...)
+                    $_.find($QUERY,...)
         - focus-metavariable: $INPUT
     - patterns:
-        - pattern: $DB.$REPO.find($QUERY, ...)
-        - pattern-not: $DB.$REPO.find(($ANY) => ..., ...)
+        - pattern: $_.$REPO.find($QUERY, ...)
+        - pattern-not: $_.$REPO.find(($_) => ..., ...)
         - metavariable-regex:
             metavariable: $REPO
             regex: '(?i).*repo.*'
@@ -58,22 +73,17 @@ rules:
     - patterns:
       - pattern-either:
         - patterns:
-          - pattern-inside: function ... ($REQ, $RES) {...}
-          - pattern-either:
-                - pattern: $REQ.$QUERY
-                - pattern: $REQ.$BODY.$PARAM
-        - patterns:
           - pattern-either:
             - pattern-inside: |
-                function $FUN(..., $INPUT, ...) {
+                function $_(..., $INPUT, ...) {
                 ...
                 }
             - pattern-inside: |
-                    function $FUN(..., { $INPUT } : $ANY, ...) {
+                    function $_(..., { $INPUT } : $_, ...) {
                     ...
                     }
             - pattern-inside: |
-                    function $FUN(..., { $INPUT }, ...) {
+                    function $_(..., { $INPUT }, ...) {
                     ...
                     }
             - pattern-inside: |
@@ -105,17 +115,17 @@ rules:
     - patterns:
       - pattern-either:
         - pattern: String(...)
-        - pattern: $VALUE. ... .toString()
+        - pattern: $_.toString()
         - pattern: parseInt(...)
         - pattern: Number.parseInt(...)
-        - pattern: $TYPE. ... .isValid(...)
-        - pattern: $TYPE. ... .ObjectId(...)
-        - pattern: $TYPE. ... .ObjectID(...)
+        - pattern: $_.isValid(...)
+        - pattern: $_.ObjectId(...)
+        - pattern: $_.ObjectID(...)
         - pattern: ObjectID(...)
         - pattern: ObjectId(...)
-        - pattern: new $TYPE. ... .isValid(...)
-        - pattern: new $TYPE. ... .ObjectId(...)
-        - pattern: new $TYPE. ... .ObjectID(...)
+        - pattern: new $_.isValid(...)
+        - pattern: new $_.ObjectId(...)
+        - pattern: new $_.ObjectID(...)
         - pattern: new ObjectId(...)
         - pattern: new ObjectID(...)
         - pattern: toObjectId(...)
@@ -123,7 +133,7 @@ rules:
         - pattern: toLowerCase(...)
         - pattern: toUpperCase(...)
     - patterns:
-      - pattern: $THIS. ... .$HASH(...)
+      - pattern: $_.$HASH(...)
       - metavariable-regex:
             metavariable: $HASH
             regex: (hash|md5|sha1|sha256)
@@ -131,10 +141,10 @@ rules:
       - patterns:
         - pattern-either:
           - pattern-inside: |
-                { ..., $PROP: { $OPERATOR: $INPUT, ... }, ... }
+                { ..., $_: { $OPERATOR: $INPUT, ... }, ... }
           - pattern-inside: |
                 trusted({ $OPERATOR: $INPUT, ... })
         - metavariable-regex:
               metavariable: $OPERATOR
               regex: ^(\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)$
-        - pattern: $INPUT
+        - focus-metavariable: $INPUT
