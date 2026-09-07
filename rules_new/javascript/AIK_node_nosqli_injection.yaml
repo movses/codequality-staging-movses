@@ -69,22 +69,22 @@ rules:
                   import { ... } from '@prisma/client'
                   ...
               - pattern-not-inside: |
-                  import * as $P from '@prisma/client'
+                  import * as $_ from '@prisma/client'
                   ...
               - pattern-not-inside: |
-                  import $P from '@prisma/client'
+                  import $_ from '@prisma/client'
                   ...
               - pattern-not-inside: |
-                  const $P = require('@prisma/client')
+                  const $_ = require('@prisma/client')
                   ...
               - pattern-not-inside: |
                   const { ... } = require('@prisma/client')
                   ...
               - pattern-not-inside: |
-                  import { ..., PrismaClient, ... } from '$LIB'
+                  import { ..., PrismaClient, ... } from '$_'
                   ...
               - pattern-not-inside: |
-                  const { ..., PrismaClient, ... } = require('$LIB')
+                  const { ..., PrismaClient, ... } = require('$_')
                   ...
               - pattern-not-inside: |
                   new PrismaClient(...)
@@ -98,11 +98,11 @@ rules:
                     $_.find($QUERY,...)
             - patterns:
                 - pattern: |
-                    $_.distinct($X, $INPUT, ...)
+                    $_.distinct($_, $INPUT, ...)
         - focus-metavariable: $INPUT
     - patterns:
-        - pattern: $DB.$REPO.find($QUERY, ...)
-        - pattern-not: $DB.$REPO.find(($_) => ..., ...)
+        - pattern: $_.$REPO.find($QUERY, ...)
+        - pattern-not: $_.$REPO.find(($_) => ..., ...)
         - metavariable-regex:
             metavariable: $REPO
             regex: '(?i).*repo.*'
