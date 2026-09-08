@@ -10,7 +10,6 @@ rules:
           - focus-metavariable: $INPUT
           - pattern: |
               exec($INPUT, ...)
-          - pattern-not-regex: .*#\s?nosec\s* |
     pattern-sources:
       - patterns:
           - focus-metavariable: $SOURCE

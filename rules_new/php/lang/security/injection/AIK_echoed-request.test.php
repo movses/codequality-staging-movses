@@ -63,3 +63,35 @@ if ($view == 'month') {
       
 // ruleid: AIK_echoed-request
         <div><?= $display_heading ?></div>
+
+session_start();
+require_once('conn.php'); ?>
+<?php require_once('chksess.php'); ?>
+<?php require_once('pathinc.php');
+$_SESSION['selected_assignment_type'] = 'toolkit';
+
+if(!is_numeric($_GET['course']) and $_GET['course'] > 0) {
+	$group_id = $_GET['course'];
+}
+
+?>
+
+  <td width="10%">
+             	<div class="table_column_wrapper table_column_wrapper_height" style="">
+  // ruleid: AIK_echoed-request
+					<a class="ml_student_list_user_action clear_formating" href="ml_toolkit_student_list.php?type=mock_job&course=<?php echo $group_id; ?>&page=0&status=not_attempted" rel_name="Mock Job Applications" rel_status="Not Attempted" rel_type="toolkit" ><?php echo ($total_stud - $mock_job_att - $mock_job_com); /* Completed will be a part of attempted */ ?></a>
+             	</div>
+             </td>
+
+if(is_numeric($_GET['course2']) and $_GET['course2'] > 0) {
+	$group_id2 = $_GET['course2'];
+}
+
+?>
+
+  <td width="10%">
+  // ok: AIK_echoed-request
+             	<div class="table_column_wrapper table_column_wrapper_height" style="">
+					<a class="ml_student_list_user_action clear_formating" href="ml_toolkit_student_list.php?type=mock_job&course=<?php echo $group_id2; ?>&page=0&status=not_attempted" rel_name="Mock Job Applications" rel_status="Not Attempted" rel_type="toolkit" ><?php echo ($total_stud - $mock_job_att - $mock_job_com); /* Completed will be a part of attempted */ ?></a>
+             	</div>
+             </td>

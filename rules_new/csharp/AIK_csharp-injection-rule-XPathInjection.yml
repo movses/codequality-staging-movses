@@ -22,7 +22,7 @@ rules:
               using System.Xml.Schema;
               ...
         - patterns:
-          - pattern: $X
+          - focus-metavariable: $X
           - pattern-either:
               - pattern-inside: $TYPE $FUNC(..., $X, ...) { ... }
               - pattern-inside: (..., $X, ...) => { ... }

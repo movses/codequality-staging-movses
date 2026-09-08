@@ -52,11 +52,11 @@ def read_yaml_file(file):
 
 def read_yaml_file(file):
     # ok: AIK_python_B506
-    output = yaml.load(file)#nosec
+    output = yaml.load(file)#noopengrep
 
 def read_yaml_file(file):
     # ok: AIK_python_B506
-    output = yaml.load( # nosec
+    output = yaml.load( # noopengrep
         file
     )
 

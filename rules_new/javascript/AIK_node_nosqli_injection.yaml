@@ -74,11 +74,11 @@ rules:
                     $_.find($QUERY,...)
             - patterns:
                 - pattern: |
-                    $_.distinct($X, $INPUT, ...)
+                    $_.distinct($_, $INPUT, ...)
         - focus-metavariable: $INPUT
     - patterns:
-        - pattern: $DB.$REPO.find($QUERY, ...)
-        - pattern-not: $DB.$REPO.find(($_) => ..., ...)
+        - pattern: $_.$REPO.find($QUERY, ...)
+        - pattern-not: $_.$REPO.find(($_) => ..., ...)
         - metavariable-regex:
             metavariable: $REPO
             regex: '(?i).*repo.*'

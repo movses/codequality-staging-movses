@@ -19,7 +19,11 @@ def parse_diff(diff_text: str) -> dict:
     if not diff_text or not diff_text.strip():
         return {}
 
-    diff = pygit2.Diff.parse_diff(diff_text.encode("utf-8"))
+    # libgit2 stops reading at the first NUL, which truncates the buffer mid-hunk
+    # and raises "invalid patch instruction". NULs do reach us: git only sniffs the
+    # first 8000 bytes when deciding binary, so a NUL past that lands in a text
+    # hunk. Dropping them is safe here, NUL is not a line terminator.
+    diff = pygit2.Diff.parse_diff(diff_text.replace("\x00", "").encode("utf-8"))
 
     STATUS_MAP = {
         "A": "added",

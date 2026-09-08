@@ -7,19 +7,13 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-          - pattern: $PARAM
-          - pattern-either:
-              - pattern-inside: |
-                  def $FUNC(..., $PARAM, ...):
-                      ...
-          - pattern-not-regex: .*#\s?nosec\s* |
-          - pattern-not-regex: .*#\s?nosec\s*
-      - patterns:
-          - pattern-either:
-              - pattern: request
-              - pattern: session
-          - pattern-not-regex: .*#\s?nosec\s* |
-          - pattern-not-regex: .*#\s?nosec\s*
+          - pattern-inside: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+          - focus-metavariable: $PARAM
+      - pattern-either:
+          - pattern: request
+          - pattern: session
     pattern-sinks:
       - pattern-either:
           - patterns:

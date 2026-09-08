@@ -28,6 +28,8 @@ rules:
                 - patterns:
                     - pattern: $EXPR.$METHOD($VAR)
                     - pattern-not: $EXPR.$METHOD("...")
+                    - pattern-not: $EXPR.$METHOD($("..."))
+                    - pattern-not: $EXPR.$METHOD($("..."). ...)
                     - metavariable-regex:
                         metavariable: $METHOD
                         regex: ^(html|append|after|before|replaceWith|prepend|appendTo|prependTo|wrap|wrapAll|wrapInner|insertAfter|insertBefore|child)$

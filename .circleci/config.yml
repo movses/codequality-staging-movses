@@ -38,16 +38,18 @@ jobs:
             - *restore_source
             - run:
                   name: Install opengrep
-                  command: |
-                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.25.0/opengrep_manylinux_x86
+                  command: |          
+                    OPENGREP_SHA256="3365ef49d04893e01338d85d9bbd49b2bd5261ad4c9c0df0a6a0f8d44232ae13"
+                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.29.0/opengrep_manylinux_x86
+                    echo "${OPENGREP_SHA256}  /usr/local/bin/opengrep" | sha256sum --check
                     sudo chmod +x /usr/local/bin/opengrep
                     opengrep --version
             # validate and test opengrep rules/
             - run: opengrep --validate --config rules/
-            - run: opengrep --test rules/ --opengrep-ignore-pattern="(noaikido|nosec)"
+            - run: opengrep --test rules/
             # validate and test opengrep rules_new/
             - run: opengrep --validate --config rules_new/
-            - run: opengrep --test rules_new/ --opengrep-ignore-pattern="(noaikido|nosec)"
+            - run: opengrep --test rules_new/
     deploy_staging:
         docker: *base_image
         resource_class: small

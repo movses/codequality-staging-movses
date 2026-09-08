@@ -1,184 +1,168 @@
 rules:
-- id: AIK_laravel-sql-injection
-  metadata:
-    owasp:
-    - A01:2017 - Injection
-    - A03:2021 - Injection
-    cwe:
-    - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
-    category: security
-    technology:
-    - laravel
-    references:
-    - https://laravel.com/docs/8.x/queries
-    cwe2022-top25: true
-    cwe2021-top25: true
-    subcategory:
-    - vuln
-    likelihood: HIGH
-    impact: MEDIUM
-    confidence: MEDIUM
-  severity: WARNING
-  message: >-
-    Detected a SQL query based on user input.
-    This could lead to SQL injection, which could potentially result in sensitive data being exfiltrated
-    by attackers. Instead, use parameterized queries and prepared statements.
-  languages: [php]
-  mode: taint
-  options:
-    taint_assume_safe_booleans: true
-    taint_assume_safe_numbers: true
-  pattern-sources:
-    - patterns:
-      # any argument in controller class
-      - pattern: function $FUNC(..., $ARG, ...) {...}
-      - focus-metavariable: $ARG
-      - pattern-inside: |
-          class $CLASS extends $EXTENDED {...}
-      - metavariable-regex:
-          metavariable: $EXTENDED
-          regex: .*(Controller|Model)
-    - patterns:
-      # any function that accepts request (middleware)
-      - pattern: |
-          function $FUNC(..., Illuminate\Http\Request $REQUEST, ...) {...}
-      - focus-metavariable: $REQUEST
-    - pattern-either:
-        - pattern: $_GET
-        - pattern: $_POST
-        - pattern: $_COOKIE
-        - pattern: $_REQUEST
-        - pattern: $argv
-  pattern-sinks:
-  # based on
-  # https://github.com/semgrep/semgrep-rules/blob/develop/php/laravel/security/laravel-sql-injection.yaml
-  # (we keep DB::table for more common method names)
-    - patterns:
-      - pattern-either:
-        - patterns:
-          - pattern: $SQL
+    - id: AIK_laravel-sql-injection
+      severity: WARNING
+      message: Detected a SQL query based on user input.
+      languages: [php]
+      mode: taint
+      options:
+          taint_assume_safe_booleans: true
+          taint_assume_safe_numbers: true
+      pattern-sources:
+          - patterns:
+                # any argument in controller class
+                - pattern-either:
+                      - pattern: function $_(..., $ARG, ...) {...}
+                      - pattern: function (..., $ARG, ...) {...}
+                - focus-metavariable: $ARG
+                - pattern-inside: |
+                      class $_ extends $EXTENDED {...}
+                - metavariable-regex:
+                      metavariable: $EXTENDED
+                      regex: .*(Controller|Model)
+          - patterns:
+                # any function that accepts request (middleware)
+                - pattern: |
+                      function $_(..., Illuminate\Http\Request $REQUEST, ...) {...}
+                - focus-metavariable: $REQUEST
           - pattern-either:
-            - pattern-inside: $MODEL_OR_DB->whereRaw($SQL, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereRaw($SQL, ...)
-            - pattern-inside: $MODEL_OR_DB->groupByRaw($SQL, ...)
-            - pattern-inside: $MODEL_OR_DB->havingRaw($SQL, ...)
-            - pattern-inside: $MODEL_OR_DB->orHavingRaw($SQL, ...)
-            - pattern-inside: $MODEL_OR_DB->orderByRaw($SQL, ...)
-        - patterns:
-          - pattern: $EXPRESSION
+                - pattern: $_GET
+                - pattern: $_POST
+                - pattern: $_COOKIE
+                - pattern: $_REQUEST
+                - pattern: $argv
+      pattern-sinks:
+          - patterns:
+                - focus-metavariable: $INPUT
+                - pattern-either:
+                      - pattern: $_->whereRaw($INPUT, ...)
+                      - pattern: $_->orWhereRaw($INPUT, ...)
+                      - pattern: $_->groupByRaw($INPUT, ...)
+                      - pattern: $_->havingRaw($INPUT, ...)
+                      - pattern: $_->orHavingRaw($INPUT, ...)
+                      - pattern: $_->orderByRaw($INPUT, ...)
+                      - pattern: $_->selectRaw($INPUT, ...)
+                      - pattern: $_->fromRaw($INPUT, ...)
+                      - pattern: $_->whereNull($INPUT, ...)
+                      - pattern: $_->orWhereNull($INPUT)
+                      - pattern: $_->whereNotNull($INPUT, ...)
+                      - pattern: $_->whereRowValues($INPUT, ...)
+                      - pattern: $_->orWhereRowValues($INPUT, ...)
+                      - pattern: DB::table(...)->find($_, $INPUT)
+                      - pattern: DB::table(...)->paginate($_, $INPUT, ...)
+                      - pattern: $_->simplePaginate($_, $INPUT, ...)
+                      - pattern: $_->cursorPaginate($_, $INPUT, ...)
+                      - pattern: $_->getCountForPagination($INPUT)
+                      - pattern: $_->aggregate($_, $INPUT)
+                      - pattern: $_->numericAggregate($_, $INPUT)
+                      - pattern: $_->insertUsing($INPUT, ...)
+                      - pattern: DB::table(...)->select($INPUT)
+                      - pattern: DB::table(...)->get($INPUT)
+                      - pattern: DB::table(...)->count($INPUT)
+                      - pattern: DB::unprepared($INPUT)
+                      - pattern: DB::raw($INPUT)
+                      - pattern: DB::select($INPUT)
+                      - patterns:
+                            # Array syntax of where is vulnerable
+                            - pattern-either:
+                                  - pattern: |
+                                        $_->where([..., [$INPUT, ...], ...])
+                                  - pattern: |
+                                        $_->orWhere([..., [$INPUT, ...], ...])
+                                  - pattern: |
+                                        $_->where([..., $INPUT => $_, ...])
+                                  - pattern: |
+                                        $_->orWhere([..., $INPUT => $_, ...])
+          - patterns:
+                - pattern: $COLUMN
+                - metavariable-pattern:
+                      # check if column is array (exception for where array syntax)
+                      # this covered separately
+                      metavariable: $COLUMN
+                      patterns:
+                          - pattern-not: |
+                                [ ... ]
+                - pattern-either:
+                      - pattern: $_->whereIn($COLUMN, ...)
+                      - pattern: $_->orWhereIn($COLUMN, ...)
+                      - pattern: $_->whereNotIn($COLUMN, ...)
+                      - pattern: $_->orWhereNotIn($COLUMN, ...)
+                      - pattern: $_->whereIntegerInRaw($COLUMN, ...)
+                      - pattern: $_->orWhereIntegerInRaw($COLUMN, ...)
+                      - pattern: $_->whereIntegerNotInRaw($COLUMN, ...)
+                      - pattern: $_->orWhereIntegerNotInRaw($COLUMN, ...)
+                      - pattern: $_->whereBetweenColumns($COLUMN, ...)
+                      - pattern: $_->orWhereBetween($COLUMN, ...)
+                      - pattern: $_->orWhereBetweenColumns($COLUMN, ...)
+                      - pattern: $_->whereNotBetween($COLUMN, ...)
+                      - pattern: $_->whereNotBetweenColumns($COLUMN, ...)
+                      - pattern: $_->orWhereNotBetween($COLUMN, ...)
+                      - pattern: $_->orWhereNotBetweenColumns($COLUMN, ...)
+                      - pattern: $_->orWhereNotNull($COLUMN)
+                      - pattern: $_->whereDate($COLUMN, ...)
+                      - pattern: $_->orWhereDate($COLUMN, ...)
+                      - pattern: $_->whereTime($COLUMN, ...)
+                      - pattern: $_->orWhereTime($COLUMN, ...)
+                      - pattern: $_->whereDay($COLUMN, ...)
+                      - pattern: $_->orWhereDay($COLUMN, ...)
+                      - pattern: $_->whereMonth($COLUMN, ...)
+                      - pattern: $_->orWhereMonth($COLUMN, ...)
+                      - pattern: $_->whereYear($COLUMN, ...)
+                      - pattern: $_->orWhereYear($COLUMN, ...)
+                      - pattern: $_->whereJsonContains($COLUMN, ...)
+                      - pattern: $_->orWhereJsonContains($COLUMN, ...)
+                      - pattern: $_->whereJsonDoesntContain($COLUMN, ...)
+                      - pattern: $_->orWhereJsonDoesntContain($COLUMN, ...)
+                      - pattern: $_->whereJsonLength($COLUMN, ...)
+                      - pattern: $_->orWhereJsonLength($COLUMN, ...)
+                      - pattern: $_->having($COLUMN, ...)
+                      - pattern: $_->orHaving($COLUMN, ...)
+                      - pattern: $_->havingBetween($COLUMN, ...)
+                      # ORDER BY user input is injection, but technically unexploitable
+                      # - pattern: $_->orderBy($COLUMN, ...)
+                      # - pattern: $_->orderByDesc($COLUMN)
+                      - pattern: DB::table(...)->latest($COLUMN)
+                      - pattern: DB::table(...)->oldest($COLUMN)
+                      - pattern: $_->forPageBeforeId($_, $_, $COLUMN)
+                      - pattern: $_->forPageAfterId($_, $_, $COLUMN)
+                      - pattern: $_->value($COLUMN)
+                      - pattern: $_->pluck($COLUMN, ...)
+                      - pattern: DB::table(...)->implode($COLUMN, ...)
+                      - pattern: DB::table(...)->min($COLUMN)
+                      - pattern: DB::table(...)->max($COLUMN)
+                      - pattern: DB::table(...)->sum($COLUMN)
+                      - pattern: DB::table(...)->avg($COLUMN)
+                      - pattern: $_->average($COLUMN)
+                      - pattern: DB::table(...)->increment($COLUMN, ...)
+                      - pattern: DB::table(...)->decrement($COLUMN, ...)
+                      - pattern: $_->where($COLUMN, ...)
+                      - pattern: $_->orWhere($COLUMN, ...)
+                      - pattern: $_->addSelect($COLUMN)
+      pattern-sanitizers:
           - pattern-either:
-            - pattern-inside: $MODEL_OR_DB->selectRaw($EXPRESSION, ...)
-            - pattern-inside: $MODEL_OR_DB->fromRaw($EXPRESSION, ...)
-        - patterns:
-          - pattern: $COLUMNS
-          - pattern-either:
-            - pattern-inside: $MODEL_OR_DB->whereNull($COLUMNS, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereNull($COLUMNS)
-            - pattern-inside: $MODEL_OR_DB->whereNotNull($COLUMNS, ...)
-            - pattern-inside: $MODEL_OR_DB->whereRowValues($COLUMNS, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereRowValues($COLUMNS, ...)
-            - pattern-inside: DB::table(...)->find($ID, $COLUMNS)
-            - pattern-inside: DB::table(...)->paginate($PERPAGE, $COLUMNS, ...)
-            - pattern-inside: $MODEL_OR_DB->simplePaginate($PERPAGE, $COLUMNS, ...)
-            - pattern-inside: $MODEL_OR_DB->cursorPaginate($PERPAGE, $COLUMNS, ...)
-            - pattern-inside: $MODEL_OR_DB->getCountForPagination($COLUMNS)
-            - pattern-inside: $MODEL_OR_DB->aggregate($FUNCTION, $COLUMNS)
-            - pattern-inside: $MODEL_OR_DB->numericAggregate($FUNCTION, $COLUMNS)
-            - pattern-inside: $MODEL_OR_DB->insertUsing($COLUMNS, ...)
-            - pattern-inside: DB::table(...)->select($COLUMNS)
-            - pattern-inside: DB::table(...)->get($COLUMNS)
-            - pattern-inside: DB::table(...)->count($COLUMNS)
-        - patterns:
-          - pattern: $COLUMN
-          - metavariable-pattern:
-              # check if column is array (exception for where array syntax)
-              # this covered separetelly
-              metavariable: $COLUMN
-              patterns:
-                  - pattern-not: |
-                       [ ... ]
-          - pattern-either:
-            - pattern-inside: $MODEL_OR_DB->whereIn($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereIn($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereNotIn($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereNotIn($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereIntegerInRaw($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereIntegerInRaw($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereIntegerNotInRaw($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereIntegerNotInRaw($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereBetweenColumns($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereBetween($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereBetweenColumns($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereNotBetween($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereNotBetweenColumns($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereNotBetween($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereNotBetweenColumns($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereNotNull($COLUMN)
-            - pattern-inside: $MODEL_OR_DB->whereDate($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereDate($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereTime($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereTime($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereDay($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereDay($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereMonth($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereMonth($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereYear($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereYear($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereJsonContains($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereJsonContains($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereJsonDoesntContain($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereJsonDoesntContain($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->whereJsonLength($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhereJsonLength($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->having($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orHaving($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->havingBetween($COLUMN, ...)
-            # ORDER BY user input is injection, but technically unexploitable
-            # - pattern-inside: $MODEL_OR_DB->orderBy($COLUMN, ...)
-            # - pattern-inside: $MODEL_OR_DB->orderByDesc($COLUMN)
-            - pattern-inside: DB::table(...)->latest($COLUMN)
-            - pattern-inside: DB::table(...)->oldest($COLUMN)
-            - pattern-inside: $MODEL_OR_DB->forPageBeforeId($PERPAGE, $LASTID, $COLUMN)
-            - pattern-inside: $MODEL_OR_DB->forPageAfterId($PERPAGE, $LASTID, $COLUMN)
-            - pattern-inside: $MODEL_OR_DB->value($COLUMN)
-            - pattern-inside: $MODEL_OR_DB->pluck($COLUMN, ...)
-            - pattern-inside: DB::table(...)->implode($COLUMN, ...)
-            - pattern-inside: DB::table(...)->min($COLUMN)
-            - pattern-inside: DB::table(...)->max($COLUMN)
-            - pattern-inside: DB::table(...)->sum($COLUMN)
-            - pattern-inside: DB::table(...)->avg($COLUMN)
-            - pattern-inside: $MODEL_OR_DB->average($COLUMN)
-            - pattern-inside: DB::table(...)->increment($COLUMN, ...)
-            - pattern-inside: DB::table(...)->decrement($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->where($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->orWhere($COLUMN, ...)
-            - pattern-inside: $MODEL_OR_DB->addSelect($COLUMN)
-        - patterns:
-          # Array syntax of where is vulnerable
-          - pattern: $COLUMN
-          - pattern-either:
-            - pattern-inside: |
-                  $MODEL_OR_DB->where([..., [$COLUMN, ...], ...])
-            - pattern-inside: |
-                  $MODEL_OR_DB->orWhere([..., [$COLUMN, ...], ...])
-            - pattern-inside: |
-                  $MODEL_OR_DB->where([..., $COLUMN => $VALUE, ...])
-            - pattern-inside: |
-                  $MODEL_OR_DB->orWhere([..., $COLUMN => $VALUE, ...])
-        - patterns:
-          - pattern: $QUERY
-          - pattern-inside: DB::unprepared($QUERY)
-        - patterns:
-          - pattern: $QUERY
-          - pattern-inside: DB::raw($QUERY)
-        - patterns:
-          - pattern: $QUERY
-          - pattern-inside: DB::select($QUERY)
-  pattern-sanitizers:
-      - pattern: $Y=(int)$X;
-      - pattern: (int)$X
-      - pattern: intval($X)
-      - pattern: $Y=(float)$X;
-      - pattern: (float)$X
-      - pattern: $Y=(bool)$X;
-      - pattern: (bool)$X
+                - pattern: intval(...)
+                - pattern: floatval(...)
+                - pattern: (int)(...)
+                - pattern: (float)(...)
+                - pattern: (double)(...)
+                - pattern: (bool)(...)
+                - pattern: $_->real_escape_string(...)
+                - pattern: $_->quote(...)
+                - pattern: $this->db->escape(...)
+                - pattern: $db->escape(...)
+                - patterns:
+                      - pattern: filter_var($_, $FLAG, ...)
+                      - metavariable-regex:
+                            metavariable: $FLAG
+                            regex: ^(FILTER_VALIDATE_(INT|FLOAT|BOOL(EAN)?)|FILTER_SANITIZE_NUMBER_(INT|FLOAT))$
+                - pattern: DateTime::createFromFormat(...)
+                - pattern: DateTimeImmutable::createFromFormat(...)
+                - pattern: SqlUtil::escape(...)
+                - pattern: hash(...)
+                - pattern: mysqli_escape_string(...)
+                - pattern: date_create(...)
+                - pattern: new DateTime(...)
+                - pattern: new DateTimeImmutable(...)
+                - pattern: count(...)
+                - pattern: md5(...)
+                - pattern: $_->count()
+                - pattern: $_->timestamp

@@ -36,5 +36,3 @@ rules:
       - pattern-not: yaml.load($PARAM, yaml.loader.SafeLoader)
       - pattern-not: yaml.load($PARAM, yaml.loader.CSafeLoader)
       - pattern-not: yaml.$METHOD("...", ...)
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |

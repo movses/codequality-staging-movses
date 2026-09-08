@@ -41,6 +41,4 @@ rules:
                       $FILENAME := $FILE.Linkname
                       ...
                       filepath.Join($SOURCE, $FILENAME)
-            - pattern-not-regex: .*#\s?nosec\s*
-            - pattern-not-regex: .*#\s?nosec\s* |
             - focus-metavariable: $FILE

@@ -9,7 +9,3 @@ rules:
         - focus-metavariable: $INPUT
         - pattern: eval($INPUT, ...)
         - pattern-not: eval("...", ...)
-        - pattern-not-regex: .*#\s?nosec\s* |
-        - pattern-not-regex: .*#\s?nosec\s*
-        - pattern-not-regex: .*#\s?noqa\s* |
-        - pattern-not-regex: .*#\s?noqa\s*

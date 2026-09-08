@@ -4,7 +4,4 @@ rules:
     severity: ERROR
     languages:
       - go
-    patterns:
-      - pattern: ssh.InsecureIgnoreHostKey()
-      - pattern-not-regex: .*#\s?nosec\s*
-      - pattern-not-regex: .*#\s?nosec\s* |
+    pattern: ssh.InsecureIgnoreHostKey()
