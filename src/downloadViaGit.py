@@ -73,7 +73,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             sparse_clone_failed = True
 
     # GitLab in isolated mode with feature flag: use sparse clone
-    if (params.get("scm_type") == "gitlab"
+    if (params.get("scm_type") in ["gitlab", "gitlab_server"]
             and params.get("scm_repo_url")
             and params.get("codequality_gitlab_sparse_clone")
             and IS_ISOLATED_LAMBDA == "1"):
