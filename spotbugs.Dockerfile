@@ -17,8 +17,8 @@ COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep
-ADD --chmod=755 --checksum=sha256:3365ef49d04893e01338d85d9bbd49b2bd5261ad4c9c0df0a6a0f8d44232ae13 \
-  https://github.com/opengrep/opengrep/releases/download/v1.29.0/opengrep_manylinux_x86 \
+ADD --chmod=755 --checksum=sha256:35779bdd72e92129c8df2a77f0c55e8c08356801ea92591ef32108d6b28d564c \
+  https://github.com/opengrep/opengrep/releases/download/v1.30.0/opengrep_manylinux_x86 \
   /usr/local/bin/opengrep
 RUN opengrep --version
 
