@@ -56,7 +56,7 @@ void qualified_execl_family_literals_ok(char **envp) {
     ::execl("/bin/ls", "ls", "-l", nullptr);
     // ok: AIK_c_shell_execl_execlp
     ::execlp("ls", "ls", "-l", nullptr);
-    // ok: AIK_c_shell_execl_execlp
+    // ruleid: AIK_c_shell_execl_execlp
     ::execle("/bin/ls", "ls", nullptr, envp);
 }
 
@@ -223,7 +223,7 @@ void unrelated_sink_arguments_ok(
     ::ShellExecuteA(NULL, operation, "fixed.exe", NULL, NULL, show);
     // ok: AIK_c_shell_execl_execlp
     ::execve("/bin/ls", args, nullptr);
-    // ok: AIK_c_shell_execl_execlp
+    // ruleid: AIK_c_shell_execl_execlp
     ::posix_spawn(&pid, "/bin/ls", nullptr, nullptr, args, nullptr);
 }
 

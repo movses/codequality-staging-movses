@@ -7,6 +7,12 @@ rules:
     severity: ERROR
     mode: taint
     pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $_ $_(..., $TYPE $ARG, ...) {
+                ...
+              }
+          - focus-metavariable: $ARG
       - pattern: argv[...]
       - patterns:
           - pattern: $GETENV(...)
@@ -51,8 +57,8 @@ rules:
         from: $FROM
         to: $TO
       - patterns:
-        - pattern: $PROP($TO, ..., $FROM, ...)
-        - metavariable-regex:
+          - pattern: $PROP($TO, ..., $FROM, ...)
+          - metavariable-regex:
               metavariable: $PROP
               regex: ^((::)?(std::)?(sprintf|snprintf|vsprintf|vsnprintf|strcpy|strcat|strncpy|strncat|memcpy|memmove)|(::)?(stpcpy|strlcpy|strlcat))$
         from: $FROM

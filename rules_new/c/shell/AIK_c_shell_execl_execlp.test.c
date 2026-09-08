@@ -58,7 +58,7 @@ void execl_family_literals_ok(char **envp) {
     execl("/bin/ls", "ls", "-l", NULL);
     // ok: AIK_c_shell_execl_execlp
     execlp("ls", "ls", "-l", NULL);
-    // ok: AIK_c_shell_execl_execlp
+    // ruleid: AIK_c_shell_execl_execlp
     execle("/bin/ls", "ls", NULL, envp);
 }
 
@@ -261,7 +261,7 @@ void unrelated_sink_arguments_ok(int show, char *operation, char **args) {
     ShellExecute(NULL, operation, "fixed.exe", NULL, NULL, show);
     // ok: AIK_c_shell_execl_execlp
     execve("/bin/ls", args, NULL);
-    // ok: AIK_c_shell_execl_execlp
+    // ruleid: AIK_c_shell_execl_execlp
     posix_spawn(&pid, "/bin/ls", NULL, NULL, args, NULL);
 }
 
