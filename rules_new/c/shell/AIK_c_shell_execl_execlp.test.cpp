@@ -23,6 +23,43 @@ void qualified_exec_sinks_bad(int argc, char **argv) {
     ::execvp(argv[1], args);
 }
 
+void qualified_execl_family_path_sinks_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execl(argv[1], "sh", nullptr);
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execlp(argv[1], "sh", nullptr);
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execle(argv[1], "sh", nullptr, nullptr);
+}
+
+void qualified_execl_family_argument_sinks_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execl("/bin/sh", "sh", "-c", argv[1], nullptr);
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execlp("sh", "sh", "-c", argv[1], nullptr);
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execle("/bin/sh", "sh", "-c", argv[1], nullptr, nullptr);
+}
+
+void qualified_execl_family_propagated_sinks_bad(int argc, char **argv) {
+    char cmd[256];
+    std::snprintf(cmd, sizeof(cmd), "ls %s", argv[1]);
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execl("/bin/sh", "sh", "-c", cmd, nullptr);
+    char *env_cmd = std::getenv("CMD");
+    // ruleid: AIK_c_shell_execl_execlp
+    ::execlp(env_cmd, "sh", nullptr);
+}
+
+void qualified_execl_family_literals_ok(char **envp) {
+    // ok: AIK_c_shell_execl_execlp
+    ::execl("/bin/ls", "ls", "-l", nullptr);
+    // ok: AIK_c_shell_execl_execlp
+    ::execlp("ls", "ls", "-l", nullptr);
+    // ok: AIK_c_shell_execl_execlp
+    ::execle("/bin/ls", "ls", nullptr, envp);
+}
+
 void qualified_platform_sinks_bad(int argc, char **argv) {
     pid_t pid;
     char *args[] = {argv[1], nullptr};

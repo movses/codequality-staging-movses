@@ -28,6 +28,15 @@ rules:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
               - patterns:
+                  - pattern-either:
+                      - pattern: $EXECL(<... $ARG ...>, ...)
+                      - pattern: $EXECL($_, <... $ARG ...>, ...)
+                      - pattern: $EXECL($_, $_, <... $ARG ...>, ...)
+                      - pattern: $EXECL($_, $_, $_, <... $ARG ...>, ...)
+                  - metavariable-regex:
+                      metavariable: $EXECL
+                      regex: ^(::)?execl[pe]?$
+              - patterns:
                   - pattern: $SHELL($_, $_, <... $ARG ...>, ...)
                   - metavariable-regex:
                       metavariable: $SHELL
@@ -73,6 +82,15 @@ rules:
                   - metavariable-regex:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
+              - patterns:
+                  - pattern-either:
+                      - pattern: $EXECL($CMD, ...)
+                      - pattern: $EXECL($_, $CMD, ...)
+                      - pattern: $EXECL($_, $_, $CMD, ...)
+                      - pattern: $EXECL($_, $_, $_, $CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $EXECL
+                      regex: ^(::)?execl[pe]?$
               - patterns:
                   - pattern: $SHELL($_, $_, $CMD, ...)
                   - metavariable-regex:

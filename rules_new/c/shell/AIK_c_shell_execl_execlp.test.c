@@ -25,6 +25,43 @@ void direct_exec_sinks_bad(int argc, char **argv) {
     execvp(argv[1], args);
 }
 
+void execl_family_path_sinks_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_execl_execlp
+    execl(argv[1], "sh", NULL);
+    // ruleid: AIK_c_shell_execl_execlp
+    execlp(argv[1], "sh", NULL);
+    // ruleid: AIK_c_shell_execl_execlp
+    execle(argv[1], "sh", NULL, NULL);
+}
+
+void execl_family_argument_sinks_bad(int argc, char **argv) {
+    // ruleid: AIK_c_shell_execl_execlp
+    execl("/bin/sh", "sh", "-c", argv[1], NULL);
+    // ruleid: AIK_c_shell_execl_execlp
+    execlp("sh", "sh", "-c", argv[1], NULL);
+    // ruleid: AIK_c_shell_execl_execlp
+    execle("/bin/sh", "sh", "-c", argv[1], NULL, NULL);
+}
+
+void execl_family_propagated_sinks_bad(int argc, char **argv) {
+    char cmd[256];
+    snprintf(cmd, sizeof(cmd), "ls %s", argv[1]);
+    // ruleid: AIK_c_shell_execl_execlp
+    execl("/bin/sh", "sh", "-c", cmd, NULL);
+    char *env_cmd = getenv("CMD");
+    // ruleid: AIK_c_shell_execl_execlp
+    execlp(env_cmd, "sh", NULL);
+}
+
+void execl_family_literals_ok(char **envp) {
+    // ok: AIK_c_shell_execl_execlp
+    execl("/bin/ls", "ls", "-l", NULL);
+    // ok: AIK_c_shell_execl_execlp
+    execlp("ls", "ls", "-l", NULL);
+    // ok: AIK_c_shell_execl_execlp
+    execle("/bin/ls", "ls", NULL, envp);
+}
+
 void shell_execute_sinks_bad(int argc, char **argv) {
     // ruleid: AIK_c_shell_execl_execlp
     ShellExecute(NULL, "open", argv[1], NULL, NULL, 1);

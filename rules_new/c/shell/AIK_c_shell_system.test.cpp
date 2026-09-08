@@ -102,6 +102,47 @@ void execve_non_path_ok(char **args, char **envp) {
     execve("/bin/ls", args, envp);
 }
 
+void execl_path_param_bad(char *path, char **envp) {
+    // ruleid: AIK_c_shell_system
+    execl(path, "sh", nullptr);
+    // ruleid: AIK_c_shell_system
+    execlp(path, "sh", nullptr);
+    // ruleid: AIK_c_shell_system
+    execle(path, "sh", nullptr, envp);
+}
+
+void execl_argument_param_bad(char *cmd, char **envp) {
+    // ruleid: AIK_c_shell_system
+    execl("/bin/sh", "sh", "-c", cmd, nullptr);
+    // ruleid: AIK_c_shell_system
+    execlp("sh", "sh", "-c", cmd, nullptr);
+    // ruleid: AIK_c_shell_system
+    execle("/bin/sh", "sh", "-c", cmd, nullptr, envp);
+}
+
+void qualified_execl_family_param_bad(char *path, char *cmd) {
+    // ruleid: AIK_c_shell_system
+    ::execl(path, "sh", nullptr);
+    // ruleid: AIK_c_shell_system
+    ::execlp("sh", "sh", "-c", cmd, nullptr);
+}
+
+void execl_snprintf_param_bad(char *tainted) {
+    char cmd[256];
+    std::snprintf(cmd, sizeof(cmd), "ls %s", tainted);
+    // ruleid: AIK_c_shell_system
+    ::execl("/bin/sh", "sh", "-c", cmd, nullptr);
+}
+
+void execl_family_literals_ok() {
+    // ok: AIK_c_shell_system
+    execl("/bin/ls", "ls", "-l", nullptr);
+    // ok: AIK_c_shell_system
+    execlp("ls", "ls", "-l", nullptr);
+    // ok: AIK_c_shell_system
+    ::execle("/bin/ls", "ls", nullptr, nullptr);
+}
+
 void posix_spawn_argv_bad(int argc, char **argv) {
     pid_t pid;
     char *args[] = { argv[1], NULL };

@@ -77,6 +77,15 @@ rules:
                       metavariable: $EXEC3
                       regex: ^(::)?execve$
               - patterns:
+                  - pattern-either:
+                      - pattern: $EXECL($SINK, ...)
+                      - pattern: $EXECL($_, $SINK, ...)
+                      - pattern: $EXECL($_, $_, $SINK, ...)
+                      - pattern: $EXECL($_, $_, $_, $SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $EXECL
+                      regex: ^(::)?execl[pe]?$
+              - patterns:
                   - pattern: $SHELL($_, $_, $SINK, ...)
                   - metavariable-regex:
                       metavariable: $SHELL
