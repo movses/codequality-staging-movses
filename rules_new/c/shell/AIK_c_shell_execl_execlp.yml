@@ -1,36 +1,98 @@
-# yamllint disable
-# The ruleset is generated from flawfinder official rule repository hosted on github.
-# License: GPL 2.0 (c) 1989, 1991 Free Software Foundation, Inc.
-# source: https://github.com/david-a-wheeler/flawfinder/blob/e0d8827c3b714a883ce8036edc832721f4619524/flawfinder.py
-# yamllint enable
----
 rules:
-- id: "AIK_c_shell_execl_execlp"
-  languages:
-  - "c"
-  - "cpp"
-  message: |
-    It is generally not recommended to call out to the operating system to execute commands.
-    When the application is executing file system based commands, user input should never be used
-    in
-    constructing commands or command arguments. If possible, determine if a library can be used
-    instead to provide the same functionality. Otherwise, consider hard coding both the command
-    and arguments to be used, or at the very least restricting which arguments can be passed
-    to the command execution function.
+  - id: AIK_c_shell_execl_execlp
+    languages:
+      - c
+      - cpp
+    message: External input reaches an OS command execution API.
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern: argv[...]
+      - patterns:
+          - pattern: $GETENV(...)
+          - metavariable-regex:
+              metavariable: $GETENV
+              regex: ^((::)?(std::)?getenv)$
+      - patterns:
+          - pattern: $STDIO($BUF, ...)
+          - metavariable-regex:
+              metavariable: $STDIO
+              regex: ^((::)?(std::)?(fgets|fread)|(::)?gets)$
+          - focus-metavariable: $BUF
+        by-side-effect: true
+      - patterns:
+          - pattern: $SCANF(..., $BUF, ...)
+          - metavariable-regex:
+              metavariable: $SCANF
+              regex: ^((::)?(std::)?scanf)$
+          - focus-metavariable: $BUF
+        by-side-effect: true
+      - patterns:
+          - pattern: $FSCANF(..., $BUF, ...)
+          - metavariable-regex:
+              metavariable: $FSCANF
+              regex: ^((::)?(std::)?fscanf)$
+          - focus-metavariable: $BUF
+        by-side-effect: true
+      - patterns:
+          - pattern: $POSIX(..., $BUF, ...)
+          - metavariable-regex:
+              metavariable: $POSIX
+              regex: ^(::)?(recv|read)$
+          - focus-metavariable: $BUF
+        by-side-effect: true
 
-    Please see the compliant solutions in the following page:
-    https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177
-  metadata:
-    shortDescription: "Potential for OS command injection"
-    cwe: "CWE-78"
-    owasp: "A1:2017-Injection"
-  pattern-either:
-  - pattern: "execl(...)"
-  - pattern: "execlp(...)"
-  - pattern: "execle(...)"
-  - pattern: "execv(...)"
-  - pattern: "execvp(...)"
-  - pattern: "popen(...)"
-  - pattern: "WinExec(...)"
-  - pattern: "ShellExecute(...)"
-  severity: "ERROR"
+    pattern-propagators:
+      - patterns:
+          - pattern: $SSCANF($FROM, ..., $TO, ...)
+          - metavariable-regex:
+              metavariable: $SSCANF
+              regex: ^((::)?(std::)?(sscanf|swscanf)|(::)?(sscanf_s|swscanf_s))$
+        from: $FROM
+        to: $TO
+      - patterns:
+        - pattern: $PROP($TO, ..., $FROM, ...)
+        - metavariable-regex:
+              metavariable: $PROP
+              regex: ^((::)?(std::)?(sprintf|snprintf|vsprintf|vsnprintf|strcpy|strcat|strncpy|strncat|memcpy|memmove)|(::)?(stpcpy|strlcpy|strlcat))$
+        from: $FROM
+        to: $TO
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $EXEC1($SINK)
+                  - metavariable-regex:
+                      metavariable: $EXEC1
+                      regex: ^((::)?(std::)?system|(::)?_wsystem)$
+              - patterns:
+                  - pattern: $EXEC2($SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC2
+                      regex: ^(::)?(popen|_popen|WinExec|execv|execvp)$
+              - patterns:
+                  - pattern: $EXEC3($SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $EXEC3
+                      regex: ^(::)?execve$
+              - patterns:
+                  - pattern: $SHELL($_, $_, $SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(::)?ShellExecute[AW]?$
+              - patterns:
+                  - pattern-either:
+                      - pattern: $SPAWN($_, $SINK, ...)
+                      - pattern: $SPAWN($_, $_, $_, $_, $SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $SPAWN
+                      regex: ^(::)?posix_spawnp?$
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CREATE($SINK, ...)
+                      - pattern: $CREATE($_, $SINK, ...)
+                  - metavariable-regex:
+                      metavariable: $CREATE
+                      regex: ^(::)?CreateProcess[AW]?$
+          - focus-metavariable: $SINK
