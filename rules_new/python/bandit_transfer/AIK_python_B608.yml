@@ -21,7 +21,7 @@ rules:
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
-                  "$SQL".format(..., $NAME=$EXPR, ...)
+                  "$SQL".format(..., $_=$EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
                   regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
@@ -39,7 +39,7 @@ rules:
               - pattern: |
                   $STR = "$SQL"
                   ...
-                  $STR.format(..., $NAME=$EXPR, ...)
+                  $STR.format(..., $_=$EXPR, ...)
               - metavariable-regex:
                   metavariable: $SQL
                   regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
@@ -124,7 +124,7 @@ rules:
               - focus-metavariable: $EXPR
           - patterns:
               - pattern: |
-                  $METHOD('$SQL'
+                  $_('$SQL'
                   '...'
                   f'...{$EXPR}...'
                   '...')
@@ -133,9 +133,10 @@ rules:
                   regex: (?s)^\s*(SELECT|select|DELETE|delete|INSERT|insert|UPDATE|update|CALL|call|REPLACE|replace)(?:\s+|[\r\n]+|$)([\s\S]*)?$
               - focus-metavariable: $EXPR
     pattern-sources:
+      - pattern: sys.argv
       - patterns:
           - pattern-inside: |
-              def $FUNC(..., $SOURCE, ...):
+              def $_(..., $SOURCE, ...):
                   ...
           - focus-metavariable: $SOURCE
       - pattern-either:
@@ -147,7 +148,7 @@ rules:
           - pattern: int(...)
           - pattern: float(...)
           - pattern: print(...)
-          - pattern: $SOURCE.__dataclass_fields__
+          - pattern: $_.__dataclass_fields__
           - patterns:
               - pattern-inside: |
                   $LOGGER.$METHOD(...)
