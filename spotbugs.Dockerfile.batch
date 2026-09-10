@@ -4,8 +4,8 @@ FROM --platform=linux/amd64 amazonlinux:2023.12.20260727.0@sha256:694092ae18877e
 # Update system packages
 RUN dnf update -y
 
-# Install Python 3.13 and other dependencies
-RUN dnf install -y python3.13 python3.13-pip
+# Git is needed for shallow/sparse clone (batch partial downloads) and Azure DevOps line filtering
+RUN dnf install -y python3.13 python3.13-pip git
 
 # sentry_sdk, pusher
 COPY requirements.spotbugs.txt  .
