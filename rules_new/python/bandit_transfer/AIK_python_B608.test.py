@@ -228,6 +228,68 @@ def fetch_user_by_id_format_method(user_id: str) -> bool:
         conn.close()
     return user_data is not None
 
+def fetch_user_from_argv() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + sys.argv[1] + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argv_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (sys.argv[1],))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argv_formatted() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    foo = sys.argv[1]
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{foo}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argv_old_style() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % sys.argv[1])
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argv_sanitized() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % int(sys.argv[1]))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argv_format_method() -> bool:
+    conn = sqlite3.connect('user_data.db')
+
+    user_data = []
+    with conn.cursor() as curs:
+        # ruleid: AIK_python_B608
+        curs.execute("SELECT * FROM users WHERE id = {}".format(sys.argv[1]))
+        # ruleid: AIK_python_B608
+        curs.execute("SELECT * FROM users WHERE id = {columns}".format(columns=sys.argv[1]))
+        str = "SELECT * FROM users WHERE id = {columns}"
+        # ruleid: AIK_python_B608
+        str.format(columns=sys.argv[1])
+        user_data = cursor.fetchone()
+        conn.close()
+    return user_data is not None
+
 def safe_fetch_user_details(user_id: str) -> bool:
     conn = sqlite3.connect('app.db')
     cursor = conn.cursor()
