@@ -65,7 +65,6 @@ class TestSparseCloneFallbackLog(unittest.TestCase):
     _params = {
         "scm_type": "github",
         "scm_repo_url": "https://example.com/repo.git",
-        "codequality_github_sparse_clone": True,
         "changed_files_for_start_commit": ["src/app.py"],
         "changed_files_for_end_commit": ["src/app.py"],
         "start_commit_sha": "aaa",
