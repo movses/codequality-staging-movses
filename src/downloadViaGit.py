@@ -21,7 +21,6 @@ _SPARSE_CLONE_DEBUG_FIELDS = [
     "commit_sha",
     "start_commit_sha",
     "previous_scan_commit_sha",
-    "codequality_github_sparse_clone",
     "codequality_bitbucket_sparse_clone",
     "codequality_gitlab_sparse_clone",
     "codequality_azure_sparse_clone",
@@ -48,10 +47,9 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
             LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
             sparse_clone_failed = True
 
-    # GitHub in isolated mode with feature flag: use sparse clone
+    # GitHub in isolated mode: use sparse clone
     if (params.get("scm_type") == "github"
             and params.get("scm_repo_url")
-            and params.get("codequality_github_sparse_clone")
             and IS_ISOLATED_LAMBDA == "1"):
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
