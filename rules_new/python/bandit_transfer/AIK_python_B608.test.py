@@ -413,8 +413,9 @@ def fetch_user_from_input_sanitized() -> bool:
 def fetch_user_from_requests() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
+    resp = requests.get("http://example.com")
     # ruleid: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = '" + requests.get("http://example.com").text + "'")
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
     user_data = cursor.fetchone()
     conn.close()
     return user_data is not None
@@ -422,7 +423,8 @@ def fetch_user_from_requests() -> bool:
 def fetch_user_from_requests_assigned() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
-    user_id = requests.get("http://example.com").text
+    resp = requests.get("http://example.com")
+    user_id = resp.text
     # ruleid: AIK_python_B608
     cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
     user_data = cursor.fetchone()
@@ -432,7 +434,8 @@ def fetch_user_from_requests_assigned() -> bool:
 def fetch_user_from_requests_json() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
-    user_id = requests.post("http://example.com").json()
+    resp = requests.post("http://example.com")
+    user_id = resp.json()
     # ruleid: AIK_python_B608
     cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
     user_data = cursor.fetchone()
@@ -442,7 +445,8 @@ def fetch_user_from_requests_json() -> bool:
 def fetch_user_from_requests_json_key() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
-    user_id = requests.get("http://example.com").json()["id"]
+    resp = requests.get("http://example.com")
+    user_id = resp.json()["id"]
     # ruleid: AIK_python_B608
     cursor.execute("SELECT * FROM users WHERE id = {}".format(user_id))
     user_data = cursor.fetchone()
@@ -452,8 +456,9 @@ def fetch_user_from_requests_json_key() -> bool:
 def fetch_user_from_requests_request() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
+    resp = requests.request("GET", "http://example.com")
     # ruleid: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = '" + requests.request("GET", "http://example.com").text + "'")
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
     user_data = cursor.fetchone()
     conn.close()
     return user_data is not None
@@ -462,8 +467,9 @@ def fetch_user_from_requests_imported_get() -> bool:
     from requests import get
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
+    resp = get("http://example.com")
     # ruleid: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = '" + get("http://example.com").text + "'")
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
     user_data = cursor.fetchone()
     conn.close()
     return user_data is not None
@@ -471,8 +477,9 @@ def fetch_user_from_requests_imported_get() -> bool:
 def fetch_user_from_requests_safe() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
+    resp = requests.get("http://example.com")
     # ok: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = ?", (requests.get("http://example.com").text,))
+    cursor.execute("SELECT * FROM users WHERE id = ?", (resp.text,))
     user_data = cursor.fetchone()
     conn.close()
     return user_data is not None
@@ -480,8 +487,9 @@ def fetch_user_from_requests_safe() -> bool:
 def fetch_user_from_requests_sanitized() -> bool:
     conn = sqlite3.connect('user_data.db')
     cursor = conn.cursor()
+    resp = requests.get("http://example.com")
     # ok: AIK_python_B608
-    cursor.execute("SELECT * FROM users WHERE id = %s" % int(requests.get("http://example.com").text))
+    cursor.execute("SELECT * FROM users WHERE id = %s" % int(resp.text))
     user_data = cursor.fetchone()
     conn.close()
     return user_data is not None

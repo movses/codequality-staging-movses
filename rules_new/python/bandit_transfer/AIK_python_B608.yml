@@ -138,7 +138,10 @@ rules:
       - pattern: sys.stdin.readlines(...)
       - pattern: input(...)
       - patterns:
-          - pattern: requests.$METHOD(...)
+          - pattern-inside: |
+              $URL = requests.$METHOD(...)
+              ...
+          - pattern: $URL
           - metavariable-regex:
               metavariable: $METHOD
               regex: ^(get|post|put|patch|delete|head|options|request)$
