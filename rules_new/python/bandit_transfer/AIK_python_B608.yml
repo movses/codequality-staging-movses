@@ -134,6 +134,14 @@ rules:
               - focus-metavariable: $EXPR
     pattern-sources:
       - pattern: sys.argv
+      - pattern: sys.stdin.readline(...)
+      - pattern: sys.stdin.readlines(...)
+      - pattern: input(...)
+      - patterns:
+          - pattern: requests.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|put|patch|delete|head|options|request)$
       - patterns:
           - pattern-inside: |
               def $_(..., $SOURCE, ...):
