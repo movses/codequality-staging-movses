@@ -134,6 +134,30 @@ rules:
               - focus-metavariable: $EXPR
     pattern-sources:
       - pattern: sys.argv
+      - pattern: sys.stdin.readline
+      - pattern: sys.stdin.readlines
+      - pattern: input(...)
+      - pattern: raw_input(...)
+      - pattern: sys.stdin.read
+      - pattern: getpass.getpass
+      - pattern: fileinput.input
+      - pattern: click.prompt
+      - pattern: os.getenv
+      - pattern: os.environ.get
+      - pattern: os.environ[...]
+      - pattern: $_.parse_args
+      - patterns:
+          - pattern: requests.$METHOD
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|put|patch|delete|head|options|request)$
+      - patterns:
+          - pattern: httpx.$METHOD
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|put|patch|delete|head|options|request|stream)$
+      - pattern: urllib.request.urlopen
+      - pattern: urllib2.urlopen
       - patterns:
           - pattern-inside: |
               def $_(..., $SOURCE, ...):

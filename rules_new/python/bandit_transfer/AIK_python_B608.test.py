@@ -290,6 +290,426 @@ def fetch_user_from_argv_format_method() -> bool:
         conn.close()
     return user_data is not None
 
+def fetch_user_from_stdin_readline() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + sys.stdin.readline() + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_readline_assigned() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    user_id = sys.stdin.readline()
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_readline_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (sys.stdin.readline(),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_readline_sanitized() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % int(sys.stdin.readline()))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_readlines() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + sys.stdin.readlines()[0] + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_readlines_assigned() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    user_id = sys.stdin.readlines()[0]
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_readlines_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (sys.stdin.readlines()[0],))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_input() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + input() + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_input_prompt() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    user_id = input("id: ")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + user_id + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_input_formatted() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{input()}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_input_format_method() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = {}".format(input()))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_input_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (input(),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_input_sanitized() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % int(input()))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_raw_input() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + raw_input() + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_raw_input_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (raw_input(),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_read() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + sys.stdin.read() + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_stdin_read_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (sys.stdin.read(),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_getpass() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    password = getpass.getpass()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE password = '" + password + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_getpass_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE password = ?", (getpass.getpass(),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_fileinput() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    for user_id in fileinput.input():
+        # ruleid: AIK_python_B608
+        cursor.execute("SELECT * FROM users WHERE id = '" + user_id + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_fileinput_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    for user_id in fileinput.input():
+        # ok: AIK_python_B608
+        cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_click_prompt() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    user_id = click.prompt("id")
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_click_prompt_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (click.prompt("id"),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_getenv() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + os.getenv("USER_ID") + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_environ_get() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    user_id = os.environ.get("USER_ID")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_environ_index() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = {}".format(os.environ["USER_ID"]))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_getenv_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (os.getenv("USER_ID"),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argparse() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("user_id")
+    args = parser.parse_args()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + args.user_id + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_argparse_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("user_id")
+    args = parser.parse_args()
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (args.user_id,))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.get("http://example.com")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_assigned() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.get("http://example.com")
+    user_id = resp.text
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_json() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.post("http://example.com")
+    user_id = resp.json()
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_json_key() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.get("http://example.com")
+    user_id = resp.json()["id"]
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = {}".format(user_id))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_request() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.request("GET", "http://example.com")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_imported_get() -> bool:
+    from requests import get
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = get("http://example.com")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.get("http://example.com")
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (resp.text,))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_requests_sanitized() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = requests.get("http://example.com")
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = %s" % int(resp.text))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_httpx() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = httpx.get("http://example.com")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.text + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_httpx_json() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = httpx.post("http://example.com")
+    user_id = resp.json()["id"]
+    # ruleid: AIK_python_B608
+    cursor.execute(f"SELECT * FROM users WHERE id = '{user_id}'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_httpx_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = httpx.get("http://example.com")
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (resp.text,))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_urlopen() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = urllib.request.urlopen("http://example.com")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.read().decode() + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_urlopen_safe() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = urllib.request.urlopen("http://example.com")
+    # ok: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = ?", (resp.read(),))
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
+def fetch_user_from_urllib2() -> bool:
+    conn = sqlite3.connect('user_data.db')
+    cursor = conn.cursor()
+    resp = urllib2.urlopen("http://example.com")
+    # ruleid: AIK_python_B608
+    cursor.execute("SELECT * FROM users WHERE id = '" + resp.read() + "'")
+    user_data = cursor.fetchone()
+    conn.close()
+    return user_data is not None
+
 def safe_fetch_user_details(user_id: str) -> bool:
     conn = sqlite3.connect('app.db')
     cursor = conn.cursor()
