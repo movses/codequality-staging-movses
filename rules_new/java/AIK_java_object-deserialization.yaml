@@ -16,7 +16,7 @@ rules:
       cwe2022-top25: true
       cwe2021-top25: true
       subcategory:
-        - audit
+        - vuln
       likelihood: LOW
       impact: HIGH
       confidence: LOW
@@ -30,15 +30,28 @@ rules:
     severity: WARNING
     languages:
       - java
-    pattern-either:
-      - pattern: new ObjectInputStream(...);
-      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).enableDefaultTyping(...)
-      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).enableDefaultTypingAsProperty(...)
-      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).activateDefaultTyping(...)
-      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).activateDefaultTypingAsProperty(...)
-      - pattern: (com.thoughtworks.xstream.XStream $_).fromXML(...)
-      - pattern: (org.yaml.snakeyaml.Yaml $_).load(...)
-      - pattern: org.apache.commons.lang.SerializationUtils.deserialize(...)
-      - pattern: org.apache.commons.lang3.SerializationUtils.deserialize(...)
-      - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject(...)
-      - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject(...)
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+      taint_intrafile: true
+    pattern-sources:
+      - patterns:
+          - pattern-inside: $_(..., $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+      - pattern: (HttpServletRequest $REQ).getParameter(...)
+      - pattern: (HttpServletRequest $REQ).getParameterValues(...)
+      - pattern: (HttpServletRequest $REQ).getQueryString(...)
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $INPUT
+          - pattern-either:
+              - pattern: new ObjectInputStream($INPUT, ...)
+              - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).readValue($INPUT, ...)
+              - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).readValues($INPUT, ...)
+              - pattern: (com.thoughtworks.xstream.XStream $_).fromXML($INPUT, ...)
+              - pattern: (org.yaml.snakeyaml.Yaml $_).load($INPUT, ...)
+              - pattern: org.apache.commons.lang.SerializationUtils.deserialize($INPUT, ...)
+              - pattern: org.apache.commons.lang3.SerializationUtils.deserialize($INPUT, ...)
+              - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject($INPUT, ...)
+              - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT, ...)

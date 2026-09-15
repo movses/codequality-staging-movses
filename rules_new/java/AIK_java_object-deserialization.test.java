@@ -1,46 +1,50 @@
+import java.io.InputStream;
 import java.io.ObjectInputStream;
+import javax.servlet.http.HttpServletRequest;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.thoughtworks.xstream.XStream;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.yaml.snakeyaml.Yaml;
 
 class UnsafeDeserialization {
     static class SafeNamedType {}
 
-    public void nativeDeserialization() throws Exception {
+    public void nativeDeserialization(InputStream in) throws Exception {
         // ruleid: AIK_java_object-deserialization
+        ObjectInputStream ois = new ObjectInputStream(in);
+        ois.readObject();
+    }
+
+    public void nativeDeserializationSafe() throws Exception {
+        // ok: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(System.in);
         ois.readObject();
     }
 
-    public void jacksonEnableDefaultTyping() {
+    public void jacksonReadValue(String json) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         // ruleid: AIK_java_object-deserialization
-        mapper.enableDefaultTyping();
+        mapper.readValue(json, Object.class);
         // ruleid: AIK_java_object-deserialization
-        mapper.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-        // ruleid: AIK_java_object-deserialization
-        mapper.enableDefaultTypingAsProperty(ObjectMapper.DefaultTyping.NON_FINAL, "@class");
-        // ruleid: AIK_java_object-deserialization
-        new ObjectMapper().enableDefaultTyping();
+        mapper.readValues(json, Object.class);
     }
 
-    public void jacksonActivateDefaultTyping() {
+    public void jacksonReadValueSafe() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        // ruleid: AIK_java_object-deserialization
-        mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance);
-        // ruleid: AIK_java_object-deserialization
-        mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL);
-        // ruleid: AIK_java_object-deserialization
-        mapper.activateDefaultTypingAsProperty(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL, "@class");
+        mapper.enableDefaultTyping();
+        mapper.activateDefaultTyping(null);
+        // ok: AIK_java_object-deserialization
+        mapper.readValue("{}", SafeNamedType.class);
     }
 
     public void xstreamFromXml(String xml) {
         XStream xstream = new XStream();
         // ruleid: AIK_java_object-deserialization
         xstream.fromXML(xml);
+        // ok: AIK_java_object-deserialization
+        xstream.fromXML("<safe/>");
     }
 
     public void snakeYamlLoad(String yaml) {
@@ -66,8 +70,31 @@ class UnsafeDeserialization {
         kryo.writeClassAndObject(null, new SafeNamedType());
     }
 
-    public void safeJackson() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.readValue("{}", SafeNamedType.class);
+    public void fromRequestParameter(HttpServletRequest request) {
+        XStream xstream = new XStream();
+        // ruleid: AIK_java_object-deserialization
+        xstream.fromXML(request.getParameter("payload"));
+    }
+
+    public void fromRequestQuery(HttpServletRequest request) {
+        Yaml loader = new Yaml();
+        // ruleid: AIK_java_object-deserialization
+        loader.load(request.getQueryString());
+    }
+
+    public void fromRequestParamAnnotation(@RequestParam String payload) {
+        Yaml loader = new Yaml();
+        // ruleid: AIK_java_object-deserialization
+        loader.load(payload);
+    }
+
+    public String getPayload(HttpServletRequest request) {
+        return request.getParameter("payload");
+    }
+
+    public void fromHelper(HttpServletRequest request) {
+        XStream xstream = new XStream();
+        // ruleid: AIK_java_object-deserialization
+        xstream.fromXML(getPayload(request));
     }
 }
