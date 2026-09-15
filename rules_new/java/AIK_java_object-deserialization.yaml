@@ -30,6 +30,15 @@ rules:
     severity: WARNING
     languages:
       - java
-    patterns:
+    pattern-either:
       - pattern: new ObjectInputStream(...);
-      - pattern-not: new ObjectInputStream("...");
+      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).enableDefaultTyping(...)
+      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).enableDefaultTypingAsProperty(...)
+      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).activateDefaultTyping(...)
+      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).activateDefaultTypingAsProperty(...)
+      - pattern: (com.thoughtworks.xstream.XStream $_).fromXML(...)
+      - pattern: (org.yaml.snakeyaml.Yaml $_).load(...)
+      - pattern: org.apache.commons.lang.SerializationUtils.deserialize(...)
+      - pattern: org.apache.commons.lang3.SerializationUtils.deserialize(...)
+      - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject(...)
+      - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject(...)
