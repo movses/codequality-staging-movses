@@ -37,8 +37,7 @@ rules:
       taint_intrafile: true
     pattern-sources:
       - patterns:
-          - pattern-inside: |
-              $_ $_(..., $_ $PARAM, ...) { ... }
+          - pattern-inside: $_ $_(..., $_ $PARAM, ...) { ... }
           - focus-metavariable: $PARAM
       - patterns:
           - pattern: (HttpServletRequest $_).$REQFUNC(...)
