@@ -37,21 +37,96 @@ rules:
       taint_intrafile: true
     pattern-sources:
       - patterns:
-          - pattern-inside: $_(..., $PARAM, ...) { ... }
+          - pattern-inside: |
+              $_ $_(..., $_ $PARAM, ...) { ... }
           - focus-metavariable: $PARAM
-      - pattern: (HttpServletRequest $REQ).getParameter(...)
-      - pattern: (HttpServletRequest $REQ).getParameterValues(...)
-      - pattern: (HttpServletRequest $REQ).getQueryString(...)
+      - patterns:
+          - pattern: (HttpServletRequest $_).$REQFUNC(...)
+          - metavariable-regex:
+              metavariable: $REQFUNC
+              regex: ^(getParameter|getParameterValues|getQueryString|getInputStream|getReader)$
     pattern-sinks:
       - patterns:
           - focus-metavariable: $INPUT
           - pattern-either:
               - pattern: new ObjectInputStream($INPUT, ...)
-              - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).readValue($INPUT, ...)
-              - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).readValues($INPUT, ...)
               - pattern: (com.thoughtworks.xstream.XStream $_).fromXML($INPUT, ...)
               - pattern: (org.yaml.snakeyaml.Yaml $_).load($INPUT, ...)
-              - pattern: org.apache.commons.lang.SerializationUtils.deserialize($INPUT, ...)
-              - pattern: org.apache.commons.lang3.SerializationUtils.deserialize($INPUT, ...)
-              - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject($INPUT, ...)
-              - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT, ...)
+              - patterns:
+                  - pattern: org.apache.commons.$LANG.SerializationUtils.deserialize($INPUT, ...)
+                  - metavariable-regex:
+                      metavariable: $LANG
+                      regex: ^(lang|lang3)$
+              - patterns:
+                  - pattern: (com.esotericsoftware.kryo.Kryo $_).$KRYO($INPUT, ...)
+                  - metavariable-regex:
+                      metavariable: $KRYO
+                      regex: ^(readObject|readClassAndObject)$
+      - patterns:
+          - focus-metavariable: $INPUT
+          - metavariable-regex:
+              metavariable: $CONFIG
+              regex: ^(enableDefaultTyping|enableDefaultTypingAsProperty|activateDefaultTyping|activateDefaultTypingAsProperty)$
+          - metavariable-regex:
+              metavariable: $READ
+              regex: ^(readValue|readValues)$
+          - pattern-inside: |
+              $_ $_(...) {
+                ...
+                $MAPPER.$CONFIG(...);
+                ...
+                $MAPPER.$READ($INPUT, ...);
+                ...
+              }
+          - pattern: (com.fasterxml.jackson.databind.ObjectMapper $MAPPER).$READ($INPUT, ...)
+      - patterns:
+          - focus-metavariable: $INPUT
+          - metavariable-regex:
+              metavariable: $CONFIG
+              regex: ^(enableDefaultTyping|enableDefaultTypingAsProperty|activateDefaultTyping|activateDefaultTypingAsProperty)$
+          - metavariable-regex:
+              metavariable: $READ
+              regex: ^(readValue|readValues)$
+          - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$CONFIG(...).$READ($INPUT, ...)
+      - patterns:
+          - focus-metavariable: $INPUT
+          - metavariable-regex:
+              metavariable: $READ
+              regex: ^(readValue|readValues)$
+          - metavariable-regex:
+              metavariable: $KIND
+              regex: ^(CLASS|MINIMAL_CLASS)$
+          - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$READ($INPUT, $TYPE.class, ...)
+          - pattern-either:
+              - pattern-inside: |
+                  class $_ {
+                    ...
+                    @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.$KIND, ...)
+                    class $TYPE {
+                      ...
+                    }
+                    ...
+                    $_ $_(...) {
+                      ...
+                      $_.$READ($INPUT, $TYPE.class, ...);
+                      ...
+                    }
+                    ...
+                  }
+              - pattern-inside: |
+                  class $_ {
+                    ...
+                    class $TYPE {
+                      ...
+                      @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.$KIND, ...)
+                      $_ $_;
+                      ...
+                    }
+                    ...
+                    $_ $_(...) {
+                      ...
+                      $_.$READ($INPUT, $TYPE.class, ...);
+                      ...
+                    }
+                    ...
+                  }
