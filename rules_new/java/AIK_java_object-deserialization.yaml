@@ -1,32 +1,6 @@
 rules:
   - id: AIK_java_object-deserialization
-    metadata:
-      cwe:
-        - "CWE-502: Deserialization of Untrusted Data"
-      owasp:
-        - A08:2017 - Insecure Deserialization
-        - A08:2021 - Software and Data Integrity Failures
-      source-rule-url: https://find-sec-bugs.github.io/bugs.htm#OBJECT_DESERIALIZATION
-      references:
-        - https://www.owasp.org/index.php/Deserialization_of_untrusted_data
-        - https://www.oracle.com/java/technologies/javase/seccodeguide.html#8
-      category: security
-      technology:
-        - java
-      cwe2022-top25: true
-      cwe2021-top25: true
-      subcategory:
-        - vuln
-      likelihood: LOW
-      impact: HIGH
-      confidence: LOW
-      license: Commons Clause License Condition v1.0[LGPL-2.1-only]
-    message: Found object deserialization using ObjectInputStream. Deserializing
-      entire Java objects is dangerous because malicious actors can create Java
-      object streams with unintended consequences. Ensure that the objects being
-      deserialized are not user-controlled. If this must be done, consider using
-      HMACs to sign the data stream to make sure it is not tampered with, or
-      consider only transmitting object fields and populating a new object.
+    message: Found object deserialization using ObjectInputStream. 
     severity: WARNING
     languages:
       - java
@@ -34,7 +8,6 @@ rules:
     options:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
-      taint_intrafile: true
     pattern-sources:
       - patterns:
           - pattern-inside: $_ $_(..., $_ $PARAM, ...) { ... }
@@ -51,16 +24,10 @@ rules:
               - pattern: new ObjectInputStream($INPUT, ...)
               - pattern: (com.thoughtworks.xstream.XStream $_).fromXML($INPUT, ...)
               - pattern: (org.yaml.snakeyaml.Yaml $_).load($INPUT, ...)
-              - patterns:
-                  - pattern: org.apache.commons.$LANG.SerializationUtils.deserialize($INPUT, ...)
-                  - metavariable-regex:
-                      metavariable: $LANG
-                      regex: ^(lang|lang3)$
-              - patterns:
-                  - pattern: (com.esotericsoftware.kryo.Kryo $_).$KRYO($INPUT, ...)
-                  - metavariable-regex:
-                      metavariable: $KRYO
-                      regex: ^(readObject|readClassAndObject)$
+              - pattern: org.apache.commons.lang.SerializationUtils.deserialize($INPUT, ...)
+              - pattern: org.apache.commons.lang3.SerializationUtils.deserialize($INPUT, ...)
+              - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject($INPUT, ...)
+              - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT, ...)
       - patterns:
           - focus-metavariable: $INPUT
           - metavariable-regex:
@@ -68,15 +35,10 @@ rules:
               regex: ^(enableDefaultTyping|enableDefaultTypingAsProperty|activateDefaultTyping|activateDefaultTypingAsProperty)$
           - metavariable-regex:
               metavariable: $READ
-              regex: ^(readValue|readValues)$
+              regex: ^(readValues?)$
           - pattern-inside: |
-              $_ $_(...) {
-                ...
                 $MAPPER.$CONFIG(...);
                 ...
-                $MAPPER.$READ($INPUT, ...);
-                ...
-              }
           - pattern: (com.fasterxml.jackson.databind.ObjectMapper $MAPPER).$READ($INPUT, ...)
       - patterns:
           - focus-metavariable: $INPUT
@@ -85,47 +47,5 @@ rules:
               regex: ^(enableDefaultTyping|enableDefaultTypingAsProperty|activateDefaultTyping|activateDefaultTypingAsProperty)$
           - metavariable-regex:
               metavariable: $READ
-              regex: ^(readValue|readValues)$
+              regex: ^(readValues?)$
           - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$CONFIG(...).$READ($INPUT, ...)
-      - patterns:
-          - focus-metavariable: $INPUT
-          - metavariable-regex:
-              metavariable: $READ
-              regex: ^(readValue|readValues)$
-          - metavariable-regex:
-              metavariable: $KIND
-              regex: ^(CLASS|MINIMAL_CLASS)$
-          - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$READ($INPUT, $TYPE.class, ...)
-          - pattern-either:
-              - pattern-inside: |
-                  class $_ {
-                    ...
-                    @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.$KIND, ...)
-                    class $TYPE {
-                      ...
-                    }
-                    ...
-                    $_ $_(...) {
-                      ...
-                      $_.$READ($INPUT, $TYPE.class, ...);
-                      ...
-                    }
-                    ...
-                  }
-              - pattern-inside: |
-                  class $_ {
-                    ...
-                    class $TYPE {
-                      ...
-                      @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.$KIND, ...)
-                      $_ $_;
-                      ...
-                    }
-                    ...
-                    $_ $_(...) {
-                      ...
-                      $_.$READ($INPUT, $TYPE.class, ...);
-                      ...
-                    }
-                    ...
-                  }

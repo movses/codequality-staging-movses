@@ -3,7 +3,6 @@ import java.io.ObjectInputStream;
 import javax.servlet.http.HttpServletRequest;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.thoughtworks.xstream.XStream;
@@ -12,25 +11,6 @@ import org.yaml.snakeyaml.Yaml;
 
 class UnsafeDeserialization {
     static class SafeNamedType {}
-
-    @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
-    static class PolymorphicClass {}
-
-    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME)
-    static class NamedType {}
-
-    static class FieldTyping {
-        @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
-        public Object payload;
-    }
-
-    @JsonTypeInfo(use = JsonTypeInfo.Id.MINIMAL_CLASS)
-    static class PolymorphicClassMinimal {}
-
-    static class FieldTypingMinimal {
-        @JsonTypeInfo(use = JsonTypeInfo.Id.MINIMAL_CLASS)
-        public Object payload;
-    }
 
     public void nativeDeserialization(InputStream in) throws Exception {
         // ruleid: AIK_java_object-deserialization
@@ -86,32 +66,6 @@ class UnsafeDeserialization {
 
         // ruleid: AIK_java_object-deserialization
         new ObjectMapper().activateDefaultTypingAsProperty(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL, "@type").readValues(json, Object.class);
-    }
-
-    public void jacksonJsonTypeInfo(String json) throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        // ruleid: AIK_java_object-deserialization
-        mapper.readValue(json, PolymorphicClass.class);
-        // ruleid: AIK_java_object-deserialization
-        mapper.readValues(json, PolymorphicClass.class);
-        // ok: AIK_java_object-deserialization
-        mapper.readValue(json, NamedType.class);
-    }
-
-    public void jacksonJsonTypeInfoOnField(String json) throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        // ruleid: AIK_java_object-deserialization
-        mapper.readValue(json, FieldTyping.class);
-        // ruleid: AIK_java_object-deserialization
-        mapper.readValues(json, FieldTyping.class);
-        // ruleid: AIK_java_object-deserialization
-        mapper.readValue(json, FieldTypingMinimal.class);
-    }
-
-    public void jacksonJsonTypeInfoMinimalClass(String json) throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        // ruleid: AIK_java_object-deserialization
-        mapper.readValue(json, PolymorphicClassMinimal.class);
     }
 
     public void xstreamFromXml(String xml) {
@@ -196,15 +150,5 @@ class UnsafeDeserialization {
         Yaml loader = new Yaml();
         // ruleid: AIK_java_object-deserialization
         loader.load(payload);
-    }
-
-    public String getPayload(HttpServletRequest request) {
-        return request.getParameter("payload");
-    }
-
-    public void fromHelper(HttpServletRequest request) {
-        XStream xstream = new XStream();
-        // ruleid: AIK_java_object-deserialization
-        xstream.fromXML(getPayload(request));
     }
 }
