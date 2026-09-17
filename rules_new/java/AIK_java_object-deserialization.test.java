@@ -109,6 +109,8 @@ class UnsafeDeserialization {
         // ruleid: AIK_java_object-deserialization
         kryo.readObject(input, SafeNamedType.class);
         // ruleid: AIK_java_object-deserialization
+        kryo.readObjectOrNull(input, SafeNamedType.class);
+        // ruleid: AIK_java_object-deserialization
         kryo.readClassAndObject(input);
         kryo.writeClassAndObject(null, new SafeNamedType());
     }
@@ -132,6 +134,8 @@ class UnsafeDeserialization {
         Yaml loader = new Yaml();
         // ruleid: AIK_java_object-deserialization
         loader.load(request.getReader());
+        // ruleid: AIK_java_object-deserialization
+        loader.loadAs(request.getReader(), Object.class);
     }
 
     public void fromRequestParameter(HttpServletRequest request) {

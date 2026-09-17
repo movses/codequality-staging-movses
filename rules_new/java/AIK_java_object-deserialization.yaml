@@ -1,6 +1,6 @@
 rules:
   - id: AIK_java_object-deserialization
-    message: Found object deserialization using ObjectInputStream. 
+    message: Found object deserialization using ObjectInputStream.
     severity: WARNING
     languages:
       - java
@@ -23,11 +23,13 @@ rules:
           - pattern-either:
               - pattern: new ObjectInputStream($INPUT, ...)
               - pattern: (com.thoughtworks.xstream.XStream $_).fromXML($INPUT, ...)
-              - pattern: (org.yaml.snakeyaml.Yaml $_).load($INPUT, ...)
-              - pattern: org.apache.commons.lang.SerializationUtils.deserialize($INPUT, ...)
-              - pattern: org.apache.commons.lang3.SerializationUtils.deserialize($INPUT, ...)
+              - pattern: (org.yaml.snakeyaml.Yaml $_).load($INPUT)
+              - pattern: (org.yaml.snakeyaml.Yaml $_).loadAs($INPUT, ...)
+              - pattern: org.apache.commons.lang.SerializationUtils.deserialize($INPUT)
+              - pattern: org.apache.commons.lang3.SerializationUtils.deserialize($INPUT)
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject($INPUT, ...)
-              - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT, ...)
+              - pattern: (com.esotericsoftware.kryo.Kryo $_).readObjectOrNull($INPUT, ...)
+              - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT)
       - patterns:
           - focus-metavariable: $INPUT
           - metavariable-regex:
@@ -36,16 +38,10 @@ rules:
           - metavariable-regex:
               metavariable: $READ
               regex: ^(readValues?)$
-          - pattern-inside: |
-                $MAPPER.$CONFIG(...);
-                ...
-          - pattern: (com.fasterxml.jackson.databind.ObjectMapper $MAPPER).$READ($INPUT, ...)
-      - patterns:
-          - focus-metavariable: $INPUT
-          - metavariable-regex:
-              metavariable: $CONFIG
-              regex: ^(enableDefaultTyping|enableDefaultTypingAsProperty|activateDefaultTyping|activateDefaultTypingAsProperty)$
-          - metavariable-regex:
-              metavariable: $READ
-              regex: ^(readValues?)$
-          - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$CONFIG(...).$READ($INPUT, ...)
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      $MAPPER.$CONFIG(...);
+                      ...
+                  - pattern: (com.fasterxml.jackson.databind.ObjectMapper $MAPPER).$READ($INPUT, ...)
+              - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$CONFIG(...).$READ($INPUT, ...)
