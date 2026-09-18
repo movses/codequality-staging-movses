@@ -238,6 +238,29 @@ rules:
                   # got(url, ...);
                   - pattern: $LIB($URL)
                   - focus-metavariable: $URL
+      # http
+      - patterns:
+          # check for import
+          - pattern-either:
+              - pattern-inside: |
+                  $LIB = require('http')
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'http'
+                  ...
+              - pattern-inside: |
+                  $LIB = require('https')
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'https'
+                  ...
+          - patterns:
+              # http.get(url);
+              - pattern: $LIB.$METHOD($URL, ...)
+              - focus-metavariable: $URL
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (get|request)
       # fetch
       # Also a nodejs native lib, can be casted without explicit imports
       - patterns:
