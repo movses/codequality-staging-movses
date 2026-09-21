@@ -161,5 +161,74 @@ class BaseController < ActionController::Base
     @pid = Process.spawn(*command2, out: $stdout, err: $stdout)
 
   end
+
+  def customer_fp(table, db)
+    db_cluster = db.db_cluster
+    # ok: AIK_ruby_BRAKE0014
+    Open3.capture3(
+      {"PGPASSWORD" => db_cluster.master_password},
+      "pg_repack", "--elevel=WARNING", "-h", db.host, "-t", table, db.name
+    )
+  end
+  
+  def env_hash_single_pair(table, password)
+    # ok: AIK_ruby_BRAKE0014
+    Open3.capture3({"PGPASSWORD" => password}, "pg_repack", "-t", table)
+  end
+  
+  def env_hash_keyword_key(table, password)
+    # ok: AIK_ruby_BRAKE0014
+    Open3.capture3({PGPASSWORD: password}, "pg_repack", "-t", table)
+  end
+  
+  def capture2_env_hash(arg)
+    # ok: AIK_ruby_BRAKE0014
+    Open3.capture2({"FOO" => arg}, "echo", "ok")
+  end
+  
+  def spawn_env_hash(arg)
+    # ok: AIK_ruby_BRAKE0014
+    Process.spawn({"FOO" => arg}, "echo", "ok")
+  end
+  
+  def system_env_hash(arg)
+    # ok: AIK_ruby_BRAKE0014
+    system({"FOO" => arg}, "echo", "ok")
+  end
+  
+  def shell_string(user)
+    # ruleid: AIK_ruby_BRAKE0014
+    Open3.capture3(user)
+  end
+  
+  def shell_interpolated(user)
+    # ruleid: AIK_ruby_BRAKE0014
+    Open3.capture3("echo #{user}")
+  end
+  
+  def tainted_executable(user)
+    # ruleid: AIK_ruby_BRAKE0014
+    Open3.capture3(user, "--help")
+
+    env = { 'GNUPGHOME' => user }
+    # ok: AIK_ruby_BRAKE0014
+    stdout, stderr, status = Open3.capture3(env, *cmd, binmode: true)
+    Rails.logger.error { "PGP: #{cmd}: #{stderr}" } if !status.success?
+  end
+  
+  def system_shell_string(user)
+    # ruleid: AIK_ruby_BRAKE0014
+    system("echo #{user}")
+  end
+  
+  def backticks(user)
+    # ruleid: AIK_ruby_BRAKE0014
+    `echo #{user}`
+  end
+  
+  def bash_c(user)
+    # ruleid: AIK_ruby_BRAKE0014
+    system("bash", "-c", user)
+  end
   
 end
