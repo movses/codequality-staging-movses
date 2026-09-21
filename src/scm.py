@@ -98,7 +98,7 @@ EXTRACTED_FILE_MAX_SIZE = (
     750 * 1_024
 )  # 750 Kb, seems a reasonable size (~30k lines of code)
 
-JS_FILE_MAX_SIZE = 200 * 1_024  # (~7k lines of code)
+JS_FILE_MAX_SIZE = 400 * 1_024  # (~14k lines of code)
 
 CS_FILE_SIZE_FOR_IGNORING_GENERATED = 100 * 1_024
 
