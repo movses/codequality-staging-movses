@@ -18,6 +18,11 @@ rules:
                     ...
               - pattern: ($INPUT)
       - patterns:
+          - pattern: self
+          - pattern: |
+              def $_(self, ...):
+                  ...
+      - patterns:
           - pattern-either:
               - pattern: request
               - pattern: session

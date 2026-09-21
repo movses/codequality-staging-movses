@@ -203,3 +203,9 @@ def serve_static_file(path: str):
 async def get_file(path: str):
 # ruleid: AIK_py_LFI
     return FileResponse(path)
+
+class TestClass:
+    def test_self_taint(self):
+        path = self.unsafe_path
+        # ruleid: AIK_py_LFI
+        open(path)

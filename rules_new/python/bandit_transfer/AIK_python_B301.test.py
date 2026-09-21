@@ -74,3 +74,9 @@ def do_call(input: str) -> str:
     # ruleid: AIK_python_B301
     return pandas.read_pickle(input)
 
+class TestClass:
+    def test_self_taint(self):
+        data = self.unsafe_pickle_data
+        # ruleid: AIK_python_B301
+        pickle.loads(data)
+

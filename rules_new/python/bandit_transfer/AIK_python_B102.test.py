@@ -70,3 +70,9 @@ try:
     exec("x = " + user_input)
 except Exception as e:
     print("ERROR")
+
+class TestClass:
+    def test_self_taint(self):
+        program = self.unsafe_program
+        # ruleid: AIK_python_B102
+        exec(program)
