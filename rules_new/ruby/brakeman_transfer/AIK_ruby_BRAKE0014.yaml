@@ -123,15 +123,11 @@ rules:
               - patterns:
                 - focus-metavariable: $SOURCE
                 - pattern-either:
-                    - pattern: $METHOD({$_ => $SOURCE}, ...)
-                    - pattern: $METHOD({..., $_ => $SOURCE}, ...)
+                    - pattern: $_({..., $_ => $SOURCE}, ...)
                     - pattern-inside: |
-                        $ENV = {$_ => $SOURCE}
-                        ...
-                        $METHOD($ENV, ...)
-                - metavariable-regex:
-                   regex: ^(capture2|capture2e|capture3|popen|popen2|popen2e|popen3|pipeline|pipeline_r|pipeline_rw|pipeline_w|pipeline_start|spawn|exec|system|IO\.popen|Open3\.capture2|Open3\.capture2e|Open3\.capture3|Open3\.popen2|Open3\.popen2e|Open3\.popen3|Open3\.pipeline|Open3\.pipeline_r|Open3\.pipeline_rw|Open3\.pipeline_w|Open3\.pipeline_start|Process\.spawn|Process\.exec|Process::spawn|Process::exec|Kernel\.spawn|Kernel\.exec|Kernel\.system|POSIX::Spawn\.spawn|POSIX::Spawn\.system|POSIX::Spawn\.popen|POSIX::Spawn::spawn|POSIX::Spawn::system|POSIX::Spawn::popen)$
-                   metavariable: $METHOD
+                          $ENV = {..., $_ => $SOURCE, ...}
+                          ...
+                          $_($ENV, ...)
               - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern-either:

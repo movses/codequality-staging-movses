@@ -209,6 +209,11 @@ class BaseController < ActionController::Base
   def tainted_executable(user)
     # ruleid: AIK_ruby_BRAKE0014
     Open3.capture3(user, "--help")
+
+    env = { 'GNUPGHOME' => user }
+    # ok: AIK_ruby_BRAKE0014
+    stdout, stderr, status = Open3.capture3(env, *cmd, binmode: true)
+    Rails.logger.error { "PGP: #{cmd}: #{stderr}" } if !status.success?
   end
   
   def system_shell_string(user)
