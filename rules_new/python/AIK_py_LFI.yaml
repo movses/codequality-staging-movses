@@ -27,6 +27,8 @@ rules:
               - pattern: request
               - pattern: session
     pattern-sanitizers:
+      - pattern: self.log_file
+      - pattern: self.config_path
       - patterns:
           - metavariable-regex:
               metavariable: $BAD

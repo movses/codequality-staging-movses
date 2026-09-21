@@ -209,3 +209,26 @@ class TestClass:
         path = self.unsafe_path
         # ruleid: AIK_py_LFI
         open(path)
+
+    def test_log_file_ok(self):
+        # ok: AIK_py_LFI
+        open(self.log_file)
+
+    def test_config_path_ok(self):
+        # ok: AIK_py_LFI
+        open(self.config_path)
+
+    def test_config_path_aliased_ok(self):
+        path = self.config_path
+        if not self.config_file_exists(path):
+            self.create_config_file(path)
+        try:
+            # ok: AIK_py_LFI
+            config = json.load(open(path, "r"))
+        except ValueError:
+            pass
+
+    def test_log_file_aliased_ok(self):
+        path = self.log_file
+        # ok: AIK_py_LFI
+        open(path)

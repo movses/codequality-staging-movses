@@ -11,11 +11,6 @@ rules:
               def $FUNC(..., $PARAM, ...):
                   ...
           - focus-metavariable: $PARAM
-      - patterns:
-          - pattern: self
-          - pattern: |
-              def $_(self, ...):
-                  ...
       - pattern-either:
           - pattern: request
           - pattern: session
