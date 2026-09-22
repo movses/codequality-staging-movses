@@ -17,11 +17,7 @@ rules:
                   def $FUN(..., $INPUT, ...):
                     ...
               - pattern: ($INPUT)
-      - patterns:
-          - pattern: self
-          - pattern: |
-              def $_(self, ...):
-                  ...
+      - pattern: self
       - patterns:
           - pattern-either:
               - pattern: request

@@ -16,11 +16,7 @@ rules:
           - pattern-inside: |
               def $FUNC(..., $SOURCE, ...):
                   ...
-      - patterns:
-          - pattern: self
-          - pattern: |
-              def $_(self, ...):
-                  ...
+      - pattern: self
       - patterns:
           - pattern-either:
               - pattern: request
