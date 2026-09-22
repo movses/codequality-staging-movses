@@ -131,5 +131,28 @@ rules:
                 trusted({ $OPERATOR: $INPUT, ... })
         - metavariable-regex:
               metavariable: $OPERATOR
-              regex: ^(\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin)$
+              regex: ^(\$eq|\$ne|\$gt|\$gte|\$lt|\$lte|\$in|\$nin|equals|gt|gte|lt|lte|in|notIn|contains|startsWith|endsWith|search)$
         - focus-metavariable: $INPUT
+    # Schema validation rejects anything that is not a scalar, so a validated value can no
+    # longer carry a query operator object.
+    - pattern-either:
+      - pattern: z. ... .parse(...)
+      - pattern: $_.safeParse(...)
+      - patterns:
+        - pattern: $SCHEMA.parse(...)
+        - metavariable-regex:
+              metavariable: $SCHEMA
+              regex: (?i).*schema.*
+    # Interpolation coerces the value to a string, which drops any query operator object.
+    # It is no defence for keys whose value mongo evaluates as javascript, so those are
+    # excluded.
+    - patterns:
+      - pattern-either:
+        - pattern: |
+            `${$_}`
+        - pattern: |
+            `...${$_}...`
+      - pattern-not-inside: "{ ..., $where: $_, ... }"
+      - pattern-not-inside: "{ ..., $expr: $_, ... }"
+      - pattern-not-inside: "{ ..., $function: $_, ... }"
+      - pattern-not-inside: "{ ..., $accumulator: $_, ... }"
