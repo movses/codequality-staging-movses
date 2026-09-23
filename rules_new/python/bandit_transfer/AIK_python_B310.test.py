@@ -142,3 +142,17 @@ def index(self, my_input):
     timeline_response = requests.request(url='{}/timeline?api-version=6.0'.format(my_input), method='GET')
     # ruleid: AIK_python_B310
     timeline_response = requests.request('GET', '{}/timeline?api-version=6.0'.format(my_input))
+
+class TestClass:
+    def test_self_taint(self):
+        url = self.unsafe_url
+        # ruleid: AIK_python_B310
+        urllib.request.urlopen(url)
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B310
+        urllib.request.urlopen(self.base_url)
+
+    def test_api_base_url_ok(self):
+        # ok: AIK_python_B310
+        urllib.request.urlopen(self.API_BASE_URL)

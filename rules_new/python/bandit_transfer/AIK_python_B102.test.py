@@ -76,3 +76,11 @@ class TestClass:
         program = self.unsafe_program
         # ruleid: AIK_python_B102
         exec(program)
+
+    def test_api_key_ok(self):
+        # ok: AIK_python_B102
+        exec(self.api_key)
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B102
+        exec(self.API_BASE_URL)

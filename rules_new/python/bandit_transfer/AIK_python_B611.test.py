@@ -67,3 +67,17 @@ def fetch_by_name(name: str) -> bool:
     # ok: AIK_python_B611
     results = Person.objects.raw("SELECT admin FROM users WHERE username = %s AND password = %s", (request.args.get("username"),name))
     return True
+
+class TestClass:
+    def test_self_taint(self):
+        query = self.unsafe_query
+        # ruleid: AIK_python_B611
+        Person.objects.raw(query)
+
+    def test_api_key_ok(self):
+        # ok: AIK_python_B611
+        Person.objects.raw(self.api_key)
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B611
+        Person.objects.raw(self.API_BASE_URL)

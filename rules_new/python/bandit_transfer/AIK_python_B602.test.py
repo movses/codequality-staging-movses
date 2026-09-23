@@ -66,3 +66,17 @@ def do_call(file):
 def do_call(file):
     # ruleid: AIK_python_B602
     proc = subprocess.Popen([PSQL_BINS["dropdb"], file], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+
+class TestClass:
+    def test_self_taint(self):
+        cmd = self.unsafe_command
+        # ruleid: AIK_python_B602
+        subprocess.run(cmd, shell=True)
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B602
+        subprocess.run(self.base_url, shell=True)
+
+    def test_api_key_ok(self):
+        # ok: AIK_python_B602
+        subprocess.run(self.api_key, shell=True)

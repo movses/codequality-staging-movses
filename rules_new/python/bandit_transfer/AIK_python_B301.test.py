@@ -80,3 +80,11 @@ class TestClass:
         # ruleid: AIK_python_B301
         pickle.loads(data)
 
+    def test_api_key_ok(self):
+        # ok: AIK_python_B301
+        pickle.loads(self.api_key)
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B301
+        pickle.loads(self.API_BASE_URL)
+

@@ -1048,5 +1048,18 @@ class SafePostResource(Resource):
 
 api.add_namespace(ns)
 
+class TestClass:
+    def test_self_taint(self):
+        # ruleid: AIK_python_B608
+        query = "SELECT * FROM users WHERE id = " + self.unsafe_id
+
+    def test_api_key_ok(self):
+        # ok: AIK_python_B608
+        query = "SELECT * FROM users WHERE id = " + self.api_key
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B608
+        query = "SELECT * FROM users WHERE id = " + self.API_BASE_URL
+
 if __name__ == '__main__':
     app.run(debug=True)

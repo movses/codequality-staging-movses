@@ -103,6 +103,14 @@ class TestClass:
         # ruleid: AIK_python_B605
         proc = await asyncio.create_subprocess_shell(cmd)
 
+    async def test_base_url_ok(self):
+        # ok: AIK_python_B605
+        proc = await asyncio.create_subprocess_shell(self.base_url)
+
+    async def test_api_key_ok(self):
+        # ok: AIK_python_B605
+        proc = await asyncio.create_subprocess_shell(self.API_KEY)
+
 async def test_hardcoded_safe_string(user_input):
     # ok: AIK_python_B605
     proc = await asyncio.create_subprocess_shell(
