@@ -81,3 +81,7 @@ class TestClass:
     def test_base_url_ok(self):
         # ok: AIK_python_B611
         Person.objects.raw(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B611
+        Person.objects.raw(self.foobar_api_key)

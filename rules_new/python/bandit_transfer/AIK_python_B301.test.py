@@ -88,3 +88,7 @@ class TestClass:
         # ok: AIK_python_B301
         pickle.loads(self.API_BASE_URL)
 
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B301
+        pickle.loads(self.foobar_api_key)
+

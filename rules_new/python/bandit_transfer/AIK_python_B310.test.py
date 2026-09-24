@@ -156,3 +156,7 @@ class TestClass:
     def test_api_base_url_ok(self):
         # ok: AIK_python_B310
         urllib.request.urlopen(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B310
+        urllib.request.urlopen(self.foobar_api_key)

@@ -80,3 +80,7 @@ class TestClass:
     def test_api_key_ok(self):
         # ok: AIK_python_B602
         subprocess.run(self.api_key, shell=True)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B602
+        subprocess.run(self.foobar_api_key, shell=True)

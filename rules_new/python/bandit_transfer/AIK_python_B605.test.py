@@ -111,6 +111,10 @@ class TestClass:
         # ok: AIK_python_B605
         proc = await asyncio.create_subprocess_shell(self.API_KEY)
 
+    async def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B605
+        proc = await asyncio.create_subprocess_shell(self.foobar_api_key)
+
 async def test_hardcoded_safe_string(user_input):
     # ok: AIK_python_B605
     proc = await asyncio.create_subprocess_shell(

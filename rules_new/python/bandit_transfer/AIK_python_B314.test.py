@@ -55,3 +55,7 @@ class TestClass:
     def test_base_url_ok(self):
         # ok: AIK_python_B314
         xml.etree.ElementTree.parse(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B314
+        xml.etree.ElementTree.parse(self.foobar_api_key)

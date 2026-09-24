@@ -1061,5 +1061,9 @@ class TestClass:
         # ok: AIK_python_B608
         query = "SELECT * FROM users WHERE id = " + self.API_BASE_URL
 
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B608
+        query = "SELECT * FROM users WHERE id = " + self.foobar_api_key
+
 if __name__ == '__main__':
     app.run(debug=True)

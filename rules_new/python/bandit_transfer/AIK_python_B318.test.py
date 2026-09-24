@@ -47,3 +47,7 @@ class TestClass:
     def test_base_url_ok(self):
         # ok: AIK_python_B318
         xml.dom.minidom.parse(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B318
+        xml.dom.minidom.parse(self.foobar_api_key)

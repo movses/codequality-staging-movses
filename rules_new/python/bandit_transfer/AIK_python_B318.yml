@@ -28,4 +28,4 @@ rules:
           - pattern: self.$ATTR
           - metavariable-regex:
               metavariable: $ATTR
-              regex: (?i)^_*(base_url|api_url|base_api_url|api_base_url|base_uri|api_uri|api_key|apikey|log_file|logfile|config_file)$
+              regex: (?i)^[a-z0-9_]*(base_url|api_url|base_api_url|api_base_url|base_uri|api_uri|api_key|apikey|log_file|logfile|config_file|logger|access_token|refresh_token|auth_token|client_secret)$
