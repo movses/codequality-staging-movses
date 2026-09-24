@@ -7,19 +7,13 @@ rules:
     mode: taint
     pattern-sources:
       - patterns:
-        - pattern-either:
-          - patterns:
-            - pattern: $PARAM
-            - pattern: |
-                def $FUNC(..., $PARAM, ...):
-                    ...
-          - pattern: request
-          - pattern: session
-          - patterns:
-            - pattern: self
-            - pattern: |
-                def $FUNC(self, ...):
-                    ...
+          - pattern: $PARAM
+          - pattern: |
+              def $FUNC(..., $PARAM, ...):
+                  ...
+      - pattern: request
+      - pattern: session
+      - pattern: self
     pattern-sinks:
       - patterns:
         - focus-metavariable: $PARAM

@@ -11,9 +11,8 @@ rules:
           - pattern: |
               def $_(..., $PARAM, ...):
                   ...
-      - pattern-either:  
-          - pattern: request
-          - pattern: session
+      - pattern: request
+      - pattern: session
       - patterns:
           - pattern: self
           - pattern: |

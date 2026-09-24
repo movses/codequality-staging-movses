@@ -163,9 +163,8 @@ rules:
               def $_(..., $SOURCE, ...):
                   ...
           - focus-metavariable: $SOURCE
-      - pattern-either:
-          - pattern: request
-          - pattern: session
+      - pattern: request
+      - pattern: session
       - pattern: self
     pattern-sanitizers:
       - pattern-either:
