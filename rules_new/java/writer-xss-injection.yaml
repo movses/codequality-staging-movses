@@ -11,6 +11,8 @@ rules:
     - pattern-either:
       - pattern: Encode.forJavaScript(...)
       - pattern: Encode.forHtml(...)
+      - pattern: org.owasp.encoder.Encode.forJavaScript(...)
+      - pattern: org.owasp.encoder.Encode.forHtml(...)
       - pattern: $LIB.encodeForHTML(...)
       - pattern: $LIB.encodeXSS(...)
   pattern-sinks:
