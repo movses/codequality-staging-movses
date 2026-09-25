@@ -70,3 +70,21 @@ try:
     exec("x = " + user_input)
 except Exception as e:
     print("ERROR")
+
+class TestClass:
+    def test_self_taint(self):
+        program = self.unsafe_program
+        # ruleid: AIK_python_B102
+        exec(program)
+
+    def test_api_key_ok(self):
+        # ok: AIK_python_B102
+        exec(self.api_key)
+
+    def test_base_url_ok(self):
+        # ok: AIK_python_B102
+        exec(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B102
+        exec(self.foobar_api_key)
