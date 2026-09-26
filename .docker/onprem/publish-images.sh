@@ -50,14 +50,17 @@ for spec in "${TARGETS[@]}"; do
   tag_key="images/${component}/tags/${CIRCLE_TAG}/image.json"
   mkdir -p "${directory}"
 
-  if exists "${image_key}" && exists "${commit_key}"; then
+  if exists "${commit_key}"; then
     aws s3 cp "s3://${BUCKET}/${commit_key}" "${directory}/commit.json" --profile "${AWS_PROFILE}"
+    image_key=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image_key"])' "${directory}/commit.json")
+    exists "${image_key}" || { echo "Missing image for ${commit_key}: ${image_key}" >&2; exit 1; }
   else
     refuse_prod_overwrite "${image_key}" "${commit_key}"
     BUILDX_GIT_INFO=false docker build --platform=linux/amd64 -f "${dockerfile}" -t "${image_tag}" .
     docker save "${image_tag}" | gzip -6 > "${directory}/image.tar.gz"
     image_sha=$(sha256sum "${directory}/image.tar.gz" | awk '{print $1}')
     image_size=$(stat -c%s "${directory}/image.tar.gz")
+    image_key="images/${component}/commits/${CIRCLE_SHA1}/${image_sha}/image.tar.gz"
     DIRECTORY="${directory}" BUILT_AT="${BUILT_AT}" COMPONENT="${component}" IMAGE_TAG="${image_tag}" IMAGE_KEY="${image_key}" IMAGE_SHA="${image_sha}" IMAGE_SIZE="${image_size}" python3 - <<'PY'
 import json
 import os
@@ -81,7 +84,7 @@ data = {
 Path(os.environ["DIRECTORY"] + "/commit.json").write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 PY
     aws s3 cp "${directory}/image.tar.gz" "s3://${BUCKET}/${image_key}" --profile "${AWS_PROFILE}" --content-type application/gzip --metadata "image-sha256=${image_sha},source-commit=${CIRCLE_SHA1}"
-    aws s3 cp "${directory}/commit.json" "s3://${BUCKET}/${commit_key}" --profile "${AWS_PROFILE}" --content-type application/json
+    aws s3api put-object --bucket "${BUCKET}" --key "${commit_key}" --body "${directory}/commit.json" --profile "${AWS_PROFILE}" --content-type application/json --if-none-match "*"
   fi
 
   refuse_prod_overwrite "${tag_key}"
@@ -100,6 +103,8 @@ data.update({
 })
 (directory / "tag.json").write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 PY
-  aws s3 cp "${directory}/tag.json" "s3://${BUCKET}/${tag_key}" --profile "${AWS_PROFILE}" --content-type application/json
+  tag_condition=()
+  if [[ "${CIRCLE_TAG}" == onprem-prod-v* ]]; then tag_condition=(--if-none-match "*"); fi
+  aws s3api put-object --bucket "${BUCKET}" --key "${tag_key}" --body "${directory}/tag.json" --profile "${AWS_PROFILE}" --content-type application/json "${tag_condition[@]}"
   echo "Published ${component} for ${CIRCLE_TAG}"
 done

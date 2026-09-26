@@ -165,11 +165,15 @@ jobs:
         - checkout
         - aws-cli/setup:
             profile_name: s3-releases
+            version: "2.35.2"
+            override_installed: true
             role_arn: << parameters.aws_role_arn >>
             region: eu-west-1
         - run:
             name: Publish on-prem image
-            command: bash .docker/onprem/publish-images.sh
+            command: |
+              python3 .docker/onprem/test_publish_images.py
+              bash .docker/onprem/publish-images.sh
 
 workflows:
     onprem_release:
