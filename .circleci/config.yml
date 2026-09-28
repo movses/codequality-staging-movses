@@ -213,7 +213,7 @@ workflows:
             requires:
               - checkout_onprem_images
             name: publish_onprem_prod-<< matrix.component >>
-            aws_role_arn: "arn:aws:iam::881830977366:role/circleci-deployment-s3-onprem"
+            aws_role_arn: "arn:aws:iam::881830977366:role/circleci-deployment-s3-onprem-2"
             matrix:
               parameters:
                 component: ["lambda-sast-iac", "lambda-sast-opengrep"]
