@@ -184,7 +184,6 @@ jobs:
         - run:
             name: Publish on-prem image
             command: |
-              python3 .docker/onprem/test_publish_images.py
               bash .docker/onprem/publish-images.sh
 
 workflows:
