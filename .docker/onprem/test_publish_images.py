@@ -102,15 +102,19 @@ class PublishImagesTest(unittest.TestCase):
         self.assertIn('/' + hashlib.sha256(image).hexdigest() + '/', metadata['image_key'])
         self.assertTrue(any(call[:3] == ['aws', 's3', 'cp'] and call[3].endswith('image.tar.gz') for call in self.writes))
 
+    def test_forbidden_head_counts_as_missing(self):
+        result = self.run_publish(default='An error occurred (403): Forbidden')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.writes)
+
     def test_head_failures_do_not_allow_build_or_upload(self):
-        for error in ['An error occurred (403): Forbidden',
-                      'An error occurred (500): Internal Server Error',
+        for error in ['An error occurred (500): Internal Server Error',
                       'Could not connect to the endpoint URL']:
             with self.subTest(error=error):
                 self.assert_stopped_before_build_or_upload(self.run_publish(default=error))
 
     def test_failure_checking_metadata_does_not_allow_rebuild(self):
-        result = self.run_publish(heads={self.image_key: '200', self.commit_key: 'An error occurred (403): Forbidden'})
+        result = self.run_publish(heads={self.image_key: '200', self.commit_key: 'An error occurred (500): Internal Server Error'})
         self.assert_stopped_before_build_or_upload(result)
 
     def test_existing_commit_is_reused(self):

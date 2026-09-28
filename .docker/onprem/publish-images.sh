@@ -20,7 +20,8 @@ exists() {
   if output=$(aws s3api head-object --bucket "${BUCKET}" --key "$1" --profile "${AWS_PROFILE}" 2>&1); then
     return 0
   fi
-  if [[ "${output}" == *"Not Found"* || "${output}" == *"(404)"* ]]; then
+  # Release roles have no s3:ListBucket, so S3 answers 403 for a missing key; uploads stay conditional.
+  if [[ "${output}" == *"Not Found"* || "${output}" == *"(404)"* || "${output}" == *"(403)"* ]]; then
     return 1
   fi
   echo "Failed to query s3://${BUCKET}/$1: ${output}" >&2
