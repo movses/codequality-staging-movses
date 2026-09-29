@@ -42,14 +42,26 @@ rules:
       - patterns:
           - pattern-either:
               - pattern-inside: |
-                  $CP = require("child_process").$EXEC
+                  $CP = require("$MOD").$EXEC
                   ...
               - pattern-inside: |
-                  $CP = require("child_process")
+                  $CP = require("$MOD")
                   ...
               - pattern-inside: |
-                  import $CP = require("child_process");
+                  import $CP = require("$MOD");
                   ...
+              - pattern-inside: |
+                  import { $EXEC as $CP } from "$MOD";
+                  ...
+              - pattern-inside: |
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
           - metavariable-regex:
               metavariable: $EXEC
               regex: ^(exec|execSync|spawn|spawnSync)$
@@ -61,6 +73,20 @@ rules:
           - pattern-not-inside: $CP(["...",...],...)
           - pattern-not-inside: $CP.$EXEC("...",...)
           - pattern-not-inside: $CP.$EXEC(["...",...],...)
+      - patterns:
+          - pattern-inside: |
+              import { $EXEC } from "$MOD";
+              ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $EXEC
+              regex: ^(exec|execSync|spawn|spawnSync)$
+          - pattern: $EXEC($CMD,...)
+          - focus-metavariable: $CMD
+          - pattern-not-inside: $EXEC("...",...)
+          - pattern-not-inside: $EXEC(["...",...],...)
     paths:
       exclude:
         - "*/cicd/"
