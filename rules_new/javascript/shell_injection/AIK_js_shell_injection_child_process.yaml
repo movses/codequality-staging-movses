@@ -64,20 +64,6 @@ rules:
           - pattern-not-inside: $CP(["...",...],...)
           - pattern-not-inside: $CP.$EXEC("...",...)
           - pattern-not-inside: $CP.$EXEC(["...",...],...)
-      - patterns:
-          - pattern-inside: |
-              import { $EXEC } from "$MOD";
-              ...
-          - metavariable-regex:
-              metavariable: $MOD
-              regex: ^(node:)?child_process$
-          - metavariable-regex:
-              metavariable: $EXEC
-              regex: ^(exec|execSync|spawn|spawnSync)$
-          - pattern: $EXEC($CMD,...)
-          - focus-metavariable: $CMD
-          - pattern-not-inside: $EXEC("...",...)
-          - pattern-not-inside: $EXEC(["...",...],...)
     paths:
       exclude:
         - "*/cicd/"
