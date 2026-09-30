@@ -183,7 +183,6 @@ rules:
                   import * as $LIB from 'node-fetch'
                   ...
           - patterns:
-              # fetch(url); nodeFetch.default(url)
               - pattern-either:
                 - pattern: $LIB($URL, ...)
                 - pattern: (await $LIB)($URL, ...)
