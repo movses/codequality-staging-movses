@@ -94,10 +94,34 @@ async function gotCalls(param) {
 }
 
 import fetch from 'node-fetch';
+const nodeFetch = require('node-fetch');
+const nodeFetchDefault = require('node-fetch').default;
+import * as nodeFetchNs from 'node-fetch';
 
 async function fetchCalls(param) {
   // ruleid: AIK_js_ssrf
   const response = await fetch(param);
+  // ruleid: AIK_js_ssrf
+  const response2 = await fetch(param, {});
+  // ok: AIK_js_ssrf
+  await fetch("https://example.com");
+}
+
+function nodeFetchCalls(param) {
+  // ruleid: AIK_js_ssrf
+  nodeFetch(param);
+  // ruleid: AIK_js_ssrf
+  nodeFetch.default(param, {});
+  // ruleid: AIK_js_ssrf
+  nodeFetchDefault(param);
+  // ruleid: AIK_js_ssrf
+  nodeFetchNs.default(param);
+  // ok: AIK_js_ssrf
+  nodeFetch("https://example.com");
+  // ok: AIK_js_ssrf
+  nodeFetch.default("https://example.com", {});
+  // ok: AIK_js_ssrf
+  nodeFetchNs.default("https://example.com");
 }
 
 async function postVariables(fileKey, payload)

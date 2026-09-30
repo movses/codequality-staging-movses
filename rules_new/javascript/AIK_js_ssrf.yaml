@@ -168,6 +168,28 @@ rules:
                   - pattern: |
                       $LIB.request({..., url: $URL, ...})
                   - focus-metavariable: $URL
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $LIB = require('node-fetch')
+                  ...
+              - pattern-inside: |
+                  $LIB = require('node-fetch').default
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'node-fetch'
+                  ...
+              - pattern-inside: |
+                  import * as $LIB from 'node-fetch'
+                  ...
+          - patterns:
+              # fetch(url); nodeFetch.default(url)
+              - pattern-either:
+                - pattern: $LIB($URL, ...)
+                - pattern: (await $LIB)($URL, ...)
+                - pattern: $LIB.default($URL, ...)
+                - pattern: (await $LIB.default)($URL, ...)
+              - focus-metavariable: $URL
       # request
       - patterns:
           # check for import
