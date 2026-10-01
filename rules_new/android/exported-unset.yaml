@@ -9,9 +9,17 @@ rules:
     paths:
       include:
         - "*AndroidManifest.xml"
+    # Only components with an intent-filter are implicitly exported when android:exported is missing
+    # (on apps targeting API < 31). Components without an intent-filter default to not exported, and
+    # manifests without components (library modules, build-type overlays) have nothing to export.
     patterns:
-        - pattern: |
-            <manifest ...>
-            ...
-            </manifest>
-        - pattern-not-regex: android:exported
+      - metavariable-regex:
+          metavariable: $TAG
+          regex: ^(activity|activity-alias|service|receiver)$
+      - pattern: |
+          <$TAG ...>
+          ...
+          <intent-filter ...>...</intent-filter>
+          ...
+          </$TAG>
+      - pattern-not: <$TAG ... android:exported="..." ...>...</$TAG>
