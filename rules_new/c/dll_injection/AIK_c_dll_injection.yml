@@ -1,0 +1,28 @@
+rules:
+  - id: AIK_c_dll_injection
+    languages:
+      - c
+      - cpp
+    mode: taint
+    severity: ERROR
+    message: |
+      Externally controlled data influences a dynamically loaded library.
+    metadata:
+      cwe: "CWE-114"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: $_ $_(..., $_ *$PARAM[], ...) { ... }
+              - pattern-inside: $_ $_(..., $_ *$PARAM, ...) { ... }
+              - pattern-inside: $_ $_(..., $_ &$PARAM, ...) { ... }
+              - pattern-inside: $_ $_(..., $_ $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $LOAD($LIB)
+              - pattern: $LOAD($LIB, ...)
+          - metavariable-regex:
+              metavariable: $LOAD
+              regex: '^(::)?(LoadLibrary(Ex)?[AW]?|dlopen)$'
+          - focus-metavariable: $LIB
