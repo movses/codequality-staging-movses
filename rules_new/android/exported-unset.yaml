@@ -13,29 +13,13 @@ rules:
     # (on apps targeting API < 31). Components without an intent-filter default to not exported, and
     # manifests without components (library modules, build-type overlays) have nothing to export.
     patterns:
-      - pattern-either:
-          - pattern: |
-              <activity ...>
-              ...
-              <intent-filter ...>...</intent-filter>
-              ...
-              </activity>
-          - pattern: |
-              <activity-alias ...>
-              ...
-              <intent-filter ...>...</intent-filter>
-              ...
-              </activity-alias>
-          - pattern: |
-              <service ...>
-              ...
-              <intent-filter ...>...</intent-filter>
-              ...
-              </service>
-          - pattern: |
-              <receiver ...>
-              ...
-              <intent-filter ...>...</intent-filter>
-              ...
-              </receiver>
+      - metavariable-regex:
+          metavariable: $TAG
+          regex: activity|activity-alias|service|receiver
+      - pattern: |
+          <$TAG ...>
+          ...
+          <intent-filter ...>...</intent-filter>
+          ...
+          </$TAG>
       - pattern-not: <$TAG ... android:exported="..." ...>...</$TAG>
