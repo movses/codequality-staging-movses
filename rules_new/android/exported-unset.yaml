@@ -15,7 +15,7 @@ rules:
     patterns:
       - metavariable-regex:
           metavariable: $TAG
-          regex: activity|activity-alias|service|receiver
+          regex: ^(activity|activity-alias|service|receiver)$
       - pattern: |
           <$TAG ...>
           ...
