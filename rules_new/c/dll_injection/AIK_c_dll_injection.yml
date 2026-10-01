@@ -6,7 +6,7 @@ rules:
     mode: taint
     severity: ERROR
     message: |
-      Externally controlled data influences a dynamically loaded library.
+      External data reaches a dynamically loaded library.
     metadata:
       cwe: "CWE-114"
     pattern-sources:
