@@ -1,5 +1,5 @@
 rules:
-  - id: AIK_c_dll_injection
+  - id: AIK_c_dll_hijacking
     languages:
       - c
       - cpp
