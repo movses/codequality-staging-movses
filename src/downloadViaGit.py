@@ -379,6 +379,8 @@ def _download_via_sparse_clone(params: dict) -> tuple:
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
 
     git_url = params.get("scm_repo_url")
+    if "has_big_pat_size" in params.get("featureflags", []):
+        git_url = git_url.replace("<TOKEN_PLACEHOLDER>", params.get("scm_read_token") or "")
     # On the first scan there is no previous_scan_commit_sha yet; fall back to
     # start_commit_sha so the diff covers all lines changed in this PR.
     prev_scan_sha = params.get("previous_scan_commit_sha") or params["start_commit_sha"]
