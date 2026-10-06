@@ -135,6 +135,21 @@ def test_zip_working_tree_skips_directories(workspace_tmpdir):
         assert zf.namelist() == ["app.py"]
 
 
+def test_zip_directory_skips_dangling_symlink(workspace_tmpdir):
+    """ZipFile.write follows dangling symlinks and raises FileNotFoundError."""
+    repo_dir = tempfile.mkdtemp(prefix="ziptest_", dir=workspace_tmpdir)
+    os.makedirs(os.path.join(repo_dir, "src"))
+    with open(os.path.join(repo_dir, "src/ok.json"), "wb") as fh:
+        fh.write(b"{}\n")
+    os.symlink("does-not-exist.json", os.path.join(repo_dir, "src/missing.json"))
+    os.symlink("ok.json", os.path.join(repo_dir, "src/link_ok.json"))
+
+    zip_bytes = git_cli._zip_directory(repo_dir, arcname_prefix="repo")
+
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+        assert sorted(zf.namelist()) == ["repo/src/link_ok.json", "repo/src/ok.json"]
+
+
 def test_shallow_clone_and_zip_requires_args():
     with pytest.raises(ValueError):
         shallow_clone_and_zip("", "deadbeef")
