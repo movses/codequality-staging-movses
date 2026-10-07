@@ -214,13 +214,12 @@ def _zip_directory(root_dir: str, arcname_prefix: str = "") -> bytes:
             for filename in filenames:
                 filepath = os.path.join(dirpath, filename)
                 rel = os.path.relpath(filepath, root_dir)
-                # Dangling symlinks show up in os.walk, but ZipFile.write follows
-                # them and raises FileNotFoundError.
-                if not os.path.isfile(filepath):
-                    LOG.info("_zip_directory: skipping non-file path %s", rel)
-                    continue
                 arcname = os.path.join(arcname_prefix, rel) if arcname_prefix else rel
-                zipf.write(filepath, arcname=arcname)
+                try:
+                    zipf.write(filepath, arcname=arcname)
+                except FileNotFoundError:
+                    # os.walk lists dangling symlinks; write follows them and raises, skip file and log it
+                    LOG.info("_zip_directory: skipping missing path %s", rel)
     buf.seek(0)
     return buf.read()
 
