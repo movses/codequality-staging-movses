@@ -299,10 +299,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env["AIKIDO_PARALLELIZE_TERRAFORM_MODULE_LOADER"] = "true"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
 
-    frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
-    if featureflags and "enable_kustomize_scanning" in featureflags and IS_ISOLATED_LAMBDA == "1":
-        LOG.info("Enabling kustomize framework as we run in an isolated lambda (IS_ISOLATED_LAMBDA = 1).")
-        frameworks_to_disable.remove("kustomize")
+    frameworks_to_disable = ["secrets", "sca_image", "sca_package"]
     
     command = [
         "checkov",
