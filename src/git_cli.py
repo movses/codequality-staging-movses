@@ -94,11 +94,22 @@ def _fetch_commits_blobless(repo_dir: str, git_url: str, shas: list, timeout: in
 
     _run_git(["init", "--quiet", repo_dir])
     _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
-    _run_git(
-        ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
-         "origin", *shas],
-        timeout=timeout,
-    )
+    try:
+        _run_git(
+            ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+             "origin", *shas],
+            timeout=timeout,
+        )
+    except Exception:
+        # A killed fetch leaves lock files in .git that would fail the retry, so start clean
+        shutil.rmtree(os.path.join(repo_dir, ".git"), ignore_errors=True)
+        _run_git(["init", "--quiet", repo_dir])
+        _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
+        _run_git(
+            ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+             "origin", *shas],
+            timeout=timeout,
+        )
     # `git clone --no-checkout` left HEAD resolvable, `git init` leaves it unborn.
     # Detach it onto a fetched commit so the sparse-checkout steps below start from
     # the same state they always did.
