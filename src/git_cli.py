@@ -95,6 +95,7 @@ def _fetch_commits_blobless(repo_dir: str, git_url: str, shas: list, timeout: in
     _run_git(["init", "--quiet", repo_dir])
     _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
     try:
+        # Expected to work most of the time, but if it doesn't, we need to retry
         _run_git(
             ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
              "origin", *shas],
