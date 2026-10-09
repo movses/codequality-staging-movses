@@ -57,6 +57,12 @@ var app = new Vue({
       document.getElementById("a1").innerHTML = n;
     }
 
+<!-- ruleid: AIK_vue_template -->
+    (this.$el as HTMLElement).insertAdjacentHTML('afterbegin', banner);
+
+<!-- ruleid: AIK_vue_template -->
+    this.$refs.banner.innerHTML = 'Results for <b>' + term + '</b>';
+
     if(n){
       console.log("name: " + n);
       <!-- ok: AIK_vue_template -->
