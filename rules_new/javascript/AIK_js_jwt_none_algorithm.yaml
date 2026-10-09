@@ -1,0 +1,37 @@
+rules:
+  - id: AIK_js_jwt_none_algorithm
+    message: >-
+      Algorithm is set to none for JWT token. This can nullify the integrity of
+      JWT signature.
+    languages:
+      - javascript
+    severity: ERROR
+    pattern-either:
+      - pattern: "$MOD.verify($_, $_, { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "createVerifier({ ..., algorithms: [..., 'none', ...], ... })"
+      - pattern: "$MOD.createVerifier({ ..., algorithms: [..., 'none', ...], ... })"
+      - pattern: "expressjwt({ ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "expressJwt({ ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "jwt({ ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "new JwtStrategy({ ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "new Strategy({ ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "new $MOD.Strategy({ ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - patterns:
+          - pattern-inside: |
+              $OPTS.algorithms = [..., 'none', ...]
+              ...
+          - pattern-either:
+              - pattern: "new JwtStrategy($OPTS, ...)"
+              - pattern: "new Strategy($OPTS, ...)"
+              - pattern: "new $MOD.Strategy($OPTS, ...)"
+      - patterns:
+          - pattern-inside: |
+              $OPTS = { ..., algorithms: [..., 'none', ...], ... }
+              ...
+          - pattern-either:
+              - pattern: "new JwtStrategy($OPTS, ...)"
+              - pattern: "new Strategy($OPTS, ...)"
+              - pattern: "new $MOD.Strategy($OPTS, ...)"
+      - pattern: "verifyOptions: { ..., algorithms: [..., 'none', ...], ... }"
+      - pattern: "$MOD.verify($_, { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "$MOD.verifyAsync($_, { ..., algorithms: [..., 'none', ...], ... }, ...)"
