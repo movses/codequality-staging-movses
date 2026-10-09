@@ -514,6 +514,51 @@ def test_fetch_commits_blobless_command_sequence_and_timeout():
     assert fetch_timeout == 60
 
 
+def test_fetch_commits_blobless_retries_once_in_a_clean_repo():
+    calls = []
+
+    def fake_run_git(args, timeout=30):
+        calls.append(list(args))
+        if "fetch" in args and sum("fetch" in a for a in calls) == 1:
+            raise RuntimeError("git -C failed")
+        return ""
+
+    with patch("git_cli._run_git", side_effect=fake_run_git):
+        git_cli._fetch_commits_blobless("/tmp/repo", "https://example.com/r.git", ["sha_a"], timeout=60)
+
+    assert [a[0] if a[0] != "-C" else a[2] for a in calls] == [
+        "init", "remote", "fetch", "init", "remote", "fetch", "update-ref",
+    ]
+
+
+def test_fetch_commits_blobless_recovers_after_a_killed_first_attempt(workspace_tmpdir):
+    """A fetch killed by its timeout leaves .git/shallow.lock behind, which makes git
+    refuse further fetches in that repo. The retry must start from a clean repo."""
+    bare_dir, shas = _init_bare_remote_with_commits(
+        workspace_tmpdir, {"app.py": b"v1\n"}, {"app.py": b"v1\nv2\n"},
+    )
+    dest = tempfile.mkdtemp(prefix="dest_", dir=workspace_tmpdir)
+    real_run_git = git_cli._run_git
+    fetch_count = [0]
+
+    def first_fetch_gets_killed(args, timeout=30):
+        if "fetch" in args:
+            fetch_count[0] += 1
+            if fetch_count[0] == 1:
+                open(os.path.join(dest, ".git", "shallow.lock"), "w").close()
+                raise RuntimeError("git -C failed")
+        return real_run_git(args, timeout)
+
+    with patch("git_cli._run_git", side_effect=first_fetch_gets_killed):
+        git_cli._fetch_commits_blobless(dest, bare_dir, shas, timeout=30)
+
+    for sha in shas:
+        obj_type = subprocess.run(
+            ["git", "-C", dest, "cat-file", "-t", sha], check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        assert obj_type == "commit"
+
+
 def test_sparse_clone_and_extract_passes_deduped_nonempty_shas(monkeypatch, workspace_tmpdir):
     """Caller builds the sha list once; duplicates (start==prev) and empty values
     must not inflate the fetch refspec."""
