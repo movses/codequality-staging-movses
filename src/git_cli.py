@@ -43,7 +43,7 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         # 1. Blobless fetch of only the commits we compare (zero blobs)
         fetch_shas = [sha for sha in dict.fromkeys([start_sha, end_sha, prev_scan_sha]) if sha]
         LOG.info("sparse_clone_and_extract: blobless fetch of %d commit(s)", len(fetch_shas))
-        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=60)
+        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=80)
 
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
