@@ -613,7 +613,7 @@ def test_sparse_clone_and_extract_passes_deduped_nonempty_shas(monkeypatch, work
 
     assert captured["git_url"] == "https://example.com/r.git"
     assert captured["shas"] == ["aaa", "bbb"]
-    assert captured["timeout"] == 60
+    assert captured["timeout"] == git_cli.SPARSE_FETCH_TIMEOUT
     assert result["start_zip"] == b"zip"
     assert result["end_zip"] == b"zip"
     assert result["added_lines"]["app.py"]["added_lines"] == [1]

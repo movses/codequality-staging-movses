@@ -16,6 +16,8 @@ _HOOK_DISABLE_ARGS = ["-c", "core.hooksPath=/dev/null"]
 # Full shallow clones of customer repos can be much larger than the partial
 # sparse fetches, so they get their own (longer) timeout budget.
 SHALLOW_CLONE_TIMEOUT = 600  # 10 minutes
+# Blobless fetch is retried once on failure; each attempt gets this budget.
+SPARSE_FETCH_TIMEOUT = 80
 
 
 def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
@@ -43,7 +45,7 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         # 1. Blobless fetch of only the commits we compare (zero blobs)
         fetch_shas = [sha for sha in dict.fromkeys([start_sha, end_sha, prev_scan_sha]) if sha]
         LOG.info("sparse_clone_and_extract: blobless fetch of %d commit(s)", len(fetch_shas))
-        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=60)
+        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=SPARSE_FETCH_TIMEOUT)
 
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
