@@ -361,7 +361,7 @@ def get_scm_repo(scm_type: str, params: dict) -> ZipFolder:
             git_url = params["git_url"]
             if "has_big_pat_size" in params.get("featureflags", []):
                 git_url = git_url.replace("<TOKEN_PLACEHOLDER>", params.get("scm_read_token") or "")
-            zip_bytes = shallow_clone_and_zip(git_url, params["commit_sha"])
+            zip_bytes = shallow_clone_and_zip(git_url, params["commit_sha"], scm_type)
             return ZipFolder(BytesIO(zip_bytes), scm_type, scm_repo_uid)
         except Exception as e:
             LOG.error("Error while cloning repository - Falling back to normal downloads: %s", e)
