@@ -230,3 +230,18 @@ class TestClass:
     def test_foobar_api_key_ok(self):
         # ok: AIK_py_LFI
         open(self.foobar_api_key)
+
+
+from flask import send_file
+
+REPORT_DIR = "/var/reports"
+
+@app.route("/reports/<filename>")
+def download_report(filename):
+    # ruleid: AIK_py_LFI
+    return send_file(os.path.join(REPORT_DIR, filename))
+
+
+def download_report_safe(filename):
+    # ok: AIK_py_LFI
+    return send_file(os.path.join(REPORT_DIR, os.path.basename(filename)))
