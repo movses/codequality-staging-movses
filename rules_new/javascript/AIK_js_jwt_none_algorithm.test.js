@@ -185,3 +185,46 @@ function nestjsJwt() {
   // ruleid: AIK_js_jwt_none_algorithm
   this.jwtService.verifyAsync(token, { algorithms: ['none'] })
 }
+
+function optionsByReference() {
+  // ok: AIK_js_jwt_none_algorithm
+  const verifyOpts = { algorithms: ['none'] }
+  // ruleid: AIK_js_jwt_none_algorithm
+  jwt.verify(token, secret, verifyOpts)
+
+  // ok: AIK_js_jwt_none_algorithm
+  const safeOpts = { algorithms: ['RS256'] }
+  // ok: AIK_js_jwt_none_algorithm
+  jwt.verify(token, secret, safeOpts)
+
+  // ok: AIK_js_jwt_none_algorithm
+  const signOpts = { algorithm: 'none' }
+  // ok: AIK_js_jwt_none_algorithm
+  jwt.sign(payload, secret, signOpts)
+}
+
+function koaJwt() {
+  const koaJwt = require('koa-jwt')
+
+  // ruleid: AIK_js_jwt_none_algorithm
+  app.use(koaJwt({ secret: 'shared-secret', algorithms: ['HS256', 'none'] }))
+
+  // ok: AIK_js_jwt_none_algorithm
+  app.use(koaJwt({ secret: 'shared-secret', algorithms: ['HS256'] }))
+}
+
+function fastifyJwt() {
+  // ruleid: AIK_js_jwt_none_algorithm
+  fastify.register(require('@fastify/jwt'), { secret: 'supersecret', verify: { algorithms: ['none'] } })
+
+  // ok: AIK_js_jwt_none_algorithm
+  fastify.register(require('@fastify/jwt'), { secret: 'supersecret', verify: { algorithms: ['HS256'] } })
+}
+
+function hapiAuthJwt2() {
+  // ruleid: AIK_js_jwt_none_algorithm
+  server.auth.strategy('jwt', 'jwt', { key: 'secret', verifyOptions: { algorithms: ['HS256', 'none'] } })
+
+  // ok: AIK_js_jwt_none_algorithm
+  server.auth.strategy('jwt', 'jwt', { key: 'secret', verifyOptions: { algorithms: ['HS256'] } })
+}

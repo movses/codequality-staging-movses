@@ -7,31 +7,20 @@ rules:
       - javascript
     severity: ERROR
     pattern-either:
-      - pattern: "$MOD.verify($_, $_, { ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "createVerifier({ ..., algorithms: [..., 'none', ...], ... })"
-      - pattern: "$MOD.createVerifier({ ..., algorithms: [..., 'none', ...], ... })"
-      - pattern: "expressjwt({ ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "expressJwt({ ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "jwt({ ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "new JwtStrategy({ ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "new Strategy({ ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "new $MOD.Strategy({ ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - patterns:
-          - pattern-inside: |
-              $OPTS.algorithms = [..., 'none', ...]
-              ...
-          - pattern-either:
-              - pattern: "new JwtStrategy($OPTS, ...)"
-              - pattern: "new Strategy($OPTS, ...)"
-              - pattern: "new $MOD.Strategy($OPTS, ...)"
-      - patterns:
-          - pattern-inside: |
-              $OPTS = { ..., algorithms: [..., 'none', ...], ... }
-              ...
-          - pattern-either:
-              - pattern: "new JwtStrategy($OPTS, ...)"
-              - pattern: "new Strategy($OPTS, ...)"
-              - pattern: "new $MOD.Strategy($OPTS, ...)"
+      # jsonwebtoken, fast-jwt, express-jwt, koa-jwt, passport-jwt, @nestjs/jwt
+      - pattern: "$_(..., { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "new $_(..., { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      # NestJS JwtModule, hapi-auth-jwt2, @fastify/jwt
       - pattern: "verifyOptions: { ..., algorithms: [..., 'none', ...], ... }"
-      - pattern: "$MOD.verify($_, { ..., algorithms: [..., 'none', ...], ... }, ...)"
-      - pattern: "$MOD.verifyAsync($_, { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "verify: { ..., algorithms: [..., 'none', ...], ... }"
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $OPTS.algorithms = [..., 'none', ...]
+                  ...
+              - pattern-inside: |
+                  $OPTS = { ..., algorithms: [..., 'none', ...], ... }
+                  ...
+          - pattern-either:
+              - pattern: "$_(..., $OPTS, ...)"
+              - pattern: "new $_(..., $OPTS, ...)"
