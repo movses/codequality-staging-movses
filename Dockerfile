@@ -1,7 +1,7 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.08.05.13@sha256:58ee47910f8f0d2e0e85b831481cee058294bdaa8a0b510f593b405b7cdd5669
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.10.11.13@sha256:098491030e324deb7f1337db96689cc300354e57688b2c71aa720071e513fada
 
 # Update system packages
-RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
+RUN echo -n latest > /etc/dnf/vars/releasever && dnf upgrade -y
 
 RUN dnf install -y tar gzip git gcc which
 
