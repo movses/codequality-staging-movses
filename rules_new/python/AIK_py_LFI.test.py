@@ -203,3 +203,30 @@ def serve_static_file(path: str):
 async def get_file(path: str):
 # ruleid: AIK_py_LFI
     return FileResponse(path)
+
+class TestClass:
+    def test_self_taint(self):
+        path = self.unsafe_path
+        # ruleid: AIK_py_LFI
+        open(path)
+
+    def test_log_file_ok(self):
+        # ok: AIK_py_LFI
+        open(self.log_file)
+
+    def test_log_file_aliased_ok(self):
+        path = self.log_file
+        # ok: AIK_py_LFI
+        open(path)
+
+    def test_base_url_ok(self):
+        # ok: AIK_py_LFI
+        open(self.base_url)
+
+    def test_api_base_url_ok(self):
+        # ok: AIK_py_LFI
+        open(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_py_LFI
+        open(self.foobar_api_key)

@@ -11,10 +11,10 @@ rules:
       - pattern-either:
           - patterns:
               - focus-metavariable: $SOURCE
-              - pattern-inside: def $METHOD(..., $SOURCE, ...) ...
+              - pattern-inside: def $_(..., $SOURCE, ...) ...
           - patterns:
               - focus-metavariable: $SOURCE
-              - pattern-inside: def self.$METHOD(..., $SOURCE, ...) ...
+              - pattern-inside: def self.$_(..., $SOURCE, ...) ...
           - pattern-either:
               - pattern: params
               - pattern: request.env
@@ -46,17 +46,17 @@ rules:
                       - pattern: $METHOD($SOURCE, ...)
                       - pattern: $METHOD "... $SOURCE ..."
                   - pattern-not: |
-                      $OBJ.$METHOD("...#{....shellescape}...")
+                      $_.$METHOD("...#{....shellescape}...")
                   - pattern-not: |
-                      $OBJ.$METHOD("...#{....shelljoin}...")
+                      $_.$METHOD("...#{....shelljoin}...")
                   - pattern-not: |
-                      $OBJ.$METHOD("...#{Shellwords.escape(...)}...")
+                      $_.$METHOD("...#{Shellwords.escape(...)}...")
                   - pattern-not: |
-                      $OBJ.$METHOD("...#{Shellwords.join(...)}...")
+                      $_.$METHOD("...#{Shellwords.join(...)}...")
                   - pattern-not: |
-                      $OBJ.$METHOD("...#{Shellwords.shellescape(...)}...")
+                      $_.$METHOD("...#{Shellwords.shellescape(...)}...")
                   - pattern-not: |
-                      $OBJ. $METHOD("...#{Shellwords.shelljoin(...)}...")
+                      $_. $METHOD("...#{Shellwords.shelljoin(...)}...")
                   - pattern-not: |
                       $METHOD("...#{....shellescape}...")
                   - pattern-not: |
@@ -100,13 +100,13 @@ rules:
                   - pattern-not: |
                       `...#{"..."}...`
                   - pattern-not-inside: |
-                      $VAL = "..."
+                      $_ = "..."
                       ...
               - patterns:
                   - pattern: $SOURCE
-                  - pattern-not: $METHOD($A1, $SOURCE)
-                  - pattern-not: $METHOD($SOURCE, $A2)
-                  - pattern-not: $METHOD($A1, $A2, ..., $SOURCE, ...)
+                  - pattern-not: $METHOD($_, $SOURCE)
+                  - pattern-not: $METHOD($SOURCE, $_)
+                  - pattern-not: $METHOD($_, $_, ..., $SOURCE, ...)
                   - metavariable-regex:
                         metavariable: $METHOD
                         regex: ^(exec|system)$
@@ -121,13 +121,21 @@ rules:
       - patterns:
           - pattern-either:
               - patterns:
+                - focus-metavariable: $SOURCE
+                - pattern-either:
+                    - pattern: $_({..., $_ => $SOURCE}, ...)
+                    - pattern-inside: |
+                          $ENV = {..., $_ => $SOURCE, ...}
+                          ...
+                          $_($ENV, ...)
+              - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern-either:
                       - pattern-inside: |
-                          $VAR = [$ARG1, ..., $SOURCE, ...]
+                          $VAR = [$_, ..., $SOURCE, ...]
                           ...
                           $METHOD(*$VAR, ...)
-                      - pattern: $METHOD([$ARG1, ..., $SOURCE, ...])
+                      - pattern: $METHOD([$_, ..., $SOURCE, ...])
                   - pattern-not: $METHOD([$SOURCE, ...])
                   - pattern-not-inside: |
                       $VAR = [$SOURCE, ...]
@@ -174,7 +182,7 @@ rules:
                         metavariable: $METHOD
               - patterns:
                   - focus-metavariable: $SOURCE
-                  - pattern: $PIPELINE([$A1, $A2, ..., $SOURCE, ...])
+                  - pattern: $PIPELINE([$_, $_, ..., $SOURCE, ...])
                   - metavariable-regex:
                       metavariable: $PIPELINE
                       regex: ^(pipeline|pipeline_r|pipeline_rw|pipeline_w|pipeline_start)$
@@ -211,9 +219,9 @@ rules:
               - patterns:
                   - focus-metavariable: $SOURCE
                   - pattern-either:
-                      - pattern: $METHOD($A1, $SOURCE)
-                      - pattern: $METHOD($SOURCE, $A2)
-                      - pattern: $METHOD($A1, $A2, ..., $SOURCE, ...)
+                      - pattern: $METHOD($_, $SOURCE)
+                      - pattern: $METHOD($SOURCE, $_)
+                      - pattern: $METHOD($_, $_, ..., $SOURCE, ...)
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: ^(exec|system)$

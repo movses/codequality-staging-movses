@@ -168,6 +168,27 @@ rules:
                   - pattern: |
                       $LIB.request({..., url: $URL, ...})
                   - focus-metavariable: $URL
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $LIB = require('node-fetch')
+                  ...
+              - pattern-inside: |
+                  $LIB = require('node-fetch').default
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'node-fetch'
+                  ...
+              - pattern-inside: |
+                  import * as $LIB from 'node-fetch'
+                  ...
+          - patterns:
+              - pattern-either:
+                - pattern: $LIB($URL, ...)
+                - pattern: (await $LIB)($URL, ...)
+                - pattern: $LIB.default($URL, ...)
+                - pattern: (await $LIB.default)($URL, ...)
+              - focus-metavariable: $URL
       # request
       - patterns:
           # check for import
@@ -238,6 +259,41 @@ rules:
                   # got(url, ...);
                   - pattern: $LIB($URL)
                   - focus-metavariable: $URL
+      # http
+      - patterns:
+          # check for import
+          - pattern-either:
+              - pattern-inside: |
+                  $LIB = require('http')
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'http'
+                  ...
+              - pattern-inside: |
+                  $LIB = require('node:http')
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'node:http'
+                  ...
+              - pattern-inside: |
+                  $LIB = require('https')
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'https'
+                  ...
+              - pattern-inside: |
+                  $LIB = require('node:https')
+                  ...
+              - pattern-inside: |
+                  import $LIB from 'node:https'
+                  ...
+          - patterns:
+              # http.get(url);
+              - pattern: $LIB.$METHOD($URL, ...)
+              - focus-metavariable: $URL
+              - metavariable-regex:
+                  metavariable: $METHOD
+                  regex: (get|request)
       # fetch
       # Also a nodejs native lib, can be casted without explicit imports
       - patterns:

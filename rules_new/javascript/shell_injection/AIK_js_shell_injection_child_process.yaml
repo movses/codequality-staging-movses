@@ -1,8 +1,7 @@
 rules:
   - id: AIK_js_shell_injection_child_process
     message: Untrusted input might be injected into a command executed by the application, resulting in a command injection vulnerability.
-      This enables an attacker to execute arbitrary commands, potentially taking complete control of the system. To prevent this,
-      avoid executing OS commands with user input. If unavoidable, validate and sanitize the input, and use safe methods for executing the commands.
+      To prevent this, avoid executing OS commands with user input or validate and sanitize the input.
     severity: ERROR
     languages:
       - javascript
@@ -10,14 +9,6 @@ rules:
     options:
       symbolic_propagation: true
     pattern-sources:
-      - patterns:
-        - pattern-inside: function ... (...,$REQ, ...) {...}
-        - pattern-either:
-            - pattern: $REQ.query
-            - pattern: $REQ.body
-            - pattern: $REQ.params
-            - pattern: $REQ.cookies
-            - pattern: $REQ.headers
       - patterns:
           - pattern-inside: |
               function ... (...,$CODE,...) {
@@ -42,14 +33,26 @@ rules:
       - patterns:
           - pattern-either:
               - pattern-inside: |
-                  $CP = require("child_process").$EXEC
+                  $CP = require("$MOD").$EXEC
                   ...
               - pattern-inside: |
-                  $CP = require("child_process")
+                  $CP = require("$MOD")
                   ...
               - pattern-inside: |
-                  import $CP = require("child_process");
+                  import $CP = require("$MOD");
                   ...
+              - pattern-inside: |
+                  import { $EXEC as $CP } from "$MOD";
+                  ...
+              - pattern-inside: |
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
           - metavariable-regex:
               metavariable: $EXEC
               regex: ^(exec|execSync|spawn|spawnSync)$
@@ -61,6 +64,20 @@ rules:
           - pattern-not-inside: $CP(["...",...],...)
           - pattern-not-inside: $CP.$EXEC("...",...)
           - pattern-not-inside: $CP.$EXEC(["...",...],...)
+      - patterns:
+          - pattern-inside: |
+              import { $EXEC } from "$MOD";
+              ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $EXEC
+              regex: ^(exec|execSync|spawn|spawnSync)$
+          - pattern: $EXEC($CMD,...)
+          - focus-metavariable: $CMD
+          - pattern-not-inside: $EXEC("...",...)
+          - pattern-not-inside: $EXEC(["...",...],...)
     paths:
       exclude:
         - "*/cicd/"

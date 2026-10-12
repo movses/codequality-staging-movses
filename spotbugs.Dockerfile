@@ -1,8 +1,8 @@
 # Image for opengrep. It's called spotbugs for legacy reasons
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.08.05.13@sha256:58ee47910f8f0d2e0e85b831481cee058294bdaa8a0b510f593b405b7cdd5669
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.10.11.13@sha256:098491030e324deb7f1337db96689cc300354e57688b2c71aa720071e513fada
 
 # Update system packages
-RUN echo -n latest > /etc/dnf/vars/releasever && dnf update -y
+RUN echo -n latest > /etc/dnf/vars/releasever && dnf upgrade -y && dnf update -y
 
 # Git is needed for Azure DevOps line filtering
 RUN dnf install -y git
@@ -17,8 +17,8 @@ COPY rules/ /var/lib/rules/
 COPY rules_pulumi/ /var/lib/rules_pulumi/
 
 # Opengrep
-ADD --chmod=755 --checksum=sha256:35779bdd72e92129c8df2a77f0c55e8c08356801ea92591ef32108d6b28d564c \
-  https://github.com/opengrep/opengrep/releases/download/v1.30.0/opengrep_manylinux_x86 \
+ADD --chmod=755 --checksum=sha256:a66aa3278457f02b287b985a45b6762aebcaba5000f2689245fd1ed86d1456c7 \
+  https://github.com/opengrep/opengrep/releases/download/v1.30.2/opengrep_manylinux_x86 \
   /usr/local/bin/opengrep
 RUN opengrep --version
 

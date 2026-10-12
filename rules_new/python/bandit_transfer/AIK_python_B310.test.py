@@ -108,7 +108,7 @@ def fetch_user_by_id(user_id: str) -> str:
     )
 
 def put(self, **kwargs):
-    # ok: AIK_python_B310
+    # ruleid: AIK_python_B310
     return requests.put(f'{self.API_BASE_URL}eewola')
 
 def index(self, my_input):
@@ -142,3 +142,21 @@ def index(self, my_input):
     timeline_response = requests.request(url='{}/timeline?api-version=6.0'.format(my_input), method='GET')
     # ruleid: AIK_python_B310
     timeline_response = requests.request('GET', '{}/timeline?api-version=6.0'.format(my_input))
+
+class TestClass:
+    def test_self_taint(self):
+        url = self.unsafe_url
+        # ruleid: AIK_python_B310
+        urllib.request.urlopen(url)
+
+    def test_base_url(self):
+        # ruleid: AIK_python_B310
+        urllib.request.urlopen(self.base_url)
+
+    def test_api_base_url(self):
+        # ruleid: AIK_python_B310
+        urllib.request.urlopen(self.API_BASE_URL)
+
+    def test_foobar_api_key_ok(self):
+        # ok: AIK_python_B310
+        urllib.request.urlopen(self.foobar_api_key)

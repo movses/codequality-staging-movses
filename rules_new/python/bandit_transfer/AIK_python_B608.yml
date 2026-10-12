@@ -163,10 +163,9 @@ rules:
               def $_(..., $SOURCE, ...):
                   ...
           - focus-metavariable: $SOURCE
-      - pattern-either:
-          - pattern: self
-          - pattern: request
-          - pattern: session
+      - pattern: request
+      - pattern: session
+      - pattern: self
     pattern-sanitizers:
       - pattern-either:
           - pattern: int(...)
@@ -185,4 +184,9 @@ rules:
               - metavariable-regex:
                   metavariable: $METHOD
                   regex: ^.*(?i)(log|print).*$
+      - patterns:
+          - pattern: self.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: (?i)^[a-z0-9_]*(base_url|api_url|base_api_url|api_base_url|base_uri|api_uri|api_key|apikey|log_file|logfile|config_file|logger|access_token|refresh_token|auth_token|client_secret)$
 

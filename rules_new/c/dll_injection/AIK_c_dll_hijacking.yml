@@ -1,0 +1,30 @@
+rules:
+  - id: AIK_c_dll_hijacking
+    languages:
+      - c
+      - cpp
+    severity: WARNING
+    message: |
+      A library is loaded without a fully qualified path. A relative name is resolved from the current directory, so a planted file can be loaded instead.
+    metadata:
+      cwe: "CWE-427"
+    patterns:
+      - pattern: $LOAD($LIB, ...)
+      - metavariable-regex:
+          metavariable: $LOAD
+          regex: '^(::)?LoadLibrary(Ex)?[AW]?$'
+      - metavariable-regex:
+          metavariable: $LIB
+          regex: '^((TEXT|_T)\()?(L|u8|u|U)?"(?![A-Za-z]:[/\\])(?!\\\\\\\\)(?!//)[^"]*"\)?$'
+      - pattern-not:
+          patterns:
+            - pattern: $LOAD($LIB, $_, $FLAGS)
+            - metavariable-regex:
+                metavariable: $FLAGS
+                regex: '.*(LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_AS_DATAFILE|LOAD_LIBRARY_AS_IMAGE_RESOURCE)'
+      - pattern-not:
+          patterns:
+            - pattern: $LOAD($LIB, ...)
+            - metavariable-regex:
+                metavariable: $LIB
+                regex: '(?i)^((TEXT|_T)\()?(L|u8|u|U)?"(advapi32|clbcatq|combase|comdlg32|coml2|difxapi|gdi32|gdiplus|imagehlp|imm32|kernel32|kernelbase|msctf|msvcrt|normaliz|nsi|ntdll|ole32|oleaut32|psapi|rpcrt4|sechost|setupapi|shcore|shell32|shlwapi|user32|wldap32|wow64|wow64cpu|wow64win|wowarmhw|ws2_32)(\.dll)?"\)?$'

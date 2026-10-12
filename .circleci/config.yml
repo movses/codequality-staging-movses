@@ -39,8 +39,8 @@ jobs:
             - run:
                   name: Install opengrep
                   command: |          
-                    OPENGREP_SHA256="35779bdd72e92129c8df2a77f0c55e8c08356801ea92591ef32108d6b28d564c"
-                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.30.0/opengrep_manylinux_x86
+                    OPENGREP_SHA256="a66aa3278457f02b287b985a45b6762aebcaba5000f2689245fd1ed86d1456c7"
+                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.30.2/opengrep_manylinux_x86
                     echo "${OPENGREP_SHA256}  /usr/local/bin/opengrep" | sha256sum --check
                     sudo chmod +x /usr/local/bin/opengrep
                     opengrep --version
@@ -64,12 +64,10 @@ jobs:
             - aws-cli/install
             - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 947098647156.dkr.ecr.eu-west-1.amazonaws.com
             - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
             # spotbugs lambda image
             - run: docker build --platform=linux/amd64 -t aikido-security/sast-spotbugs . -f spotbugs.Dockerfile
             - run: docker tag aikido-security/sast-spotbugs:latest 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_batch_production:
@@ -105,13 +103,11 @@ jobs:
             - aws-cli/install
             - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 881830977366.dkr.ecr.eu-west-1.amazonaws.com
             - run: docker push 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
              # spotbugs lambda image
             - run: docker build --platform=linux/amd64 -t aikido-security/sast-spotbugs . -f spotbugs.Dockerfile
             - run: docker tag aikido-security/sast-spotbugs:latest 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: docker push 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_production_us:
@@ -125,10 +121,8 @@ jobs:
             - run:
                   name: Deploy lambdas in US
                   command: |
-                        set -euo pipefail                  
-                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        set -euo pipefail
                         aws lambda update-function-code --region us-east-1 --function-name lambda-iac --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
                         aws lambda update-function-code --region us-east-1 --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_production_sydney:
@@ -142,13 +136,84 @@ jobs:
             - run:
                   name: Deploy lambdas in Sydney
                   command: |
-                        set -euo pipefail                  
-                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        set -euo pipefail
                         aws lambda update-function-code --region ap-southeast-2 --function-name lambda-iac --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
                         aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
+    checkout_onprem_images:
+      docker: *base_image
+      resource_class: small
+      circleci_ip_ranges: true
+      steps:
+        - checkout
+        - persist_to_workspace:
+            root: .
+            paths:
+              - .
+
+    publish_onprem_images:
+      machine:
+        image: ubuntu-2204:current
+        docker_layer_caching: true
+      resource_class: large
+      parameters:
+        aws_role_arn:
+          type: string
+        component:
+          type: string
+          default: ""
+      environment:
+        ONPREM_COMPONENT: << parameters.component >>
+      steps:
+        - attach_workspace:
+            at: .
+        - aws-cli/setup:
+            profile_name: s3-releases
+            version: "2.35.2"
+            override_installed: true
+            role_arn: << parameters.aws_role_arn >>
+            region: eu-west-1
+        - run:
+            name: Publish on-prem image
+            command: |
+              bash .docker/onprem/publish-images.sh
+
 workflows:
+    onprem_release:
+      jobs:
+        - checkout_onprem_images:
+            filters:
+              branches:
+                ignore: /.*/
+              tags:
+                only: /^onprem-(dev|prod)-v.*/
+        - publish_onprem_images:
+            requires:
+              - checkout_onprem_images
+            name: publish_onprem_dev-<< matrix.component >>
+            aws_role_arn: "arn:aws:iam::947098647156:role/circleci-deployment-s3-onprem"
+            matrix:
+              parameters:
+                component: ["lambda-sast-iac", "lambda-sast-opengrep"]
+            filters:
+              branches:
+                ignore: /.*/
+              tags:
+                only: /^onprem-dev-v.*/
+        - publish_onprem_images:
+            requires:
+              - checkout_onprem_images
+            name: publish_onprem_prod-<< matrix.component >>
+            aws_role_arn: "arn:aws:iam::881830977366:role/circleci-deployment-s3-onprem-2"
+            matrix:
+              parameters:
+                component: ["lambda-sast-iac", "lambda-sast-opengrep"]
+            filters:
+              branches:
+                ignore: /.*/
+              tags:
+                only: /^onprem-prod-v.*/
+
     version: 2
     default_pipeline:
         jobs:

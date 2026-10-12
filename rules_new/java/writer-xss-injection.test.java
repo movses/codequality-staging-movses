@@ -98,6 +98,14 @@ public class ResponseUtil {
         String name = request.getParameter("name");
         // ok: AIK_java_servletresponse-writer-xss
         response.getWriter().write("hi" + org.owasp.ESAPI.encode().encodeForHTML(name));
+        // ok: AIK_java_servletresponse-writer-xss
+        response.getWriter().write("hi" + org.owasp.encoder.Encode.forJavaScript(name));
+        // ok: AIK_java_servletresponse-writer-xss
+        response.getWriter().write("hi" + org.owasp.encoder.Encode.forHtml(name));
+        // ok: AIK_java_servletresponse-writer-xss
+        response.getWriter().write("hi" + Encode.forJavaScript(name));
+        // ok: AIK_java_servletresponse-writer-xss
+        response.getWriter().write("hi" + Encode.forHtml(name));
     }
 }
 
