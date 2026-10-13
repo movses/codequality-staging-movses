@@ -2,9 +2,9 @@ rules:
   - id: AIK_js_noent-libxml
     languages:
       - javascript
-    message: Detected use of parseXml() function with the `noent` field set to `true`.
-      This can lead to an XML External Entities (XXE) attack if untrusted data is passed
-      into it.
+    message: Detected use of parseXml() or parseXmlString() with the `noent` field set
+      to `true`. This can lead to an XML External Entities (XXE) attack if untrusted
+      data is passed into it.
     severity: ERROR
     mode: taint
     pattern-sources:
@@ -18,23 +18,32 @@ rules:
       - pattern-either:
           - patterns:
               - pattern-either:
-                  - pattern: $VM.runInContext("$CMD", ...)
-                  - pattern: $VM.runInNewContext("$CMD", ...)
-                  - pattern: $VM.runInThisContext("$CMD", ...)
-                  - pattern: $VM.compileFunction("$CMD", ...)
+                  - pattern: $_.runInContext("$CMD", ...)
+                  - pattern: $_.runInNewContext("$CMD", ...)
+                  - pattern: $_.runInThisContext("$CMD", ...)
+                  - pattern: $_.compileFunction("$CMD", ...)
               - metavariable-pattern:
                   language: typescript
                   metavariable: $CMD
-                  pattern-either:
-                    - pattern: '$LIBXML.parseXml($PARAM, {..., noent: true, ...}, ...)'
-                    - patterns:
-                        - pattern-inside: |
-                              $OPTS = {..., noent: true, ...}  
-                              ...
-                        - pattern: $LIBXML.parseXml( $PARAM, $OPTS )
-          - pattern: '$LIBXML.parseXml($PARAM, {..., noent: true, ...}, ...)'
+                  patterns:
+                    - pattern-either:
+                        - pattern: '$_.$PARSE($PARAM, {..., noent: true, ...}, ...)'
+                        - patterns:
+                            - pattern-inside: |
+                                $OPTS = {..., noent: true, ...}
+                                ...
+                            - pattern: $_.$PARSE($PARAM, $OPTS)
+                    - metavariable-regex:
+                        metavariable: $PARSE
+                        regex: ^(parseXml|parseXmlString)$
           - patterns:
-              - pattern-inside: |
-                  $OPTS = {..., noent: true, ...}
-                  ...
-              - pattern: $LIBXML.parseXml( $PARAM, $OPTS )
+              - pattern-either:
+                  - pattern: '$_.$PARSE($PARAM, {..., noent: true, ...}, ...)'
+                  - patterns:
+                      - pattern-inside: |
+                          $OPTS = {..., noent: true, ...}
+                          ...
+                      - pattern: $_.$PARSE($PARAM, $OPTS)
+              - metavariable-regex:
+                  metavariable: $PARSE
+                  regex: ^(parseXml|parseXmlString)$
