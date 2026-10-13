@@ -1,0 +1,78 @@
+rules:
+  - id: AIK_python_jinja2_ssti
+    message: Server-side template injection
+    languages:
+      - python
+    mode: taint
+    severity: ERROR
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              def $_(..., $SOURCE, ...):
+                ...
+          - focus-metavariable: $SOURCE
+          - metavariable-regex:
+              metavariable: $SOURCE
+              regex: '^(?!self$|cls$).+$'
+      - pattern: request
+      - pattern: session
+      - pattern: input(...)
+      - pattern: raw_input(...)
+      - pattern: sys.argv
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $SRC
+          - pattern-either:
+              - pattern: jinja2. ... .Template($SRC, ...)
+              - pattern: jinja2. ... .Template(..., source=$SRC, ...)
+              - pattern: Template(..., source=$SRC, ...)
+              - pattern: jinja2. ... .NativeTemplate($SRC, ...)
+              - pattern: jinja2. ... .NativeTemplate(..., source=$SRC, ...)
+              - pattern: jinja2.Environment(...).from_string($SRC, ...)
+              - pattern: jinja2.Environment(...).from_string(..., source=$SRC, ...)
+              - pattern: jinja2.Environment(...).compile($SRC, ...)
+              - pattern: jinja2.Environment(...).compile_expression($SRC, ...)
+              - pattern: jinja2.Environment(...).compile_expression(..., source=$SRC, ...)
+              - pattern: jinja2.nativetypes.NativeEnvironment(...).from_string($SRC, ...)
+              - pattern: jinja2.nativetypes.NativeEnvironment(...).from_string(..., source=$SRC, ...)
+              - pattern: jinja2.nativetypes.NativeEnvironment(...).compile_expression($SRC, ...)
+              - pattern: jinja2.nativetypes.NativeEnvironment(...).compile_expression(..., source=$SRC, ...)
+              - pattern: render_template_string($SRC, ...)
+              - pattern: render_template_string(..., source=$SRC, ...)
+              - pattern: stream_template_string($SRC, ...)
+              - pattern: stream_template_string(..., source=$SRC, ...)
+              - pattern: $_.render_template_string($SRC, ...)
+              - pattern: $_.render_template_string(..., source=$SRC, ...)
+              - pattern: $_.stream_template_string($SRC, ...)
+              - pattern: $_.stream_template_string(..., source=$SRC, ...)
+              - pattern: $_.jinja_env.from_string($SRC, ...)
+              - pattern: $_.jinja_env.from_string(..., source=$SRC, ...)
+              - pattern: $_.jinja_env.compile($SRC, ...)
+              - pattern: $_.jinja_env.compile_expression($SRC, ...)
+              - pattern: $_.jinja_env.compile_expression(..., source=$SRC, ...)
+              - pattern: |
+                  $_["jinja2"].from_string($SRC, ...)
+              - pattern: |
+                  $_["jinja2"].from_string(..., source=$SRC, ...)
+              - patterns:
+                  - pattern-inside: |
+                      $ENV = jinja2.Environment(...)
+                      ...
+                  - pattern-either:
+                      - pattern: $ENV.from_string($SRC, ...)
+                      - pattern: $ENV.from_string(..., source=$SRC, ...)
+                      - pattern: $ENV.compile($SRC, ...)
+                      - pattern: $ENV.compile_expression($SRC, ...)
+                      - pattern: $ENV.compile_expression(..., source=$SRC, ...)
+              - patterns:
+                  - pattern-inside: |
+                      $ENV = jinja2.nativetypes.NativeEnvironment(...)
+                      ...
+                  - pattern-either:
+                      - pattern: $ENV.from_string($SRC, ...)
+                      - pattern: $ENV.from_string(..., source=$SRC, ...)
+                      - pattern: $ENV.compile_expression($SRC, ...)
+                      - pattern: $ENV.compile_expression(..., source=$SRC, ...)
