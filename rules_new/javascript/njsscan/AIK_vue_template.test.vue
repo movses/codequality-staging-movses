@@ -57,6 +57,36 @@ var app = new Vue({
       document.getElementById("a1").innerHTML = n;
     }
 
+<!-- ruleid: AIK_vue_template -->
+    (this.$el as HTMLElement).insertAdjacentHTML('afterbegin', banner);
+
+<!-- ruleid: AIK_vue_template -->
+    el.insertAdjacentHTML('beforeend', userHtml);
+
+<!-- ruleid: AIK_vue_template -->
+    this.$refs.banner.innerHTML = 'Results for <b>' + term + '</b>';
+
+<!-- ruleid: AIK_vue_template -->
+    this.$refs.content.innerHTML = userHtml;
+
+<!-- ruleid: AIK_vue_template -->
+    this.$refs.content.innerHTML = '<div>' + userHtml;
+
+<!-- ruleid: AIK_vue_template -->
+    this.$el.innerHTML = '<span>' + userHtml + '</span>';
+
+<!-- ruleid: AIK_vue_template -->
+    this.$el.innerHTML = userHtml;
+
+<!-- ruleid: AIK_vue_template -->
+    this.$el.innerHTML = '<div>' + userHtml;
+
+<!-- ok: AIK_vue_template -->
+    this.$el.textContent = userHtml;
+
+<!-- ok: AIK_vue_template -->
+    el.insertAdjacentText('beforeend', userHtml);
+
     if(n){
       console.log("name: " + n);
       <!-- ok: AIK_vue_template -->

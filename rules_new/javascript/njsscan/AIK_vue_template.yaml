@@ -27,3 +27,13 @@ rules:
           - pattern-inside: h('...', { ... })
           - pattern: |
               innerHTML: $INPUT
+      - patterns:
+            - pattern-either:
+                - pattern: $EL.insertAdjacentHTML('$POSITION', $INPUT);
+                - pattern: (this.$el as HTMLElement).insertAdjacentHTML('$POSITION', $INPUT);
+                - pattern: this.$refs.$EL.innerHTML = '...' + $INPUT + '...';
+                - pattern: this.$refs.$EL.innerHTML = $INPUT;
+                - pattern: this.$refs.$EL.innerHTML = '...' + $INPUT;
+                - pattern: this.$el.innerHTML = '...' + $INPUT + '...';
+                - pattern: this.$el.innerHTML = $INPUT;
+                - pattern: this.$el.innerHTML = '...' + $INPUT;

@@ -77,7 +77,7 @@ def test_shallow_clone_and_zip_produces_repo_prefixed_zip(workspace_tmpdir):
 
     with patch("git_cli._run_git", side_effect=fake_run_git):
         zip_bytes = shallow_clone_and_zip(
-            "https://example.com/some/repo.git", "deadbeef"
+            "https://example.com/some/repo.git", "deadbeef", "github"
         )
 
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
@@ -86,6 +86,34 @@ def test_shallow_clone_and_zip_produces_repo_prefixed_zip(workspace_tmpdir):
     # All entries live under the `repo/` prefix, matching the layout that
     # clone-proxy previously produced (so `ZipFolder.find_root` still works).
     assert names == ["repo/README.md", "repo/src/app.py"]
+
+
+def test_shallow_clone_and_zip_for_azure_devops_has_no_root_folder(workspace_tmpdir):
+    fake_run_git, _calls = _fake_run_git_factory({"README.md": b"hello\n", "src/app.py": b"print('hi')\n"})
+
+    with patch("git_cli._run_git", side_effect=fake_run_git):
+        zip_bytes = shallow_clone_and_zip("https://example.com/some/repo.git", "deadbeef", "azure_devops")
+
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+        assert sorted(zf.namelist()) == ["README.md", "src/app.py"]
+
+
+@pytest.mark.parametrize("scm_type", ["azure_devops", "github", "gitlab", "bitbucket"])
+def test_get_scm_repo_full_scan_paths_have_no_root_folder(monkeypatch, workspace_tmpdir, scm_type):
+    """End to end with real git: the paths the scanners see must not start with `repo/`."""
+    import scm
+
+    monkeypatch.setattr(git_cli, "IS_ISOLATED_LAMBDA", "1")
+    bare_dir, shas = _init_bare_remote_with_commits(
+        workspace_tmpdir, {"override-investigation/index.js": b"var a = 1;\n"},
+    )
+
+    folder = scm.get_scm_repo(scm_type, {
+        "git_url": bare_dir, "commit_sha": shas[0],
+        "scm_repo_download_url": "https://example.com/zip", "scm_repo_uid": "uid",
+    })
+
+    assert [str(path) for path in folder.file_pathes()] == ["override-investigation/index.js"]
 
 
 def test_shallow_clone_and_zip_strips_dot_git(workspace_tmpdir):
@@ -100,7 +128,7 @@ def test_shallow_clone_and_zip_strips_dot_git(workspace_tmpdir):
     fake_run_git, _calls = _fake_run_git_factory(seed)
 
     with patch("git_cli._run_git", side_effect=fake_run_git):
-        zip_bytes = shallow_clone_and_zip("https://example.com/r.git", "abc")
+        zip_bytes = shallow_clone_and_zip("https://example.com/r.git", "abc", "github")
 
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
         names = zf.namelist()
@@ -137,9 +165,9 @@ def test_zip_working_tree_skips_directories(workspace_tmpdir):
 
 def test_shallow_clone_and_zip_requires_args():
     with pytest.raises(ValueError):
-        shallow_clone_and_zip("", "deadbeef")
+        shallow_clone_and_zip("", "deadbeef", "github")
     with pytest.raises(ValueError):
-        shallow_clone_and_zip("https://example.com/r.git", "")
+        shallow_clone_and_zip("https://example.com/r.git", "", "github")
 
 
 def _init_repo_with_two_commits(root, files_before, files_after):
@@ -428,7 +456,7 @@ def test_run_git_always_disables_hooks(workspace_tmpdir):
         return fake_run_git(args, timeout)
 
     with patch("git_cli._run_git", side_effect=wrapper):
-        shallow_clone_and_zip("https://example.com/r.git", "abc")
+        shallow_clone_and_zip("https://example.com/r.git", "abc", "github")
 
     assert captured, "expected git_cli to issue git commands"
     for argv in captured:
@@ -585,7 +613,7 @@ def test_sparse_clone_and_extract_passes_deduped_nonempty_shas(monkeypatch, work
 
     assert captured["git_url"] == "https://example.com/r.git"
     assert captured["shas"] == ["aaa", "bbb"]
-    assert captured["timeout"] == 60
+    assert captured["timeout"] == 80
     assert result["start_zip"] == b"zip"
     assert result["end_zip"] == b"zip"
     assert result["added_lines"]["app.py"]["added_lines"] == [1]
