@@ -61,6 +61,9 @@ MESSAGE_FIELDS = [
     # "codequality_default_rules", # default_rules may be an empty list when only custom rules are being used.
 ]
 
+ISOLATED_CODEQUALITY_FLAG = "codequality_isolated_lambda"
+ISOLATED_CODEQUALITY_FUNCTION = "codequality-isolated"
+
 
 def get_environment() -> Environment:
     """
@@ -219,6 +222,44 @@ def handle_sqs_error(error: Exception) -> Tuple[bool, str]:
     return False, error_msg
 
 
+def uses_isolated_codequality_lambda(event: Dict[str, Any]) -> bool:
+    return ISOLATED_CODEQUALITY_FLAG in (event.get("featureflags") or [])
+
+
+def invoke_isolated_codequality_lambda(data: Dict[str, Any], tenant_id: str) -> Tuple[bool, str]:
+    """Invoke the tenant-isolated codequality lambda.
+
+    boto3 1.39 does not model TenantId on Invoke, so the header is added before signing.
+    PER_TENANT functions reject invokes that omit X-Amz-Tenant-Id.
+    """
+    client = boto3.client("lambda", region_name=AWS_REGION or "eu-west-1")
+
+    def add_tenant_header(request, **_kwargs):
+        request.headers["X-Amz-Tenant-Id"] = tenant_id
+
+    client.meta.events.register("before-sign.lambda.Invoke", add_tenant_header)
+
+    try:
+        response = client.invoke(
+            FunctionName=ISOLATED_CODEQUALITY_FUNCTION,
+            InvocationType="Event",
+            Payload=json.dumps(data).encode("utf-8"),
+        )
+    except (ClientError, NoCredentialsError, EndpointConnectionError) as error:
+        error_msg = f"Failed to invoke isolated codequality lambda: {error}"
+        LOG.error(error_msg)
+        return False, error_msg
+
+    status_code = response.get("StatusCode")
+    if status_code != 202:
+        error_msg = f"Isolated codequality invoke returned HTTP {status_code}"
+        LOG.error(error_msg)
+        return False, error_msg
+
+    LOG.info("Invoked isolated codequality lambda for tenant %s", tenant_id)
+    return True, "Triggered isolated codequality lambda."
+
+
 def _invoke_local_codequality_lambda(payload: Dict[str, Any]) -> bytes:
     """
     Invoke the local codequality lambda container via the Lambda Runtime HTTP API.
@@ -252,7 +293,8 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
       - invoke local lambda-code-quality container over HTTP (no AWS SQS dependency)
 
     In other envs:
-      - send to AWS SQS queue.
+      - when codequality_isolated_lambda is set, invoke codequality-isolated directly
+      - otherwise send to the AWS SQS queue.
 
     Returns:
         Tuple[bool, str]: (success_status, message)
@@ -297,6 +339,10 @@ async def push_message_to_sqs(event: Dict[str, Any]) -> Tuple[bool, str]:
             response_bytes = _invoke_local_codequality_lambda(data)
             LOG.info(f"Local codequality lambda responded with {len(response_bytes)} bytes")
             return True, "Triggered local codequality lambda."
+
+        if uses_isolated_codequality_lambda(event):
+            LOG.info("codequality_isolated_lambda is enabled, invoking %s", ISOLATED_CODEQUALITY_FUNCTION)
+            return invoke_isolated_codequality_lambda(data, str(data["sys_group_id"]))
 
         # Create SQS client
         sqs = create_sqs_client()
