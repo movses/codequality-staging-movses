@@ -1,148 +1,123 @@
 rules:
   - id: AIK_js_jwt_unsafe_decode
-    message: JWT signature not verified
-    severity: ERROR
+    message: >-
+      JWT signature is not verified. The token is decoded without verification,
+      or the none algorithm is accepted.
     languages:
       - javascript
-    mode: search
-    patterns:
-      - pattern-either:
-        - patterns:
+    severity: ERROR
+    pattern-either:
+      # jsonwebtoken, fast-jwt, express-jwt, koa-jwt, passport-jwt, @nestjs/jwt
+      - pattern: "$_(..., { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "new $_(..., { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      # NestJS JwtModule, hapi-auth-jwt2, @fastify/jwt
+      - pattern: "verifyOptions: { ..., algorithms: [..., 'none', ...], ... }"
+      - pattern: "verify: { ..., algorithms: [..., 'none', ...], ... }"
+      - patterns:
           - pattern-either:
-            - pattern-inside: |
-                import * as $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                import $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                $VAR = require('$LIB')
-                ...
-            - pattern-inside: |
-                $VAR = await import('$LIB')
-                ...
-          - pattern: $VAR.decode($JWT, ...)
-          - pattern-not-inside: |
-              $VAR.verify($JWT, ...)
-              ...
-              $VAR.decode($JWT, ...)
+              - pattern-inside: |
+                  $OPTS.algorithms = [..., 'none', ...]
+                  ...
+              - pattern-inside: |
+                  $OPTS = { ..., algorithms: [..., 'none', ...], ... }
+                  ...
+          - pattern-either:
+              - pattern: "$_(..., $OPTS, ...)"
+              - pattern: "new $_(..., $OPTS, ...)"
+      # Imported JWT library. decode() is safe when that same token was verified first.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import * as $VAR from '$LIB'
+                  ...
+              - pattern-inside: |
+                  import $VAR from '$LIB'
+                  ...
+              - pattern-inside: |
+                  $VAR = require('$LIB')
+                  ...
+              - pattern-inside: |
+                  $VAR = await import('$LIB')
+                  ...
+          - pattern-either:
+              - patterns:
+                  - pattern: $VAR.decode($JWT, ...)
+                  - pattern-not-inside: |
+                      $VAR.verify($JWT, ...)
+                      ...
+                      $VAR.decode($JWT, ...)
+              - patterns:
+                  - pattern: $VAR.decodeToken($JWT, ...)
+                  - pattern-not-inside: |
+                      ... .verify($JWT, ...)
+                      ...
+                      $VAR.decodeToken($JWT, ...)
+              - pattern: $VAR.jwtDecode($JWT, ...)
+              - pattern: $VAR.decodeJwt($JWT, ...)
+              - pattern: $VAR.decodeProtectedHeader($JWT, ...)
           - metavariable-regex:
               metavariable: $LIB
-              regex: ^(jsonwebtoken|jws|react-native-pure-jwt|expo-jwt)$
-        - patterns:
-            - pattern: $LIB.decode($JWT, ...)
-            - pattern-not-inside: |
-                $LIB.verify($JWT, ...)
-                ...
-                $LIB.decode($JWT, ...)
-            - metavariable-regex:
-                metavariable: $LIB
-                regex: ^(jsonwebtoken|jws|react-native-pure-jwt|expo-jwt)$
-        - patterns:
+              regex: ^(jsonwebtoken|jws|react-native-pure-jwt|expo-jwt|jsontokens|(@auth0/)?jwt-decode|(panva/)?jose)$
+      # Same calls when the name itself is the module, including a named import.
+      - patterns:
           - pattern-either:
-            - pattern-inside: |
-                import * as $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                import $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                $VAR = require('$LIB')
-                ...
-            - pattern-inside: |
-                $VAR = await import('$LIB')
-                ...
-          - pattern: $VAR.decodeToken($JWT, ...)
-          - pattern-not-inside: |
-              ... .verify($JWT, ...)
-              ...
-              $VAR.decodeToken($JWT, ...)
-          - metavariable-regex:
-              metavariable: $LIB
-              regex: ^jsontokens$
-        - patterns:
-            - pattern: $LIB.decodeToken($JWT, ...)
-            - pattern-not-inside: |
-                ... .verify($JWT, ...)
-                ...
-                $LIB.decodeToken($JWT, ...)
-            - metavariable-regex:
-                metavariable: $LIB
-                regex: ^jsontokens$
-        - patterns:
+              - patterns:
+                  - pattern: $LIB.decode($JWT, ...)
+                  - pattern-not-inside: |
+                      $LIB.verify($JWT, ...)
+                      ...
+                      $LIB.decode($JWT, ...)
+                  - metavariable-regex:
+                      metavariable: $LIB
+                      regex: ^(jsonwebtoken|jws|react-native-pure-jwt|expo-jwt)$
+              - patterns:
+                  - pattern: $LIB.decodeToken($JWT, ...)
+                  - pattern-not-inside: |
+                      ... .verify($JWT, ...)
+                      ...
+                      $LIB.decodeToken($JWT, ...)
+                  - metavariable-regex:
+                      metavariable: $LIB
+                      regex: ^jsontokens$
+              - patterns:
+                  - pattern: $LIB.jwtDecode($JWT, ...)
+                  - metavariable-regex:
+                      metavariable: $LIB
+                      regex: ^(@auth0\/)?jwt-decode$
+              - patterns:
+                  - pattern-either:
+                      - pattern: $LIB.decodeJwt($JWT, ...)
+                      - pattern: $LIB.decodeProtectedHeader($JWT, ...)
+                  - metavariable-regex:
+                      metavariable: $LIB
+                      regex: ^(panva\/)?jose$
+      # jwt-simple still verifies decode(token, secret). Only the explicit skip is unsafe.
+      - patterns:
           - pattern-either:
-            - pattern-inside: |
-                import * as $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                import $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                $VAR = require('$LIB')
-                ...
-            - pattern-inside: |
-                $VAR = await import('$LIB')
-                ...
-          - pattern: $VAR.jwtDecode($JWT, ...)
-          - metavariable-regex:
-              metavariable: $LIB
-              regex: ^(@auth0\/)?jwt-decode$
-        - patterns:
-            - pattern: $LIB.jwtDecode($JWT, ...)
-            - metavariable-regex:
-                metavariable: $LIB
-                regex: ^(@auth0\/)?jwt-decode$
-        - patterns:
+              - pattern-inside: |
+                  import * as $VAR from '$LIB'
+                  ...
+              - pattern-inside: |
+                  import $VAR from '$LIB'
+                  ...
+              - pattern-inside: |
+                  $VAR = require('$LIB')
+                  ...
+              - pattern-inside: |
+                  $VAR = await import('$LIB')
+                  ...
           - pattern-either:
-            - pattern-inside: |
-                import * as $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                import $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                $VAR = require('$LIB')
-                ...
-            - pattern-inside: |
-                $VAR = await import('$LIB')
-                ...
-          - pattern-either:
-            - pattern: $VAR.decodeJwt($JWT, ...)
-            - pattern: $VAR.decodeProtectedHeader($JWT, ...)
-          - metavariable-regex:
-              metavariable: $LIB
-              regex: ^(panva\/)?jose$
-        - patterns:
-            - pattern-either:
-                - pattern: $LIB.decodeJwt($JWT, ...)
-                - pattern: $LIB.decodeProtectedHeader($JWT, ...)
-            - metavariable-regex:
-                metavariable: $LIB
-                regex: ^(panva\/)?jose$
-        - patterns:
-          - pattern-either:
-            - pattern-inside: |
-                import * as $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                import $VAR from '$LIB'
-                ...
-            - pattern-inside: |
-                $VAR = require('$LIB')
-                ...
-            - pattern-inside: |
-                $VAR = await import('$LIB')
-                ...
-          - pattern-either:
-            - pattern: $VAR.decode($JWT, $_, false)
-            - pattern: "$VAR.decode($JWT, $_,  { noVerify: true })"
+              - pattern: $VAR.decode($JWT, $_, false, ...)
+              - pattern: $VAR.decode($JWT, $_, true, ...)
+              - pattern: "$VAR.decode($JWT, $_, { ..., noVerify: true, ... }, ...)"
           - metavariable-regex:
               metavariable: $LIB
               regex: ^jwt-simple$
-        - patterns:
-            - pattern-either:
-                - pattern: $LIB.decode($JWT, $_, false)
-                - pattern: "$LIB.decode($JWT, $_,  { noVerify: true })"
-            - metavariable-regex:
-                metavariable: $LIB
-                regex: ^jwt-simple$
+      - patterns:
+          - pattern-either:
+              - pattern: $LIB.decode($JWT, $_, false, ...)
+              - pattern: $LIB.decode($JWT, $_, true, ...)
+              - pattern: "$LIB.decode($JWT, $_, { ..., noVerify: true, ... }, ...)"
+          - metavariable-regex:
+              metavariable: $LIB
+              regex: ^jwt-simple$
