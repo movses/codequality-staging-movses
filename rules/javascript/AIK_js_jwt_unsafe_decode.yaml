@@ -107,17 +107,15 @@ rules:
                   $VAR = await import('$LIB')
                   ...
           - pattern-either:
-              - pattern: $VAR.decode($JWT, $_, false, ...)
-              - pattern: $VAR.decode($JWT, $_, true, ...)
-              - pattern: "$VAR.decode($JWT, $_, { ..., noVerify: true, ... }, ...)"
+              - pattern: $VAR.decode($JWT, $_, false)
+              - pattern: "$VAR.decode($JWT, $_, { noVerify: true })"
           - metavariable-regex:
               metavariable: $LIB
               regex: ^jwt-simple$
       - patterns:
           - pattern-either:
-              - pattern: $LIB.decode($JWT, $_, false, ...)
-              - pattern: $LIB.decode($JWT, $_, true, ...)
-              - pattern: "$LIB.decode($JWT, $_, { ..., noVerify: true, ... }, ...)"
+              - pattern: $LIB.decode($JWT, $_, false)
+              - pattern: "$LIB.decode($JWT, $_, { noVerify: true })"
           - metavariable-regex:
               metavariable: $LIB
               regex: ^jwt-simple$
