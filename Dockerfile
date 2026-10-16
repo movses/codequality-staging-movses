@@ -1,9 +1,7 @@
-FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.10.11.13@sha256:098491030e324deb7f1337db96689cc300354e57688b2c71aa720071e513fada
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.14.2026.10.15.13@sha256:27483b5d8a13e85d0f8207706759a30d6a7c89e60aa9d48ec926b445bdc518d2
 
 # Update system packages
-RUN echo -n latest > /etc/dnf/vars/releasever && dnf upgrade -y
-
-RUN dnf install -y tar gzip git gcc which
+RUN echo -n latest > /etc/dnf/vars/releasever && dnf upgrade -y && dnf install -y tar gzip git gcc which
 
 # helm
 RUN dnf install -y openssl
