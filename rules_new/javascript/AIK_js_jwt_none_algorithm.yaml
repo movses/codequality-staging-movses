@@ -1,0 +1,26 @@
+rules:
+  - id: AIK_js_jwt_none_algorithm
+    message: >-
+      Algorithm is set to none for JWT token. This can nullify the integrity of
+      JWT signature.
+    languages:
+      - javascript
+    severity: ERROR
+    pattern-either:
+      # jsonwebtoken, fast-jwt, express-jwt, koa-jwt, passport-jwt, @nestjs/jwt
+      - pattern: "$_(..., { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      - pattern: "new $_(..., { ..., algorithms: [..., 'none', ...], ... }, ...)"
+      # NestJS JwtModule, hapi-auth-jwt2, @fastify/jwt
+      - pattern: "verifyOptions: { ..., algorithms: [..., 'none', ...], ... }"
+      - pattern: "verify: { ..., algorithms: [..., 'none', ...], ... }"
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $OPTS.algorithms = [..., 'none', ...]
+                  ...
+              - pattern-inside: |
+                  $OPTS = { ..., algorithms: [..., 'none', ...], ... }
+                  ...
+          - pattern-either:
+              - pattern: "$_(..., $OPTS, ...)"
+              - pattern: "new $_(..., $OPTS, ...)"
