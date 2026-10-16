@@ -2,7 +2,7 @@ rules:
   - id: AIK_js_insecure-document-method
     languages:
       - javascript
-    message: Potential XSS vulnerability
+    message: Potential XSS vulnerability. Untrusted data is written to an HTML sink, including a response body served as HTML.
     mode: taint
     severity: ERROR
     pattern-sources:
@@ -58,11 +58,49 @@ rules:
               - pattern: $_.innerHTML = $INPUT;
               - pattern: $_.outerHTML = $INPUT;
               - pattern: document.write($INPUT)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $RES.setHeader("=~/^content-type$/i", "=~/^text\/html($|;)/i")
+                  ...
+                  $RES.$WRITE($INPUT, ...)
+              - pattern-inside: |
+                  $RES.set("=~/^content-type$/i", "=~/^text\/html($|;)/i")
+                  ...
+                  $RES.$WRITE($INPUT, ...)
+              - pattern-inside: |
+                  $RES.header("=~/^content-type$/i", "=~/^text\/html($|;)/i")
+                  ...
+                  $RES.$WRITE($INPUT, ...)
+              - pattern: $RES.setHeader("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
+              - pattern: $RES.set("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
+              - pattern: $RES.header("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
+          - metavariable-regex:
+              metavariable: $WRITE
+              regex: ^(end|write|send)$
+          - focus-metavariable: $INPUT
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $RES.type("=~/^(?:\.?html|text\/html)($|;)/i")
+                  ...
+                  $RES.$WRITE($INPUT, ...)
+              - pattern-inside: |
+                  $RES.contentType("=~/^(?:\.?html|text\/html)($|;)/i")
+                  ...
+                  $RES.$WRITE($INPUT, ...)
+              - pattern: $RES.type("=~/^(?:\.?html|text\/html)($|;)/i").$WRITE($INPUT, ...)
+              - pattern: $RES.contentType("=~/^(?:\.?html|text\/html)($|;)/i").$WRITE($INPUT, ...)
+          - metavariable-regex:
+              metavariable: $WRITE
+              regex: ^(end|write|send)$
+          - focus-metavariable: $INPUT
     pattern-sanitizers:
       - patterns:
         - pattern-either:
             - pattern: parseInt(...)
             - pattern: htmlEscape(...)
+            - pattern: escapeHtml(...)
             - pattern: sanitizeHtml(...)
             - pattern: attrEscape(...)
       - patterns:
