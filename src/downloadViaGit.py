@@ -36,8 +36,7 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
 
     sparse_clone_failed = False
 
-    # Azure DevOps in isolated mode: use sparse clone. The first scan has no
-    # previous_scan_commit_sha; _download_via_sparse_clone falls back to start_commit_sha.
+    # Azure DevOps in isolated mode: use sparse clone
     if (params.get("scm_type") == "azure_devops"
             and params.get("scm_repo_url")
             and IS_ISOLATED_LAMBDA == "1"):
