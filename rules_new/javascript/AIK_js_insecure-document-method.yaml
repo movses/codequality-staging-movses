@@ -63,24 +63,24 @@ rules:
               - patterns:
                   - pattern-either:
                       - pattern-inside: |
-                          $RES.$SET_HEADER($NAME, $VALUE)
+                          $RES.$SET_HEADER("$NAME", "$VALUE")
                           ...
                           $RES.$WRITE($INPUT, ...)
-                      - pattern: $RES.$SET_HEADER($NAME, $VALUE).$WRITE($INPUT, ...)
+                      - pattern: $RES.$SET_HEADER("$NAME", "$VALUE").$WRITE($INPUT, ...)
                   - metavariable-regex:
                       metavariable: $NAME
-                      regex: "(?i)^['\"]content-type['\"]$"
+                      regex: "(?i)^(content-type)$"
               - pattern-inside: |
-                  $RES.$SET_HEADER($VALUE)
+                  $RES.$SET_HEADER("$VALUE")
                   ...
                   $RES.$WRITE($INPUT, ...)
-              - pattern: $RES.$SET_HEADER($VALUE).$WRITE($INPUT, ...)
+              - pattern: $RES.$SET_HEADER("$VALUE").$WRITE($INPUT, ...)
           - metavariable-regex:
               metavariable: $SET_HEADER
               regex: ^(setHeader|set|header|type|contentType)$
           - metavariable-regex:
               metavariable: $VALUE
-              regex: "(?i)^['\"]?(?:\\.?html|text/html)(?:;[^'\"]*)?['\"]?$"
+              regex: "(?i)^(\\.?html|text/html).*$"
           - metavariable-regex:
               metavariable: $WRITE
               regex: ^(end|write|send)$
