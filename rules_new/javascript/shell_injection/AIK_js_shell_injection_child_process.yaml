@@ -20,22 +20,22 @@ rules:
         - patterns:
           - pattern-either:
               - pattern-inside: |
-                  $CP = require("$MOD").$EXEC
+                  $_ = require("$MOD").$EXEC
                   ...
               - pattern-inside: |
-                  $CP = require("$MOD")
+                  $_ = require("$MOD")
                   ...
               - pattern-inside: |
-                  import $CP = require("$MOD");
+                  import $_ = require("$MOD");
                   ...
               - pattern-inside: |
-                  import { $EXEC as $CP } from "$MOD";
+                  import { $EXEC as $_ } from "$MOD";
                   ...
               - pattern-inside: |
-                  import * as $CP from "$MOD";
+                  import * as $_ from "$MOD";
                   ...
               - pattern-inside: |
-                  import $CP from "$MOD";
+                  import $_ from "$MOD";
                   ...
           - metavariable-regex:
               metavariable: $MOD
