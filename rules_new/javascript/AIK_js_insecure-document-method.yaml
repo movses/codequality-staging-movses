@@ -61,36 +61,18 @@ rules:
       - patterns:
           - pattern-either:
               - pattern-inside: |
-                  $RES.setHeader("=~/^content-type$/i", "=~/^text\/html($|;)/i")
+                  $RES.$SET_HEADER("=~/^content-type$/i", "=~/^text\/html($|;)/i")
                   ...
                   $RES.$WRITE($INPUT, ...)
               - pattern-inside: |
-                  $RES.set("=~/^content-type$/i", "=~/^text\/html($|;)/i")
+                  $RES.$SET_HEADER("=~/^(?:\.?html|text\/html)($|;)/i")
                   ...
                   $RES.$WRITE($INPUT, ...)
-              - pattern-inside: |
-                  $RES.header("=~/^content-type$/i", "=~/^text\/html($|;)/i")
-                  ...
-                  $RES.$WRITE($INPUT, ...)
-              - pattern: $RES.setHeader("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
-              - pattern: $RES.set("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
-              - pattern: $RES.header("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
+              - pattern: $RES.$SET_HEADER("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
+              - pattern: $RES.$SET_HEADER("=~/^(?:\.?html|text\/html)($|;)/i").$WRITE($INPUT, ...)
           - metavariable-regex:
-              metavariable: $WRITE
-              regex: ^(end|write|send)$
-          - focus-metavariable: $INPUT
-      - patterns:
-          - pattern-either:
-              - pattern-inside: |
-                  $RES.type("=~/^(?:\.?html|text\/html)($|;)/i")
-                  ...
-                  $RES.$WRITE($INPUT, ...)
-              - pattern-inside: |
-                  $RES.contentType("=~/^(?:\.?html|text\/html)($|;)/i")
-                  ...
-                  $RES.$WRITE($INPUT, ...)
-              - pattern: $RES.type("=~/^(?:\.?html|text\/html)($|;)/i").$WRITE($INPUT, ...)
-              - pattern: $RES.contentType("=~/^(?:\.?html|text\/html)($|;)/i").$WRITE($INPUT, ...)
+              metavariable: $SET_HEADER
+              regex: ^(setHeader|set|header|type|contentType)$
           - metavariable-regex:
               metavariable: $WRITE
               regex: ^(end|write|send)$

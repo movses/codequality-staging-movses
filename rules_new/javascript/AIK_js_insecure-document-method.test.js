@@ -300,3 +300,37 @@ function staticPage(req, res) {
   // ok: AIK_js_insecure-document-method
   res.end('<h1>Dashboard</h1>');
 }
+
+function expressType(req, res) {
+  res.type('html');
+  // ruleid: AIK_js_insecure-document-method
+  res.send(req.body.comment);
+}
+
+function expressDotHtml(req, res) {
+  res.type('.html');
+  // ruleid: AIK_js_insecure-document-method
+  res.write(req.params.note);
+}
+
+function expressTypeChain(req, res) {
+  // ruleid: AIK_js_insecure-document-method
+  res.type('text/html').send(req.query.msg);
+}
+
+function expressContentType(req, res) {
+  res.contentType('html');
+  // ruleid: AIK_js_insecure-document-method
+  res.end(req.query.fragment);
+}
+
+function expressContentTypeChain(req, res) {
+  // ruleid: AIK_js_insecure-document-method
+  res.contentType('text/html').end(req.query.msg);
+}
+
+function jsonType(req, res) {
+  res.type('json');
+  // ok: AIK_js_insecure-document-method
+  res.send(req.query.q);
+}
