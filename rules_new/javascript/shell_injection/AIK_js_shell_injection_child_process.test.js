@@ -64,6 +64,84 @@ app.get('/node-prefix', (req, res) => {
   return res.send('ok');
 })
 
+app.post('/thumb', (req, res) => {
+// ruleid: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], { shell: true });
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-sync', (req, res) => {
+// ruleid: AIK_js_shell_injection_child_process
+  const proc = spawnSync('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], { shell: true });
+  return res.send(proc.stdout);
+});
+
+app.post('/thumb-cp', (req, res) => {
+// ruleid: AIK_js_shell_injection_child_process
+  cp.spawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], { shell: true });
+  return res.send('ok');
+});
+
+app.post('/thumb-node', (req, res) => {
+// ruleid: AIK_js_shell_injection_child_process
+  nodeSpawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], { shell: true });
+// ruleid: AIK_js_shell_injection_child_process
+  nodeCp.spawn('convert', [req.query.src, '-resize', req.query.size, '/tmp/thumb.png'], { shell: true });
+  return res.send('ok');
+});
+
+app.post('/thumb-args', (req, res) => {
+  const args = [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'];
+// ruleid: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', args, { shell: true });
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-options', (req, res) => {
+  const options = { shell: true };
+// ruleid: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], options);
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-bash', (req, res) => {
+// ruleid: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], { shell: '/bin/bash' });
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-command', (req, res) => {
+// ruleid: AIK_js_shell_injection_child_process
+  const proc = spawn(req.body.cmd, { shell: true });
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-no-shell', (req, res) => {
+// ok: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png']);
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-shell-false', (req, res) => {
+// ok: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', [req.body.src, '-resize', req.body.size, '/tmp/thumb.png'], { shell: false });
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-literal', (req, res) => {
+// ok: AIK_js_shell_injection_child_process
+  const proc = spawn('convert', ['input.png', '-resize', '100x100', '/tmp/thumb.png'], { shell: true });
+  proc.on('close', () => res.send('ok'));
+});
+
+app.post('/thumb-literal-sync', (req, res) => {
+// ok: AIK_js_shell_injection_child_process
+  const args = ['input.png', '-resize', '100x100', '/tmp/thumb.png'];
+  const options = { shell: true };
+  const proc = spawnSync('convert', args, options);
+  return res.send(proc.stdout);
+});
+
 app.listen(8000);
 
 

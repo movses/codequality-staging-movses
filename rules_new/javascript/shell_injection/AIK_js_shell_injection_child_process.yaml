@@ -17,6 +17,43 @@ rules:
           - focus-metavariable: $CODE
     pattern-sinks:
       - patterns:
+        - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $CP = require("$MOD").$EXEC
+                  ...
+              - pattern-inside: |
+                  $CP = require("$MOD")
+                  ...
+              - pattern-inside: |
+                  import $CP = require("$MOD");
+                  ...
+              - pattern-inside: |
+                  import { $EXEC as $CP } from "$MOD";
+                  ...
+              - pattern-inside: |
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+        - pattern-either:
+            - pattern: |
+                $EXEC(..., $ARGS, ..., {..., shell: true, ...})
+            - patterns:
+              - metavariable-regex:
+                  metavariable: $SHELL
+                  regex: (?i)^["'`]?(.*[\\/])?(r?bash|sh|dash|ash|zsh|fish|k?sh(93)?|mksh|t?csh|cmd|powershell|pwsh|true)(\.exe)?["'`]?$
+              - pattern: |
+                  $EXEC(..., $ARGS, ..., {..., shell: "$SHELL", ...})
+        - metavariable-regex:
+            metavariable: $EXEC
+            regex: ^(.*\.)?(spawn|spawnSync|nodeSpawn)$
+        - focus-metavariable: $ARGS
+      - patterns:
           - pattern: child_process.$EXEC($CMD,...)
           - metavariable-regex:
               metavariable: $EXEC
