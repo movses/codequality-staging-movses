@@ -231,7 +231,11 @@ def _zip_directory(root_dir: str, arcname_prefix: str = "") -> bytes:
                 filepath = os.path.join(dirpath, filename)
                 rel = os.path.relpath(filepath, root_dir)
                 arcname = os.path.join(arcname_prefix, rel) if arcname_prefix else rel
-                zipf.write(filepath, arcname=arcname)
+                try:
+                    zipf.write(filepath, arcname=arcname)
+                except FileNotFoundError:
+                    # os.walk lists dangling symlinks; write follows them and raises, skip file and log it
+                    LOG.info("_zip_directory: skipping missing path %s", rel)
     buf.seek(0)
     return buf.read()
 
