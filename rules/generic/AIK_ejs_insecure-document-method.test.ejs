@@ -1,0 +1,56 @@
+<script>
+  var users = <%- JSON.stringify(users) %>;
+  for (var i = 0; i < users.length; i++) {
+// ruleid: AIK_ejs_insecure-document-method
+    c_name.innerHTML = users[i].name;
+// ruleid: AIK_ejs_insecure-document-method
+    c_name.innerHTML=users[i].name;
+  }
+
+// ruleid: AIK_ejs_insecure-document-method
+  el.innerHTML = userInput;
+// ok: AIK_ejs_insecure-document-method
+  el.innerHTML = "safe string";
+// ok: AIK_ejs_insecure-document-method
+  el.innerHTML = 'safe single';
+// ok: AIK_ejs_insecure-document-method
+  el.innerHTML = "";
+
+// ruleid: AIK_ejs_insecure-document-method
+  el.outerHTML = users[i].name;
+// ruleid: AIK_ejs_insecure-document-method
+  el.innerHTML = `hello ${users[i].name}`;
+
+// ruleid: AIK_ejs_insecure-document-method
+  document.write(users[i].name);
+// ok: AIK_ejs_insecure-document-method
+  document.write("safe");
+// ok: AIK_ejs_insecure-document-method
+  document.write('safe');
+
+// ruleid: AIK_ejs_insecure-document-method
+  el.innerHTML = <%- JSON.stringify(users[i].name) %>;
+
+// ok: AIK_ejs_insecure-document-method
+  el.textContent = users[i].name;
+</script>
+
+<% users.forEach(function(user, i) { %>
+// ruleid: AIK_ejs_insecure-document-method
+  c_name.innerHTML = users[i].name;
+<% }) %>
+
+<ul>
+<% itens.forEach(function(item) { %>
+// ok: AIK_ejs_insecure-document-method
+  <%= c_name.innerHTML = users[i].name; %>
+// ok: AIK_ejs_insecure-document-method
+  <%= el.outerHTML = users[i].name; %>
+// ok: AIK_ejs_insecure-document-method
+  <%= document.write(users[i].name); %>
+// ok: AIK_ejs_insecure-document-method
+  <%= el.innerHTML = "safe"; %>
+// ruleid: AIK_ejs_insecure-document-method
+  <%- c_name.innerHTML = users[i].name; %>
+<% }); %>
+</ul>
