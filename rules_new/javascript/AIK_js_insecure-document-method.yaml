@@ -60,19 +60,27 @@ rules:
               - pattern: document.write($INPUT)
       - patterns:
           - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          $RES.$SET_HEADER($NAME, $VALUE)
+                          ...
+                          $RES.$WRITE($INPUT, ...)
+                      - pattern: $RES.$SET_HEADER($NAME, $VALUE).$WRITE($INPUT, ...)
+                  - metavariable-regex:
+                      metavariable: $NAME
+                      regex: "(?i)^['\"]content-type['\"]$"
               - pattern-inside: |
-                  $RES.$SET_HEADER("=~/^content-type$/i", "=~/^text\/html($|;)/i")
+                  $RES.$SET_HEADER($VALUE)
                   ...
                   $RES.$WRITE($INPUT, ...)
-              - pattern-inside: |
-                  $RES.$SET_HEADER("=~/^(?:\.?html|text\/html)($|;)/i")
-                  ...
-                  $RES.$WRITE($INPUT, ...)
-              - pattern: $RES.$SET_HEADER("=~/^content-type$/i", "=~/^text\/html($|;)/i").$WRITE($INPUT, ...)
-              - pattern: $RES.$SET_HEADER("=~/^(?:\.?html|text\/html)($|;)/i").$WRITE($INPUT, ...)
+              - pattern: $RES.$SET_HEADER($VALUE).$WRITE($INPUT, ...)
           - metavariable-regex:
               metavariable: $SET_HEADER
               regex: ^(setHeader|set|header|type|contentType)$
+          - metavariable-regex:
+              metavariable: $VALUE
+              regex: "(?i)^['\"]?(?:\\.?html|text/html)(?:;[^'\"]*)?['\"]?$"
           - metavariable-regex:
               metavariable: $WRITE
               regex: ^(end|write|send)$
