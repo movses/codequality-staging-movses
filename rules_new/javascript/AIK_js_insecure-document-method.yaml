@@ -2,7 +2,7 @@ rules:
   - id: AIK_js_insecure-document-method
     languages:
       - javascript
-    message: Potential XSS vulnerability. Untrusted data is written to an HTML sink, including a response body served as HTML.
+    message: Potential XSS vulnerability.
     mode: taint
     severity: ERROR
     pattern-sources:
