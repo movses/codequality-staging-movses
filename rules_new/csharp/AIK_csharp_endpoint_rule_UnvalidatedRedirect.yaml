@@ -13,6 +13,11 @@ rules:
           - pattern-either:
               - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
               - pattern-inside: (..., $PARAM, ...) => { ... }
+              - patterns:
+                  - pattern-inside: $_.$METHOD(..., (..., $PARAM, ...) => ...)
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(MapGet|MapPost|MapPut|MapDelete|MapPatch|MapMethods)$
     pattern-sanitizers:
       - pattern-either:
           - pattern: HttpRouteUrl(...)
