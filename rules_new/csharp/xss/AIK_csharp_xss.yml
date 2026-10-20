@@ -26,6 +26,14 @@ rules:
       - metavariable-regex:
           metavariable: $HTTP
           regex: ^Http.*$
+  - patterns:
+    - focus-metavariable: $PARAM
+    - pattern-either:
+        - pattern-inside: $_.$METHOD(..., (..., $PARAM, ...) => { ... })
+        - pattern-inside: $_.$METHOD(..., (..., $PARAM, ...) => ...)
+    - metavariable-regex:
+        metavariable: $METHOD
+        regex: ^(MapGet|MapPost|MapPut|MapDelete|MapPatch|MapMethods)$
   pattern-sinks:
   - patterns:
     - focus-metavariable: $INPUT
@@ -64,8 +72,18 @@ rules:
       - pattern: return File($DATA, $INPUT)
       - pattern: return this.File($DATA, $INPUT)
       - pattern: $DIV.InnerHtml = <...$INPUT...>
+      - patterns:
+          - pattern-either:
+              - pattern: Results.Content($INPUT, "$MIME", ...)
+              - pattern: Results.Text($INPUT, "$MIME", ...)
+              - pattern: TypedResults.Content($INPUT, "$MIME", ...)
+              - pattern: TypedResults.Text($INPUT, "$MIME", ...)
+          - metavariable-regex:
+              metavariable: $MIME
+              regex: (?i)^(text/html|application/xhtml\+xml|application/xml|text/xml)(;.*)?$
   - patterns:
       - focus-metavariable: $PARAM2
+      - pattern-not-inside: (..., $_, ...) => { ... }
       - pattern: |
             return $PARAM2;
       - metavariable-type:
