@@ -135,3 +135,41 @@ namespace DifferentNamespace.Controllers
         }
     }
 }
+
+public static class MinimalApiRedirects
+{
+    public static void Map(WebApplication app)
+    {
+        // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapGet("/expr", (string url) => Results.Redirect(url));
+
+        // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapPost("/async-expr", async (string url) => Results.Redirect(url));
+
+        // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapGet("/query-expr", (HttpRequest request) => Results.Redirect(request.Query["next"]));
+
+        // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapPut("/typed", (string url) => TypedResults.Redirect(url));
+
+        // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapDelete("/permanent", (string url) => Results.Redirect(url, permanent: true));
+
+        // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapGet("/home", (string url) => Results.Redirect("/home"));
+
+        // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+        app.MapGet("/local", (string url) => Results.LocalRedirect(url));
+
+        app.MapGet("/checked", (string url) =>
+        {
+            if (url.IsLocalUrl())
+            {
+                // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                return Results.Redirect(url);
+            }
+
+            return Results.Redirect("/");
+        });
+    }
+}
