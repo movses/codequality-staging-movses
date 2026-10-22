@@ -72,7 +72,7 @@ public class GreeterService : Controller
         // ruleid: AIK_csharp_SSRF
         SUT.Request = new HttpRequestMessage(HttpMethod.Get, new Uri($"https://localhost/search?blabal={request.SirName}"));
         // ok: AIK_csharp_SSRF
-        SUT.Request = new HttpRequestMessage(HttpMethod.Get, new Uri($"https://localhost/search?blabal=blbl&{}=balbla"));
+        SUT.Request = new HttpRequestMessage(HttpMethod.Get, new Uri($"https://localhost/search?blabal=blbl&=balbla"));
         // ruleid: AIK_csharp_SSRF
         await _httpClient.GetAsync($"{Resource}/children?Year={request.SirName}&Month={request.Name}");
         // ruleid: AIK_csharp_SSRF
