@@ -36,6 +36,17 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
 
     sparse_clone_failed = False
 
+    # Azure DevOps in isolated mode: use sparse clone
+    if (params.get("scm_type") == "azure_devops"
+            and params.get("scm_repo_url")
+            and IS_ISOLATED_LAMBDA == "1"):
+        try:
+            start_commit_files, end_commit_files = _download_via_sparse_clone(params)
+            return _merge_start_and_end_commit_zips(start_commit_files, end_commit_files)
+        except Exception as e:
+            LOG.error("Error during sparse clone, falling back to API download without line-filtering mode: %s", str(e))
+            sparse_clone_failed = True
+
     # GitHub in isolated mode: use sparse clone
     if (params.get("scm_type") == "github"
             and params.get("scm_repo_url")
