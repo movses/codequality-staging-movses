@@ -10,7 +10,7 @@ rules:
               - pattern: Request[$_]
               - pattern: Request.Body
               - patterns:
-                  - pattern: Request.$METHOD[...]
+                  - pattern: Request.$METHOD[$_]
                   - metavariable-regex:
                       metavariable: $METHOD
                       regex: ^(QueryString|Form|Params|Query|Headers|Cookies)$
