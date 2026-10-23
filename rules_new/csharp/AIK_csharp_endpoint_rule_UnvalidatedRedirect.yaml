@@ -10,7 +10,7 @@ rules:
     pattern-sources:
       - patterns:
           - pattern-either:
-              - pattern: Request[...]
+              - pattern: Request[$_]
               - pattern: Request.Body
               - patterns:
                   - pattern: Request.$METHOD[...]
