@@ -21,6 +21,24 @@ namespace DifferentNamespace.Controllers
             group.MapGet("/redirect", (string url) =>
             {
                 // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Body);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.QueryString["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Form["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Params["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Query["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Headers["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Cookies["id"]);
+                // ok: AIK_csharp_endpoint_rule_UnvalidatedRedirect
+                Results.Redirect(Request.Harmless["id"]);
+                // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect
                 return Results.Redirect(url);
             });
             // ruleid: AIK_csharp_endpoint_rule_UnvalidatedRedirect

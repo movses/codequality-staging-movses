@@ -9,6 +9,15 @@ rules:
     severity: WARNING
     pattern-sources:
       - patterns:
+          - pattern-either:
+              - pattern: Request[$_]
+              - pattern: Request.Body
+              - patterns:
+                  - pattern: Request.$METHOD[$_]
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(QueryString|Form|Params|Query|Headers|Cookies)$
+      - patterns:
           - focus-metavariable: $PARAM
           - pattern-either:
               - pattern-inside: $TYPE $METHOD(..., $PARAM, ...) { ... }
