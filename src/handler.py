@@ -351,7 +351,7 @@ def report_helm_images(args, working_dir):
         images = find_helm_chart_images(working_dir)
         if not images:
             return
-        payload = json.dumps([{"name": name, "tag": tag} for name, tag in images])
+        payload = json.dumps({"images": [{"name": name, "tag": tag} for name, tag in images]})
         post_to_core(payload, "helm-images", args)
     except Exception as e:
         LOG.exception("Exception on report_helm_images: %s", e)
