@@ -19,6 +19,7 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
+    HELM_IMAGES_CALLBACK_URL,
     TRIGGER_PROCESSING_URL,
     CODE_QUALITY_SCAN_STATUS_URL,
     IS_ISOLATED_LAMBDA,
@@ -27,6 +28,7 @@ from config import (
     APP_ENV,
     IS_BATCH,
 )
+from helm_images import find_helm_chart_images
 from sarif import (
     enlarge_snippets,
     clean_rules,
@@ -107,6 +109,8 @@ def post_to_core(data, name, args):
 
     if name == "aikido-data":
         url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
+    elif name == "helm-images":
+        url = HELM_IMAGES_CALLBACK_URL + "?" + urlencode(params)
 
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
@@ -115,8 +119,8 @@ def post_to_core(data, name, args):
         response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
         LOG.info("Core response %s", response)
 
-        # only trigger processing when we did not just report aikido-data
-        if name != "aikido-data":
+        # only trigger processing when we did not just report aikido-data/helm-images
+        if name not in ("aikido-data", "helm-images"):
             response = urlopen(
                 Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
                 timeout=5,
@@ -335,6 +339,24 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
     post_to_core(sarif, "checkov", args)
 
 
+def report_helm_images(args, working_dir):
+    """Spider Helm charts for docker image references and report them to
+    core so they can be onboarded as public container images to scan.
+
+    Sidecar/init images (eg. envoy, istio-proxy) are frequently hardcoded in
+    a chart's values.yaml or templates and never appear in any Dockerfile,
+    so our normal base-image detection never saw them.
+    """
+    try:
+        images = find_helm_chart_images(working_dir)
+        if not images:
+            return
+        payload = json.dumps([{"name": name, "tag": tag} for name, tag in images])
+        post_to_core(payload, "helm-images", args)
+    except Exception as e:
+        LOG.exception("Exception on report_helm_images: %s", e)
+
+
 def fetch_aikido_data(args, working_dir):
     LOG.info("Fetching aikido data")
     try:
@@ -466,6 +488,7 @@ def start_scanns(event):
             # Only do this for full scans, not for CI scans where we only pull changed files (it would report partial info)
             if is_full_scan(event):
                 fetch_aikido_data(event, working_dir)
+                report_helm_images(event, working_dir)
 
             LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files, featureflags)
