@@ -1,7 +1,8 @@
+import json
 import os
 import tempfile
 
-from helm_images import find_helm_chart_images
+from helm_images import find_helm_chart_images, load_checkov_image_inventory
 
 
 def write(path, content):
@@ -10,91 +11,55 @@ def write(path, content):
         fh.write(content)
 
 
-def test_finds_image_string_in_values_yaml():
+def write_inventory(path, names):
+    write(path, json.dumps({"images": [{"name": n, "file_path": "x.yaml"} for n in names]}))
+
+
+def test_inventory_images_are_parsed_sorted_and_deduplicated():
     with tempfile.TemporaryDirectory() as tmp:
-        write(
-            os.path.join(tmp, "mychart", "Chart.yaml"),
-            "apiVersion: v2\nname: mychart\nversion: 0.1.0\n",
+        inventory = os.path.join(tmp, "images.json")
+        write_inventory(
+            inventory,
+            [
+                "myrepo/myapp:1.2.3",            # resolved from {{ .Values.image.* }}
+                "myrepo/myapp:1.2.3",            # duplicate
+                "envoyproxy/envoy:v1.28.0",      # hardcoded sidecar in a template
+                "busybox",                       # no tag -> latest
+                "myrepo/myapp@sha256:abcd1234",  # digest-pinned, skipped
+                "{{ .Values.unresolved }}",      # templated, skipped
+            ],
         )
-        write(
-            os.path.join(tmp, "mychart", "values.yaml"),
-            "image: myrepo/myapp:1.2.3\n",
-        )
 
-        images = find_helm_chart_images(tmp)
-        assert images == [("myrepo/myapp", "1.2.3")]
+        assert find_helm_chart_images(inventory) == [
+            ("busybox", "latest"),
+            ("envoyproxy/envoy", "v1.28.0"),
+            ("myrepo/myapp", "1.2.3"),
+        ]
 
 
-def test_finds_image_repository_tag_dict_shape():
+def test_missing_or_broken_inventory_yields_nothing():
     with tempfile.TemporaryDirectory() as tmp:
-        write(os.path.join(tmp, "mychart", "Chart.yaml"), "name: mychart\n")
-        write(
-            os.path.join(tmp, "mychart", "values.yaml"),
-            """
-envoy:
-  image:
-    repository: envoyproxy/envoy
-    tag: v1.27.0
-""",
-        )
+        assert find_helm_chart_images(None) == []
+        assert find_helm_chart_images(os.path.join(tmp, "nope.json")) == []
 
-        images = find_helm_chart_images(tmp)
-        assert images == [("envoyproxy/envoy", "v1.27.0")]
+        broken = os.path.join(tmp, "broken.json")
+        write(broken, "{not json")
+        assert find_helm_chart_images(broken) == []
 
 
-def test_finds_hardcoded_sidecar_image_in_template():
-    with tempfile.TemporaryDirectory() as tmp:
-        write(os.path.join(tmp, "mychart", "Chart.yaml"), "name: mychart\n")
-        write(os.path.join(tmp, "mychart", "values.yaml"), "replicaCount: 1\n")
-        write(
-            os.path.join(tmp, "mychart", "templates", "deployment.yaml"),
-            """
-spec:
-  containers:
-    - name: app
-      image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-    - name: envoy-sidecar
-      image: envoyproxy/envoy:v1.28.0
-""",
-        )
-
-        images = find_helm_chart_images(tmp)
-        assert ("envoyproxy/envoy", "v1.28.0") in images
-        # the templated app image must not be reported as a literal "{{ ... }}" ref
-        assert all("{{" not in name for name, _tag in images)
-
-
-def test_ignores_digest_pinned_and_templated_refs():
+def test_values_yaml_is_not_scanned_checkov_is_source_of_truth():
     with tempfile.TemporaryDirectory() as tmp:
         write(os.path.join(tmp, "mychart", "Chart.yaml"), "name: mychart\n")
-        write(
-            os.path.join(tmp, "mychart", "values.yaml"),
-            """
-image: myrepo/myapp@sha256:abcd1234
-sidecar:
-  image: "{{ .Values.sidecarImage }}"
-""",
-        )
+        write(os.path.join(tmp, "mychart", "values.yaml"), "image: foo/bar:1.0\n")
 
-        images = find_helm_chart_images(tmp)
-        assert images == []
+        assert find_helm_chart_images(os.path.join(tmp, "images.json")) == []
 
 
-def test_registry_hostname_with_port_is_not_mistaken_for_tag():
+def test_inventory_registry_with_port_is_not_mistaken_for_tag():
     with tempfile.TemporaryDirectory() as tmp:
-        write(os.path.join(tmp, "mychart", "Chart.yaml"), "name: mychart\n")
-        write(
-            os.path.join(tmp, "mychart", "values.yaml"),
-            "image: myregistry.internal:5000/myapp:1.0\n",
-        )
-
-        images = find_helm_chart_images(tmp)
-        assert images == [("myregistry.internal:5000/myapp", "1.0")]
-
-
-def test_no_chart_yaml_means_nothing_found():
-    with tempfile.TemporaryDirectory() as tmp:
-        write(os.path.join(tmp, "notachart", "values.yaml"), "image: foo/bar:1.0\n")
-
-        images = find_helm_chart_images(tmp)
-        assert images == []
+        inventory = os.path.join(tmp, "images.json")
+        write_inventory(inventory, ["myregistry.internal:5000/backup:2.0", "myregistry.internal:5000/backup"])
+        assert load_checkov_image_inventory(inventory) == {
+            ("myregistry.internal:5000/backup", "2.0"),
+            ("myregistry.internal:5000/backup", "latest"),
+        }

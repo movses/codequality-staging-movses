@@ -292,11 +292,19 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
+    # Written next to results.sarif by our checkov fork: every container image it
+    # finds in the rendered Helm charts / k8s manifests (see helm_images.py).
+    IMAGES_FILE_NAME = "results_images.json"
 
     env = None
+    # Make our checkov fork dump the container images it finds (results_images.json) if iac_output_images feature flag is enabled.
+    if featureflags and "iac_output_images" in featureflags:
+        env = os.environ.copy()
+        env["AIKIDO_IMAGES_OUTPUT"] = "true"
+
     # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
     if featureflags and "boost_checkov" in featureflags:
-        env = os.environ.copy()
+        env = env or os.environ.copy()
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
         env["RENDER_ASYNC_MAX_WORKERS"] = "100"
@@ -325,6 +333,13 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env=env,
     )
 
+    if featureflags and "iac_output_images" in featureflags:
+        images_inventory_path = os.path.join(working_dir, IMAGES_FILE_NAME)
+        # Only on full scans: CI scans only pull changed files and would report partial info
+        if is_full_scan(args):
+            report_helm_images(args, images_inventory_path)
+        _remove_quietly(images_inventory_path)
+
     raw_results = ""
     try:
         raw_results = open(os.path.join(working_dir, FILE_NAME)).read()
@@ -339,16 +354,27 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
     post_to_core(sarif, "checkov", args)
 
 
-def report_helm_images(args, working_dir):
-    """Spider Helm charts for docker image references and report them to
+def _remove_quietly(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def report_helm_images(args, checkov_inventory_path):
+    """Report the docker images referenced by Helm charts / k8s manifests to
     core so they can be onboarded as public container images to scan.
 
     Sidecar/init images (eg. envoy, istio-proxy) are frequently hardcoded in
     a chart's values.yaml or templates and never appear in any Dockerfile,
     so our normal base-image detection never saw them.
+
+    The images come from the inventory our checkov fork writes while rendering
+    the charts (fully resolved `helm template` output); checkov is the source
+    of truth.
     """
     try:
-        images = find_helm_chart_images(working_dir)
+        images = find_helm_chart_images(checkov_inventory_path)
         if not images:
             return
         payload = json.dumps({"images": [{"name": name, "tag": tag} for name, tag in images]})
@@ -488,8 +514,8 @@ def start_scanns(event):
             # Only do this for full scans, not for CI scans where we only pull changed files (it would report partial info)
             if is_full_scan(event):
                 fetch_aikido_data(event, working_dir)
-                report_helm_images(event, working_dir)
 
+            # also reports the images referenced by Helm charts / k8s manifests (full scans only)
             LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files, featureflags)
 
