@@ -14,11 +14,15 @@ rules:
                       - pattern: function $_(..., $ARG, ...) {...}
                       - pattern: function (..., $ARG, ...) {...}
                 - focus-metavariable: $ARG
-                - pattern-inside: |
-                      class $_ extends $EXTENDED {...}
-                - metavariable-regex:
+                - patterns:
+                  - pattern-either:
+                    - pattern-inside: |
+                         class $EXTENDED {...}
+                    - pattern-inside: |
+                         class $_ extends $EXTENDED {...}
+                  - metavariable-regex:
                       metavariable: $EXTENDED
-                      regex: .*(Controller|Model)
+                      regex: .*(Controller|Model|Builder|Query)
           - patterns:
                 # any function that accepts request (middleware)
                 - pattern: |
