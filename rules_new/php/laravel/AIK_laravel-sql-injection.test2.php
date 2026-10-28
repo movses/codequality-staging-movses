@@ -134,6 +134,56 @@ class Product extends Model
     }
 }
 
+// quoteInto sanitizer
+class QuotedUuidBuilder extends Builder
+{
+    public function whereUuidsQuoted($uuids)
+    {
+        // ok: AIK_laravel-sql-injection
+        $this->whereRaw($this->db->quoteInto('uuid IN (?)', $uuids));
+        return $this;
+    }
+
+    public function whereUuidsQuotedVar($uuids)
+    {
+        $where = $this->getConnection()->quoteInto('uuid IN (?)', $uuids);
+        // ok: AIK_laravel-sql-injection
+        $this->whereRaw($where);
+        return $this;
+    }
+
+    public function whereUuidsQuotedConcat($uuids)
+    {
+        // ok: AIK_laravel-sql-injection
+        $this->whereRaw('deleted_at IS NULL AND ' . $this->db->quoteInto('uuid = ?', $uuids));
+        return $this;
+    }
+
+    public function whereUuidsQuotedInterpolated($uuids)
+    {
+        $clause = $this->db->quoteInto('uuid = ?', $uuids);
+        // ok: AIK_laravel-sql-injection
+        $this->whereRaw("deleted_at IS NULL AND $clause");
+        return $this;
+    }
+
+    public function whereUuidsQuotedOtherSinks($uuids)
+    {
+        // ok: AIK_laravel-sql-injection
+        $this->havingRaw($this->db->quoteInto('uuid = ?', $uuids));
+        // ok: AIK_laravel-sql-injection
+        $this->selectRaw($this->db->quoteInto('? AS uuid', $uuids));
+        return $this;
+    }
+
+    public function whereUuidsPartiallyQuoted($uuids, $table)
+    {
+        // ruleid: AIK_laravel-sql-injection
+        $this->whereRaw("$table.deleted_at IS NULL AND " . $this->db->quoteInto('uuid = ?', $uuids));
+        return $this;
+    }
+}
+
 // Out of scope: neither the class nor its parent matches
 class UuidHelper
 {

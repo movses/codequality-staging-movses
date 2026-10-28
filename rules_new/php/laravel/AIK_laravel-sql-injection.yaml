@@ -151,6 +151,7 @@ rules:
                 - pattern: (bool)(...)
                 - pattern: $_->real_escape_string(...)
                 - pattern: $_->quote(...)
+                - pattern: $_->quoteInto(...)
                 - pattern: $this->db->escape(...)
                 - pattern: $db->escape(...)
                 - patterns:
