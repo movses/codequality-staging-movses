@@ -10,6 +10,7 @@ import shutil
 import base64
 import zlib
 import asyncio
+from pathlib import Path
 from subprocess import call
 
 from urllib.request import Request, urlopen
@@ -338,7 +339,7 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         # Only on full scans: CI scans only pull changed files and would report partial info
         if is_full_scan(args):
             report_helm_images(args, images_inventory_path)
-        _remove_quietly(images_inventory_path)
+        Path(images_inventory_path).unlink(missing_ok=True)
 
     raw_results = ""
     try:
@@ -352,13 +353,6 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         sanitize_virtual_compile_file_paths(working_dir)
     ])
     post_to_core(sarif, "checkov", args)
-
-
-def _remove_quietly(path):
-    try:
-        os.remove(path)
-    except OSError:
-        pass
 
 
 def report_helm_images(args, checkov_inventory_path):
@@ -377,7 +371,11 @@ def report_helm_images(args, checkov_inventory_path):
         images = find_helm_chart_images(checkov_inventory_path)
         if not images:
             return
-        payload = json.dumps({"images": [{"name": name, "tag": tag} for name, tag in images]})
+        # core resolves the scanned repository from the scan_id in the body
+        payload = json.dumps({
+            "scan_id": args.get("scan_id"),
+            "images": [{"name": name, "tag": tag} for name, tag in images],
+        })
         post_to_core(payload, "helm-images", args)
     except Exception as e:
         LOG.exception("Exception on report_helm_images: %s", e)
