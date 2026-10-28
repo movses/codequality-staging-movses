@@ -119,7 +119,7 @@ def post_to_core(data, name, args):
         if name != "aikido-data":
             response = urlopen(
                 Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
-                timeout=5,
+                timeout=10,
             ).read()
             LOG.info("Trigger processing %s", response)
     except Exception as e:
