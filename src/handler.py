@@ -298,19 +298,20 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
     IMAGES_FILE_NAME = "results_images.json"
 
     env = None
-    # Make our checkov fork dump the container images it finds (results_images.json) if iac_output_images feature flag is enabled.
-    if featureflags and "iac_output_images" in featureflags:
-        env = os.environ.copy()
-        env["AIKIDO_IMAGES_OUTPUT"] = "true"
 
     # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
     if featureflags and "boost_checkov" in featureflags:
-        env = env or os.environ.copy()
+        env = os.environ.copy()
         env["RENDER_EDGES_DUPLICATE_ITER_COUNT"] = "2"
         env["RENDER_EDGES_DUPLICATE_PERCENT"] = "50"
         env["RENDER_ASYNC_MAX_WORKERS"] = "100"
         env["AIKIDO_PARALLELIZE_TERRAFORM_MODULE_LOADER"] = "true"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
+
+    # Make our checkov fork dump the container images it finds (results_images.json) if iac_output_images feature flag is enabled.
+    if featureflags and "iac_output_images" in featureflags:
+        env = env or os.environ.copy()
+        env["AIKIDO_IMAGES_OUTPUT"] = "true"
 
     frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
     if featureflags and "enable_kustomize_scanning" in featureflags and IS_ISOLATED_LAMBDA == "1":

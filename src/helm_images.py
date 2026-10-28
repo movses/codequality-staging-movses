@@ -19,6 +19,11 @@ import os
 from logger import logger as LOG
 
 
+def find_helm_chart_images(checkov_inventory_path):
+    """Return the unique, sorted (image_name, tag) pairs from checkov's image
+    inventory."""
+    return sorted(load_checkov_image_inventory(checkov_inventory_path))
+
 def _split_name_and_tag(image_ref):
     """Split a docker image reference into (name, tag).
 
@@ -80,9 +85,3 @@ def load_checkov_image_inventory(inventory_path):
             found.add(parsed)
 
     return found
-
-
-def find_helm_chart_images(checkov_inventory_path):
-    """Return the unique, sorted (image_name, tag) pairs from checkov's image
-    inventory."""
-    return sorted(load_checkov_image_inventory(checkov_inventory_path))
