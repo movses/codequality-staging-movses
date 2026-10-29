@@ -375,7 +375,10 @@ def report_helm_images(args, checkov_inventory_path):
         # core resolves the scanned repository from the scan_id in the body
         payload = json.dumps({
             "scan_id": args.get("scan_id"),
-            "images": [{"name": name, "tag": tag} for name, tag in images],
+            "images": [
+                {"name": name, "tag": tag, "dockerfile_path": file_path}
+                for name, tag, file_path in images
+            ],
         })
         post_to_core(payload, "helm-images", args)
     except Exception as e:

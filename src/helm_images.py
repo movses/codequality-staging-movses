@@ -20,9 +20,19 @@ from logger import logger as LOG
 
 
 def find_helm_chart_images(checkov_inventory_path):
-    """Return the unique, sorted (image_name, tag) pairs from checkov's image
-    inventory."""
-    return sorted(load_checkov_image_inventory(checkov_inventory_path))
+    """Return one sorted (image_name, tag, file_path) tuple per image."""
+    # (name, tag) -> file_path. The same image can be found in several files, but we only keep one path.
+    images = {}
+
+    # Sorting makes the result deterministic: ordered by name, then tag, then path.
+    for name, tag, file_path in sorted(load_checkov_image_inventory(checkov_inventory_path)):
+        key = (name, tag)
+        # Keep the first path we see (the alphabetically first one), but let a
+        # real path replace an empty one, since "" sorts before everything else.
+        if key not in images or (not images[key] and file_path):
+            images[key] = file_path
+
+    return [(name, tag, file_path) for (name, tag), file_path in images.items()]
 
 def _split_name_and_tag(image_ref):
     """Split a docker image reference into (name, tag).
@@ -61,7 +71,7 @@ def _split_name_and_tag(image_ref):
 
 def load_checkov_image_inventory(inventory_path):
     """Read the image inventory written by our checkov fork and return a set
-    of (name, tag) pairs.
+    of (name, tag, file_path) tuples.
 
     File shape: {"images": [{"name": "envoyproxy/envoy:v1.28.0", "file_path": ..., ...}, ...]}
     A missing/unreadable file (eg. checkov crashed before writing) yields an
@@ -80,8 +90,9 @@ def load_checkov_image_inventory(inventory_path):
 
     for entry in (data or {}).get("images", []) or []:
         name = entry.get("name") if isinstance(entry, dict) else entry
+        file_path = entry.get("file_path", "") if isinstance(entry, dict) else ""
         parsed = _split_name_and_tag(name)
         if parsed:
-            found.add(parsed)
+            found.add((*parsed, file_path if isinstance(file_path, str) else ""))
 
     return found
