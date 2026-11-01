@@ -33,7 +33,7 @@ RUN checkov --version
 # Node v22x
 # Latest thet supported by Amazon linux
 RUN curl -fsSL -o setup_22.x https://rpm.nodesource.com/setup_22.x && \
-    echo "b0ed2b9b66002e7ee802e8777cf3a92b25f1ecc0129812dc6f59a43a536810cc  setup_22.x" | sha256sum -c - && \
+    echo "5192f79bed2ba67a3d8f7c680b029b827efa1ef7332a84d08e9e31a94e599734  setup_22.x" | sha256sum -c - && \
     bash setup_22.x
 RUN dnf install -y nodejs-22.23.4-1nodesource
 
