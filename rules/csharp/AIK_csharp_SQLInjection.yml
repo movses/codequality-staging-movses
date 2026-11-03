@@ -50,21 +50,20 @@ rules:
                   "$SQL" + $EXPR
               - pattern: |
                   "$SQL" + ... + $EXPR
-              - pattern: |
-                  string $STRING = "$SQL";
-                  ...
-                  $STRING += $EXPR;
-              - pattern: |
-                  string.Concat("$SQL", ..., $EXPR, ...)
-              - pattern: |
-                  string $STRING = "$SQL";
-                  ...
-                  string.Concat($STRING, ..., $EXPR, ...)
               - patterns:
                   - pattern-either:
+                      - pattern: |
+                          $STR $STRING = "$SQL";
+                          ...
+                          $STRING += $EXPR;
+                      - pattern: $STR.Concat("$SQL", ..., $EXPR, ...)
+                      - pattern: |
+                          $STR $STRING = "$SQL";
+                          ...
+                          $STR.Concat($STRING, ..., $EXPR, ...)
                       - pattern: $STR.Format("$SQL", ..., $EXPR, ...)
                       - pattern: |
-                          string $STRING = "$SQL";
+                          $STR $STRING = "$SQL";
                           ...
                           $STR.Format($STRING, ..., $EXPR, ...)
                   - metavariable-regex:
@@ -103,7 +102,7 @@ rules:
               - pattern: $INT.TryParse($VAR, ...)
           - metavariable-regex:
               metavariable: $INT
-              regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
+              regex: (?i)\b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
       - patterns:
           - pattern-either:
               - pattern: (int $X)
