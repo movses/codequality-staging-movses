@@ -65,4 +65,58 @@ public class Foo
         // ok: AIK_csharp_SQLInjection
         return "SELECT " + sbyte.Parse(baz);
     }
+
+    public string OkIntArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (int[])baz;
+    }
+
+    public string OkFloatArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (float[])baz;
+    }
+
+    public string OkLongArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (long[])baz;
+    }
+
+    public string OkDoubleArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (double[])baz;
+    }
+
+    public string OkBoolArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (bool[])baz;
+    }
+
+    public string OkGuidArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (Guid[])baz;
+    }
+
+    public string OkDateTimeArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (DateTime[])baz;
+    }
+
+    public string OkDateTimeOffsetArray(object baz)
+    {
+        // ok: AIK_csharp_SQLInjection
+        return "SELECT " + (DateTimeOffset[])baz;
+    }
+
+    public string StringArray(object baz)
+    {
+        // ruleid: AIK_csharp_SQLInjection
+        return "SELECT " + (string[])baz;
+    }
 }
