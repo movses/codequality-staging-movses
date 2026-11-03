@@ -60,12 +60,16 @@ rules:
                   string $STRING = "$SQL";
                   ...
                   string.Concat($STRING, ..., $EXPR, ...)
-              - pattern: |
-                  string.Format("$SQL", ..., $EXPR, ...)
-              - pattern: |
-                  string $STRING = "$SQL";
-                  ...
-                  string.Format($STRING, ..., $EXPR, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $STR.Format("$SQL", ..., $EXPR, ...)
+                      - pattern: |
+                          string $STRING = "$SQL";
+                          ...
+                          $STR.Format($STRING, ..., $EXPR, ...)
+                  - metavariable-regex:
+                      metavariable: $STR
+                      regex: (?i)^string$
               - pattern: $"$SQL{$EXPR}..."
               - pattern: $"$SQL{...}...{$EXPR}..."
           - metavariable-regex:
