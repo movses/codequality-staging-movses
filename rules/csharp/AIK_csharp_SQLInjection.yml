@@ -121,6 +121,14 @@ rules:
               - pattern: (DateTime? $X)
               - pattern: (DateTimeOffset $X)
               - pattern: (DateTimeOffset? $X)
+              - pattern: (int[] $X)
+              - pattern: (long[] $X)
+              - pattern: (float[] $X)
+              - pattern: (double[] $X)
+              - pattern: (bool[] $X)
+              - pattern: (Guid[] $X)
+              - pattern: (DateTime[] $X)
+              - pattern: (DateTimeOffset[] $X)
               - pattern: (int) $X
               - pattern: (long) $X
               - pattern: (float) $X
