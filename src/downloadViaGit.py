@@ -308,8 +308,14 @@ def bitbucket_server_get_repo_contents_for_ref(access_token: str, base_url: str,
         "Authorization": f"Bearer {access_token}"
     }
 
-    sanitized_project_key = urllib.parse.quote(scm_org_id, safe='')
-    sanitized_repo_slug = urllib.parse.quote(scm_repo_uid.split("/")[1], safe='')
+    # scm_repo_uid is "<PROJECT_KEY>/<repo_slug>"; scm_org_id does not always match the repo's project key
+    if "/" in scm_repo_uid:
+        project_key, repo_slug = scm_repo_uid.split("/", 1)
+    else:
+        project_key, repo_slug = scm_org_id, scm_repo_uid
+
+    sanitized_project_key = urllib.parse.quote(project_key, safe='')
+    sanitized_repo_slug = urllib.parse.quote(repo_slug, safe='')
     # keep slashes so the file path is treated as real URL path segments (unlike gitlab)
     sanitized_file_path = urllib.parse.quote(file_path, safe='/')
 

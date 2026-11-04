@@ -6,6 +6,7 @@ import requests
 from downloadViaGit import (
     with_retry_on_error,
     download_repository_specific_files_for_start_and_end_commits,
+    bitbucket_server_get_repo_contents_for_ref,
 )
 from urllib3.exceptions import MaxRetryError
 
@@ -132,6 +133,31 @@ class TestSparseCloneFallbackLog(unittest.TestCase):
         download_repository_specific_files_for_start_and_end_commits(self._params)
 
         log_error.assert_not_called()
+
+
+class TestBitbucketServerContents(unittest.TestCase):
+    @patch("downloadViaGit.requests.get")
+    def test_uses_project_key_from_repo_uid_not_org_id(self, mock_get):
+        mock_get.return_value = Mock(content=b"data")
+
+        bitbucket_server_get_repo_contents_for_ref(
+            "token", "https://bb.example.com", "AT-AT", "CY/java-goof", "iac/main.tf", "abc123"
+        )
+
+        url = mock_get.call_args.args[0]
+        self.assertEqual(url, "https://bb.example.com/rest/api/1.0/projects/CY/repos/java-goof/raw/iac/main.tf")
+        self.assertEqual(mock_get.call_args.kwargs["params"], {"at": "abc123"})
+
+    @patch("downloadViaGit.requests.get")
+    def test_falls_back_to_org_id_when_repo_uid_has_no_project(self, mock_get):
+        mock_get.return_value = Mock(content=b"data")
+
+        bitbucket_server_get_repo_contents_for_ref(
+            "token", "https://bb.example.com", "CY", "java-goof", "main.tf", "abc123"
+        )
+
+        url = mock_get.call_args.args[0]
+        self.assertEqual(url, "https://bb.example.com/rest/api/1.0/projects/CY/repos/java-goof/raw/main.tf")
 
 
 if __name__ == "__main__":
