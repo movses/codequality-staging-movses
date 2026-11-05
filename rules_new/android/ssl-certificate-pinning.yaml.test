@@ -1,9 +1,19 @@
+<!-- ok:AIK_android_ssl-certificate-pinning -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.app">
 
     <application android:networkSecurityConfig="@xml/NetworkSecurityConfig">
         ...
     </application>
+
+</manifest>
+
+<!-- ok:AIK_android_ssl-certificate-pinning -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.app">
+
+    <uses-feature android:name="android.hardware.sensor.compass"
+                          android:required="true" />
 
 </manifest>
 
