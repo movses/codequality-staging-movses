@@ -40,6 +40,8 @@ rules:
         - pattern: preg_replace(...)
         - pattern: $_::filterAttrValue(...)
         - pattern: mo_saml_filter_attr_value(...)
+        - pattern: DOMXPath::quote(...)
+        - pattern: \DOMXPath::quote(...)
     - patterns:
         - pattern: filter_var($_, $FLAG, ...)
         - metavariable-regex:

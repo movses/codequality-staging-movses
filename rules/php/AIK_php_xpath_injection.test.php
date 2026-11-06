@@ -95,3 +95,9 @@ $bar->query("//qux[@foo='" . Mo_SAML_XPath::filterAttrValue($_GET['foo'], Mo_SAM
 
 // ok: AIK_php_xpath_injection
 $bar->query("//qux[@foo='" . mo_saml_filter_attr_value($_GET['foo'], Mo_SAML_XPath::DOUBLE_QUOTE) . "']");
+
+// ok: AIK_php_xpath_injection
+$bar->query("//qux[@foo=" . DOMXPath::quote($_GET['foo']) . "]");
+
+// ok: AIK_php_xpath_injection
+$bar->query("//qux[@foo=" . \DOMXPath::quote($_GET['foo']) . "]");
