@@ -49,6 +49,9 @@ ldap_search($bar, $_GET['foo'], "(uid=bar)");
 ldap_search($bar, $baz, "(uid=" . ldap_escape($_GET['foo'], "", LDAP_ESCAPE_FILTER) . ")");
 
 // ok: AIK_php_ldap_injection
+ldap_search($bar, $baz, "(uid=" . ldap_filter_addslashes($_GET['foo']) . ")");
+
+// ok: AIK_php_ldap_injection
 ldap_search($bar, $baz, "(uid=" . (int) $_GET['foo'] . ")");
 
 // ok: AIK_php_ldap_injection

@@ -25,4 +25,6 @@ rules:
             - pattern: ldap_list($_, $_, $ARG, ...)
             - pattern: ldap_read($_, $_, $ARG, ...)
   pattern-sanitizers:
-    - pattern: ldap_escape(...)
+    - pattern-either:
+        - pattern: ldap_escape(...)
+        - pattern: ldap_filter_addslashes(...)
