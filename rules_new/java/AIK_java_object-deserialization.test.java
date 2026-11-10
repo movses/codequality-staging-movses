@@ -15,6 +15,7 @@ class UnsafeDeserialization {
     public void nativeDeserialization(InputStream in) throws Exception {
         // ruleid: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(in);
+        // ruleid: AIK_java_object-deserialization
         ois.readObject();
     }
 
@@ -104,17 +105,17 @@ class UnsafeDeserialization {
         org.apache.commons.lang3.SerializationUtils.deserialize(safeData);
     }
 
-    public void threadClassLoadingObjectInputStream(InputStream foo) throws Exception {
-        ObjectInputStream bar = new ThreadClassLoadingObjectInputStream(foo);
+    public void objectInputStreamReadObject(InputStream foo) throws Exception {
+        ObjectInputStream bar = new FooObjectInputStream(foo);
         // ruleid: AIK_java_object-deserialization
         bar.readObject();
-        ObjectInputStream baz = new qux.ThreadClassLoadingObjectInputStream(foo);
+        ObjectInputStream baz = new qux.BarObjectInputStream(foo);
         // ruleid: AIK_java_object-deserialization
         baz.readObject();
     }
 
-    public void threadClassLoadingObjectInputStreamSafe() throws Exception {
-        ObjectInputStream bar = new ThreadClassLoadingObjectInputStream(System.in);
+    public void objectInputStreamReadObjectSafe() throws Exception {
+        ObjectInputStream bar = new FooObjectInputStream(System.in);
         // ok: AIK_java_object-deserialization
         bar.readObject();
     }
@@ -142,6 +143,7 @@ class UnsafeDeserialization {
     public void fromRequestInputStream(HttpServletRequest request) throws Exception {
         // ruleid: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(request.getInputStream());
+        // ruleid: AIK_java_object-deserialization
         ois.readObject();
     }
 

@@ -34,7 +34,7 @@ rules:
           - focus-metavariable: $OBJ
           - metavariable-regex:
               metavariable: $CLS
-              regex: '(.+\.)?ThreadClassLoadingObjectInputStream'
+              regex: .*ObjectInputStream
           - pattern-inside: |
               $OBJ = new $CLS(...);
               ...
