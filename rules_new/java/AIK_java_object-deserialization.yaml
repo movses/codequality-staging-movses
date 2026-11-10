@@ -31,6 +31,15 @@ rules:
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readObjectOrNull($INPUT, ...)
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT)
       - patterns:
+          - focus-metavariable: $OBJ
+          - metavariable-regex:
+              metavariable: $CLS
+              regex: '(.+\.)?ThreadClassLoadingObjectInputStream'
+          - pattern-inside: |
+              $OBJ = new $CLS(...);
+              ...
+          - pattern: $OBJ.readObject()
+      - patterns:
           - focus-metavariable: $INPUT
           - metavariable-regex:
               metavariable: $CONFIG

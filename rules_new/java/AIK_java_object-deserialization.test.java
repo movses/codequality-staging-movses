@@ -104,6 +104,21 @@ class UnsafeDeserialization {
         org.apache.commons.lang3.SerializationUtils.deserialize(safeData);
     }
 
+    public void threadClassLoadingObjectInputStream(InputStream foo) throws Exception {
+        ObjectInputStream bar = new ThreadClassLoadingObjectInputStream(foo);
+        // ruleid: AIK_java_object-deserialization
+        bar.readObject();
+        ObjectInputStream baz = new qux.ThreadClassLoadingObjectInputStream(foo);
+        // ruleid: AIK_java_object-deserialization
+        baz.readObject();
+    }
+
+    public void threadClassLoadingObjectInputStreamSafe() throws Exception {
+        ObjectInputStream bar = new ThreadClassLoadingObjectInputStream(System.in);
+        // ok: AIK_java_object-deserialization
+        bar.readObject();
+    }
+
     public void kryoRead(Input input) {
         Kryo kryo = new Kryo();
         // ruleid: AIK_java_object-deserialization
