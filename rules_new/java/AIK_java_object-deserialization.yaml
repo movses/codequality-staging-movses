@@ -29,6 +29,7 @@ rules:
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject($INPUT, ...)
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readObjectOrNull($INPUT, ...)
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT)
+              - pattern: $_.readExternal($INPUT, ...)
       - patterns:
           - focus-metavariable: $SINK
           - metavariable-regex:
@@ -39,8 +40,14 @@ rules:
                   - pattern-inside: |
                       $SINK = new $CLASS(...);
                       ...
-                  - pattern: $SINK.readObject()
+                  - pattern-either:
+                      - pattern: $SINK.readObject()
+                      - pattern: $SINK.readUnshared()
               - pattern: (new $CLASS($SINK, ...)).readObject()
+              - pattern: (new $CLASS($SINK, ...)).readUnshared()
+      - pattern-either:
+          - pattern: $_.readResolve()
+          - pattern: $_.readObjectNoData()
       - patterns:
           - focus-metavariable: $INPUT
           - metavariable-regex:

@@ -45,6 +45,45 @@ class UnsafeDeserialization {
         bar.readObject();
     }
 
+    public void readUnshared(InputStream foo) throws Exception {
+        ObjectInputStream bar = new ObjectInputStream(foo);
+        // ruleid: AIK_java_object-deserialization
+        bar.readUnshared();
+        // ruleid: AIK_java_object-deserialization
+        new ObjectInputStream(foo).readUnshared();
+    }
+
+    public void readUnsharedSafe() throws Exception {
+        ObjectInputStream bar = new ObjectInputStream(System.in);
+        // ok: AIK_java_object-deserialization
+        bar.readUnshared();
+    }
+
+    public void readExternal(ObjectInput foo) throws Exception {
+        // ruleid: AIK_java_object-deserialization
+        new Bar().readExternal(foo);
+    }
+
+    public void readExternalSafe() throws Exception {
+        // ok: AIK_java_object-deserialization
+        new Bar().readExternal(System.in);
+    }
+
+    public void readResolve(Object foo) {
+        // ruleid: AIK_java_object-deserialization
+        foo.readResolve();
+        // ruleid: AIK_java_object-deserialization
+        foo.readObjectNoData();
+    }
+
+    public void readResolveSafe() {
+        Object bar = new Object();
+        // ok: AIK_java_object-deserialization
+        bar.readResolve();
+        // ok: AIK_java_object-deserialization
+        bar.readObjectNoData();
+    }
+
     public void jacksonReadValue(String json) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         // ok: AIK_java_object-deserialization
