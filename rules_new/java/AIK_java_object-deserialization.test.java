@@ -13,16 +13,36 @@ class UnsafeDeserialization {
     static class SafeNamedType {}
 
     public void nativeDeserialization(InputStream in) throws Exception {
-        // ruleid: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(in);
         // ruleid: AIK_java_object-deserialization
         ois.readObject();
     }
 
     public void nativeDeserializationSafe() throws Exception {
-        // ok: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(System.in);
+        // ok: AIK_java_object-deserialization
         ois.readObject();
+    }
+
+    public void objectInputStreamChained(InputStream foo) throws Exception {
+        // ruleid: AIK_java_object-deserialization
+        new ObjectInputStream(foo).readObject();
+        // ruleid: AIK_java_object-deserialization
+        new qux.BarObjectInputStream(foo).readObject();
+    }
+
+    public void objectInputStreamFiltered(InputStream foo, Object bar) throws Exception {
+        ObjectInputStream baz = new ObjectInputStream(foo);
+        baz.setObjectInputFilter(bar);
+        // ok: AIK_java_object-deserialization
+        baz.readObject();
+    }
+
+    public void objectInputStreamFilterNull(InputStream foo) throws Exception {
+        ObjectInputStream bar = new ObjectInputStream(foo);
+        bar.setObjectInputFilter(null);
+        // ok: AIK_java_object-deserialization
+        bar.readObject();
     }
 
     public void jacksonReadValue(String json) throws Exception {
@@ -141,7 +161,6 @@ class UnsafeDeserialization {
     }
 
     public void fromRequestInputStream(HttpServletRequest request) throws Exception {
-        // ruleid: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(request.getInputStream());
         // ruleid: AIK_java_object-deserialization
         ois.readObject();
