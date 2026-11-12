@@ -21,7 +21,6 @@ rules:
       - patterns:
           - focus-metavariable: $INPUT
           - pattern-either:
-              - pattern: new ObjectInputStream($INPUT, ...)
               - pattern: (com.thoughtworks.xstream.XStream $_).fromXML($INPUT, ...)
               - pattern: (org.yaml.snakeyaml.Yaml $_).load($INPUT)
               - pattern: (org.yaml.snakeyaml.Yaml $_).loadAs($INPUT, ...)
@@ -30,6 +29,25 @@ rules:
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readObject($INPUT, ...)
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readObjectOrNull($INPUT, ...)
               - pattern: (com.esotericsoftware.kryo.Kryo $_).readClassAndObject($INPUT)
+              - pattern: $_.readExternal($INPUT, ...)
+      - patterns:
+          - focus-metavariable: $SINK
+          - metavariable-regex:
+              metavariable: $CLASS
+              regex: .*ObjectInputStream
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      $SINK = new $CLASS(...);
+                      ...
+                  - pattern-either:
+                      - pattern: $SINK.readObject()
+                      - pattern: $SINK.readUnshared()
+              - pattern: (new $CLASS($SINK, ...)).readObject()
+              - pattern: (new $CLASS($SINK, ...)).readUnshared()
+      - pattern-either:
+          - pattern: $_.readResolve()
+          - pattern: $_.readObjectNoData()
       - patterns:
           - focus-metavariable: $INPUT
           - metavariable-regex:
@@ -45,3 +63,8 @@ rules:
                       ...
                   - pattern: (com.fasterxml.jackson.databind.ObjectMapper $MAPPER).$READ($INPUT, ...)
               - pattern: (com.fasterxml.jackson.databind.ObjectMapper $_).$CONFIG(...).$READ($INPUT, ...)
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $OBJ.setObjectInputFilter($_)
+          - focus-metavariable: $OBJ
+        by-side-effect: true

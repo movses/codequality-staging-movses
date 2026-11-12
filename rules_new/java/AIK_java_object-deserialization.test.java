@@ -13,15 +13,75 @@ class UnsafeDeserialization {
     static class SafeNamedType {}
 
     public void nativeDeserialization(InputStream in) throws Exception {
-        // ruleid: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(in);
+        // ruleid: AIK_java_object-deserialization
         ois.readObject();
     }
 
     public void nativeDeserializationSafe() throws Exception {
-        // ok: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(System.in);
+        // ok: AIK_java_object-deserialization
         ois.readObject();
+    }
+
+    public void objectInputStreamChained(InputStream foo) throws Exception {
+        // ruleid: AIK_java_object-deserialization
+        new ObjectInputStream(foo).readObject();
+        // ruleid: AIK_java_object-deserialization
+        new qux.BarObjectInputStream(foo).readObject();
+    }
+
+    public void objectInputStreamFiltered(InputStream foo, Object bar) throws Exception {
+        ObjectInputStream baz = new ObjectInputStream(foo);
+        baz.setObjectInputFilter(bar);
+        // ok: AIK_java_object-deserialization
+        baz.readObject();
+    }
+
+    public void objectInputStreamFilterNull(InputStream foo) throws Exception {
+        ObjectInputStream bar = new ObjectInputStream(foo);
+        bar.setObjectInputFilter(null);
+        // ok: AIK_java_object-deserialization
+        bar.readObject();
+    }
+
+    public void readUnshared(InputStream foo) throws Exception {
+        ObjectInputStream bar = new ObjectInputStream(foo);
+        // ruleid: AIK_java_object-deserialization
+        bar.readUnshared();
+        // ruleid: AIK_java_object-deserialization
+        new ObjectInputStream(foo).readUnshared();
+    }
+
+    public void readUnsharedSafe() throws Exception {
+        ObjectInputStream bar = new ObjectInputStream(System.in);
+        // ok: AIK_java_object-deserialization
+        bar.readUnshared();
+    }
+
+    public void readExternal(ObjectInput foo) throws Exception {
+        // ruleid: AIK_java_object-deserialization
+        new Bar().readExternal(foo);
+    }
+
+    public void readExternalSafe() throws Exception {
+        // ok: AIK_java_object-deserialization
+        new Bar().readExternal(System.in);
+    }
+
+    public void readResolve(Object foo) {
+        // ruleid: AIK_java_object-deserialization
+        foo.readResolve();
+        // ruleid: AIK_java_object-deserialization
+        foo.readObjectNoData();
+    }
+
+    public void readResolveSafe() {
+        Object bar = new Object();
+        // ok: AIK_java_object-deserialization
+        bar.readResolve();
+        // ok: AIK_java_object-deserialization
+        bar.readObjectNoData();
     }
 
     public void jacksonReadValue(String json) throws Exception {
@@ -104,6 +164,21 @@ class UnsafeDeserialization {
         org.apache.commons.lang3.SerializationUtils.deserialize(safeData);
     }
 
+    public void objectInputStreamReadObject(InputStream foo) throws Exception {
+        ObjectInputStream bar = new FooObjectInputStream(foo);
+        // ruleid: AIK_java_object-deserialization
+        bar.readObject();
+        ObjectInputStream baz = new qux.BarObjectInputStream(foo);
+        // ruleid: AIK_java_object-deserialization
+        baz.readObject();
+    }
+
+    public void objectInputStreamReadObjectSafe() throws Exception {
+        ObjectInputStream bar = new FooObjectInputStream(System.in);
+        // ok: AIK_java_object-deserialization
+        bar.readObject();
+    }
+
     public void kryoRead(Input input) {
         Kryo kryo = new Kryo();
         // ruleid: AIK_java_object-deserialization
@@ -125,8 +200,8 @@ class UnsafeDeserialization {
     }
 
     public void fromRequestInputStream(HttpServletRequest request) throws Exception {
-        // ruleid: AIK_java_object-deserialization
         ObjectInputStream ois = new ObjectInputStream(request.getInputStream());
+        // ruleid: AIK_java_object-deserialization
         ois.readObject();
     }
 
