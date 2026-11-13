@@ -5,7 +5,7 @@ FROM --platform=linux/amd64 amazonlinux:2023.12.20261102.0@sha256:3ccfbe800f8649
 ENV DOCKERFILE_DATE=2026-11-13
 
 # Update system packages
-RUN dnf upgrade -y
+RUN dnf upgrade --releasever=latest -y
 
 # Install Python 3.13 and other dependencies
 RUN dnf install -y python3.13 python3.13-pip git
