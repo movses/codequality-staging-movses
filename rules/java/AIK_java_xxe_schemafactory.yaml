@@ -1,0 +1,52 @@
+rules:
+- id: AIK_java_xxe_schemafactory
+  languages:
+  - java
+  severity: ERROR
+  mode: taint
+  message: >-
+    Untrusted data reaches SchemaFactory.newSchema or Validator.validate
+    without denying external DTD and schema access.
+  pattern-sources:
+  - pattern-either:
+    - patterns:
+        - focus-metavariable: $SOURCE
+        - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
+        - pattern-not: $FUNC(..., Date $SOURCE, ...) { ... }
+    - pattern: (java.util.Scanner $_).nextLine()
+    - pattern: (java.io.BufferedReader $_).readLine()
+    - pattern: System.console().readLine()
+    - pattern: System.in.read()
+  pattern-sinks:
+  - patterns:
+    - focus-metavariable: $INPUT
+    - pattern-either:
+      - pattern: (javax.xml.validation.SchemaFactory $_).newSchema($INPUT, ...)
+      - pattern: (jakarta.xml.validation.SchemaFactory $_).newSchema($INPUT, ...)
+      - pattern: SchemaFactory.newInstance(...).newSchema($INPUT, ...)
+      - pattern: SchemaFactory.newDefaultInstance().newSchema($INPUT, ...)
+      - pattern: (javax.xml.validation.Validator $_).validate($INPUT, ...)
+      - pattern: (jakarta.xml.validation.Validator $_).validate($INPUT, ...)
+      - pattern: $_.newValidator().validate($INPUT, ...)
+  pattern-sanitizers:
+  - pattern-either:
+    - pattern-inside: |
+        $F.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        ...
+        $F.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        ...
+    - pattern-inside: |
+        $F.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        ...
+        $F.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        ...
+    - pattern-inside: |
+        $F.setProperty("http://javax.xml.XMLConstants/property/accessExternalDTD", "");
+        ...
+        $F.setProperty("http://javax.xml.XMLConstants/property/accessExternalSchema", "");
+        ...
+    - pattern-inside: |
+        $F.setProperty("http://javax.xml.XMLConstants/property/accessExternalSchema", "");
+        ...
+        $F.setProperty("http://javax.xml.XMLConstants/property/accessExternalDTD", "");
+        ...
