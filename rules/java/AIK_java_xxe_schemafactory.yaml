@@ -11,8 +11,8 @@ rules:
   - pattern-either:
     - patterns:
         - focus-metavariable: $SOURCE
-        - pattern: $FUNC(..., $TYPE $SOURCE, ...) { ... }
-        - pattern-not: $FUNC(..., Date $SOURCE, ...) { ... }
+        - pattern: $_(..., $_ $SOURCE, ...) { ... }
+        - pattern-not: $_(..., Date $SOURCE, ...) { ... }
     - pattern: (java.util.Scanner $_).nextLine()
     - pattern: (java.io.BufferedReader $_).readLine()
     - pattern: System.console().readLine()
