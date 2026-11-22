@@ -308,10 +308,9 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env["AIKIDO_PARALLELIZE_TERRAFORM_MODULE_LOADER"] = "true"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
 
-    # Make our checkov fork dump the container images it finds (results_images.json) if iac_output_images feature flag is enabled.
-    if featureflags and "iac_output_images" in featureflags:
-        env = env or os.environ.copy()
-        env["AIKIDO_IMAGES_OUTPUT"] = "true"
+    # Make our checkov fork dump the container images it finds (results_images.json).
+    env = env or os.environ.copy()
+    env["AIKIDO_IMAGES_OUTPUT"] = "true"
 
     frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
     if featureflags and "enable_kustomize_scanning" in featureflags and IS_ISOLATED_LAMBDA == "1":
@@ -335,12 +334,11 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env=env,
     )
 
-    if featureflags and "iac_output_images" in featureflags:
-        images_inventory_path = os.path.join(working_dir, IMAGES_FILE_NAME)
-        # Only on full scans: CI scans only pull changed files and would report partial info
-        if is_full_scan(args):
-            report_helm_images(args, images_inventory_path)
-        Path(images_inventory_path).unlink(missing_ok=True)
+    images_inventory_path = os.path.join(working_dir, IMAGES_FILE_NAME)
+    # Only on full scans: CI scans only pull changed files and would report partial info
+    if is_full_scan(args):
+        report_helm_images(args, images_inventory_path)
+    Path(images_inventory_path).unlink(missing_ok=True)
 
     raw_results = ""
     try:
