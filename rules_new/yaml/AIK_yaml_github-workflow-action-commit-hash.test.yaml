@@ -214,7 +214,7 @@ jobs:
           message: ":bar: foobar ${{ foo }} failed."
       - name: Same repo action at running commit
         # ok: AIK_yaml_github-workflow-action-commit-hash
-        uses: $/pulp/package-delivery
+        uses: $/pulp/package-delivery2
       - name: Upload Release Asset
         # ruleid: AIK_yaml_github-workflow-action-commit-hash
         uses: author/upload-release-asset@v1
