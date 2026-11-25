@@ -41,4 +41,8 @@ rules:
                       $FILENAME := $FILE.Linkname
                       ...
                       filepath.Join($SOURCE, $FILENAME)
+            # the fix autofix applies: prefix-check directly after the join
+            - pattern-not-inside: |
+                $T := $P.Join($BASE, $FILE.$NAME)
+                if !strings.HasPrefix($T, filepath.Clean($BASE)+string(filepath.Separator)) { ... }
             - focus-metavariable: $FILE
