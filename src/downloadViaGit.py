@@ -322,6 +322,10 @@ def bitbucket_server_get_repo_contents_for_ref(access_token: str, base_url: str,
     url = f"{base_url}/rest/api/1.0/projects/{sanitized_project_key}/repos/{sanitized_repo_slug}/raw/{sanitized_file_path}"
 
     response = requests.get(url, headers=headers, params={"at": ref})
+    if response.status_code == 500 and file_path.split("/")[-1] == ".aikido":
+        # Bitbucket Server can return a 500 for a missing .aikido file; treat it as a 404 so it is not retried
+        response.status_code = 404
+        raise requests.HTTPError(f"Bitbucket Server returned 500 for {file_path}, treating as 404", response=response)
     response.raise_for_status()
     return response.content
 
