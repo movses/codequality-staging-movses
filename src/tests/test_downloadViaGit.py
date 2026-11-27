@@ -159,6 +159,29 @@ class TestBitbucketServerContents(unittest.TestCase):
         url = mock_get.call_args.args[0]
         self.assertEqual(url, "https://bb.example.com/rest/api/1.0/projects/CY/repos/java-goof/raw/main.tf")
 
+    @patch("downloadViaGit.requests.get")
+    def test_500_for_aikido_file_is_treated_as_404_and_not_retried(self, mock_get):
+        mock_get.return_value = Mock(status_code=500, content=b"")
+
+        result = with_retry_on_error(lambda: bitbucket_server_get_repo_contents_for_ref(
+            "token", "https://bb.example.com", "CY", "CY/java-goof", ".aikido", "abc123"
+        ), max_attempts=3, backoff_ms=1, ignore_http_404=True)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_get.call_count, 1)
+
+    @patch("downloadViaGit.requests.get")
+    def test_500_for_other_file_is_still_raised(self, mock_get):
+        response = Mock(status_code=500, content=b"")
+        response.raise_for_status.side_effect = requests.HTTPError(response=Mock(status_code=500))
+        mock_get.return_value = response
+
+        with self.assertRaises(requests.HTTPError) as ctx:
+            bitbucket_server_get_repo_contents_for_ref(
+                "token", "https://bb.example.com", "CY", "CY/java-goof", "main.tf", "abc123"
+            )
+        self.assertEqual(ctx.exception.response.status_code, 500)
+
 
 if __name__ == "__main__":
     unittest.main()
