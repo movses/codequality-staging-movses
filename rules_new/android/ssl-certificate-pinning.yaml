@@ -13,6 +13,8 @@ rules:
       - pattern: |
           <manifest ...>
           ...
+          <application ... >
+          ...
           </manifest>
       - pattern-not: |
           <manifest ...>

@@ -117,3 +117,15 @@ class UserService {
     await prisma.user.deleteMany({ where: filter })
   }
 }
+
+function nodeGoatAllocation(userId: string, threshold: string, callback) {
+  const parsedUserId = parseInt(userId)
+
+  const searchCriteria = () => {
+    if (threshold) {
+      // ruleid: AIK_ts_node_nosqli_injection
+      return { $where: `this.userId == ${parsedUserId} && this.stocks > '${threshold}'` }
+    }
+    return { userId: parsedUserId }
+  }
+}

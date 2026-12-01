@@ -50,22 +50,25 @@ rules:
                   "$SQL" + $EXPR
               - pattern: |
                   "$SQL" + ... + $EXPR
-              - pattern: |
-                  string $STRING = "$SQL";
-                  ...
-                  $STRING += $EXPR;
-              - pattern: |
-                  string.Concat("$SQL", ..., $EXPR, ...)
-              - pattern: |
-                  string $STRING = "$SQL";
-                  ...
-                  string.Concat($STRING, ..., $EXPR, ...)
-              - pattern: |
-                  string.Format("$SQL", ..., $EXPR, ...)
-              - pattern: |
-                  string $STRING = "$SQL";
-                  ...
-                  string.Format($STRING, ..., $EXPR, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: |
+                          $STR $STRING = "$SQL";
+                          ...
+                          $STRING += $EXPR;
+                      - pattern: $STR.Concat("$SQL", ..., $EXPR, ...)
+                      - pattern: |
+                          $STR $STRING = "$SQL";
+                          ...
+                          $STR.Concat($STRING, ..., $EXPR, ...)
+                      - pattern: $STR.Format("$SQL", ..., $EXPR, ...)
+                      - pattern: |
+                          $STR $STRING = "$SQL";
+                          ...
+                          $STR.Format($STRING, ..., $EXPR, ...)
+                  - metavariable-regex:
+                      metavariable: $STR
+                      regex: (?i)^string$
               - pattern: $"$SQL{$EXPR}..."
               - pattern: $"$SQL{...}...{$EXPR}..."
           - metavariable-regex:
@@ -99,33 +102,20 @@ rules:
               - pattern: $INT.TryParse($VAR, ...)
           - metavariable-regex:
               metavariable: $INT
-              regex: \b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
+              regex: (?i)\b(?:Int(?:32|128|16|64|Ptr)|Boolean|Decimal|Double|Guid|DateTime|Single|SByte|UInt(?:128|16|32|64|Ptr))\b
       - patterns:
           - pattern-either:
-              - pattern: (int $X)
-              - pattern: (int? $X)
-              - pattern: (long $X)
-              - pattern: (long? $X)
-              - pattern: (float $X)
-              - pattern: (float? $X)
-              - pattern: (double $X)
-              - pattern: (double? $X)
-              - pattern: (bool $X)
-              - pattern: (bool? $X)
-              - pattern: (Guid $X)
-              - pattern: (Guid? $X)
-              - pattern: (DateTime $X)
-              - pattern: (DateTime? $X)
-              - pattern: (DateTimeOffset $X)
-              - pattern: (DateTimeOffset? $X)
-              - pattern: (int) $X
-              - pattern: (long) $X
-              - pattern: (float) $X
-              - pattern: (double) $X
-              - pattern: (bool) $X
-              - pattern: (Guid) $X
-              - pattern: (DateTime) $X
-              - pattern: (DateTimeOffset) $X
+              - pattern: ($TYPE $_)
+              - pattern: ($TYPE) $_
+          - metavariable-regex:
+              metavariable: $TYPE
+              regex: |-
+                (?x)
+                ^(?:
+                  int|long|float|double|bool|
+                  Guid|DateTimeOffset|DateTime
+                )
+                (?:\?|\[\])?$
       - patterns:
           - pattern-either:
               - pattern: ($LIST<int> $VAR)

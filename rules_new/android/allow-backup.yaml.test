@@ -25,3 +25,9 @@
         </activity>
     </application>
 </manifest>
+
+<!-- ok: AIK_android_allow-backup -->
+<manifest>
+    <uses-feature android:name="android.hardware.sensor.compass"
+                      android:required="true" />
+</manifest>

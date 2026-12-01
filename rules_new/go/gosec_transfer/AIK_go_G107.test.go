@@ -546,3 +546,26 @@ func startSession(client *http.Client, bucket string, name string) (uri string, 
 		req, err := http.NewRequest("POST", u.String(), nil)
 	}
 }
+// Fixed hosts whose first label contains digits other than 0/1, a hyphen, or an IPv4 literal.
+func fixedHostWithDigitsOrHyphen(id string) {
+	// ok: AIK_go_G107
+	http.Get("https://api2.example.com/items/" + id)
+
+	// ok: AIK_go_G107
+	http.Get("https://s3.amazonaws.com/bucket/" + id)
+
+	// ok: AIK_go_G107
+	http.Get("https://my-api.example.com/items/" + id)
+
+	// ok: AIK_go_G107
+	http.Get("http://127.0.0.1:8080/items/" + id)
+
+	// ok: AIK_go_G107
+	http.Get(fmt.Sprintf("https://api2.example.com/items/%s", id))
+
+	// ruleid: AIK_go_G107
+	http.Get("https://" + id)
+
+	// ruleid: AIK_go_G107
+	http.Get(fmt.Sprintf("https://%s/items", id))
+}

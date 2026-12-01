@@ -12,7 +12,7 @@ app.get(
       res.status(400).json({ message: "Filename query parameter is required" });
       return;
     }
-    // ruleid: AIK_ts_generic_path_traversal
+    // ok: AIK_ts_generic_path_traversal
     const filePath = path.join(__dirname, filename);
     console.log(`Downloading file from ${filePath}`);
     // ruleid: AIK_ts_generic_path_traversal
@@ -37,7 +37,7 @@ const data = fs.readFileSync("./input.txt", { encoding: "utf8", flag: "r" });
 
 app.get("/vuln", (req, res) => {
   let filePath = req.query.file;
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   filePath = path.resolve(__dirname, filePath);
   // ruleid: AIK_ts_generic_path_traversal
   fs.readFile(filePath, "utf8", (err, data) => {
@@ -75,7 +75,7 @@ app.listen(3000, () => {
 });
 
 function getFilenameFromUrl(url) {
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   return path.resolve("/src", url);
 }
 
@@ -92,7 +92,7 @@ function prepareDestinationDirectory(value) {
     fs.readdirSync("./node_modules/esqlate-server/example_definition").forEach(
       (filename) => {
         fs.copyFileSync(
-          // ruleid: AIK_ts_generic_path_traversal
+          // ok: AIK_ts_generic_path_traversal
           path.join("./node_modules/esqlate-server/example_definition", filename),
           // ok: AIK_ts_generic_path_traversal
           path.basename(path.join(normalized, filename))
@@ -117,7 +117,7 @@ app.on("ready", () => {
     const url = req.url.substr(9);
 
     cb({
-      // ruleid: AIK_ts_generic_path_traversal
+      // ok: AIK_ts_generic_path_traversal
       path: path.normalize(`${__dirname}/client/dist/${url}`),
     });
   });
@@ -125,7 +125,7 @@ app.on("ready", () => {
     const url = req.url.substr(7);
 
     cb({
-      // ruleid: AIK_ts_generic_path_traversal
+      // ok: AIK_ts_generic_path_traversal
       path: path.normalize(`${__dirname}/client/dist/${url}`),
     });
   });
@@ -198,7 +198,7 @@ function handleZipFileUpload(
     ) {
       const buffer = file.buffer;
       const filename = file.originalname.toLowerCase();
-      // ruleid: AIK_ts_generic_path_traversal
+      // ok: AIK_ts_generic_path_traversal
       const tempFile = path.join(os.tmpdir(), filename);
       // ruleid: AIK_ts_generic_path_traversal
       fs.open(tempFile, "w", function (err, fd) {
@@ -215,7 +215,7 @@ function handleZipFileUpload(
               .pipe(unzipper.Parse())
               .on("entry", function (entry: any) {
                 const fileName = entry.path;
-                // ruleid: AIK_ts_generic_path_traversal
+                // ok: AIK_ts_generic_path_traversal
                 const absolutePath = path.resolve("uploads/complaints/" + fileName);
                 challengeUtils.solveIf(challenges.fileWriteChallenge, () => {
                   return absolutePath === path.resolve("ftp/legal.md");
@@ -223,6 +223,7 @@ function handleZipFileUpload(
                 if (absolutePath.includes(path.resolve("."))) {
                   entry.pipe(
                     fs
+                      // ruleid: AIK_ts_generic_path_traversal
                       .createWriteStream("uploads/complaints/" + fileName)
                       .on("error", function (err) {
                         next(err);
@@ -248,7 +249,7 @@ function handleZipFileUpload(
 // Samples from: https://github.com/aikido-internal-tests/autofix-sast/blob/main/js-path-traversal/sample-1/y.js
 
 function function1(userId) {
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   const filePath = path.join(__dirname, userId);
   return safeRead(filePath);
 }
@@ -259,7 +260,7 @@ function function1(userId) {
  * @returns {string} The file contents
  */
 function function2(userId) {
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   const filePath = path.resolve(__dirname, userId);
   return safeRead(filePath);
 }
@@ -389,7 +390,7 @@ function function12(param) {
 function function13(param) {
   return new Promise((resolve, reject) => {
       let result = { user: "Alice" };
-      // ruleid: AIK_ts_generic_path_traversal
+      // ok: AIK_ts_generic_path_traversal
       const filePath = path.resolve(__dirname, param);
       // ok: AIK_ts_generic_path_traversal
       resolve({
@@ -406,7 +407,7 @@ function function14(userInput) {
   // ok: AIK_ts_generic_path_traversal
   const lodash_join = _.join(userInput, '\n');
   
-  // ruleid: AIK_ts_generic_path_traversal
+  // ok: AIK_ts_generic_path_traversal
   return resolve(__dirname, userInput); 
 }
 
@@ -422,4 +423,43 @@ function function16() {
       const fileContent = fs.readFileSync(query.filename, 'utf8');
       res.send(fileContent);
   }
+}
+
+function function17(name) {
+  // ok: AIK_ts_generic_path_traversal
+  const p = path.join(__dirname, "uploads", name);
+  // ruleid: AIK_ts_generic_path_traversal
+  return fs.readFileSync(p, "utf8");
+}
+
+function function18(name, body) {
+  // ruleid: AIK_ts_generic_path_traversal
+  fs.writeFileSync(path.join("/var/data", name), body);
+  // ruleid: AIK_ts_generic_path_traversal
+  fs.writeFile("uploads/" + name, body, () => {});
+  // ruleid: AIK_ts_generic_path_traversal
+  fs.promises.writeFile(name, body);
+  // ok: AIK_ts_generic_path_traversal
+  fs.writeFileSync("/var/data/static.txt", body);
+  // ok: AIK_ts_generic_path_traversal
+  fs.writeFileSync(path.join("/var/data", path.basename(name)), body);
+  // ok: AIK_ts_generic_path_traversal
+  fs.writeFileSync(path.join("/var/data", name.replace(/\.\./g, "")), body);
+}
+
+function function19(name) {
+  // ruleid: AIK_ts_generic_path_traversal
+  const out = fs.createWriteStream(`uploads/${name}`);
+  // ok: AIK_ts_generic_path_traversal
+  const log = fs.createWriteStream("/var/log/app.log");
+}
+
+function function20(name, body) {
+  if (name.includes("..")) {
+    throw new Error("Path traversal is not allowed");
+  }
+  // ok: AIK_ts_generic_path_traversal
+  fs.writeFileSync(path.join("/var/data", name), body);
+  // ok: AIK_ts_generic_path_traversal
+  fs.createWriteStream(path.join("/var/data", name));
 }

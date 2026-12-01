@@ -16,10 +16,10 @@ rules:
       - pattern-either:
         - patterns:
           - focus-metavariable: $PARAM
-          - pattern-inside: "def $METHOD(..., $PARAM: $TYPE, ...) = ..."
+          - pattern-inside: "def $_(..., $PARAM: $_, ...) = ..."
         - patterns:
           - pattern-inside: |
-              $REQ: Request[$T] =>
+              $REQ: Request[$_] =>
                   ...
           - focus-metavariable: $REQ
   pattern-sinks:
@@ -161,7 +161,7 @@ rules:
         - pattern: Float.parseFloat($VAR)
         - pattern: Boolean.parseBoolean($VAR)
         - patterns:
-          - pattern: $LOG.$METHOD(..., $VAR, ...)
+          - pattern: $LOG.$_(..., $VAR, ...)
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log).*$
@@ -179,9 +179,9 @@ rules:
       - pattern-either:
         - patterns:
           - pattern-either:
-            - pattern: $LOG.$METHOD(...,s"...",...)
-            - pattern: $LOG.$METHOD(...,f"...",...)
-            - pattern: $LOG.$METHOD(...,sql"...",...)
+            - pattern: $LOG.$_(...,s"...",...)
+            - pattern: $LOG.$_(...,f"...",...)
+            - pattern: $LOG.$_(...,sql"...",...)
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log(ger)?).*$
@@ -189,15 +189,25 @@ rules:
           - pattern-either:
             - pattern: $LOG(...,s"...",...)
             - pattern: $LOG(...,f"...",...)
+            - pattern: $LOG(...,fr"...",...)
             - pattern: $LOG(...,sql"...",...)
           - metavariable-regex:
               metavariable: $LOG
               regex: ^.*(?i)(log|print|debug|exception|error).*$
     - patterns:
+      - pattern-inside: |
+          import org.typelevel.doobie.$_
+          ...
+      - pattern-either:
+        - pattern: fr"$_" ++ ... ++ $_
+        - pattern: fr"$_" ++ $_
+        - pattern: sql"$_" ++ ... ++ $_
+        - pattern: sql"$_" ++ $_
+    - patterns:
       - focus-metavariable: $VAR
       - pattern: |
-          $CTX.prepareStatement(
+          $_.prepareStatement(
             ...
           )
           ...
-          $STATEMENT.setString($L, $VAR)
+          $_.setString($_, $VAR)

@@ -325,3 +325,83 @@ func test(filePath string) {
 		paths := filepath.Join(dest, o.Name)
 	}
 }
+
+// Fixed by autofix (autofix: rules/remediations/AIK_go_G305.txt, validate/AIK_go_G305): must NOT be flagged.
+
+func autofix_customer(local_dir string, r io.Reader) (*tar.Header, error) {
+	tr := tar.NewReader(r)
+	for {
+		header, err := tr.Next()
+		if err != nil {
+			return nil, err
+		}
+		// ok: AIK_go_G305
+		target := filepath.Join(local_dir, header.Name)
+		if !strings.HasPrefix(target, filepath.Clean(local_dir)+string(filepath.Separator)) {
+			return nil, fmt.Errorf("invalid path: path traversal detected in %s", header.Name)
+		}
+		os.Create(target)
+	}
+}
+
+func autofix_log_fatal(base string, entries []*Entry) {
+	for _, entry := range entries {
+		// ok: AIK_go_G305
+		childPath := filepath.Join(base, entry.Name)
+		if !strings.HasPrefix(childPath, filepath.Clean(base)+string(filepath.Separator)) {
+			log.Fatal(fmt.Errorf("invalid path: path traversal detected in %s", entry.Name))
+		}
+		os.Create(childPath)
+	}
+}
+
+func autofix_linkname(dst string, header *tar.Header) error {
+	// ok: AIK_go_G305
+	linkTarget := path.Join(dst, header.Linkname)
+	if !strings.HasPrefix(linkTarget, filepath.Clean(dst)+string(filepath.Separator)) {
+		return fmt.Errorf("invalid path: path traversal detected in %s", header.Linkname)
+	}
+	return os.Link(linkTarget, dst)
+}
+
+// Still vulnerable or not the exact autofix shape: MUST be flagged.
+
+func vuln_check_after_write(local_dir string, header *tar.Header) error {
+	// ruleid: AIK_go_G305
+	target := filepath.Join(local_dir, header.Name)
+	os.Create(target)
+	if !strings.HasPrefix(target, filepath.Clean(local_dir)+string(filepath.Separator)) {
+		return fmt.Errorf("invalid path")
+	}
+	return nil
+}
+
+func vuln_prefix_without_separator(local_dir string, header *tar.Header) error {
+	// ruleid: AIK_go_G305
+	target := filepath.Join(local_dir, header.Name)
+	if !strings.HasPrefix(target, local_dir) {
+		return fmt.Errorf("invalid path")
+	}
+	_, err := os.Create(target)
+	return err
+}
+
+func vuln_prefix_other_base(local_dir string, other_dir string, header *tar.Header) error {
+	// ruleid: AIK_go_G305
+	target := filepath.Join(local_dir, header.Name)
+	if !strings.HasPrefix(target, filepath.Clean(other_dir)+string(filepath.Separator)) {
+		return fmt.Errorf("invalid path")
+	}
+	_, err := os.Create(target)
+	return err
+}
+
+func vuln_prefix_other_var(local_dir string, other string, header *tar.Header) error {
+	// ruleid: AIK_go_G305
+	target := filepath.Join(local_dir, header.Name)
+	if !strings.HasPrefix(other, filepath.Clean(local_dir)+string(filepath.Separator)) {
+		return fmt.Errorf("invalid path")
+	}
+	_, err := os.Create(target)
+	return err
+}

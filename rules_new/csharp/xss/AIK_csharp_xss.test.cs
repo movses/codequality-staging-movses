@@ -294,3 +294,97 @@ namespace VulnerableApp
         }
     }
 }
+
+public static class MinimalApiEndpoints
+{
+    public static void Map(WebApplication app)
+    {
+        app.MapGet("/block", (string name) =>
+        {
+            // ok: AIK_csharp_xss
+            return name;
+        });
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/expr", (string name) => name);
+
+        app.MapPost("/async-block", async (string name) =>
+        {
+            // ok: AIK_csharp_xss
+            return name;
+        });
+
+        // ok: AIK_csharp_xss
+        app.MapPost("/async-expr", async (string name) => name);
+
+        app.MapPut("/local", (string name) =>
+        {
+            string html = name;
+            // ok: AIK_csharp_xss
+            return html;
+        });
+
+        app.MapDelete("/write", async (HttpContext ctx, string name) =>
+        {
+            // ruleid: AIK_csharp_xss
+            await ctx.Response.WriteAsync(name);
+        });
+
+        // ok: AIK_csharp_xss
+        group.MapPatch("/patch", (string name) => name);
+
+        // ok: AIK_csharp_xss
+        app.MapMethods("/methods", new[] { "GET" }, (string name) => name);
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/static", static (string name) => name);
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/ok", (string name) => Results.Ok(name));
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/encoded", (string name) => HtmlEncoder.Default.Encode(name));
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/num", (int id) => id.ToString());
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/const", (string name) => "hello");
+
+        app.MapGet("/safe-block", (string name) =>
+        {
+            // ok: AIK_csharp_xss
+            return "hello";
+        });
+
+        app.MapGet("/content", (string name) =>
+        {
+            // ruleid: AIK_csharp_xss
+            return Results.Content($"<h1>{name}</h1>", "text/html");
+        });
+
+        // ruleid: AIK_csharp_xss
+        app.MapGet("/content-expr", (string name) => Results.Content($"<h1>{name}</h1>", "text/html"));
+
+        // ruleid: AIK_csharp_xss
+        app.MapPost("/text", (string name) => Results.Text(name, "text/html"));
+
+        app.MapPut("/typed", (string name) =>
+        {
+            // ruleid: AIK_csharp_xss
+            return TypedResults.Content(name, "text/html");
+        });
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/plain", (string name) => Results.Content(name));
+
+        // ok: AIK_csharp_xss
+        app.MapGet("/json", (string name) => Results.Content(name, "application/json"));
+    }
+
+    public static string NotARoute(string name)
+    {
+        // ok: AIK_csharp_xss
+        return name;
+    }
+}

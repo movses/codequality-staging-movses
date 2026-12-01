@@ -10,6 +10,7 @@ import shutil
 import base64
 import zlib
 import asyncio
+from pathlib import Path
 from subprocess import call
 
 from urllib.request import Request, urlopen
@@ -19,6 +20,7 @@ from scm import get_scm_repo
 from config import (
     CALLBACK_URL,
     FETCH_DATA_CALLBACK_URL,
+    HELM_IMAGES_CALLBACK_URL,
     TRIGGER_PROCESSING_URL,
     CODE_QUALITY_SCAN_STATUS_URL,
     IS_ISOLATED_LAMBDA,
@@ -27,6 +29,7 @@ from config import (
     APP_ENV,
     IS_BATCH,
 )
+from helm_images import find_helm_chart_images
 from sarif import (
     enlarge_snippets,
     clean_rules,
@@ -107,6 +110,8 @@ def post_to_core(data, name, args):
 
     if name == "aikido-data":
         url = FETCH_DATA_CALLBACK_URL + "?" + urlencode(params)
+    elif name == "helm-images":
+        url = HELM_IMAGES_CALLBACK_URL + "?" + urlencode(params)
 
     LOG.debug("Posting result (%d bytes) to %s", len(data), url)
     LOG.debug(data)
@@ -115,11 +120,11 @@ def post_to_core(data, name, args):
         response = with_retry_on_error(lambda: urlopen(request).read(), max_attempts=3)
         LOG.info("Core response %s", response)
 
-        # only trigger processing when we did not just report aikido-data
-        if name != "aikido-data":
+        # only trigger processing when we did not just report aikido-data/helm-images
+        if name not in ("aikido-data", "helm-images"):
             response = urlopen(
                 Request(TRIGGER_PROCESSING_URL, data=response, headers=headers),
-                timeout=5,
+                timeout=10,
             ).read()
             LOG.info("Trigger processing %s", response)
     except Exception as e:
@@ -288,8 +293,12 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
 
     So we stick to default ."""
     FILE_NAME = "results.sarif"
+    # Written next to results.sarif by our checkov fork: every container image it
+    # finds in the rendered Helm charts / k8s manifests (see helm_images.py).
+    IMAGES_FILE_NAME = "results_images.json"
 
     env = None
+
     # Set performance boost environment variables if boost_checkov feature flag is enabled. Needed for large repos.
     if featureflags and "boost_checkov" in featureflags:
         env = os.environ.copy()
@@ -298,6 +307,10 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env["RENDER_ASYNC_MAX_WORKERS"] = "100"
         env["AIKIDO_PARALLELIZE_TERRAFORM_MODULE_LOADER"] = "true"
         LOG.info("Checkov performance boost enabled with RENDER_EDGES_DUPLICATE_ITER_COUNT=2 and RENDER_EDGES_DUPLICATE_PERCENT=50")
+
+    # Make our checkov fork dump the container images it finds (results_images.json).
+    env = env or os.environ.copy()
+    env["AIKIDO_IMAGES_OUTPUT"] = "true"
 
     frameworks_to_disable = ["secrets", "sca_image", "sca_package", "kustomize"]
     if featureflags and "enable_kustomize_scanning" in featureflags and IS_ISOLATED_LAMBDA == "1":
@@ -321,6 +334,12 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         env=env,
     )
 
+    images_inventory_path = os.path.join(working_dir, IMAGES_FILE_NAME)
+    # Only on full scans: CI scans only pull changed files and would report partial info
+    if is_full_scan(args):
+        report_helm_images(args, images_inventory_path)
+    Path(images_inventory_path).unlink(missing_ok=True)
+
     raw_results = ""
     try:
         raw_results = open(os.path.join(working_dir, FILE_NAME)).read()
@@ -333,6 +352,35 @@ def run_checkov(args, working_dir, valid_files, featureflags=None):
         sanitize_virtual_compile_file_paths(working_dir)
     ])
     post_to_core(sarif, "checkov", args)
+
+
+def report_helm_images(args, checkov_inventory_path):
+    """Report the docker images referenced by Helm charts / k8s manifests to
+    core so they can be onboarded as public container images to scan.
+
+    Sidecar/init images (eg. envoy, istio-proxy) are frequently hardcoded in
+    a chart's values.yaml or templates and never appear in any Dockerfile,
+    so our normal base-image detection never saw them.
+
+    The images come from the inventory our checkov fork writes while rendering
+    the charts (fully resolved `helm template` output); checkov is the source
+    of truth.
+    """
+    try:
+        images = find_helm_chart_images(checkov_inventory_path)
+        if not images:
+            return
+        # core resolves the scanned repository from the scan_id in the body
+        payload = json.dumps({
+            "scan_id": args.get("scan_id"),
+            "images": [
+                {"name": name, "tag": tag, "dockerfile_path": file_path}
+                for name, tag, file_path in images
+            ],
+        })
+        post_to_core(payload, "helm-images", args)
+    except Exception as e:
+        LOG.exception("Exception on report_helm_images: %s", e)
 
 
 def fetch_aikido_data(args, working_dir):
@@ -467,6 +515,7 @@ def start_scanns(event):
             if is_full_scan(event):
                 fetch_aikido_data(event, working_dir)
 
+            # also reports the images referenced by Helm charts / k8s manifests (full scans only)
             LOG.info("running checkov scanner")
             run_checkov(event, working_dir, valid_files, featureflags)
 

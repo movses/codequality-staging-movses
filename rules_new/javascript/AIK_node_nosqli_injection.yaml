@@ -83,6 +83,16 @@ rules:
             metavariable: $REPO
             regex: '(?i).*repo.*'
         - focus-metavariable: $QUERY
+    - patterns:
+      - pattern-inside: |
+          return {...}
+# Could be in the future ^(\$where|\$expr|\$function|\$accumulator)$, lets patch for NodeGoat solely for now
+      - metavariable-regex:
+          metavariable: $CALL
+          regex: ^(\$where)$
+      - pattern: |
+          $CALL: $X
+      - focus-metavariable: $X
   pattern-sanitizers:
     - patterns:
         - pattern-inside: |

@@ -3,6 +3,12 @@ export function redirectUser(menuActionRedirectLinks: any) {
   window.location.href = menuActionRedirectLinks.proxyAsUserPage;
 }
 
+const redirectUri = searchParams.get('redirectUri');
+const visitRedirect = useCallback(() => {
+  // ruleid: AIK_js_xss_location
+  globalThis.location.href = redirectUri ?? '/';
+}, [redirectUri]);
+
 export function redirectUserSafe(menuActionRedirectLinks: any) {
   // ok: AIK_js_xss_location
   window.location.href = "https://aikido.dev";

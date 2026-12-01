@@ -1,24 +1,26 @@
 rules:
   - id: AIK_ts_generic_path_traversal
+    message: Path traversal possible
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_booleans: true
+      taint_intrafile: true
     pattern-sources:
-        - pattern-either:
-          - patterns:
-            - pattern-inside: |
-                function $_(..., $INPUT, ...) {
-                  ...
-                }
-            - focus-metavariable: $INPUT
-          - patterns:
-            - pattern-inside: |
-                (..., $INPUT, ...) => {
-                  ...
-                }
-            - focus-metavariable: $INPUT
+        - patterns:
+          - pattern-inside: |
+              function ... (..., $INPUT, ...) {
+                ...
+              }
+          - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
         - metavariable-regex:
             metavariable: $LIB
-            regex: ^(path|join|resolve|normalize|fs|node:fs|fs/promises|node:fs/promises|open|access|createReadStream|readFile|readFileAsync|readFileSync|openSync)$
+            regex: ^(fs|node:fs|fs/promises|node:fs/promises|open|access|createReadStream|createWriteStream|readFile|writeFile|readFileAsync|readFileSync|writeFileSync|openSync)$
         - pattern-either:
             - pattern-inside: |
                 $_ = require('$LIB')
@@ -41,25 +43,14 @@ rules:
             - pattern-inside: |
                 import { ..., $LIB, ... } from $_
                 ...
-        - pattern-either:
-        # For matches related to path
-            - patterns:
-              - focus-metavariable: $INPUT
-              - metavariable-regex:
-                  metavariable: $PATH
-                  regex: ^(join|resolve|normalize)$
-              - pattern-either:
-                - pattern: $_.$PATH(..., $INPUT, ...)
-                - pattern: $PATH(..., $INPUT, ...)
-        # For matches related to fs and fs-promises, where usually the first argument receives the target relative/absolute path (see the docs: https://nodejs.org/api/fs.html#fsreadfilesyncpath-options)
-            - patterns:
-              - focus-metavariable: $INPUT
-              - metavariable-regex:
-                  metavariable: $FS
-                  regex: ^(open|access|openSync|createReadStream|readFile|readFileAsync|readFileSync)$
-              - pattern-either:
-                - pattern: $_.$FS($INPUT, ...)
-                - pattern: $FS($INPUT, ...)
+        - patterns:
+            - focus-metavariable: $INPUT
+            - metavariable-regex:
+                metavariable: $FS
+                regex: ^(open|access|createReadStream|createWriteStream|readFile|writeFile|readFileAsync|readFileSync|writeFileSync|openSync)$
+            - pattern-either:
+              - pattern: $_.$FS($INPUT, ...)
+              - pattern: $FS($INPUT, ...)
     pattern-sanitizers:
       - pattern-either:
           - pattern: $_.replace(...)
@@ -128,16 +119,3 @@ rules:
               $RES = path.join($BASE, $NORM);
               ...
               if ($RES.startsWith(path.resolve($BASE))) { ... }
-    message: >-
-      Untrusted user input in file handling methods can endup in Directory
-      Traversal Attacks.
-    languages:
-      - javascript
-    severity: ERROR
-    mode: taint
-    options:
-      taint_assume_safe_numbers: true
-      taint_assume_safe_booleans: true
-    metadata:
-      owasp-web: a5
-      cwe: cwe-23

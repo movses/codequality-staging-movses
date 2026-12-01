@@ -6,6 +6,7 @@ import requests
 from downloadViaGit import (
     with_retry_on_error,
     download_repository_specific_files_for_start_and_end_commits,
+    bitbucket_server_get_repo_contents_for_ref,
 )
 from urllib3.exceptions import MaxRetryError
 
@@ -132,6 +133,54 @@ class TestSparseCloneFallbackLog(unittest.TestCase):
         download_repository_specific_files_for_start_and_end_commits(self._params)
 
         log_error.assert_not_called()
+
+
+class TestBitbucketServerContents(unittest.TestCase):
+    @patch("downloadViaGit.requests.get")
+    def test_uses_project_key_from_repo_uid_not_org_id(self, mock_get):
+        mock_get.return_value = Mock(content=b"data")
+
+        bitbucket_server_get_repo_contents_for_ref(
+            "token", "https://bb.example.com", "AT-AT", "CY/java-goof", "iac/main.tf", "abc123"
+        )
+
+        url = mock_get.call_args.args[0]
+        self.assertEqual(url, "https://bb.example.com/rest/api/1.0/projects/CY/repos/java-goof/raw/iac/main.tf")
+        self.assertEqual(mock_get.call_args.kwargs["params"], {"at": "abc123"})
+
+    @patch("downloadViaGit.requests.get")
+    def test_falls_back_to_org_id_when_repo_uid_has_no_project(self, mock_get):
+        mock_get.return_value = Mock(content=b"data")
+
+        bitbucket_server_get_repo_contents_for_ref(
+            "token", "https://bb.example.com", "CY", "java-goof", "main.tf", "abc123"
+        )
+
+        url = mock_get.call_args.args[0]
+        self.assertEqual(url, "https://bb.example.com/rest/api/1.0/projects/CY/repos/java-goof/raw/main.tf")
+
+    @patch("downloadViaGit.requests.get")
+    def test_500_for_aikido_file_is_treated_as_404_and_not_retried(self, mock_get):
+        mock_get.return_value = Mock(status_code=500, content=b"")
+
+        result = with_retry_on_error(lambda: bitbucket_server_get_repo_contents_for_ref(
+            "token", "https://bb.example.com", "CY", "CY/java-goof", ".aikido", "abc123"
+        ), max_attempts=3, backoff_ms=1, ignore_http_404=True)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_get.call_count, 1)
+
+    @patch("downloadViaGit.requests.get")
+    def test_500_for_other_file_is_still_raised(self, mock_get):
+        response = Mock(status_code=500, content=b"")
+        response.raise_for_status.side_effect = requests.HTTPError(response=Mock(status_code=500))
+        mock_get.return_value = response
+
+        with self.assertRaises(requests.HTTPError) as ctx:
+            bitbucket_server_get_repo_contents_for_ref(
+                "token", "https://bb.example.com", "CY", "CY/java-goof", "main.tf", "abc123"
+            )
+        self.assertEqual(ctx.exception.response.status_code, 500)
 
 
 if __name__ == "__main__":

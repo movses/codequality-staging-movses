@@ -68,22 +68,24 @@ namespace YourNamespace.Controllers
         public IActionResult ParseXml3(string xmlContent, string xmlContent2)
         {
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                System.IO.Directory.Delete(xmlContent);
+                System.IO.Directory.Delete(Request.QueryString["id"]);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                System.IO.Directory.GetFiles(xmlContent);
+                System.IO.Directory.GetFiles(Request["id"]);
                 System.IO.FileInfo file = new System.IO.FileInfo();
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                file.CopyTo(xmlContent);
+                file.CopyTo(Request.Body);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                file.MoveTo(xmlContent);
+                file.MoveTo(Request.Form["id"]);
+                // ok: AIK_csharp_path_rule_PathTraversal
+                file.MoveTo(Request.Harmless["id"]);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                file.Replace(xmlContent);
+                file.Replace(Request.Params["id"]);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                System.IO.File.AppendAllLines(xmlContent);
+                System.IO.File.AppendAllLines(Request.Query["id"]);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                System.IO.File.AppendAllLinesAsync(xmlContent);
+                System.IO.File.AppendAllLinesAsync(Request.Headers["id"]);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
-                System.IO.File.AppendAllText(xmlContent);
+                System.IO.File.AppendAllText(Request.Cookies["id"]);
                 // ruleid: AIK_csharp_path_rule_PathTraversal
                 System.IO.File.AppendAllTextAsync(xmlContent);
                 // ruleid: AIK_csharp_path_rule_PathTraversal

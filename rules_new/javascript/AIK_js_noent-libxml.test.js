@@ -39,3 +39,18 @@ function handleXmlUpload({ file }, res, next) {
     }
     res.status(204).end();
 }
+
+function parseProducts(req, res) {
+    // ruleid: AIK_js_noent-libxml
+    var products = libxmljs.parseXmlString(req.files.products.data.toString('utf8'), {noent:true,noblanks:true})
+    let opts = {noent:true,noblanks:true};
+    // ruleid: AIK_js_noent-libxml
+    libxmljs.parseXmlString(req.files.products.data.toString('utf8'), opts)
+    const sandbox = { libxmljs, data: req.files.products.data };
+    // ruleid: AIK_js_noent-libxml
+    vm.runInContext('libxmljs.parseXmlString(data, {noent:true,noblanks:true})', sandbox, { timeout: 2000 });
+    // ok: AIK_js_noent-libxml
+    libxmljs.parseXmlString(req.files.products.data.toString('utf8'), {noblanks:true})
+    // ok: AIK_js_noent-libxml
+    libxmljs.parseXmlString('<catalog/>', {noent:true,noblanks:true})
+}
