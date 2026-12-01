@@ -8,6 +8,10 @@ rules:
     options:
       taint_assume_safe_numbers: true
       taint_assume_safe_booleans: true
+    paths:
+      exclude:
+        - "*/jinja2/environment.py"
+        - "*/flask/templating.py"
     pattern-sources:
       - patterns:
           - pattern-inside: |
