@@ -44,6 +44,11 @@ class Mailer {
 	}
 }
 
+function preview(req) {
+	// ruleid: AIK_js_server_side_template_injection
+	return ejs.compile(req.body.template.trim());
+}
+
 function trustedTemplate(variables: Record<string, unknown>): string {
 	// ok: AIK_js_server_side_template_injection
 	const compiled = Handlebars.compile("Hello {{name}}");

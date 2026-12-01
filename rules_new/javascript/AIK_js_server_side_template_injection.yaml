@@ -6,57 +6,58 @@ rules:
     severity: ERROR
     mode: taint
     options:
-        taint_intrafile: true
-        taint_assume_safe_numbers: true
-        taint_assume_safe_functions: true
+      taint_assume_safe_numbers: true
+      taint_assume_safe_functions: true
     pattern-sources:
       - patterns:
           - patterns:
-            - metavariable-regex:
-                    metavariable: $LIB
-                    regex: ^(handlebars|pug|hamljs|ejs|squirrelly|eta)$
-            - pattern-either:
-              - pattern-inside: |
-                  $_ = require('$LIB')
-                  ...
-              - pattern-inside: |
-                  $_ = require('$LIB').$FUNC(...)
-                  ...
-              - pattern-inside: |
-                  import $_ from '$LIB'
-                  ...
-              - pattern-inside: |
-                  import { ..., $_, ... } from '$LIB'
-                  ...
-              - pattern-inside: |
-                  import $_,{ ... } from '$LIB'
-                  ...
-              - pattern-inside: |
-                  import * as $_ from '$LIB'
-                  ...
+              - metavariable-regex:
+                  metavariable: $LIB
+                  regex: ^(handlebars|pug|hamljs|ejs|squirrelly|eta)$
+              - pattern-either:
+                  - pattern-inside: |
+                      $_ = require('$LIB')
+                      ...
+                  - pattern-inside: |
+                      $_ = require('$LIB').$FUNC(...)
+                      ...
+                  - pattern-inside: |
+                      import $_ from '$LIB'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $_, ... } from '$LIB'
+                      ...
+                  - pattern-inside: |
+                      import $_,{ ... } from '$LIB'
+                      ...
+                  - pattern-inside: |
+                      import * as $_ from '$LIB'
+                      ...
           - pattern-either:
-            - patterns:
-              - pattern-inside: |
-                  function $_(..., $INPUT, ...) {
-                    ...
-                  }
-              - focus-metavariable: $INPUT
-            - patterns:
-              - pattern-inside: |
-                  (..., $INPUT, ...) => {
-                    ...
-                  }
-              - focus-metavariable: $INPUT
-            - patterns:
-                - pattern-inside: |
-                    function $FUN() {
-                    ({..., $INPUT, ...}: Request, ...) => {
-                      ...
+              - patterns:
+                  - pattern-inside: |
+                      function $_(..., $INPUT, ...) {
+                        ...
                       }
-                      ...
-                    }
-                - focus-metavariable: $INPUT
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN() {
+                      ({..., $INPUT, ...}: Request, ...) => {
+                        ...
+                        }
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
     pattern-sinks:
       - patterns:
-        - pattern: $HB.compile($TAINTED, ...)
-        - focus-metavariable: $TAINTED
+          - pattern-either:
+              - pattern: $_.compile($TAINTED, ...)
+              - pattern: $_.compile($TAINTED.$_(), ...)
+          - focus-metavariable: $TAINTED
