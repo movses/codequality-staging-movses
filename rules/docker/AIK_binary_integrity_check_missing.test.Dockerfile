@@ -70,6 +70,12 @@ RUN apt-get update && \
     curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip.sig" -o "awscliv2.sig"
 RUN gpg --import awscliv2.pub && gpg --verify awscliv2.sig awscliv2.zip
 
+# ok: AIK_binary_integrity_check_missing
+RUN curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
+    curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip.sig" -o "awscliv2.sig" && \
+    gpg --batch --verify awscliv2.sig awscliv2.zip && \
+    unzip -q awscliv2.zip && ./aws/install
+
 COPY . ./
 
 RUN npm ci
