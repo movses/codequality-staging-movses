@@ -1,0 +1,63 @@
+rules:
+  - id: AIK_js_server_side_template_injection
+    message: Untrusted user input in templating engine's compile() detected.
+    languages:
+      - javascript
+    severity: ERROR
+    mode: taint
+    options:
+      taint_assume_safe_numbers: true
+      taint_assume_safe_functions: true
+    pattern-sources:
+      - patterns:
+          - patterns:
+              - metavariable-regex:
+                  metavariable: $LIB
+                  regex: ^(handlebars|pug|hamljs|ejs|squirrelly|eta)$
+              - pattern-either:
+                  - pattern-inside: |
+                      $_ = require('$LIB')
+                      ...
+                  - pattern-inside: |
+                      $_ = require('$LIB').$FUNC(...)
+                      ...
+                  - pattern-inside: |
+                      import $_ from '$LIB'
+                      ...
+                  - pattern-inside: |
+                      import { ..., $_, ... } from '$LIB'
+                      ...
+                  - pattern-inside: |
+                      import $_,{ ... } from '$LIB'
+                      ...
+                  - pattern-inside: |
+                      import * as $_ from '$LIB'
+                      ...
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      function $_(..., $INPUT, ...) {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      (..., $INPUT, ...) => {
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+              - patterns:
+                  - pattern-inside: |
+                      function $FUN() {
+                      ({..., $INPUT, ...}: Request, ...) => {
+                        ...
+                        }
+                        ...
+                      }
+                  - focus-metavariable: $INPUT
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $_.compile($TAINTED, ...)
+              - pattern: $_.compile($TAINTED.$_(), ...)
+          - focus-metavariable: $TAINTED
