@@ -5,6 +5,7 @@ CORE_URL = os.environ.get("CORE_URL", "http://app.local.aikido.io/")
 # report results to core
 CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportSastAnalysis")
 FETCH_DATA_CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportDataFetching")
+HELM_IMAGES_CALLBACK_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/reportHelmImages")
 # trigger results processing
 TRIGGER_PROCESSING_URL = urljoin(CORE_URL, "/api/lambdas/callbacks/triggerProcessing")
 CODE_QUALITY_SCAN_STATUS_URL = urljoin(CORE_URL, "/api/lambdas/datafetch/reportCodeQualityScanStatus")

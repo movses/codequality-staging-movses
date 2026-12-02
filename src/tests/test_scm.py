@@ -188,7 +188,20 @@ def test_get_scm_repo_uses_native_shallow_clone(tmp_path):
             },
         )
 
-    mock_clone.assert_called_once_with("https://example.com/r.git", "deadbeef")
+    mock_clone.assert_called_once_with("https://example.com/r.git", "deadbeef", "github")
+
+
+def test_get_scm_repo_passes_the_scm_type_to_the_clone_for_azure_devops():
+    sample_zip = open(TEST_ROOT + "/assets/sample.zip", "rb").read()
+
+    with patch("scm.shallow_clone_and_zip", return_value=sample_zip) as mock_clone:
+        scm.get_scm_repo(
+            "azure_devops",
+            {"git_url": "https://example.com/r.git", "commit_sha": "deadbeef",
+             "scm_repo_download_url": "https://example.com/zip", "scm_repo_uid": "uid"},
+        )
+
+    mock_clone.assert_called_once_with("https://example.com/r.git", "deadbeef", "azure_devops")
 
 
 def test_is_auto_generated():

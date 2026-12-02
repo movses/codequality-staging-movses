@@ -11,7 +11,7 @@ rules:
       - metavariable-pattern:
           metavariable: $BIN
           patterns:
-            - pattern-regex: (?s)(curl|wget)\b.*(\|\s*(bash|sh|zsh|fish)\b|\.tar\.gz|\.tgz|\.tar\.bz2|\.tar\.xz|\.zip|\.deb|\.rpm|chmod\s+\+x)
+            - pattern-regex: (?s)(curl|wget)\b.*?(?:\|\s*(?:bash|sh|zsh|fish)\b|chmod\s+\+x|(?:\.tar\.gz|\.tgz|\.tar\.bz2|\.tar\.xz|\.zip|\.deb|\.rpm)[^\n]*(?:\n[^\n]*){0,5})
             - pattern-not-regex: (?s)(sha256sum|sha512sum|shasum|cosign\s+verify|gpg\s+--verify)
     paths:
       include:

@@ -9,6 +9,7 @@ rules:
               - pattern: $INPUT.write_text(...)
               - pattern: FileResponse(..., path=$INPUT, ...)
               - pattern: FileResponse($INPUT, ...)
+              - pattern: flask.send_file($INPUT, ...)
     pattern-sources:
       - patterns:
           - pattern-either:

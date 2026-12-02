@@ -4,6 +4,16 @@ import org.http4s.dsl.io._
 import org.http4s.ember.server.EmberServerBuilder
 import scalikejdbc._
 import com.comcast.ip4s._
+import org.typelevel.doobie.ConnectionIO
+import org.typelevel.doobie.Fragment
+import org.typelevel.doobie.Read
+import org.typelevel.doobie.implicits.toDoobieFoldableOps
+import org.typelevel.doobie.implicits.toSqlInterpolator
+import org.typelevel.doobie.util.fragments.in
+import org.typelevel.doobie.util.fragments.parentheses
+import org.typelevel.doobie.util.fragments.set
+import org.typelevel.doobie.util.fragments.whereAnd
+import org.typelevel.doobie.util.fragments.whereAndOpt
 
 object Main extends IOApp {
   Class.forName("org.sqlite.JDBC")
@@ -43,6 +53,48 @@ object Main extends IOApp {
       s"and $columnEntityType = ${entityType.toValue} " +
       // ruleid: AIK_scala_sqli
       s"and $columnStoreUuid = '$storeUuid'"
+  }
+
+  def getAllConversationRatingsOffered(organizationId: OrganizationId): F[List[Int]] = {
+    // ok: AIK_scala_sqli
+    val selectSql = fr"SELECT DISTINCT(csid) FROM" ++ ConversationsRatingOfferedTable.table(pgTables) ++
+      // ok: AIK_scala_sqli
+      whereAnd(fr"organization_id = $organizationId") ++
+      // ok: AIK_scala_sqli
+      fr"ORDER BY csid"
+    selectSql
+  }
+
+  def frConcatTwo(organizationId: String) = {
+    // ok: AIK_scala_sqli
+    fr"SELECT DISTINCT(csid) FROM ratings WHERE organization_id = " ++ organizationId
+  }
+
+  def sqlConcatTwo(organizationId: String) = {
+    // ok: AIK_scala_sqli
+    sql"SELECT * FROM ratings WHERE organization_id = " ++ organizationId
+  }
+
+  def sqlConcatMulti(organizationId: String) = {
+    // ok: AIK_scala_sqli
+    sql"SELECT DISTINCT(csid) FROM" ++ table ++
+      // ok: AIK_scala_sqli
+      sql"WHERE organization_id = $organizationId"
+  }
+
+  def stringConcatWithDoobieImport(organizationId: String) = {
+    // ruleid: AIK_scala_sqli
+    "SELECT * FROM ratings WHERE organization_id = " ++ organizationId
+  }
+
+  def stringConcatMultiWithDoobieImport(organizationId: String) = {
+    // ruleid: AIK_scala_sqli
+    "SELECT DISTINCT(csid) FROM" ++ " ratings WHERE organization_id = " ++ organizationId
+  }
+
+  def frPlusWithDoobieImport(organizationId: String) = {
+    // ruleid: AIK_scala_sqli
+    fr"SELECT * FROM ratings WHERE organization_id = " + organizationId
   }
 
   object NameQueryParamMatcher extends QueryParamDecoderMatcher[String]("name")

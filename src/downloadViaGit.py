@@ -36,9 +36,9 @@ def download_repository_specific_files_for_start_and_end_commits(params: dict) -
 
     sparse_clone_failed = False
 
-    # Azure DevOps in isolated mode: use sparse clone with early return
+    # Azure DevOps in isolated mode: use sparse clone
     if (params.get("scm_type") == "azure_devops"
-            and params.get("previous_scan_commit_sha")
+            and params.get("scm_repo_url")
             and IS_ISOLATED_LAMBDA == "1"):
         try:
             start_commit_files, end_commit_files = _download_via_sparse_clone(params)
@@ -308,14 +308,24 @@ def bitbucket_server_get_repo_contents_for_ref(access_token: str, base_url: str,
         "Authorization": f"Bearer {access_token}"
     }
 
-    sanitized_project_key = urllib.parse.quote(scm_org_id, safe='')
-    sanitized_repo_slug = urllib.parse.quote(scm_repo_uid.split("/")[1], safe='')
+    # scm_repo_uid is "<PROJECT_KEY>/<repo_slug>"; scm_org_id does not always match the repo's project key
+    if "/" in scm_repo_uid:
+        project_key, repo_slug = scm_repo_uid.split("/", 1)
+    else:
+        project_key, repo_slug = scm_org_id, scm_repo_uid
+
+    sanitized_project_key = urllib.parse.quote(project_key, safe='')
+    sanitized_repo_slug = urllib.parse.quote(repo_slug, safe='')
     # keep slashes so the file path is treated as real URL path segments (unlike gitlab)
     sanitized_file_path = urllib.parse.quote(file_path, safe='/')
 
     url = f"{base_url}/rest/api/1.0/projects/{sanitized_project_key}/repos/{sanitized_repo_slug}/raw/{sanitized_file_path}"
 
     response = requests.get(url, headers=headers, params={"at": ref})
+    if response.status_code == 500 and file_path.split("/")[-1] == ".aikido":
+        # Bitbucket Server can return a 500 for a missing .aikido file; treat it as a 404 so it is not retried
+        response.status_code = 404
+        raise requests.HTTPError(f"Bitbucket Server returned 500 for {file_path}, treating as 404", response=response)
     response.raise_for_status()
     return response.content
 
@@ -379,6 +389,8 @@ def _download_via_sparse_clone(params: dict) -> tuple:
     end_files = [f for f in end_files if not is_blacklisted_file(f)]
 
     git_url = params.get("scm_repo_url")
+    if "has_big_pat_size" in params.get("featureflags", []):
+        git_url = git_url.replace("<TOKEN_PLACEHOLDER>", params.get("scm_read_token") or "")
     # On the first scan there is no previous_scan_commit_sha yet; fall back to
     # start_commit_sha so the diff covers all lines changed in this PR.
     prev_scan_sha = params.get("previous_scan_commit_sha") or params["start_commit_sha"]

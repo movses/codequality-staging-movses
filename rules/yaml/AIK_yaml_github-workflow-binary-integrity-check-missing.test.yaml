@@ -138,3 +138,36 @@ jobs:
 
           tar -zxf "/tmp/${PWSH_TARBALL}" -C ~/.local/powershell
           echo "$HOME/.local/powershell" >> $GITHUB_PATH
+
+  safe-pinned-archive-checksum-after-url:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install foo
+        shell: bash
+        env:
+          FOO_VERSION: 1.2.3
+          FOO_SHA512: abcdef
+  # ok: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          bar="$RUNNER_TEMP/foo.tar.gz"
+          curl -fsSL "https://example.com/${FOO_VERSION}/foo.tar.gz" -o "$bar"
+          echo "${FOO_SHA512}  ${bar}" | sha512sum -c -
+          tar -xzf "$bar" -C "$HOME/baz"
+
+  unsafe-checksum-outside-download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install foo
+  # ruleid: AIK_yaml_github-workflow-binary-integrity-check-missing
+        run: |
+          curl -fsSL "https://example.com/foo.tar.gz" -o foo.tar.gz
+          tar -xzf foo.tar.gz -C "$HOME/baz"
+          echo bar
+          echo baz
+          echo qux
+          echo quux
+          echo corge
+          echo grault
+          echo garply
+          echo waldo
+          sha256sum bar

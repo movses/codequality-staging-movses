@@ -39,8 +39,8 @@ jobs:
             - run:
                   name: Install opengrep
                   command: |          
-                    OPENGREP_SHA256="35779bdd72e92129c8df2a77f0c55e8c08356801ea92591ef32108d6b28d564c"
-                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.30.0/opengrep_manylinux_x86
+                    OPENGREP_SHA256="46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808"
+                    sudo curl -L -o /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v1.33.1/opengrep_manylinux_x86
                     echo "${OPENGREP_SHA256}  /usr/local/bin/opengrep" | sha256sum --check
                     sudo chmod +x /usr/local/bin/opengrep
                     opengrep --version
@@ -64,12 +64,11 @@ jobs:
             - aws-cli/install
             - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 947098647156.dkr.ecr.eu-west-1.amazonaws.com
             - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
+            - run: aws lambda update-function-code --function-name lambda-iac --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast:${CIRCLE_SHA1}
             # spotbugs lambda image
             - run: docker build --platform=linux/amd64 -t aikido-security/sast-spotbugs . -f spotbugs.Dockerfile
             - run: docker tag aikido-security/sast-spotbugs:latest 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: docker push 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 947098647156.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_batch_production:
@@ -105,13 +104,11 @@ jobs:
             - aws-cli/install
             - run: aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 881830977366.dkr.ecr.eu-west-1.amazonaws.com
             - run: docker push 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-iac --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
              # spotbugs lambda image
             - run: docker build --platform=linux/amd64 -t aikido-security/sast-spotbugs . -f spotbugs.Dockerfile
             - run: docker tag aikido-security/sast-spotbugs:latest 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: docker push 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
-            - run: aws lambda update-function-code --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
             - run: aws lambda update-function-code --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.eu-west-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_production_us:
@@ -125,10 +122,8 @@ jobs:
             - run:
                   name: Deploy lambdas in US
                   command: |
-                        set -euo pipefail                  
-                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        set -euo pipefail
                         aws lambda update-function-code --region us-east-1 --function-name lambda-iac --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --region us-east-1 --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
                         aws lambda update-function-code --region us-east-1 --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.us-east-1.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     deploy_production_sydney:
@@ -142,10 +137,8 @@ jobs:
             - run:
                   name: Deploy lambdas in Sydney
                   command: |
-                        set -euo pipefail                  
-                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
+                        set -euo pipefail
                         aws lambda update-function-code --region ap-southeast-2 --function-name lambda-iac --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/lambda-sast:${CIRCLE_SHA1}
-                        aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast-spotbugs --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
                         aws lambda update-function-code --region ap-southeast-2 --function-name lambda-sast-spotbugs-isolated --image-uri 881830977366.dkr.ecr.ap-southeast-2.amazonaws.com/aikido-security/sast-spotbugs:${CIRCLE_SHA1}
 
     checkout_onprem_images:

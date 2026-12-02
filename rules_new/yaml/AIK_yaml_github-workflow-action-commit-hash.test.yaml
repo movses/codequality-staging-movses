@@ -197,6 +197,24 @@ jobs:
           Set-Location -Path "dist"
           Compress-Archive "aikido-local-scanner.exe" "aikido-local-scanner.zip"
           Move-Item -Path ".\aikido-local-scanner.zip" -Destination ".."
+      - name: Send GitHub Action trigger data to foobar foobar
+        if: ${{ steps.deploy.test == 'success' && foobar.success }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+        uses: $/actions/slack
+        with:
+          SLACK_WEBHOOK_URL: ${{ foobar }}
+          env: prod
+      - name: Send GitHub Action trigger foobar
+        if: ${{ steps.deploy.test == 'error' && foobar.notify }}
+      # ok: AIK_yaml_github-workflow-action-commit-hash
+        uses: $/actions/slack
+        with:
+          SLACK_WEBHOOK_URL: ${{ foobar }}
+          env: prod
+          message: ":bar: foobar ${{ foo }} failed."
+      - name: Same repo action at running commit
+        # ok: AIK_yaml_github-workflow-action-commit-hash
+        uses: $/pulp/package-delivery2
       - name: Upload Release Asset
         # ruleid: AIK_yaml_github-workflow-action-commit-hash
         uses: author/upload-release-asset@v1

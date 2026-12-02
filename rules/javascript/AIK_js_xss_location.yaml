@@ -7,6 +7,7 @@ rules:
     mode: taint
     pattern-sources:
       - pattern: new URLSearchParams(...)
+      - pattern: searchParams.get(...)
       - patterns:
           - pattern-inside: |
               function $_(..., $INPUT, ...) {
@@ -23,8 +24,12 @@ rules:
       - patterns:
           - focus-metavariable: $INPUT
           - pattern-either:
-            - pattern: |
-                window.location.href = <...$INPUT...>
+            - patterns:
+              - pattern: |
+                  $THIS.location.href = <...$INPUT...>
+              - metavariable-regex:
+                  metavariable: $THIS
+                  regex: (?i).*(window|global|this)$
             - pattern: |
                 window.open($INPUT, ...)
 #            - pattern: |

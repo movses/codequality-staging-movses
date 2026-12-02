@@ -43,7 +43,7 @@ def sparse_clone_and_extract(git_url: str, start_sha: str, end_sha: str,
         # 1. Blobless fetch of only the commits we compare (zero blobs)
         fetch_shas = [sha for sha in dict.fromkeys([start_sha, end_sha, prev_scan_sha]) if sha]
         LOG.info("sparse_clone_and_extract: blobless fetch of %d commit(s)", len(fetch_shas))
-        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=60)
+        _fetch_commits_blobless(repo_dir, git_url, fetch_shas, timeout=80)
 
         # 2. Sparse checkout for specific files only
         LOG.info("sparse checkout setup for filepaths")
@@ -94,11 +94,23 @@ def _fetch_commits_blobless(repo_dir: str, git_url: str, shas: list, timeout: in
 
     _run_git(["init", "--quiet", repo_dir])
     _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
-    _run_git(
-        ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
-         "origin", *shas],
-        timeout=timeout,
-    )
+    try:
+        # Expected to work most of the time, but if it doesn't, we need to retry
+        _run_git(
+            ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+             "origin", *shas],
+            timeout=timeout,
+        )
+    except Exception:
+        # A killed fetch leaves lock files in .git that would fail the retry, so start clean
+        shutil.rmtree(os.path.join(repo_dir, ".git"), ignore_errors=True)
+        _run_git(["init", "--quiet", repo_dir])
+        _run_git(["-C", repo_dir, "remote", "add", "origin", git_url])
+        _run_git(
+            ["-C", repo_dir, "fetch", "--filter=blob:none", "--depth=1", "--no-tags",
+             "origin", *shas],
+            timeout=timeout,
+        )
     # `git clone --no-checkout` left HEAD resolvable, `git init` leaves it unborn.
     # Detach it onto a fetched commit so the sparse-checkout steps below start from
     # the same state they always did.
@@ -160,12 +172,14 @@ def _is_empty_working_tree_file(repo_dir: str, path: str) -> bool:
     return os.path.isfile(full) and os.path.getsize(full) == 0
 
 
-def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
+def shallow_clone_and_zip(git_url: str, commit_sha: str, scm_type: str) -> bytes:
     """Shallow-clone a repo at a specific commit and return a zip of its working tree.
 
     We fetch only the requested commit (depth 1), strip the .git directory, and zip
     the contents under a `repo/` prefix so the resulting layout matches what clone-proxy
-    used to return (and what `ZipFolder.find_root` expects).
+    used to return (and what `ZipFolder.find_root` expects: archives have one root folder,
+    whatever its name). Azure DevOps archives have none and find_root never strips one for
+    Azure, so for Azure the files are zipped without it.
     """
     if not git_url:
         raise ValueError("git_url is required for shallow clone")
@@ -198,7 +212,9 @@ def shallow_clone_and_zip(git_url: str, commit_sha: str) -> bytes:
         # Strip .git so neither hook scripts nor metadata reach scanners.
         shutil.rmtree(os.path.join(repo_dir, ".git"), ignore_errors=True)
 
-        return _zip_directory(repo_dir, arcname_prefix="repo")
+        # find_root expects one root folder (any name), except for Azure DevOps archives
+        arcname_prefix = "" if scm_type == "azure_devops" else "repo"
+        return _zip_directory(repo_dir, arcname_prefix=arcname_prefix)
     except Exception as e:
         LOG.error("shallow_clone_and_zip failed: %s", e)
         raise
@@ -215,7 +231,11 @@ def _zip_directory(root_dir: str, arcname_prefix: str = "") -> bytes:
                 filepath = os.path.join(dirpath, filename)
                 rel = os.path.relpath(filepath, root_dir)
                 arcname = os.path.join(arcname_prefix, rel) if arcname_prefix else rel
-                zipf.write(filepath, arcname=arcname)
+                try:
+                    zipf.write(filepath, arcname=arcname)
+                except FileNotFoundError:
+                    # os.walk lists dangling symlinks; write follows them and raises, skip file and log it
+                    LOG.info("_zip_directory: skipping missing path %s", rel)
     buf.seek(0)
     return buf.read()
 

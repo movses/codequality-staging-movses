@@ -250,3 +250,87 @@ function setup_time() {
 // ruleid: AIK_js_insecure-document-method
     document.getElementById("archivePrevNext").innerHTML = prev_next_str;
 }
+
+const http = require('http');
+
+http.createServer(function (req, res) {
+  const product = new URL(req.url, 'http://localhost').searchParams.get('product');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  // ruleid: AIK_js_insecure-document-method
+  res.end('<section>' + product + '</section>');
+});
+
+function expressCatalog(req, res) {
+  res.set('Content-Type', 'text/html');
+  const card = `<li>${req.query.sku}</li>`;
+  // ruleid: AIK_js_insecure-document-method
+  res.send(card);
+}
+
+function expressHeader(req, res) {
+  // ruleid: AIK_js_insecure-document-method
+  res.header('Content-Type', 'text/html').send(req.query.msg);
+}
+
+function jsonApi(req, res) {
+  res.setHeader('Content-Type', 'application/json');
+  // ok: AIK_js_insecure-document-method
+  res.end(JSON.stringify({ q: req.query.q }));
+}
+
+function plainText(req, res) {
+  res.setHeader('Content-Type', 'text/plain');
+  // ok: AIK_js_insecure-document-method
+  res.send(req.query.q);
+}
+
+function missingType(req, res) {
+  // ok: AIK_js_insecure-document-method
+  res.send(req.query.q);
+}
+
+function escaped(req, res) {
+  res.setHeader('Content-Type', 'text/html');
+  // ok: AIK_js_insecure-document-method
+  res.send(escapeHtml(req.query.q));
+}
+
+function staticPage(req, res) {
+  res.setHeader('Content-Type', 'text/html');
+  // ok: AIK_js_insecure-document-method
+  res.end('<h1>Dashboard</h1>');
+}
+
+function expressType(req, res) {
+  res.type('html');
+  // ruleid: AIK_js_insecure-document-method
+  res.send(req.body.comment);
+}
+
+function expressDotHtml(req, res) {
+  res.type('.html');
+  // ruleid: AIK_js_insecure-document-method
+  res.write(req.params.note);
+}
+
+function expressTypeChain(req, res) {
+  // ruleid: AIK_js_insecure-document-method
+  res.type('text/html').send(req.query.msg);
+}
+
+function expressContentType(req, res) {
+  res.contentType('html');
+  // ruleid: AIK_js_insecure-document-method
+  res.end(req.query.fragment);
+}
+
+function expressContentTypeChain(req, res) {
+  // ruleid: AIK_js_insecure-document-method
+  res.contentType('text/html').end(req.query.msg);
+}
+
+function jsonType(req, res) {
+  res.type('json');
+  // ok: AIK_js_insecure-document-method
+  res.send(req.query.q);
+}

@@ -53,7 +53,7 @@ rules:
                       - pattern: fmt.Printf("$URLSTR", $INPUT, ...)
           - metavariable-regex:
               metavariable: $URLSTR
-              regex: .*//[a-zA-Z0-10]+\..*
+              regex: .*//[a-zA-Z0-9-]+\..*
       - patterns:
           - pattern-either:
               - pattern: |

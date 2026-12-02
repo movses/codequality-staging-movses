@@ -11,6 +11,7 @@ from sendMessageToSqs import (
     build_message_data,
     handle_sqs_error,
     push_message_to_sqs,
+    uses_isolated_codequality_lambda,
 )
 
 
@@ -329,6 +330,48 @@ class TestMainFunction:
 
         with pytest.raises(ValueError, match="Unsupported environment"):
             await push_message_to_sqs(event)
+
+    @pytest.mark.asyncio
+    @patch("sendMessageToSqs.boto3.client")
+    @patch("sendMessageToSqs.get_environment")
+    async def test_push_message_uses_isolated_lambda(self, mock_get_env, mock_boto_client):
+        mock_get_env.return_value = Environment.PRODUCTION
+        mock_client = Mock()
+        mock_client.invoke.return_value = {"StatusCode": 202}
+        registered = {}
+
+        def register(event_name, callback):
+            registered["name"] = event_name
+            registered["callback"] = callback
+
+        mock_client.meta.events.register.side_effect = register
+        mock_boto_client.return_value = mock_client
+
+        event = {
+            "sys_group_id": "42",
+            "repo_id": "test_repo",
+            "scan_id": "test_scan",
+            "featureflags": ["codequality_isolated_lambda"],
+        }
+
+        success, msg = await push_message_to_sqs(event)
+
+        assert success
+        assert "isolated" in msg
+        assert uses_isolated_codequality_lambda(event)
+        mock_client.invoke.assert_called_once()
+        invoke_kwargs = mock_client.invoke.call_args.kwargs
+        assert invoke_kwargs["FunctionName"] == "codequality-isolated"
+        assert invoke_kwargs["InvocationType"] == "Event"
+        assert registered["name"] == "before-sign.lambda.Invoke"
+        request = Mock()
+        request.headers = {}
+        registered["callback"](request)
+        assert request.headers["X-Amz-Tenant-Id"] == "42"
+
+    def test_uses_isolated_codequality_lambda_without_flag(self):
+        assert uses_isolated_codequality_lambda({}) is False
+        assert uses_isolated_codequality_lambda({"featureflags": ["other"]}) is False
 
 
 if __name__ == "__main__":

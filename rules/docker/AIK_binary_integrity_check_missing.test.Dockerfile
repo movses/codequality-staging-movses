@@ -2,7 +2,7 @@ FROM amazonlinux:2023.8.20250818.0@sha256:560127c6c7ca1994d63c94751d2b1dd5f44428
 
 ENV AKTO_CONFIG_DIR="/tmp"
 
-# Update system packages
+# Update system packages 
 RUN dnf upgrade -y
 
 # security patches
@@ -69,6 +69,12 @@ RUN apt-get update && \
     curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
     curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip.sig" -o "awscliv2.sig"
 RUN gpg --import awscliv2.pub && gpg --verify awscliv2.sig awscliv2.zip
+
+# ok: AIK_binary_integrity_check_missing
+RUN curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
+    curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip.sig" -o "awscliv2.sig" && \
+    gpg --batch --verify awscliv2.sig awscliv2.zip && \
+    unzip -q awscliv2.zip && ./aws/install
 
 COPY . ./
 

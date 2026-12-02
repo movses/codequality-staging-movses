@@ -109,3 +109,21 @@ export function updateProductReviews () {
       })
   }
 }
+
+function nodeGoatAllocation(req, res) {
+    this.getByUserIdAndThreshold = (userId, threshold, callback) => {
+        const parsedUserId = parseInt(userId);
+
+        const searchCriteria = () => {
+            if (threshold) {
+                return {
+                // ruleid: AIK_node_nosqli_injection
+                    $where: `this.userId == ${parsedUserId} && this.stocks > '${threshold}'`
+                };
+            }
+            return { userId: parsedUserId };
+        };
+
+        Solution.find(searchCriteria(), callback);
+    };
+}

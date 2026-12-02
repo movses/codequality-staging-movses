@@ -61,7 +61,6 @@ for spec in "${TARGETS[@]}"; do
     docker save "${image_tag}" | gzip -6 > "${directory}/image.tar.gz"
     image_sha=$(sha256sum "${directory}/image.tar.gz" | awk '{print $1}')
     image_size=$(stat -c%s "${directory}/image.tar.gz")
-    image_key="images/${component}/commits/${CIRCLE_SHA1}/${image_sha}/image.tar.gz"
     DIRECTORY="${directory}" BUILT_AT="${BUILT_AT}" COMPONENT="${component}" IMAGE_TAG="${image_tag}" IMAGE_KEY="${image_key}" IMAGE_SHA="${image_sha}" IMAGE_SIZE="${image_size}" python3 - <<'PY'
 import json
 import os
