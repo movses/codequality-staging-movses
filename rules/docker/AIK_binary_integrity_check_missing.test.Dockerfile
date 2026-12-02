@@ -2,7 +2,7 @@ FROM amazonlinux:2023.8.20250818.0@sha256:560127c6c7ca1994d63c94751d2b1dd5f44428
 
 ENV AKTO_CONFIG_DIR="/tmp"
 
-# Update system packages
+# Update system packages 
 RUN dnf upgrade -y
 
 # security patches
