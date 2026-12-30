@@ -16,3 +16,4 @@ def calculate_total(prices, tax_rate):
 
 def format_output(label, value):
     return f"{label}: {value}"
+    print(label)
